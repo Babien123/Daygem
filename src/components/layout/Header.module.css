@@ -1,0 +1,79 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-h);
+  background: rgba(9, 9, 11, 0.72);
+  backdrop-filter: saturate(140%) blur(14px);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  border-bottom: 1px solid var(--line-1);
+}
+.inner {
+  height: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--page-gutter);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.brand { display: inline-flex; padding: 6px 4px; margin-left: -4px; }
+.nav { display: flex; gap: 2px; }
+.link {
+  position: relative;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-2);
+  transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+.link:hover { color: var(--text-1); background: var(--surface-2); }
+.link[data-active] { color: var(--text-1); }
+.link[data-active]::after {
+  content: "";
+  position: absolute;
+  left: 12px; right: 12px; bottom: -11px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.right { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-2);
+  font-size: var(--text-xs);
+  color: var(--text-2);
+}
+.chip span[aria-hidden] { font-size: 8px; color: var(--text-3); }
+.streakOn span[aria-hidden] { color: var(--accent); }
+.chipSkel { display: inline-block; width: 34px; height: 10px; }
+.avatar {
+  cursor: pointer; padding: 0; font: inherit;
+  display: grid;
+  place-items: center;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  color: var(--text-2);
+  transition: border-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+.avatar:hover, .avatar[data-active] { color: var(--text-1); border-color: var(--accent-line); }
+
+@media (max-width: 760px) {
+  .nav { display: none; }
+  .avatar:not(.sound) { display: none; }
+}
+a.chip { text-decoration: none; gap: 5px; transition: border-color var(--dur-2) var(--ease-out), color var(--dur-2); }
+a.chip:hover { border-color: var(--line-3); color: var(--text-1); }
+a.chip svg { color: var(--text-3); }
+.streakOn svg:first-child { color: #ffa45c; filter: drop-shadow(0 0 6px rgba(255, 140, 60, 0.45)); }
+.atRisk svg:first-child { animation: risk 1.6s ease-in-out infinite; }
+@keyframes risk { 50% { opacity: 0.45; } }
+.frozenMark { color: #9fd3ff !important; margin-left: -2px; }

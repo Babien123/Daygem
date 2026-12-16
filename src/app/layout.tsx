@@ -1,0 +1,38 @@
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
+import { MobileTabBar } from "@/components/layout/MobileTabBar";
+import { AchievementToaster } from "@/components/platform/AchievementToaster";
+import { SITE } from "@/platform/config";
+import "@/design/globals.css";
+
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
+const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+
+export const metadata: Metadata = {
+  title: { default: `${SITE.name} · Daily games and challenges`, template: `%s · ${SITE.name}` },
+  description: SITE.tagline,
+};
+
+export const viewport: Viewport = {
+  themeColor: "#09090b",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+      <body>
+        <Header />
+        <main>{children}</main>
+        <Footer />
+        <MobileTabBar />
+        <AchievementToaster />
+      </body>
+    </html>
+  );
+}

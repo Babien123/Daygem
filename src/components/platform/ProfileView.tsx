@@ -1,0 +1,300 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { AchievementBadge } from "@/components/ui/Glyphs";
+import { Stat } from "@/components/ui/Stat";
+import { CATALOG, LIVE_GAMES } from "@/games/registry";
+import { type Achievement, closestLocked, SEASON_BADGE_AT } from "@/platform/achievements";
+import { usePlayer, useResults, useToday } from "@/platform/hooks";
+import { TIERS } from "@/platform/league";
+import { setName } from "@/platform/player";
+import { bestScore, resultsStore } from "@/platform/results-store";
+import { daysLeft, seasonByNumber } from "@/platform/seasons";
+import { fmt } from "@/platform/share";
+import { useAchievements, useLeague, useStreak } from "@/platform/useSocial";
+import { PlayCalendar } from "./PlayCalendar";
+import { StreakCard } from "./StreakCard";
+import { StrengthRadar } from "./StrengthRadar";
+import s from "./ProfileView.module.css";
+
+export function ProfileView() {
+  const today = useToday();
+  const results = useResults();
+  const player = usePlayer();
+  const league = useLeague();
+  const ach = useAchievements();
+  const streak = useStreak();
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [allRecords, setAllRecords] = useState(false);
+
+  if (!today || !ach || !streak) return <div className={`skeleton ${s.sk}`} />;
+
+  const dailies = results.filter((r) => r.mode === "daily");
+  const puzzles = new Set(dailies.map((r) => r.puzzle));
+  const bestDaily = Math.max(0, ...[...puzzles].map((p) => dailies.filter((r) => r.puzzle === p).reduce((a, r) => a + r.score, 0)));
+  const recent = [...results].reverse().slice(0, 8);
+  const title = (id: string) => CATALOG.find((g) => g.id === id)?.title ?? id;
+  const { season, seasonal, permanent } = ach;
+  const seasonDone = seasonal.filter((a) => a.done).length;
+  const left = daysLeft(season, today.dateKey);
+  const records = LIVE_GAMES.map((g) => ({ g, best: bestScore(results.filter((r) => r.mode !== "ghost"), g.id), plays: results.filter((r) => r.gameId === g.id).length }));
+  const played = records.filter((r) => r.best !== null).sort((a, b) => b.plays - a.plays);
+  const notPlayed = records.length - played.length;
+  const past = season.number > 1 ? Array.from({ length: season.number - 1 }, (_, i) => seasonByNumber(i + 1)) : [];
+
+  return (
+    <div className={s.wrap}>
+      <header className={s.head}>
+        <h1 className="sr-only">Your profile</h1>
+        <div className={s.avatar} aria-hidden>
+          {player.name ? <span className={s.initial}>{player.name.slice(0, 1).toUpperCase()}</span> : <Icon />}
+        </div>
+        <div className={s.who}>
+          <input
+            className={s.nameInput}
+            value={draft ?? player.name}
+            placeholder="Guest player"
+            aria-label="Display name"
+            maxLength={18}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={() => {
+              if (draft !== null) setName(draft);
+              setDraft(null);
+            }}
+            onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+            data-testid="profile-name"
+          />
+          <div className={s.sub}>
+            <Badge tone="neutral">Playing on this device</Badge>
+            {league && (
+              <Link href="/leagues" className={s.tierLink}>
+                {TIERS[league.tier]} league{league.you.daysPlayed ? ` · #${league.you.rank}` : ""}
+              </Link>
+            )}
+            <Link href="/leagues?tab=friends" className={s.tierLink}>
+              {player.friends.length} {player.friends.length === 1 ? "friend" : "friends"}
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <div className={s.top}>
+        <StreakCard />
+        <div className={s.stats}>
+          <Stat label="Daily Sets" value={puzzles.size} hint="days played" />
+          <Stat label="Best day" value={bestDaily} hint="Daily Set total" />
+          <Stat label="Games played" value={results.length} hint="all modes" />
+          <Stat label="Achievements" value={[...seasonal, ...permanent].filter((a) => a.done).length} hint={`of ${seasonal.length + permanent.length}`} />
+        </div>
+      </div>
+
+      <div className={s.duo}>
+        <section className={s.section}>
+          <h2 className={s.h2}>Your strengths</h2>
+          <StrengthRadar results={results} />
+        </section>
+        <section className={s.section}>
+          <h2 className={s.h2}>Days played</h2>
+          <PlayCalendar results={results} today={today.puzzle} streak={streak} />
+        </section>
+      </div>
+
+      {closestLocked([...seasonal, ...permanent]).length > 0 && (
+        <section className={s.section} data-testid="almost">
+          <h2 className={s.h2}>Almost there</h2>
+          <div className={s.achGrid}>
+            {closestLocked([...seasonal, ...permanent]).map((a) => (
+              <AchievementTile key={a.id} a={a} color={a.season ? season.color : "#cfcfd8"} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className={s.section} id="achievements">
+        <div className={s.season} style={{ ["--season" as string]: season.color }} data-testid="season">
+          <div className={s.seasonHead}>
+            <div>
+              <div className="eyebrow">
+                Season {season.number} · {season.monthLabel}
+              </div>
+              <h2 className={s.seasonName}>{season.name}</h2>
+              <p className={s.seasonSub}>
+                {left} {left === 1 ? "day" : "days"} left. Earn {SEASON_BADGE_AT} of these {seasonal.length} for the {season.name} badge. A new season with new achievements starts every month.
+              </p>
+            </div>
+            <div className={s.seasonBadge} data-earned={seasonDone >= SEASON_BADGE_AT || undefined}>
+              <SeasonEmblem color={season.color} n={season.number} earned={seasonDone >= SEASON_BADGE_AT} />
+              <span className="num">
+                {Math.min(seasonDone, SEASON_BADGE_AT)}/{SEASON_BADGE_AT}
+              </span>
+            </div>
+          </div>
+          <div className={s.achGrid}>
+            {seasonal.map((a) => (
+              <AchievementTile key={a.id} a={a} color={season.color} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className={s.section}>
+        <h2 className={s.h2}>Milestones</h2>
+        <div className={s.achGrid}>
+          {permanent.map((a) => (
+            <AchievementTile key={a.id} a={a} color="#cfcfd8" />
+          ))}
+        </div>
+        {past.length > 0 && (
+          <div className={s.pastSeasons}>
+            {past.map((p) => (
+              <span key={p.number} className={s.pastSeason}>
+                <SeasonEmblem color={p.color} n={p.number} earned={false} size={28} /> {p.name}
+              </span>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className={s.section}>
+        <div className={s.recHead}>
+          <h2 className={s.h2}>Personal records</h2>
+          <span className={s.muted}>
+            {played.length} of {records.length} games played
+          </span>
+        </div>
+        {played.length === 0 ? (
+          <p className={s.muted}>Your best score in each game will collect here.</p>
+        ) : (
+          <div className={s.records}>
+            {(allRecords ? played : played.slice(0, 10)).map(({ g, best, plays }) => (
+              <Link key={g.id} href={`/play/${g.id}?mode=practice`} className={s.record}>
+                <CategoryGlyph category={g.category} size={16} />
+                <span className={s.recName}>{g.title}</span>
+                <span className={s.recPlays}>
+                  {plays} {plays === 1 ? "play" : "plays"}
+                </span>
+                <span className="num">{fmt(best!)}</span>
+              </Link>
+            ))}
+          </div>
+        )}
+        {played.length > 10 && (
+          <button type="button" className={s.more} onClick={() => setAllRecords((v) => !v)}>
+            {allRecords ? "Show fewer" : `Show all ${played.length}`}
+          </button>
+        )}
+        {notPlayed > 0 && played.length > 0 && (
+          <p className={s.muted}>
+            {notPlayed} games still to try. <Link href="/explore">Explore</Link>
+          </p>
+        )}
+      </section>
+
+      <section className={s.section}>
+        <h2 className={s.h2}>Recent games</h2>
+        {recent.length === 0 ? (
+          <EmptyState
+            title="No games yet"
+            body="Your results, records and streaks will collect here as you play."
+            action={
+              <Button href="/daily" variant="accent">
+                Play today&apos;s set
+              </Button>
+            }
+          />
+        ) : (
+          <div className={s.history}>
+            {recent.map((r) => (
+              <div key={r.finishedAt + r.gameId} className={s.hrow}>
+                <span className={s.hname}>{title(r.gameId)}</span>
+                {r.mode === "daily" ? (
+                  <Badge tone="accent">No. {r.puzzle}</Badge>
+                ) : r.mode === "ghost" ? (
+                  <Badge tone={r.ghost && r.score > r.ghost.score ? "success" : "neutral"}>Duel {r.ghost && r.score > r.ghost.score ? "won" : "lost"}</Badge>
+                ) : (
+                  <Badge tone="neutral">Free play{r.difficulty && r.difficulty !== "normal" ? ` · ${r.difficulty}` : ""}</Badge>
+                )}
+                <span className={`${s.hdate} num`}>{new Date(r.finishedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span>
+                <span className={`${s.hscore} num`}>{fmt(r.score)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {results.length > 0 && (
+        <div className={s.danger}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              if (confirmClear) {
+                resultsStore.clear();
+                setConfirmClear(false);
+              } else setConfirmClear(true);
+            }}
+            onBlur={() => setConfirmClear(false)}
+          >
+            {confirmClear ? "Tap again to delete all local results" : "Clear local results"}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Icon() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <circle cx="10" cy="7" r="3.2" />
+      <path d="M3.8 16.8c1.1-2.9 3.3-4.3 6.2-4.3s5.1 1.4 6.2 4.3" />
+    </svg>
+  );
+}
+
+function AchievementTile({ a, color }: { a: Achievement; color: string }) {
+  return (
+    <div className={s.ach} data-done={a.done || undefined} data-testid={`ach-${a.id}`}>
+      <AchievementBadge glyph={a.glyph} color={color} done={a.done} />
+      <div className={s.achText}>
+        <span className={s.achTitle}>{a.title}</span>
+        <span className={s.achDesc}>{a.description}</span>
+        {!a.done && a.goal > 1 && a.progress > 0 && (
+          <span className={s.achToGo}>
+            {a.goal - a.progress} to go
+          </span>
+        )}
+        {a.goal > 1 && (
+          <span className={s.achBar} aria-label={`${a.progress} of ${a.goal}`}>
+            <span style={{ width: `${(a.progress / a.goal) * 100}%`, background: a.done ? color : undefined }} />
+          </span>
+        )}
+      </div>
+      <span className={`${s.achCount} num`}>{a.done ? "✓" : a.goal > 1 ? `${a.progress}/${a.goal}` : ""}</span>
+    </div>
+  );
+}
+
+function SeasonEmblem({ color, n, earned, size = 64 }: { color: string; n: number; earned: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
+      <defs>
+        <radialGradient id={`se-${n}-${earned}`} cx="50%" cy="35%" r="70%">
+          <stop offset="0" stopColor={earned ? color : "#2a2a31"} />
+          <stop offset="1" stopColor={earned ? color : "#141418"} stopOpacity={earned ? 0.45 : 1} />
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="32" r="29" fill={`url(#se-${n}-${earned})`} stroke={color} strokeOpacity={earned ? 1 : 0.5} strokeWidth="2" />
+      <circle cx="32" cy="32" r="22" fill="none" stroke={earned ? "rgba(255,255,255,0.45)" : color} strokeOpacity={earned ? 1 : 0.25} strokeDasharray="2 4" />
+      <text x="32" y="39" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="800" fontSize="20" fill={earned ? "#0d0d10" : color}>
+        S{n}
+      </text>
+    </svg>
+  );
+}

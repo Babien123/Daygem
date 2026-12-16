@@ -1,0 +1,51 @@
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.wrap { position: relative; display: inline-flex; flex: none; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; flex: none;
+  height: 34px; padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-2);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+.chip:hover { color: var(--text-1); border-color: color-mix(in oklab, var(--tint, var(--accent)) 55%, transparent); background: color-mix(in oklab, var(--tint, var(--accent)) 8%, transparent); }
+.chip[data-active] { color: var(--text-1); background: var(--surface-2); border-color: var(--accent-line); }
+/* A chosen category glows in its own colour so the active filter is obvious at a glance. */
+.wrap .chip[data-active] {
+  border-color: color-mix(in oklab, var(--tint) 70%, transparent);
+  background: color-mix(in oklab, var(--tint) 16%, var(--surface-2));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--tint) 16%, transparent), 0 0 22px -4px color-mix(in oklab, var(--tint) 60%, transparent);
+  animation: chosen 420ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.wrap .chip[data-active] :global(.num) { color: var(--tint); }
+@keyframes chosen { from { transform: scale(0.9); } }
+.more { cursor: pointer; background: transparent; font: inherit; font-size: var(--text-sm); border-style: dashed; }
+.more:hover { border-style: solid; }
+.chip :global(.num) { color: var(--text-3); font-size: var(--text-xs); }
+.tip {
+  position: absolute; left: 50%; top: calc(100% + 8px); z-index: 30;
+  width: min(280px, calc(100vw - 32px)); padding: var(--space-3) var(--space-4);
+  display: flex; flex-direction: column; gap: 6px;
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--surface-2) 92%, black);
+  border: 1px solid color-mix(in oklab, var(--tint) 40%, var(--line-2));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  display: none; transform: translateX(-50%); pointer-events: none;
+}
+/* Hidden tips are display:none so they never widen the page; shown ones fade in after a short delay. */
+.wrap:hover .tip, .chip:focus-visible + .tip { display: flex; animation: tipIn 170ms var(--ease-out) 220ms both; }
+@keyframes tipIn { from { opacity: 0; transform: translate(-50%, -4px); } to { opacity: 1; transform: translateX(-50%); } }
+.wrap:nth-child(-n+2) .tip { left: 0; transform: none; animation-name: tipInLeft; }
+@keyframes tipInLeft { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.tipTitle { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text-1); }
+.tipText { color: var(--text-2); font-size: var(--text-sm); line-height: var(--leading-snug); }
+.tipGames { color: var(--tint); font-size: var(--text-xs); line-height: 1.5; }
+/* Touch screens have no hover: never show the floating tip there. */
+@media (hover: none) { .tip { display: none; } }
+/* Narrow screens: chips wrap onto several rows so every category is visible without sideways scrolling. */
+@media (max-width: 640px) {
+  .chips { gap: 6px; }
+  .chip { height: 32px; padding: 0 11px; gap: 6px; font-size: 13px; }
+  .wrap .chip:not([data-active]) :global(.num) { display: none; }
+}

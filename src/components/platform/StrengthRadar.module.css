@@ -1,0 +1,14 @@
+.wrap { display: grid; grid-template-columns: minmax(240px, 360px) 1fr; gap: var(--space-5); align-items: center; padding: var(--space-5); border-radius: var(--radius-lg); border: 1px solid var(--line-1); background: var(--surface-1); }
+.chart { width: 100%; height: auto; overflow: visible; }
+.ring { fill: none; stroke: var(--line-1); stroke-width: 1; }
+.spoke { stroke: var(--line-1); stroke-width: 1; }
+.shape { fill: color-mix(in oklab, var(--accent) 22%, transparent); stroke: var(--accent-strong); stroke-width: 2; stroke-linejoin: round; animation: grow 800ms var(--ease-out) both; transform-origin: 160px 160px; }
+.dot { stroke: var(--surface-1); stroke-width: 1.5; }
+.label { fill: var(--text-2); font-size: 11px; font-family: var(--font-sans, sans-serif); }
+.label[data-off] { fill: var(--text-3); opacity: 0.6; }
+.side { display: grid; gap: var(--space-3); }
+.row { display: grid; gap: 2px; }
+.row b { font-size: var(--text-lg); }
+.note { margin: 0; color: var(--text-3); font-size: var(--text-sm); line-height: 1.45; }
+@keyframes grow { from { transform: scale(0.2); opacity: 0; } }
+@media (max-width: 720px) { .wrap { grid-template-columns: 1fr; padding: var(--space-4); } .chart { max-width: 340px; margin: 0 auto; } }

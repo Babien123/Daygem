@@ -1,0 +1,11 @@
+.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--text-1); }
+.mark { flex: none; }
+.today { fill: var(--accent); }
+.word {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 19px;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  transform: translateY(-1px);
+}

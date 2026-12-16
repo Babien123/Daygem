@@ -1,0 +1,9 @@
+.layer { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.ring {
+  position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+  --ring: var(--accent);
+  background: radial-gradient(circle, color-mix(in oklab, var(--ring) 38%, transparent) 0%, color-mix(in oklab, var(--ring) 14%, transparent) 45%, transparent 70%);
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--ring) 55%, transparent);
+  animation: ring 520ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+@keyframes ring { from { transform: scale(0.25); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }

@@ -1,0 +1,37 @@
+.game { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.pad {
+  position: relative; display: grid; place-items: center; width: min(100%, 340px, 42dvh); aspect-ratio: 1; margin: 0 auto;
+  border-radius: 50%; border: 1px solid color-mix(in oklab, var(--cat-sound) 40%, var(--line-2)); cursor: pointer; overflow: hidden;
+  background: radial-gradient(60% 60% at 50% 40%, color-mix(in oklab, var(--cat-sound) 22%, #1d1a22), #121116 75%);
+  box-shadow: 0 20px 60px -20px color-mix(in oklab, var(--cat-sound) 40%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: var(--text-1); touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
+  transition: transform 90ms var(--ease-out);
+}
+.pad:active:not(:disabled) { transform: scale(0.97); }
+.pad:disabled { cursor: default; }
+.pad[data-phase="ready"] { animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: 0 20px 70px -14px color-mix(in oklab, var(--cat-sound) 65%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.06); } }
+.pad[data-phase="tap"] { border-color: var(--cat-sound); }
+.core { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 12%; text-align: center; pointer-events: none; }
+.big { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 1rem + 2vw, 2.2rem); }
+.small { color: var(--text-2); font-size: var(--text-sm); }
+.count { font-family: var(--font-display); font-weight: 800; font-size: clamp(3.5rem, 2rem + 6vw, 6rem); line-height: 1; color: var(--cat-sound); }
+.pulse { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--cat-sound) 55%, transparent), transparent 70%); animation: pulse 420ms var(--ease-out) forwards; pointer-events: none; }
+.pulse[data-accent] { background: radial-gradient(circle, color-mix(in oklab, #fff 60%, var(--cat-sound)), transparent 70%); }
+@keyframes pulse { from { opacity: 1; transform: scale(0.6); } to { opacity: 0; transform: scale(1.15); } }
+.ripple { position: absolute; left: 50%; top: 50%; width: 30%; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--cat-sound); transform: translate(-50%, -50%); animation: ripple 520ms var(--ease-out) forwards; pointer-events: none; }
+@keyframes ripple { from { opacity: 0.9; } to { opacity: 0; width: 110%; } }
+.track { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; height: 56px; }
+.slot { position: relative; border-radius: var(--radius-md); background: var(--surface-1); border: 1px solid var(--line-1); transition: background 160ms, border-color 160ms; overflow: hidden; }
+.slot[data-filled] { background: color-mix(in oklab, var(--cat-sound) 28%, var(--surface-1)); border-color: color-mix(in oklab, var(--cat-sound) 60%, transparent); animation: fill 220ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes fill { from { transform: scale(0.85); } }
+.line { position: absolute; left: 50%; top: 8px; bottom: 8px; width: 2px; margin-left: -1px; background: var(--line-3); border-radius: 1px; }
+.dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; animation: drop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.dot[data-tone="good"] { background: var(--success); box-shadow: 0 0 12px color-mix(in oklab, var(--success) 70%, transparent); }
+.dot[data-tone="ok"] { background: var(--warning); }
+.dot[data-tone="off"] { background: var(--danger); }
+@keyframes drop { from { opacity: 0; transform: translateY(-16px) scale(0.4); } }
+.missMark { position: absolute; inset: 0; display: grid; place-items: center; color: var(--danger); font-weight: 700; animation: drop 360ms var(--ease-out) both; }
+.footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 46px; flex-wrap: wrap; }
+.hint { color: var(--text-3); font-size: var(--text-sm); }
+.next { height: 44px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-md); background: var(--text-1); color: var(--text-inverse); font-weight: 600; cursor: pointer; }

@@ -1,0 +1,57 @@
+.game { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.good { color: var(--success); font-weight: 600; }
+.bad { color: var(--danger); font-weight: 600; }
+.lives { display: flex; justify-content: center; gap: 8px; }
+.life { width: 12px; height: 12px; border-radius: 50%; background: var(--surface-3); transition: background 300ms; }
+.life[data-on="true"] { background: var(--cat-sound); box-shadow: 0 0 10px color-mix(in oklab, var(--cat-sound) 60%, transparent); }
+.stage {
+  position: relative; display: grid; place-items: center; height: clamp(150px, 24dvh, 210px); border-radius: var(--radius-xl); border: 1px solid var(--line-1); overflow: hidden;
+  background: radial-gradient(70% 80% at 50% 45%, color-mix(in oklab, var(--cat-sound) 12%, transparent), transparent 70%), var(--surface-inset);
+}
+.stage[data-phase="cleared"] { animation: okf 520ms var(--ease-out); border-color: color-mix(in oklab, var(--success) 55%, transparent); }
+.stage[data-phase="missed"] { animation: badf 420ms var(--ease-out); border-color: color-mix(in oklab, var(--danger) 55%, transparent); }
+@keyframes okf { from { box-shadow: inset 0 0 0 3px var(--success), inset 0 0 60px color-mix(in oklab, var(--success) 30%, transparent); } }
+@keyframes badf { from { box-shadow: inset 0 0 0 3px var(--danger); } 30% { transform: translateX(-5px); } 60% { transform: translateX(4px); } }
+.eq { display: flex; align-items: center; gap: 6px; height: 70px; }
+.eq span { width: 8px; height: 14px; border-radius: 4px; background: var(--surface-3); transition: background 200ms; }
+.eq[data-on] span { background: var(--cat-sound); animation: bar 360ms ease-out both; }
+@keyframes bar { 30% { height: 64px; } }
+.progress { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 6px; }
+.progress span { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-3); transition: background 160ms, transform 160ms; }
+.progress span[data-done] { background: var(--cat-sound); transform: scale(1.15); }
+.start { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 34px; border-radius: var(--radius-xl); border: 1px solid color-mix(in oklab, var(--cat-sound) 50%, transparent); background: color-mix(in oklab, var(--cat-sound) 14%, var(--surface-1)); color: var(--text-1); cursor: pointer; max-width: 90%; animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: 0 0 40px -6px color-mix(in oklab, var(--cat-sound) 60%, transparent); } }
+.startBig { font-family: var(--font-display); font-weight: 700; font-size: var(--text-2xl); }
+.startSmall { color: var(--text-2); font-size: var(--text-sm); text-align: center; }
+.keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(6px, 1.6vw, 12px); height: clamp(130px, 24dvh, 200px); }
+.key {
+  --c: #8b7cf6;
+  position: relative; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; overflow: hidden;
+  border-radius: 14px 14px 18px 18px; border: 1px solid color-mix(in oklab, var(--c) 45%, var(--line-2)); cursor: pointer;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--c) 22%, #1d1d24), color-mix(in oklab, var(--c) 8%, #141418));
+  color: var(--text-2); touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none;
+  transition: transform 90ms var(--ease-out), filter 140ms;
+}
+.key[data-k="0"] { --c: #f08bb4; }
+.key[data-k="1"] { --c: #f0c866; }
+.key[data-k="2"] { --c: #6dd39a; }
+.key[data-k="3"] { --c: #6cc2c9; }
+.key[data-k="4"] { --c: #8b7cf6; }
+.key:disabled { cursor: default; }
+.key:active:not(:disabled) { transform: translateY(2px) scale(0.98); }
+.key:hover:not(:disabled) { filter: brightness(1.15); }
+.keyName { position: relative; z-index: 1; font-family: var(--font-mono); font-size: 12px; }
+.glow { position: absolute; inset: 0; background: radial-gradient(90% 70% at 50% 40%, var(--c), transparent 80%); animation: glow 480ms var(--ease-out) forwards; }
+@keyframes glow { from { opacity: 1; } to { opacity: 0; } }
+.key[data-lit="play"], .key[data-lit="tap"] { transform: translateY(2px); box-shadow: 0 0 30px -4px var(--c); color: #fff; }
+.key[data-lit="bad"] { border-color: var(--danger); box-shadow: 0 0 0 2px var(--danger); animation: shake 340ms var(--ease-out); }
+.key[data-lit="bad"] .glow { background: radial-gradient(90% 70% at 50% 40%, var(--danger), transparent 80%); }
+.key[data-lit="hint"] { box-shadow: 0 0 0 2px var(--success), 0 0 30px -4px var(--success); }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(3px); } }
+.hint { margin: 0; text-align: center; color: var(--text-3); font-size: var(--text-sm); }
+.centre { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.caption { font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); color: var(--text-2); min-height: 1.4em; animation: cap 300ms var(--ease-out) both; }
+.caption[data-phase="play"] { color: var(--text-1); }
+.caption[data-phase="cleared"] { color: var(--success); }
+.caption[data-phase="missed"] { color: var(--danger); }
+@keyframes cap { from { opacity: 0; transform: translateY(6px); } }

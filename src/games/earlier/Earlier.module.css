@@ -1,0 +1,43 @@
+.game { width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.bad { color: var(--danger); font-weight: 600; }
+.pair { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.card {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-4); min-height: clamp(190px, 30dvh, 260px); padding: var(--space-5);
+  text-align: left; border-radius: var(--radius-xl); border: 1px solid var(--line-3); color: var(--text-1); cursor: pointer;
+  background: radial-gradient(90% 70% at 20% 0%, color-mix(in oklab, var(--cat-knowledge) 12%, transparent), transparent 70%), linear-gradient(180deg, #212128, #18181e);
+  animation: deal 420ms var(--ease-out) both; transition: transform 140ms var(--ease-out), border-color 180ms, opacity 240ms, background 240ms;
+}
+@keyframes deal { from { transform: translateY(14px) scale(0.97); opacity: 0; } }
+.card:hover:not(:disabled) { border-color: var(--cat-knowledge); transform: translateY(-2px); }
+.card:active:not(:disabled) { transform: scale(0.985); }
+.card:disabled { cursor: default; }
+.text { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.15rem, 0.9rem + 1vw, 1.5rem); line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+.year { font-family: var(--font-mono); font-size: var(--text-xl); color: var(--text-3); letter-spacing: 0.06em; }
+.year[data-shown] { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 1.2rem + 2vw, 2.4rem); color: var(--text-1); letter-spacing: -0.01em; animation: roll 420ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
+@keyframes roll { from { transform: translateY(12px); opacity: 0; filter: blur(4px); } }
+.tag { position: absolute; bottom: 18px; right: 16px; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); }
+.card[data-state="first"] { border-color: var(--success); background: radial-gradient(90% 70% at 20% 0%, color-mix(in oklab, var(--success) 18%, transparent), transparent 70%), linear-gradient(180deg, #1d2621, #17191a); }
+.card[data-state="first"] .tag { background: var(--success); color: #07140d; }
+.card[data-state="first"][data-picked] { animation: ok 560ms var(--ease-out); }
+@keyframes ok { 40% { transform: scale(1.025); box-shadow: 0 0 0 5px color-mix(in oklab, var(--success) 30%, transparent), 0 0 44px color-mix(in oklab, var(--success) 35%, transparent); } }
+.card[data-state="later"] { opacity: 0.7; }
+.card[data-wrong] { opacity: 1; border-color: var(--danger); animation: shake 380ms var(--ease-out); }
+.card[data-wrong] .tag { background: var(--danger); color: #1a0707; }
+@keyframes shake { 25% { transform: translateX(-6px); } 55% { transform: translateX(5px); } 80% { transform: translateX(-2px); } }
+.or {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; white-space: nowrap;
+  padding: 6px 12px; border-radius: 999px; background: var(--surface-1, #121216); border: 1px solid var(--line-2);
+  font-family: var(--font-mono); font-size: 12px; color: var(--text-2); pointer-events: none;
+}
+.pair[data-phase="reveal"] .or { color: var(--cat-knowledge); border-color: color-mix(in oklab, var(--cat-knowledge) 50%, transparent); animation: roll 360ms var(--ease-out) both; }
+.gapBar { display: flex; gap: 4px; justify-content: center; }
+.gapBar span { height: 4px; border-radius: 2px; background: var(--surface-3); width: calc(10px + var(--w, 0px)); }
+.gapBar span:nth-child(1) { --w: 30px; } .gapBar span:nth-child(2) { --w: 26px; } .gapBar span:nth-child(3) { --w: 22px; } .gapBar span:nth-child(4) { --w: 18px; } .gapBar span:nth-child(5) { --w: 15px; }
+.gapBar span:nth-child(6) { --w: 12px; } .gapBar span:nth-child(7) { --w: 9px; } .gapBar span:nth-child(8) { --w: 6px; } .gapBar span:nth-child(9) { --w: 3px; } .gapBar span:nth-child(10) { --w: 0px; }
+.gapBar span[data-state="done"] { background: color-mix(in oklab, var(--cat-knowledge) 55%, var(--surface-3)); }
+.gapBar span[data-state="now"] { background: var(--cat-knowledge); }
+.hint { margin: 0; text-align: center; color: var(--text-3); font-size: var(--text-sm); }
+@media (max-width: 560px) {
+  .pair { grid-template-columns: 1fr; gap: var(--space-3); }
+  .card { min-height: 128px; padding: var(--space-4); gap: var(--space-2); }
+}

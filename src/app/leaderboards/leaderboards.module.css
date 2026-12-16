@@ -1,0 +1,14 @@
+.head { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-8); }
+.title { font-size: var(--text-4xl); }
+.lead { color: var(--text-2); font-size: var(--text-lg); }
+.tabsRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); }
+.tabs { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-1); border: 1px solid var(--line-1); border-radius: var(--radius-md); }
+.tab {
+  height: 32px; padding: 0 14px; display: inline-flex; align-items: center;
+  border-radius: 7px; font-size: var(--text-sm); color: var(--text-2);
+  transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+.tab:hover { color: var(--text-1); }
+.tab[aria-current="page"] { background: var(--surface-3); color: var(--text-1); box-shadow: var(--shadow-1); }
+.leagues { color: var(--text-2); font-size: var(--text-sm); }
+.leagues:hover { color: var(--text-1); }

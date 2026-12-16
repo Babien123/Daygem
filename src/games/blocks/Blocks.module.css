@@ -1,0 +1,47 @@
+.game { width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.stage {
+  --blocks-floor: #15151b; --blocks-grid: #2a2a33; --blocks-edge: #0c1416;
+  --blocks-top: color-mix(in oklab, var(--cat-spatial) 88%, white 12%);
+  --blocks-right: color-mix(in oklab, var(--cat-spatial) 62%, #0a0a0d);
+  --blocks-left: color-mix(in oklab, var(--cat-spatial) 38%, #0a0a0d);
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-3);
+  border-radius: var(--radius-xl); border: 1px solid var(--line-1);
+  background: radial-gradient(70% 70% at 50% 35%, color-mix(in oklab, var(--cat-spatial) 10%, transparent), transparent 70%), var(--surface-inset);
+  transition: border-color 220ms;
+}
+.stage[data-tone="right"] { border-color: color-mix(in oklab, var(--success) 60%, transparent); }
+.stage[data-tone="wrong"] { border-color: color-mix(in oklab, var(--danger) 55%, transparent); }
+.stack { width: min(100%, 340px, 34dvh); height: auto; display: block; }
+.stack :global(.cube) { animation: stack 340ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+@keyframes stack { from { transform: translateY(-14px); opacity: 0; } }
+.answer { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; }
+.answer b { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 1.6rem + 2vw, 2.6rem); line-height: 1; }
+.answer span { font-size: var(--text-sm); color: var(--text-2); }
+.answer[data-tone="right"] b { color: var(--success); }
+.answer[data-tone="wrong"] b { color: var(--danger); }
+.typed { color: var(--text-1); }
+.turn { position: absolute; top: 10px; right: 10px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: #17171c; color: var(--text-2); font-weight: 600; font-size: var(--text-sm); cursor: pointer; }
+.turn:hover { border-color: var(--cat-spatial); color: var(--text-1); }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.key { height: 50px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: linear-gradient(180deg, #222229, #1a1a20); color: var(--text-1); font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); cursor: pointer; transition: transform 80ms, opacity 120ms; }
+.key:active:not(:disabled) { transform: scale(0.95); }
+.key[data-k="✓"] { background: var(--cat-spatial); color: #061416; border-color: transparent; }
+.key:disabled { opacity: 0.4; cursor: default; }
+.footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 48px; flex-wrap: wrap; }
+.note { color: var(--text-2); font-size: var(--text-sm); }
+.next { height: 44px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-md); background: var(--text-1); color: var(--text-inverse); font-weight: 600; cursor: pointer; margin-left: auto; }
+@media (max-height: 720px) { .key { height: 42px; } }
+
+.play { display: flex; flex-direction: column; gap: var(--space-3); }
+.side { display: flex; flex-direction: column; gap: var(--space-3); }
+/* Desktop: a much bigger stack, with the keypad beside it instead of under it. */
+@media (min-width: 900px) and (min-height: 640px) {
+  .game { max-width: 940px; }
+  .play { display: grid; grid-template-columns: minmax(0, 1fr) 260px; align-items: stretch; gap: var(--space-4); }
+  .stage { justify-content: center; padding: var(--space-6) var(--space-5) var(--space-4); }
+  .stack { width: min(100%, 600px, 58dvh); }
+  .side { justify-content: center; }
+  .key { height: 64px; font-size: var(--text-2xl, 1.6rem); }
+  .footer { flex-direction: column; align-items: stretch; }
+  .footer .next { margin-left: 0; height: 52px; }
+}

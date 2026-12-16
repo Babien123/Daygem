@@ -1,0 +1,104 @@
+.game { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+
+.stage {
+  padding: clamp(40px, 9vw, 72px) clamp(12px, 4vw, 40px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-1);
+  background:
+    radial-gradient(70% 90% at 50% 50%, rgba(139, 124, 246, 0.06), transparent 70%),
+    var(--surface-inset);
+}
+.row {
+  --gap: clamp(8px, 2vw, 14px);
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  column-gap: var(--gap);
+  max-width: calc(var(--n) * 128px);
+  margin: 0 auto;
+  perspective: 900px;
+}
+
+.tile {
+  grid-area: 1 / 1;
+  position: relative;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  translate: calc(var(--slot) * (100% + var(--gap))) 0;
+  transition: translate var(--swap) var(--ease-in-out);
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+.tile:not(:disabled) { cursor: pointer; }
+.tile:focus-visible { outline: none; }
+.tile:focus-visible .front,
+.tile:focus-visible .back { box-shadow: var(--focus-ring); }
+
+/* Arc: the tile moving right rides over, the one moving left ducks under. */
+.arc { position: absolute; inset: 0; display: block; }
+.arc[data-dir="up"] { animation: arcUp var(--swap) var(--ease-in-out) both; z-index: 2; }
+.arc[data-dir="down"] { animation: arcDown var(--swap) var(--ease-in-out) both; }
+@keyframes arcUp { 50% { transform: translateY(calc(-18% - var(--dist) * 6%)) scale(1.04); } }
+@keyframes arcDown { 50% { transform: translateY(calc(18% + var(--dist) * 6%)) scale(0.96); } }
+
+.flip {
+  position: absolute; inset: 0; display: block;
+  transform-style: preserve-3d;
+  transition: transform 420ms var(--ease-out);
+  transform: rotateY(180deg);
+}
+.flip[data-up="true"] { transform: none; }
+.front, .back {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  border-radius: var(--radius-md);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.front {
+  background: linear-gradient(180deg, #1c1c22, #141418);
+  border: 1px solid var(--line-2);
+}
+.back {
+  transform: rotateY(180deg);
+  border: 1px solid var(--line-2);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%),
+    repeating-linear-gradient(45deg, color-mix(in oklab, var(--accent) 14%, transparent) 0 2px, transparent 2px 9px),
+    radial-gradient(90% 70% at 50% 30%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 70%),
+    #1b1a24;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.9);
+}
+.back::after {
+  content: "";
+  width: 22%;
+  aspect-ratio: 1;
+  border: 1.5px solid color-mix(in oklab, var(--accent) 65%, #fff);
+  border-radius: 3px;
+  transform: rotate(45deg);
+  box-shadow: 0 0 14px color-mix(in oklab, var(--accent) 45%, transparent);
+}
+.row[data-phase="pick"] .tile:hover .back { border-color: var(--accent-line); background-color: #1f1f27; }
+.row[data-phase="pick"] .tile:active .flip { transform: rotateY(180deg) scale(0.97); }
+
+.gem { width: 62%; height: auto; filter: drop-shadow(0 6px 16px rgba(139, 124, 246, 0.45)); animation: gemIn 420ms var(--ease-out) both; }
+@keyframes gemIn { from { transform: scale(0.6); opacity: 0; } }
+
+.tile[data-state="gem"] .front { border-color: var(--accent); box-shadow: var(--accent-glow); }
+.tile[data-state="gem"][data-picked="true"] .front { border-color: var(--success); box-shadow: 0 0 0 1px var(--success), 0 8px 28px -8px rgba(79, 191, 139, 0.5); }
+.tile[data-state="wrong"] .front { border-color: var(--danger); }
+.tile[data-state="other"] .front { opacity: 0.55; }
+
+.key { position: absolute; left: 0; right: 0; bottom: -26px; text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); opacity: 0; transition: opacity var(--dur-2); }
+.row[data-phase="pick"] .key { opacity: 1; }
+@media (hover: none) { .key { display: none; } }
+
+.footer { min-height: 40px; display: flex; justify-content: center; align-items: center; text-align: center; }
+.hint { color: var(--text-3); font-size: var(--text-sm); }
+.combo { color: var(--accent-strong); font-family: var(--font-mono); font-size: var(--text-sm); }
+
+@media (prefers-reduced-motion: reduce) {
+  .arc[data-dir] { animation: none; }
+}

@@ -1,0 +1,126 @@
+/*
+ * Daygem design tokens.
+ * Every visual value in the product comes from here. Components never hard-code
+ * colours, sizes or durations. Change the brand by changing this file.
+ */
+:root {
+  /* Surfaces: four steps from page to raised. */
+  --surface-0: #09090b;  /* page */
+  --surface-1: #111114;  /* section / card */
+  --surface-2: #17171b;  /* raised card, input */
+  --surface-3: #1e1e23;  /* hover, popover */
+  --surface-inset: #0c0c0f;
+
+  /* Lines */
+  --line-1: rgba(255, 255, 255, 0.06);
+  --line-2: rgba(255, 255, 255, 0.10);
+  --line-3: rgba(255, 255, 255, 0.16);
+
+  /* Text */
+  --text-1: #f4f4f6;   /* primary */
+  --text-2: #a3a3ad;   /* secondary */
+  --text-3: #6b6b76;   /* tertiary, captions */
+  --text-inverse: #0b0b0d;
+
+  /* Accent: violet. Used for "yours" and "live" only. */
+  --accent: #8b7cf6;
+  --accent-strong: #a597ff;
+  --accent-dim: rgba(139, 124, 246, 0.14);
+  --accent-line: rgba(139, 124, 246, 0.38);
+  --accent-glow: 0 0 0 1px rgba(139, 124, 246, 0.35), 0 8px 32px -8px rgba(139, 124, 246, 0.35);
+
+  /* Semantic */
+  --success: #4fbf8b;
+  --success-dim: rgba(79, 191, 139, 0.14);
+  --warning: #e0a54a;
+  --danger: #e5675f;
+  --danger-dim: rgba(229, 103, 95, 0.14);
+
+  /* Category tints (kept low-chroma so the accent stays special) */
+  --cat-geography: #6fa8dc;
+  --cat-estimation: #d9a35b;
+  --cat-memory: #c98bd9;
+  --cat-reaction: #e07a6a;
+  --cat-logic: #7fc4a6;
+  --cat-knowledge: #c7b66a;
+  --cat-observation: #8b7cf6;
+  --cat-strategy: #9aa7c7;
+  --cat-arcade: #e08fb0;
+  --cat-spatial: #6cc2c9;
+  --cat-words: #a8cf6e;
+  --cat-numbers: #f0c866;
+  --cat-sound: #ec6fd6;
+
+  /* Type */
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --text-xs: 0.75rem;    /* 12 */
+  --text-sm: 0.8125rem;  /* 13 */
+  --text-md: 0.9375rem;  /* 15 */
+  --text-lg: 1.0625rem;  /* 17 */
+  --text-xl: 1.375rem;   /* 22 */
+  --text-2xl: 1.75rem;   /* 28 */
+  --text-3xl: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  --text-4xl: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+
+  --leading-tight: 1.08;
+  --leading-snug: 1.3;
+  --leading-normal: 1.55;
+  --tracking-display: -0.025em;
+  --tracking-caps: 0.08em;
+
+  /* Space: 4px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --dur-4: 600ms;
+
+  /* Layout */
+  --page-max: 1180px;
+  --page-gutter: clamp(16px, 4vw, 32px);
+  --header-h: 60px;
+  --tabbar-h: 64px;
+
+  --focus-ring: 0 0 0 2px var(--surface-0), 0 0 0 4px var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+    --dur-4: 0ms;
+  }
+}
+
+@media (min-width: 1680px) {
+  :root { --page-max: 1320px; }
+}

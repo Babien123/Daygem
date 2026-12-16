@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { createPuzzle, lineCells, match, SIZE, WORDS } from "./logic";
+import { THEMES } from "./themes";
+
+describe("seek", () => {
+  it("hides six theme words, readable along their cells", () => {
+    for (let s = 0; s < 200; s++) {
+      const p = createPuzzle(`s${s}`);
+      expect(p).toEqual(createPuzzle(`s${s}`));
+      expect(p.grid).toHaveLength(SIZE * SIZE);
+      expect(p.placements).toHaveLength(WORDS);
+      for (const pl of p.placements) {
+        expect(p.theme.words).toContain(pl.word);
+        expect(pl.cells.map((c) => p.grid[c]).join("")).toBe(pl.word);
+        expect(lineCells(pl.cells[0]!, pl.cells[pl.cells.length - 1]!)).toEqual(pl.cells);
+      }
+    }
+  });
+  it("matches a selection either way round, once", () => {
+    const p = createPuzzle("x");
+    const pl = p.placements[0]!;
+    expect(match(p, pl.cells, new Set())).toBe(pl);
+    expect(match(p, [...pl.cells].reverse(), new Set())).toBe(pl);
+    expect(match(p, pl.cells, new Set([pl.word]))).toBeNull();
+    expect(lineCells(0, SIZE + 2)).toBeNull();
+  });
+  it("theme words are clean", () => {
+    for (const t of THEMES) for (const w of t.words) expect(w).toMatch(/^[A-Z]{3,9}$/);
+  });
+});

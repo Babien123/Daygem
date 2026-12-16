@@ -1,0 +1,32 @@
+.wrap { display: grid; gap: var(--space-6); }
+.sk { height: 520px; border-radius: var(--radius-lg); }
+.head { display: grid; gap: var(--space-3); }
+.title { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.05; max-width: 22ch; }
+.lead { color: var(--text-2); max-width: 58ch; font-size: var(--text-lg); margin: 0; }
+.pager { display: flex; justify-content: space-between; gap: var(--space-3); }
+.pageLink { color: var(--text-2); font-size: var(--text-sm); text-decoration: none; }
+.pageLink:hover { color: var(--text-1); }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+.tile { display: grid; gap: 4px; padding: var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--line-1); background: var(--surface-1); color: var(--text-1); text-decoration: none; }
+a.tile:hover { border-color: var(--accent-line); }
+.tile b { display: flex; align-items: center; gap: 6px; font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.1; }
+.tile small { font-size: var(--text-lg); color: var(--text-3); }
+.sub { font-size: var(--text-xs); color: var(--text-3); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.card { padding: var(--space-5); border-radius: var(--radius-lg); border: 1px solid var(--line-1); background: var(--surface-1); display: grid; gap: var(--space-3); align-content: start; }
+.h2 { font-size: var(--text-lg); }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.list li { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--text-sm); color: var(--text-3); border-bottom: 1px solid var(--line-1); padding-bottom: var(--space-2); }
+.list b { color: var(--text-1); text-align: right; }
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.bars li { display: grid; grid-template-columns: 130px 1fr 36px; align-items: center; gap: var(--space-3); font-size: var(--text-sm); }
+.barLabel { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
+.barLabel svg { color: var(--c); }
+.barTrack { height: 8px; border-radius: 999px; background: var(--surface-inset); overflow: hidden; }
+.barTrack span { display: block; height: 100%; border-radius: inherit; background: var(--c); animation: grow 700ms var(--ease-out) both; transform-origin: left; }
+.barVal { text-align: right; color: var(--text-1); }
+.muted { margin: 0; color: var(--text-3); font-size: var(--text-xs); }
+.actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+@keyframes grow { from { transform: scaleX(0); } }
+@media (max-width: 860px) { .tiles { grid-template-columns: 1fr 1fr; } .cols { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .bars li { grid-template-columns: 100px 1fr 30px; } .tile b { font-size: var(--text-2xl); } }

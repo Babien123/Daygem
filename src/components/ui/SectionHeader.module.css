@@ -1,0 +1,20 @@
+.row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.title { font-size: var(--text-2xl); margin-top: var(--space-2); }
+.link {
+  display: inline-flex;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  padding: 4px 0;
+  white-space: nowrap;
+  transition: color var(--dur-2) var(--ease-out);
+}
+.link span { transition: transform var(--dur-2) var(--ease-out); }
+.link:hover { color: var(--text-1); }
+.link:hover span { transform: translateX(3px); }

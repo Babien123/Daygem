@@ -1,0 +1,8 @@
+.risk { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); border: 1px solid rgba(255, 164, 92, 0.3); background: linear-gradient(90deg, rgba(255, 140, 60, 0.1), transparent 70%), var(--surface-1); color: var(--text-2); font-size: var(--text-sm); }
+.risk[data-urgent] { border-color: rgba(255, 110, 80, 0.55); background: linear-gradient(90deg, rgba(255, 90, 60, 0.18), transparent 80%), var(--surface-1); animation: pulse 2.4s ease-in-out infinite; }
+.text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.text b { color: var(--text-1); font-weight: 600; }
+.text span { color: var(--text-3); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(255, 110, 80, 0.12); } }
+@media (prefers-reduced-motion: reduce) { .risk { animation: none !important; } }
+@media (max-width: 640px) { .risk { flex-wrap: wrap; } }

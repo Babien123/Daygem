@@ -1,0 +1,4 @@
+.card { display: flex; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); border: 1px solid var(--line-1); background: radial-gradient(120% 140% at 0% 0%, color-mix(in oklab, var(--tint) 14%, transparent), transparent 60%), var(--surface-1); }
+.icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in oklab, var(--tint) 18%, var(--surface-3)); color: var(--tint); }
+.title { font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); margin-top: 2px; }
+.body { margin: 4px 0 0; font-size: var(--text-sm); color: var(--text-2); }

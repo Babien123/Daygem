@@ -1,0 +1,116 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { GameHud } from "@/games/kit/GameHud";
+import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { streakOf, sumPoints } from "@/games/kit/scoring";
+import type { GameViewProps, RoundOutcome } from "@/platform/types";
+import { type Answer, createRounds, ROUND_MS, ROUNDS, scoreAnswer } from "./logic";
+import s from "./Capitals.module.css";
+
+const REGION: Record<string, string> = { europe: "Europe", asia: "Asia", africa: "Africa", americas: "The Americas", oceania: "Oceania", mideast: "Middle East" };
+
+export function CapitalsGame({ seed, onFinish }: GameViewProps) {
+  const rounds = useMemo(() => createRounds(seed), [seed]);
+  const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState<"ask" | "reveal">("ask");
+  const [answers, setAnswers] = useState<Answer[]>([]);
+  const answersRef = useRef<Answer[]>([]);
+  const shownAt = useRef(0);
+  const gameStart = useRef(0);
+  const finished = useRef(false);
+  const r = rounds[index]!;
+
+  const pick = useCallback(
+    (name: string | null) => {
+      if (phase !== "ask") return;
+      const a = scoreAnswer(r, name, performance.now() - shownAt.current, streakOf(answersRef.current, (x) => x.right));
+      answersRef.current = [...answersRef.current, a];
+      setAnswers(answersRef.current);
+      setPhase("reveal");
+    },
+    [phase, r],
+  );
+
+  useEffect(() => {
+    if (index === 0) gameStart.current = performance.now();
+    shownAt.current = performance.now();
+    setPhase("ask");
+    const id = window.setTimeout(() => pick(null), ROUND_MS);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
+
+  const next = useCallback(() => {
+    if (index + 1 < ROUNDS) return setIndex(index + 1);
+    if (finished.current) return;
+    finished.current = true;
+    const all = answersRef.current;
+    onFinish({ score: sumPoints(all), rounds: all.map(({ quality, points }): RoundOutcome => ({ quality, points })), durationMs: Math.round(performance.now() - gameStart.current) });
+  }, [index, onFinish]);
+
+  useEffect(() => {
+    if (phase !== "reveal") return;
+    const id = window.setTimeout(next, answersRef.current[index]?.right ? 1300 : 2400);
+    return () => window.clearTimeout(id);
+  }, [phase, next, index]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const k = Number(e.key);
+      if (phase === "ask" && k >= 1 && k <= 4) pick(r.options[k - 1]!);
+      if (phase === "reveal" && e.key === "Enter") next();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phase, pick, next, r]);
+
+  const a = phase === "reveal" ? answers[index] : undefined;
+  const trapped = a && !a.right && a.picked === r.country.trap;
+
+  return (
+    <div className={s.game}>
+      <GameHud
+        round={index + 1}
+        rounds={ROUNDS}
+        prompt={
+          phase === "ask" ? (
+            "What's the capital?"
+          ) : a?.right ? (
+            <PointsLine points={a.points} parts={["100 right", `${a.speed} speed`]} multiplier={a.multiplier} />
+          ) : (
+            <span className={s.bad}><MissSound />{a?.picked ? "Wrong" : "Time's up"} · it's {r.country.capital}</span>
+          )
+        }
+        score={sumPoints(answers)}
+        timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null}
+      />
+      <div className={s.card} key={`c${index}`} data-correct={a ? a.right : undefined} data-testid="capitals-card" data-answer={r.country.capital}>
+        <span className={s.region}>{REGION[r.country.region]}</span>
+        <span className={s.country}>{r.country.name}</span>
+        <span className={s.tier} aria-label={`Difficulty ${r.country.tier} of 3`}>
+          {[1, 2, 3].map((t) => (
+            <span key={t} data-on={t <= r.country.tier} />
+          ))}
+        </span>
+        {phase === "reveal" && (
+          <span className={s.note}>
+            {a?.right ? `${r.country.capital} it is.` : trapped ? `${a!.picked} is famous, but the capital is ${r.country.capital}.` : `The capital of ${r.country.name} is ${r.country.capital}.`}
+          </span>
+        )}
+      </div>
+      <div className={s.options} key={`o${index}`}>
+        {r.options.map((o, k) => {
+          const state = phase === "ask" ? "idle" : o === r.country.capital ? "answer" : o === a?.picked ? "picked" : "dim";
+          return (
+            <button key={o} type="button" className={s.opt} data-state={state} onClick={() => pick(o)} disabled={phase !== "ask"} style={{ animationDelay: `${120 + k * 50}ms` }}>
+              <span className={s.key}>{k + 1}</span>
+              {o}
+            </button>
+          );
+        })}
+      </div>
+      <p className={s.hint}>Watch out for famous cities that aren&apos;t capitals. Keys 1–4 work too.</p>
+    </div>
+  );
+}

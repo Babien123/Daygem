@@ -1,0 +1,65 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { FxLayer } from "@/components/platform/FxLayer";
+import { SoundToggle } from "@/components/platform/SoundToggle";
+import { Icon } from "@/components/ui/Icon";
+import { Snowflake } from "@/components/ui/Glyphs";
+import { StreakFlame } from "@/components/ui/StreakFlame";
+import { useToday } from "@/platform/hooks";
+import { useStreak } from "@/platform/useSocial";
+import { Logo } from "./Logo";
+import { isActive, NAV } from "./nav";
+import s from "./Header.module.css";
+
+export function Header() {
+  const pathname = usePathname();
+  const today = useToday();
+  const st = useStreak();
+  const streak = st?.current ?? 0;
+
+  return (
+    <header className={s.header}>
+      <div className={s.inner}>
+        <Link href="/" className={s.brand} aria-label="Home">
+          <Logo />
+        </Link>
+
+        <nav className={s.nav} aria-label="Main">
+          {NAV.filter((n) => n.href !== "/profile").map((n) => (
+            <Link key={n.href} href={n.href} className={s.link} data-active={isActive(pathname, n.href) || undefined}>
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className={s.right}>
+          <span className={`${s.chip} num`} title="Today's puzzle number">
+            {today ? `No. ${today.puzzle}` : <span className={`skeleton ${s.chipSkel}`} />}
+          </span>
+          <Link
+            href="/daily"
+            className={`${s.chip} ${streak ? s.streakOn : ""} ${st?.atRisk ? s.atRisk : ""} num`}
+            title={st ? `${streak}-day streak${st.atRisk ? ", play today to keep it" : ""} · freeze ${st.freezeReady ? "ready" : "used this week"}` : "Daily streak"}
+            data-testid="header-streak"
+          >
+            <StreakFlame streak={streak} size={15} risk={!!st?.atRisk} /> {streak}
+            {st && !st.freezeReady && <Snowflake size={11} className={s.frozenMark} />}
+            <span className="sr-only"> day streak</span>
+          </Link>
+          <SoundToggle className={`${s.avatar} ${s.sound}`} />
+          <Link
+            href="/profile"
+            className={s.avatar}
+            aria-label="Your profile"
+            data-active={isActive(pathname, "/profile") || undefined}
+          >
+            <Icon name="profile" size={18} />
+          </Link>
+        </div>
+      </div>
+      <FxLayer />
+    </header>
+  );
+}

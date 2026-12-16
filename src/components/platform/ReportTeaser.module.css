@@ -1,0 +1,6 @@
+.teaser { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--accent-line); background: linear-gradient(90deg, var(--accent-dim), transparent 75%), var(--surface-1); color: var(--text-2); text-decoration: none; font-size: var(--text-sm); transition: transform 150ms; }
+.teaser:hover { transform: translateY(-1px); }
+.icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--surface-3); color: var(--accent-strong); flex: none; }
+.text { display: grid; gap: 2px; flex: 1; }
+.text b { color: var(--text-1); }
+.arrow { color: var(--accent-strong); }

@@ -1,0 +1,22 @@
+.sk { height: 220px; border-radius: var(--radius-lg); }
+.table { border: 1px solid var(--line-1); border-radius: var(--radius-lg); overflow: hidden; }
+.row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto 80px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface-1);
+  scroll-margin-top: calc(var(--header-h) + 24px);
+}
+.row + .row { border-top: 1px solid var(--line-1); }
+.row:target { background: var(--surface-2); }
+.idx { color: var(--text-3); font-size: var(--text-sm); }
+.name { font-weight: 500; }
+.row[data-state="locked"] .name { color: var(--text-3); }
+.pattern { display: flex; align-items: center; gap: var(--space-4); font-size: 12px; letter-spacing: 1px; }
+.again { font-size: var(--text-sm); letter-spacing: 0; color: var(--accent-strong); white-space: nowrap; }
+.again:hover { color: var(--text-1); }
+.score { text-align: right; font-size: var(--text-lg); }
+.totalRow { background: var(--surface-inset); }
+.totalRow .score { color: var(--accent-strong); font-size: var(--text-xl); }

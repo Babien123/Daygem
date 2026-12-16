@@ -1,0 +1,124 @@
+.game { width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+
+.mapWrap {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-2);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(139, 124, 246, 0.05), transparent 60%),
+    var(--surface-inset);
+}
+.map { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 520; }
+.land path { fill: #22222a; stroke: #34343d; stroke-width: 0.6; stroke-linejoin: round; transition: fill 500ms var(--ease-out); }
+.land path[data-guessed] { fill: var(--fill); stroke: rgba(0, 0, 0, 0.35); }
+.land path[data-last] { animation: land 700ms var(--ease-out); }
+.land path[data-target] { fill: var(--accent); stroke: #fff; stroke-width: 1.2; animation: found 1.4s var(--ease-in-out) infinite; }
+@keyframes land { from { fill: #fff; } }
+@keyframes found { 50% { fill: var(--accent-strong); } }
+
+.toast {
+  position: absolute; left: var(--space-3); bottom: var(--space-3);
+  display: grid; grid-template-columns: auto auto; grid-template-areas: "name arrow" "km arrow" "word word";
+  column-gap: var(--space-4); row-gap: 2px; align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: rgba(12, 12, 15, 0.9);
+  border: 1px solid color-mix(in oklab, var(--heat) 55%, transparent);
+  box-shadow: 0 0 40px -12px var(--heat);
+  backdrop-filter: blur(8px);
+  animation: toast 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes toast { from { transform: translateY(12px) scale(0.94); opacity: 0; } }
+.toastName { grid-area: name; font-weight: 600; font-size: var(--text-sm); color: var(--text-2); }
+.toastKm { grid-area: km; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 650; color: var(--heat); letter-spacing: -0.02em; line-height: 1.1; }
+.toastWord { grid-area: word; font-size: var(--text-xs); color: var(--text-3); }
+.arrow {
+  grid-area: arrow;
+  width: 40px; height: 40px; display: grid; place-items: center;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--heat) 20%, transparent);
+  color: var(--heat);
+  font-size: 22px; font-weight: 700;
+  transition: transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.inputRow { display: flex; gap: var(--space-2); }
+.inputBox { position: relative; flex: 1; }
+.input {
+  width: 100%; height: 52px; padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font: inherit; font-size: var(--text-lg);
+  outline: none;
+  transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.input:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-dim); }
+.input::placeholder { color: var(--text-3); }
+.options {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 5;
+  margin: 0; padding: 4px; list-style: none;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-2);
+  background: var(--surface-3);
+  box-shadow: var(--shadow-2);
+}
+.option {
+  width: 100%; padding: 10px 12px; border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--text-1); font: inherit; text-align: left; cursor: pointer;
+}
+.option[data-active="true"], .option:hover { background: var(--accent-dim); }
+.go {
+  height: 52px; padding: 0 var(--space-6);
+  border: 0; border-radius: var(--radius-md);
+  background: var(--text-1); color: var(--text-inverse);
+  font-weight: 600; font-size: var(--text-md); cursor: pointer;
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.go:disabled { opacity: 0.35; cursor: not-allowed; }
+.go:active:not(:disabled) { transform: scale(0.98); }
+
+.done {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-2);
+  animation: rise var(--dur-3) var(--ease-out) both;
+}
+.done[data-found="true"] { border-color: var(--accent-line); background: var(--accent-dim); }
+.doneTitle { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 650; letter-spacing: -0.02em; }
+.doneSub { color: var(--text-2); flex: 1; }
+
+.meta { min-height: 24px; display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
+.hint { color: var(--text-3); font-size: var(--text-sm); }
+.error { color: var(--danger); font-size: var(--text-sm); }
+.giveUp { border: 0; background: none; color: var(--text-3); font: inherit; font-size: var(--text-sm); text-decoration: underline; cursor: pointer; }
+
+.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.row {
+  display: grid; grid-template-columns: 12px minmax(0, 1.2fr) minmax(60px, 1fr) 96px 24px; align-items: center; gap: var(--space-3);
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  border: 1px solid var(--line-1);
+  font-size: var(--text-sm);
+  animation: rise var(--dur-3) var(--ease-out) both;
+}
+.row[data-target] { border-color: var(--accent-line); background: var(--accent-dim); }
+.chip { width: 12px; height: 12px; border-radius: 3px; }
+.rowName { font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar { height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 3px; animation: grow 700ms var(--ease-out) both; transform-origin: left; }
+@keyframes grow { from { transform: scaleX(0); } }
+.rowKm { text-align: right; color: var(--text-2); }
+.rowDir { text-align: center; color: var(--text-2); font-weight: 700; }
+
+@media (max-width: 640px) {
+  .toast { left: var(--space-2); bottom: var(--space-2); padding: var(--space-2) var(--space-3); }
+  .toastKm { font-size: var(--text-xl); }
+  .arrow { width: 32px; height: 32px; font-size: 18px; }
+  .row { grid-template-columns: 10px minmax(0, 1.4fr) minmax(40px, 0.8fr) 86px 18px; gap: var(--space-2); }
+  .go { padding: 0 var(--space-4); }
+}

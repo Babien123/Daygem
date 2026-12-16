@@ -1,0 +1,29 @@
+.game { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.perfect { color: #b9f5d4; font-weight: 800; text-shadow: 0 0 16px rgba(91, 217, 154, 0.7); }
+.field {
+  position: relative; display: flex; flex-direction: column; justify-content: center; gap: var(--space-5); width: 100%; min-height: min(46dvh, 340px); padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-xl); border: 1px solid var(--line-2); cursor: pointer; color: inherit; font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(90% 70% at 50% 0%, color-mix(in oklab, var(--cat-reaction) 14%, transparent), transparent 70%), linear-gradient(180deg, #131318, #0c0c10);
+  transition: border-color 200ms, box-shadow 200ms;
+}
+.field[data-result="perfect"] { border-color: var(--success); box-shadow: 0 0 60px -14px color-mix(in oklab, var(--success) 80%, transparent); }
+.field[data-result="hit"] { border-color: color-mix(in oklab, var(--success) 60%, transparent); }
+.field[data-result="miss"] { border-color: color-mix(in oklab, var(--danger) 70%, transparent); animation: shake 320ms; }
+@keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+.track { position: relative; height: 64px; border-radius: 16px; background: linear-gradient(180deg, #1d1d24, #17171c); box-shadow: inset 0 0 0 1px var(--line-2), inset 0 6px 18px rgba(0, 0, 0, 0.5); animation: in 300ms var(--ease-out) both; }
+@keyframes in { from { opacity: 0; transform: scaleX(0.94); } }
+.zone { position: absolute; top: 6px; bottom: 6px; border-radius: 10px; background: linear-gradient(180deg, rgba(79, 191, 139, 0.55), rgba(79, 191, 139, 0.3)); box-shadow: 0 0 24px -4px rgba(79, 191, 139, 0.6), inset 0 0 0 1px rgba(185, 245, 212, 0.5); transition: left 300ms, width 300ms; }
+.center { position: absolute; left: 50%; top: 4px; bottom: 4px; width: 2px; transform: translateX(-50%); background: rgba(240, 255, 245, 0.9); border-radius: 2px; }
+.needle { position: absolute; top: -10px; bottom: -10px; width: 4px; transform: translateX(-50%); border-radius: 4px; background: #fff; box-shadow: 0 0 14px 2px rgba(255, 255, 255, 0.7), 0 0 30px rgba(255, 255, 255, 0.3); pointer-events: none; }
+.field[data-phase="stopped"] .needle { box-shadow: none; opacity: 0; }
+.mark { position: absolute; top: -14px; bottom: -14px; width: 4px; transform: translateX(-50%); border-radius: 4px; background: #fff; animation: thunk 360ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.field[data-result="miss"] .mark { background: var(--danger); }
+.field[data-result="perfect"] .mark { background: #b9f5d4; box-shadow: 0 0 20px #5bd99a; }
+@keyframes thunk { from { transform: translateX(-50%) scaleY(1.5); } }
+.pips { display: flex; justify-content: center; gap: 6px; }
+.pips span { width: 22px; height: 6px; border-radius: 3px; background: var(--surface-3); }
+.pips span[data-state="now"] { background: var(--text-2); }
+.pips span[data-state="hit"] { background: var(--success); }
+.pips span[data-state="perfect"] { background: #b9f5d4; box-shadow: 0 0 8px #5bd99a; }
+.pips span[data-state="miss"] { background: var(--danger); }
+.tapHint { text-align: center; color: var(--text-3); font-size: var(--text-sm); min-height: 20px; }

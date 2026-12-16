@@ -1,0 +1,47 @@
+.game { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.bad { color: var(--danger); font-weight: 600; }
+.strip {
+  display: flex; justify-content: center; gap: clamp(10px, 3vw, 28px);
+  padding: clamp(14px, 3vw, 24px); border-radius: var(--radius-xl); border: 1px solid var(--line-1);
+  background: radial-gradient(80% 100% at 50% 0%, color-mix(in oklab, var(--cat-spatial) 9%, transparent), transparent 70%), var(--surface-inset);
+}
+.frame { position: relative; width: clamp(88px, 24vw, 170px); animation: in 380ms var(--ease-out) both; }
+@keyframes in { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+.stepNo { position: absolute; left: -4px; top: -6px; z-index: 3; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); border: 1px solid var(--line-2); font-family: var(--font-mono); font-size: 11px; color: var(--text-2); }
+.sheetArea { position: relative; aspect-ratio: 1; perspective: 600px; }
+.ghost { position: absolute; border: 1px dashed rgba(255, 255, 255, 0.08); border-radius: 4px; }
+.paper { position: absolute; background: linear-gradient(160deg, #f3f1ec, #d9d5cc); border-radius: 3px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+.thick { box-shadow: 2px 2px 0 #b9b4a9, 4px 4px 0 #9d988e, 0 10px 20px rgba(0, 0, 0, 0.4); }
+.flap { position: absolute; transform-style: preserve-3d; animation: flip 750ms cubic-bezier(0.55, 0.05, 0.3, 1) both; z-index: 2; }
+@keyframes flip { to { transform: var(--flip); } }
+.flapFront, .flapBack { position: absolute; inset: 0; border-radius: 3px; backface-visibility: hidden; }
+.flapFront { background: linear-gradient(160deg, #f3f1ec, #d9d5cc); }
+.flapBack { background: linear-gradient(160deg, #cfcabf, #bdb8ad); transform: rotateY(180deg); }
+.flap[style*="rotateX"] .flapBack { transform: rotateX(180deg); }
+.crease { position: absolute; z-index: 4; pointer-events: none; }
+.crease[data-axis="v"] { width: 0; border-left: 2px dashed var(--cat-spatial); transform: translateX(-1px); animation: fadeOut 300ms ease 1s forwards; }
+.crease[data-axis="h"] { height: 0; border-top: 2px dashed var(--cat-spatial); transform: translateY(-1px); animation: fadeOut 300ms ease 1s forwards; }
+@keyframes fadeOut { to { opacity: 0.25; } }
+.punch { position: absolute; z-index: 5; width: 16%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: #0d0d11; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.8), 0 0 0 2px var(--cat-spatial); animation: punch 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes punch { from { transform: translate(-50%, -50%) scale(0); } }
+.optionsHead { text-align: center; color: var(--text-2); font-size: var(--text-md); min-height: 1.4em; }
+.options { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+@media (max-width: 560px) { .options { grid-template-columns: repeat(2, 1fr); } }
+.opt {
+  position: relative; padding: clamp(8px, 2vw, 14px); border-radius: var(--radius-lg); border: 1px solid var(--line-2);
+  background: var(--surface-1); cursor: pointer; animation: rise 360ms var(--ease-out) both;
+  transition: transform 140ms var(--ease-out), border-color 160ms, background 160ms, opacity 200ms;
+}
+@keyframes rise { from { transform: translateY(10px); opacity: 0; } }
+.opt:hover:not(:disabled) { border-color: var(--cat-spatial); transform: translateY(-2px); }
+.opt:disabled { cursor: default; }
+.key { position: absolute; left: 8px; top: 6px; font-family: var(--font-mono); font-size: 10px; color: var(--text-3); }
+.opt[data-state="answer"] { border-color: var(--success); background: color-mix(in oklab, var(--success) 14%, var(--surface-1)); box-shadow: 0 0 24px color-mix(in oklab, var(--success) 20%, transparent); }
+.opt[data-state="picked"] { border-color: var(--danger); background: color-mix(in oklab, var(--danger) 14%, var(--surface-1)); }
+.opt[data-state="dim"] { opacity: 0.35; }
+.sheet { display: block; width: 100%; aspect-ratio: 1; }
+.sheetPaper { fill: #ecebe6; }
+.sheetCrease { stroke: rgba(0, 0, 0, 0.18); stroke-width: 0.03; stroke-dasharray: 0.12 0.1; }
+.sheetHole { fill: #0d0d11; }
+.next { align-self: center; height: 46px; min-width: 160px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius-md); background: var(--text-1); color: var(--text-inverse); font-weight: 600; cursor: pointer; }
+@media (hover: none) { .key { display: none; } }

@@ -1,0 +1,68 @@
+.game { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.good { color: var(--success); }
+.strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.stripLot { position: relative; height: 40px; display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: var(--surface-1); font-size: var(--text-sm); color: var(--text-2); }
+.stripLot[data-state="now"] { border-color: var(--c); background: color-mix(in oklab, var(--c) 14%, var(--surface-1)); color: var(--text-1); transform: translateY(-2px); }
+.stripLot[data-state="sold"] { opacity: 0.55; }
+.stripWho { position: absolute; top: -6px; right: -4px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; background: var(--surface-3); color: var(--text-1); }
+.stripWho[data-you] { background: var(--accent); }
+
+.lot { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-xl); border: 1px solid color-mix(in oklab, var(--c) 40%, transparent); background: radial-gradient(70% 120% at 0% 50%, color-mix(in oklab, var(--c) 16%, transparent), transparent 70%), var(--surface-inset); animation: slide 420ms cubic-bezier(0.34, 1.3, 0.64, 1) both; }
+@keyframes slide { from { transform: translateX(24px); opacity: 0; } }
+.lotArt { width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(60% 60% at 40% 30%, color-mix(in oklab, var(--c) 22%, #26262e), #16161b); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 40%, transparent); }
+.lotText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lotName { font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); color: var(--text-1); }
+.lotWorth { color: var(--text-2); }
+.setHint { color: var(--c); font-weight: 600; }
+
+.seats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+.seat { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 10px; border-radius: var(--radius-lg); border: 1px solid var(--line-2); background: var(--surface-1); min-width: 0; transition: border-color 200ms, box-shadow 200ms; }
+.seat[data-you] { border-color: color-mix(in oklab, var(--accent) 50%, var(--line-2)); }
+.seat[data-won] { border-color: var(--success); box-shadow: 0 0 24px -8px color-mix(in oklab, var(--success) 70%, transparent); }
+.seatName { font-weight: 700; color: var(--text-1); }
+.seatSub { font-size: 11px; color: var(--text-3); line-height: 1.25; min-height: 28px; }
+.seatCoins { display: inline-flex; align-items: center; gap: 5px; color: #f0c866; font-weight: 700; }
+.coin { width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(60% 60% at 35% 30%, #ffe8a3, #d9a93c); }
+.seatWon { display: flex; flex-wrap: wrap; gap: 3px; min-height: 10px; }
+.seatWon span { width: 10px; height: 10px; border-radius: 3px; animation: pop 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes pop { from { transform: scale(0); } }
+.seatPts { font-size: var(--text-sm); color: var(--text-3); }
+.seatPts b { color: var(--text-1); }
+.bid { position: absolute; top: 8px; right: 8px; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: var(--text-lg); background: var(--surface-3); color: var(--text-1); animation: flip 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.bid[data-won] { background: var(--success); color: #07160f; }
+@keyframes flip { from { transform: rotateX(90deg); opacity: 0; } }
+
+.bidBox { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-xl); border: 1px solid var(--line-2); background: var(--surface-1); }
+.bidRow { display: flex; justify-content: center; align-items: center; gap: var(--space-5); grid-column: 1 / -1; }
+.bidBox .go { grid-column: 2; grid-row: 2 / span 2; min-width: 120px; }
+.step { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line-3); background: #202027; color: var(--text-1); font-size: var(--text-2xl); cursor: pointer; }
+.step:disabled { opacity: 0.35; cursor: default; }
+.bidNum { display: flex; flex-direction: column; align-items: center; min-width: 96px; }
+.bidNum .num { font-family: var(--font-display); font-weight: 800; font-size: 2.5rem; line-height: 1; color: #f0c866; }
+.of { font-size: var(--text-sm); color: var(--text-3); }
+.slider { width: 100%; accent-color: #f0c866; }
+.quick { display: flex; justify-content: center; gap: var(--space-2); flex-wrap: wrap; }
+.quick button { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--text-2); cursor: pointer; font-size: var(--text-sm); }
+.quick button:hover { color: var(--text-1); border-color: var(--line-3); }
+
+.final { display: flex; flex-direction: column; gap: 6px; }
+.finalRow { display: grid; grid-template-columns: 28px 1fr auto auto; gap: var(--space-3); align-items: center; padding: 10px 14px; border-radius: var(--radius-lg); background: var(--surface-1); border: 1px solid var(--line-2); animation: slide 360ms both; }
+.finalRow[data-you] { border-color: var(--accent); }
+.place { font-family: var(--font-display); font-weight: 800; color: var(--text-3); }
+.finalName { font-weight: 700; }
+.finalParts { color: var(--text-3); font-size: var(--text-sm); }
+.footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 46px; flex-wrap: wrap; }
+.hint { color: var(--text-3); font-size: var(--text-sm); flex: 1; min-width: 200px; }
+.go { height: 46px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-md); background: var(--text-1); color: var(--text-inverse); font-weight: 600; cursor: pointer; }
+@media (max-width: 560px) {
+  .seats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seatSub { min-height: 0; }
+  .lot { padding: var(--space-3); gap: var(--space-3); }
+  .lotArt { width: 64px; height: 64px; }
+  .bidBox { padding: var(--space-3); gap: var(--space-2); grid-template-columns: 1fr; }
+  .bidBox .go { grid-column: 1; grid-row: auto; width: 100%; }
+  .seat { padding: 8px; }
+  .seatSub { font-size: 10.5px; }
+  .bidNum .num { font-size: 2.4rem; }
+}
+.tipsRow { display: flex; justify-content: center; margin-top: calc(-1 * var(--space-2)); }

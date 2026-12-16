@@ -1,0 +1,79 @@
+.panel { display: flex; flex-direction: column; gap: var(--space-5); }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-6); flex-wrap: wrap; }
+.titleBlock { display: flex; flex-direction: column; gap: var(--space-3); }
+.title { font-size: var(--text-4xl); }
+.summary { text-align: right; }
+.total { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; font-size: var(--text-3xl); line-height: 1; }
+.of { font-family: var(--font-mono); font-size: var(--text-md); color: var(--text-3); }
+.next { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--text-3); }
+.next :global(.num) { color: var(--text-2); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-top: var(--space-2); }
+
+.skTitle { height: 64px; width: min(420px, 80%); }
+.skCard { height: 380px; border-radius: var(--radius-xl); }
+
+@media (max-width: 960px) {
+  .grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  .summary { text-align: left; }
+  .total { justify-content: flex-start; }
+}
+
+/* Home page: the Daily Set as a compact band, so the library is visible on the first screen. */
+.panel[data-compact] { gap: var(--space-4); }
+.panel[data-compact] .title { font-size: var(--text-2xl); }
+.panel[data-compact] .titleBlock { gap: var(--space-2); }
+.panel[data-compact] .total { font-size: var(--text-2xl); }
+.panel[data-compact] .grid { margin-top: 0; gap: var(--space-3); }
+.skCompact { height: 132px; border-radius: var(--radius-lg); }
+@media (max-width: 960px) { .panel[data-compact] .grid { grid-template-columns: 1fr; } }
+.shareRow { display: flex; justify-content: flex-end; margin-top: var(--space-3); }
+.shareRow:empty { display: none; }
+.theme {
+  display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in oklab, var(--tint) 45%, transparent); background: color-mix(in oklab, var(--tint) 10%, var(--surface-1));
+  color: var(--text-2); font-size: var(--text-sm);
+}
+.theme b { color: var(--text-1); }
+.theme svg { color: var(--tint); flex: none; }
+@media (max-width: 640px) { .shareRow { justify-content: flex-start; } }
+
+/* Home: one big "Today's three" block with streak, league and today's score. */
+.hero {
+  position: relative; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); border-radius: var(--radius-xl);
+  border: 1px solid var(--accent-line); overflow: hidden;
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 55%), radial-gradient(80% 120% at 100% 100%, rgba(255, 140, 60, 0.07), transparent 60%), var(--surface-1);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+.heroSk { min-height: 420px; }
+.heroHead { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-6); flex-wrap: wrap; }
+.heroTitle { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1; letter-spacing: -0.02em; }
+.heroLead { margin: 0; color: var(--text-2); max-width: 52ch; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(110px, 1fr)); gap: var(--space-3); }
+.tile { display: grid; gap: 4px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: color-mix(in oklab, var(--surface-2) 85%, transparent); border: 1px solid var(--line-1); color: var(--text-1); text-decoration: none; transition: border-color 160ms, transform 160ms; }
+a.tile:hover { border-color: var(--accent-line); transform: translateY(-1px); }
+.tileBig { display: flex; align-items: center; gap: 6px; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; line-height: 1.1; }
+.tileSub { display: flex; align-items: center; gap: 4px; font-size: var(--text-xs); color: var(--text-3); white-space: nowrap; }
+.heroGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+.heroFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+.heroFoot > :first-child { flex: 1; min-width: 200px; }
+@media (max-width: 1100px) { .heroGrid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .hero { padding: var(--space-4); border-radius: var(--radius-lg); }
+  .tiles { width: 100%; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+  .tile { padding: var(--space-2) var(--space-3); }
+  .tileBig { font-size: var(--text-xl); }
+  .tileSub { white-space: normal; }
+}
+
+.heroNotes { display: grid; gap: var(--space-3); }
+.heroNotes:empty { display: none; }
+@media (max-width: 640px) {
+  .heroGrid { order: 1; }
+  .heroNotes { order: 2; }
+  .heroFoot { order: 3; }
+  .hideSm { display: none; }
+  .heroLead { font-size: var(--text-sm); }
+}

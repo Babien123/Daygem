@@ -1,0 +1,5 @@
+.wrap { display: flex; align-items: center; gap: var(--space-3); color: var(--text-2); font-size: var(--text-sm); }
+.wrap b { color: var(--text-1); }
+.dim { color: var(--text-3); }
+.track { width: 96px; height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.fill { display: block; height: 100%; border-radius: inherit; background: var(--tint, var(--accent)); transition: width 400ms var(--ease-out); }

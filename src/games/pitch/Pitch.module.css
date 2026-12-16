@@ -1,0 +1,45 @@
+.game { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.dim { color: var(--text-3); font-weight: 500; }
+.good { color: var(--success); font-weight: 600; }
+.bad { color: var(--danger); font-weight: 600; }
+.lives { display: flex; justify-content: center; gap: 8px; }
+.life { width: 12px; height: 12px; border-radius: 50%; background: var(--surface-3); transition: background 300ms, transform 300ms; }
+.life[data-on="true"] { background: var(--cat-sound); box-shadow: 0 0 10px color-mix(in oklab, var(--cat-sound) 60%, transparent); }
+.life[data-on="false"] { animation: lose 420ms var(--ease-out); }
+@keyframes lose { 40% { transform: scale(1.6); background: var(--danger); } }
+.stage {
+  position: relative; display: flex; justify-content: center; align-items: center; gap: clamp(40px, 14vw, 110px);
+  height: clamp(190px, 32dvh, 260px); border-radius: var(--radius-xl); border: 1px solid var(--line-1); overflow: hidden;
+  background: radial-gradient(70% 80% at 50% 45%, color-mix(in oklab, var(--cat-sound) 12%, transparent), transparent 70%), var(--surface-inset);
+  transition: border-color 240ms;
+}
+.stage[data-correct="true"] { border-color: color-mix(in oklab, var(--success) 60%, transparent); animation: okf 420ms var(--ease-out); }
+.stage[data-correct="false"] { border-color: color-mix(in oklab, var(--danger) 60%, transparent); animation: badf 420ms var(--ease-out); }
+@keyframes okf { from { box-shadow: inset 0 0 0 3px var(--success); } }
+@keyframes badf { from { box-shadow: inset 0 0 0 3px var(--danger); } 30% { transform: translateX(-5px); } 60% { transform: translateX(4px); } }
+.staff { position: absolute; left: 8%; right: 8%; top: 50%; transform: translateY(-50%); height: 96px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.staff span { height: 1px; background: rgba(255, 255, 255, 0.07); }
+.note { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.head {
+  display: grid; place-items: center; width: 62px; height: 46px; border-radius: 50%; transform: rotate(-18deg);
+  background: var(--surface-3); border: 1px solid var(--line-3); color: var(--text-2); font-weight: 700; font-size: var(--text-xl);
+  transition: background 160ms, box-shadow 160ms, border-color 160ms;
+}
+.note[data-lit] .head { background: var(--cat-sound); border-color: transparent; box-shadow: 0 0 34px color-mix(in oklab, var(--cat-sound) 70%, transparent); animation: sing 550ms ease-in-out; }
+@keyframes sing { 50% { transform: rotate(-18deg) scale(1.12); } }
+.note[data-shown] .head { background: color-mix(in oklab, var(--cat-sound) 35%, var(--surface-3)); border-color: var(--cat-sound); }
+.stage[data-correct="false"] .note[data-shown] .head { border-color: var(--danger); }
+.lbl { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
+.start { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 40px; border-radius: var(--radius-xl); border: 1px solid color-mix(in oklab, var(--cat-sound) 50%, transparent); background: color-mix(in oklab, var(--cat-sound) 14%, var(--surface-1)); color: var(--text-1); cursor: pointer; animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: 0 0 40px -6px color-mix(in oklab, var(--cat-sound) 60%, transparent); } }
+.startBig { font-family: var(--font-display); font-weight: 700; font-size: var(--text-2xl); }
+.startSmall { color: var(--text-2); font-size: var(--text-sm); }
+.buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.btn { height: 64px; border-radius: var(--radius-lg); border: 1px solid var(--line-3); background: linear-gradient(180deg, #24242c, #1b1b21); color: var(--text-1); font-weight: 700; font-size: var(--text-lg); cursor: pointer; touch-action: manipulation; transition: transform 90ms var(--ease-out), border-color 140ms, opacity 160ms; }
+.btn:hover:not(:disabled) { border-color: var(--cat-sound); }
+.btn:active:not(:disabled) { transform: scale(0.96); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 44px; flex-wrap: wrap; }
+.hint { color: var(--text-3); font-size: var(--text-sm); }
+.ghost { height: 40px; padding: 0 var(--space-4); border: 1px solid var(--line-2); border-radius: var(--radius-md); background: transparent; color: var(--text-2); cursor: pointer; }
+.ghost:hover { color: var(--text-1); border-color: var(--line-3); }

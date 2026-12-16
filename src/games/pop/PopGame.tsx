@@ -1,0 +1,166 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
+import { streakOf, sumPoints } from "@/games/kit/scoring";
+import type { GameViewProps, RoundOutcome } from "@/platform/types";
+import { createTargets, type Hit, scoreHit, TARGETS } from "./logic";
+import { sfx } from "@/platform/sfx";
+import s from "./Pop.module.css";
+
+const LEAD_IN_MS = 700;
+const GAP_MS = 140;
+
+interface Burst {
+  id: number;
+  x: number;
+  y: number;
+  points: number;
+  hit: boolean;
+}
+
+export function PopGame({ seed, onFinish }: GameViewProps) {
+  const targets = useMemo(() => createTargets(seed), [seed]);
+  const [index, setIndex] = useState(-1);
+  const [hits, setHits] = useState<Hit[]>([]);
+  const [bursts, setBursts] = useState<Burst[]>([]);
+  const [misclicks, setMisclicks] = useState(0);
+  const [comboBroken, setComboBroken] = useState(0);
+  const hitsRef = useRef<Hit[]>([]);
+  const shownAt = useRef(0);
+  const gameStart = useRef(0);
+  const finished = useRef(false);
+  const burstId = useRef(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const target = index >= 0 ? targets[index] : undefined;
+
+  useEffect(() => {
+    scrollGameIntoView(rootRef.current);
+    gameStart.current = performance.now();
+    const id = window.setTimeout(() => setIndex(0), LEAD_IN_MS);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  const finish = useCallback(() => {
+    if (finished.current) return;
+    finished.current = true;
+    const all = hitsRef.current;
+    onFinish({
+      score: sumPoints(all),
+      rounds: all.map(({ quality, points }): RoundOutcome => ({ quality, points })),
+      durationMs: Math.round(performance.now() - gameStart.current),
+    });
+  }, [onFinish]);
+
+  const advance = useCallback(
+    (hit: Hit, t: { x: number; y: number }) => {
+      hitsRef.current = [...hitsRef.current, hit];
+      setHits(hitsRef.current);
+      if (hit.hit) sfx.pop();
+      else sfx.wrong();
+      const id = ++burstId.current;
+      setBursts((b) => [...b.slice(-5), { id, x: t.x, y: t.y, points: hit.points, hit: hit.hit }]);
+      const nextIndex = hitsRef.current.length;
+      setIndex(-1);
+      window.setTimeout(() => {
+        if (nextIndex >= TARGETS) finish();
+        else setIndex(nextIndex);
+      }, nextIndex >= TARGETS ? 900 : GAP_MS);
+    },
+    [finish],
+  );
+
+  // A new target starts its clock; if it shrinks away, that's a miss.
+  useEffect(() => {
+    if (!target) return;
+    shownAt.current = performance.now();
+    const id = window.setTimeout(() => advance(scoreHit(target, null, 0), target), target.lifeMs);
+    return () => window.clearTimeout(id);
+  }, [target, advance]);
+
+  // Streak counts hits since the last miss or stray click.
+  const streak = (() => {
+    const tail = hits.slice(comboBroken);
+    return streakOf(tail, (h) => h.hit);
+  })();
+
+  const hitTarget = (e: React.PointerEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!target) return;
+    const ms = performance.now() - shownAt.current;
+    advance(scoreHit(target, ms, streak), target);
+  };
+
+  const strayClick = () => {
+    if (!target) return;
+    setMisclicks((m) => m + 1);
+    sfx.back();
+    setComboBroken(hitsRef.current.length);
+  };
+
+  const landed = hits.filter((h) => h.hit);
+  const avg = landed.length ? Math.round(landed.reduce((a, h) => a + (h.ms ?? 0), 0) / landed.length) : null;
+  const done = hits.length;
+
+  return (
+    <div className={s.game} ref={rootRef}>
+      <GameHud
+        round={Math.min(done + 1, TARGETS)}
+        rounds={TARGETS}
+        label="Target"
+        prompt={index === -1 && done === 0 ? "Get ready…" : done >= TARGETS ? "Done" : streak >= 2 ? `${streak} in a row` : "Hit it before it's gone"}
+        score={sumPoints(hits)}
+        timer={null}
+      />
+      <div
+        className={s.board}
+        data-testid="pop-board"
+        onPointerDown={(e) => {
+          e.preventDefault();
+          strayClick();
+        }}
+      >
+        <div className={s.grid} aria-hidden />
+        {misclicks > 0 && <span key={`m${misclicks}`} className={s.strayFlash} aria-hidden />}
+        {target && (
+          <button
+            key={target.index}
+            type="button"
+            className={s.target}
+            data-testid="pop-target"
+            aria-label={`Target ${target.index + 1}`}
+            onPointerDown={hitTarget}
+            style={{
+              left: `${target.x}%`,
+              top: `${target.y}%`,
+              width: `${target.r * 2}%`,
+              animationDuration: `${target.lifeMs}ms`,
+            }}
+          >
+            <span className={s.ring} />
+            <span className={s.core} />
+          </button>
+        )}
+        {bursts.map((b) => (
+          <span key={b.id} className={s.burst} data-hit={b.hit} style={{ left: `${b.x}%`, top: `${b.y}%` }}>
+            <span className={s.shock} />
+            <span className={s.label}>{b.hit ? `+${b.points}` : "Missed"}</span>
+          </span>
+        ))}
+      </div>
+      <div className={s.stats}>
+        <span>
+          <b className="num">{landed.length}</b> / {done} hit
+        </span>
+        <span>
+          avg <b className="num">{avg === null ? "–" : `${avg} ms`}</b>
+        </span>
+        <span>
+          stray clicks <b className="num">{misclicks}</b>
+        </span>
+      </div>
+      <p className={s.hint}>Targets shrink from the moment they appear. Earlier hits score more; hits in a row build a combo. Clicking empty space breaks it.</p>
+    </div>
+  );
+}
