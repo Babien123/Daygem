@@ -200,6 +200,22 @@ import { ReckonCover } from "./reckon/Cover";
 import { ReckonGame } from "./reckon/ReckonGame";
 import { reckonMeta } from "./reckon/meta";
 
+import { BordersCover } from "./borders/Cover";
+import { BordersGame } from "./borders/BordersGame";
+import { bordersMeta } from "./borders/meta";
+import { NearerCover } from "./nearer/Cover";
+import { NearerGame } from "./nearer/NearerGame";
+import { nearerMeta } from "./nearer/meta";
+import { HeadingCover } from "./heading/Cover";
+import { HeadingGame } from "./heading/HeadingGame";
+import { headingMeta } from "./heading/meta";
+import { DueNorthCover } from "./duenorth/Cover";
+import { DueNorthGame } from "./duenorth/DueNorthGame";
+import { dueNorthMeta } from "./duenorth/meta";
+import { ContinentalCover } from "./continental/Cover";
+import { ContinentalGame } from "./continental/ContinentalGame";
+import { continentalMeta } from "./continental/meta";
+
 /**
  * The only list of games the platform knows about.
  * Live games are playable. Concepts are shown honestly as "in development".
@@ -210,6 +226,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...landmassMeta, status: "live", View: LandmassGame, Cover: LandmassCover },
   { ...warmerMeta, status: "live", View: WarmerGame, Cover: WarmerCover },
   { ...trueScaleMeta, status: "live", View: TrueScaleGame, Cover: TrueScaleCover },
+  { ...bordersMeta, status: "live", View: BordersGame, Cover: BordersCover },
+  { ...nearerMeta, status: "live", View: NearerGame, Cover: NearerCover },
+  { ...headingMeta, status: "live", View: HeadingGame, Cover: HeadingCover },
+  { ...dueNorthMeta, status: "live", View: DueNorthGame, Cover: DueNorthCover },
+  { ...continentalMeta, status: "live", View: ContinentalGame, Cover: ContinentalCover },
   { ...echoMeta, status: "live", View: EchoGame, Cover: EchoCover },
   { ...hueMeta, status: "live", View: HueGame, Cover: HueCover },
   { ...flinchMeta, status: "live", View: FlinchGame, Cover: FlinchCover },

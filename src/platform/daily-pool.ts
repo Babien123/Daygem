@@ -15,6 +15,8 @@ export const DAILY_POOL: readonly string[] = [
   "warmer",
   "truescale",
   "outline",
+  "borders",
+  "continental",
   // Memory slot (one every day)
   "echo",
   "hue",
