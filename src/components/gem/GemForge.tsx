@@ -19,6 +19,7 @@ export function GemForge({
   onForged,
   onLock,
   label,
+  delayMs = 0,
 }: {
   gem: Gem;
   shards: number;
@@ -28,6 +29,8 @@ export function GemForge({
   onForged?: () => void;
   onLock?: (index: number) => void;
   label: string;
+  /** Wait this long before starting the 3D (the still image shows meanwhile). */
+  delayMs?: number;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<"loading" | "live" | "still">("loading");
@@ -46,8 +49,11 @@ export function GemForge({
     let forge: { dispose(): void; resize(): void } | null = null;
     let ro: ResizeObserver | null = null;
     let cancelled = false;
-    import("./engine")
-      .then(({ createForge }) => {
+    // Start after the score has counted up: the score gets its moment, then the gem, and a slow
+    // device isn't rendering 3D while the numbers run.
+    const ready = new Promise((r) => window.setTimeout(r, delayMs));
+    Promise.all([import("./engine"), ready])
+      .then(([{ createForge }]) => {
         if (cancelled) return;
         forge = createForge({
           canvas,
@@ -56,6 +62,7 @@ export function GemForge({
           animateLast,
           bloom: true,
           zoom: 1.25,
+          pixelRatio: Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.5 : 2),
           background,
           onForged: () => cbs.current.onForged?.(),
           onLock: (i) => cbs.current.onLock?.(i),
@@ -74,14 +81,14 @@ export function GemForge({
       ro?.disconnect();
       forge?.dispose();
     };
-  }, [gem.id, shards, animateLast, background]);
+  }, [gem.id, shards, animateLast, background, delayMs]);
 
   return (
     <div className={s.stage} style={{ width: size, maxWidth: "100%" }} role="img" aria-label={label} data-testid="gem-forge" data-mode={mode}>
       <canvas ref={ref} className={s.canvas} data-on={mode === "live" || undefined} aria-hidden />
       {mode !== "live" && (
         <div className={s.still}>
-          <GemImage gem={gem} shards={shards} size={Math.round(size * 0.78)} />
+          <GemImage gem={gem} shards={mode === "loading" && animateLast ? Math.max(0, shards - 1) : shards} size={Math.round(size * 0.78)} />
         </div>
       )}
     </div>

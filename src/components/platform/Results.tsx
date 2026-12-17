@@ -148,8 +148,8 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
   useEffect(() => {
     if (!forgeInfo) return;
     // Safety net: the reveal never waits on the 3D (slow devices, no WebGL).
-    const a = window.setTimeout(() => setLocked(true), 2600);
-    const b = forgeInfo.shards === 3 ? window.setTimeout(() => setForged(true), 4200) : 0;
+    const a = window.setTimeout(() => setLocked(true), 3300);
+    const b = forgeInfo.shards === 3 ? window.setTimeout(() => setForged(true), 4800) : 0;
     return () => {
       window.clearTimeout(a);
       window.clearTimeout(b);
@@ -260,8 +260,8 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
             </div>
           )}
 
-          <div className={s.score} data-testid="final-score" aria-hidden>
-            <ScoreCountUp value={result.score} durationMs={1200} sound />
+          <div className={s.score} data-testid="final-score" data-score={result.score} aria-hidden>
+            <ScoreCountUp value={result.score} durationMs={1000} sound />
             <span className={s.pts}>pts</span>
           </div>
           {isBest && <div className={s.pb}>Personal best · was {fmt(previousBest!)}</div>}
@@ -317,6 +317,7 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
               shards={forgeInfo.shards}
               size={340}
               background="#100f16"
+              delayMs={900}
               label={forgeInfo.shards === 3 ? `${forgeInfo.gem.name}, forged from all three shards` : `${forgeInfo.gem.name}, ${forgeInfo.shards} of 3 shards`}
               onLock={() => setLocked(true)}
               onForged={() => setForged(true)}
