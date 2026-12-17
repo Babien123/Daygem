@@ -14,7 +14,7 @@ export interface Category {
 }
 
 export const CATEGORIES: readonly Category[] = [
-  { id: "geography", label: "Geography", blurb: "Know the world, roughly to scale.", description: "Maps, borders and real sizes. Find hidden countries, judge which is bigger and guess distances.", tagline: "Know where everything is, and how big.", trains: ["Maps", "Scale", "Borders"] },
+  { id: "geography", label: "Geography", blurb: "Know the world, roughly to scale.", description: "Maps, borders and real sizes. Find hidden countries, name neighbours, aim a compass and judge which is bigger or closer.", tagline: "Know where everything is, and how big.", trains: ["Maps", "Borders", "Direction"] },
   { id: "memory", label: "Memory", blurb: "Hold it in mind for one more second.", description: "Sequences, colours, numbers and patterns. See it once, then bring it back.", tagline: "See it once, bring it back.", trains: ["Sequences", "Colours", "Patterns"] },
   { id: "reaction", label: "Reaction", blurb: "Fast hands, calm mind.", description: "Pure speed and nerve. Wait for the signal, hit the target, don't flinch early.", tagline: "Wait for it. Then be first.", trains: ["Speed", "Timing", "Nerve"] },
   { id: "logic", label: "Logic", blurb: "Find the rule behind the pattern.", description: "Small puzzles with one clean answer. Paths, placements and the next number in line.", tagline: "One clean answer, if you can find it.", trains: ["Deduction", "Patterns", "Planning"] },
