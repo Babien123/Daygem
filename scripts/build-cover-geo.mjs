@@ -75,3 +75,59 @@ const write = (name, data) => {
 write("cover-shapes.json", shapes);
 write("cover-pinpoint.json", pinpoint);
 write("cover-warmer.json", warmer);
+
+// ---- Covers for the second wave of geography games (Borders, Nearer, Due North, Continental, Shape Rush, Capital Run).
+import { geoInterpolate } from "d3-geo";
+const atlas = read("atlas.json");
+const byName = new Map(atlas.map((c) => [c.name, c]));
+const r1 = (v) => Math.round(v * 10) / 10;
+/** Path data with whole-number coordinates, for covers that show a big area (smaller file). */
+const coarse = (d) => d.replace(/-?\d+\.\d+/g, (n) => String(Math.round(Number(n))));
+const line = (pts) => pts.map(([x, y], i) => `${i ? "L" : "M"}${r1(x)},${r1(y)}`).join("");
+const gc = (a, b) => {
+  const f = geoInterpolate(a, b);
+  return line(Array.from({ length: 33 }, (_, i) => project(f(i / 32))));
+};
+
+// Borders: Germany lit, three neighbours found. View 486 86 64 44.
+const BORDERS_NEAR = ["France", "Poland", "Austria", "Czechia", "Switzerland", "Netherlands", "Belgium", "Denmark"];
+const BORDERS_FOUND = ["France", "Poland", "Austria"];
+const borders = touching([486, 86, 550, 130]).map((c) => ({
+  d: c.d,
+  t: c.name === "Germany" ? "lit" : BORDERS_FOUND.includes(c.name) ? "found" : BORDERS_NEAR.includes(c.name) ? "near" : "",
+}));
+
+// Nearer: London with great-circle routes to New York and Cairo. View 250 60 360 170.
+const LON = [-0.13, 51.5], NYC = [-74, 40.7], CAI = [31.2, 30];
+const nearer = {
+  land: touching([250, 60, 610, 230]).map((c) => coarse(c.d)),
+  far: gc(LON, NYC),
+  near: gc(LON, CAI),
+  pins: [LON, NYC, CAI].map((p) => project(p).map(r1)),
+};
+
+// Capital Run: a road trip Spain → France → Germany → Poland → Ukraine. View 470 92 110 58.
+const TRIP = ["Spain", "France", "Germany", "Poland", "Ukraine"];
+const capitalrun = {
+  land: touching([470, 92, 580, 150]).map((c) => ({ d: c.d, t: c.name === "Ukraine" ? "here" : TRIP.includes(c.name) ? "visited" : "" })),
+  stops: TRIP.map((n) => project(byName.get(n).c).map(r1)),
+};
+
+// Continental: Europe and Africa painted by continent, a few still grey. View 420 60 260 330.
+const contOf = new Map(atlas.map((c) => [c.name, c.cont]));
+const continental = touching([420, 60, 680, 390]).map((c, k) => ({ d: coarse(c.d), c: k % 5 === 0 ? "" : contOf.get(c.name) ?? "" }));
+
+write("cover-borders.json", borders);
+write("cover-nearer.json", nearer);
+write("cover-capitalrun.json", capitalrun);
+write("cover-continental.json", continental);
+
+// Shape Rush: three more silhouettes for its fanned cards.
+const RUSH = ["Japan", "Chile", "Egypt"];
+write(
+  "cover-rush.json",
+  Object.fromEntries(RUSH.map((name) => {
+    const c = countries.find((x) => x.name === name);
+    return [name, { d: c.d, box: c.box }];
+  })),
+);

@@ -1,0 +1,45 @@
+.game { width: 100%; max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.bad { color: var(--danger); font-weight: 600; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--space-3); align-items: stretch; }
+@media (max-width: 720px) { .stage { grid-template-columns: 1fr; } }
+.dialWrap, .mapWrap {
+  position: relative; border-radius: var(--radius-xl); border: 1px solid var(--line-1); overflow: hidden;
+  background: radial-gradient(80% 80% at 50% 45%, color-mix(in oklab, var(--cat-geography) 11%, transparent), transparent 70%), #0a0d12;
+}
+.dialWrap { display: flex; flex-direction: column; align-items: center; padding: var(--space-3); gap: var(--space-2); }
+.dial { width: min(100%, 300px); aspect-ratio: 1; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline: none; }
+.stage[data-phase="aim"] .dial:active { cursor: grabbing; }
+.dial:focus-visible .rim { stroke: var(--accent); }
+.rim { fill: #121419; stroke: var(--line-3); stroke-width: 1; }
+.face { fill: #16191f; stroke: #23262e; stroke-width: 1; }
+.tick { stroke: #4a4f5c; stroke-width: 1; stroke-linecap: round; }
+.tick[data-major] { stroke: #9aa1b2; stroke-width: 1.6; }
+.cardinal { font-family: var(--font-display); font-size: 15px; font-weight: 700; fill: var(--text-2); pointer-events: none; }
+.cardinal[data-n] { fill: var(--danger); }
+.needle polygon { fill: var(--accent); transition: transform 60ms; }
+.needle circle { fill: var(--accent-strong); }
+.needle[data-tone="true"] polygon { fill: var(--success); opacity: 0.95; animation: swing 600ms cubic-bezier(0.34, 1.5, 0.64, 1) both; transform-origin: 100px 100px; }
+.needle[data-tone="true"] circle { fill: var(--success); }
+@keyframes swing { from { opacity: 0; transform: rotate(-25deg) scale(0.6); } }
+.hub { fill: #e9eef8; stroke: #0a0d12; stroke-width: 2; }
+.arc { fill: none; stroke: var(--danger); stroke-width: 6; stroke-linecap: round; opacity: 0.45; }
+.arc[data-good] { stroke: var(--success); }
+.drag { font-size: 10px; fill: var(--text-3); letter-spacing: 0.06em; text-transform: uppercase; pointer-events: none; animation: breathe 1600ms ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: 0.4; } }
+.readout { font-size: var(--text-lg); font-weight: 650; color: var(--text-1); min-height: 1.6em; }
+.err { color: var(--danger); }
+.err[data-good] { color: var(--success); }
+.mapWrap { min-height: 220px; display: flex; flex-direction: column; }
+.mapWrap > svg { flex: 1; min-height: 0; }
+.mapNote { position: absolute; left: 12px; bottom: 10px; font-size: var(--text-sm); color: var(--text-2); background: rgba(10, 10, 14, 0.75); padding: 4px 10px; border-radius: var(--radius-sm); }
+.route { fill: none; stroke: var(--success); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 800ms var(--ease-out) 200ms forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.fromDot { fill: var(--cat-geography); stroke: #fff; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+.toDot { fill: var(--success); stroke: #fff; stroke-width: 1.2px; vector-effect: non-scaling-stroke; animation: fade 300ms 700ms both; }
+.name { fill: #fff; font-family: var(--font-sans); font-weight: 650; paint-order: stroke; stroke: rgba(6, 8, 12, 0.9); stroke-linejoin: round; pointer-events: none; }
+@keyframes fade { from { opacity: 0; } }
+.footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 46px; flex-wrap: wrap; }
+.hint { color: var(--text-3); font-size: var(--text-sm); }
+.next { height: 44px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-md); background: var(--text-1); color: var(--text-inverse); font-weight: 600; cursor: pointer; }
+.next:disabled { opacity: 0.35; cursor: default; }
+@media (max-width: 720px) { .dial { width: min(60vw, 230px); } .dialWrap { padding: var(--space-2); gap: 2px; } .mapWrap { min-height: 0; aspect-ratio: 2.5; } .hint { display: none; } .footer { justify-content: flex-end; } }

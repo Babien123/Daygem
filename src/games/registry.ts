@@ -129,11 +129,35 @@ import {
   BlocksGame,
   ReckonCover,
   ReckonGame,
+  BordersCover,
+  BordersGame,
+  NearerCover,
+  NearerGame,
+  HeadingCover,
+  HeadingGame,
+  DueNorthCover,
+  DueNorthGame,
+  ContinentalCover,
+  ContinentalGame,
+  ShapeRushCover,
+  ShapeRushGame,
+  CapitalRunCover,
+  CapitalRunGame,
+  LocalTimeCover,
+  LocalTimeGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
 import { headcountMeta } from "./headcount/meta";
 import { landmassMeta } from "./landmass/meta";
+import { bordersMeta } from "./borders/meta";
+import { nearerMeta } from "./nearer/meta";
+import { headingMeta } from "./heading/meta";
+import { dueNorthMeta } from "./duenorth/meta";
+import { continentalMeta } from "./continental/meta";
+import { shapeRushMeta } from "./shaperush/meta";
+import { capitalRunMeta } from "./capitalrun/meta";
+import { localTimeMeta } from "./localtime/meta";
 import { pinpointMeta } from "./pinpoint/meta";
 import { bisectMeta } from "./bisect/meta";
 import { counterweightMeta } from "./counterweight/meta";
@@ -213,6 +237,14 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...landmassMeta, status: "live", View: LandmassGame, Cover: LandmassCover },
   { ...warmerMeta, status: "live", View: WarmerGame, Cover: WarmerCover },
   { ...trueScaleMeta, status: "live", View: TrueScaleGame, Cover: TrueScaleCover },
+  { ...bordersMeta, status: "live", View: BordersGame, Cover: BordersCover },
+  { ...nearerMeta, status: "live", View: NearerGame, Cover: NearerCover },
+  { ...headingMeta, status: "live", View: HeadingGame, Cover: HeadingCover },
+  { ...dueNorthMeta, status: "live", View: DueNorthGame, Cover: DueNorthCover },
+  { ...continentalMeta, status: "live", View: ContinentalGame, Cover: ContinentalCover },
+  { ...shapeRushMeta, status: "live", View: ShapeRushGame, Cover: ShapeRushCover },
+  { ...capitalRunMeta, status: "live", View: CapitalRunGame, Cover: CapitalRunCover },
+  { ...localTimeMeta, status: "live", View: LocalTimeGame, Cover: LocalTimeCover },
   { ...echoMeta, status: "live", View: EchoGame, Cover: EchoCover },
   { ...hueMeta, status: "live", View: HueGame, Cover: HueCover },
   { ...flinchMeta, status: "live", View: FlinchGame, Cover: FlinchCover },
