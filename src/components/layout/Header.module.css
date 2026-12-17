@@ -77,3 +77,13 @@ a.chip svg { color: var(--text-3); }
 .atRisk svg:first-child { animation: risk 1.6s ease-in-out infinite; }
 @keyframes risk { 50% { opacity: 0.45; } }
 .frozenMark { color: #9fd3ff !important; margin-left: -2px; }
+
+.gems { padding-left: 6px; gap: 4px; }
+@media (max-width: 420px) { .gems { display: none; } }
+
+/* With the sidebar, the header is a slim top bar: no brand or links, just your chips. */
+@media (min-width: 1100px) {
+  .header { background: rgba(9, 9, 11, 0.6); border-bottom-color: transparent; }
+  .inner { max-width: none; padding: 0 var(--space-8); }
+  .brand, .nav { display: none; }
+}

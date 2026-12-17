@@ -1,0 +1,126 @@
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  grid-template-areas:
+    "day day gem"
+    "day day stats"
+    "pop pop league";
+}
+.tile {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--line-1);
+  background: #141319;
+  padding: var(--space-5);
+  animation: tileIn 700ms var(--ease-out) both;
+}
+.bento > :nth-child(2) { animation-delay: 60ms; }
+.bento > :nth-child(3) { animation-delay: 120ms; }
+.bento > :nth-child(4) { animation-delay: 180ms; }
+.bento > :nth-child(5) { animation-delay: 240ms; }
+@keyframes tileIn { from { opacity: 0; transform: translateY(10px) scale(0.99); } }
+a.tile { transition: border-color var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out); }
+a.tile:hover { border-color: var(--line-3); }
+
+/* Today's three */
+.day {
+  grid-area: day;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  background: radial-gradient(640px 320px at 0 0, rgba(139, 124, 246, 0.17), transparent 70%), #141319;
+}
+.dayHead { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); }
+.title { font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.25rem); margin-top: 8px; letter-spacing: -0.03em; }
+.timer { text-align: right; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-3); flex: none; }
+.timer b { display: block; color: var(--text-1); font-weight: 500; font-size: var(--text-lg); }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; flex: 1; }
+.theme { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-md); background: color-mix(in oklab, var(--tint) 12%, transparent); color: var(--text-2); font-size: var(--text-sm); }
+.theme svg { color: var(--tint); flex: none; }
+.theme b { color: var(--text-1); }
+.notes { display: flex; flex-direction: column; gap: var(--space-2); }
+.notes:empty { display: none; }
+.mProg { display: none; }
+
+/* Gem tile */
+.gem {
+  grid-area: gem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+  background: radial-gradient(240px 200px at 50% 40%, color-mix(in srgb, var(--glow) 13%, transparent), transparent 70%), #141319;
+}
+.gemLab { align-self: flex-start; }
+.gemArt { margin: -2px 0 -4px; animation: float 5s var(--ease-in-out) infinite; }
+@keyframes float { 50% { transform: translateY(-5px); } }
+.gemName { font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); }
+.rarity { color: var(--text-3); font-weight: 500; font-size: var(--text-sm); }
+.gemSub { font-size: var(--text-sm); color: var(--text-2); margin-top: 4px; text-wrap: balance; }
+.shardRow { display: flex; gap: 8px; margin-top: 12px; }
+.shardRow i { width: 9px; height: 9px; transform: rotate(45deg); border-radius: 2px; border: 1.5px solid #4a4658; transition: all var(--dur-4) var(--ease-out); }
+.shardRow i[data-on] { background: var(--glow); border-color: var(--glow); box-shadow: 0 0 10px var(--glow); }
+
+/* Streak + league */
+.stats { grid-area: stats; display: grid; grid-template-columns: 1fr 1fr; padding: 0; }
+.stat { padding: var(--space-5); display: flex; flex-direction: column; gap: 4px; border-radius: var(--radius-xl); transition: background-color var(--dur-2); }
+.stat:hover { background: rgba(255, 255, 255, 0.02); }
+.stat + .stat { border-left: 1px solid var(--line-1); border-radius: 0 var(--radius-xl) var(--radius-xl) 0; }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; line-height: 1.1; display: flex; align-items: center; gap: 6px; letter-spacing: -0.02em; }
+.flame { color: #ffb35c; }
+.stat small { font-size: var(--text-xs); color: var(--text-3); display: flex; align-items: center; gap: 4px; }
+
+/* Popular */
+.pop { grid-area: pop; }
+.tileHead { display: flex; justify-content: space-between; align-items: baseline; }
+.tileHead h2 { font-family: var(--font-mono); font-weight: 400; }
+.more { font-size: var(--text-sm); color: var(--text-2); }
+.more:hover { color: var(--text-1); }
+.popGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.popCard { display: flex; flex-direction: column; gap: 2px; padding: 8px 8px 12px; border-radius: 14px; background: #0f0e14; border: 1px solid transparent; transition: border-color var(--dur-3), transform var(--dur-3) var(--ease-out); min-width: 0; }
+.popCard:hover { border-color: color-mix(in srgb, var(--c) 45%, transparent); transform: translateY(-2px); }
+.popArt { display: block; position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; margin-bottom: 8px; background: #0b0a10; }
+.popArt > * { position: absolute; inset: 0; height: 100%; }
+.popCard b { font-size: var(--text-md); padding: 0 4px; }
+.popCard small { display: flex; flex-direction: column; padding: 0 4px; font-size: var(--text-xs); }
+.popCat { color: var(--c); }
+.popTag { color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* League */
+.league { grid-area: league; display: flex; flex-direction: column; }
+.table { list-style: none; padding: 0; margin: 10px 0 0; font-size: var(--text-sm); }
+.table li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--line-1); }
+.table li em { font-style: normal; font-size: var(--text-xs); color: var(--text-3); width: 18px; }
+.who { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.table li[data-me] { color: var(--accent-strong); font-weight: 600; }
+.gapRow { border-top: 1px dashed var(--line-2); }
+.zone { margin-top: auto; padding-top: 10px; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--success); }
+
+@media (max-width: 1240px) and (min-width: 761px) {
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "day day" "gem stats" "gem league" "pop pop"; }
+}
+
+@media (max-width: 760px) {
+  .bento { display: flex; flex-direction: column; gap: 10px; }
+  .tile { padding: var(--space-4); border-radius: 18px; }
+  .gem { display: none; }
+  .dayHead { align-items: flex-start; }
+  .timer { display: none; }
+  .cards { gap: 7px; }
+  .mProg { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #0f0e14; font-size: var(--text-sm); color: var(--text-2); }
+  .mProg b { color: var(--text-1); }
+  .stats { order: 1; }
+  .stat { padding: var(--space-4); }
+  .big { font-size: 1.6rem; }
+  .pop { order: 2; }
+  .league { order: 3; }
+  .popGrid { gap: 8px; }
+  .popCard small .popTag { display: none; }
+  .popCard b { font-size: var(--text-sm); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile, .gemArt { animation: none; }
+}

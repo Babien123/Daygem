@@ -7,7 +7,10 @@ import { SoundToggle } from "@/components/platform/SoundToggle";
 import { Icon } from "@/components/ui/Icon";
 import { Snowflake } from "@/components/ui/Glyphs";
 import { StreakFlame } from "@/components/ui/StreakFlame";
-import { useToday } from "@/platform/hooks";
+import { useMemo } from "react";
+import { GemImage } from "@/components/gem/GemImage";
+import { gemCollection, gemOfDay } from "@/platform/gems";
+import { useResults, useToday } from "@/platform/hooks";
 import { useStreak } from "@/platform/useSocial";
 import { Logo } from "./Logo";
 import { isActive, NAV } from "./nav";
@@ -18,6 +21,8 @@ export function Header() {
   const today = useToday();
   const st = useStreak();
   const streak = st?.current ?? 0;
+  const results = useResults();
+  const gems = useMemo(() => gemCollection(results).total, [results]);
 
   return (
     <header className={s.header}>
@@ -48,6 +53,11 @@ export function Header() {
             <StreakFlame streak={streak} size={15} risk={!!st?.atRisk} /> {streak}
             {st && !st.freezeReady && <Snowflake size={11} className={s.frozenMark} />}
             <span className="sr-only"> day streak</span>
+          </Link>
+          <Link href="/profile#gems" className={`${s.chip} ${s.gems} num`} title={`${gems} Daygem${gems === 1 ? "" : "s"} collected`} data-testid="header-gems">
+            {today && <GemImage gem={gemOfDay(today.puzzle)} shards={3} size={20} glow={false} />}
+            {gems}
+            <span className="sr-only"> Daygems</span>
           </Link>
           <SoundToggle className={`${s.avatar} ${s.sound}`} />
           <Link

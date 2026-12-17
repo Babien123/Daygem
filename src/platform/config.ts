@@ -25,3 +25,4 @@ export function shareLink(path = ""): string | null {
   if (!protocol.startsWith("http") || /claude|usercontent|sandbox/.test(hostname)) return null;
   return `${origin}${path}`;
 }
+

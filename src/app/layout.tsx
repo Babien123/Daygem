@@ -3,6 +3,8 @@ import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
+import { Sidebar } from "@/components/layout/Sidebar";
+import { LIVE_GAMES } from "@/games/registry";
 import { AchievementToaster } from "@/components/platform/AchievementToaster";
 import { SITE } from "@/platform/config";
 import "@/design/globals.css";
@@ -26,17 +28,24 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const counts: Record<string, number> = {};
+  for (const g of LIVE_GAMES) counts[g.category] = (counts[g.category] ?? 0) + 1;
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <body>
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <Header />
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
-        <Footer />
+        <div className="shell">
+          <Sidebar counts={counts} />
+          <div className="shell-col">
+            <Header />
+            <main id="main" tabIndex={-1}>
+              {children}
+            </main>
+            <Footer />
+          </div>
+        </div>
         <MobileTabBar />
         <AchievementToaster />
       </body>
