@@ -149,3 +149,72 @@ test("Continental: sort countries for 45 seconds, map gets painted", async ({ pa
   await page.clock.runFor(4000);
   await expect(page.getByTestId("final-score")).toBeVisible({ timeout: 10_000 });
 });
+
+test("Borders: zoom in with the + button, drag doesn't count as a tap", async ({ page }) => {
+  await start(page, "borders");
+  const map = page.getByTestId("borders-map");
+  const before = await map.getAttribute("viewBox");
+  await page.waitForTimeout(900);
+  const base = await map.getAttribute("viewBox");
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  const zoomed = await map.getAttribute("viewBox");
+  expect(Number(zoomed!.split(" ")[2])).toBeLessThan(Number(base!.split(" ")[2]) * 0.7);
+  const b = (await map.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2 + 80, b.y + b.height / 2 + 40, { steps: 6 });
+  await page.mouse.up();
+  expect(await map.getAttribute("viewBox")).not.toBe(zoomed);
+  await expect(page.locator("[data-used]")).toHaveCount(0);
+  await expect(page.getByTestId("borders-count")).toContainText("0");
+  await page.getByRole("button", { name: "Zoom out" }).click();
+  expect(before).toBeTruthy();
+});
+
+test("Shape Rush: name silhouettes for 45 seconds", async ({ page, isMobile }) => {
+  await start(page, "shaperush", true);
+  const COUNTRY_LABEL = new Map(ATLAS.map((c) => [c.name, c.label]));
+  for (let k = 0; k < 6; k++) {
+    const name = (await page.getByTestId("shaperush-shape").getAttribute("data-answer"))!;
+    await page.getByRole("button", { name: new RegExp(`${COUNTRY_LABEL.get(name) ?? name}$`) }).click();
+    await page.clock.runFor(100);
+  }
+  await expect(page.getByTestId("round")).toHaveText("6");
+  await shot(page, "shaperush-play", isMobile);
+  await page.clock.fastForward(46_000);
+  await page.clock.runFor(4000);
+  await expect(page.getByTestId("final-score")).toBeVisible({ timeout: 10_000 });
+});
+
+test("Capital Run: eight hops across borders", async ({ page, isMobile }) => {
+  await start(page, "capitalrun");
+  for (let r = 1; r <= 8; r++) {
+    await expect(page.getByTestId("round")).toHaveText(new RegExp(`^${r} /`));
+    if (r === 1) await shot(page, "capitalrun-ask", isMobile);
+    await page.locator('button[data-state="idle"]').first().click();
+    await expect(page.locator('button[data-state="answer"]')).toHaveCount(1);
+    if (r === 2) {
+      await page.waitForTimeout(900);
+      await shot(page, "capitalrun-reveal", isMobile);
+    }
+    await page.getByRole("button", { name: r < 8 ? /^Next hop/ : /^See results/ }).click();
+  }
+  await expect(page.getByTestId("final-score")).toBeVisible({ timeout: 8000 });
+});
+
+test("Local Time: pick the time in the other city, clocks reveal it", async ({ page, isMobile }) => {
+  await start(page, "localtime");
+  for (let r = 1; r <= 8; r++) {
+    await expect(page.getByTestId("round")).toHaveText(new RegExp(`^${r} /`));
+    if (r === 1) await shot(page, "localtime-ask", isMobile);
+    await page.locator('button[data-state="idle"]').first().click();
+    await expect(page.locator('button[data-state="answer"]')).toHaveCount(1);
+    await expect(page.getByText(/^[+−]\d+ h/)).toBeVisible();
+    if (r === 7) {
+      await page.waitForTimeout(1000);
+      await shot(page, "localtime-reveal", isMobile);
+    }
+    await page.getByRole("button", { name: r < 8 ? /^Next/ : /^See results/ }).click();
+  }
+  await expect(page.getByTestId("final-score")).toBeVisible({ timeout: 8000 });
+});

@@ -13,6 +13,7 @@ import s from "./Borders.module.css";
 
 type Phase = "find" | "reveal";
 /** Matches the stage: wider on desktop, square on phones. */
+const MAX_ZOOM = 4;
 const aspectNow = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches ? 1 : 1.3);
 
 /** Camera for a round: the country plus the near side of every neighbour. */
@@ -57,7 +58,30 @@ export function BordersGame({ seed, onFinish }: GameViewProps) {
   const [aspect, setAspect] = useState(1.3);
   useEffect(() => setAspect(aspectNow()), []);
   const target = useMemo(() => viewFor(r, aspect), [r, aspect]);
-  const vb = useAnimatedViewBox(target);
+  const base = useAnimatedViewBox(target);
+  // The player's own zoom on top of the round's camera: k = scale, (fx, fy) = focus as a fraction of the base view.
+  const [zoom, setZoom] = useState({ k: 1, fx: 0.5, fy: 0.5 });
+  const vb = useMemo((): [number, number, number, number] => {
+    const w = base[2] / zoom.k;
+    const h = base[3] / zoom.k;
+    const cx = Math.min(Math.max(base[0] + zoom.fx * base[2], base[0] + w / 2), base[0] + base[2] - w / 2);
+    const cy = Math.min(Math.max(base[1] + zoom.fy * base[3], base[1] + h / 2), base[1] + base[3] - h / 2);
+    return [cx - w / 2, cy - h / 2, w, h];
+  }, [base, zoom]);
+  const zoomBy = useCallback((f: number, fx?: number, fy?: number) => {
+    setZoom((z) => {
+      const k = Math.min(MAX_ZOOM, Math.max(1, z.k * f));
+      // Keep the point under the finger (or the middle) where it is.
+      const ax = fx ?? 0.5;
+      const ay = fy ?? 0.5;
+      const viewX = z.fx - 0.5 / z.k + ax / z.k;
+      const viewY = z.fy - 0.5 / z.k + ay / z.k;
+      const nfx = viewX + (0.5 - ax) / k;
+      const nfy = viewY + (0.5 - ay) / k;
+      const clamp = (v: number) => Math.min(1 - 0.5 / k, Math.max(0.5 / k, v));
+      return k === 1 ? { k: 1, fx: 0.5, fy: 0.5 } : { k, fx: clamp(nfx), fy: clamp(nfy) };
+    });
+  }, []);
   const need = useMemo(() => new Set(r.neighbours.map((n) => n.name)), [r]);
   const given = useMemo(() => new Set(r.given.map((n) => n.name)), [r]);
 
@@ -75,6 +99,7 @@ export function BordersGame({ seed, onFinish }: GameViewProps) {
     if (index === 0) gameStart.current = performance.now();
     askedAt.current = performance.now();
     setFound([]);
+    setZoom({ k: 1, fx: 0.5, fy: 0.5 });
     setWrong([]);
     setPhase("find");
   }, [index]);
@@ -104,20 +129,78 @@ export function BordersGame({ seed, onFinish }: GameViewProps) {
   );
 
   /** Exact hit first; on a miss (sea, the lit country, a sliver) look around the finger. */
-  const onPointerDown = (e: React.PointerEvent) => {
+  const hitAt = (clientX: number, clientY: number, touch: boolean) => {
     if (phase !== "find") return;
     const at = (x: number, y: number) => (document.elementFromPoint(x, y) as Element | null)?.getAttribute?.("data-name") ?? null;
     const usable = (n: string | null) => n && n !== r.country.name && !given.has(n) && !found.includes(n) && !wrong.includes(n);
-    const exact = at(e.clientX, e.clientY);
+    const exact = at(clientX, clientY);
     if (usable(exact)) return tapCountry(exact!);
     const votes = new Map<string, number>();
-    const rad = e.pointerType === "touch" ? 16 : 9;
+    const rad = touch ? 16 : 9;
     for (let k = 0; k < 12; k++) {
-      const n = at(e.clientX + Math.cos((k / 12) * Math.PI * 2) * rad, e.clientY + Math.sin((k / 12) * Math.PI * 2) * rad);
+      const n = at(clientX + Math.cos((k / 12) * Math.PI * 2) * rad, clientY + Math.sin((k / 12) * Math.PI * 2) * rad);
       if (usable(n) && need.has(n!)) votes.set(n!, (votes.get(n!) ?? 0) + 1);
     }
     const best = [...votes].sort((a, b) => b[1] - a[1])[0];
     if (best) tapCountry(best[0]);
+  };
+
+  /*
+   * Gestures: a tap names a country (on release, so a drag never counts as a tap),
+   * one finger drags the map when zoomed in, two fingers pinch, the wheel zooms.
+   */
+  const pointers = useRef(new Map<number, { x: number; y: number; x0: number; y0: number }>());
+  const pinch = useRef<{ d: number } | null>(null);
+  const moved = useRef(false);
+  const frac = (x: number, y: number) => {
+    const b = svgRef.current!.getBoundingClientRect();
+    return [(x - b.left) / b.width, (y - b.top) / b.height] as const;
+  };
+  const onPointerDown = (e: React.PointerEvent) => {
+    (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+    if (pointers.current.size === 1) moved.current = false;
+    if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()];
+      pinch.current = { d: Math.hypot(a!.x - b!.x, a!.y - b!.y) };
+      moved.current = true;
+    }
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const p = pointers.current.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    p.x = e.clientX;
+    p.y = e.clientY;
+    if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 8) moved.current = true;
+    if (pointers.current.size === 2 && pinch.current) {
+      const [a, b] = [...pointers.current.values()];
+      const d = Math.hypot(a!.x - b!.x, a!.y - b!.y);
+      const [fx, fy] = frac((a!.x + b!.x) / 2, (a!.y + b!.y) / 2);
+      if (pinch.current.d > 0) zoomBy(d / pinch.current.d, fx, fy);
+      pinch.current.d = d;
+    } else if (pointers.current.size === 1 && moved.current) {
+      const box = svgRef.current!.getBoundingClientRect();
+      setZoom((z) => {
+        if (z.k === 1) return z;
+        const clamp = (v: number) => Math.min(1 - 0.5 / z.k, Math.max(0.5 / z.k, v));
+        return { k: z.k, fx: clamp(z.fx - dx / box.width / z.k), fy: clamp(z.fy - dy / box.height / z.k) };
+      });
+    }
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    const had = pointers.current.delete(e.pointerId);
+    if (pointers.current.size < 2) pinch.current = null;
+    if (had && pointers.current.size === 0 && !moved.current) hitAt(e.clientX, e.clientY, e.pointerType === "touch");
+  };
+  const onPointerCancel = (e: React.PointerEvent) => {
+    pointers.current.delete(e.pointerId);
+    pinch.current = null;
+  };
+  const onWheel = (e: React.WheelEvent) => {
+    const [fx, fy] = frac(e.clientX, e.clientY);
+    zoomBy(e.deltaY < 0 ? 1.25 : 0.8, fx, fy);
   };
 
   const next = useCallback(() => {
@@ -182,6 +265,11 @@ export function BordersGame({ seed, onFinish }: GameViewProps) {
           viewBox={vb.join(" ")}
           className={s.map}
           onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
+          onWheel={onWheel}
+          data-zoomed={zoom.k > 1 || undefined}
           role="img"
           aria-label={`Map around ${r.country.label}`}
           data-testid="borders-map"
@@ -198,6 +286,10 @@ export function BordersGame({ seed, onFinish }: GameViewProps) {
             );
           })}
         </svg>
+        <div className={s.zoom}>
+          <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.6)} disabled={zoom.k >= MAX_ZOOM}>+</button>
+          <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.6)} disabled={zoom.k <= 1}>−</button>
+        </div>
         <div className={s.counter} data-testid="borders-count">
           <span className="num">{found.length}</span>
           <span className={s.of}> / {need.size}</span>
@@ -214,7 +306,7 @@ export function BordersGame({ seed, onFinish }: GameViewProps) {
           {phase === "find"
             ? r.given.length
               ? `${r.given.map((g) => g.label).join(", ")} is too small to tap, so it's named for you.`
-              : "Land borders only. A tap close to a small country counts."
+              : "Land borders only. Pinch or use + to zoom in on small countries."
             : a?.cleared
               ? a.misses === 0
                 ? "Every neighbour, no wrong taps."

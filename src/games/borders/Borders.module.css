@@ -8,7 +8,7 @@
 }
 .stage[data-cleared="true"] { border-color: color-mix(in oklab, var(--success) 60%, transparent); }
 .stage[data-cleared="false"] { border-color: color-mix(in oklab, var(--warning) 50%, transparent); }
-.map { display: block; width: 100%; height: 100%; touch-action: manipulation; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.map { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .map path {
   fill: #262a33; stroke: #0a0d12; stroke-width: 1.1; stroke-linejoin: round;
   transition: fill 220ms var(--ease-out);
@@ -45,3 +45,12 @@
 .hint { color: var(--text-3); font-size: var(--text-sm); flex: 1; min-width: 200px; }
 .next { height: 44px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-md); background: var(--text-1); color: var(--text-inverse); font-weight: 600; cursor: pointer; }
 @media (max-width: 640px) { .stage { aspect-ratio: 1; max-height: 58dvh; } }
+.map[data-zoomed] { cursor: grab; }
+.zoom { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.zoom button {
+  width: 40px; height: 40px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: rgba(10, 10, 14, 0.8);
+  color: var(--text-1); font-size: 20px; font-weight: 600; line-height: 1; cursor: pointer; backdrop-filter: blur(6px);
+  transition: opacity 160ms, border-color 160ms;
+}
+.zoom button:hover:not(:disabled) { border-color: var(--cat-geography); }
+.zoom button:disabled { opacity: 0.35; cursor: default; }

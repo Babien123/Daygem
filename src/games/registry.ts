@@ -216,6 +216,16 @@ import { ContinentalCover } from "./continental/Cover";
 import { ContinentalGame } from "./continental/ContinentalGame";
 import { continentalMeta } from "./continental/meta";
 
+import { ShapeRushCover } from "./shaperush/Cover";
+import { ShapeRushGame } from "./shaperush/ShapeRushGame";
+import { shapeRushMeta } from "./shaperush/meta";
+import { CapitalRunCover } from "./capitalrun/Cover";
+import { CapitalRunGame } from "./capitalrun/CapitalRunGame";
+import { capitalRunMeta } from "./capitalrun/meta";
+import { LocalTimeCover } from "./localtime/Cover";
+import { LocalTimeGame } from "./localtime/LocalTimeGame";
+import { localTimeMeta } from "./localtime/meta";
+
 /**
  * The only list of games the platform knows about.
  * Live games are playable. Concepts are shown honestly as "in development".
@@ -231,6 +241,9 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...headingMeta, status: "live", View: HeadingGame, Cover: HeadingCover },
   { ...dueNorthMeta, status: "live", View: DueNorthGame, Cover: DueNorthCover },
   { ...continentalMeta, status: "live", View: ContinentalGame, Cover: ContinentalCover },
+  { ...shapeRushMeta, status: "live", View: ShapeRushGame, Cover: ShapeRushCover },
+  { ...capitalRunMeta, status: "live", View: CapitalRunGame, Cover: CapitalRunCover },
+  { ...localTimeMeta, status: "live", View: LocalTimeGame, Cover: LocalTimeCover },
   { ...echoMeta, status: "live", View: EchoGame, Cover: EchoCover },
   { ...hueMeta, status: "live", View: HueGame, Cover: HueCover },
   { ...flinchMeta, status: "live", View: FlinchGame, Cover: FlinchCover },
