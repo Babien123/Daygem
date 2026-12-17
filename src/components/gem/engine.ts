@@ -106,6 +106,10 @@ export interface ForgeOptions {
   exposure?: number;
   /** Called once when all three shards have fused. */
   onForged?: () => void;
+  /** Allow software rendering (the still-image script). Otherwise creating throws on it, so callers fall back to a still. */
+  allowSoftware?: boolean;
+  /** Called if the device can't keep up (slow frames); the caller should switch to the still image. */
+  onSlow?: () => void;
   /** Called when a flying shard locks into place. */
   onLock?: (index: number) => void;
 }
@@ -168,7 +172,7 @@ function brilliantShards(): THREE.BufferGeometry[] {
 
 export function createForge(o: ForgeOptions): Forge {
   const stone = STONES[o.gem];
-  const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: !!o.transparent, preserveDrawingBuffer: !!o.transparent, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: !!o.transparent, preserveDrawingBuffer: !!o.transparent, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !o.allowSoftware });
   renderer.setPixelRatio(o.pixelRatio ?? Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   if (o.transparent) renderer.setClearColor(0x000000, 0);
@@ -434,8 +438,16 @@ export function createForge(o: ForgeOptions): Forge {
   let raf = 0;
   let frozen = false;
   let last = performance.now();
+  // Too slow to look good (or to leave the rest of the page responsive): hand back to the still image.
+  let frames = 0;
+  let slowStart = 0;
   const frame = () => {
     const now = performance.now();
+    if (++frames === 4) slowStart = now;
+    if (frames === 24 && o.onSlow && (now - slowStart) / 20 > 45) {
+      o.onSlow();
+      return;
+    }
     if (!frozen) clock += Math.min((now - last) / 1000, 0.05);
     last = now;
     draw();

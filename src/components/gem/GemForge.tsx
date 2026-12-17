@@ -66,6 +66,12 @@ export function GemForge({
           background,
           onForged: () => cbs.current.onForged?.(),
           onLock: (i) => cbs.current.onLock?.(i),
+          onSlow: () => {
+            forge?.dispose();
+            forge = null;
+            setMode("still");
+            if (shards === 3 && animateLast) cbs.current.onForged?.();
+          },
         });
         ro = new ResizeObserver(() => forge?.resize());
         ro.observe(canvas);

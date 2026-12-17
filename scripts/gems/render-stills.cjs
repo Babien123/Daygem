@@ -23,7 +23,7 @@ const SIZE = 320;
     for (let shards = 0; shards <= 3; shards++) {
       const data = await p.evaluate(
         ([gem, shards]) => {
-          window.forge({ gem, shards, transparent: true, spin: false, angle: shards === 3 ? 0.35 : shards === 1 ? 4.19 : 5.24, pixelRatio: 2, zoom: 1.2, exposure: 1.2 });
+          window.forge({ gem, shards, transparent: true, spin: false, allowSoftware: true, angle: shards === 3 ? 0.35 : shards === 1 ? 4.19 : 5.24, pixelRatio: 2, zoom: 1.2, exposure: 1.2 });
           return document.getElementById("c").toDataURL("image/webp", 0.86);
         },
         [gem, shards],
