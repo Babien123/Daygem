@@ -1,4 +1,5 @@
 import { gameById } from "@/games/registry";
+import { GEMS } from "./gem-list";
 import { dateKeyOf } from "./daily";
 import type { FriendCard } from "./player";
 import { gamesForPuzzle } from "./schedule";
@@ -20,7 +21,8 @@ import { syntheticTimeline, type Timeline } from "./timeline";
  * group you beat in it, a day is the sum, and your best five days make the week.
  */
 
-export const TIERS = ["Chalk", "Slate", "Copper", "Silver", "Gold", "Onyx", "Prism"] as const;
+/** League tiers are gems, cheapest first (see gem-list.ts). The index is what is stored, so the old names map 1:1. */
+export const TIERS = GEMS.map((g) => g.name);
 export const GROUP_SIZE = 25;
 export const MOVE_ZONE = 5;
 export const BEST_DAYS = 5;

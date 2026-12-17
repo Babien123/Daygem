@@ -37,13 +37,6 @@
 .summary[data-zone="up"] { border-color: color-mix(in oklab, var(--success) 45%, transparent); }
 .summary[data-zone="down"] { border-color: color-mix(in oklab, var(--danger) 45%, transparent); }
 .tierBadge { display: flex; align-items: center; gap: var(--space-4); }
-.tierGem { width: 46px; height: 46px; clip-path: polygon(50% 0, 100% 28%, 100% 72%, 50% 100%, 0 72%, 0 28%); background: linear-gradient(160deg, #e9e6df, #8e8a80); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.2); }
-.tierGem[data-tier="1"] { background: linear-gradient(160deg, #9aa3b2, #4a5260); }
-.tierGem[data-tier="2"] { background: linear-gradient(160deg, #e3a36f, #8a4f2a); }
-.tierGem[data-tier="3"] { background: linear-gradient(160deg, #e8edf3, #8f9aa8); }
-.tierGem[data-tier="4"] { background: linear-gradient(160deg, #ffe08a, #b88a1e); }
-.tierGem[data-tier="5"] { background: linear-gradient(160deg, #5b5b66, #121217); box-shadow: inset 0 0 0 2px rgba(167,139,250,0.5); }
-.tierGem[data-tier="6"] { background: conic-gradient(from 200deg, #a78bfa, #5eead4, #f9a8d4, #fde68a, #a78bfa); }
 .tierTitle { font-family: var(--font-display); font-weight: 700; font-size: var(--text-2xl); margin-top: 2px; }
 .sumStat { display: flex; flex-direction: column; gap: 4px; }
 .sumBig { font-size: var(--text-2xl); font-weight: 700; font-family: var(--font-display); }

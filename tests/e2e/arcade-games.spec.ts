@@ -34,13 +34,25 @@ test("Ricochet: track the ball for gems, then let three go", async ({ page, isMo
   const field = page.getByTestId("ricochet-field");
   await expect(field).toHaveAttribute("data-ball", /\d/);
   const box = (await field.boundingBox())!;
-  for (let i = 0; i < 600 && (await page.getByTestId("round").textContent()) === "0"; i++) {
-    const [bx, gx] = (await field.getAttribute("data-ball"))!.split(",").map(Number) as [number, number];
-    const x = bx + (bx > gx ? 4 : -4);
-    await field.dispatchEvent("pointermove", { clientX: box.x + (x / 100) * box.width, clientY: box.y + box.height * 0.9 });
-    if (i === 60) await shot(page, "ricochet-play", isMobile);
-    await page.waitForTimeout(20);
-  }
+  // Track the ball from inside the page, every frame: a round trip per move is too slow on CI runners.
+  await field.evaluate((el) => {
+    const loop = () => {
+      const round = document.querySelector('[data-testid="round"]')?.textContent;
+      if (round !== "0") return;
+      const [bx, gx, gy] = (el.getAttribute("data-ball") ?? "50,50,40").split(",").map(Number) as [number, number, number];
+      const r = el.getBoundingClientRect();
+      // Aim: the paddle offset sets the bounce angle (up to 62° at the edge, paddle 22 wide, at y 126).
+      const angle = Math.atan2(gx - bx, 126 - gy);
+      const off = Math.max(-0.85, Math.min(0.85, angle / ((62 * Math.PI) / 180)));
+      const x = bx - off * 11;
+      el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: r.x + (x / 100) * r.width, clientY: r.y + r.height * 0.9 }));
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  });
+  await page.waitForTimeout(1500);
+  await shot(page, "ricochet-play", isMobile);
+  await expect(page.getByTestId("round")).not.toHaveText("0", { timeout: 40_000 });
   expect(Number(await page.getByTestId("round").textContent())).toBeGreaterThanOrEqual(1);
   await field.dispatchEvent("pointermove", { clientX: box.x + 2, clientY: box.y + box.height * 0.9 });
   await expect(page.getByText("Game over")).toBeVisible({ timeout: 40_000 });
