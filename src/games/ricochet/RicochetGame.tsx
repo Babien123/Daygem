@@ -253,7 +253,7 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
         score={score}
         timer={null}
       />
-      <div className={s.lives} aria-label={`${lives} balls left`}>
+      <div className={s.lives} role="img" aria-label={`${lives} balls left`}>
         {Array.from({ length: LIVES }, (_, k) => (
           <span key={k} className={s.life} data-on={k < lives} />
         ))}

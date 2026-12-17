@@ -19,7 +19,7 @@
   /* Text */
   --text-1: #f4f4f6;   /* primary */
   --text-2: #a3a3ad;   /* secondary */
-  --text-3: #6b6b76;   /* tertiary, captions */
+  --text-3: #85858f;   /* tertiary, captions. Lightest grey that still reads at 4.5:1 (WCAG AA) on every surface. */
   --text-inverse: #0b0b0d;
 
   /* Accent: violet. Used for "yours" and "live" only. */

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import { StreakFlame } from "@/components/ui/StreakFlame";
 import { sfx } from "@/platform/sfx";
 import s from "./StreakCelebration.module.css";
@@ -19,6 +20,8 @@ const LINES: Record<number, string> = {
 /** Full-screen moment for a streak milestone, shown once on the results screen. */
 export function StreakCelebration({ days, onClose }: { days: number; onClose: () => void }) {
   const [leaving, setLeaving] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useFocusTrap(root);
   useEffect(() => {
     const a = window.setTimeout(() => sfx.levelUp(), 250);
     const b = window.setTimeout(() => sfx.sparkle(), 450);
@@ -36,7 +39,7 @@ export function StreakCelebration({ days, onClose }: { days: number; onClose: ()
     window.setTimeout(onClose, 220);
   };
   return (
-    <div className={s.backdrop} data-leaving={leaving || undefined} onClick={close} data-testid="streak-celebration" role="dialog" aria-modal="true" aria-label={`${days}-day streak`}>
+    <div ref={root} className={s.backdrop} data-leaving={leaving || undefined} onClick={close} data-testid="streak-celebration" role="dialog" aria-modal="true" aria-label={`${days}-day streak`}>
       <div className={s.confetti} aria-hidden>
         {Array.from({ length: 28 }, (_, i) => (
           <i key={i} style={{ ["--x" as string]: `${(i * 37) % 100}%`, ["--d" as string]: `${(i % 7) * 90}ms`, ["--r" as string]: `${(i * 53) % 360}deg`, ["--c" as string]: ["#ffb340", "#ff7a2f", "#b58cff", "#7fc4a6", "#fff1c7"][i % 5] }} />

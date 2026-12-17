@@ -1,6 +1,6 @@
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
 import { createRng } from "@/platform/rng";
-import type { ComponentType } from "react";
+import { Suspense, type ComponentType } from "react";
 import type { CategoryId } from "@/platform/types";
 import s from "./GameArt.module.css";
 
@@ -20,7 +20,10 @@ export function GameArt({ id, category, dim, Cover, bare }: { id: string; catego
     <div className={s.art} data-dim={dim || undefined} data-bare={bare || undefined} style={{ ["--tint" as string]: `var(--cat-${category})` }}>
       {Cover ? (
         <div className={s.cover}>
-          <Cover />
+          {/* Covers are loaded on demand; the box keeps its size meanwhile, so nothing shifts. */}
+          <Suspense fallback={null}>
+            <Cover />
+          </Suspense>
         </div>
       ) : (
       <svg className={s.field} viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice" aria-hidden>

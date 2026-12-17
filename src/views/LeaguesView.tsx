@@ -134,6 +134,7 @@ function Group() {
             })}
           </ol>
           <div className={s.rules}>
+            <h2 className="sr-only">How moving up and down works</h2>
             <div className={s.rule}>
               <span className={`${s.zone} ${s.up}`} />
               <div>

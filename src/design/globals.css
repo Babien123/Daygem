@@ -109,3 +109,21 @@ img, svg { display: block; }
   to { opacity: 1; transform: none; }
 }
 .rise { animation: rise var(--dur-4) var(--ease-out) both; }
+
+/* Keyboard users: first Tab stop jumps past the header. Invisible until focused. */
+.skip-link {
+  position: fixed;
+  z-index: 200;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  color: var(--text-1);
+  font-size: var(--text-sm);
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible { transform: none; }
+main:focus { outline: none; }
+/* Containers that receive focus from code (main, results, dialogs) don't need a ring. */
+[tabindex="-1"]:focus-visible { box-shadow: none; }

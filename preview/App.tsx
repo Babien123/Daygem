@@ -70,8 +70,19 @@ function App() {
   }, [full]);
   return (
     <>
+      {/* Hash routing: the skip link focuses <main> itself instead of changing the hash. */}
+      <a
+        href="#main"
+        className="skip-link"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
+        Skip to content
+      </a>
       <Header />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Route full={full} />
       </main>
       <Footer />

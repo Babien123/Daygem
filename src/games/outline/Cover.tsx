@@ -1,8 +1,11 @@
-import { COUNTRIES } from "@/games/landmass/logic";
+import shapes from "@/games/data/cover-shapes.json";
+
+// Only the shapes this cover draws (scripts/build-cover-geo.mjs), not the whole game data.
+const S = shapes as unknown as Record<string, { d: string; unit: number; box: [number, number, number, number] }>;
 
 /** Card art: Italy's outline, traced in white. */
 export function OutlineCover() {
-  const c = COUNTRIES.find((x) => x.name === "Italy")!;
+  const c = S.Italy!;
   const [x0, y0, x1, y1] = c.box;
   const pad = (x1 - x0) * 0.1;
   return (
