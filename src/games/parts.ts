@@ -138,3 +138,13 @@ export const BlocksCover = lazyPart(() => import("./blocks/Cover"), "BlocksCover
 export const BlocksGame = lazyPart(() => import("./blocks/BlocksGame"), "BlocksGame");
 export const ReckonCover = lazyPart(() => import("./reckon/Cover"), "ReckonCover");
 export const ReckonGame = lazyPart(() => import("./reckon/ReckonGame"), "ReckonGame");
+export const SplitCover = lazyPart(() => import("./split/Cover"), "SplitCover");
+export const SplitGame = lazyPart(() => import("./split/SplitGame"), "SplitGame");
+export const ExactChangeCover = lazyPart(() => import("./exactchange/Cover"), "ExactChangeCover");
+export const ExactChangeGame = lazyPart(() => import("./exactchange/ExactChangeGame"), "ExactChangeGame");
+export const LastOrdersCover = lazyPart(() => import("./lastorders/Cover"), "LastOrdersCover");
+export const LastOrdersGame = lazyPart(() => import("./lastorders/LastOrdersGame"), "LastOrdersGame");
+export const TuneUpCover = lazyPart(() => import("./tuneup/Cover"), "TuneUpCover");
+export const TuneUpGame = lazyPart(() => import("./tuneup/TuneUpGame"), "TuneUpGame");
+export const ImposterCover = lazyPart(() => import("./imposter/Cover"), "ImposterCover");
+export const ImposterGame = lazyPart(() => import("./imposter/ImposterGame"), "ImposterGame");

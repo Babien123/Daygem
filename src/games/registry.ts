@@ -1,4 +1,14 @@
 import {
+  SplitCover,
+  SplitGame,
+  ExactChangeCover,
+  ExactChangeGame,
+  LastOrdersCover,
+  LastOrdersGame,
+  TuneUpCover,
+  TuneUpGame,
+  ImposterCover,
+  ImposterGame,
   HeadcountCover,
   LandmassCover,
   PinpointCover,
@@ -155,6 +165,11 @@ import { nextInLineMeta } from "./nextinline/meta";
 import { foldMeta } from "./fold/meta";
 import { deadOnMeta } from "./deadon/meta";
 import { tintMeta } from "./tint/meta";
+import { splitMeta } from "./split/meta";
+import { exactChangeMeta } from "./exactchange/meta";
+import { lastOrdersMeta } from "./lastorders/meta";
+import { tuneUpMeta } from "./tuneup/meta";
+import { imposterMeta } from "./imposter/meta";
 import { clashMeta } from "./clash/meta";
 import { outlineMeta } from "./outline/meta";
 import { rankItMeta } from "./rankit/meta";
@@ -275,6 +290,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...headcountMeta, status: "live", View: HeadcountGame, Cover: HeadcountCover },
   { ...pinpointMeta, status: "live", View: PinpointGame, Cover: PinpointCover },
   { ...counterweightMeta, status: "live", View: CounterweightGame, Cover: CounterweightCover },
+  { ...splitMeta, status: "live", View: SplitGame, Cover: SplitCover },
+  { ...exactChangeMeta, status: "live", View: ExactChangeGame, Cover: ExactChangeCover },
+  { ...lastOrdersMeta, status: "live", View: LastOrdersGame, Cover: LastOrdersCover },
+  { ...tuneUpMeta, status: "live", View: TuneUpGame, Cover: TuneUpCover },
+  { ...imposterMeta, status: "live", View: ImposterGame, Cover: ImposterCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */

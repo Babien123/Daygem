@@ -114,3 +114,45 @@ export function chime(ok: boolean) {
 
 /** Frequency of a note `semitones` above A4 (440 Hz). Cents are allowed: 0.5 = 50 cents. */
 export const freqOf = (semitones: number) => 440 * 2 ** (semitones / 12);
+
+export interface Drone {
+  /** Glide to a new frequency (a short glide avoids clicks). */
+  setFreq(freq: number): void;
+  /** Fade in or out without stopping. */
+  setLevel(gain: number): void;
+  stop(): void;
+}
+
+/** A sustained note that keeps sounding until stopped: for tuning games. */
+export function drone(freq: number, { type = "sine", gain = 0.3 }: { type?: OscillatorType; gain?: number } = {}): Drone | null {
+  const c = audio();
+  if (!c || !master) return null;
+  const t = c.currentTime;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.08);
+  g.connect(master);
+  const o = c.createOscillator();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  o.connect(g);
+  o.start(t);
+  let stopped = false;
+  return {
+    setFreq(f) {
+      if (!stopped) o.frequency.setTargetAtTime(f, c.currentTime, 0.015);
+    },
+    setLevel(x) {
+      if (!stopped) g.gain.setTargetAtTime(Math.max(0.0001, x), c.currentTime, 0.03);
+    },
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      const now = c.currentTime;
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+      o.stop(now + 0.15);
+    },
+  };
+}

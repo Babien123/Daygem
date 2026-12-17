@@ -19,6 +19,7 @@ export const DAILY_POOL: readonly string[] = [
   "echo",
   "hue",
   "afterimage",
+  "lastorders",
   // Third slot rotates through these
   "flinch",
   "sweetspot",
@@ -33,4 +34,7 @@ export const DAILY_POOL: readonly string[] = [
   "earlier",
   "quickfire",
   "stack",
+  "split",
+  "exactchange",
+  "imposter",
 ];
