@@ -11,6 +11,10 @@ npm test             # unit tests (game logic, scoring, daily schedule)
 npm run build && npx playwright install chrome && npm run test:e2e   # real-browser tests, desktop + mobile
 ```
 
+## Deploy
+
+The site deploys to Vercel straight from `main` (`vercel.json`). Step-by-step guide (Swedish): [docs/vercel-lansering.md](docs/vercel-lansering.md). Set `NEXT_PUBLIC_SITE_URL` in production once the domain is connected; until then `robots.txt` blocks indexing. CI (`.github/workflows/ci.yml`) typechecks, unit-tests, builds and runs the browser tests on every PR.
+
 ## Layout
 
 - `src/design/` tokens and global styles. All colours, sizes and timings live in `tokens.css`.

@@ -14,6 +14,8 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", dis
 export const metadata: Metadata = {
   title: { default: `${SITE.name} · Daily games and challenges`, template: `%s · ${SITE.name}` },
   description: SITE.tagline,
+  ...(SITE.publicUrl ? { metadataBase: new URL(SITE.publicUrl) } : {}),
+  openGraph: { siteName: SITE.name, type: "website" },
 };
 
 export const viewport: Viewport = {

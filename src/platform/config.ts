@@ -9,8 +9,12 @@ export const SITE = {
   dailySetSize: 3,
   /** Categories that always get a slot in the Daily Set, in this order. */
   dailyFeatured: ["geography", "memory"] as readonly string[],
-  /** The public address, once a domain is chosen (e.g. "https://example.com"). Share links use it. */
-  publicUrl: null as string | null, // planned: "https://daygem.app"
+  /**
+   * The public address (e.g. "https://daygem.app"). Share links and page metadata use it.
+   * Set NEXT_PUBLIC_SITE_URL in Vercel once the domain is connected; until then share links use the
+   * address the page is open on.
+   */
+  publicUrl: (process.env.NEXT_PUBLIC_SITE_URL || null) as string | null,
 } as const;
 
 /** A link for share texts and cards: the public address if set, else this site if it's a real web address. */
