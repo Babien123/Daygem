@@ -29,6 +29,8 @@ import { tipFor } from "@/platform/tips";
 import { DuelReplay, ownTimeline } from "./DuelReplay";
 import { ScoreCountUp } from "./ScoreCountUp";
 import { StreakCelebration } from "./StreakCelebration";
+import { GemIcon } from "@/components/ui/GemIcon";
+import { collectedGems } from "@/platform/gems";
 import { ShareSheet } from "./ShareSheet";
 import { SoundToggle } from "./SoundToggle";
 import s from "./GameRunner.module.css";
@@ -414,6 +416,19 @@ function Results({ game, result, previousBest, onAgain }: { game: PlayableGame; 
   const streak = today && result.mode === "daily" ? streakInfo(results, today.puzzle) : null;
   const firstToday = !!today && result.mode === "daily" && results.filter((r) => r.mode === "daily" && r.puzzle === today.puzzle).length === 1;
   const won = result.ghost ? result.score > result.ghost.score : null;
+  // This game finished the Daily Set: today's gem is yours.
+  const gemEarned = useMemo(() => {
+    if (result.mode !== "daily" || !result.puzzle) return null;
+    const c = collectedGems(results).find((x) => x.puzzle === result.puzzle);
+    const last = results.filter((r) => r.mode === "daily" && r.puzzle === result.puzzle).every((r) => r.finishedAt <= result.finishedAt);
+    return c && last ? c : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result]);
+  useEffect(() => {
+    if (!gemEarned) return;
+    const id = window.setTimeout(() => sfx.sparkle(), 1000);
+    return () => window.clearTimeout(id);
+  }, [gemEarned]);
   const milestone = streak && firstToday && (MILESTONES as readonly number[]).includes(streak.current) ? streak.current : null;
   const [celebrate, setCelebrate] = useState(false);
   const celebrated = useRef(false);
@@ -511,6 +526,17 @@ function Results({ game, result, previousBest, onAgain }: { game: PlayableGame; 
             <b className="num">{streak.current}</b>-day streak{streak.current === streak.best && streak.current > 1 ? ", your longest yet" : ""}
           </span>
         </div>
+      )}
+
+      {gemEarned && (
+        <Link href="/profile#gems" className={s.gemEarned} style={{ ["--glow" as string]: gemEarned.gem.glow }} data-testid="gem-earned">
+          <GemIcon gem={gemEarned.gem} size={38} flawless={gemEarned.flawless} />
+          <span>
+            <span className={s.unlockEyebrow}>Daily Set complete</span>
+            You collected today&apos;s {gemEarned.flawless ? "flawless " : ""}
+            <b>{gemEarned.gem.name}</b>
+          </span>
+        </Link>
       )}
 
       {unlocked.length > 0 && (

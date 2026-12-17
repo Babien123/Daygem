@@ -16,6 +16,7 @@ import { Countdown } from "./Countdown";
 import { DailyChallengeCard } from "./DailyChallengeCard";
 import { DailyStrip } from "./DailyStrip";
 import { ShareDay } from "./ShareDay";
+import { TodaysGem } from "./TodaysGem";
 import s from "./TodayPanel.module.css";
 
 const fmtDate = (key: string) =>
@@ -102,6 +103,7 @@ export function TodayPanel({ headingLevel = 1, compact = false, hero = false }: 
         </div>
         <div className={s.heroNotes}>
         <StreakRisk />
+        <TodaysGem />
         <ReportTeaser />
         {daily.theme && (
           <div className={s.theme} style={{ ["--tint" as string]: `var(--cat-${daily.theme})` }} data-testid="theme-banner">
@@ -158,6 +160,7 @@ export function TodayPanel({ headingLevel = 1, compact = false, hero = false }: 
         </div>
       )}
       <StreakRisk />
+      <TodaysGem />
       <DailyStrip slots={daily.slots} />
       <div className={s.grid}>
         {daily.slots.map((slot) => (

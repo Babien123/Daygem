@@ -171,3 +171,17 @@ a.compareVal:hover { color: var(--text-1); }
 .tip b { color: var(--text-1); }
 .tipIcon { color: var(--accent-strong); flex: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* Daily Set complete: today's gem. */
+.gemEarned {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in oklab, var(--glow) 45%, transparent);
+  background: radial-gradient(circle at 12% 50%, color-mix(in oklab, var(--glow) 18%, var(--surface-1)), var(--surface-1) 60%);
+  color: var(--text-1); text-decoration: none; font-size: var(--text-sm);
+  animation: unlock 620ms cubic-bezier(0.34, 1.5, 0.64, 1) 900ms both;
+}
+.gemEarned > span { display: flex; flex-direction: column; line-height: 1.25; }
+.gemEarned b { color: var(--glow); }
+.gemEarned .unlockEyebrow { color: var(--glow); }
