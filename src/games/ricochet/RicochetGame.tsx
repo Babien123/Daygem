@@ -63,7 +63,7 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
     };
 
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
       last = now;
       t += dt;
       for (const e of sim.step(dt)) {
@@ -88,7 +88,7 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
           if (e.livesLeft <= 0) setOver(true);
         }
       }
-      canvas.dataset.ball = `${sim.bx.toFixed(1)},${sim.gem.x.toFixed(1)}`;
+      canvas.dataset.ball = `${sim.bx.toFixed(1)},${sim.gem.x.toFixed(1)},${sim.gem.y.toFixed(1)}`;
       trail.push({ x: sim.bx, y: sim.by });
       if (trail.length > 10) trail.shift();
 
@@ -253,7 +253,7 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
         score={score}
         timer={null}
       />
-      <div className={s.lives} aria-label={`${lives} balls left`}>
+      <div className={s.lives} role="img" aria-label={`${lives} balls left`}>
         {Array.from({ length: LIVES }, (_, k) => (
           <span key={k} className={s.life} data-on={k < lives} />
         ))}

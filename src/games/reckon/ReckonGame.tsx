@@ -23,7 +23,7 @@ interface Step {
 export function ReckonGame({ seed, onFinish }: GameViewProps) {
   const puzzles = useMemo(() => createPuzzles(seed), [seed]);
   const [index, setIndex] = useState(0);
-  const [chips, setChips] = useState<Chip[]>([]);
+  const [chips, setChips] = useState<Chip[]>(() => puzzles[0]!.numbers.map((value, id) => ({ id, value, made: false })));
   const [history, setHistory] = useState<Step[]>([]);
   const [sel, setSel] = useState<number | null>(null);
   const [op, setOp] = useState<Op | null>(null);
@@ -37,18 +37,31 @@ export function ReckonGame({ seed, onFinish }: GameViewProps) {
   const finished = useRef(false);
   const p = puzzles[index]!;
 
-  useEffect(() => {
-    if (index === 0) gameStart.current = performance.now();
-    startAt.current = performance.now();
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+
+  // Reset in the same render the puzzle changes, so the previous puzzle's chips never show under the new number.
+  const [shown, setShown] = useState(p);
+  if (shown !== p) {
+    setShown(p);
     setChips(p.numbers.map((value, id) => ({ id, value, made: false })));
     setHistory([]);
     setSel(null);
     setOp(null);
     setPhase("play");
+    phaseRef.current = "play";
+  }
+
+  useEffect(() => {
+    if (index === 0) gameStart.current = performance.now();
+    startAt.current = performance.now();
     const id = window.setTimeout(() => {
+      // Only a puzzle still being played times out; a solved one waiting for "Next" doesn't add a miss.
+      if (phaseRef.current !== "play") return;
       resultsRef.current = [...resultsRef.current, scoreSolve(null)];
       setResults(resultsRef.current);
-      setPhase((ph) => (ph === "play" ? "timeout" : ph));
+      phaseRef.current = "timeout";
+      setPhase("timeout");
     }, PUZZLE_MS);
     return () => window.clearTimeout(id);
   }, [index, p]);
@@ -81,6 +94,7 @@ export function ReckonGame({ seed, onFinish }: GameViewProps) {
       const res = scoreSolve(performance.now() - startAt.current);
       resultsRef.current = [...resultsRef.current, res];
       setResults(resultsRef.current);
+      phaseRef.current = "solved";
       setPhase("solved");
     }
   };

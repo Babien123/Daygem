@@ -16,6 +16,7 @@ import { Countdown } from "./Countdown";
 import { DailyChallengeCard } from "./DailyChallengeCard";
 import { DailyStrip } from "./DailyStrip";
 import { ShareDay } from "./ShareDay";
+import { TodaysGem } from "./TodaysGem";
 import s from "./TodayPanel.module.css";
 
 const fmtDate = (key: string) =>
@@ -102,6 +103,7 @@ export function TodayPanel({ headingLevel = 1, compact = false, hero = false }: 
         </div>
         <div className={s.heroNotes}>
         <StreakRisk />
+        <TodaysGem />
         <ReportTeaser />
         {daily.theme && (
           <div className={s.theme} style={{ ["--tint" as string]: `var(--cat-${daily.theme})` }} data-testid="theme-banner">
@@ -114,7 +116,7 @@ export function TodayPanel({ headingLevel = 1, compact = false, hero = false }: 
         </div>
         <div className={s.heroGrid}>
           {daily.slots.map((slot) => (
-            <DailyChallengeCard key={slot.index} slot={slot} compact flag={flag(slot.game?.id)} />
+            <DailyChallengeCard key={slot.index} slot={slot} level={headingLevel === 1 ? 2 : 3} compact flag={flag(slot.game?.id)} />
           ))}
         </div>
         <div className={s.heroFoot}>
@@ -158,10 +160,11 @@ export function TodayPanel({ headingLevel = 1, compact = false, hero = false }: 
         </div>
       )}
       <StreakRisk />
+      <TodaysGem />
       <DailyStrip slots={daily.slots} />
       <div className={s.grid}>
         {daily.slots.map((slot) => (
-          <DailyChallengeCard key={slot.index} slot={slot} compact={compact} flag={flag(slot.game?.id)} />
+          <DailyChallengeCard key={slot.index} slot={slot} level={headingLevel === 1 ? 2 : 3} compact={compact} flag={flag(slot.game?.id)} />
         ))}
       </div>
     </section>

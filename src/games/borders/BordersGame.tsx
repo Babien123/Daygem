@@ -293,7 +293,7 @@ export function BordersGame({ seed, onFinish }: GameViewProps) {
         <div className={s.counter} data-testid="borders-count">
           <span className="num">{found.length}</span>
           <span className={s.of}> / {need.size}</span>
-          <span className={s.lives} aria-label={`${MAX_MISSES - wrong.length} wrong taps left`}>
+          <span className={s.lives} role="img" aria-label={`${MAX_MISSES - wrong.length} wrong taps left`}>
             {Array.from({ length: MAX_MISSES }, (_, k) => (
               <i key={k} data-used={k < wrong.length || undefined} />
             ))}

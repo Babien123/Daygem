@@ -75,7 +75,9 @@
 .bigScore { display: flex; align-items: baseline; gap: var(--space-2); font-size: clamp(4rem, 12vw, 6.5rem); line-height: 1; letter-spacing: -0.04em; }
 .of { font-family: var(--font-mono); font-size: var(--text-lg); color: var(--text-3); letter-spacing: 0; }
 
-.pattern { display: flex; gap: 6px; }
+.pattern { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: min(100%, 560px); }
+.pattern[data-many] { gap: 3px; }
+.pattern[data-many] .square { width: 10px; height: 10px; border-radius: 3px; }
 .square { width: 22px; height: 22px; border-radius: 6px; background: var(--surface-3); animation: rise var(--dur-3) var(--ease-out) both; }
 .square[data-q="high"] { background: var(--accent); }
 .square[data-q="mid"] { background: color-mix(in oklab, var(--accent) 55%, var(--surface-3)); }
@@ -171,3 +173,25 @@ a.compareVal:hover { color: var(--text-1); }
 .tip b { color: var(--text-1); }
 .tipIcon { color: var(--accent-strong); flex: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* Shown only if the game's code is still downloading when play starts (slow networks). */
+.loadingGame {
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+/* Daily Set complete: today's gem. */
+.gemEarned {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in oklab, var(--glow) 45%, transparent);
+  background: radial-gradient(circle at 12% 50%, color-mix(in oklab, var(--glow) 18%, var(--surface-1)), var(--surface-1) 60%);
+  color: var(--text-1); text-decoration: none; font-size: var(--text-sm);
+  animation: unlock 620ms cubic-bezier(0.34, 1.5, 0.64, 1) 900ms both;
+}
+.gemEarned > span { display: flex; flex-direction: column; line-height: 1.25; }
+.gemEarned b { color: var(--glow); }
+.gemEarned .unlockEyebrow { color: var(--glow); }

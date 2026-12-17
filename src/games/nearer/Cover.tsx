@@ -1,22 +1,20 @@
-import { greatCirclePath, toMap } from "@/games/kit/atlas";
-import { WorldMap } from "@/games/kit/WorldMap";
+import data from "@/games/data/cover-nearer.json";
 
-const FROM: [number, number] = [-0.13, 51.5];
-const A: [number, number] = [-74, 40.7];
-const B: [number, number] = [31.2, 30];
+// A small pre-cut map (scripts/build-cover-geo.mjs), not the whole game data.
+const D = data as unknown as { land: string[]; far: string; near: string; pins: [number, number][] };
 
 /** Card art: London, with routes to New York and Cairo. */
 export function NearerCover() {
-  const pts = [FROM, A, B].map(toMap);
   return (
-    <div style={{ width: "100%", height: "100%", background: "#0a0d12" }}>
-      <WorldMap viewBox={[250, 60, 360, 170]}>
-        <path d={greatCirclePath(FROM, A)} fill="none" stroke="#e5675f" strokeWidth="2.2" strokeLinecap="round" />
-        <path d={greatCirclePath(FROM, B)} fill="none" stroke="#4fbf8b" strokeWidth="2.2" strokeLinecap="round" />
-        {pts.map(([x, y], k) => (
-          <circle key={k} cx={x} cy={y} r={k === 0 ? 5 : 4} fill={k === 0 ? "#6fa8dc" : "#fff"} />
-        ))}
-      </WorldMap>
-    </div>
+    <svg viewBox="250 60 360 170" aria-hidden style={{ width: "100%", height: "100%", background: "#0a0d12" }} preserveAspectRatio="xMidYMid slice">
+      {D.land.map((d, k) => (
+        <path key={k} d={d} fill="#23262e" stroke="#0b0d11" strokeWidth="0.6" />
+      ))}
+      <path d={D.far} fill="none" stroke="#e5675f" strokeWidth="2.2" strokeLinecap="round" />
+      <path d={D.near} fill="none" stroke="#4fbf8b" strokeWidth="2.2" strokeLinecap="round" />
+      {D.pins.map(([x, y], k) => (
+        <circle key={k} cx={x} cy={y} r={k === 0 ? 5 : 4} fill={k === 0 ? "#6fa8dc" : "#fff"} />
+      ))}
+    </svg>
   );
 }

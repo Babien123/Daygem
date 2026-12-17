@@ -157,7 +157,7 @@ test("your group has 25 players and places you after you play", async ({ page })
   await page.goto("/leagues");
   await expect(page.getByTestId("group-table").getByRole("row")).toHaveCount(26);
   await expect(page.getByTestId("league-you")).toBeVisible();
-  await expect(page.getByTestId("league-summary")).toContainText("Chalk league");
+  await expect(page.getByTestId("league-summary")).toContainText("Quartz league");
   await expect(page.getByTestId("league-summary")).toContainText("#");
 });
 

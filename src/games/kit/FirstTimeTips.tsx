@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import s from "./FirstTimeTips.module.css";
 
 export interface Tip {
@@ -38,10 +39,14 @@ export function FirstTimeTips({ tips, onClose }: { tips: Tip[]; onClose: () => v
   const [i, setI] = useState(0);
   const tip = tips[i]!;
   const last = i === tips.length - 1;
+  const root = useRef<HTMLDivElement>(null);
+  useFocusTrap(root);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight" || e.key === "Enter") {
+      // Enter on a focused button (Skip, Next) is that button's own click; don't hijack it.
+      const onButton = e.key === "Enter" && (e.target as HTMLElement | null)?.closest?.("button");
+      if (e.key === "ArrowRight" || (e.key === "Enter" && !onButton)) {
         e.preventDefault();
         e.stopPropagation();
         last ? onClose() : setI(i + 1);
@@ -52,7 +57,7 @@ export function FirstTimeTips({ tips, onClose }: { tips: Tip[]; onClose: () => v
     return () => window.removeEventListener("keydown", onKey, true);
   });
   return (
-    <div className={s.scrim} role="dialog" aria-modal="true" aria-label="How it works" data-testid="first-time-tips">
+    <div ref={root} className={s.scrim} role="dialog" aria-modal="true" aria-label="How it works" data-testid="first-time-tips">
       <div className={s.card} key={i}>
         <span className="eyebrow">
           How it works · {i + 1} / {tips.length}

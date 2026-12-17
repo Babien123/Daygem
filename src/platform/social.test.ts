@@ -84,3 +84,17 @@ describe("share text", () => {
     expect(t.split("\n").slice(-2)).toEqual(["📈 +18% on my usual", "Can you beat me? https://example.com/daily"]);
   });
 });
+
+describe("long games share tidily", () => {
+  it("squeezes many rounds into at most 15 squares, keeping the shape", async () => {
+    const { compactRounds, sharePattern, SHARE_SQUARES } = await import("./share");
+    const many = Array.from({ length: 120 }, (_, i) => ({ quality: i < 60 ? 1 : 0, points: 10 }));
+    const c = compactRounds(many);
+    expect(c).toHaveLength(SHARE_SQUARES);
+    expect(c.reduce((t, r) => t + r.points, 0)).toBe(1200);
+    expect(c[0]!.quality).toBe(1);
+    expect(c[c.length - 1]!.quality).toBe(0);
+    expect([...sharePattern(many)].length).toBe(SHARE_SQUARES);
+    expect(compactRounds(many.slice(0, 5))).toHaveLength(5);
+  });
+});

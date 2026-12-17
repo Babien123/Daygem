@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 const SHOTS = process.env.SHOTS ? "scratch/shots" : null;
 async function shot(page: Page, name: string, isMobile: boolean) {
@@ -115,6 +115,14 @@ test("Outpost: build a town over ten turns and compare with the best plan", asyn
   await expect(page.getByTestId("final-score")).toBeVisible();
 });
 
+/** Squares with no tower on them yet, so a "build" tap never lands on an earlier tower. */
+async function emptyCells(board: Locator) {
+  return board.evaluate((el) => {
+    const taken = new Set([...el.querySelectorAll("[data-at]")].map((t) => t.getAttribute("data-at")));
+    return [...el.querySelectorAll("[data-cell]")].map((e) => e.getAttribute("data-cell")!).filter((c) => !taken.has(c)).map(Number);
+  });
+}
+
 test("Siege: eight waves, one move each", async ({ page, isMobile }) => {
   test.setTimeout(120_000);
   await start(page, "siege");
@@ -124,7 +132,7 @@ test("Siege: eight waves, one move each", async ({ page, isMobile }) => {
     if ((await board.getAttribute("data-phase")) === "over") break;
     // Build beside the road; on later waves upgrade the first tower.
     if (w < 5) {
-      const free = await board.locator("[data-cell]").evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-cell"))));
+      const free = await emptyCells(board);
       await board.locator(`[data-cell="${free[(w * 11 + 7) % free.length]}"]`).dispatchEvent("click");
       await page.getByRole("button", { name: /Archer|Cannon|Frost/ }).nth(w % 3).click();
     } else {
@@ -133,7 +141,7 @@ test("Siege: eight waves, one move each", async ({ page, isMobile }) => {
       const up = page.getByRole("button", { name: /Upgrade to level/ });
       if (await up.isVisible()) await up.click();
       else {
-        const free = await board.locator("[data-cell]").evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-cell"))));
+        const free = await emptyCells(board);
         await board.locator(`[data-cell="${free[w]}"]`).dispatchEvent("click");
         await page.getByRole("button", { name: /Archer/ }).click();
       }
@@ -144,7 +152,8 @@ test("Siege: eight waves, one move each", async ({ page, isMobile }) => {
     if (w === 3) {
       await page.waitForTimeout(1200);
       await shot(page, "siege-wave", isMobile);
-      await page.getByRole("button", { name: /Fast forward/ }).click();
+      const ff = page.getByRole("button", { name: /Fast forward/ });
+      if (await ff.isVisible()) await ff.click();
     }
   }
   await expect(board).toHaveAttribute("data-phase", "over", { timeout: 30_000 });

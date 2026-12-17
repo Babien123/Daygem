@@ -11,6 +11,10 @@ npm test             # unit tests (game logic, scoring, daily schedule)
 npm run build && npx playwright install chrome && npm run test:e2e   # real-browser tests, desktop + mobile
 ```
 
+## Deploy
+
+The site deploys to Vercel straight from `main` (`vercel.json`). Step-by-step guide (Swedish): [docs/vercel-lansering.md](docs/vercel-lansering.md). Set `NEXT_PUBLIC_SITE_URL` in production once the domain is connected; until then `robots.txt` blocks indexing. CI (`.github/workflows/ci.yml`) typechecks, unit-tests, builds and runs the browser tests on every PR.
+
 ## Layout
 
 - `src/design/` tokens and global styles. All colours, sizes and timings live in `tokens.css`.
@@ -21,8 +25,16 @@ npm run build && npx playwright install chrome && npm run test:e2e   # real-brow
 ## Adding a game
 
 1. Create `src/games/<id>/` with `meta.ts`, `logic.ts` (pure, seeded, scores 0 to 1000), a `"use client"` view taking `GameViewProps`, and `logic.test.ts`.
-2. Add it to `CATALOG` in `src/games/registry.ts` with `status: "live"`.
+2. Add its view and cover as two `lazyPart(...)` lines in `src/games/parts.ts`, then import those names in `src/games/registry.ts` and add the entry to `ENTRIES` with `status: "live"`.
+   Never import a game's view or cover straight into `registry.ts` (or anything a page imports): that ships every game on every page. `parts.ts` is a client boundary that keeps each game in its own download.
+3. Covers should not import the game's full data. Geography covers read small pre-built subsets (`node scripts/build-cover-geo.mjs`).
 The platform supplies intro, countdown, results, saving and sharing.
+
+## Accessibility checklist
+
+- Text colours come from tokens; `--text-3` is the lightest grey that passes WCAG AA (4.5:1). Don't go dimmer for text.
+- Every control is a `<button>` or link; aria-label only on elements with a role (use `role="img"` for pip rows like lives).
+- Modal dialogs use `useFocusTrap` (`src/components/ui/useFocusTrap.ts`) and close on Escape.
 
 ## Not yet built (by design)
 

@@ -108,7 +108,7 @@ export function AfterimageGame({ seed, onFinish }: GameViewProps) {
     <div className={s.game}>
       <GameHud round={level} label="Level" prompt={prompt} score={sumPoints(results)} timer={phase === "show" ? { key: `s${level}-${attempt}`, ms: SHOW_MS, tone: "accent" } : null} />
       <div className={s.status}>
-        <div className={s.lives} aria-label={`${lives} lives left`}>
+        <div className={s.lives} role="img" aria-label={`${lives} lives left`}>
           {Array.from({ length: LIVES }, (_, i) => (
             <span key={i} className={s.life} data-on={i < lives} />
           ))}

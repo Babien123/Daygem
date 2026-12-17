@@ -14,5 +14,6 @@
 .ghostLead { margin: 0; color: var(--text-3); font-size: var(--text-sm); max-width: 60ch; }
 @media (max-width: 860px) { .ghosts { margin-top: var(--space-12); } }
 
-.archiveLink { color: var(--accent-strong); text-decoration: none; white-space: nowrap; }
-.archiveLink:hover { text-decoration: underline; }
+/* A faint underline so the link is not told apart by colour alone. */
+.archiveLink { color: var(--accent-strong); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; white-space: nowrap; }
+.archiveLink:hover { text-decoration-color: currentColor; }

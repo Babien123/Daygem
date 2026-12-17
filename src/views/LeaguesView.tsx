@@ -6,6 +6,8 @@ import { LeagueTable } from "@/components/platform/LeagueTable";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { usePlayer, useResults, useToday } from "@/platform/hooks";
+import { GemIcon } from "@/components/ui/GemIcon";
+import { GEMS } from "@/platform/gem-list";
 import { BEST_DAYS, GROUP_SIZE, MOVE_ZONE, privateTable, TIERS } from "@/platform/league";
 import { addFriend, createLeague, deleteLeague, displayName, makeFriendCode, parseFriendCode, removeFriend, setName, updateLeague } from "@/platform/player";
 import { sfx } from "@/platform/sfx";
@@ -67,7 +69,7 @@ function Group() {
     <>
       <section className={s.summary} data-zone={zone} data-testid="league-summary">
         <div className={s.tierBadge}>
-          <span className={s.tierGem} data-tier={league.tier} aria-hidden />
+          <GemIcon gem={GEMS[league.tier]!} size={52} />
           <div>
             <div className="eyebrow">Tier {league.tier + 1} of {TIERS.length}</div>
             <div className={s.tierTitle}>{TIERS[league.tier]} league</div>
@@ -97,7 +99,7 @@ function Group() {
                 : `Promotion zone: finish here and next week you play in ${TIERS[league.tier + 1]}.`
               : zone === "down"
                 ? league.tier === 0
-                  ? "Bottom of the group. Chalk is the first tier, so you can't drop lower."
+                  ? "Bottom of the group. Quartz is the first tier, so you can't drop lower."
                   : `Relegation zone: climb ${you.rank - (GROUP_SIZE - MOVE_ZONE)} places to stay in ${TIERS[league.tier]}.`
                 : `Safe. ${you.rank - MOVE_ZONE} places from promotion.`}
           {last && last.moved !== "idle" && (
@@ -124,6 +126,7 @@ function Group() {
               return (
                 <li key={t} className={s.tier} data-top={i === 0 || undefined} data-current={idx === league.tier || undefined}>
                   <span className={`${s.tierNo} num`}>{idx + 1}</span>
+                  <GemIcon gem={GEMS[idx]!} size={22} dim={idx > league.tier} />
                   <span className={s.tierName}>{t}</span>
                   {idx === league.tier && <span className={s.here}>You</span>}
                 </li>
@@ -131,6 +134,7 @@ function Group() {
             })}
           </ol>
           <div className={s.rules}>
+            <h2 className="sr-only">How moving up and down works</h2>
             <div className={s.rule}>
               <span className={`${s.zone} ${s.up}`} />
               <div>
