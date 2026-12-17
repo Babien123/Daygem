@@ -171,3 +171,12 @@ a.compareVal:hover { color: var(--text-1); }
 .tip b { color: var(--text-1); }
 .tipIcon { color: var(--accent-strong); flex: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* Shown only if the game's code is still downloading when play starts (slow networks). */
+.loadingGame {
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}

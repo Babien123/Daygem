@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
 import { AchievementBadge, Flame, GhostIcon } from "@/components/ui/Glyphs";
 import { Icon } from "@/components/ui/Icon";
 import { LiveScoreContext } from "@/games/kit/live";
+import { preloadPart } from "@/games/lazy";
 import { LIVE_GAMES } from "@/games/registry";
 import { allAchievements } from "@/platform/achievements";
 import { categoryById, categoryColor } from "@/platform/categories";
@@ -60,6 +61,9 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
   const [difficulty, setDifficulty] = useState<DifficultyId>("normal");
   const levels = game.difficulties;
   const effDifficulty: DifficultyId = mode === "practice" && levels ? difficulty : "normal";
+
+  // The game itself is a separate download; start it while the intro is showing.
+  useEffect(() => preloadPart(game.View), [game.View]);
 
   useEffect(() => {
     if (!levels) return;
@@ -162,7 +166,9 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         </div>
         {mode === "ghost" && ghost && <GhostBar ghost={ghost} you={live} startedAt={phase.startedAt} />}
         <LiveScoreContext.Provider value={report}>
-          <View seed={phase.seed} mode={mode} difficulty={effDifficulty} onFinish={onFinish} />
+          <Suspense fallback={<p className={s.loadingGame} role="status">Loading {game.title}…</p>}>
+            <View seed={phase.seed} mode={mode} difficulty={effDifficulty} onFinish={onFinish} />
+          </Suspense>
         </LiveScoreContext.Provider>
       </div>
     );

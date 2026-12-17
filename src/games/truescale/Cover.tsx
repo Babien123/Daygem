@@ -1,9 +1,12 @@
-import { COUNTRIES } from "@/games/landmass/logic";
+import shapes from "@/games/data/cover-shapes.json";
+
+// Only the shapes this cover draws (scripts/build-cover-geo.mjs), not the whole game data.
+const S = shapes as unknown as Record<string, { d: string; unit: number; box: [number, number, number, number] }>;
 
 /** Card art: Spain at true scale beside a resized Germany with its real outline dashed. */
 export function TrueScaleCover() {
-  const a = COUNTRIES.find((c) => c.name === "Spain")!;
-  const b = COUNTRIES.find((c) => c.name === "Germany")!;
+  const a = S.Spain!;
+  const b = S.Germany!;
   const E = Math.max(...a.box.map(Math.abs)) * a.unit * 1.25;
   return (
     <svg viewBox={`${-E * 2.3} ${-E} ${E * 4.6} ${E * 2}`} aria-hidden style={{ width: "100%", height: "100%" }}>
