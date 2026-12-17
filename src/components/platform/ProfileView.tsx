@@ -95,6 +95,11 @@ export function ProfileView() {
         </div>
       </div>
 
+      <section className={s.section} id="gems">
+        <h2 className={s.h2}>Your Daygems</h2>
+        <GemCollection results={results} today={today.puzzle} />
+      </section>
+
       <div className={s.duo}>
         <section className={s.section}>
           <h2 className={s.h2}>Your strengths</h2>
@@ -105,11 +110,6 @@ export function ProfileView() {
           <PlayCalendar results={results} today={today.puzzle} streak={streak} />
         </section>
       </div>
-
-      <section className={s.section} id="gems">
-        <h2 className={s.h2}>Gem collection</h2>
-        <GemCollection results={results} today={today.puzzle} />
-      </section>
 
       {closestLocked([...seasonal, ...permanent]).length > 0 && (
         <section className={s.section} data-testid="almost">

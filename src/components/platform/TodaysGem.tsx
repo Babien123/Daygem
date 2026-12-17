@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { GemIcon } from "@/components/ui/GemIcon";
+import { GemImage } from "@/components/gem/GemImage";
 import { todaysGem } from "@/platform/gems";
 import { useResults } from "@/platform/hooks";
 import { useDaily } from "@/platform/useDaily";
@@ -27,11 +27,11 @@ export function TodaysGem() {
       data-gem={gem.id}
     >
       <span className={s.icon}>
-        <GemIcon gem={gem} size={34} flawless={!!collected?.flawless} />
+        <GemImage gem={gem} shards={collected ? 3 : Math.min(3, daily.completed)} size={52} flawless={!!collected?.flawless} />
       </span>
       <span className={s.text}>
         <span className={s.eyebrow}>
-          Gem of the day · <span className={s.rarity}>{gem.rarity}</span>
+          Today's Daygem · <span className={s.rarity}>{gem.rarity}</span>
         </span>
         {collected ? (
           <span>

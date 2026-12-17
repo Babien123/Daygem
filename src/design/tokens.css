@@ -107,6 +107,7 @@
   --page-max: 1180px;
   --page-gutter: clamp(16px, 4vw, 32px);
   --header-h: 60px;
+  --sidebar-w: 236px;
   --tabbar-h: 64px;
 
   --focus-ring: 0 0 0 2px var(--surface-0), 0 0 0 4px var(--accent);

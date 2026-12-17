@@ -44,8 +44,9 @@ test("a full daily Landmass run is scored, saved, and locked to one attempt", as
 
   const score = page.getByTestId("final-score");
   await expect(score).toBeVisible({ timeout: 10_000 });
-  await page.waitForTimeout(1200); // let the count-up finish
-  const value = Number((await score.locator(".num").textContent())?.trim().replace(/,/g, ""));
+  const value = Number(await score.getAttribute("data-score"));
+  // The count-up lands on the real score.
+  await expect(score.locator(".num")).toHaveText(String(value), { timeout: 10_000 });
   expect(Number.isFinite(value)).toBe(true);
 
   // Daily page reflects the result.

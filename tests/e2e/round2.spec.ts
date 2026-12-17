@@ -67,7 +67,8 @@ test("a 3-day streak milestone is celebrated on the results screen", async ({ pa
   await page.goto("/play/echo?mode=daily");
   await page.getByRole("button", { name: "Play daily challenge" }).click();
   await loseEcho(page);
-  await expect(page.getByTestId("streak-celebration")).toContainText("3");
+  // It opens after the score has counted up (and after the gem on a full set), so allow for that.
+  await expect(page.getByTestId("streak-celebration")).toContainText("3", { timeout: 12_000 });
   await page.getByRole("button", { name: "Keep it going" }).click();
   await expect(page.getByTestId("streak-celebration")).toHaveCount(0);
 });

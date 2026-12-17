@@ -44,12 +44,13 @@ test("finishing the whole Daily Set collects the gem of the day", async ({ page 
   const earned = page.getByTestId("gem-earned");
   await expect(earned).toBeVisible();
   await expect(earned).toContainText(gem[0]!.toUpperCase() + gem.slice(1));
+  await expect(page.getByTestId("gem-forge")).toBeVisible();
 
   await page.goto("/daily");
   await expect(page.getByTestId("todays-gem")).toHaveAttribute("data-collected", "true");
   await page.goto("/profile#gems");
   await expect(page.getByTestId("gem-total")).toHaveText("1");
-  await expect(page.getByTestId("gem-collection").locator(`li[data-have] svg[data-gem="${gem}"]`)).toHaveCount(1);
+  await expect(page.getByTestId("gem-collection").locator(`li[data-have] [data-gem="${gem}"]`)).toHaveCount(1);
 });
 
 test("league tiers are gems", async ({ page }) => {
