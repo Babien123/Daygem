@@ -26,9 +26,13 @@ jobs:
       - run: npm test
 
   e2e:
-    name: Browser tests (desktop + mobile)
+    name: Browser tests (part ${{ matrix.shard }} of 4)
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,14 +43,14 @@ jobs:
       - run: npm run build
       # The tests use the "chrome" channel; GitHub's Ubuntu runners ship Google Chrome, this makes sure it's current.
       - run: npx playwright install --with-deps chrome
-      - run: npx playwright test --trace retain-on-failure
+      - run: npx playwright test --trace retain-on-failure --shard ${{ matrix.shard }}/4
         env:
           CI: "1"
       - name: Upload report on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report
             test-results
