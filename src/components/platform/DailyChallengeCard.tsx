@@ -6,9 +6,11 @@ import type { DailySlotView } from "@/platform/useDaily";
 import { GameArt } from "./GameArt";
 import s from "./DailyChallengeCard.module.css";
 
-export function DailyChallengeCard({ slot, compact = false, flag }: { slot: DailySlotView; compact?: boolean; flag?: string }) {
+/** `level`: heading level of the card title, one below the section heading it sits under. */
+export function DailyChallengeCard({ slot, compact = false, flag, level = 3 }: { slot: DailySlotView; compact?: boolean; flag?: string; level?: 2 | 3 }) {
   const n = String(slot.index + 1).padStart(2, "0");
-  if (compact && slot.game && slot.state !== "locked") return <CompactCard slot={slot} n={n} flag={flag} />;
+  const Title = level === 2 ? "h2" : "h3";
+  if (compact && slot.game && slot.state !== "locked") return <CompactCard slot={slot} n={n} flag={flag} Title={Title} />;
 
   if (slot.state === "locked" || !slot.game) {
     return (
@@ -21,7 +23,7 @@ export function DailyChallengeCard({ slot, compact = false, flag }: { slot: Dail
           <Icon name="lock" size={22} />
         </div>
         <div className={s.body}>
-          <h3 className={s.title}>Rotating challenge</h3>
+          <Title className={s.title}>Rotating challenge</Title>
           <p className={s.tagline}>This slot rotates through new games as they launch. A different category every day.</p>
         </div>
       </div>
@@ -50,7 +52,7 @@ export function DailyChallengeCard({ slot, compact = false, flag }: { slot: Dail
         <div className="eyebrow">
           {categoryById(g.category).label} · ~{Math.max(1, Math.round(g.durationSec / 60))} min
         </div>
-        <h3 className={s.title}>{g.title}</h3>
+        <Title className={s.title}>{g.title}</Title>
         {flag && (
           <span className={s.flag} data-testid="toughest">
             {flag}
@@ -93,7 +95,7 @@ export function DailyChallengeCard({ slot, compact = false, flag }: { slot: Dail
 }
 
 /** A slim horizontal card for the home page band. */
-function CompactCard({ slot, n, flag }: { slot: DailySlotView; n: string; flag?: string }) {
+function CompactCard({ slot, n, flag, Title }: { slot: DailySlotView; n: string; flag?: string; Title: "h2" | "h3" }) {
   const g = slot.game!;
   const done = slot.state === "done";
   const inner = (
@@ -105,14 +107,14 @@ function CompactCard({ slot, n, flag }: { slot: DailySlotView; n: string; flag?:
         <div className={`eyebrow ${s.cEyebrow}`}>
           <span className="num">{n}</span> · {categoryById(g.category).label}
         </div>
-        <h3 className={s.cTitle}>
+        <Title className={s.cTitle}>
           {g.title}
           {flag && (
             <span className={s.flag} data-testid="toughest">
               {flag}
             </span>
           )}
-        </h3>
+        </Title>
         <p className={s.cTagline}>{g.tagline}</p>
       </div>
       <div className={s.cSide}>
@@ -132,12 +134,14 @@ function CompactCard({ slot, n, flag }: { slot: DailySlotView; n: string; flag?:
     </>
   );
   return done ? (
-    <Link href={`/play/${g.id}?mode=practice`} className={s.compact} data-state="done" aria-label={`${g.title}: done, ${slot.result?.score} points. Play again as practice`}>
+    <Link href={`/play/${g.id}?mode=practice`} className={s.compact} data-state="done">
       {inner}
+      <span className="sr-only">. Play again as practice</span>
     </Link>
   ) : (
-    <Link href={`/play/${g.id}?mode=daily`} className={s.compact} data-state="open" aria-label={`${g.title}: Play today's challenge`}>
+    <Link href={`/play/${g.id}?mode=daily`} className={s.compact} data-state="open">
       {inner}
+      <span className="sr-only">. Play today&apos;s challenge</span>
     </Link>
   );
 }

@@ -1,9 +1,12 @@
-import { COUNTRIES } from "./logic";
+import shapes from "@/games/data/cover-shapes.json";
+
+// Only the shapes this cover draws (scripts/build-cover-geo.mjs), not the whole game data.
+const S = shapes as unknown as Record<string, { d: string; unit: number; box: [number, number, number, number] }>;
 
 /** Card art: Indonesia laid over Brazil at true scale. */
 export function LandmassCover() {
-  const big = COUNTRIES.find((c) => c.name === "Brazil")!;
-  const small = COUNTRIES.find((c) => c.name === "Indonesia")!;
+  const big = S.Brazil!;
+  const small = S.Indonesia!;
   const ext = (c: typeof big) => Math.max(...c.box.map(Math.abs)) * c.unit;
   const E = Math.max(ext(big), ext(small)) * 1.05;
   return (

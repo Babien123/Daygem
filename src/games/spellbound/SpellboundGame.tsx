@@ -114,7 +114,7 @@ export function SpellboundGame({ seed, onFinish }: GameViewProps) {
           );
         })}
       </div>
-      <div className={s.tier} aria-label={`Difficulty ${r.word.tier} of 3`}>
+      <div className={s.tier} role="img" aria-label={`Difficulty ${r.word.tier} of 3`}>
         {[1, 2, 3].map((t) => (
           <span key={t} data-on={t <= r.word.tier} />
         ))}

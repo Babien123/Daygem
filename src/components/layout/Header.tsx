@@ -22,13 +22,14 @@ export function Header() {
   return (
     <header className={s.header}>
       <div className={s.inner}>
-        <Link href="/" className={s.brand} aria-label="Home">
+        <Link href="/" className={s.brand}>
           <Logo />
+          <span className="sr-only"> home</span>
         </Link>
 
         <nav className={s.nav} aria-label="Main">
           {NAV.filter((n) => n.href !== "/profile").map((n) => (
-            <Link key={n.href} href={n.href} className={s.link} data-active={isActive(pathname, n.href) || undefined}>
+            <Link key={n.href} href={n.href} className={s.link} data-active={isActive(pathname, n.href) || undefined} aria-current={isActive(pathname, n.href) ? "page" : undefined}>
               {n.label}
             </Link>
           ))}
@@ -54,6 +55,7 @@ export function Header() {
             className={s.avatar}
             aria-label="Your profile"
             data-active={isActive(pathname, "/profile") || undefined}
+            aria-current={isActive(pathname, "/profile") ? "page" : undefined}
           >
             <Icon name="profile" size={18} />
           </Link>

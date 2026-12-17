@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
 import { AchievementBadge, Flame, GhostIcon } from "@/components/ui/Glyphs";
 import { Icon } from "@/components/ui/Icon";
 import { LiveScoreContext } from "@/games/kit/live";
+import { preloadPart } from "@/games/lazy";
 import { LIVE_GAMES } from "@/games/registry";
 import { allAchievements } from "@/platform/achievements";
 import { categoryById, categoryColor } from "@/platform/categories";
@@ -63,6 +64,9 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
   const [difficulty, setDifficulty] = useState<DifficultyId>("normal");
   const levels = game.difficulties;
   const effDifficulty: DifficultyId = mode === "practice" && levels ? difficulty : "normal";
+
+  // The game itself is a separate download; start it while the intro is showing.
+  useEffect(() => preloadPart(game.View), [game.View]);
 
   useEffect(() => {
     if (!levels) return;
@@ -159,13 +163,17 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
           <Link href={back} className={s.quit} aria-label="Quit game">
             <Icon name="close" size={18} />
           </Link>
-          <span className={s.topTitle}>{game.title}</span>
+          <span className={s.topTitle} role="heading" aria-level={1}>
+            {game.title}
+          </span>
           <ModeBadge mode={mode} puzzle={mode === "ghost" ? ghostPuzzle : today?.puzzle} difficulty={levels && mode === "practice" ? effDifficulty : undefined} />
           <SoundToggle className={s.quit} testId="game-sound-toggle" />
         </div>
         {mode === "ghost" && ghost && <GhostBar ghost={ghost} you={live} startedAt={phase.startedAt} />}
         <LiveScoreContext.Provider value={report}>
-          <View seed={phase.seed} mode={mode} difficulty={effDifficulty} onFinish={onFinish} />
+          <Suspense fallback={<p className={s.loadingGame} role="status">Loading {game.title}…</p>}>
+            <View seed={phase.seed} mode={mode} difficulty={effDifficulty} onFinish={onFinish} />
+          </Suspense>
         </LiveScoreContext.Provider>
       </div>
     );
@@ -356,6 +364,10 @@ function Results({ game, result, previousBest, onAgain }: { game: PlayableGame; 
   const isBest = previousBest !== null && result.score > previousBest;
   const correct = result.rounds.filter((r) => r.points > 0).length;
 
+  // The Play button is gone by now; move focus here so keyboard and screen reader users land on the result.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => root.current?.focus({ preventScroll: true }), []);
+
   useEffect(() => {
     const q = result.rounds.length ? result.rounds.reduce((a, r) => a + r.quality, 0) / result.rounds.length : 0;
     const id = window.setTimeout(() => {
@@ -455,7 +467,10 @@ function Results({ game, result, previousBest, onAgain }: { game: PlayableGame; 
   };
 
   return (
-    <div className={s.results}>
+    <div className={s.results} ref={root} tabIndex={-1}>
+      <h1 className="sr-only">
+        {game.title} finished. {fmt(result.score)} points, {correct} of {result.rounds.length} correct{isBest && result.score > 0 ? ", a personal best" : ""}.
+      </h1>
       <div className="eyebrow">
         {game.title} · {result.mode === "daily" ? `Daily No. ${result.puzzle}` : result.mode === "ghost" ? `Ghost duel · No. ${result.puzzle}` : `Free play${result.difficulty ? ` · ${result.difficulty}` : ""}`}
       </div>
@@ -486,11 +501,11 @@ function Results({ game, result, previousBest, onAgain }: { game: PlayableGame; 
         />
       )}
 
-      <div className={s.bigScore} data-testid="final-score">
+      <div className={s.bigScore} data-testid="final-score" aria-hidden>
         <ScoreCountUp value={result.score} sound />
         <span className={s.of}>pts</span>
       </div>
-      <div className={s.pattern} data-many={result.rounds.length > 20 || undefined} aria-label={`${correct} of ${result.rounds.length} rounds correct`}>
+      <div className={s.pattern} data-many={result.rounds.length > 20 || undefined} role="img" aria-label={`${correct} of ${result.rounds.length} rounds correct`}>
         {result.rounds.map((r, i) => (
           <span key={i} className={s.square} data-q={r.quality >= 0.8 ? "high" : r.quality >= 0.4 ? "mid" : r.quality > 0 ? "low" : "miss"} style={{ animationDelay: `${300 + Math.min(i, 30) * (result.rounds.length > 20 ? 20 : 70)}ms` }} />
         ))}

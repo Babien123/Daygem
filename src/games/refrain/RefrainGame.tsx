@@ -138,7 +138,7 @@ export function RefrainGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={s.game} data-nofx>
       <GameHud round={level} label="Notes" prompt={<span className={phase === "missed" ? s.bad : phase === "cleared" ? s.good : undefined}>{prompt}</span>} score={sumPoints(cleared)} timer={null} />
-      <div className={s.lives} aria-label={`${LIVES - strikes} lives left`}>
+      <div className={s.lives} role="img" aria-label={`${LIVES - strikes} lives left`}>
         {Array.from({ length: LIVES }, (_, k) => (
           <span key={k} className={s.life} data-on={k < LIVES - strikes} />
         ))}

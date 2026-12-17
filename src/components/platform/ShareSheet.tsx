@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/Button";
 import { type CardData, shareCardBlob } from "@/platform/share-image";
@@ -25,6 +26,7 @@ export function ShareSheet({ text, card, fileName, onClose }: { text: string; ca
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useFocusTrap(panel);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);

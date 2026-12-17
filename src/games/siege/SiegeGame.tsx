@@ -164,7 +164,7 @@ export function SiegeGame({ seed, onFinish }: GameViewProps) {
       <GameHud round={Math.min(wave + 1, WAVES)} rounds={WAVES} label="Wave" prompt={prompt} score={result.points} timer={null} />
 
       <div className={s.status}>
-        <span className={s.lives} aria-label={`${Math.max(0, lives)} lives`} data-testid="siege-lives" data-lives={Math.max(0, lives)}>
+        <span className={s.lives} role="img" aria-label={`${Math.max(0, lives)} lives`} data-testid="siege-lives" data-lives={Math.max(0, lives)}>
           {Array.from({ length: LIVES }, (_, i) => (
             <span key={i} data-lost={i >= lives || undefined} />
           ))}

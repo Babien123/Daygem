@@ -103,7 +103,7 @@ export function TrailGame({ seed, onFinish }: GameViewProps) {
         score={sumPoints(levels)}
         timer={null}
       />
-      <div className={s.lives} aria-label={`${lives} lives left`}>
+      <div className={s.lives} role="img" aria-label={`${lives} lives left`}>
         {Array.from({ length: LIVES }, (_, i) => (
           <span key={i} className={s.life} data-on={i < lives} />
         ))}
