@@ -28,12 +28,13 @@
   background:
     radial-gradient(40% 45% at 50% 30%, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%),
     radial-gradient(30% 35% at 75% 45%, rgba(139, 124, 246, 0.12), transparent 70%);
-  filter: blur(10px);
   animation: auraIn 1.4s var(--ease-out) both, breathe 7s var(--ease-in-out) 1.4s infinite;
+  will-change: opacity;
 }
 [data-tone="low"] .aura { opacity: 0.6; }
-@keyframes auraIn { from { opacity: 0; transform: translateX(-50%) scale(0.85); } }
-@keyframes breathe { 50% { opacity: 0.75; transform: translateX(-50%) scale(1.04); } }
+@keyframes auraIn { from { opacity: 0; } }
+/* Opacity only: cheap for the compositor, never repaints. */
+@keyframes breathe { 50% { opacity: 0.7; } }
 
 .head { display: inline-flex; align-items: center; gap: 10px; animation: fadeUp 600ms var(--ease-out) both; }
 .catDot { width: 9px; height: 9px; border-radius: 3px; transform: rotate(45deg); background: var(--c); box-shadow: 0 0 10px var(--c); }
@@ -60,7 +61,6 @@
     radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--c) 12%, transparent), transparent 60%),
     rgba(18, 17, 24, 0.82);
   box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(8px);
   animation: cardIn 800ms var(--ease-out) both;
 }
 @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(0.97); } }
@@ -86,7 +86,7 @@
   background: linear-gradient(100deg, #fff 20%, color-mix(in srgb, var(--c) 70%, #fff) 50%, #fff 80%);
   background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: wordIn 700ms cubic-bezier(0.2, 0.9, 0.2, 1.15) both, shimmer 3.2s linear 1.2s infinite;
+  animation: wordIn 700ms cubic-bezier(0.2, 0.9, 0.2, 1.15) both, shimmer 3.2s linear 1.2s 2;
 }
 [data-tone="low"] .verdict span { color: var(--text-2); }
 @keyframes wordIn { from { opacity: 0; transform: translateY(14px) scale(0.92); filter: blur(6px); } }
@@ -197,7 +197,7 @@
   background: linear-gradient(100deg, #fff 20%, var(--glow) 50%, #fff 80%);
   background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: shimmer 3.5s linear infinite;
+  animation: shimmer 3.5s linear 3;
 }
 .forgedSub { font-size: var(--text-sm); color: var(--text-2); }
 .forged:hover .forgedSub { color: var(--text-1); }
