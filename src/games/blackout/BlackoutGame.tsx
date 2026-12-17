@@ -34,13 +34,22 @@ export function BlackoutGame({ seed, difficulty = "normal", onFinish }: GameView
   const gaveUp = done && !res.solved;
   const shownSolution = useMemo(() => (gaveUp ? new Set(solution(N, state)) : null), [gaveUp, state, N]);
 
-  useEffect(() => {
-    if (index === 0) gameStart.current = performance.now();
-    startedAt.current = performance.now();
-    setHistory([puzzles[index]!.start]);
+  // Reset the board in the same render the index changes, so the previous (dark) board never flashes
+  // and a tap can't land on stale state.
+  const [shownIndex, setShownIndex] = useState(index);
+  const [shownPuzzles, setShownPuzzles] = useState(puzzles);
+  if (shownIndex !== index || shownPuzzles !== puzzles) {
+    setShownIndex(index);
+    setShownPuzzles(puzzles);
+    setHistory([p.start]);
     setPresses([]);
     setHints(0);
     setHinted(null);
+    setPulse(null);
+  }
+  useEffect(() => {
+    if (index === 0) gameStart.current = performance.now();
+    startedAt.current = performance.now();
   }, [index, puzzles]);
 
   const record = useCallback(

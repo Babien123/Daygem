@@ -2,8 +2,20 @@ import { SITE } from "./config";
 import type { RoundOutcome } from "./types";
 
 /** Spoiler-free result text: one square per round, by quality. */
+/** Most squares a share line shows. Longer games (Clash, Quickfire…) are averaged into this many. */
+export const SHARE_SQUARES = 15;
+
+/** Rounds squeezed into at most `max` buckets by average quality, so a 120-round game still shares as one tidy line. */
+export function compactRounds(rounds: readonly RoundOutcome[], max = SHARE_SQUARES): RoundOutcome[] {
+  if (rounds.length <= max) return [...rounds];
+  return Array.from({ length: max }, (_, i) => {
+    const part = rounds.slice(Math.floor((i * rounds.length) / max), Math.floor(((i + 1) * rounds.length) / max));
+    return { quality: part.reduce((t, r) => t + r.quality, 0) / part.length, points: part.reduce((t, r) => t + r.points, 0) };
+  });
+}
+
 export function sharePattern(rounds: readonly RoundOutcome[]): string {
-  return rounds
+  return compactRounds(rounds)
     .map((r) => (r.quality >= 0.8 ? "🟪" : r.quality >= 0.4 ? "🟦" : r.quality > 0 ? "⬜" : "⬛"))
     .join("");
 }

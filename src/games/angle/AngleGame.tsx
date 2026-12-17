@@ -48,7 +48,7 @@ export function AngleGame({ seed, onFinish }: GameViewProps) {
     let raf = 0;
     const t0 = performance.now();
     const loop = (now: number) => {
-      const k = Math.min(1, (now - t0) / 700);
+      const k = Math.min(1, Math.max(0, now - t0) / 700);
       setSweep(r.deg * (1 - (1 - k) ** 3));
       if (k < 1) raf = requestAnimationFrame(loop);
     };

@@ -1,5 +1,6 @@
 import { LIVE_GAMES } from "@/games/registry";
 import { CATEGORIES } from "./categories";
+import { GEMS, gemOfDay } from "./gem-list";
 import { dateKeyOf } from "./daily";
 import { type LeagueState, makeReference } from "./league";
 import type { Player } from "./player";
@@ -136,6 +137,7 @@ export function permanentAchievements(ctx: Ctx): Achievement[] {
     mk("friend", "Better together", "Add a friend with their code.", "people", 1, ctx.player.friends.length),
     mk("founder", "League founder", "Create a private league.", "medal", 1, ctx.player.leagues.length),
     mk("ghost1", "Spooked", "Win your first ghost duel.", "ghost", 1, ghostWins(rs).length),
+    mk("gems", "Gem hunter", `Collect all ${GEMS.length} kinds of gem by finishing Daily Sets.`, "crown", GEMS.length, new Set(fullDays(rs).map((p) => gemOfDay(p).id)).size),
     mk("perfect", "Perfect day", "Beat your usual score in all three games of one Daily Set.", "sun", 1, perfectDays(rs).length),
   ];
 }

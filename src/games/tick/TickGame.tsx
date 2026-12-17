@@ -27,7 +27,7 @@ export function TickGame({ seed, onFinish }: GameViewProps) {
     if (phase !== "running") return;
     let raf = 0;
     const loop = (now: number) => {
-      const el = now - startedAt.current;
+      const el = Math.max(0, now - startedAt.current);
       if (clockRef.current) clockRef.current.textContent = el < VISIBLE_MS ? fmt(el) : "?.??";
       if (el >= VISIBLE_MS) setHidden(true);
       if (el > target + 6000) return stop(now);

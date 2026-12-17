@@ -58,31 +58,24 @@ function growRegions(n: number, seeds: number[], rng: Rng): number[] {
   return regions;
 }
 
-/** Counts solutions, stopping at `limit`. */
+/** Counts solutions, stopping at `limit`. Bitmasks instead of Sets: this runs thousands of times per hard puzzle. */
 export function countSolutions(n: number, regions: readonly number[], limit = 2): number {
   let count = 0;
-  const cols: number[] = [];
-  const usedC = new Set<number>();
-  const usedR = new Set<number>();
-  const go = (r: number) => {
-    if (count >= limit) return;
+  const regionBit = regions.map((g) => 1 << g);
+  const go = (r: number, usedC: number, usedR: number, prev: number) => {
     if (r === n) {
       count++;
       return;
     }
-    for (let c = 0; c < n; c++) {
-      const reg = regions[r * n + c]!;
-      if (usedC.has(c) || usedR.has(reg) || (r > 0 && Math.abs(cols[r - 1]! - c) <= 1)) continue;
-      usedC.add(c);
-      usedR.add(reg);
-      cols.push(c);
-      go(r + 1);
-      cols.pop();
-      usedC.delete(c);
-      usedR.delete(reg);
+    const row = r * n;
+    for (let c = 0; c < n && count < limit; c++) {
+      const cb = 1 << c;
+      const rb = regionBit[row + c]!;
+      if (usedC & cb || usedR & rb || (prev >= 0 && c >= prev - 1 && c <= prev + 1)) continue;
+      go(r + 1, usedC | cb, usedR | rb, c);
     }
   };
-  go(0);
+  go(0, 0, 0, -1);
   return count;
 }
 

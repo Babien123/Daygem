@@ -69,9 +69,17 @@ export function SiegeGame({ seed, onFinish }: GameViewProps) {
   useEffect(() => {
     if (phase !== "wave") return;
     let raf = 0;
-    const loop = () => {
+    // Step by elapsed time, not by frame, so a wave runs at the same speed on 60 Hz, 120 Hz and slow devices.
+    // 3 sim steps per 60 Hz frame (normal) and 9 (fast), as before; catch-up is capped so a stalled tab doesn't jump.
+    let last = performance.now();
+    let carry = 0;
+    const loop = (now: number) => {
       const w = sim.current!;
-      const steps = fastRef.current ? 9 : 3;
+      const perMs = (fastRef.current ? 9 : 3) / (1000 / 60);
+      carry = Math.min(carry + Math.max(0, now - last) * perMs, 40);
+      last = now;
+      const steps = Math.floor(carry);
+      carry -= steps;
       const deadBefore = w.foes.filter((f) => f.dead).length;
       const leakBefore = w.foes.filter((f) => f.leaked).length;
       for (let i = 0; i < steps && !w.done; i++) w.step();

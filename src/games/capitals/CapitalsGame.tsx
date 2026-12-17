@@ -31,12 +31,16 @@ export function CapitalsGame({ seed, onFinish }: GameViewProps) {
     },
     [phase, r],
   );
+  // The round timer is set when the round starts; it must call the latest pick, not the one from that
+  // render (whose phase is still the previous round's "reveal", so the timeout would silently do nothing).
+  const pickRef = useRef(pick);
+  pickRef.current = pick;
 
   useEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     shownAt.current = performance.now();
     setPhase("ask");
-    const id = window.setTimeout(() => pick(null), ROUND_MS);
+    const id = window.setTimeout(() => pickRef.current(null), ROUND_MS);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
