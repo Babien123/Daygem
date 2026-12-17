@@ -75,7 +75,9 @@
 .bigScore { display: flex; align-items: baseline; gap: var(--space-2); font-size: clamp(4rem, 12vw, 6.5rem); line-height: 1; letter-spacing: -0.04em; }
 .of { font-family: var(--font-mono); font-size: var(--text-lg); color: var(--text-3); letter-spacing: 0; }
 
-.pattern { display: flex; gap: 6px; }
+.pattern { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: min(100%, 560px); }
+.pattern[data-many] { gap: 3px; }
+.pattern[data-many] .square { width: 10px; height: 10px; border-radius: 3px; }
 .square { width: 22px; height: 22px; border-radius: 6px; background: var(--surface-3); animation: rise var(--dur-3) var(--ease-out) both; }
 .square[data-q="high"] { background: var(--accent); }
 .square[data-q="mid"] { background: color-mix(in oklab, var(--accent) 55%, var(--surface-3)); }

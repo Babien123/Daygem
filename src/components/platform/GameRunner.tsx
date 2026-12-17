@@ -488,9 +488,9 @@ function Results({ game, result, previousBest, onAgain }: { game: PlayableGame; 
         <ScoreCountUp value={result.score} sound />
         <span className={s.of}>pts</span>
       </div>
-      <div className={s.pattern} aria-label={`${correct} of ${result.rounds.length} rounds correct`}>
+      <div className={s.pattern} data-many={result.rounds.length > 20 || undefined} aria-label={`${correct} of ${result.rounds.length} rounds correct`}>
         {result.rounds.map((r, i) => (
-          <span key={i} className={s.square} data-q={r.quality >= 0.8 ? "high" : r.quality >= 0.4 ? "mid" : r.quality > 0 ? "low" : "miss"} style={{ animationDelay: `${300 + i * 70}ms` }} />
+          <span key={i} className={s.square} data-q={r.quality >= 0.8 ? "high" : r.quality >= 0.4 ? "mid" : r.quality > 0 ? "low" : "miss"} style={{ animationDelay: `${300 + Math.min(i, 30) * (result.rounds.length > 20 ? 20 : 70)}ms` }} />
         ))}
       </div>
       <div className={s.facts}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { SITE } from "./config";
+import { compactRounds } from "./share";
 import type { RoundOutcome } from "./types";
 
 /**
@@ -170,7 +171,7 @@ export async function drawShareCard(data: CardData): Promise<HTMLCanvasElement> 
     c.fillText(row.score === null ? "–" : row.score.toLocaleString("en-US"), W - 124, y + 68);
     c.textAlign = "left";
 
-    const rounds = row.rounds ?? [];
+    const rounds = compactRounds(row.rounds ?? [], 12);
     const n = Math.max(1, rounds.length);
     const gap = 10;
     const size = Math.min(54, (W - 248 - gap * (n - 1)) / n);
