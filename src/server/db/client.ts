@@ -1,0 +1,25 @@
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
+import * as schema from "./schema";
+
+/**
+ * The database, or null when DATABASE_URL isn't set (local dev without Postgres, the claude.ai
+ * preview, tests that don't need it). Every server route checks for null and answers 503, so the
+ * site keeps working in local-only mode.
+ */
+export type Db = NodePgDatabase<typeof schema>;
+
+const g = globalThis as unknown as { __daygemDb?: Db | null };
+
+export function getDb(): Db | null {
+  if (g.__daygemDb !== undefined) return g.__daygemDb;
+  const url = process.env.DATABASE_URL;
+  if (!url) return (g.__daygemDb = null);
+  const pool = new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 10_000 });
+  return (g.__daygemDb = drizzle(pool, { schema }));
+}
+
+/** Tests point the app at another database. */
+export function setDbForTests(db: Db | null) {
+  g.__daygemDb = db;
+}

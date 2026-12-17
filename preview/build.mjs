@@ -15,7 +15,7 @@ const result = await esbuild.build({
   format: "iife",
   jsx: "automatic",
   target: "es2020",
-  define: { "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_SITE_URL": '""' },
+  define: { "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_SITE_URL": '""', "process.env.NEXT_PUBLIC_SERVER_SYNC": '""' },
   loader: { ".module.css": "local-css", ".css": "css" },
   alias: {
     "@": path.join(root, "src"),

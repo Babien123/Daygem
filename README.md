@@ -28,9 +28,23 @@ The site deploys to Vercel straight from `main` (`vercel.json`). Step-by-step gu
 2. Add it to `CATALOG` in `src/games/registry.ts` with `status: "live"`.
 The platform supplies intro, countdown, results, saving and sharing.
 
+## Server (stage 1)
+
+The site works with or without a database. Without `DATABASE_URL` everything is local, as before.
+With it, every player gets a guest account (Better Auth, anonymous plugin) and daily attempts are
+recorded on the server: `POST /api/attempts` when Play is pressed, `POST /api/attempts/:id/finish`
+at the end. The server allows one attempt per game and day, checks the puzzle is "today" in the
+player's time zone, and flags implausible runs (too fast, clock mismatch, absurd score). Local
+history is uploaded once as `imported` (shown, never ranked).
+
+- Schema: `src/server/db/schema.ts`. After changing it: `npm run db:generate` (writes `drizzle/`).
+- Migrations run before every Vercel build (`npm run db:migrate`, a no-op without a database).
+- Env: `DATABASE_URL`, `BETTER_AUTH_SECRET` (32+ random characters). `NEXT_PUBLIC_SERVER_SYNC` is set automatically at build time when `DATABASE_URL` exists.
+- Server tests against a real Postgres: `TEST_DATABASE_URL=postgres://… npm run db:migrate && npx vitest run src/server` (skipped when unset). `tests/e2e/server-sync.spec.ts` skips unless the server has a database.
+
 ## Not yet built (by design)
 
-Accounts, server-side scoring, real leaderboards, leagues and achievements arrive in later stages. See the plan doc.
+Saved accounts (email link, Google), real leaderboards, real leagues and server-side achievements arrive in later stages. See the plan doc.
 
 ## Shareable preview
 
