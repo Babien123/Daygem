@@ -88,7 +88,7 @@ export function CapitalsGame({ seed, onFinish }: GameViewProps) {
       <div className={s.card} key={`c${index}`} data-correct={a ? a.right : undefined} data-testid="capitals-card" data-answer={r.country.capital}>
         <span className={s.region}>{REGION[r.country.region]}</span>
         <span className={s.country}>{r.country.name}</span>
-        <span className={s.tier} aria-label={`Difficulty ${r.country.tier} of 3`}>
+        <span className={s.tier} role="img" aria-label={`Difficulty ${r.country.tier} of 3`}>
           {[1, 2, 3].map((t) => (
             <span key={t} data-on={t <= r.country.tier} />
           ))}

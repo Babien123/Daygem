@@ -271,7 +271,7 @@ function AchievementTile({ a, color }: { a: Achievement; color: string }) {
           </span>
         )}
         {a.goal > 1 && (
-          <span className={s.achBar} aria-label={`${a.progress} of ${a.goal}`}>
+          <span className={s.achBar} aria-hidden>
             <span style={{ width: `${(a.progress / a.goal) * 100}%`, background: a.done ? color : undefined }} />
           </span>
         )}

@@ -47,7 +47,7 @@ export function AchievementToaster() {
     return () => window.clearTimeout(id);
   }, [toasts]);
 
-  if (!toasts.length) return null;
+  // The live region stays mounted (even empty) so screen readers announce toasts as they arrive.
   return (
     <div className={s.stack} aria-live="polite">
       {toasts.slice(0, 3).map(({ key, a, color }) => (

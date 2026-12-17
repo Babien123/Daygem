@@ -118,7 +118,7 @@ export function MoodGame({ seed, onFinish }: GameViewProps) {
         score={sumPoints(results)}
         timer={null}
       />
-      <div className={s.lives} aria-label={`${lives} lives`}>
+      <div className={s.lives} role="img" aria-label={`${lives} lives`}>
         {Array.from({ length: LIVES }, (_, i) => (
           <span key={i} data-lost={i >= lives || undefined} />
         ))}

@@ -112,7 +112,7 @@ export function EarlierGame({ seed, onFinish }: GameViewProps) {
           {phase === "reveal" ? gapText : "or"}
         </span>
       </div>
-      <div className={s.gapBar} aria-label={`Round ${index + 1}: events are closer together each round`}>
+      <div className={s.gapBar} role="img" aria-label={`Round ${index + 1}: events are closer together each round`}>
         {rounds.map((_, k) => (
           <span key={k} data-state={k < index ? "done" : k === index ? "now" : "todo"} />
         ))}

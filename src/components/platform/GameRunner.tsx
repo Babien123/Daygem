@@ -160,7 +160,9 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
           <Link href={back} className={s.quit} aria-label="Quit game">
             <Icon name="close" size={18} />
           </Link>
-          <span className={s.topTitle}>{game.title}</span>
+          <span className={s.topTitle} role="heading" aria-level={1}>
+            {game.title}
+          </span>
           <ModeBadge mode={mode} puzzle={mode === "ghost" ? ghostPuzzle : today?.puzzle} difficulty={levels && mode === "practice" ? effDifficulty : undefined} />
           <SoundToggle className={s.quit} testId="game-sound-toggle" />
         </div>
@@ -358,6 +360,10 @@ function Results({ game, result, previousBest, onAgain }: { game: PlayableGame; 
   const isBest = previousBest !== null && result.score > previousBest;
   const correct = result.rounds.filter((r) => r.points > 0).length;
 
+  // The Play button is gone by now; move focus here so keyboard and screen reader users land on the result.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => root.current?.focus({ preventScroll: true }), []);
+
   useEffect(() => {
     const q = result.rounds.length ? result.rounds.reduce((a, r) => a + r.quality, 0) / result.rounds.length : 0;
     const id = window.setTimeout(() => {
@@ -444,7 +450,10 @@ function Results({ game, result, previousBest, onAgain }: { game: PlayableGame; 
   };
 
   return (
-    <div className={s.results}>
+    <div className={s.results} ref={root} tabIndex={-1}>
+      <h1 className="sr-only">
+        {game.title} finished. {fmt(result.score)} points, {correct} of {result.rounds.length} correct{isBest && result.score > 0 ? ", a personal best" : ""}.
+      </h1>
       <div className="eyebrow">
         {game.title} · {result.mode === "daily" ? `Daily No. ${result.puzzle}` : result.mode === "ghost" ? `Ghost duel · No. ${result.puzzle}` : `Free play${result.difficulty ? ` · ${result.difficulty}` : ""}`}
       </div>
@@ -475,11 +484,11 @@ function Results({ game, result, previousBest, onAgain }: { game: PlayableGame; 
         />
       )}
 
-      <div className={s.bigScore} data-testid="final-score">
+      <div className={s.bigScore} data-testid="final-score" aria-hidden>
         <ScoreCountUp value={result.score} sound />
         <span className={s.of}>pts</span>
       </div>
-      <div className={s.pattern} aria-label={`${correct} of ${result.rounds.length} rounds correct`}>
+      <div className={s.pattern} role="img" aria-label={`${correct} of ${result.rounds.length} rounds correct`}>
         {result.rounds.map((r, i) => (
           <span key={i} className={s.square} data-q={r.quality >= 0.8 ? "high" : r.quality >= 0.4 ? "mid" : r.quality > 0 ? "low" : "miss"} style={{ animationDelay: `${300 + i * 70}ms` }} />
         ))}
