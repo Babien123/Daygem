@@ -17,7 +17,8 @@ test("Angle: estimate eight angles", async ({ page, isMobile }) => {
   const stage = page.getByTestId("angle-stage");
   for (let i = 0; i < 8; i++) {
     const answer = Number(await stage.getAttribute("data-answer"));
-    const target = i === 1 ? Math.min(355, answer + 9) : answer;
+    // The second round is one of the first four, whose slider stops at 175°.
+    const target = i === 1 ? Math.min(175, answer + 9) : answer;
     await page.getByRole("slider", { name: /estimate/ }).fill(String(target));
     await expect(page.getByTestId("angle-guess")).toHaveText(`${target}°`);
     await page.getByRole("button", { name: /Lock in/ }).click();
