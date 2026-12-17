@@ -164,9 +164,12 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
   const celebrated = useRef(false);
   useEffect(() => {
     if (milestone === null || celebrated.current) return;
-    celebrated.current = true;
-    // Let the score and the gem have their moment first.
-    const id = window.setTimeout(() => setCelebrate(true), forgeInfo?.shards === 3 ? 4600 : 1800);
+    // Let the score and the gem have their moment first. Marked only when it fires: a re-run of this
+    // effect (today's set arriving a moment later) cancels the timer and must be able to start it again.
+    const id = window.setTimeout(() => {
+      celebrated.current = true;
+      setCelebrate(true);
+    }, forgeInfo?.shards === 3 ? 4600 : 1300);
     return () => window.clearTimeout(id);
   }, [milestone, forgeInfo]);
 
