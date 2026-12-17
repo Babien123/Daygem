@@ -27,7 +27,7 @@ export function SweetSpotGame({ seed, onFinish }: GameViewProps) {
     startAt.current = performance.now();
     let raf = 0;
     const loop = (now: number) => {
-      const el = now - startAt.current;
+      const el = Math.max(0, now - startAt.current);
       if (el >= TIMEOUT_MS) return void stop(null);
       posRef.current = needleAt(el, r.speed);
       if (needleRef.current) {

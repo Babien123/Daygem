@@ -24,6 +24,16 @@ describe("seek", () => {
     expect(match(p, pl.cells, new Set([pl.word]))).toBeNull();
     expect(lineCells(0, SIZE + 2)).toBeNull();
   });
+  it("no theme word hides inside another (finding one would also show the other)", () => {
+    for (const t of THEMES) for (const a of t.words) for (const b of t.words) if (a !== b) expect(b.includes(a) || [...b].reverse().join("").includes(a), `${t.name}: ${a} in ${b}`).toBe(false);
+  });
+  it("themes are unique", () => {
+    expect(new Set(THEMES.map((t) => t.name)).size).toBe(THEMES.length);
+    for (const t of THEMES) expect(new Set(t.words).size).toBe(t.words.length);
+  });
+  it("every puzzle places all six words", () => {
+    for (let s = 0; s < 400; s++) expect(createPuzzle(`p${s}`).placements).toHaveLength(WORDS);
+  });
   it("theme words are clean", () => {
     for (const t of THEMES) for (const w of t.words) expect(w).toMatch(/^[A-Z]{3,9}$/);
   });

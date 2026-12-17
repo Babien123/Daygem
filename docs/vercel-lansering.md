@@ -81,5 +81,5 @@ Google.
 - **Gränser på Hobby:** 100 GB trafik och 1 000 000 serveranrop per månad. Det räcker för flera tusen
   dagliga spelare med dagens sajt.
 - **Region:** serverdelen körs i Frankfurt (`fra1`), nära Sverige och nära den databas vi väljer i nästa etapp.
-- **GitHub kör kontroller:** varje pull request typkontrolleras, testas och byggs automatiskt
+- **GitHub kör kontroller:** varje pull request typkontrolleras, byggs och testas (även i riktig webbläsare) automatiskt
   (`.github/workflows/ci.yml`). En grön bock betyder att den går att lansera.

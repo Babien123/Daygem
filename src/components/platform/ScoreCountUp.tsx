@@ -16,7 +16,7 @@ export function ScoreCountUp({ value, durationMs = 900, sound = false }: { value
     const start = performance.now();
     let lastBlip = 0;
     const step = (now: number) => {
-      const t = Math.min(1, (now - start) / durationMs);
+      const t = Math.min(1, Math.max(0, (now - start) / durationMs));
       if (sound && value > 0 && now - lastBlip > 55 && t < 1) {
         lastBlip = now;
         sfx.blip(t);

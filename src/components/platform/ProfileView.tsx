@@ -17,6 +17,7 @@ import { bestScore, resultsStore } from "@/platform/results-store";
 import { daysLeft, seasonByNumber } from "@/platform/seasons";
 import { fmt } from "@/platform/share";
 import { useAchievements, useLeague, useStreak } from "@/platform/useSocial";
+import { GemCollection } from "./GemCollection";
 import { PlayCalendar } from "./PlayCalendar";
 import { StreakCard } from "./StreakCard";
 import { StrengthRadar } from "./StrengthRadar";
@@ -104,6 +105,11 @@ export function ProfileView() {
           <PlayCalendar results={results} today={today.puzzle} streak={streak} />
         </section>
       </div>
+
+      <section className={s.section} id="gems">
+        <h2 className={s.h2}>Gem collection</h2>
+        <GemCollection results={results} today={today.puzzle} />
+      </section>
 
       {closestLocked([...seasonal, ...permanent]).length > 0 && (
         <section className={s.section} data-testid="almost">

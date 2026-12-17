@@ -252,7 +252,7 @@ function useAnimatedBox(target: Box): Box {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
     const step = (now: number) => {
-      const t = reduce ? 1 : Math.min(1, (now - start) / 650);
+      const t = reduce ? 1 : Math.min(1, Math.max(0, now - start) / 650);
       const e = 1 - (1 - t) ** 3;
       const b = origin.map((v, i) => v + (target[i]! - v) * e) as Box;
       from.current = b;
