@@ -321,6 +321,7 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
               size={340}
               background="#100f16"
               delayMs={900}
+              paused={sharing || celebrate}
               label={forgeInfo.shards === 3 ? `${forgeInfo.gem.name}, forged from all three shards` : `${forgeInfo.gem.name}, ${forgeInfo.shards} of 3 shards`}
               onLock={() => setLocked(true)}
               onForged={() => setForged(true)}

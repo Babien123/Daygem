@@ -115,6 +115,8 @@ export interface ForgeOptions {
 }
 
 export interface Forge {
+  /** Stop drawing (e.g. while a dialog covers it) and carry on later where it left off. */
+  setPaused(paused: boolean): void;
   /** Freeze the clock at t seconds since start and draw (deterministic, for tests and stills). */
   seek(t: number): void;
   resize(): void;
@@ -437,14 +439,20 @@ export function createForge(o: ForgeOptions): Forge {
 
   let raf = 0;
   let frozen = false;
+  let paused = false;
   let last = performance.now();
   // Too slow to look good (or to leave the rest of the page responsive): hand back to the still image.
   let frames = 0;
   let slowStart = 0;
   const frame = () => {
     const now = performance.now();
+    if (paused) {
+      last = now;
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     if (++frames === 4) slowStart = now;
-    if (frames === 24 && o.onSlow && (now - slowStart) / 20 > 45) {
+    if (frames === 24 && o.onSlow && (now - slowStart) / 20 > 34) {
       o.onSlow();
       return;
     }
@@ -457,6 +465,9 @@ export function createForge(o: ForgeOptions): Forge {
   else draw();
 
   return {
+    setPaused(p) {
+      paused = p;
+    },
     seek(t) {
       frozen = true;
       clock = t;

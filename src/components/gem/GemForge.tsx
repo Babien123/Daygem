@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Gem } from "@/platform/gem-list";
+import type { Forge } from "./engine";
 import { GemImage } from "./GemImage";
 import s from "./GemForge.module.css";
 
@@ -20,6 +21,7 @@ export function GemForge({
   onLock,
   label,
   delayMs = 0,
+  paused = false,
 }: {
   gem: Gem;
   shards: number;
@@ -31,9 +33,15 @@ export function GemForge({
   label: string;
   /** Wait this long before starting the 3D (the still image shows meanwhile). */
   delayMs?: number;
+  /** Pause drawing, e.g. while a dialog is open over it. */
+  paused?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<"loading" | "live" | "still">("loading");
+  const forgeRef = useRef<Forge | null>(null);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  useEffect(() => forgeRef.current?.setPaused(paused), [paused]);
   const cbs = useRef({ onForged, onLock });
   cbs.current = { onForged, onLock };
 
@@ -46,7 +54,7 @@ export function GemForge({
       if (shards === 3 && animateLast) cbs.current.onForged?.();
       return;
     }
-    let forge: { dispose(): void; resize(): void } | null = null;
+    let forge: Forge | null = null;
     let ro: ResizeObserver | null = null;
     let cancelled = false;
     // Start after the score has counted up: the score gets its moment, then the gem, and a slow
@@ -73,6 +81,8 @@ export function GemForge({
             if (shards === 3 && animateLast) cbs.current.onForged?.();
           },
         });
+        forgeRef.current = forge;
+        forge.setPaused(pausedRef.current);
         ro = new ResizeObserver(() => forge?.resize());
         ro.observe(canvas);
         setMode("live");
@@ -86,6 +96,7 @@ export function GemForge({
       cancelled = true;
       ro?.disconnect();
       forge?.dispose();
+      forgeRef.current = null;
     };
   }, [gem.id, shards, animateLast, background, delayMs]);
 
