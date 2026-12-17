@@ -39,9 +39,12 @@ test("Ricochet: track the ball for gems, then let three go", async ({ page, isMo
     const loop = () => {
       const round = document.querySelector('[data-testid="round"]')?.textContent;
       if (round !== "0") return;
-      const [bx, gx] = (el.getAttribute("data-ball") ?? "50,50").split(",").map(Number) as [number, number];
+      const [bx, gx, gy] = (el.getAttribute("data-ball") ?? "50,50,40").split(",").map(Number) as [number, number, number];
       const r = el.getBoundingClientRect();
-      const x = bx + (bx > gx ? 4 : -4);
+      // Aim: the paddle offset sets the bounce angle (up to 62° at the edge, paddle 22 wide, at y 126).
+      const angle = Math.atan2(gx - bx, 126 - gy);
+      const off = Math.max(-0.85, Math.min(0.85, angle / ((62 * Math.PI) / 180)));
+      const x = bx - off * 11;
       el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: r.x + (x / 100) * r.width, clientY: r.y + r.height * 0.9 }));
       requestAnimationFrame(loop);
     };

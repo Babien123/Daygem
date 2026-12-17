@@ -88,7 +88,7 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
           if (e.livesLeft <= 0) setOver(true);
         }
       }
-      canvas.dataset.ball = `${sim.bx.toFixed(1)},${sim.gem.x.toFixed(1)}`;
+      canvas.dataset.ball = `${sim.bx.toFixed(1)},${sim.gem.x.toFixed(1)},${sim.gem.y.toFixed(1)}`;
       trail.push({ x: sim.bx, y: sim.by });
       if (trail.length > 10) trail.shift();
 
