@@ -2,7 +2,18 @@ import { expect, test } from "@playwright/test";
 
 const SHOTS = process.env.SHOTS ? "scratch/shots" : null;
 
+test("desktop sidebar lists every category with its game count", async ({ page, isMobile }) => {
+  test.skip(isMobile, "The sidebar is desktop only; phones get chips.");
+  await page.goto("/");
+  const side = page.getByRole("navigation", { name: "Browse by category" });
+  await expect(side.locator("a")).toHaveCount(13);
+  await side.getByRole("link", { name: /Strategy/ }).click();
+  await expect(page).toHaveURL(/\/categories\/strategy$/);
+  await expect(side.getByRole("link", { name: /Strategy/ })).toHaveAttribute("aria-current", "page");
+});
+
 test("home shows six categories and More unfolds the rest", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "With the sidebar (desktop), home has no category chips.");
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Categories" });
   await expect(nav.locator("a")).toHaveCount(6);

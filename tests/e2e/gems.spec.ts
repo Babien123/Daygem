@@ -44,6 +44,7 @@ test("finishing the whole Daily Set collects the gem of the day", async ({ page 
   const earned = page.getByTestId("gem-earned");
   await expect(earned).toBeVisible();
   await expect(earned).toContainText(gem[0]!.toUpperCase() + gem.slice(1));
+  await expect(page.getByTestId("gem-forge")).toBeVisible();
 
   await page.goto("/daily");
   await expect(page.getByTestId("todays-gem")).toHaveAttribute("data-collected", "true");
