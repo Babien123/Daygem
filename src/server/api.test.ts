@@ -146,6 +146,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     expect(d.days).toHaveLength(14);
     expect(d.games.find((g) => g.gameId === "echo")?.practice).toBeGreaterThanOrEqual(1);
   });
+
   it("ranks counted dailies on the leaderboards, and nothing else", async () => {
     const puzzle = 1;
     const [g1, g2] = m.schedule.gamesForPuzzle(puzzle);
