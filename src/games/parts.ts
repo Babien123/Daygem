@@ -244,3 +244,13 @@ export const HalvesCover = lazyPart(() => import("./halves/Cover"), "HalvesCover
 export const HalvesGame = lazyPart(() => import("./halves/HalvesGame"), "HalvesGame");
 export const VowellessCover = lazyPart(() => import("./vowelless/Cover"), "VowellessCover");
 export const VowellessGame = lazyPart(() => import("./vowelless/VowellessGame"), "VowellessGame");
+export const FactorCover = lazyPart(() => import("./factor/Cover"), "FactorCover");
+export const FactorGame = lazyPart(() => import("./factor/FactorGame"), "FactorGame");
+export const SignsCover = lazyPart(() => import("./signs/Cover"), "SignsCover");
+export const SignsGame = lazyPart(() => import("./signs/SignsGame"), "SignsGame");
+export const SolveCover = lazyPart(() => import("./solve/Cover"), "SolveCover");
+export const SolveGame = lazyPart(() => import("./solve/SolveGame"), "SolveGame");
+export const BargainCover = lazyPart(() => import("./bargain/Cover"), "BargainCover");
+export const BargainGame = lazyPart(() => import("./bargain/BargainGame"), "BargainGame");
+export const MagicCover = lazyPart(() => import("./magic/Cover"), "MagicCover");
+export const MagicGame = lazyPart(() => import("./magic/MagicGame"), "MagicGame");

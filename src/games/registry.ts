@@ -79,6 +79,16 @@ import {
   HalvesGame,
   VowellessCover,
   VowellessGame,
+  FactorCover,
+  FactorGame,
+  SignsCover,
+  SignsGame,
+  SolveCover,
+  SolveGame,
+  BargainCover,
+  BargainGame,
+  MagicCover,
+  MagicGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -355,6 +365,11 @@ import { wheelMeta } from "./wheel/meta";
 import { crackMeta } from "./crack/meta";
 import { halvesMeta } from "./halves/meta";
 import { vowellessMeta } from "./vowelless/meta";
+import { factorMeta } from "./factor/meta";
+import { signsMeta } from "./signs/meta";
+import { solveMeta } from "./solve/meta";
+import { bargainMeta } from "./bargain/meta";
+import { magicMeta } from "./magic/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -487,6 +502,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...crackMeta, status: "live", View: CrackGame, Cover: CrackCover },
   { ...halvesMeta, status: "live", View: HalvesGame, Cover: HalvesCover },
   { ...vowellessMeta, status: "live", View: VowellessGame, Cover: VowellessCover },
+  { ...factorMeta, status: "live", View: FactorGame, Cover: FactorCover },
+  { ...signsMeta, status: "live", View: SignsGame, Cover: SignsCover },
+  { ...solveMeta, status: "live", View: SolveGame, Cover: SolveCover },
+  { ...bargainMeta, status: "live", View: BargainGame, Cover: BargainCover },
+  { ...magicMeta, status: "live", View: MagicGame, Cover: MagicCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
