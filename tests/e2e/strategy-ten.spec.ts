@@ -95,6 +95,8 @@ test.describe("strategy duels", () => {
   test("Detour: walk to the far row, placing one wall on the way", async ({ page, isMobile }) => {
     await start(page, "detour");
     const board = page.getByTestId("detour-board");
+    // Head for the far row, but avoid going back and forth around a wall.
+    const visits = new Map<number, number>();
     await playOut(page, "detour", board, isMobile, async (n) => {
       if (n === 1) {
         await page.getByTestId("detour-wall-mode").click();
@@ -111,7 +113,9 @@ test.describe("strategy duels", () => {
       }
       if ((await board.getAttribute("data-turn")) !== "you") return;
       const t = await ids(board.locator("[data-target]"));
-      const best = t.sort((a, b) => Math.floor(a / 7) - Math.floor(b / 7))[0]!;
+      const cost = (c: number) => Math.floor(c / 7) + 3 * (visits.get(c) ?? 0);
+      const best = t.sort((a, b) => cost(a) - cost(b))[0]!;
+      visits.set(best, (visits.get(best) ?? 0) + 1);
       await board.locator(`[data-target][data-cell="${best}"]`).click();
     }, 80);
   });
