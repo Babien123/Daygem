@@ -24,6 +24,7 @@ import { compactTimeline, valueAt } from "@/platform/timeline";
 import type { DifficultyId, GameResult, PlayMode, RoundOutcome } from "@/platform/types";
 import { Results } from "./Results";
 import { SoundToggle } from "./SoundToggle";
+import { syncFinish, syncStart } from "@/platform/server-sync";
 import s from "./GameRunner.module.css";
 
 type Phase = { name: "intro" } | { name: "countdown"; n: number } | { name: "playing"; seed: string; startedAt: number } | { name: "results"; result: GameResult; previousBest: number | null };
@@ -123,7 +124,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         ...(timeline ? { timeline } : {}),
         ...(mode === "ghost" && ghost ? { ghost: { name: ghost.name, score: ghost.score, puzzle: ghostPuzzle!, timeline: ghost.timeline } } : {}),
       };
-      resultsStore.save(result);
+      if (resultsStore.save(result)) syncFinish(result);
       setPhase({ name: "results", result, previousBest });
     },
     [phase, game.id, mode, today, ghostPuzzle, ghost, levels, effDifficulty],
@@ -197,6 +198,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
   const start = () => {
     setLive(0);
     samples.current = [];
+    if (mode === "daily" && today && !existing) syncStart(game.id, today.puzzle);
     setPhase({ name: "countdown", n: 3 });
   };
 

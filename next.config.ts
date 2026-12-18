@@ -11,6 +11,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Daily attempts go to the server only when the site is built with a database.
+  env: { NEXT_PUBLIC_SERVER_SYNC: process.env.DATABASE_URL ? "1" : "" },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
