@@ -4,7 +4,7 @@ test("the Daily Set is a geography game, a memory game and one rotating game", a
   await page.goto("/daily");
   await expect(page.getByRole("heading", { name: /^(Landmass|Warmer|True Scale|Outline)$/ }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: /^(Echo|Hue|Afterimage)$/ }).first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: /^(Flinch|Pop|Bisect|Freehand|Sleight|Thread|More or Less|Ballpark|Next in Line|Fold|Dead On|Tint|Clash|Rank It|Sum Up|Turn|Stack|Quartets|Crowns|Quickfire|Tempo|Pitch|Refrain|Drift|Ricochet|Seek|Jumble|Swarm|Capitals|Reckon|Turncoat|Fences|Outpost|Siege|Auction|Sweet Spot|Snap|Mood|Clapback|Orbit|Hopper|Angle|Tick|Tally|Weigh In|Odd Tile|Shift|Elements|Earlier|Linkword|Spellbound|Blackout|Blocks)$/ }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^(Flinch|Pop|Bisect|Freehand|Sleight|Thread|More or Less|Ballpark|Next in Line|Fold|Dead On|Tint|Clash|Rank It|Sum Up|Turn|Stack|Quartets|Crowns|Quickfire|Tempo|Pitch|Refrain|Drift|Ricochet|Seek|Jumble|Swarm|Capitals|Reckon|Turncoat|Fences|Sweet Spot|Snap|Mood|Clapback|Orbit|Hopper|Angle|Tick|Tally|Weigh In|Odd Tile|Shift|Elements|Earlier|Linkword|Spellbound|Blackout|Blocks)$/ }).first()).toBeVisible();
   for (const name of ["Headcount", "Pinpoint", "Counterweight", "Digits", "Trail"]) await expect(page.getByRole("heading", { name, exact: true })).toHaveCount(0);
   await expect(page.getByText("Coming soon")).toHaveCount(0);
 });
