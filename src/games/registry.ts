@@ -1,4 +1,14 @@
 import {
+  WhackCover,
+  WhackGame,
+  CountUpCover,
+  CountUpGame,
+  ArrowsCover,
+  ArrowsGame,
+  TwinsCover,
+  TwinsGame,
+  CatchCover,
+  CatchGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -235,6 +245,11 @@ import { linkwordMeta } from "./linkword/meta";
 import { spellboundMeta } from "./spellbound/meta";
 import { blackoutMeta } from "./blackout/meta";
 import { blocksMeta } from "./blocks/meta";
+import { whackMeta } from "./whack/meta";
+import { countUpMeta } from "./countup/meta";
+import { arrowsMeta } from "./arrows/meta";
+import { twinsMeta } from "./twins/meta";
+import { catchMeta } from "./catch/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -327,6 +342,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...lastOrdersMeta, status: "live", View: LastOrdersGame, Cover: LastOrdersCover },
   { ...tuneUpMeta, status: "live", View: TuneUpGame, Cover: TuneUpCover },
   { ...imposterMeta, status: "live", View: ImposterGame, Cover: ImposterCover },
+  { ...whackMeta, status: "live", View: WhackGame, Cover: WhackCover },
+  { ...countUpMeta, status: "live", View: CountUpGame, Cover: CountUpCover },
+  { ...arrowsMeta, status: "live", View: ArrowsGame, Cover: ArrowsCover },
+  { ...twinsMeta, status: "live", View: TwinsGame, Cover: TwinsCover },
+  { ...catchMeta, status: "live", View: CatchGame, Cover: CatchCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
