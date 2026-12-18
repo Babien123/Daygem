@@ -1,4 +1,14 @@
 import {
+  PourCover,
+  PourGame,
+  MidwayCover,
+  MidwayGame,
+  EclipseCover,
+  EclipseGame,
+  BlendCover,
+  BlendGame,
+  YardstickCover,
+  YardstickGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -235,6 +245,11 @@ import { linkwordMeta } from "./linkword/meta";
 import { spellboundMeta } from "./spellbound/meta";
 import { blackoutMeta } from "./blackout/meta";
 import { blocksMeta } from "./blocks/meta";
+import { pourMeta } from "./pour/meta";
+import { midwayMeta } from "./midway/meta";
+import { eclipseMeta } from "./eclipse/meta";
+import { blendMeta } from "./blend/meta";
+import { yardstickMeta } from "./yardstick/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -327,6 +342,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...lastOrdersMeta, status: "live", View: LastOrdersGame, Cover: LastOrdersCover },
   { ...tuneUpMeta, status: "live", View: TuneUpGame, Cover: TuneUpCover },
   { ...imposterMeta, status: "live", View: ImposterGame, Cover: ImposterCover },
+  { ...pourMeta, status: "live", View: PourGame, Cover: PourCover },
+  { ...midwayMeta, status: "live", View: MidwayGame, Cover: MidwayCover },
+  { ...eclipseMeta, status: "live", View: EclipseGame, Cover: EclipseCover },
+  { ...blendMeta, status: "live", View: BlendGame, Cover: BlendCover },
+  { ...yardstickMeta, status: "live", View: YardstickGame, Cover: YardstickCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */

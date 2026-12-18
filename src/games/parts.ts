@@ -164,3 +164,13 @@ export const TuneUpCover = lazyPart(() => import("./tuneup/Cover"), "TuneUpCover
 export const TuneUpGame = lazyPart(() => import("./tuneup/TuneUpGame"), "TuneUpGame");
 export const ImposterCover = lazyPart(() => import("./imposter/Cover"), "ImposterCover");
 export const ImposterGame = lazyPart(() => import("./imposter/ImposterGame"), "ImposterGame");
+export const PourCover = lazyPart(() => import("./pour/Cover"), "PourCover");
+export const PourGame = lazyPart(() => import("./pour/PourGame"), "PourGame");
+export const MidwayCover = lazyPart(() => import("./midway/Cover"), "MidwayCover");
+export const MidwayGame = lazyPart(() => import("./midway/MidwayGame"), "MidwayGame");
+export const EclipseCover = lazyPart(() => import("./eclipse/Cover"), "EclipseCover");
+export const EclipseGame = lazyPart(() => import("./eclipse/EclipseGame"), "EclipseGame");
+export const BlendCover = lazyPart(() => import("./blend/Cover"), "BlendCover");
+export const BlendGame = lazyPart(() => import("./blend/BlendGame"), "BlendGame");
+export const YardstickCover = lazyPart(() => import("./yardstick/Cover"), "YardstickCover");
+export const YardstickGame = lazyPart(() => import("./yardstick/YardstickGame"), "YardstickGame");
