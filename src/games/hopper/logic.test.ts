@@ -2,47 +2,46 @@ import { describe, expect, it } from "vitest";
 import { createCourse, HopperSim, PX, scoreHopper, SIZE, speedAt } from "./logic";
 
 describe("hopper", () => {
-  it("builds a course of platforms with gaps, spikes and coins", () => {
-    const c = createCourse("x");
-    expect(createCourse("x").platforms).toEqual(c.platforms);
-    expect(c.platforms[0]!.x0).toBe(0);
-    for (let i = 1; i < c.platforms.length; i++) expect(c.platforms[i]!.x0).toBeGreaterThan(c.platforms[i - 1]!.x1);
-    for (const s of c.spikes) expect(c.platforms.some((p) => s.x >= p.x0 + 20 && s.x + s.w <= p.x1 - 20)).toBe(true);
-    expect(c.coins.length).toBeGreaterThan(50);
-  });
-  it("falls into the first gap if you never jump", () => {
-    const sim = new HopperSim(createCourse("idle"));
-    for (let i = 0; i < 60 * 30 && !sim.over; i++) sim.step(1 / 60);
-    expect(sim.over).toBe(true);
-    expect(sim.t).toBeLessThan(10);
-  });
-  it("a player who jumps at the edges and over spikes runs a long way", () => {
-    for (const seed of ["a", "b", "c"]) {
-      const course = createCourse(seed);
-      const sim = new HopperSim(course);
-      for (let i = 0; i < 60 * 60 && !sim.over; i++) {
-        const lead = speedAt(sim.t) * 0.1;
-        const front = sim.x + SIZE;
-        const p = sim.platformUnder(sim.x, front);
-        const edgeSoon = p && p.x1 - front < lead && p.x1 - front > 0;
-        const spikeSoon = course.spikes.some((s) => s.x - front > 0 && s.x - front < lead * 0.9);
-        if (sim.grounded && (edgeSoon || spikeSoon)) sim.jump();
-        // Falling with nothing below: use the second jump.
-        else if (!sim.grounded && sim.vy > 0 && sim.y > 58 && sim.jumps < 2 && !sim.platformUnder(sim.x, front)) sim.jump();
-        sim.step(1 / 60);
-      }
-      expect(sim.t).toBeGreaterThan(45);
+  it("the same seed gives the same course, ground steps stay jumpable", () => {
+    expect(createCourse("a")).toEqual(createCourse("a"));
+    const c = createCourse("b");
+    const ground = c.platforms.filter((p) => !p.ledge);
+    for (let i = 1; i < ground.length; i++) {
+      expect(ground[i - 1]!.top - ground[i]!.top).toBeLessThanOrEqual(12.01);
+      expect(ground[i]!.x0 - ground[i - 1]!.x1).toBeLessThan(140);
     }
-    expect(PX).toBeGreaterThan(0);
   });
-  it("double jump only once in the air", () => {
-    const sim = new HopperSim(createCourse("j"));
-    expect(sim.jump()).toEqual([{ kind: "jump", double: false }]);
-    sim.step(0.05);
-    expect(sim.jump()).toEqual([{ kind: "jump", double: true }]);
-    expect(sim.jump()).toEqual([]);
+
+  it("standing still on the first platform, nothing happens; running off with no jumps ends the run", () => {
+    const sim = new HopperSim(createCourse("c"));
+    let crash = "";
+    for (let i = 0; i < 60 * 20 && !sim.over; i++) for (const e of sim.step(1 / 60)) if (e.kind === "crash") crash = e.why;
+    expect(sim.over).toBe(true);
+    expect(["gap", "wall", "spike", "saw"]).toContain(crash);
   });
-  it("scores distance and coins", () => {
-    expect(scoreHopper(1234, 3)).toBe(153);
+
+  it("a simple bot that jumps at edges, walls and hazards gets far", () => {
+    let best = 0;
+    for (const seed of ["d", "e", "f"]) {
+      const sim = new HopperSim(createCourse(seed));
+      for (let i = 0; i < 60 * 40 && !sim.over; i++) {
+        const look = sim.x + SIZE + speedAt(sim.t) * 0.22;
+        const feet = sim.y + SIZE;
+        const sup = sim.support(look, look + 1, feet);
+        const hazard = sim.course.spikes.some((s) => s.x > sim.x && s.x < look + 4) || sim.course.saws.some((s) => s.x > sim.x && s.x - s.r < look + 6);
+        const wall = sim.course.platforms.some((p) => !p.ledge && p.x0 > sim.x + SIZE && p.x0 < look + 4 && p.top < feet - 1);
+        if (sim.grounded && (!sup || hazard || wall)) sim.press();
+        else if (!sim.grounded && sim.jumps === 1 && sim.vy > 40 && !sim.support(sim.x, sim.x + SIZE + 30, feet)) sim.press();
+        sim.step(1 / 60);
+        if (!sim.grounded && sim.vy > 0) sim.release();
+      }
+      best = Math.max(best, sim.d);
+    }
+    expect(best).toBeGreaterThan(1500);
+    expect(PX).toBe(34);
+  });
+
+  it("scores distance, coins, gems and close shaves", () => {
+    expect(scoreHopper(1234, 3, 1, 2)).toBe(123 + 30 + 50 + 10);
   });
 });

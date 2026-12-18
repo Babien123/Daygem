@@ -1,4 +1,14 @@
 import {
+  StickCover,
+  StickGame,
+  PuttCover,
+  PuttGame,
+  ShatterCover,
+  ShatterGame,
+  FlutterCover,
+  FlutterGame,
+  CoilCover,
+  CoilGame,
   TwistCover,
   TwistGame,
   DetourCover,
@@ -256,6 +266,11 @@ import { crumbleMeta } from "./crumble/meta";
 import { salvoMeta } from "./salvo/meta";
 import { detourMeta } from "./detour/meta";
 import { twistMeta } from "./twist/meta";
+import { coilMeta } from "./coil/meta";
+import { flutterMeta } from "./flutter/meta";
+import { shatterMeta } from "./shatter/meta";
+import { puttMeta } from "./putt/meta";
+import { stickMeta } from "./stick/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -347,6 +362,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...salvoMeta, status: "live", View: SalvoGame, Cover: SalvoCover },
   { ...detourMeta, status: "live", View: DetourGame, Cover: DetourCover },
   { ...twistMeta, status: "live", View: TwistGame, Cover: TwistCover },
+  { ...coilMeta, status: "live", View: CoilGame, Cover: CoilCover },
+  { ...flutterMeta, status: "live", View: FlutterGame, Cover: FlutterCover },
+  { ...shatterMeta, status: "live", View: ShatterGame, Cover: ShatterCover },
+  { ...puttMeta, status: "live", View: PuttGame, Cover: PuttCover },
+  { ...stickMeta, status: "live", View: StickGame, Cover: StickCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */

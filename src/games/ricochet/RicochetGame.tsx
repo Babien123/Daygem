@@ -2,29 +2,28 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
+import { drawGem, fitCanvas, Floaters, GEM_COLORS, Particles, Shake } from "@/games/kit/arcade";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { BALL_R, H, LIVES, PADDLE_H, PADDLE_W, PADDLE_Y, RicochetSim, W } from "./logic";
+import { BALL_R, BRICK_H, BRICK_W, H, LIVES, PADDLE_H, PADDLE_Y, type PowerKind, RicochetSim, W } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./Ricochet.module.css";
 
-interface Spark {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  hue: number;
-}
+const POWER_STYLE: Record<PowerKind, { color: string; label: string }> = {
+  multi: { color: "#72b0f5", label: "3" },
+  wide: { color: "#5fd0b0", label: "↔" },
+  slow: { color: "#f3cf6a", label: "◷" },
+  life: { color: "#f08fb8", label: "♥" },
+};
 
 export function RicochetGame({ seed, onFinish }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const simRef = useRef<RicochetSim | null>(null);
   const roundsRef = useRef<RoundOutcome[]>([]);
   const [score, setScore] = useState(0);
-  const [gems, setGems] = useState(0);
+  const [level, setLevel] = useState(1);
   const [lives, setLives] = useState(LIVES);
-  const [streak, setStreak] = useState(0);
-  const [pop, setPop] = useState<{ n: number; text: string; x: number; y: number } | null>(null);
+  const [combo, setCombo] = useState(0);
+  const [banner, setBanner] = useState<{ n: number; text: string; sub?: string } | null>(null);
   const [lostFlash, setLostFlash] = useState(0);
   const [over, setOver] = useState(false);
   const finished = useRef(false);
@@ -36,70 +35,90 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
     const sim = new RicochetSim(seed);
     simRef.current = sim;
     gameStart.current = performance.now();
-    const sparks: Spark[] = [];
-    const trail: { x: number; y: number }[] = [];
+    const fx = new Particles();
+    const floats = new Floaters();
+    const shake = new Shake();
+    const trails = new Map<number, { x: number; y: number }[]>();
     let paddleSquash = 0;
+    let flash = 0;
     let raf = 0;
     let last = performance.now();
-    let total = 0;
     let t = 0;
-
-    const resize = () => {
-      const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(r.width * dpr);
-      canvas.height = Math.round(r.height * dpr);
-    };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-
-    const burst = (x: number, y: number, n: number, hue: number, speed = 40) => {
-      for (let i = 0; i < n; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const v = speed * (0.4 + Math.random());
-        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, hue });
-      }
-    };
+    let levelScore = 0;
+    const stopFit = fitCanvas(canvas);
+    setBanner({ n: performance.now(), text: "Level 1" });
 
     const frame = (now: number) => {
       const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
       last = now;
       t += dt;
       for (const e of sim.step(dt)) {
-        if (e.kind === "gem") {
-          total += e.points;
-          roundsRef.current.push({ points: e.points, quality: Math.min(1, 0.5 + e.streak / 10) });
-          setScore(total);
-          setGems(sim.gems);
-          setStreak(e.streak);
-          burst(e.gem.x, e.gem.y, 22, 170 + ((sim.gems * 37) % 160), 50);
-          setPop({ n: now, text: `+${e.points}`, x: e.gem.x, y: e.gem.y });
-          sfx.correct(Math.min(5, e.streak));
+        if (e.kind === "brick") {
+          const k = e.brick;
+          const col = GEM_COLORS[k.color]!;
+          const cx = k.x + BRICK_W / 2;
+          const cy = k.y + BRICK_H / 2;
+          if (e.broke) {
+            fx.burst(cx, cy, 14, [col, "#ffffff", col], { speed: 55, size: 1.1, gravity: 90, shape: 1, decay: 1.3 });
+            floats.add(cx, cy, `+${e.points}`, e.combo >= 6 ? "#f3cf6a" : "#ffffff", e.combo >= 6 ? 6 : 4.6);
+            shake.add(0.12 + Math.min(0.2, e.combo * 0.02));
+            sfx.correct(Math.min(6, Math.floor(e.combo / 2)));
+            levelScore += e.points;
+            setCombo(e.combo);
+          } else {
+            fx.burst(cx, cy, 5, "#ffffff", { speed: 25, size: 0.7 });
+            sfx.hit(0);
+          }
+          setScore(sim.score);
         } else if (e.kind === "paddle") {
           paddleSquash = 1;
           sfx.place();
-          burst(sim.bx, PADDLE_Y, 5, 280, 22);
+          fx.burst(e.x, PADDLE_Y, 6, "#c9b8ff", { speed: 24, size: 0.7, up: 10 });
+          setCombo(0);
+        } else if (e.kind === "stone") {
+          sfx.thud();
+          fx.burst(e.x, e.y, 4, "#8a8f9c", { speed: 20, size: 0.6 });
+        } else if (e.kind === "power") {
+          sfx.sparkle();
+          const st = POWER_STYLE[e.power.kind];
+          fx.ring(e.power.x, PADDLE_Y, 18, st.color, 50, 0.9);
+          floats.add(e.power.x, PADDLE_Y - 8, e.power.kind === "multi" ? "Multiball!" : e.power.kind === "wide" ? "Wide paddle" : e.power.kind === "slow" ? "Slow ball" : "+1 ball", st.color, 5);
+          setLives(sim.lives);
         } else if (e.kind === "lost") {
           setLives(e.livesLeft);
-          setStreak(0);
+          setCombo(0);
           setLostFlash(now);
+          shake.add(0.6);
           sfx.thud();
-          if (e.livesLeft <= 0) setOver(true);
+        } else if (e.kind === "level") {
+          roundsRef.current.push({ points: levelScore + e.bonus, quality: Math.min(1, 0.5 + sim.lives / 6) });
+          levelScore = 0;
+          flash = 1;
+          setScore(sim.score);
+          sfx.solved();
+          for (let k = 0; k < 5; k++) fx.ring(W / 2, H / 2, 28, GEM_COLORS[k]!, 40 + k * 18, 1.2);
+          setBanner({ n: now, text: `Level ${e.level} clear`, sub: `+${e.bonus} bonus` });
+          window.setTimeout(() => {
+            setLevel(e.level + 1);
+            setBanner({ n: performance.now(), text: `Level ${e.level + 1}` });
+          }, 1500);
+        } else if (e.kind === "over") {
+          if (levelScore) roundsRef.current.push({ points: levelScore, quality: 0.3 });
+          setOver(true);
         }
       }
-      canvas.dataset.ball = `${sim.bx.toFixed(1)},${sim.gem.x.toFixed(1)},${sim.gem.y.toFixed(1)}`;
-      trail.push({ x: sim.bx, y: sim.by });
-      if (trail.length > 10) trail.shift();
+      const lowest = sim.balls[0];
+      canvas.dataset.ball = lowest ? `${lowest.x.toFixed(1)},${lowest.y.toFixed(1)}` : "";
+      canvas.dataset.bricks = String(sim.breakable);
 
-      const sx = canvas.width / W;
-      const sy = canvas.height / H;
+      const sc = canvas.width / W;
+      const [ox, oy] = shake.offset(dt, 1.6);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.scale(sx, sy);
+      ctx.setTransform(sc, 0, 0, canvas.height / H, ox * sc, oy * sc);
 
-      // Grid.
-      ctx.strokeStyle = "rgba(255,255,255,0.035)";
+      // Backdrop grid.
+      ctx.strokeStyle = "rgba(255,255,255,0.03)";
       ctx.lineWidth = 0.3;
       for (let x = 10; x < W; x += 10) {
         ctx.beginPath();
@@ -108,90 +127,126 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
         ctx.stroke();
       }
 
-      // Gem: a rotating diamond with a pulsing halo.
-      const g = sim.gem;
-      const pulse = 1 + Math.sin(t * 5) * 0.12;
-      const hue = 170 + ((sim.gems * 37) % 160);
-      const halo = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r * 3 * pulse);
-      halo.addColorStop(0, `hsla(${hue}, 90%, 65%, 0.45)`);
-      halo.addColorStop(1, `hsla(${hue}, 90%, 65%, 0)`);
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(g.x, g.y, g.r * 3 * pulse, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.save();
-      ctx.translate(g.x, g.y);
-      ctx.rotate(t * 1.4);
-      ctx.fillStyle = `hsl(${hue}, 85%, 66%)`;
-      ctx.beginPath();
-      ctx.moveTo(0, -g.r);
-      ctx.lineTo(g.r * 0.8, 0);
-      ctx.lineTo(0, g.r);
-      ctx.lineTo(-g.r * 0.8, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,0.7)";
-      ctx.beginPath();
-      ctx.moveTo(0, -g.r);
-      ctx.lineTo(g.r * 0.35, -g.r * 0.2);
-      ctx.lineTo(0, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      // Bricks.
+      for (const k of sim.bricks) {
+        const base = k.kind === "stone" ? "#3d414b" : GEM_COLORS[k.color]!;
+        ctx.fillStyle = base;
+        if (k.kind === "power") {
+          ctx.shadowColor = "#ffffff";
+          ctx.shadowBlur = 6 + Math.sin(t * 6) * 3;
+        }
+        ctx.beginPath();
+        ctx.roundRect(k.x, k.y, BRICK_W, BRICK_H, 1.2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        // Sheen.
+        ctx.fillStyle = "rgba(255,255,255,0.28)";
+        ctx.beginPath();
+        ctx.roundRect(k.x + 0.6, k.y + 0.5, BRICK_W - 1.2, 1.2, 0.6);
+        ctx.fill();
+        if (k.kind === "tough") {
+          // Armoured: a darker coat with a bright rim until the first hit cracks it.
+          if (k.hp > 1) {
+            ctx.fillStyle = "rgba(12,10,20,0.45)";
+            ctx.beginPath();
+            ctx.roundRect(k.x, k.y, BRICK_W, BRICK_H, 1.2);
+            ctx.fill();
+          }
+          ctx.strokeStyle = k.hp === 1 ? "rgba(20,18,28,0.75)" : "rgba(255,255,255,0.75)";
+          ctx.lineWidth = 0.35;
+          ctx.strokeRect(k.x + 0.4, k.y + 0.4, BRICK_W - 0.8, BRICK_H - 0.8);
+          if (k.hp === 1) {
+            ctx.beginPath();
+            ctx.moveTo(k.x + 3, k.y + 0.5);
+            ctx.lineTo(k.x + 5, k.y + 2.4);
+            ctx.lineTo(k.x + 4, k.y + 4);
+            ctx.moveTo(k.x + 5, k.y + 2.4);
+            ctx.lineTo(k.x + 7.5, k.y + 3);
+            ctx.stroke();
+          }
+        }
+        if (k.kind === "stone") {
+          ctx.fillStyle = "rgba(0,0,0,0.25)";
+          ctx.fillRect(k.x + 2, k.y + BRICK_H - 1.4, BRICK_W - 4, 0.8);
+        }
+        if (k.kind === "power") drawGem(ctx, k.x + BRICK_W / 2, k.y + BRICK_H / 2 + 0.3, 1.6, "#ffffff", 0);
+      }
 
-      // Ball trail and ball.
-      if (!sim.over) {
-        trail.forEach((p, k) => {
-          const a = k / trail.length;
-          ctx.fillStyle = `rgba(200, 190, 255, ${a * 0.3})`;
+      // Power-ups.
+      for (const p of sim.powers) {
+        const st = POWER_STYLE[p.kind];
+        ctx.shadowColor = st.color;
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = st.color;
+        ctx.beginPath();
+        ctx.roundRect(p.x - 4, p.y - 2.4, 8, 4.8, 2.4);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#14121c";
+        ctx.font = "800 3.6px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(st.label, p.x, p.y + 0.2);
+      }
+
+      // Balls with trails.
+      sim.balls.forEach((b, i) => {
+        const tr = trails.get(i) ?? [];
+        tr.push({ x: b.x, y: b.y });
+        if (tr.length > 9) tr.shift();
+        trails.set(i, tr);
+        tr.forEach((p, k) => {
+          const a = k / tr.length;
+          ctx.fillStyle = sim.slow > 0 ? `rgba(243, 207, 106, ${a * 0.35})` : `rgba(200, 190, 255, ${a * 0.32})`;
           ctx.beginPath();
           ctx.arc(p.x, p.y, BALL_R * a, 0, Math.PI * 2);
           ctx.fill();
         });
-        ctx.shadowColor = "rgba(220,210,255,0.9)";
-        ctx.shadowBlur = 8;
-        ctx.fillStyle = "#f4f1ff";
+        ctx.shadowColor = "rgba(220,210,255,0.95)";
+        ctx.shadowBlur = 9;
+        ctx.fillStyle = "#f6f3ff";
         ctx.beginPath();
-        ctx.arc(sim.bx, sim.by, BALL_R, 0, Math.PI * 2);
+        ctx.arc(b.x, b.y, BALL_R, 0, Math.PI * 2);
         ctx.fill();
         ctx.shadowBlur = 0;
-      }
+      });
+      for (const k of [...trails.keys()]) if (k >= sim.balls.length) trails.delete(k);
 
-      // Paddle (squashes on a hit).
+      // Paddle.
       paddleSquash = Math.max(0, paddleSquash - dt * 6);
-      const pw = PADDLE_W * (1 + paddleSquash * 0.1);
+      const pw = sim.paddleW * (1 + paddleSquash * 0.08);
       const ph = PADDLE_H * (1 - paddleSquash * 0.3);
       const pg = ctx.createLinearGradient(0, PADDLE_Y, 0, PADDLE_Y + ph);
-      pg.addColorStop(0, "#c9b8ff");
-      pg.addColorStop(1, "#8b7cf6");
+      pg.addColorStop(0, sim.wide > 0 ? "#a6f0da" : "#d6c9ff");
+      pg.addColorStop(1, sim.wide > 0 ? "#3fae8d" : "#8b7cf6");
       ctx.fillStyle = pg;
-      ctx.shadowColor = "rgba(139,124,246,0.7)";
-      ctx.shadowBlur = 10;
+      ctx.shadowColor = sim.wide > 0 ? "rgba(95,208,176,0.8)" : "rgba(139,124,246,0.75)";
+      ctx.shadowBlur = 12;
       ctx.beginPath();
       ctx.roundRect(sim.paddle - pw / 2, PADDLE_Y, pw, ph, ph / 2);
       ctx.fill();
       ctx.shadowBlur = 0;
-
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const p = sparks[i]!;
-        p.life -= dt * 1.7;
-        if (p.life <= 0) {
-          sparks.splice(i, 1);
-          continue;
-        }
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        ctx.fillStyle = `hsla(${p.hue}, 90%, 70%, ${p.life})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 0.8 * p.life + 0.25, 0, Math.PI * 2);
-        ctx.fill();
+      if (sim.wide > 0 && sim.wide < 2.5 && Math.floor(t * 8) % 2) {
+        ctx.strokeStyle = "rgba(255,255,255,0.6)";
+        ctx.lineWidth = 0.4;
+        ctx.stroke();
       }
-      if (!sim.over || sparks.length) raf = requestAnimationFrame(frame);
+
+      fx.update(dt);
+      fx.draw(ctx);
+      floats.update(dt);
+      floats.draw(ctx);
+      if (flash > 0) {
+        flash = Math.max(0, flash - dt * 2.2);
+        ctx.fillStyle = `rgba(255,255,255,${flash * 0.25})`;
+        ctx.fillRect(-5, -5, W + 10, H + 10);
+      }
+      if (!sim.over || fx.count) raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
-      ro.disconnect();
+      stopFit();
     };
   }, [seed]);
 
@@ -236,7 +291,7 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
       finished.current = true;
       const all = roundsRef.current;
       onFinish({
-        score: all.reduce((a, r) => a + r.points, 0),
+        score: simRef.current?.score ?? all.reduce((a, r) => a + r.points, 0),
         rounds: all.length ? all : [{ points: 0, quality: 0 }],
         durationMs: Math.round(performance.now() - gameStart.current),
       });
@@ -244,17 +299,18 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
     return () => window.clearTimeout(id);
   }, [over, onFinish]);
 
+  const mult = Math.min(8, 1 + Math.floor(combo / 3));
   return (
     <div className={s.game}>
       <GameHud
-        round={gems}
-        label="Gems"
-        prompt={over ? <span className={s.bad}>Game over</span> : streak >= 2 ? <span className={s.streak}>{streak} in a row · next +{50 + 10 * Math.min(streak, 20)}</span> : "Bounce the ball into the gem"}
+        round={level}
+        label="Level"
+        prompt={over ? <span className={s.bad}>Game over</span> : mult >= 2 ? <span className={s.streak}>Combo ×{mult}</span> : "Break every gem brick"}
         score={score}
         timer={null}
       />
       <div className={s.lives} role="img" aria-label={`${lives} balls left`}>
-        {Array.from({ length: LIVES }, (_, k) => (
+        {Array.from({ length: Math.max(LIVES, lives) }, (_, k) => (
           <span key={k} className={s.life} data-on={k < lives} />
         ))}
       </div>
@@ -270,13 +326,14 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
           data-testid="ricochet-field"
           aria-label="Ricochet field. Move your finger or mouse left and right to move the paddle."
         />
-        {pop && (
-          <span key={pop.n} className={s.pop} style={{ left: `${(pop.x / W) * 100}%`, top: `${(pop.y / H) * 100}%` }}>
-            {pop.text}
+        {banner && (
+          <span key={banner.n} className={s.banner}>
+            <b>{banner.text}</b>
+            {banner.sub && <small>{banner.sub}</small>}
           </span>
         )}
       </div>
-      <p className={s.hint}>Move to steer the paddle (or ← →). Where the ball hits the paddle sets its angle: edges send it wide.</p>
+      <p className={s.hint}>Move to steer (or ← →). Hit with the paddle&apos;s edge to send the ball wide.</p>
     </div>
   );
 }

@@ -174,3 +174,13 @@ export const DetourCover = lazyPart(() => import("./detour/Cover"), "DetourCover
 export const DetourGame = lazyPart(() => import("./detour/DetourGame"), "DetourGame");
 export const TwistCover = lazyPart(() => import("./twist/Cover"), "TwistCover");
 export const TwistGame = lazyPart(() => import("./twist/TwistGame"), "TwistGame");
+export const CoilCover = lazyPart(() => import("./coil/Cover"), "CoilCover");
+export const CoilGame = lazyPart(() => import("./coil/CoilGame"), "CoilGame");
+export const FlutterCover = lazyPart(() => import("./flutter/Cover"), "FlutterCover");
+export const FlutterGame = lazyPart(() => import("./flutter/FlutterGame"), "FlutterGame");
+export const ShatterCover = lazyPart(() => import("./shatter/Cover"), "ShatterCover");
+export const ShatterGame = lazyPart(() => import("./shatter/ShatterGame"), "ShatterGame");
+export const PuttCover = lazyPart(() => import("./putt/Cover"), "PuttCover");
+export const PuttGame = lazyPart(() => import("./putt/PuttGame"), "PuttGame");
+export const StickCover = lazyPart(() => import("./stick/Cover"), "StickCover");
+export const StickGame = lazyPart(() => import("./stick/StickGame"), "StickGame");
