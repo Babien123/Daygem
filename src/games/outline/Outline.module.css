@@ -16,8 +16,8 @@
 }
 @keyframes trace { to { stroke-dashoffset: 0; } }
 @keyframes fill { to { fill-opacity: 1; } }
-.stage[data-correct="true"] .shape path { fill: color-mix(in oklab, var(--success) 34%, #15201b); stroke: #9be8c2; }
-.stage[data-correct="false"] .shape path { fill: color-mix(in oklab, var(--danger) 28%, #1d1616); stroke: #ffb0a9; }
+.stage[data-correct="true"] .shape path { fill: #2a5a44; stroke: #9be8c2; }
+.stage[data-correct="false"] .shape path { fill: #5a3230; stroke: #ffb0a9; }
 .stage[data-correct="true"] .shape { filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 22px color-mix(in oklab, var(--success) 45%, transparent)); }
 
 .nameTag {

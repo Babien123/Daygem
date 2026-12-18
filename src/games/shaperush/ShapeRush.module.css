@@ -18,11 +18,11 @@
 .shape { animation: in 300ms cubic-bezier(0.34, 1.45, 0.64, 1) both; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 16px color-mix(in oklab, var(--cat-geography) 22%, transparent)); }
 @keyframes in { from { transform: scale(0.6) rotate(-5deg); opacity: 0; } }
 .shape path { fill: url(#sr-fill); stroke: #eef3fb; stroke-width: 1.7; stroke-linejoin: round; transition: fill 200ms, stroke 200ms; }
-.stage[data-frozen] .shape path { fill: color-mix(in oklab, var(--danger) 28%, #1d1616); stroke: #ffb0a9; }
+.stage[data-frozen] .shape path { fill: #5a3230; stroke: #ffb0a9; }
 /* the card you just named flies off toward the side you picked */
 .shapeOut { pointer-events: none; animation: outL 420ms cubic-bezier(0.5, 0, 0.75, 0) forwards; }
 .shapeOut[data-side="1"] { animation-name: outR; }
-.shapeOut path { fill: color-mix(in oklab, var(--success) 40%, #15201b); stroke: #9be8c2; stroke-width: 1.7; }
+.shapeOut path { fill: #2f6349; stroke: #9be8c2; stroke-width: 1.7; }
 @keyframes outL { 0% { transform: none; opacity: 1; } 100% { transform: translate(-70%, -6%) rotate(-14deg) scale(0.55); opacity: 0; } }
 @keyframes outR { 0% { transform: none; opacity: 1; } 100% { transform: translate(70%, -6%) rotate(14deg) scale(0.55); opacity: 0; } }
 
