@@ -26,7 +26,7 @@ export interface WeekReport {
   streak: number;
   /** Your league week: live this week, final for earlier weeks. */
   league: { tier: string; rank: number; outlook: "up" | "down" | "stay"; final: boolean } | null;
-  nextTheme: { puzzle: number; label: string };
+  nextTheme: { puzzle: number; label: string } | null;
   headline: string;
 }
 
@@ -108,7 +108,7 @@ export function weekReport(results: readonly GameResult[], anyPuzzle: number, to
     categories,
     streak: st.current,
     league: lg,
-    nextTheme: { puzzle: nt.puzzle, label: categoryById(nt.category).label },
+    nextTheme: nt ? { puzzle: nt.puzzle, label: categoryById(nt.category).label } : null,
     headline,
   };
 }
