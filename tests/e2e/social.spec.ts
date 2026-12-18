@@ -148,7 +148,10 @@ test("friend codes: add a friend and race them in a private league", async ({ br
   await b.close();
 });
 
-test("your group has 25 players and places you after you play", async ({ page }) => {
+test("your group has 25 players and places you after you play", async ({ page, request }) => {
+  // Local practice league only: with a server the real league needs a server-counted daily (server-sync.spec).
+  const health = await request.get("/api/health").catch(() => null);
+  test.skip(Boolean(health?.ok() && (await health.json()).server), "live leagues come from the server");
   const games = await todaysGames(page);
   const p = puzzleOf(new Date());
   await page.evaluate(([g, pz]) => {

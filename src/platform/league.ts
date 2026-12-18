@@ -35,7 +35,7 @@ const TYPICAL: Record<string, number> = {
 };
 export const typicalScore = (gameId: string) => TYPICAL[gameId] ?? 1000;
 
-export type MemberKind = "you" | "friend" | "rival";
+export type MemberKind = "you" | "friend" | "player" | "rival";
 export type RivalStyle = "steady" | "streaky" | "rising" | "specialist" | "nightowl";
 
 /** A practice rival's character: how their form behaves and how they look. */
@@ -106,15 +106,22 @@ export function makeReference(results: readonly GameResult[]) {
 }
 
 /** The 24 practice rivals of a week and tier. */
-export function rivalsFor(week: number, tier: number, ref: (gameId: string, puzzle: number) => number, today: number, dayFraction: number): Member[] {
-  const rng = createRng(`rivals:${week}:${tier}`);
+export function rivalsFor(
+  week: number,
+  tier: number,
+  ref: (gameId: string, puzzle: number) => number,
+  today: number,
+  dayFraction: number,
+  opts: { seed?: string; count?: number } = {},
+): Member[] {
+  const rng = createRng(opts.seed ?? `rivals:${week}:${tier}`);
   const names = rng.shuffle(RIVAL_NAMES).slice(0, GROUP_SIZE - 1);
-  return names.map((base, i) => {
+  const all = names.map((base, i): Member => {
     const name = base + rng.pick(SUFFIX);
     // Spread from clearly weaker to clearly stronger; higher tiers are a little tougher.
     const skill = 0.55 + (i / (GROUP_SIZE - 2)) * 0.6 + rng.range(-0.04, 0.04) + tier * 0.07;
     const activity = rng.range(0.55, 0.97);
-    const id = `rival:${week}:${tier}:${i}`;
+    const id = opts.seed ? `rival:${opts.seed}:${i}` : `rival:${week}:${tier}:${i}`;
     const style = STYLE_ORDER[(i * 7 + hashString(id)) % STYLE_ORDER.length]!;
     const persona: Persona = {
       style,
@@ -159,6 +166,11 @@ export function rivalsFor(week: number, tier: number, ref: (gameId: string, puzz
       },
     };
   });
+  const count = opts.count ?? all.length;
+  if (count >= all.length) return all;
+  if (count <= 0) return [];
+  // Keep the spread from weak to strong when only a few spots are left.
+  return Array.from({ length: count }, (_, k) => all[Math.round(((k + 0.5) * all.length) / count - 0.5)]!);
 }
 
 export function youMember(results: readonly GameResult[], name: string): Member {
@@ -198,14 +210,20 @@ export function dayPoints(members: readonly Member[], puzzle: number): Map<strin
 }
 
 export function weekTable(members: readonly Member[], anyPuzzleOfWeek: number, today: number): Row[] {
-  const week = puzzlesOfWeek(anyPuzzleOfWeek);
-  const perDay = week.map((p) => (p >= 1 && p <= today ? dayPoints(members, p) : new Map<string, number>()));
+  return periodTable(members, puzzlesOfWeek(anyPuzzleOfWeek), today, BEST_DAYS);
+}
+
+/** A table over any run of days (a week or a month): points per day and the best `bestDays` total. */
+export function periodTable(members: readonly Member[], puzzles: readonly number[], today: number, bestDays: number): Row[] {
+  const perDay = puzzles.map((p) => (p >= 1 && p <= today ? dayPoints(members, p) : new Map<string, number>()));
   const rows = members.map((member) => {
     const days = perDay.map((d) => d.get(member.id) ?? null);
-    const best = days.filter((x): x is number => x !== null).sort((a, b) => b - a).slice(0, BEST_DAYS);
+    const best = days.filter((x): x is number => x !== null).sort((a, b) => b - a).slice(0, bestDays);
     return { member, days, total: best.reduce((a, b) => a + b, 0), rank: 0, daysPlayed: best.length };
   });
-  rows.sort((a, b) => b.total - a.total || (a.member.kind === "you" ? -1 : b.member.kind === "you" ? 1 : a.member.name.localeCompare(b.member.name)));
+  // Ties: real people before practice rivals, then by name, so every member sees the same order.
+  const real = (m: Member) => (m.kind === "rival" ? 1 : 0);
+  rows.sort((a, b) => b.total - a.total || real(a.member) - real(b.member) || a.member.name.localeCompare(b.member.name) || a.member.id.localeCompare(b.member.id));
   rows.forEach((r, i) => (r.rank = i + 1));
   return rows;
 }
@@ -302,4 +320,24 @@ export function toughestToday(results: readonly GameResult[], today: number): { 
   const rivals = rivalsFor(weekOf(today), 0, ref, today, 1);
   const rows = games.map((g) => ({ gameId: g, aboveUsual: rivals.filter((m) => (m.form?.(today, g) ?? 1) >= 1).length / rivals.length }));
   return rows.reduce((a, b) => (b.aboveUsual < a.aboveUsual ? b : a));
+}
+
+
+/**
+ * A shared reference for a real group: the median of what the group's real players scored in a game
+ * on earlier days. Everyone in the group sees the same rivals because this only uses group data.
+ */
+export function groupReference(scores: readonly { gameId: string; puzzle: number; score: number }[]) {
+  const byGame = new Map<string, { puzzle: number; score: number }[]>();
+  for (const x of scores) (byGame.get(x.gameId) ?? byGame.set(x.gameId, []).get(x.gameId)!).push(x);
+  const cache = new Map<string, number>();
+  return (gameId: string, puzzle: number): number => {
+    const k = `${gameId}:${puzzle}`;
+    const hit = cache.get(k);
+    if (hit !== undefined) return hit;
+    const before = (byGame.get(gameId) ?? []).filter((x) => x.puzzle < puzzle).map((x) => x.score).sort((a, b) => a - b);
+    const v = before.length ? before[Math.floor((before.length - 1) / 2)]! : typicalScore(gameId);
+    cache.set(k, Math.max(1, v));
+    return cache.get(k)!;
+  };
 }

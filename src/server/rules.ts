@@ -24,7 +24,7 @@ export interface FinishClaim {
   rounds: unknown;
 }
 
-export type Verdict = { status: "counted" } | { status: "flagged"; reason: string };
+export type Verdict = { status: "counted" } | { status: "flagged" | "review"; reason: string };
 
 export const MIN_DURATION_MS = 1_500;
 export const MAX_SCORE = 10_000_000;
@@ -44,6 +44,29 @@ export function judge(c: FinishClaim, serverElapsedMs: number): Verdict {
   if (c.durationMs > serverElapsedMs + CLOCK_SLACK_MS) return { status: "flagged", reason: "clock-mismatch" };
   if (c.durationMs < MIN_DURATION_MS) return { status: "flagged", reason: "too-fast" };
   return { status: "counted" };
+}
+
+/** How a game's counted dailies usually look (last 60 days). */
+export interface GameStats {
+  n: number;
+  median: number;
+  p99: number;
+  /** 1st percentile of run time, ms. */
+  fastMs: number;
+}
+
+/** Below this many earlier results the statistics are too thin to judge anyone. */
+export const MIN_STATS = 20;
+
+/**
+ * Anti-cheat, second line: a result far outside what everyone else gets is held for review (shown
+ * to the player as usual, but kept off leaderboards and leagues until the admin approves it).
+ */
+export function outlierReason(score: number, durationMs: number, st: GameStats | null): string | null {
+  if (!st || st.n < MIN_STATS) return null;
+  if (score > Math.max(st.p99 * 1.5, st.median * 4) && score > st.median + 200) return "score-outlier";
+  if (st.fastMs > 0 && durationMs < st.fastMs * 0.5) return "time-outlier";
+  return null;
 }
 
 export { dateKeyOf };

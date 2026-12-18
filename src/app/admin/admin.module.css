@@ -30,3 +30,4 @@
 .inline { margin: 0; }
 .inline button { padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line, #26262c); background: transparent; color: inherit; cursor: pointer; font-size: 12px; }
 .inline button:hover { border-color: #e5484d; color: #ff8b8f; }
+.badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #e5484d; color: #fff; font-size: 12px; vertical-align: middle; }

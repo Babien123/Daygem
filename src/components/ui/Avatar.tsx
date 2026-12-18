@@ -4,9 +4,9 @@ import type { Persona } from "@/platform/league";
  * A small generated profile picture: a coloured disc with one of four patterns and the initial.
  * Rivals get theirs from their persona, so the same rival always looks the same.
  */
-export function Avatar({ name, persona, kind = "rival", size = 26 }: { name: string; persona?: Persona; kind?: "you" | "friend" | "rival"; size?: number }) {
+export function Avatar({ name, persona, kind = "rival", size = 26 }: { name: string; persona?: Persona; kind?: "you" | "friend" | "player" | "rival"; size?: number }) {
   const initial = (name.trim()[0] ?? "?").toUpperCase();
-  const hue = persona?.hue ?? (kind === "you" ? 285 : kind === "friend" ? 150 : 250);
+  const hue = persona?.hue ?? (kind === "you" ? 285 : kind === "friend" ? 150 : kind === "player" ? hueOf(name) : 250);
   const pattern = persona?.pattern ?? (kind === "you" ? -1 : 0);
   const id = `av-${hue}-${pattern}-${size}`;
   const base = `oklch(0.58 0.13 ${hue})`;
@@ -37,4 +37,10 @@ export function Avatar({ name, persona, kind = "rival", size = 26 }: { name: str
       </text>
     </svg>
   );
+}
+
+function hueOf(name: string): number {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
+  return h;
 }

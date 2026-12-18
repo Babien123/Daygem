@@ -17,6 +17,11 @@ export const SITE = {
   publicUrl: (process.env.NEXT_PUBLIC_SITE_URL || null) as string | null,
   /** Where people can write about their data (privacy page). Set NEXT_PUBLIC_CONTACT_EMAIL in Vercel. */
   contactEmail: (process.env.NEXT_PUBLIC_CONTACT_EMAIL || null) as string | null,
+  /**
+   * How long a league season lasts before players move up or down: "week" (every Monday, Gustav's
+   * choice 2026-12-18) or "month". Change it here, or with NEXT_PUBLIC_LEAGUE_PERIOD in Vercel.
+   */
+  leaguePeriod: (process.env.NEXT_PUBLIC_LEAGUE_PERIOD === "month" ? "month" : "week") as "week" | "month",
 } as const;
 
 /** A link for share texts and cards: the public address if set, else this site if it's a real web address. */

@@ -50,3 +50,17 @@ describe("auth base address", async () => {
     expect(baseUrl({ VERCEL_ENV: "preview", VERCEL_BRANCH_URL: "daygem-git-x.vercel.app", VERCEL_URL: "daygem-abc.vercel.app" })).toBe("https://daygem-git-x.vercel.app");
   });
 });
+
+describe("outliers are held for review", async () => {
+  const { outlierReason } = await import("./rules");
+  const st = { n: 50, median: 1000, p99: 2000, fastMs: 20_000 };
+  it("needs enough earlier results", () => {
+    expect(outlierReason(99_999, 1_000, { ...st, n: 5 })).toBeNull();
+    expect(outlierReason(99_999, 30_000, null)).toBeNull();
+  });
+  it("holds scores far above everyone and runs far faster than everyone", () => {
+    expect(outlierReason(2_500, 30_000, st)).toBeNull();
+    expect(outlierReason(4_100, 30_000, st)).toBe("score-outlier");
+    expect(outlierReason(1_500, 9_000, st)).toBe("time-outlier");
+  });
+});

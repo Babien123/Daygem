@@ -5,6 +5,8 @@ import { gameById, LIVE_GAMES } from "@/games/registry";
 import { categoryById } from "@/platform/categories";
 import type { CategoryId } from "@/platform/types";
 import { namedPlayers } from "@/server/accounts";
+import { toReview } from "@/server/attempts";
+import { leagueOverview } from "@/server/leagues";
 import { ADMIN_COOKIE, adminData, adminToken, isAdminToken } from "@/server/admin";
 import { guestName } from "@/server/leaderboard";
 import { getDb } from "@/server/db/client";
@@ -47,6 +49,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
   const { kpis: k, days, games, hours, latest } = await adminData(db);
   const names = await namedPlayers(db);
+  const review = await toReview(db);
+  const leagues = await leagueOverview(db);
   const title = (id: string) => gameById(id)?.title ?? id;
   const categoryOf = (id: string) => gameById(id)?.category as CategoryId | undefined;
 
@@ -246,6 +250,86 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <span key={h}>{h % 3 === 0 ? String(h).padStart(2, "0") : ""}</span>
           ))}
         </div>
+      </section>
+
+      <section id="review">
+        <h2 className={s.h2}>Held for review {review.length > 0 && <span className={s.badge}>{review.length}</span>}</h2>
+        <p className={s.muted}>
+          Daily results far above what everyone else gets (or far faster) are kept off leaderboards and leagues until you decide. &quot;Count it&quot; puts it on the boards,
+          &quot;Reject&quot; keeps it off for good. The player isn&apos;t told either way.
+        </p>
+        {review.length === 0 ? (
+          <p className={s.muted}>Nothing to review.</p>
+        ) : (
+          <div className={s.tableWrap}>
+            <table className={s.table}>
+              <thead>
+                <tr>
+                  <th>Finished</th>
+                  <th>Player</th>
+                  <th>Game</th>
+                  <th className={s.num}>Score</th>
+                  <th className={s.num}>Time</th>
+                  <th>Why</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {review.map((a) => (
+                  <tr key={a.id}>
+                    <td>{a.finishedAt ? when(a.finishedAt) : "–"}</td>
+                    <td title={a.userId}>{guestName(a.userId)}</td>
+                    <td>{title(a.gameId)}</td>
+                    <td className={s.num}>{a.score ?? "–"}</td>
+                    <td className={s.num}>{a.durationMs != null ? `${(a.durationMs / 1000).toFixed(1)} s` : "–"}</td>
+                    <td>{a.flagReason === "score-outlier" ? "Score far above everyone" : a.flagReason === "time-outlier" ? "Much faster than everyone" : a.flagReason}</td>
+                    <td>
+                      <form method="post" action="/api/admin/review" className={s.inline}>
+                        <input type="hidden" name="id" value={a.id} />
+                        <button type="submit" name="action" value="approve">
+                          Count it
+                        </button>{" "}
+                        <button type="submit" name="action" value="reject">
+                          Reject
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section id="leagues">
+        <h2 className={s.h2}>Leagues this {leagues.period.kind}</h2>
+        <p className={s.muted}>
+          {leagues.period.label}: {leagues.players} real {leagues.players === 1 ? "player" : "players"} in {leagues.groups} {leagues.groups === 1 ? "group" : "groups"}. Practice
+          rivals fill the empty places until each group has 25 real players.
+        </p>
+        {leagues.tiers.length > 0 && (
+          <div className={s.tableWrap}>
+            <table className={s.table}>
+              <thead>
+                <tr>
+                  <th>Tier</th>
+                  <th className={s.num}>Groups</th>
+                  <th className={s.num}>Players</th>
+                </tr>
+              </thead>
+              <tbody>
+                {leagues.tiers.map((t) => (
+                  <tr key={t.tier}>
+                    <td>{t.name}</td>
+                    <td className={s.num}>{t.groups}</td>
+                    <td className={s.num}>{t.players}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       <section id="names">

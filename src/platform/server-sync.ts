@@ -1,4 +1,5 @@
 import { playerStore } from "./player";
+import { refreshServerLeague } from "./server-league";
 import { resultsStore } from "./results-store";
 import type { GameResult } from "./types";
 
@@ -92,7 +93,10 @@ export function syncFinish(result: GameResult): void {
       .then((id) =>
         id ? post(`/api/attempts/${id}/finish`, { score: result.score, durationMs: result.durationMs, rounds: result.rounds, timeline: result.timeline }) : null,
       )
-      .then((r) => Boolean(r?.ok))
+      .then((r) => {
+        if (r?.ok) refreshServerLeague();
+        return Boolean(r?.ok);
+      })
       .catch(() => false),
   );
 }
