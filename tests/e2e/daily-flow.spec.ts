@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { GAME_TITLE, goToASimpleDailyDay, playSimpleDaily } from "./simple-daily";
 
 test("home shows today's Daily Set with a playable challenge", async ({ page }) => {
   await page.goto("/");
@@ -6,21 +7,6 @@ test("home shows today's Daily Set with a playable challenge", async ({ page }) 
   await expect(page.getByText(/Daily Set No\. \d+/)).toBeVisible();
   await expect(page.getByRole("link", { name: /(Landmass|Warmer|True Scale|Outline).*Play/s }).first()).toBeVisible();
 });
-
-/** Moves the browser clock to the first day (from today) whose Daily Set includes Landmass. */
-async function goToALandmassDay(page: import("@playwright/test").Page) {
-  for (let d = 0; d < 40; d++) {
-    const day = new Date();
-    day.setHours(12, 0, 0, 0);
-    day.setDate(day.getDate() + d);
-    await page.clock.setFixedTime(day);
-    await page.goto("/daily");
-    const links = page.locator('a[href*="?mode=daily"]');
-    await expect(links.first()).toBeVisible();
-    if (await page.locator('a[href="/play/landmass?mode=daily"]').count()) return;
-  }
-  throw new Error("No Landmass day in the next 40 days");
-}
 
 test("a game that isn't in today's set can't be played as a daily", async ({ page }) => {
   await page.goto("/daily");
@@ -31,16 +17,9 @@ test("a game that isn't in today's set can't be played as a daily", async ({ pag
   await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
 });
 
-test("a full daily Landmass run is scored, saved, and locked to one attempt", async ({ page }) => {
-  await goToALandmassDay(page);
-  await page.goto("/play/landmass?mode=daily");
-  await page.getByRole("button", { name: "Play daily challenge" }).click();
-
-  for (let r = 1; r <= 7; r++) {
-    await expect(page.getByTestId("round")).toHaveText(new RegExp(`^${r} /`));
-    await page.locator('button[data-tone="b"]').click();
-    await page.getByRole("button", { name: r === 7 ? /See results/ : /Next/ }).click();
-  }
+test("a full daily run is scored, saved, and locked to one attempt", async ({ page }) => {
+  const { game } = await goToASimpleDailyDay(page);
+  await playSimpleDaily(page, game);
 
   const score = page.getByTestId("final-score");
   await expect(score).toBeVisible({ timeout: 10_000 });
@@ -55,8 +34,8 @@ test("a full daily Landmass run is scored, saved, and locked to one attempt", as
   await expect(page.getByRole("table", { name: "Today's results" })).toContainText(value.toLocaleString("en-US"));
 
   // A second daily attempt is refused; practice is offered instead.
-  await page.goto("/play/landmass?mode=daily");
-  await expect(page.getByText(/You played today's Landmass/)).toBeVisible();
+  await page.goto(`/play/${game}?mode=daily`);
+  await expect(page.getByText(new RegExp(`You played today's ${GAME_TITLE[game]}`))).toBeVisible();
   await expect(page.getByRole("link", { name: "Play again" })).toBeVisible();
 });
 
