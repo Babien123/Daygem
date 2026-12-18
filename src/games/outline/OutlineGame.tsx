@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
+import { Bursts, useBursts } from "@/games/kit/Juice";
+import k from "@/games/kit/Stage.module.css";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import { WORLD } from "@/games/pinpoint/logic";
@@ -21,6 +23,7 @@ export function OutlineGame({ seed, onFinish }: GameViewProps) {
   const gameStart = useRef(0);
   const finished = useRef(false);
   const r = rounds[index]!;
+  const [bursts, burst] = useBursts();
 
   const pick = useCallback(
     (name: string | null) => {
@@ -29,8 +32,9 @@ export function OutlineGame({ seed, onFinish }: GameViewProps) {
       answersRef.current = [...answersRef.current, a];
       setAnswers(answersRef.current);
       setPhase("reveal");
+      if (a.correct) burst({ x: 50, y: 46, tone: a.multiplier >= 1.3 ? "great" : "good", sparks: 14, spread: 90 });
     },
-    [phase, r],
+    [phase, r, burst],
   );
 
   useEffect(() => {
@@ -91,10 +95,22 @@ export function OutlineGame({ seed, onFinish }: GameViewProps) {
         timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
 
-      <div className={s.stage} data-phase={phase} data-correct={a ? a.correct : undefined}>
+      <div className={`${k.stage} ${s.stage}`} data-phase={phase} data-correct={a ? a.correct : undefined}>
         <svg key={`sh${index}`} viewBox={`${x0 - pad} ${y0 - pad} ${x1 - x0 + pad * 2} ${y1 - y0 + pad * 2}`} className={s.shape} role="img" aria-label="Country silhouette">
+          <defs>
+            <linearGradient id="outline-fill" x1="0" y1="0" x2="0.4" y2="1">
+              <stop offset="0" stopColor="#3c5577" />
+              <stop offset="1" stopColor="#1d2738" />
+            </linearGradient>
+          </defs>
           <path d={r.country.d} pathLength={1} vectorEffect="non-scaling-stroke" />
         </svg>
+        {phase === "reveal" && (
+          <span className={s.nameTag} data-correct={a?.correct || undefined}>
+            <span className={s.nameMark} aria-hidden>{a?.correct ? "✓" : "✕"}</span>
+            {r.country.name}
+          </span>
+        )}
         {phase === "reveal" && located && (
           <div className={s.locator}>
             <svg viewBox={`0 0 ${WORLD.width} ${WORLD.height}`} aria-hidden>
@@ -102,27 +118,29 @@ export function OutlineGame({ seed, onFinish }: GameViewProps) {
                 <path key={c.name} d={c.d} data-hit={c.name === r.country.name || undefined} />
               ))}
             </svg>
-            <span className={s.locName}>{r.country.name}</span>
           </div>
         )}
+        <Bursts bursts={bursts} />
       </div>
 
       <div className={s.options} key={`o${index}`}>
-        {r.options.map((o, k) => {
+        {r.options.map((o, n) => {
           const state = phase === "ask" ? "idle" : o.name === r.country.name ? "answer" : o.name === a?.picked ? "picked" : "dim";
           return (
-            <button key={o.name} type="button" className={s.opt} data-state={state} onClick={() => pick(o.name)} disabled={phase !== "ask"} style={{ animationDelay: `${250 + k * 60}ms` }}>
-              <span className={s.key}>{k + 1}</span>
+            <button key={o.name} type="button" className={`${k.option} ${s.opt}`} data-state={state} onClick={() => pick(o.name)} disabled={phase !== "ask"} style={{ animationDelay: `${250 + n * 60}ms` }}>
+              <span className={k.keycap}>{n + 1}</span>
               {o.name}
+              {state === "answer" && <span className={k.mark} aria-hidden>✓</span>}
+              {state === "picked" && <span className={k.mark} aria-hidden>✕</span>}
             </button>
           );
         })}
       </div>
-      <div className={s.footer}>
+      <div className={s.footer} data-phase={phase}>
         <span className={s.hint}>{phase === "ask" ? "Wrong options are countries of a similar size." : "Same shape, true borders. Natural Earth data."}</span>
         {phase === "reveal" && (
-          <button type="button" className={s.next} onClick={next} autoFocus>
-            {index + 1 < ROUNDS ? "Next" : "See results"} →
+          <button type="button" className={`${k.next} ${s.next}`} onClick={next} autoFocus>
+            {index + 1 < ROUNDS ? "Next" : "See results"} <span aria-hidden>→</span>
           </button>
         )}
       </div>
