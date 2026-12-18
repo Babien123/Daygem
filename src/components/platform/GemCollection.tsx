@@ -59,7 +59,7 @@ export function GemCollection({ results, today }: { results: readonly GameResult
           <li key={gem.id} className={s.tile} data-have={count > 0 || undefined} style={{ ["--glow" as string]: gem.glow, animationDelay: `${i * 60}ms` }}>
             <span className={s.spot} aria-hidden />
             <GemImage gem={gem} shards={count > 0 ? 3 : 0} size={76} flawless={flawless > 0} alt={count > 0 ? `${gem.name} ×${count}` : `${gem.name}, not collected yet`} />
-            <span className={s.name}>{count > 0 ? gem.name : "???"}</span>
+            <span className={s.name}>{count > 0 ? gem.name : "Undiscovered"}</span>
             <span className={s.meta}>
               {count > 0 ? (
                 <>

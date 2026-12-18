@@ -22,6 +22,7 @@ import { setSfxVoice, sfx } from "@/platform/sfx";
 import { dateKeyForPuzzle } from "@/platform/theme";
 import { compactTimeline, valueAt } from "@/platform/timeline";
 import type { DifficultyId, GameResult, PlayMode, RoundOutcome } from "@/platform/types";
+import { GameArt } from "./GameArt";
 import { Results } from "./Results";
 import { SoundToggle } from "./SoundToggle";
 import { syncFinish, syncPlay, syncStart } from "@/platform/server-sync";
@@ -209,9 +210,12 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
   return (
     <div className={s.intro}>
       <div className={s.introHead}>
-        <span className={s.glyph}>
-          <CategoryGlyph category={game.category} size={26} />
-        </span>
+        <div className={s.introArt} style={{ ["--c" as string]: `var(--cat-${game.category})` }} aria-hidden>
+          <GameArt id={game.id} category={game.category} Cover={game.Cover} bare />
+          <span className={s.introGlyph}>
+            <CategoryGlyph category={game.category} size={18} />
+          </span>
+        </div>
         <div className="eyebrow">
           {cat.label} · ~{Math.max(1, Math.round(game.durationSec / 60))} min
         </div>
@@ -269,7 +273,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
             </div>
           )}
           <div className={s.actions}>
-            <Button variant={mode === "practice" ? "primary" : "accent"} size="lg" disabled={!seed} onClick={start} autoFocus>
+            <Button variant="accent" size="lg" disabled={!seed} onClick={start} autoFocus className={s.startBtn}>
               <Icon name="play" size={14} /> {mode === "daily" ? "Play daily challenge" : mode === "ghost" ? "Start the duel" : "Play"}
             </Button>
             <span className={s.note}>
