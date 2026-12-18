@@ -1,4 +1,14 @@
 import {
+  LanesCover,
+  LanesGame,
+  ContourCover,
+  ContourGame,
+  NoteCountCover,
+  NoteCountGame,
+  RushDragCover,
+  RushDragGame,
+  OddBeatCover,
+  OddBeatGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -235,6 +245,11 @@ import { linkwordMeta } from "./linkword/meta";
 import { spellboundMeta } from "./spellbound/meta";
 import { blackoutMeta } from "./blackout/meta";
 import { blocksMeta } from "./blocks/meta";
+import { lanesMeta } from "./lanes/meta";
+import { contourMeta } from "./contour/meta";
+import { noteCountMeta } from "./notecount/meta";
+import { rushDragMeta } from "./rushdrag/meta";
+import { oddBeatMeta } from "./oddbeat/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -327,6 +342,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...lastOrdersMeta, status: "live", View: LastOrdersGame, Cover: LastOrdersCover },
   { ...tuneUpMeta, status: "live", View: TuneUpGame, Cover: TuneUpCover },
   { ...imposterMeta, status: "live", View: ImposterGame, Cover: ImposterCover },
+  { ...lanesMeta, status: "live", View: LanesGame, Cover: LanesCover },
+  { ...contourMeta, status: "live", View: ContourGame, Cover: ContourCover },
+  { ...noteCountMeta, status: "live", View: NoteCountGame, Cover: NoteCountCover },
+  { ...rushDragMeta, status: "live", View: RushDragGame, Cover: RushDragCover },
+  { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
