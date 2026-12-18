@@ -17,12 +17,12 @@ type Tab = "daily" | "games" | "weekly";
  * The real leaderboards (stage 2): everyone who played the same puzzle, from the server.
  * Only results the server saw being played count; practice, imported and flagged ones never do.
  */
-export function LiveBoard({ board, puzzle }: { board: Tab; puzzle: number }) {
+export function LiveBoard({ board, puzzle, game }: { board: Tab; puzzle: number; game?: string }) {
   const player = usePlayer();
   const [day, setDay] = useState<0 | 1>(0);
   const target = puzzle - day;
   const setGames = gamesForPuzzle(target);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(game ?? null);
   const gameId = board === "games" ? (picked && setGames.includes(picked) ? picked : setGames[0]) : undefined;
   const kind: BoardKind = board === "games" ? "game" : board;
   const [data, setData] = useState<BoardData | null | "loading">("loading");

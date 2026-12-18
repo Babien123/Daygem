@@ -19,6 +19,7 @@ import { MILESTONES, streakInfo } from "@/platform/streak";
 import { tipFor } from "@/platform/tips";
 import type { DifficultyId, GameResult, PlayableGame } from "@/platform/types";
 import { useDaily } from "@/platform/useDaily";
+import { rankAfterFinish, SERVER_SYNC } from "@/platform/server-sync";
 import { DuelReplay, ownTimeline } from "./DuelReplay";
 import { ScoreCountUp } from "./ScoreCountUp";
 import { ShareSheet } from "./ShareSheet";
@@ -286,6 +287,8 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
             )}
           </div>
 
+          {result.mode === "daily" && result.puzzle !== undefined && <LiveRank gameId={result.gameId} puzzle={result.puzzle} />}
+
           {compare?.pct && (
             <div className={s.pct} data-testid="percentile">
               <div className={s.pctText}>
@@ -457,5 +460,31 @@ function Delta({ now, was }: { now: number; was: number }) {
       {pct > 0 ? "+" : ""}
       {pct}%
     </span>
+  );
+}
+
+/** "You're #3 of 12 today": this game's real board, once the run has reached the server. */
+function LiveRank({ gameId, puzzle }: { gameId: string; puzzle: number }) {
+  const [rank, setRank] = useState<{ rank: number; players: number } | null>(null);
+  useEffect(() => {
+    if (!SERVER_SYNC) return;
+    let live = true;
+    void rankAfterFinish(gameId, puzzle).then((r) => live && setRank(r));
+    return () => {
+      live = false;
+    };
+  }, [gameId, puzzle]);
+  if (!rank) return null;
+  return (
+    <Link href={`/leaderboards?board=games&game=${gameId}`} className={s.liveRank} data-testid="live-rank">
+      {rank.players === 1 ? (
+        <>First to finish today. You&apos;re <b className="num">#1</b> so far</>
+      ) : (
+        <>
+          You&apos;re <b className="num">#{rank.rank}</b> of <b className="num">{rank.players}</b> today
+        </>
+      )}
+      <span aria-hidden> →</span>
+    </Link>
   );
 }

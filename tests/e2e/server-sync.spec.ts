@@ -11,6 +11,7 @@ test("a daily game creates a guest account and a counted attempt on the server",
   test.skip(!health.ok() || !(await health.json()).server, "built without a database");
 
   await page.goto("/daily");
+  await page.locator('a[href*="?mode=daily"]').first().waitFor();
   const hrefs = await page.locator('a[href*="?mode=daily"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")!));
   const hue = hrefs.find((h) => h.startsWith("/play/hue"));
   test.skip(!hue, "Hue isn't in today's set");
@@ -31,6 +32,7 @@ test("a daily game creates a guest account and a counted attempt on the server",
     if (finishing) expect((await finishing).status()).toBe(200);
   }
   await expect(page.getByTestId("final-score")).toBeVisible();
+  await expect(page.getByTestId("live-rank")).toContainText(/#\d+/);
 
   // Asking to start again returns the same attempt, now counted: one attempt per game and day.
   const again = await page.request.post("/api/attempts", { data: start.request().postDataJSON() });
@@ -73,4 +75,34 @@ test("a counted daily shows on the real boards, with the player's chosen name", 
   await expect(page.getByTestId("board-you")).toContainText("Tester");
   await page.locator('a[href="/leaderboards?board=daily"]').click();
   await expect(page.getByTestId("board-you")).toContainText("Tester");
+});
+
+test("profile: save-your-progress card with the age question, data download and delete", async ({ page, request }) => {
+  const health = await request.get("/api/health");
+  test.skip(!health.ok() || !(await health.json()).server, "built without a database");
+
+  await page.goto("/profile");
+  const card = page.getByTestId("account-guest");
+  await expect(card).toBeVisible();
+  const me = await (await page.request.get("/api/me")).json();
+  if (me.providers.email || me.providers.google) {
+    await card.getByTestId("age-no").click();
+    await expect(card.getByTestId("age-under")).toBeVisible();
+    await page.reload();
+    await card.getByTestId("age-yes").click();
+    await expect(card.getByTestId(me.providers.email ? "email" : "google")).toBeVisible();
+  }
+
+  const exp = await page.request.get("/api/me/export");
+  expect(exp.status()).toBe(200);
+  expect((await exp.json()).account.guest).toBe(true);
+
+  await card.getByTestId("delete-account").click();
+  await card.getByTestId("delete-account").click();
+  await expect(page.getByText(/Deleted\. Everything about you is gone/)).toBeVisible();
+});
+
+test("privacy page", async ({ page }) => {
+  await page.goto("/privacy");
+  await expect(page.getByRole("heading", { name: "Privacy", level: 1 })).toBeVisible();
 });

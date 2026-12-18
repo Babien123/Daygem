@@ -83,13 +83,31 @@ export function syncStart(gameId: string, puzzle: number): void {
 /** Called once the daily game is over. */
 export function syncFinish(result: GameResult): void {
   if (!SERVER_SYNC || result.mode !== "daily" || typeof result.puzzle !== "number") return;
-  const pending = started.get(key(result.gameId, result.puzzle));
+  const k = key(result.gameId, result.puzzle);
+  const pending = started.get(k);
   if (!pending) return;
-  void pending
-    .then((id) =>
-      id ? post(`/api/attempts/${id}/finish`, { score: result.score, durationMs: result.durationMs, rounds: result.rounds, timeline: result.timeline }) : null,
-    )
-    .catch(() => null);
+  finished.set(
+    k,
+    pending
+      .then((id) =>
+        id ? post(`/api/attempts/${id}/finish`, { score: result.score, durationMs: result.durationMs, rounds: result.rounds, timeline: result.timeline }) : null,
+      )
+      .then((r) => Boolean(r?.ok))
+      .catch(() => false),
+  );
+}
+
+const finished = new Map<string, Promise<boolean>>();
+
+/**
+ * "You're #3 of 12 today" for a daily just played: waits for the finish to reach the server, then
+ * reads that game's board. Null when it wasn't recorded (offline, or already played on another day).
+ */
+export async function rankAfterFinish(gameId: string, puzzle: number): Promise<{ rank: number; players: number } | null> {
+  const done = finished.get(key(gameId, puzzle));
+  if (!done || !(await done)) return null;
+  const b = await fetchBoard("game", puzzle, gameId);
+  return b?.me ? { rank: b.me.rank, players: b.players } : null;
 }
 
 /** Practice and ghost runs, so the admin page can see which games people choose. */
@@ -107,6 +125,11 @@ export function syncPlay(result: GameResult): void {
 /** Starts the guest session early (e.g. on the daily page) so Play doesn't wait on it. */
 export function syncWarmUp(): void {
   if (SERVER_SYNC) void ensureReady();
+}
+
+/** The same, for callers that need to wait for it. */
+export function warmUp(): Promise<boolean> {
+  return SERVER_SYNC ? ensureReady() : Promise.resolve(false);
 }
 
 // ---------- leaderboards (stage 2) ----------

@@ -15,6 +15,8 @@ export const SITE = {
    * address the page is open on.
    */
   publicUrl: (process.env.NEXT_PUBLIC_SITE_URL || null) as string | null,
+  /** Where people can write about their data (privacy page). Set NEXT_PUBLIC_CONTACT_EMAIL in Vercel. */
+  contactEmail: (process.env.NEXT_PUBLIC_CONTACT_EMAIL || null) as string | null,
 } as const;
 
 /** A link for share texts and cards: the public address if set, else this site if it's a real web address. */

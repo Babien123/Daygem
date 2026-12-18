@@ -17,6 +17,8 @@ import { bestScore, resultsStore } from "@/platform/results-store";
 import { daysLeft, seasonByNumber } from "@/platform/seasons";
 import { fmt } from "@/platform/share";
 import { useAchievements, useLeague, useStreak } from "@/platform/useSocial";
+import { SERVER_SYNC } from "@/platform/server-sync";
+import { AccountCard } from "./AccountCard";
 import { GemCollection } from "./GemCollection";
 import { PlayCalendar } from "./PlayCalendar";
 import { StreakCard } from "./StreakCard";
@@ -94,6 +96,8 @@ export function ProfileView() {
           <Stat label="Achievements" value={[...seasonal, ...permanent].filter((a) => a.done).length} hint={`of ${seasonal.length + permanent.length}`} />
         </div>
       </div>
+
+      {SERVER_SYNC && <AccountCard />}
 
       <section className={s.section} id="gems">
         <h2 className={s.h2}>Your Daygems</h2>

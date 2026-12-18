@@ -75,12 +75,14 @@ export const profile = pgTable("profile", {
   userId: text("user_id")
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
-  /** Display name; uniqueness comes with saved accounts (stage 3). */
+  /** Public display name on the leaderboards. Not unique: ranks never depend on it. */
   name: text("name").notNull().default(""),
   /** Minutes east of UTC, as last reported by the player's browser. */
   tzOffset: integer("tz_offset").notNull().default(0),
   /** When local history was uploaded, so it happens once. */
   importedAt: timestamp("imported_at", { withTimezone: true }),
+  /** When the player said they are 13 or older (asked only before saving with email or Google). */
+  ageOkAt: timestamp("age_ok_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

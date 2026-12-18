@@ -41,3 +41,12 @@ describe("server rules", () => {
     expect(judge({ score: 1e9, durationMs: 40_000, rounds: [] }, 45_000)).toEqual({ status: "flagged", reason: "score-too-high" });
   });
 });
+
+describe("auth base address", async () => {
+  const { baseUrl } = await import("./auth");
+  it("uses the production domain in production, not the deployment address", () => {
+    expect(baseUrl({ VERCEL_ENV: "production", VERCEL_PROJECT_PRODUCTION_URL: "daygem.vercel.app", VERCEL_URL: "daygem-abc123.vercel.app" })).toBe("https://daygem.vercel.app");
+    expect(baseUrl({ NEXT_PUBLIC_SITE_URL: "https://daygem.app", VERCEL_ENV: "production", VERCEL_PROJECT_PRODUCTION_URL: "daygem.vercel.app" })).toBe("https://daygem.app");
+    expect(baseUrl({ VERCEL_ENV: "preview", VERCEL_BRANCH_URL: "daygem-git-x.vercel.app", VERCEL_URL: "daygem-abc.vercel.app" })).toBe("https://daygem-git-x.vercel.app");
+  });
+});

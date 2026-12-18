@@ -15,6 +15,11 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     plays: typeof import("@/app/api/plays/route");
     board: typeof import("@/app/api/leaderboard/route");
     prof: typeof import("@/app/api/profile/route");
+    me: typeof import("@/app/api/me/route");
+    age: typeof import("@/app/api/me/age/route");
+    exp: typeof import("@/app/api/me/export/route");
+    del: typeof import("@/app/api/me/delete/route");
+    hist: typeof import("@/app/api/me/history/route");
     auth: typeof import("@/app/api/auth/[...all]/route");
     schedule: typeof import("@/platform/schedule");
     daily: typeof import("@/platform/daily");
@@ -27,6 +32,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     process.env.DATABASE_URL = URL_;
     process.env.BETTER_AUTH_URL = base;
     process.env.BETTER_AUTH_SECRET = "test-secret-test-secret-test-secret-123";
+    process.env.RESEND_API_KEY = "re_test"; // switches the email link on; sending is stubbed below
     const pg = await import("pg");
     pool = new pg.default.Pool({ connectionString: URL_ });
     await pool.query("truncate attempt, profile, session, account, verification, \"user\" cascade");
@@ -37,6 +43,11 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       plays: await import("@/app/api/plays/route"),
       board: await import("@/app/api/leaderboard/route"),
       prof: await import("@/app/api/profile/route"),
+      me: await import("@/app/api/me/route"),
+      age: await import("@/app/api/me/age/route"),
+      exp: await import("@/app/api/me/export/route"),
+      del: await import("@/app/api/me/delete/route"),
+      hist: await import("@/app/api/me/history/route"),
       auth: await import("@/app/api/auth/[...all]/route"),
       schedule: await import("@/platform/schedule"),
       daily: await import("@/platform/daily"),
@@ -198,5 +209,103 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     expect((await get(`board=game&puzzle=${puzzle}&game=nope`, null)).status).toBe(400);
     expect((await get(`board=daily&puzzle=999999`, null)).status).toBe(400);
     expect((await get(`board=bogus&puzzle=1`, null)).status).toBe(400);
+  });
+  describe("saved accounts", () => {
+    const sentLinks: string[] = [];
+    const realFetch = globalThis.fetch;
+    beforeAll(() => {
+      globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (String(input).startsWith("https://api.resend.com/")) {
+          const body = JSON.parse(String(init?.body)) as { text: string };
+          sentLinks.push(body.text.match(/https?:\/\/\S+/)![0]);
+          return new Response("{}", { status: 200 });
+        }
+        return realFetch(input, init);
+      }) as typeof fetch;
+    });
+    afterAll(() => {
+      globalThis.fetch = realFetch;
+    });
+
+    const userOf = async (cookie: string) => {
+      const token = decodeURIComponent(cookie.split("=")[1]!).split(".")[0];
+      const { rows } = await pool.query("select user_id from session where token = $1", [token]);
+      return rows[0]?.user_id as string;
+    };
+    const play = (userId: string, gameId: string, puzzle: number, score: number) =>
+      pool.query("insert into attempt (id, user_id, game_id, mode, puzzle, seed, status, score, started_at, finished_at) values (gen_random_uuid()::text, $1, $2, 'daily', $3, 's', 'counted', $4, now(), now())", [userId, gameId, puzzle, score]);
+    const get = async (h: (req: Request) => Promise<Response>, path: string, cookie: string) => h(new Request(`${base}${path}`, { headers: { cookie } }));
+
+    /** Asks for an email link as this guest and opens it in the same browser. Returns the new cookie. */
+    async function saveWithEmail(cookie: string, email: string): Promise<string> {
+      const r = await m.auth.POST(
+        new Request(`${base}/api/auth/sign-in/magic-link`, { method: "POST", headers: { "content-type": "application/json", origin: base, cookie }, body: JSON.stringify({ email, callbackURL: "/profile?saved=1" }) }),
+      );
+      expect(r.status).toBe(200);
+      const link = sentLinks.pop()!;
+      expect(link).toContain("/api/auth/magic-link/verify");
+      const v = await m.auth.GET(new Request(link, { headers: { cookie } }));
+      expect([302, 303, 307]).toContain(v.status);
+      const set = v.headers.get("set-cookie") ?? "";
+      const pair = set.split(/,(?=\s*[\w.-]+=)/).map((c) => c.trim().split(";")[0]!).find((c) => c.includes("session_token=") && !c.endsWith("="));
+      expect(pair).toBeTruthy();
+      return pair!;
+    }
+
+    it("saves a guest with an email link, keeping plays, name and age", async () => {
+      const [g1, g2] = m.schedule.gamesForPuzzle(2) as [string, string];
+      const a = await guest();
+      const aId = await userOf(a);
+      await play(aId, g1, 2, 700);
+      await call(m.prof.POST, "/api/profile", a, { name: "Ann" });
+      expect((await (await get(m.me.GET, "/api/me", a)).json()).saved).toBe(false);
+      expect((await call(m.age.POST, "/api/me/age", a, { over13: false })).status).toBe(403);
+      expect((await call(m.age.POST, "/api/me/age", a, { over13: true })).status).toBe(200);
+
+      const saved = await saveWithEmail(a, "ann@example.com");
+      const me = await (await get(m.me.GET, "/api/me", saved)).json();
+      expect(me).toMatchObject({ saved: true, email: "ann@example.com", name: "Ann", ageOk: true });
+      const accountId = await userOf(saved);
+      expect(accountId).not.toBe(aId);
+      const { rows } = await pool.query("select user_id from attempt where game_id = $1 and puzzle = 2 and score = 700", [g1]);
+      expect(rows.map((x) => x.user_id)).toEqual([accountId]);
+
+      // Second device: a new guest plays the same daily (the account's run wins) and another one.
+      const b = await guest();
+      const bId = await userOf(b);
+      await play(bId, g1, 2, 999);
+      await play(bId, g2, 2, 50);
+      const again = await saveWithEmail(b, "ann@example.com");
+      expect(await userOf(again)).toBe(accountId);
+      const hist = await (await get(m.hist.GET, "/api/me/history", again)).json();
+      expect(hist.results.map((r: { score: number }) => r.score).sort()).toEqual([50, 700]);
+      const { rows: gone } = await pool.query('select 1 from "user" where id = $1', [bId]);
+      expect(gone).toHaveLength(0);
+
+      const ex = await get(m.exp.GET, "/api/me/export", again);
+      expect(ex.headers.get("content-disposition")).toContain("attachment");
+      const data = await ex.json();
+      expect(data.account.email).toBe("ann@example.com");
+      expect(data.plays).toHaveLength(2);
+      expect(JSON.stringify(data.plays)).not.toContain("userId");
+
+      expect((await call(m.del.POST, "/api/me/delete", again, {})).status).toBe(400);
+      const del = await call(m.del.POST, "/api/me/delete", again, { confirm: "delete" });
+      expect(del.status).toBe(200);
+      const { rows: left } = await pool.query("select count(*)::int as n from attempt where user_id = $1", [accountId]);
+      expect(left[0].n).toBe(0);
+      expect((await get(m.hist.GET, "/api/me/history", again)).status).toBe(401);
+    });
+
+    it("lets the admin reset a name", async () => {
+      const { resetName } = await import("@/server/accounts");
+      const { getDb } = await import("@/server/db/client");
+      const c = await guest();
+      await call(m.prof.POST, "/api/profile", c, { name: "Rude" });
+      const id = await userOf(c);
+      await resetName(getDb()!, id);
+      const { rows } = await pool.query("select name from profile where user_id = $1", [id]);
+      expect(rows[0].name).toBe("");
+    });
   });
 });

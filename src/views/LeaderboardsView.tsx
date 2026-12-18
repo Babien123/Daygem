@@ -8,7 +8,7 @@ const BOARDS = [
   { id: "weekly", label: "Weekly", blurb: "The best five Daily Set days from Monday to today." },
 ] as const;
 
-export function LeaderboardsView({ board }: { board?: string }) {
+export function LeaderboardsView({ board, game }: { board?: string; game?: string }) {
   const active = BOARDS.find((b) => b.id === board) ?? BOARDS[0];
   return (
     <div className="page">
@@ -29,7 +29,7 @@ export function LeaderboardsView({ board }: { board?: string }) {
           Leagues →
         </Link>
       </div>
-      <LeaderboardPreview board={active.id} />
+      <LeaderboardPreview board={active.id} game={game} />
     </div>
   );
 }
