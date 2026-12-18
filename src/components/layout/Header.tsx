@@ -12,6 +12,7 @@ import { GemImage } from "@/components/gem/GemImage";
 import { gemCollection, gemOfDay } from "@/platform/gems";
 import { useResults, useToday } from "@/platform/hooks";
 import { useStreak } from "@/platform/useSocial";
+import { AdminChip } from "./AdminChip";
 import { Logo } from "./Logo";
 import { isActive, NAV } from "./nav";
 import s from "./Header.module.css";
@@ -41,6 +42,7 @@ export function Header() {
         </nav>
 
         <div className={s.right}>
+          <AdminChip className={`${s.chip} ${s.admin}`} />
           <span className={`${s.chip} num`} title="Today's puzzle number">
             {today ? `No. ${today.puzzle}` : <span className={`skeleton ${s.chipSkel}`} />}
           </span>

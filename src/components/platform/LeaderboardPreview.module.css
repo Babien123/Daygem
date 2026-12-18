@@ -44,3 +44,4 @@
 .input { flex: 1; max-width: 260px; height: 32px; padding: 0 10px; border-radius: var(--radius-sm, 6px); border: 1px solid var(--line-2); background: var(--surface-inset); color: var(--text-1); font: inherit; }
 .small { color: var(--text-3); font-size: var(--text-xs); }
 .small a { color: var(--text-2); text-decoration: underline; }
+.err { color: #ff8b8f; font-size: var(--text-xs); }

@@ -253,3 +253,7 @@ a.stat:hover { border-color: var(--line-3); }
   .sparks { display: none; }
   .forged, .forgeMsg { transition: none; }
 }
+
+.liveRank { display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--c) 45%, transparent); background: color-mix(in oklab, var(--c) 12%, transparent); color: var(--text-2); font-size: var(--text-sm); animation: fadeUp 400ms var(--ease-out) both; }
+.liveRank b { color: var(--text-1); font-size: var(--text-lg); }
+.liveRank:hover { color: var(--text-1); border-color: var(--c); }

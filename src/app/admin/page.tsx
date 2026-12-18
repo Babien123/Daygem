@@ -4,8 +4,11 @@ import { notFound } from "next/navigation";
 import { gameById, LIVE_GAMES } from "@/games/registry";
 import { categoryById } from "@/platform/categories";
 import type { CategoryId } from "@/platform/types";
+import { namedPlayers } from "@/server/accounts";
 import { ADMIN_COOKIE, adminData, adminToken, isAdminToken } from "@/server/admin";
+import { guestName } from "@/server/leaderboard";
 import { getDb } from "@/server/db/client";
+import { AdminMarker } from "./AdminMarker";
 import s from "./admin.module.css";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
@@ -43,6 +46,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     );
   }
   const { kpis: k, days, games, hours, latest } = await adminData(db);
+  const names = await namedPlayers(db);
   const title = (id: string) => gameById(id)?.title ?? id;
   const categoryOf = (id: string) => gameById(id)?.category as CategoryId | undefined;
 
@@ -67,6 +71,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className={s.page}>
+      <AdminMarker />
       <div>
         <h1 className={s.title}>Admin</h1>
         <p className={s.muted}>
@@ -241,6 +246,47 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <span key={h}>{h % 3 === 0 ? String(h).padStart(2, "0") : ""}</span>
           ))}
         </div>
+      </section>
+
+      <section id="names">
+        <h2 className={s.h2}>Player names</h2>
+        <p className={s.muted}>
+          Names other players see on the leaderboards, newest first. &quot;Reset&quot; puts one back to its &quot;Player XXXX&quot; name, for example if it is
+          hateful. The player can pick a new name later.
+        </p>
+        {names.length === 0 ? (
+          <p className={s.muted}>No one has picked a name yet.</p>
+        ) : (
+          <div className={s.tableWrap}>
+            <table className={s.table}>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Player</th>
+                  <th>Account</th>
+                  <th>Since</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {names.map((n) => (
+                  <tr key={n.userId}>
+                    <td>{n.name}</td>
+                    <td title={n.userId}>{guestName(n.userId)}</td>
+                    <td>{n.saved ? "Saved" : "Guest"}</td>
+                    <td>{when(n.createdAt)}</td>
+                    <td>
+                      <form method="post" action="/api/admin/reset-name" className={s.inline}>
+                        <input type="hidden" name="userId" value={n.userId} />
+                        <button type="submit">Reset</button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       <section>

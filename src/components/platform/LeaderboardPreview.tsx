@@ -13,11 +13,11 @@ type Board = "daily" | "games" | "weekly";
  * With a server (live site): the real boards. Without one (offline preview): the board's layout with
  * the player's own local row only.
  */
-export function LeaderboardPreview({ board }: { board: Board }) {
+export function LeaderboardPreview({ board, game }: { board: Board; game?: string }) {
   const today = useToday();
   const results = useResults();
   if (!today) return <div className={`skeleton ${s.sk}`} />;
-  if (SERVER_SYNC) return <LiveBoard board={board} puzzle={today.puzzle} />;
+  if (SERVER_SYNC) return <LiveBoard board={board} puzzle={today.puzzle} game={game} />;
 
   const dailyTotal = (p: number) => results.filter((r) => r.mode === "daily" && r.puzzle === p).reduce((a, r) => a + r.score, 0);
   const weekday = (new Date(`${today.dateKey}T12:00:00`).getDay() + 6) % 7; // Monday = 0

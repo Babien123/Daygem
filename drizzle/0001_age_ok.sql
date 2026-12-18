@@ -1,0 +1,1 @@
+ALTER TABLE "profile" ADD COLUMN "age_ok_at" timestamp with time zone;

@@ -15,6 +15,7 @@ export function Footer() {
           <Link href="/archive">Archive</Link>
           <Link href="/report">Weekly report</Link>
           <Link href="/leagues">Leagues</Link>
+          <Link href="/privacy">Privacy</Link>
         </nav>
       </div>
     </footer>

@@ -1,0 +1,70 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { SITE } from "@/platform/config";
+import s from "./privacy.module.css";
+
+export const metadata: Metadata = { title: "Privacy" };
+
+export default function PrivacyPage() {
+  return (
+    <div className="page">
+      <article className={s.doc}>
+        <div className="eyebrow">Your data</div>
+        <h1 className={s.title}>Privacy</h1>
+        <p className={s.lead}>Short version: we keep what we need to run the daily games and leaderboards, nothing is sold, and you can download or delete it any time.</p>
+
+        <h2>What we store</h2>
+        <ul>
+          <li>
+            <b>A guest account</b>, made the first time you play: a random id kept in a cookie, so your results count on the leaderboards.
+          </li>
+          <li>
+            <b>Your plays</b>: game, day, score, how long it took, and how each round went. Practice runs are stored too, so we can see which games people enjoy.
+          </li>
+          <li>
+            <b>The name you pick</b>, if you pick one. Everyone can see it on the leaderboards.
+          </li>
+          <li>
+            <b>Your time zone offset</b>, so &quot;today&quot; matches your clock.
+          </li>
+          <li>
+            <b>If you save your progress</b>: your email address, or your Google account&apos;s email and name. We never post anything on your behalf.
+          </li>
+          <li>
+            <b>On your device</b> (local storage): your results, settings, friends and private leagues. This never leaves your device, except your name and daily results as
+            described above.
+          </li>
+        </ul>
+
+        <h2>What we don&apos;t do</h2>
+        <ul>
+          <li>No ads or ad tracking right now, and we don&apos;t sell or share your data.</li>
+          <li>No account is needed to play. Saving with email or Google is optional and only for people aged 13 or older.</li>
+        </ul>
+
+        <h2>Who handles it</h2>
+        <p>
+          The site runs on Vercel, the database on Neon (both in the EU or US), and sign-in emails are sent with Resend. They process data only to run the service.
+        </p>
+
+        <h2>How long</h2>
+        <p>Until you delete it. Guest accounts that haven&apos;t played for a long time may be removed.</p>
+
+        <h2>Your rights</h2>
+        <p>
+          On your <Link href="/profile">profile</Link> you can <b>download</b> everything stored about you, and <b>delete</b> it all for good. You can also ask us to correct
+          something
+          {SITE.contactEmail ? (
+            <>
+              {" "}
+              by writing to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
+            </>
+          ) : null}
+          . If you think we handle your data wrongly, you can complain to your data protection authority (in Sweden: IMY).
+        </p>
+
+        <p className={s.small}>Last updated December 2026.</p>
+      </article>
+    </div>
+  );
+}
