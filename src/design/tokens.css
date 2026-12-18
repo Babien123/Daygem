@@ -108,7 +108,7 @@
   --page-gutter: clamp(16px, 4vw, 32px);
   --header-h: 60px;
   --sidebar-w: 236px;
-  --tabbar-h: 64px;
+  --tabbar-h: 66px;
 
   --focus-ring: 0 0 0 2px var(--surface-0), 0 0 0 4px var(--accent);
 }
@@ -124,4 +124,12 @@
 
 @media (min-width: 1680px) {
   :root { --page-max: 1320px; }
+}
+
+/* Phones: page titles at app scale, not poster scale. */
+@media (max-width: 760px) {
+  :root {
+    --text-3xl: 26px;
+    --text-4xl: 30px;
+  }
 }

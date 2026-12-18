@@ -79,7 +79,7 @@ a.chip svg { color: var(--text-3); }
 .frozenMark { color: #9fd3ff !important; margin-left: -2px; }
 
 .gems { padding-left: 6px; gap: 4px; }
-@media (max-width: 420px) { .gems { display: none; } }
+.league { display: none; }
 
 /* With the sidebar, the header is a slim top bar: no brand or links, just your chips. */
 @media (min-width: 1100px) {
@@ -88,3 +88,38 @@ a.chip svg { color: var(--text-3); }
   .brand, .nav { display: none; }
 }
 .admin { color: var(--accent); border-color: var(--accent-line); font-weight: 600; }
+
+/*
+ * Phones: a game-style status bar. No borders, chunky coloured numbers, every stat one tap from its page.
+ * The puzzle number moves into the Today banner.
+ */
+@media (max-width: 760px) {
+  .header {
+    height: calc(56px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+    background: rgba(11, 10, 14, 0.92);
+    border-bottom: 2px solid #1d1b24;
+  }
+  .inner { padding: 0 10px 0 14px; gap: 6px; }
+  .right { gap: 2px; }
+  .chip {
+    height: 38px;
+    padding: 0 7px;
+    border: 0;
+    border-radius: 12px;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-2);
+  }
+  a.chip:active { background: var(--surface-2); }
+  .puzzle { display: none !important; }
+  .streakOn { color: #ffa45c; }
+  .gems { color: #c9bdff; }
+  .league { display: inline-flex; color: #f0c866; gap: 4px; }
+  .sound { width: 38px; height: 38px; border: 0; background: transparent; }
+}
+@media (max-width: 359px) {
+  .chip { padding: 0 4px; font-size: 15px; }
+}

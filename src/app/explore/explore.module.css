@@ -24,3 +24,59 @@
 
 .catLink { color: var(--accent-strong); font-weight: 600; white-space: nowrap; }
 .catLink:hover { text-decoration: underline; }
+
+.shelves { display: none; }
+
+/* Phones: compact header, one-line chip row, shelves per category (or a list for one category). */
+@media (max-width: 760px) {
+  .head { gap: 4px; margin-bottom: 14px; }
+  .head :global(.eyebrow) { display: none; }
+  .title { font-size: 28px; font-weight: 700; }
+  .lead { font-size: var(--text-sm); }
+  .filters { margin: 0 calc(var(--page-gutter) * -1) 18px; }
+  .filters > nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 2px var(--page-gutter) 4px;
+    scrollbar-width: none;
+  }
+  .filters > nav::-webkit-scrollbar { display: none; }
+  .catLead { margin: -6px 0 16px; font-size: var(--text-sm); }
+  .wide { display: none; }
+  .shelves { display: flex; flex-direction: column; gap: 22px; }
+  .shelfHead { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; -webkit-tap-highlight-color: transparent; }
+  .shelfHead b { font-family: var(--font-display); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+  .shelfHead :global(.num) { font-size: 12px; color: var(--text-3); }
+  .shelfMore { margin-left: auto; color: var(--text-3); }
+  .shelfRow {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 138px;
+    gap: 10px;
+    overflow-x: auto;
+    margin: 0 calc(var(--page-gutter) * -1);
+    padding: 0 var(--page-gutter) 6px;
+    scroll-padding: 0 var(--page-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .shelfRow::-webkit-scrollbar { display: none; }
+  .tile { display: flex; flex-direction: column; gap: 3px; min-width: 0; scroll-snap-align: start; -webkit-tap-highlight-color: transparent; }
+  .tileArt {
+    display: block;
+    position: relative;
+    height: 104px;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 4px;
+    border: 2px solid color-mix(in srgb, var(--c) 26%, transparent);
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 18%, #0b0a0e);
+    transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+  }
+  .tileArt > * { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
+  .tile:active .tileArt { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--c) 18%, #0b0a0e); }
+  .tile b { font-size: 14px; font-weight: 600; line-height: 1.2; }
+  .tile small { font-size: 11.5px; line-height: 1.3; color: var(--text-3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .grid { grid-template-columns: 1fr; gap: 10px; }
+  .groupTitle { font-size: 15px; margin-bottom: 10px; }
+}

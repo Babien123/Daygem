@@ -77,3 +77,7 @@ a.tile:hover { border-color: var(--accent-line); transform: translateY(-1px); }
   .hideSm { display: none; }
   .heroLead { font-size: var(--text-sm); }
 }
+
+@media (max-width: 760px) {
+  .titleBlock { gap: 6px; }
+}

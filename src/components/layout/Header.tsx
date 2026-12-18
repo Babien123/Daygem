@@ -9,9 +9,10 @@ import { Snowflake } from "@/components/ui/Glyphs";
 import { StreakFlame } from "@/components/ui/StreakFlame";
 import { useMemo } from "react";
 import { GemImage } from "@/components/gem/GemImage";
-import { gemCollection, gemOfDay } from "@/platform/gems";
+import { GEMS, gemCollection, gemOfDay } from "@/platform/gems";
 import { useResults, useToday } from "@/platform/hooks";
-import { useStreak } from "@/platform/useSocial";
+import { TIERS } from "@/platform/league";
+import { useLeague, useStreak } from "@/platform/useSocial";
 import { AdminChip } from "./AdminChip";
 import { Logo } from "./LiveLogo";
 import { isActive, NAV } from "./nav";
@@ -24,6 +25,7 @@ export function Header() {
   const streak = st?.current ?? 0;
   const results = useResults();
   const gems = useMemo(() => gemCollection(results).total, [results]);
+  const league = useLeague();
 
   return (
     <header className={s.header}>
@@ -43,7 +45,7 @@ export function Header() {
 
         <div className={s.right}>
           <AdminChip className={`${s.chip} ${s.admin}`} />
-          <span className={`${s.chip} num`} title="Today's puzzle number">
+          <span className={`${s.chip} ${s.puzzle} num`} title="Today's puzzle number">
             {today ? `No. ${today.puzzle}` : <span className={`skeleton ${s.chipSkel}`} />}
           </span>
           <Link
@@ -60,6 +62,12 @@ export function Header() {
             {today && <GemImage gem={gemOfDay(today.puzzle)} shards={3} size={20} glow={false} />}
             {gems}
             <span className="sr-only"> Daygems</span>
+          </Link>
+          {/* Phones: the league sits in the top bar next to the streak and gems. */}
+          <Link href="/leagues" className={`${s.chip} ${s.league} num`} title={league ? `${TIERS[league.tier]} League, you're #${league.you.rank}` : "League"}>
+            {league && <GemImage gem={GEMS[league.tier]!} shards={3} size={20} glow={false} />}
+            {league ? `#${league.you.rank}` : "–"}
+            <span className="sr-only"> in your league</span>
           </Link>
           <SoundToggle className={`${s.avatar} ${s.sound}`} />
           <Link
