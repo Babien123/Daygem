@@ -119,7 +119,7 @@ export function TwinsGame({ seed, onFinish }: GameViewProps) {
         rounds={FLIPS}
         label="Flip"
         prompt={<ComboChip streak={st} multiplier={comboMultiplier(st)} />}
-        score={sumPoints(calls)}
+        score={Math.max(0, sumPoints(calls))}
         timer={null}
       />
       <button
