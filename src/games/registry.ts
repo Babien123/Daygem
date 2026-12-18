@@ -19,6 +19,16 @@ import {
   TwinsGame,
   CatchCover,
   CatchGame,
+  SixesCover,
+  SixesGame,
+  PixelsCover,
+  PixelsGame,
+  GridlockCover,
+  GridlockGame,
+  CodebreakCover,
+  CodebreakGame,
+  BridgesCover,
+  BridgesGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -265,6 +275,11 @@ import { countUpMeta } from "./countup/meta";
 import { arrowsMeta } from "./arrows/meta";
 import { twinsMeta } from "./twins/meta";
 import { catchMeta } from "./catch/meta";
+import { sixesMeta } from "./sixes/meta";
+import { pixelsMeta } from "./pixels/meta";
+import { gridlockMeta } from "./gridlock/meta";
+import { codebreakMeta } from "./codebreak/meta";
+import { bridgesMeta } from "./bridges/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -367,6 +382,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...arrowsMeta, status: "live", View: ArrowsGame, Cover: ArrowsCover },
   { ...twinsMeta, status: "live", View: TwinsGame, Cover: TwinsCover },
   { ...catchMeta, status: "live", View: CatchGame, Cover: CatchCover },
+  { ...sixesMeta, status: "live", View: SixesGame, Cover: SixesCover },
+  { ...pixelsMeta, status: "live", View: PixelsGame, Cover: PixelsCover },
+  { ...gridlockMeta, status: "live", View: GridlockGame, Cover: GridlockCover },
+  { ...codebreakMeta, status: "live", View: CodebreakGame, Cover: CodebreakCover },
+  { ...bridgesMeta, status: "live", View: BridgesGame, Cover: BridgesCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
