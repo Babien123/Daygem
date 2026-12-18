@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { dateKeyOf, puzzleNumberFor } from "../../src/platform/daily";
+import { gamesForPuzzle } from "../../src/platform/schedule";
 
 /*
  * Stage 1: daily attempts reach the server. Runs only against a build with a database
@@ -34,4 +36,41 @@ test("a daily game creates a guest account and a counted attempt on the server",
   const again = await page.request.post("/api/attempts", { data: start.request().postDataJSON() });
   expect(again.status()).toBe(200);
   expect(await again.json()).toMatchObject({ id: (await start.json()).id, status: "counted", created: false });
+
+});
+
+test("the leaderboards page shows the live boards", async ({ page, request }) => {
+  const health = await request.get("/api/health");
+  test.skip(!health.ok() || !(await health.json()).server, "built without a database");
+  await page.goto("/leaderboards");
+  await expect(page.getByTestId("board-summary")).toBeVisible();
+  await page.getByRole("button", { name: "Yesterday" }).click();
+  await expect(page.getByTestId("board-summary")).toBeVisible();
+  await page.goto("/leaderboards?board=weekly");
+  await expect(page.getByTestId("board-summary")).toBeVisible();
+});
+
+test("a counted daily shows on the real boards, with the player's chosen name", async ({ page, request }) => {
+  const health = await request.get("/api/health");
+  test.skip(!health.ok() || !(await health.json()).server, "built without a database");
+
+  // A guest session comes with the leaderboards page; then one daily run straight through the API.
+  await page.goto("/leaderboards?board=games");
+  await expect(page.getByTestId("board-summary")).toBeVisible();
+  const puzzle = puzzleNumberFor(dateKeyOf(new Date()));
+  const gameId = gamesForPuzzle(puzzle)[0]!;
+  const tzOffset = await page.evaluate(() => -new Date().getTimezoneOffset());
+  const start = await page.request.post("/api/attempts", { data: { gameId, puzzle, tzOffset } });
+  expect(start.status()).toBe(201);
+  const { id } = await start.json();
+  const fin = await page.request.post(`/api/attempts/${id}/finish`, { data: { score: 4321, durationMs: 2000, rounds: [] } });
+  expect((await fin.json()).status).toBe("counted");
+
+  await page.reload();
+  await expect(page.getByTestId("board-you")).toContainText("4,321");
+  await page.getByTestId("board-name").fill("Tester");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByTestId("board-you")).toContainText("Tester");
+  await page.locator('a[href="/leaderboards?board=daily"]').click();
+  await expect(page.getByTestId("board-you")).toContainText("Tester");
 });

@@ -1,11 +1,13 @@
 import { createLocalStore } from "./local-store";
+import { cleanName } from "./names";
 import type { GameResult } from "./types";
 
 /**
  * The local player: a display name, friends added by code, and private leagues.
  * Until accounts exist, friends swap "friend codes": a short text that carries a player's name and
  * their recent Daily scores. Paste a friend's code to see them in your leagues; paste a newer code
- * to update them. Nothing leaves the device unless the player shares their own code.
+ * to update them. On the live site the display name is also sent to the server, because it is shown
+ * on the public leaderboards; friends and leagues stay on this device.
  */
 
 export interface FriendCard {
@@ -49,11 +51,7 @@ export const playerStore = createLocalStore<Player>("ff:v1:player", fresh, (raw)
 });
 
 export const displayName = (p: Player) => p.name.trim() || "You";
-export const MAX_NAME = 18;
-
-export function cleanName(name: string): string {
-  return name.replace(/[^\p{L}\p{N} ._-]/gu, "").replace(/\s+/g, " ").trim().slice(0, MAX_NAME);
-}
+export { cleanName, MAX_NAME } from "./names";
 
 // ---------- friend codes ----------
 
