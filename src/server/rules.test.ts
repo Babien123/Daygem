@@ -64,3 +64,21 @@ describe("outliers are held for review", async () => {
     expect(outlierReason(1_500, 9_000, st)).toBe("time-outlier");
   });
 });
+
+describe("which database", async () => {
+  const { databaseUrl } = await import("../../scripts/database-url.mjs");
+  const env = { DATABASE_URL: "main", DATABASE_URL_UNPOOLED: "main-direct", PREVIEW_DATABASE_URL: "preview", PREVIEW_DATABASE_URL_UNPOOLED: "preview-direct" };
+  it("production always uses the main database", () => {
+    expect(databaseUrl({ ...env, VERCEL_ENV: "production" })).toBe("main");
+    expect(databaseUrl({ ...env, VERCEL_ENV: "production" }, { unpooled: true })).toBe("main-direct");
+  });
+  it("previews use the preview database when there is one", () => {
+    expect(databaseUrl({ ...env, VERCEL_ENV: "preview" })).toBe("preview");
+    expect(databaseUrl({ ...env, VERCEL_ENV: "preview" }, { unpooled: true })).toBe("preview-direct");
+    expect(databaseUrl({ DATABASE_URL: "main", VERCEL_ENV: "preview" })).toBe("main");
+  });
+  it("local runs and tests use DATABASE_URL", () => {
+    expect(databaseUrl(env)).toBe("main");
+    expect(databaseUrl({})).toBeUndefined();
+  });
+});
