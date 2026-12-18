@@ -49,6 +49,16 @@ import {
   SameSameGame,
   StrayCover,
   StrayGame,
+  PourCover,
+  PourGame,
+  MidwayCover,
+  MidwayGame,
+  EclipseCover,
+  EclipseGame,
+  BlendCover,
+  BlendGame,
+  YardstickCover,
+  YardstickGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -310,6 +320,11 @@ import { lookoutMeta } from "./lookout/meta";
 import { pairUpMeta } from "./pairup/meta";
 import { sameSameMeta } from "./samesame/meta";
 import { strayMeta } from "./stray/meta";
+import { pourMeta } from "./pour/meta";
+import { midwayMeta } from "./midway/meta";
+import { eclipseMeta } from "./eclipse/meta";
+import { blendMeta } from "./blend/meta";
+import { yardstickMeta } from "./yardstick/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -427,6 +442,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...pairUpMeta, status: "live", View: PairUpGame, Cover: PairUpCover },
   { ...sameSameMeta, status: "live", View: SameSameGame, Cover: SameSameCover },
   { ...strayMeta, status: "live", View: StrayGame, Cover: StrayCover },
+  { ...pourMeta, status: "live", View: PourGame, Cover: PourCover },
+  { ...midwayMeta, status: "live", View: MidwayGame, Cover: MidwayCover },
+  { ...eclipseMeta, status: "live", View: EclipseGame, Cover: EclipseCover },
+  { ...blendMeta, status: "live", View: BlendGame, Cover: BlendCover },
+  { ...yardstickMeta, status: "live", View: YardstickGame, Cover: YardstickCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
