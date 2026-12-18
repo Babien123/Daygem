@@ -11,6 +11,7 @@ export function NextTheme() {
   const today = useToday();
   if (!today) return null;
   const next = nextThemeDay(today.puzzle + 1);
+  if (!next) return null;
   const after = nextThemeDay(next.puzzle + 1);
   const cat = categoryById(next.category);
   const when = (p: number) => {
@@ -26,7 +27,7 @@ export function NextTheme() {
         <div className="eyebrow">Next theme day · {when(next.puzzle)}</div>
         <div className={s.title}>{cat.label} Sunday</div>
         <p className={s.body}>
-          Every Sunday all three challenges come from one category. After that: {categoryById(after.category).label}.
+          Every Sunday all three challenges come from one category. {after && <>After that: {categoryById(after.category).label}.</>}
         </p>
       </div>
     </div>
