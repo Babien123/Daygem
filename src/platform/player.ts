@@ -1,5 +1,5 @@
 import { createLocalStore } from "./local-store";
-import { cleanName } from "./names";
+import { cleanName, isBlockedName } from "./names";
 import type { GameResult } from "./types";
 
 /**
@@ -119,9 +119,15 @@ export function removeFriend(id: string) {
   playerStore.set({ ...p, friends: p.friends.filter((f) => f.id !== id), leagues: p.leagues.map((l) => ({ ...l, members: l.members.filter((m) => m !== id) })) });
 }
 
-export function setName(name: string) {
-  playerStore.update((p) => ({ ...p, name: cleanName(name) }));
+/** Saves the display name. Returns false (and keeps the old one) for a blocked hate word. */
+export function setName(name: string): boolean {
+  const clean = cleanName(name);
+  if (clean && isBlockedName(clean)) return false;
+  playerStore.update((p) => ({ ...p, name: clean }));
+  return true;
 }
+
+export const NAME_NOT_ALLOWED = "That name isn't allowed. Pick another one.";
 
 export function createLeague(name: string, members: string[]): PrivateLeague {
   const league: PrivateLeague = { id: randomId(), name: cleanName(name) || "My league", createdAt: new Date().toISOString(), members };

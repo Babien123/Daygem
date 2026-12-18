@@ -12,7 +12,7 @@ import { CATALOG, LIVE_GAMES } from "@/games/registry";
 import { type Achievement, closestLocked, SEASON_BADGE_AT } from "@/platform/achievements";
 import { usePlayer, useResults, useToday } from "@/platform/hooks";
 import { TIERS } from "@/platform/league";
-import { setName } from "@/platform/player";
+import { NAME_NOT_ALLOWED, setName } from "@/platform/player";
 import { bestScore, resultsStore } from "@/platform/results-store";
 import { daysLeft, seasonByNumber } from "@/platform/seasons";
 import { fmt } from "@/platform/share";
@@ -34,6 +34,7 @@ export function ProfileView() {
   const streak = useStreak();
   const [confirmClear, setConfirmClear] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
+  const [nameErr, setNameErr] = useState(false);
   const [allRecords, setAllRecords] = useState(false);
 
   if (!today || !ach || !streak) return <div className={`skeleton ${s.sk}`} />;
@@ -67,12 +68,13 @@ export function ProfileView() {
             maxLength={18}
             onChange={(e) => setDraft(e.target.value)}
             onBlur={() => {
-              if (draft !== null) setName(draft);
+              if (draft !== null) setNameErr(!setName(draft));
               setDraft(null);
             }}
             onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
             data-testid="profile-name"
           />
+          {nameErr && <div className={s.nameErr}>{NAME_NOT_ALLOWED}</div>}
           <div className={s.sub}>
             <Badge tone="neutral">Playing on this device</Badge>
             {league && (

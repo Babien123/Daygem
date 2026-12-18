@@ -2,7 +2,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { gameById } from "@/games/registry";
 import { gamesForPuzzle } from "@/platform/schedule";
 import { puzzlesOfWeek } from "@/platform/theme";
-import { cleanName } from "@/platform/names";
+import { cleanName, isBlockedName } from "@/platform/names";
 import type { Db } from "./db/client";
 import { attempt, profile } from "./db/schema";
 import { dayTotals, pageOf, rank, weekTotals, type GameRow } from "./ranking";
@@ -129,6 +129,7 @@ export async function leaderboard(
 export async function setProfileName(db: Db, userId: string, raw: unknown): Promise<{ name: string } | Failure> {
   if (typeof raw !== "string" || raw.length > 64) return { error: "bad-name", status: 400 };
   const name = cleanName(raw);
+  if (name && isBlockedName(name)) return { error: "name-not-allowed", status: 422 };
   await db.insert(profile).values({ userId, name }).onConflictDoUpdate({ target: profile.userId, set: { name } });
   return { name };
 }

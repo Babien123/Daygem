@@ -178,6 +178,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     await add(b.id, g2!, 20);
     await add(c.id, g2!, 99_999, "flagged");
 
+    expect((await call(m.prof.POST, "/api/profile", b.cookie, { name: "H31l Hitler" })).status).toBe(422);
     expect((await call(m.prof.POST, "/api/profile", b.cookie, { name: "  Bea<script>  " })).status).toBe(200);
     const get = async (q: string, cookie: string | null) => {
       const r = await m.board.GET(new Request(`${base}/api/leaderboard?${q}`, { headers: cookie ? { cookie } : {} }));

@@ -6,7 +6,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { gameById } from "@/games/registry";
 import { usePlayer } from "@/platform/hooks";
-import { setName } from "@/platform/player";
+import { NAME_NOT_ALLOWED, setName } from "@/platform/player";
 import { gamesForPuzzle } from "@/platform/schedule";
 import { type BoardData, type BoardKind, type BoardRow, fetchBoard, syncName } from "@/platform/server-sync";
 import s from "./LeaderboardPreview.module.css";
@@ -170,12 +170,13 @@ function Table({ data }: { data: BoardData }) {
 
 function NameForm() {
   const [draft, setDraft] = useState("");
+  const [err, setErr] = useState<string | null>(null);
   return (
     <form
       className={s.nameForm}
       onSubmit={(e) => {
         e.preventDefault();
-        if (draft.trim()) setName(draft);
+        if (draft.trim()) setErr(setName(draft) ? null : NAME_NOT_ALLOWED);
       }}
     >
       <label htmlFor="board-name">Other players see you as a random &ldquo;Player&rdquo; name. Pick your own:</label>
@@ -185,6 +186,7 @@ function NameForm() {
           Save
         </Button>
       </div>
+      {err && <span className={s.err}>{err}</span>}
       <span className={s.small}>
         You can change it any time on your <Link href="/profile">profile</Link>.
       </span>

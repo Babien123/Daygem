@@ -106,3 +106,17 @@ test("privacy page", async ({ page }) => {
   await page.goto("/privacy");
   await expect(page.getByRole("heading", { name: "Privacy", level: 1 })).toBeVisible();
 });
+
+test("signing in to the admin page adds an Admin shortcut to the header", async ({ page }) => {
+  const key = process.env.E2E_ADMIN_TOKEN;
+  test.skip(!key, "set E2E_ADMIN_TOKEN to the server's ADMIN_TOKEN");
+  await page.goto("/");
+  await expect(page.getByTestId("admin-chip")).toHaveCount(0);
+  await page.goto("/admin");
+  await page.getByLabel("Admin key").fill(key!);
+  await page.getByRole("button", { name: "Open" }).click();
+  await expect(page.getByRole("heading", { name: "Player names" })).toBeVisible();
+  await page.goto("/leaderboards");
+  await page.getByTestId("admin-chip").click();
+  await expect(page).toHaveURL(/\/admin/);
+});

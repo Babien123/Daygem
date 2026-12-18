@@ -8,6 +8,7 @@ import { namedPlayers } from "@/server/accounts";
 import { ADMIN_COOKIE, adminData, adminToken, isAdminToken } from "@/server/admin";
 import { guestName } from "@/server/leaderboard";
 import { getDb } from "@/server/db/client";
+import { AdminMarker } from "./AdminMarker";
 import s from "./admin.module.css";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
@@ -70,6 +71,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className={s.page}>
+      <AdminMarker />
       <div>
         <h1 className={s.title}>Admin</h1>
         <p className={s.muted}>
