@@ -2,7 +2,7 @@
 
 import { geoGraticule10, geoPath } from "d3-geo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, formatKm, mapProjection, onTargetStreak, ROUND_MS, ROUNDS, scoreAnswer, WORLD } from "./logic";
@@ -200,7 +200,7 @@ export function PinpointGame({ seed, onFinish }: GameViewProps) {
             multiplier={last?.multiplier ?? 1}
             missText={last?.km == null ? "+0 · no pin" : "+0 · too far"}
           />
-          <button type="button" className={s.next} onClick={next} autoFocus>
+          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
             {index + 1 === ROUNDS ? "See results" : "Next"} <span aria-hidden>→</span>
           </button>
         </div>

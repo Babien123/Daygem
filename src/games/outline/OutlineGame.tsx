@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
 import k from "@/games/kit/Stage.module.css";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
@@ -139,7 +139,7 @@ export function OutlineGame({ seed, onFinish }: GameViewProps) {
       <div className={s.footer} data-phase={phase}>
         <span className={s.hint}>{phase === "ask" ? "Wrong options are countries of a similar size." : "Same shape, true borders. Natural Earth data."}</span>
         {phase === "reveal" && (
-          <button type="button" className={`${k.next} ${s.next}`} onClick={next} autoFocus>
+          <button type="button" className={`${k.next} ${s.next}`} onClick={next} ref={focusNoScroll}>
             {index + 1 < ROUNDS ? "Next" : "See results"} <span aria-hidden>→</span>
           </button>
         )}

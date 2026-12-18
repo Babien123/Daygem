@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fitBox, toMap, WORLD } from "@/games/kit/atlas";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import { useAnimatedViewBox } from "@/games/kit/useViewBox";
@@ -157,7 +157,7 @@ export function CapitalRunGame({ seed, onFinish }: GameViewProps) {
       <div className={s.footer}>
         <span className={s.hint}>{phase === "ask" ? "Land borders only. Three of these are close, but not next door." : `${h.from.country.label} borders ${h.to.country.label}.`}</span>
         {phase === "reveal" && (
-          <button type="button" className={s.next} onClick={next} autoFocus>
+          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
             {index + 1 < HOPS ? "Next hop" : "See results"} →
           </button>
         )}

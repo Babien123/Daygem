@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, ROUND_MS, ROUNDS, scoreAnswer } from "./logic";
 import s from "./Elements.module.css";
@@ -93,6 +94,7 @@ export function ElementsGame({ seed, onFinish }: GameViewProps) {
         score={sumPoints(answers)}
         timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
+      <ComboMeter streak={streakOf(answers, (x) => x.right)} multiplier={comboMultiplier(streakOf(answers, (x) => x.right))} />
       <div className={s.stage} key={`c${index}`}>
         <div className={s.tile} data-testid="elements-tile" data-answer={r.answer} data-ask={r.ask} data-correct={a ? a.right : undefined} data-tier={e.tier}>
           <span className={s.number}>{e.number}</span>
@@ -114,6 +116,7 @@ export function ElementsGame({ seed, onFinish }: GameViewProps) {
             <button key={o} type="button" className={s.opt} data-state={state} onClick={() => pick(o)} disabled={phase !== "ask"} style={{ animationDelay: `${120 + k * 50}ms` }}>
               <span className={s.key}>{k + 1}</span>
               {o}
+              {state === "answer" && a?.right && <Spark tone={a.multiplier >= 1.3 ? "great" : "good"} />}
             </button>
           );
         })}

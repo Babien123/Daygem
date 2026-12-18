@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fitBox, greatCirclePath, toMap, WORLD } from "@/games/kit/atlas";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import { useAnimatedViewBox } from "@/games/kit/useViewBox";
 import { WorldMap } from "@/games/kit/WorldMap";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
@@ -98,6 +99,7 @@ export function NearerGame({ seed, onFinish }: GameViewProps) {
         score={sumPoints(answers)}
         timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
+      <ComboMeter streak={streakOf(answers, (x) => x.correct)} multiplier={comboMultiplier(streakOf(answers, (x) => x.correct))} />
 
       <div className={s.stage} data-phase={phase}>
         <WorldMap viewBox={vb}>
@@ -144,6 +146,7 @@ export function NearerGame({ seed, onFinish }: GameViewProps) {
               <span className={s.city}>{o.name}</span>
               <span className={s.country}>{o.country}</span>
               {phase === "reveal" && <span className={`${s.km} num`}>{r.km[k]!.toLocaleString("en-US")} km</span>}
+              {state === "answer" && a?.correct && <Spark tone={a.multiplier >= 1.3 ? "great" : "good"} />}
             </button>
           );
         })}
@@ -151,7 +154,7 @@ export function NearerGame({ seed, onFinish }: GameViewProps) {
       <div className={s.footer}>
         <span className={s.hint}>{phase === "ask" ? "Straight line over the globe, not along the flat map." : `Great-circle routes from ${r.from.name}.`}</span>
         {phase === "reveal" && (
-          <button type="button" className={s.next} onClick={next} autoFocus>
+          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
             {index + 1 < ROUNDS ? "Next" : "See results"} →
           </button>
         )}

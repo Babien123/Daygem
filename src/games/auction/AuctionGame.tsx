@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import type { GameViewProps } from "@/platform/types";
 import { type Bidder, COLLECTION, type Col, COLS, createDay, freshBidders, LOTS, PERSONA_TEXT, playLot, pointsOf, scoreAuction, SET_BONUS, worthTo } from "./logic";
 import { AUCTION_TIPS } from "./tips";
@@ -221,12 +221,12 @@ export function AuctionGame({ seed, onFinish }: GameViewProps) {
           {phase === "bid" ? "Coins left at the end are worth nothing." : phase === "over" ? `${result.mine} points × 10${result.bonus ? ` + ${result.bonus} for first place` : ""}` : "Ties go to whoever has more coins left."}
         </span>
         {phase === "reveal" && (
-          <button type="button" className={s.go} onClick={next} autoFocus>
+          <button type="button" className={s.go} onClick={next} ref={focusNoScroll}>
             {lot + 1 >= LOTS ? "Final standings" : "Next lot"} →
           </button>
         )}
         {phase === "over" && (
-          <button type="button" className={s.go} onClick={finish} autoFocus>
+          <button type="button" className={s.go} onClick={finish} ref={focusNoScroll}>
             See results →
           </button>
         )}

@@ -83,3 +83,12 @@ export function scrollGameIntoView(el: HTMLElement | null) {
   const top = el.getBoundingClientRect().top;
   if (top < header + 4) window.scrollTo({ top: window.scrollY + top - header - 12, behavior: "smooth" });
 }
+
+/**
+ * Callback ref for a round's "Next" button: focuses it for keyboard players without
+ * scrolling the page (plain autoFocus scrolled the button into view on phones,
+ * pushing the HUD and the result off the top of the screen).
+ */
+export function focusNoScroll(el: HTMLElement | null) {
+  el?.focus({ preventScroll: true });
+}

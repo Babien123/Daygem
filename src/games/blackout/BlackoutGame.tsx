@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps } from "@/platform/types";
@@ -205,7 +205,7 @@ export function BlackoutGame({ seed, difficulty = "normal", onFinish }: GameView
                   : `Lights out in ${res.moves} taps. Par was ${res.par}.`
                 : "Tap the marked lights (in any order) to clear it."}
             </span>
-            <button type="button" className={s.next} onClick={next} autoFocus>
+            <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
               {index + 1 < puzzles.length ? "Next board" : "See results"} →
             </button>
           </>

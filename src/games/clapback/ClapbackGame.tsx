@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { click, freqOf, tone, unlockAudio } from "@/games/kit/audio";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps } from "@/platform/types";
 import { COUNT_IN, createPatterns, ROUNDS, scoreTake, stepMs, type Take } from "./logic";
@@ -192,7 +192,7 @@ export function ClapbackGame({ seed, onFinish }: GameViewProps) {
           {res ? (res.extra ? "Extra taps cost 30 each." : "Rings are the rhythm, dots are your taps.") : `${p.bpm} bpm · ${p.sub === 2 ? "eighth notes" : "sixteenth notes"} · Space works too`}
         </span>
         {phase === "result" && (
-          <button type="button" className={s.next} onClick={next} autoFocus>
+          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
             {index + 1 < ROUNDS ? "Next rhythm" : "See results"} →
           </button>
         )}

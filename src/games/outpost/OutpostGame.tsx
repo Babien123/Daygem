@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import type { GameViewProps } from "@/platform/types";
 import { type Action, BUILDINGS, canDo, createDay, EVENTS, finalScore, KINDS, type Kind, MONUMENT_VALUE, type Payout, scoreRun, solve, startTown, step, type Town, TURNS } from "./logic";
 import { EventIcon, KIND_COLOR, KindIcon } from "./Icons";
@@ -280,7 +280,7 @@ export function OutpostGame({ seed, onFinish }: GameViewProps) {
       {over && (
         <div className={s.footer}>
           <span className={s.hint}>{result?.perfect ? "You matched the best plan. +200 bonus." : `${Math.round((result?.ratio ?? 0) * 100)}% of the best town.`}</span>
-          <button type="button" className={s.next} onClick={finish} autoFocus>
+          <button type="button" className={s.next} onClick={finish} ref={focusNoScroll}>
             See results →
           </button>
         </div>

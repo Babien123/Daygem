@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
@@ -147,7 +147,7 @@ export function LocalTimeGame({ seed, onFinish }: GameViewProps) {
       <div className={s.footer}>
         <span className={s.hint}>{phase === "ask" ? "24-hour clock. Watch for the date line." : `${r.to.city} is ${diffLabel(r.diff).replace("−", "").replace("+", "")} ${r.diff > 0 ? "ahead of" : "behind"} ${r.from.city} today.`}</span>
         {phase === "reveal" && (
-          <button type="button" className={s.next} onClick={next} autoFocus>
+          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
             {index + 1 < ROUNDS ? "Next" : "See results"} →
           </button>
         )}

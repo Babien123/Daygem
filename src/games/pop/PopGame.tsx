@@ -131,7 +131,7 @@ export function PopGame({ seed, onFinish }: GameViewProps) {
             style={{
               left: `${target.x}%`,
               top: `${target.y}%`,
-              width: `${target.r * 2}%`,
+              ["--size" as string]: target.r * 2,
               animationDuration: `${target.lifeMs}ms`,
             }}
           >

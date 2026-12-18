@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
@@ -151,7 +151,7 @@ export function ImposterGame({ seed, onFinish }: GameViewProps) {
             <div className={s.reveal} data-ok={a?.whyRight || undefined}>
               <span className={s.whyLabel}>{a?.right ? (a.whyRight ? "Exactly:" : a.why ? "Not quite. The link:" : "Out of time. The link:") : "The link:"}</span>
               <span className={s.reasonText}>{r.reason}</span>
-              <button type="button" className={s.primary} onClick={next} autoFocus>
+              <button type="button" className={s.primary} onClick={next} ref={focusNoScroll}>
                 {index + 1 < ROUNDS ? "Next four" : "See results"}
               </button>
             </div>

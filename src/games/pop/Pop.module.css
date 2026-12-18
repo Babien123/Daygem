@@ -5,7 +5,6 @@
   touch-action: none; cursor: crosshair; -webkit-tap-highlight-color: transparent; user-select: none;
 }
 .board[data-heat] { border-color: color-mix(in oklab, #ffd36e 45%, transparent); box-shadow: inset 0 0 80px -30px rgba(255, 211, 110, 0.45), 0 24px 60px -30px rgba(0, 0, 0, 0.9); }
-@media (max-width: 640px) { .board { aspect-ratio: 4 / 5; max-height: 62dvh; } }
 .strayFlash { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: stray 320ms var(--ease-out) forwards; }
 @keyframes stray { 0% { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--danger) 70%, transparent); } 100% { box-shadow: inset 0 0 0 0 transparent; } }
 .grid {
@@ -17,7 +16,7 @@
 .target {
   position: absolute; aspect-ratio: 1; padding: 0; border: 0; background: none;
   transform: translate(-50%, -50%) scale(1);
-  border-radius: 50%; cursor: pointer; z-index: 2;
+  width: calc(var(--size) * 1%); border-radius: 50%; cursor: pointer; z-index: 2;
   animation: shrink linear forwards;
   -webkit-tap-highlight-color: transparent;
 }
@@ -56,3 +55,5 @@
 .hint { margin: 0; text-align: center; color: var(--text-3); font-size: var(--text-sm); }
 @media (max-width: 640px) { .hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .halo, .timer { animation: none; } }
+/* Phones: the board is narrow, so targets are drawn (and hit) a third bigger to suit a fingertip. */
+@media (max-width: 640px) { .board { aspect-ratio: 4 / 5; max-height: 62dvh; } .target { width: calc(var(--size) * 1.35%); } }

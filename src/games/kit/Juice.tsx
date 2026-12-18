@@ -89,3 +89,11 @@ export function ComboMeter({ streak, multiplier, max = 5 }: { streak: number; mu
     </div>
   );
 }
+
+/**
+ * One burst of sparks at the centre of its (position: relative) parent, played once on mount.
+ * Drop it inside an answer button when it is revealed as right.
+ */
+export function Spark({ tone = "good", sparks = 12, spread = 64 }: { tone?: Burst["tone"]; sparks?: number; spread?: number }) {
+  return <Bursts bursts={[{ id: 0, x: 50, y: 50, tone, sparks, spread }]} />;
+}
