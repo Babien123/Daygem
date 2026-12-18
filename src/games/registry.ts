@@ -9,6 +9,16 @@ import {
   RewindGame,
   SnapshotCover,
   SnapshotGame,
+  WhackCover,
+  WhackGame,
+  CountUpCover,
+  CountUpGame,
+  ArrowsCover,
+  ArrowsGame,
+  TwinsCover,
+  TwinsGame,
+  CatchCover,
+  CatchGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -250,6 +260,11 @@ import { retraceMeta } from "./retrace/meta";
 import { seenItMeta } from "./seenit/meta";
 import { rewindMeta } from "./rewind/meta";
 import { snapshotMeta } from "./snapshot/meta";
+import { whackMeta } from "./whack/meta";
+import { countUpMeta } from "./countup/meta";
+import { arrowsMeta } from "./arrows/meta";
+import { twinsMeta } from "./twins/meta";
+import { catchMeta } from "./catch/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -347,6 +362,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...seenItMeta, status: "live", View: SeenItGame, Cover: SeenItCover },
   { ...rewindMeta, status: "live", View: RewindGame, Cover: RewindCover },
   { ...snapshotMeta, status: "live", View: SnapshotGame, Cover: SnapshotCover },
+  { ...whackMeta, status: "live", View: WhackGame, Cover: WhackCover },
+  { ...countUpMeta, status: "live", View: CountUpGame, Cover: CountUpCover },
+  { ...arrowsMeta, status: "live", View: ArrowsGame, Cover: ArrowsCover },
+  { ...twinsMeta, status: "live", View: TwinsGame, Cover: TwinsCover },
+  { ...catchMeta, status: "live", View: CatchGame, Cover: CatchCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
