@@ -371,10 +371,11 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       // The site launched recently, so "last week" is this week, seen from three weeks ahead.
       const old = periodFor(todayPuzzle(), "week");
       await pool.query(`insert into league_group (id, period, tier) values ('old-grp', $1, 1)`, [old.id]);
-      for (const [i, score] of [99_000, 10].entries()) {
+      // A third, middling player keeps the group's median (what practice rivals play at) between the two.
+      for (const [i, score] of [99_000, 10, 50_000].entries()) {
         const id = `lg-user-${i}`;
         await pool.query(`insert into league_member (period, user_id, group_id, tier) values ($1, $2, 'old-grp', 1)`, [old.id, id]);
-        // Every set game of every day that week: player 0 beats everyone, player 1 almost no one.
+        // Every set game of every day that week: player 0 beats everyone, player 1 no one.
         for (const day of old.puzzles.filter((x) => x >= 1))
           for (const g of m.schedule.gamesForPuzzle(day))
             await pool.query("insert into attempt (id, user_id, game_id, mode, puzzle, seed, status, score, started_at, finished_at) values (gen_random_uuid()::text, $1, $2, 'daily', $3, 's', 'counted', $4, now(), now())", [id, g, day, score]);
@@ -386,7 +387,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       expect(top.last?.id).toMatch(/^w\d+$/);
       const { rows } = await pool.query("select user_id, final_rank, moved from league_member where group_id = 'old-grp' order by final_rank");
       expect(rows[0]).toMatchObject({ user_id: "lg-user-0", final_rank: 1, moved: "up" });
-      expect(rows[1]).toMatchObject({ user_id: "lg-user-1", moved: "down" });
+      expect(rows.at(-1)).toMatchObject({ user_id: "lg-user-1", final_rank: 25, moved: "down" });
     });
 
     it("holds a score far above everyone for review until the admin counts it", async () => {
