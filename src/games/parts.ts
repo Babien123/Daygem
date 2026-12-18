@@ -234,3 +234,13 @@ export const LandmarksCover = lazyPart(() => import("./landmarks/Cover"), "Landm
 export const LandmarksGame = lazyPart(() => import("./landmarks/LandmarksGame"), "LandmarksGame");
 export const PatentCover = lazyPart(() => import("./patent/Cover"), "PatentCover");
 export const PatentGame = lazyPart(() => import("./patent/PatentGame"), "PatentGame");
+export const LadderCover = lazyPart(() => import("./ladder/Cover"), "LadderCover");
+export const LadderGame = lazyPart(() => import("./ladder/LadderGame"), "LadderGame");
+export const WheelCover = lazyPart(() => import("./wheel/Cover"), "WheelCover");
+export const WheelGame = lazyPart(() => import("./wheel/WheelGame"), "WheelGame");
+export const CrackCover = lazyPart(() => import("./crack/Cover"), "CrackCover");
+export const CrackGame = lazyPart(() => import("./crack/CrackGame"), "CrackGame");
+export const HalvesCover = lazyPart(() => import("./halves/Cover"), "HalvesCover");
+export const HalvesGame = lazyPart(() => import("./halves/HalvesGame"), "HalvesGame");
+export const VowellessCover = lazyPart(() => import("./vowelless/Cover"), "VowellessCover");
+export const VowellessGame = lazyPart(() => import("./vowelless/VowellessGame"), "VowellessGame");

@@ -69,6 +69,16 @@ import {
   LandmarksGame,
   PatentCover,
   PatentGame,
+  LadderCover,
+  LadderGame,
+  WheelCover,
+  WheelGame,
+  CrackCover,
+  CrackGame,
+  HalvesCover,
+  HalvesGame,
+  VowellessCover,
+  VowellessGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -340,6 +350,11 @@ import { factOrFictionMeta } from "./factorfiction/meta";
 import { bookshelfMeta } from "./bookshelf/meta";
 import { landmarksMeta } from "./landmarks/meta";
 import { patentMeta } from "./patent/meta";
+import { ladderMeta } from "./ladder/meta";
+import { wheelMeta } from "./wheel/meta";
+import { crackMeta } from "./crack/meta";
+import { halvesMeta } from "./halves/meta";
+import { vowellessMeta } from "./vowelless/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -467,6 +482,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...bookshelfMeta, status: "live", View: BookshelfGame, Cover: BookshelfCover },
   { ...landmarksMeta, status: "live", View: LandmarksGame, Cover: LandmarksCover },
   { ...patentMeta, status: "live", View: PatentGame, Cover: PatentCover },
+  { ...ladderMeta, status: "live", View: LadderGame, Cover: LadderCover },
+  { ...wheelMeta, status: "live", View: WheelGame, Cover: WheelCover },
+  { ...crackMeta, status: "live", View: CrackGame, Cover: CrackCover },
+  { ...halvesMeta, status: "live", View: HalvesGame, Cover: HalvesCover },
+  { ...vowellessMeta, status: "live", View: VowellessGame, Cover: VowellessCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
