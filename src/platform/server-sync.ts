@@ -90,6 +90,18 @@ export function syncFinish(result: GameResult): void {
     .catch(() => null);
 }
 
+/** Practice and ghost runs, so the admin page can see which games people choose. */
+export function syncPlay(result: GameResult): void {
+  if (!SERVER_SYNC || result.mode === "daily") return;
+  void ensureReady()
+    .then((ok) =>
+      ok
+        ? post("/api/plays", { gameId: result.gameId, mode: result.mode, score: result.score, durationMs: result.durationMs, difficulty: result.difficulty, puzzle: result.ghost?.puzzle })
+        : null,
+    )
+    .catch(() => null);
+}
+
 /** Starts the guest session early (e.g. on the daily page) so Play doesn't wait on it. */
 export function syncWarmUp(): void {
   if (SERVER_SYNC) void ensureReady();

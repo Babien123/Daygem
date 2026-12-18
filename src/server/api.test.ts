@@ -12,6 +12,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     attempts: typeof import("@/app/api/attempts/route");
     finish: typeof import("@/app/api/attempts/[id]/finish/route");
     imp: typeof import("@/app/api/import/route");
+    plays: typeof import("@/app/api/plays/route");
     auth: typeof import("@/app/api/auth/[...all]/route");
     schedule: typeof import("@/platform/schedule");
     daily: typeof import("@/platform/daily");
@@ -31,6 +32,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       attempts: await import("@/app/api/attempts/route"),
       finish: await import("@/app/api/attempts/[id]/finish/route"),
       imp: await import("@/app/api/import/route"),
+      plays: await import("@/app/api/plays/route"),
       auth: await import("@/app/api/auth/[...all]/route"),
       schedule: await import("@/platform/schedule"),
       daily: await import("@/platform/daily"),
@@ -121,5 +123,23 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     expect(await again.json()).toEqual({ added: 0 });
     const { rows } = await pool.query("select status from attempt where game_id = 'echo' and puzzle = 1");
     expect(rows.map((x) => x.status)).toEqual(["imported"]);
+  });
+  it("records practice plays for the admin page, never as dailies", async () => {
+    const cookie = await guest();
+    const ok = await call(m.plays.POST, "/api/plays", cookie, { gameId: "echo", mode: "practice", score: 900, durationMs: 40_000, difficulty: "hard" });
+    expect(ok.status).toBe(201);
+    expect((await call(m.plays.POST, "/api/plays", cookie, { gameId: "echo", mode: "daily", score: 1, durationMs: 1 })).status).toBe(400);
+    expect((await call(m.plays.POST, "/api/plays", null, { gameId: "echo", mode: "practice", score: 1, durationMs: 1 })).status).toBe(401);
+    const { rows } = await pool.query("select mode, status, seed from attempt where id = $1", [(await ok.json()).id]);
+    expect(rows[0]).toEqual({ mode: "practice", status: "practice", seed: "practice:hard" });
+  });
+
+  it("admin numbers add up", async () => {
+    const { adminData } = await import("@/server/admin");
+    const { getDb } = await import("@/server/db/client");
+    const d = await adminData(getDb()!);
+    expect(d.kpis.players).toBeGreaterThan(0);
+    expect(d.days).toHaveLength(14);
+    expect(d.games.find((g) => g.gameId === "echo")?.practice).toBeGreaterThanOrEqual(1);
   });
 });

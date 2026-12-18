@@ -91,6 +91,7 @@ export const profile = pgTable("profile", {
  *   counted   finished and plausible: goes on leaderboards
  *   flagged   finished but implausible (too fast, impossible score): kept, never ranked
  *   imported  uploaded from the player's local history before the server existed: never ranked
+ *   practice  a practice or ghost run (mode says which), recorded for the admin page: never ranked
  */
 export const attempt = pgTable(
   "attempt",

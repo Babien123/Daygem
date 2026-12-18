@@ -144,3 +144,42 @@ export async function myDailies(db: Db, userId: string, limit = 200) {
     .orderBy(sql`${attempt.puzzle} desc`)
     .limit(limit);
 }
+
+/** Practice and ghost runs: recorded only so the admin page can see what people play. Never ranked. */
+export const MAX_PLAYS_PER_DAY = 300;
+
+export async function recordPlay(
+  db: Db,
+  userId: string,
+  body: { gameId?: unknown; mode?: unknown; score?: unknown; durationMs?: unknown; difficulty?: unknown; puzzle?: unknown },
+  now = new Date(),
+): Promise<{ id: string } | Failure> {
+  const { gameId, mode, score, durationMs } = body;
+  if (typeof gameId !== "string" || !gameById(gameId)) return fail("unknown-game");
+  if (mode !== "practice" && mode !== "ghost") return fail("bad-mode");
+  if (typeof score !== "number" || !Number.isFinite(score) || score < 0) return fail("bad-score");
+  if (typeof durationMs !== "number" || !Number.isFinite(durationMs) || durationMs < 0) return fail("bad-duration");
+  const [{ n } = { n: 0 }] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(attempt)
+    .where(and(eq(attempt.userId, userId), sql`${attempt.mode} <> 'daily'`, sql`${attempt.startedAt} > ${new Date(now.getTime() - 86_400_000)}`));
+  if (n >= MAX_PLAYS_PER_DAY) return fail("too-many", 429);
+  await ensureProfile(db, userId);
+  const id = newId();
+  const difficulty = typeof body.difficulty === "string" && ["easy", "normal", "hard"].includes(body.difficulty) ? body.difficulty : null;
+  const puzzle = mode === "ghost" && typeof body.puzzle === "number" && Number.isInteger(body.puzzle) ? body.puzzle : null;
+  await db.insert(attempt).values({
+    id,
+    userId,
+    gameId,
+    mode,
+    puzzle,
+    seed: difficulty ? `${mode}:${difficulty}` : mode,
+    status: "practice",
+    score: Math.round(score),
+    durationMs: Math.round(durationMs),
+    startedAt: new Date(now.getTime() - Math.round(durationMs)),
+    finishedAt: now,
+  });
+  return { id };
+}
