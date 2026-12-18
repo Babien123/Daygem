@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { gamesForPuzzle } from "../../src/platform/schedule";
+import { goToASimpleDailyDay, playSimpleDaily } from "./simple-daily";
 
 /** Local puzzle number for a date (No. 1 = 15 Dec 2026). */
 const puzzleOf = (d: Date) => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 15)) / 86_400_000) + 1;
@@ -95,16 +96,15 @@ test("a streak survives one missed day per week thanks to the freeze", async ({ 
   await expect(page.getByTestId("header-streak")).toContainText("3");
 });
 
-test("Sunday is a theme day with all three games from one category", async ({ page }) => {
+test("while the fixed Daily Set is on, Sunday plays the fixed trio instead of a theme", async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 20, 12, 0));
   await page.goto("/daily");
-  await expect(page.getByTestId("theme-banner")).toContainText("Words");
-  await expect(page.getByRole("heading", { name: "Words day" })).toBeVisible();
+  await expect(page.locator('a[href*="?mode=daily"]').first()).toBeVisible();
+  await expect(page.getByTestId("theme-banner")).toHaveCount(0);
+  await expect(page.getByTestId("next-theme")).toHaveCount(0);
   const ids = await page.locator('a[href*="?mode=daily"]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute("href")!.split("/")[2]!.split("?")[0]!))]);
-  expect(ids).toHaveLength(3);
-  for (const id of ids) expect(["quartets", "linkword", "seek", "jumble", "spellbound"]).toContain(id);
-  // A theme-day game that isn't in the usual pool still plays as the daily.
-  await page.goto(`/play/${ids[0]}?mode=daily`);
+  expect(ids).toEqual(["outline", "echo", "flinch"]);
+  await page.goto("/play/flinch?mode=daily");
   await expect(page.getByRole("button", { name: "Play daily challenge" })).toBeVisible();
 });
 
@@ -212,26 +212,8 @@ test("category pages show your best score per game", async ({ page }) => {
 });
 
 test("finishing a daily shows the streak and an achievement", async ({ page }) => {
-  // Find a day with Landmass (simple, fixed flow).
-  let found = false;
-  for (let d = 0; d < 40 && !found; d++) {
-    const day = new Date();
-    day.setHours(12, 0, 0, 0);
-    day.setDate(day.getDate() + d);
-    await page.clock.setFixedTime(day);
-    await page.goto("/daily");
-    await expect(page.locator('a[href*="?mode=daily"]').first()).toBeVisible();
-    found = (await page.locator('a[href="/play/landmass?mode=daily"]').count()) > 0;
-  }
-  expect(found).toBe(true);
-  await page.goto("/play/landmass?mode=daily");
-  await page.getByRole("button", { name: "Play daily challenge" }).click();
-  for (let r = 1; r <= 7; r++) {
-    await expect(page.getByTestId("round")).toHaveText(new RegExp(`^${r} /`));
-    await page.locator('button[data-tone="b"]').click();
-    await page.getByRole("button", { name: r === 7 ? /See results/ : /Next/ }).click();
-  }
-  await expect(page.getByTestId("final-score")).toBeVisible({ timeout: 10_000 });
+  const { game } = await goToASimpleDailyDay(page);
+  await playSimpleDaily(page, game);
   await expect(page.getByTestId("streak-note")).toContainText("1-day streak");
   await expect(page.getByTestId("unlocks")).toContainText("First steps");
   await page.getByTestId("share-button").click();
