@@ -312,7 +312,8 @@ a.stat:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srg
   .actions > :first-child:nth-last-child(n + 3), .actions > .note { grid-column: 1 / -1; }
   .actions > a, .actions > button { width: 100%; padding: 0 10px; }
   .forge { border-radius: 20px; padding: var(--space-4); }
-  .stats { grid-template-columns: 1fr 1fr; }
+  .stats { grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)); gap: 8px; }
+  .statValue b { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .aura, .head, .hero, .rays, .halo, .score > :first-child, .verdict span, .score, .pb, .sparks, .square, .facts, .pct, .pctFill, .pctMark, .duelResult, .replay, .forge, .stat, .unlock, .actions, .tip, .forgedName { animation: none !important; }
@@ -323,3 +324,4 @@ a.stat:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srg
 .liveRank { display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--c) 45%, transparent); background: color-mix(in oklab, var(--c) 12%, transparent); color: var(--text-2); font-size: var(--text-sm); animation: fadeUp 400ms var(--ease-out) both; }
 .liveRank b { color: var(--text-1); font-size: var(--text-lg); }
 .liveRank:hover { color: var(--text-1); border-color: var(--c); }
+.rankWrap { display: flex; justify-content: center; width: 100%; margin-top: 4px; }
