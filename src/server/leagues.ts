@@ -85,11 +85,13 @@ export async function tierFor(db: Db, userId: string, period: Period, now = new 
   const delta = moved === "up" ? 1 : moved === "down" ? -1 : 0;
   return {
     tier: Math.max(0, Math.min(TIERS.length - 1, prev.tier + delta)),
-    last: { period: prevPeriod?.label ?? prev.period, tier: prev.tier, rank, moved: moved ?? "stay" },
+    last: { id: prev.period, period: prevPeriod?.label ?? prev.period, tier: prev.tier, rank, moved: moved ?? "stay" },
   };
 }
 
 export interface LastResult {
+  /** Period id ("w2941"). */
+  id: string;
   period: string;
   tier: number;
   rank: number | null;

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { LeagueTable } from "@/components/platform/LeagueTable";
+import { LeagueMoveNotice, RivalOfWeek } from "@/components/platform/LeagueNews";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { usePlayer, useResults, useToday } from "@/platform/hooks";
@@ -90,6 +91,7 @@ function Group() {
 
   return (
     <>
+      <LeagueMoveNotice />
       <section className={s.summary} data-zone={zone} data-testid="league-summary">
         <div className={s.tierBadge}>
           <GemIcon gem={GEMS[league.tier]!} size={52} />
@@ -137,6 +139,7 @@ function Group() {
 
       <div className={s.layout}>
         <div className={s.main}>
+          <RivalOfWeek />
           <LeagueTable rows={league.rows} zones todayIndex={live?.period.kind === "month" ? live.period.puzzles.indexOf(today.puzzle) : todayIndex} testId="group-table" />
           {live ? (
             <p className={s.practiceNote} data-testid="league-live-note">

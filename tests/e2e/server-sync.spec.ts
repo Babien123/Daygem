@@ -136,4 +136,5 @@ test("leagues: a counted daily places you in a live group with practice rivals i
   await expect(page.getByTestId("league-live-note")).toContainText(/\d+ real players? in your group/);
   await expect(page.getByTestId("group-table").getByRole("row")).toHaveCount(26);
   await expect(page.getByTestId("league-you")).toBeVisible();
+  await expect(page.getByTestId("rival-of-week")).toContainText("Rival of the week");
 });

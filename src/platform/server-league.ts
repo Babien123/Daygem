@@ -1,6 +1,6 @@
 import { type GroupMember, type GroupScore, groupTable, type Moved } from "./league-group";
 import type { LeagueState } from "./league";
-import { type Period } from "./league-period";
+import { type Period, previousPeriod } from "./league-period";
 import { SERVER_SYNC, warmUp } from "./server-sync";
 
 /** What /api/league returns. */
@@ -9,7 +9,7 @@ export interface ServerLeague {
   tier: number;
   placed: boolean;
   group: { id: string; members: GroupMember[]; scores: GroupScore[] } | null;
-  last: { period: string; tier: number; rank: number | null; moved: Moved } | null;
+  last: { id?: string; period: string; tier: number; rank: number | null; moved: Moved } | null;
 }
 
 /**
@@ -61,6 +61,9 @@ export function toLeagueState(d: ServerLeague, name: string, today: number, dayF
   const groupId = d.group?.id ?? `preview:${d.period.id}:${d.tier}`;
   const rows = groupTable(groupId, d.tier, members, scores, period, today, dayFraction);
   const you = rows.find((r) => r.member.kind === "you")!;
-  const history: LeagueState["history"] = d.last ? [{ week: 0, tier: d.last.tier, rank: d.last.rank, moved: d.last.moved }] : [];
+  // Only the period right before this one counts as "last week" (older ones are history, not news).
+  const prevId = d.period.puzzles.length ? previousPeriod({ ...d.period, puzzles: d.period.puzzles } as Period).id : null;
+  const recent = d.last && (!d.last.id || d.last.id === prevId) ? d.last : null;
+  const history: LeagueState["history"] = recent ? [{ week: 0, tier: recent.tier, rank: recent.rank, moved: recent.moved }] : [];
   return { tier: d.tier, week: d.period.puzzles[0]!, rows, you, history, live: true, placed: d.placed, period, realPlayers: d.group?.members.length ?? 0 };
 }

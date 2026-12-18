@@ -383,6 +383,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       const top = await tierFor(getDb()!, "lg-user-0", periodFor(todayPuzzle() + 21, "week"), later);
       expect(top.tier).toBe(2);
       expect(top.last).toMatchObject({ tier: 1, rank: 1, moved: "up" });
+      expect(top.last?.id).toMatch(/^w\d+$/);
       const { rows } = await pool.query("select user_id, final_rank, moved from league_member where group_id = 'old-grp' order by final_rank");
       expect(rows[0]).toMatchObject({ user_id: "lg-user-0", final_rank: 1, moved: "up" });
       expect(rows[1]).toMatchObject({ user_id: "lg-user-1", moved: "down" });
