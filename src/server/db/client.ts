@@ -15,11 +15,20 @@ export function getDb(): Db | null {
   if (g.__daygemDb !== undefined) return g.__daygemDb;
   const url = process.env.DATABASE_URL;
   if (!url) return (g.__daygemDb = null);
-  const pool = new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 10_000 });
+  const pool = new Pool({ connectionString: strictSsl(url), max: 5, idleTimeoutMillis: 10_000 });
   return (g.__daygemDb = drizzle(pool, { schema }));
 }
 
 /** Tests point the app at another database. */
 export function setDbForTests(db: Db | null) {
   g.__daygemDb = db;
+}
+
+/**
+ * Hosts like Neon hand out URLs with sslmode=require. pg already treats that as verify-full (full
+ * certificate check) but logs a warning on every cold start; saying verify-full outright keeps the
+ * same security and silences it.
+ */
+export function strictSsl(url: string): string {
+  return url.replace(/([?&]sslmode=)(prefer|require|verify-ca)\b/, "$1verify-full");
 }

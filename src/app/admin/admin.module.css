@@ -1,0 +1,29 @@
+.page { max-width: 1150px; margin: 0 auto; padding: 32px 20px 80px; display: grid; gap: 32px; }
+.title { font-size: 28px; margin: 0 0 4px; }
+.h2 { font-size: 18px; margin: 0 0 4px; }
+.muted { color: var(--text-3, #8a8a93); font-size: 13px; margin: 0 0 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat { border: 1px solid var(--line, #26262c); border-radius: 12px; padding: 14px 16px; background: var(--surface-1, #121216); }
+.stat b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.stat span { color: var(--text-3, #8a8a93); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+.stat small { display: block; color: var(--text-3, #8a8a93); font-size: 12px; margin-top: 2px; }
+.tableWrap { overflow-x: auto; border: 1px solid var(--line, #26262c); border-radius: 12px; }
+.table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.table th, .table td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line, #26262c); white-space: nowrap; }
+.table th { color: var(--text-3, #8a8a93); font-weight: 500; font-size: 12px; }
+.num { text-align: right !important; }
+.barCell { width: 40%; }
+.bar { height: 8px; border-radius: 4px; background: var(--accent, #8b5cf6); min-width: 2px; }
+.hours { display: grid; grid-template-columns: repeat(24, 1fr); gap: 4px; align-items: end; height: 120px; }
+.hour { background: var(--accent, #8b5cf6); border-radius: 3px 3px 0 0; min-height: 2px; }
+.hourLabels { display: grid; grid-template-columns: repeat(24, 1fr); gap: 4px; font-size: 10px; color: var(--text-3, #8a8a93); text-align: center; }
+.counted { color: #4ade80; }
+.flagged { color: #f87171; }
+.started { color: #fbbf24; }
+.imported, .practice { color: var(--text-3, #8a8a93); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line, #26262c); color: var(--text-2, #c4c4cc); }
+.notes { font-size: 13px; color: var(--text-2, #c4c4cc); margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.form { display: flex; gap: 8px; max-width: 420px; }
+.form input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line, #26262c); background: var(--surface-1, #121216); color: inherit; }
+.form button { padding: 10px 16px; border-radius: 10px; border: 0; background: var(--accent, #8b5cf6); color: white; font-weight: 600; cursor: pointer; }

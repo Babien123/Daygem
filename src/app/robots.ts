@@ -8,7 +8,7 @@ import { SITE } from "@/platform/config";
 export default function robots(): MetadataRoute.Robots {
   if (!SITE.publicUrl) return { rules: { userAgent: "*", disallow: "/" } };
   return {
-    rules: { userAgent: "*", allow: "/" },
+    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api/"] },
     sitemap: `${SITE.publicUrl.replace(/\/$/, "")}/sitemap.xml`,
   };
 }

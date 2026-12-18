@@ -1,0 +1,291 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
+import { gameById, LIVE_GAMES } from "@/games/registry";
+import { categoryById } from "@/platform/categories";
+import type { CategoryId } from "@/platform/types";
+import { ADMIN_COOKIE, adminData, adminToken, isAdminToken } from "@/server/admin";
+import { getDb } from "@/server/db/client";
+import s from "./admin.module.css";
+
+export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
+export const dynamic = "force-dynamic";
+
+const when = (d: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", dateStyle: "short", timeStyle: "short" }).format(d);
+const pct = (a: number, b: number) => (b > 0 ? `${Math.round((100 * a) / b)}%` : "–");
+const dayLabel = (iso: string) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+
+function Login({ wrong }: { wrong: boolean }) {
+  return (
+    <div className={s.page}>
+      <h1 className={s.title}>Admin</h1>
+      <form method="post" action="/api/admin/login" className={s.form}>
+        <input name="key" type="password" placeholder="Admin key" aria-label="Admin key" autoComplete="current-password" required />
+        <button type="submit">Open</button>
+      </form>
+      {wrong && <p className={s.muted}>That key didn&apos;t match.</p>}
+    </div>
+  );
+}
+
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ wrong?: string }> }) {
+  if (!adminToken()) notFound();
+  const jar = await cookies();
+  if (!isAdminToken(jar.get(ADMIN_COOKIE)?.value)) return <Login wrong={Boolean((await searchParams).wrong)} />;
+
+  const db = getDb();
+  if (!db) {
+    return (
+      <div className={s.page}>
+        <h1 className={s.title}>Admin</h1>
+        <p className={s.muted}>No database is connected.</p>
+      </div>
+    );
+  }
+  const { kpis: k, days, games, hours, latest } = await adminData(db);
+  const title = (id: string) => gameById(id)?.title ?? id;
+  const categoryOf = (id: string) => gameById(id)?.category as CategoryId | undefined;
+
+  const maxActive = Math.max(1, ...days.map((d) => d.active));
+  const maxPlays = Math.max(1, ...games.map((g) => g.plays));
+  const played = new Set(games.map((g) => g.gameId));
+  const unplayed = LIVE_GAMES.filter((g) => !played.has(g.id));
+
+  const cats = new Map<CategoryId, { plays: number; games: number }>();
+  for (const g of games) {
+    const c = categoryOf(g.gameId);
+    if (!c) continue;
+    const e = cats.get(c) ?? { plays: 0, games: 0 };
+    e.plays += g.plays;
+    e.games += 1;
+    cats.set(c, e);
+  }
+  const catRows = [...cats.entries()].sort((a, b) => b[1].plays - a[1].plays);
+  const maxCat = Math.max(1, ...catRows.map(([, v]) => v.plays));
+  const hourPlays = Array.from({ length: 24 }, (_, h) => hours.find((x) => x.hour === h)?.plays ?? 0);
+  const maxHour = Math.max(1, ...hourPlays);
+
+  return (
+    <div className={s.page}>
+      <div>
+        <h1 className={s.title}>Admin</h1>
+        <p className={s.muted}>
+          What players do on Daygem, from the server. Days and times are Stockholm time. Practice plays are recorded from 18 Dec 2026, dailies from 17 Dec.
+        </p>
+      </div>
+
+      <section className={s.stats} aria-label="Key numbers">
+        <div className={s.stat}>
+          <span>Players</span>
+          <b>{k.players}</b>
+          <small>everyone who has played</small>
+        </div>
+        <div className={s.stat}>
+          <span>Active today</span>
+          <b>{k.activeToday}</b>
+          <small>{k.newToday} new</small>
+        </div>
+        <div className={s.stat}>
+          <span>Active 7 days</span>
+          <b>{k.active7}</b>
+        </div>
+        <div className={s.stat}>
+          <span>Plays today</span>
+          <b>{k.playsToday}</b>
+        </div>
+        <div className={s.stat}>
+          <span>Come back</span>
+          <b>{pct(k.returning, k.eligibleForReturn)}</b>
+          <small>
+            {k.returning} of {k.eligibleForReturn} played on 2+ days
+          </small>
+        </div>
+        <div className={s.stat}>
+          <span>Flagged</span>
+          <b>{k.flagged}</b>
+          <small>suspicious runs, not ranked</small>
+        </div>
+      </section>
+
+      <section>
+        <h2 className={s.h2}>Last 14 days</h2>
+        <p className={s.muted}>Full sets = players who finished all three dailies that day.</p>
+        <div className={s.tableWrap}>
+          <table className={s.table}>
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th className={s.barCell}>Active players</th>
+                <th className={s.num}>Active</th>
+                <th className={s.num}>New</th>
+                <th className={s.num}>Plays</th>
+                <th className={s.num}>Dailies done</th>
+                <th className={s.num}>Full sets</th>
+              </tr>
+            </thead>
+            <tbody>
+              {days.map((d) => (
+                <tr key={d.day}>
+                  <td>{dayLabel(d.day)}</td>
+                  <td className={s.barCell}>
+                    <div className={s.bar} style={{ width: `${(100 * d.active) / maxActive}%` }} />
+                  </td>
+                  <td className={s.num}>{d.active}</td>
+                  <td className={s.num}>{d.newPlayers}</td>
+                  <td className={s.num}>{d.plays}</td>
+                  <td className={s.num}>{d.dailies}</td>
+                  <td className={s.num}>{d.fullSets}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className={s.h2}>Games, last 7 days</h2>
+        <p className={s.muted}>Most played first. These numbers are the best guide to which games to improve, keep in the daily rotation or retire.</p>
+        <div className={s.tableWrap}>
+          <table className={s.table}>
+            <thead>
+              <tr>
+                <th>Game</th>
+                <th>Category</th>
+                <th className={s.barCell}>Plays</th>
+                <th className={s.num}>Plays</th>
+                <th className={s.num}>Players</th>
+                <th className={s.num}>Free play</th>
+                <th className={s.num} title="Of the dailies started, how many were finished">Daily finished</th>
+                <th className={s.num} title="Players who played it more than once this week">Played again</th>
+                <th className={s.num}>Median score</th>
+                <th className={s.num}>Avg time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {games.map((g) => {
+                const c = categoryOf(g.gameId);
+                return (
+                  <tr key={g.gameId}>
+                    <td>{title(g.gameId)}</td>
+                    <td>{c ? categoryById(c).label : "–"}</td>
+                    <td className={s.barCell}>
+                      <div className={s.bar} style={{ width: `${(100 * g.plays) / maxPlays}%` }} />
+                    </td>
+                    <td className={s.num}>{g.plays}</td>
+                    <td className={s.num}>{g.players}</td>
+                    <td className={s.num}>{g.practice}</td>
+                    <td className={s.num}>{g.dailyStarted ? pct(g.dailyFinished, g.dailyStarted) : "–"}</td>
+                    <td className={s.num}>{pct(g.repeatPlayers, g.players)}</td>
+                    <td className={s.num}>{g.medianScore ?? "–"}</td>
+                    <td className={s.num}>{g.avgSeconds != null ? `${g.avgSeconds} s` : "–"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {unplayed.length > 0 && (
+          <>
+            <p className={s.muted} style={{ marginTop: 16 }}>
+              Not played this week ({unplayed.length}):
+            </p>
+            <div className={s.chips}>
+              {unplayed.map((g) => (
+                <span key={g.id} className={s.chip}>
+                  {g.title}
+                </span>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
+
+      <section>
+        <h2 className={s.h2}>Categories, last 7 days</h2>
+        <div className={s.tableWrap}>
+          <table className={s.table}>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th className={s.barCell}>Plays</th>
+                <th className={s.num}>Plays</th>
+                <th className={s.num}>Games played</th>
+              </tr>
+            </thead>
+            <tbody>
+              {catRows.map(([c, v]) => (
+                <tr key={c}>
+                  <td>{categoryById(c).label}</td>
+                  <td className={s.barCell}>
+                    <div className={s.bar} style={{ width: `${(100 * v.plays) / maxCat}%` }} />
+                  </td>
+                  <td className={s.num}>{v.plays}</td>
+                  <td className={s.num}>{v.games}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className={s.h2}>When people play, last 7 days</h2>
+        <p className={s.muted}>Plays per hour of the day.</p>
+        <div className={s.hours} role="img" aria-label="Plays per hour of the day">
+          {hourPlays.map((n, h) => (
+            <div key={h} className={s.hour} style={{ height: `${(100 * n) / maxHour}%` }} title={`${String(h).padStart(2, "0")}:00 · ${n} plays`} />
+          ))}
+        </div>
+        <div className={s.hourLabels}>
+          {hourPlays.map((_, h) => (
+            <span key={h}>{h % 3 === 0 ? String(h).padStart(2, "0") : ""}</span>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 className={s.h2}>Latest 50 plays</h2>
+        <div className={s.tableWrap}>
+          <table className={s.table}>
+            <thead>
+              <tr>
+                <th>Started</th>
+                <th>Player</th>
+                <th>Game</th>
+                <th>Mode</th>
+                <th>Status</th>
+                <th className={s.num}>Score</th>
+                <th className={s.num}>Time</th>
+                <th>Why flagged</th>
+              </tr>
+            </thead>
+            <tbody>
+              {latest.map((a) => (
+                <tr key={a.id}>
+                  <td>{when(a.startedAt)}</td>
+                  <td title={a.userId}>{a.userId.slice(0, 8)}</td>
+                  <td>{title(a.gameId)}</td>
+                  <td>{a.mode === "daily" && a.puzzle ? `Daily No. ${a.puzzle}` : a.mode}</td>
+                  <td className={s[a.status]}>{a.status}</td>
+                  <td className={s.num}>{a.score ?? "–"}</td>
+                  <td className={s.num}>{a.durationMs != null ? `${(a.durationMs / 1000).toFixed(1)} s` : "–"}</td>
+                  <td>{a.flagReason ?? ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className={s.h2}>How to read this</h2>
+        <ul className={s.notes}>
+          <li>Low &quot;Daily finished&quot; means people start a game and give up: too hard, too long or confusing.</li>
+          <li>High &quot;Played again&quot; and lots of free play mean a game people enjoy: a candidate for the daily rotation.</li>
+          <li>&quot;Come back&quot; is the share of players who returned on another day. It is the most important number for a daily site.</li>
+          <li>Games in &quot;Not played this week&quot; are hard to find or not appealing.</li>
+        </ul>
+      </section>
+    </div>
+  );
+}

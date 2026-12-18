@@ -10,7 +10,7 @@ if (!url) {
   console.log("migrate: no DATABASE_URL, skipping");
   process.exit(0);
 }
-const pool = new pg.Pool({ connectionString: url, max: 1 });
+const pool = new pg.Pool({ connectionString: url.replace(/([?&]sslmode=)(prefer|require|verify-ca)\b/, "$1verify-full"), max: 1 });
 try {
   await migrate(drizzle(pool), { migrationsFolder: "drizzle" });
   console.log("migrate: database is up to date");
