@@ -89,6 +89,16 @@ import {
   BargainGame,
   MagicCover,
   MagicGame,
+  LanesCover,
+  LanesGame,
+  ContourCover,
+  ContourGame,
+  NoteCountCover,
+  NoteCountGame,
+  RushDragCover,
+  RushDragGame,
+  OddBeatCover,
+  OddBeatGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -370,6 +380,11 @@ import { signsMeta } from "./signs/meta";
 import { solveMeta } from "./solve/meta";
 import { bargainMeta } from "./bargain/meta";
 import { magicMeta } from "./magic/meta";
+import { lanesMeta } from "./lanes/meta";
+import { contourMeta } from "./contour/meta";
+import { noteCountMeta } from "./notecount/meta";
+import { rushDragMeta } from "./rushdrag/meta";
+import { oddBeatMeta } from "./oddbeat/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -507,6 +522,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...solveMeta, status: "live", View: SolveGame, Cover: SolveCover },
   { ...bargainMeta, status: "live", View: BargainGame, Cover: BargainCover },
   { ...magicMeta, status: "live", View: MagicGame, Cover: MagicCover },
+  { ...lanesMeta, status: "live", View: LanesGame, Cover: LanesCover },
+  { ...contourMeta, status: "live", View: ContourGame, Cover: ContourCover },
+  { ...noteCountMeta, status: "live", View: NoteCountGame, Cover: NoteCountCover },
+  { ...rushDragMeta, status: "live", View: RushDragGame, Cover: RushDragCover },
+  { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
