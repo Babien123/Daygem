@@ -1,4 +1,14 @@
 import {
+  FactorCover,
+  FactorGame,
+  SignsCover,
+  SignsGame,
+  SolveCover,
+  SolveGame,
+  BargainCover,
+  BargainGame,
+  MagicCover,
+  MagicGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -235,6 +245,11 @@ import { linkwordMeta } from "./linkword/meta";
 import { spellboundMeta } from "./spellbound/meta";
 import { blackoutMeta } from "./blackout/meta";
 import { blocksMeta } from "./blocks/meta";
+import { factorMeta } from "./factor/meta";
+import { signsMeta } from "./signs/meta";
+import { solveMeta } from "./solve/meta";
+import { bargainMeta } from "./bargain/meta";
+import { magicMeta } from "./magic/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -327,6 +342,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...lastOrdersMeta, status: "live", View: LastOrdersGame, Cover: LastOrdersCover },
   { ...tuneUpMeta, status: "live", View: TuneUpGame, Cover: TuneUpCover },
   { ...imposterMeta, status: "live", View: ImposterGame, Cover: ImposterCover },
+  { ...factorMeta, status: "live", View: FactorGame, Cover: FactorCover },
+  { ...signsMeta, status: "live", View: SignsGame, Cover: SignsCover },
+  { ...solveMeta, status: "live", View: SolveGame, Cover: SolveCover },
+  { ...bargainMeta, status: "live", View: BargainGame, Cover: BargainCover },
+  { ...magicMeta, status: "live", View: MagicGame, Cover: MagicCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
