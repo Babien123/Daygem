@@ -3,9 +3,9 @@ import { LeaderboardPreview } from "@/components/platform/LeaderboardPreview";
 import s from "@/app/leaderboards/leaderboards.module.css";
 
 const BOARDS = [
-  { id: "daily", label: "Daily", blurb: "Daily Set totals for today's puzzle." },
-  { id: "games", label: "By game", blurb: "Best scores in each game." },
-  { id: "weekly", label: "Weekly", blurb: "Your best five Daily Set totals this week." },
+  { id: "daily", label: "Daily", blurb: "Everyone who played today's Daily Set, ranked by how many players they beat in each game." },
+  { id: "games", label: "By game", blurb: "Today's puzzle in each Daily Set game, ranked by score." },
+  { id: "weekly", label: "Weekly", blurb: "The best five Daily Set days from Monday to today." },
 ] as const;
 
 export function LeaderboardsView({ board }: { board?: string }) {

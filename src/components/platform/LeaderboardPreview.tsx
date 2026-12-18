@@ -3,18 +3,21 @@
 import { LIVE_GAMES } from "@/games/registry";
 import { useResults, useToday } from "@/platform/hooks";
 import { bestScore } from "@/platform/results-store";
+import { SERVER_SYNC } from "@/platform/server-sync";
+import { LiveBoard } from "./LiveBoard";
 import s from "./LeaderboardPreview.module.css";
 
 type Board = "daily" | "games" | "weekly";
 
 /**
- * Stage 1: shows the board's real layout with the player's own local row only.
- * Stage 3 swaps the data source for the API; the layout stays.
+ * With a server (live site): the real boards. Without one (offline preview): the board's layout with
+ * the player's own local row only.
  */
 export function LeaderboardPreview({ board }: { board: Board }) {
   const today = useToday();
   const results = useResults();
   if (!today) return <div className={`skeleton ${s.sk}`} />;
+  if (SERVER_SYNC) return <LiveBoard board={board} puzzle={today.puzzle} />;
 
   const dailyTotal = (p: number) => results.filter((r) => r.mode === "daily" && r.puzzle === p).reduce((a, r) => a + r.score, 0);
   const weekday = (new Date(`${today.dateKey}T12:00:00`).getDay() + 6) % 7; // Monday = 0

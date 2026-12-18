@@ -19,6 +19,9 @@ function makeAuth(db: Db) {
     trustedOrigins: trustedOrigins(),
     database: drizzleAdapter(db, { provider: "pg", schema }),
     session: { expiresIn: 60 * 60 * 24 * 365, updateAge: 60 * 60 * 24 },
+    // The default allows 3 sign-ins per 10 s per IP. A whole class or office behind one address can
+    // open the site at once, so new guest accounts get a roomier limit.
+    rateLimit: { customRules: { "/sign-in/anonymous": { window: 60, max: 60 } } },
     plugins: [
       anonymous({
         emailDomainName: "guest.daygem.app",

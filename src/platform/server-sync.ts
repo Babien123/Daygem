@@ -1,3 +1,4 @@
+import { playerStore } from "./player";
 import { resultsStore } from "./results-store";
 import type { GameResult } from "./types";
 
@@ -70,6 +71,7 @@ export function syncStart(gameId: string, puzzle: number): void {
     k,
     (async () => {
       if (!(await ensureReady())) return null;
+      void syncName(playerStore.get().name);
       const r = await post("/api/attempts", { gameId, puzzle, tzOffset: -new Date().getTimezoneOffset() });
       if (!r.ok) return null;
       const a = (await r.json()) as { id: string; status: string };
@@ -105,4 +107,60 @@ export function syncPlay(result: GameResult): void {
 /** Starts the guest session early (e.g. on the daily page) so Play doesn't wait on it. */
 export function syncWarmUp(): void {
   if (SERVER_SYNC) void ensureReady();
+}
+
+// ---------- leaderboards (stage 2) ----------
+
+export type BoardKind = "daily" | "game" | "weekly";
+export interface BoardRow {
+  rank: number;
+  name: string;
+  score: number;
+  games?: number;
+  you?: true;
+}
+export interface BoardData {
+  board: BoardKind;
+  puzzle: number;
+  gameId: string | null;
+  games: string[];
+  players: number;
+  average: number | null;
+  top: BoardRow[];
+  around: BoardRow[];
+  me: BoardRow | null;
+}
+
+const NAME_KEY = "daygem:syncedName";
+
+/** Sends the local display name to the server when it changed since the last send. */
+export async function syncName(name: string): Promise<void> {
+  if (!SERVER_SYNC) return;
+  try {
+    if (window.localStorage.getItem(NAME_KEY) === name) return;
+  } catch {
+    return;
+  }
+  if (!(await ensureReady())) return;
+  const r = await post("/api/profile", { name }).catch(() => null);
+  if (r?.ok) {
+    try {
+      window.localStorage.setItem(NAME_KEY, name);
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+/** One leaderboard. Null when the server can't be reached. */
+export async function fetchBoard(board: BoardKind, puzzle: number, gameId?: string): Promise<BoardData | null> {
+  if (!SERVER_SYNC) return null;
+  try {
+    await ensureReady();
+    const q = new URLSearchParams({ board, puzzle: String(puzzle), ...(gameId ? { game: gameId } : {}) });
+    const r = await fetch(`/api/leaderboard?${q}`, { credentials: "same-origin" });
+    return r.ok ? ((await r.json()) as BoardData) : null;
+  } catch {
+    return null;
+  }
 }

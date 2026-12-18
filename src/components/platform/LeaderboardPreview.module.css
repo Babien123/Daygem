@@ -21,4 +21,26 @@
   font-size: var(--text-sm);
 }
 .notice strong { color: var(--text-1); font-weight: 550; }
-@media (max-width: 640px) { .row { grid-template-columns: 44px 1fr 72px; padding: 0 var(--space-4); } }
+@media (max-width: 640px) { .row { grid-template-columns: 44px 1fr 72px; padding: 0 var(--space-4); } .subWide { display: none; } }
+
+/* live boards */
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-4); }
+.segment, .gamePicks { display: inline-flex; flex-wrap: wrap; padding: 3px; gap: 2px; background: var(--surface-1); border: 1px solid var(--line-1); border-radius: var(--radius-md); }
+.seg { height: 30px; padding: 0 12px; border-radius: 7px; font-size: var(--text-sm); color: var(--text-2); background: none; border: 0; cursor: pointer; }
+.seg:hover { color: var(--text-1); }
+.seg[aria-pressed="true"] { background: var(--surface-3); color: var(--text-1); box-shadow: var(--shadow-1); }
+.seg:disabled { opacity: 0.4; cursor: default; }
+.summary { display: flex; flex-wrap: wrap; gap: var(--space-5); margin-bottom: var(--space-3); color: var(--text-2); font-size: var(--text-sm); }
+.summary strong { color: var(--text-1); font-weight: 600; }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.youTag { font-family: var(--font-mono); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--accent); }
+.empty { color: var(--text-3); font-size: var(--text-sm); }
+.gap { height: 28px; color: var(--text-3); }
+.cta { margin-top: var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-5); border: 1px solid var(--accent-line); border-radius: var(--radius-lg); background: var(--accent-dim); font-size: var(--text-sm); }
+.how { margin-top: var(--space-4); color: var(--text-3); font-size: var(--text-sm); max-width: 62ch; }
+.linkBtn { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; }
+.nameForm { margin-top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-5); border: 1px solid var(--line-1); border-radius: var(--radius-lg); background: var(--surface-1); font-size: var(--text-sm); color: var(--text-2); }
+.nameRow { display: flex; gap: var(--space-2); }
+.input { flex: 1; max-width: 260px; height: 32px; padding: 0 10px; border-radius: var(--radius-sm, 6px); border: 1px solid var(--line-2); background: var(--surface-inset); color: var(--text-1); font: inherit; }
+.small { color: var(--text-3); font-size: var(--text-xs); }
+.small a { color: var(--text-2); text-decoration: underline; }

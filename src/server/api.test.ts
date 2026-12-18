@@ -13,6 +13,8 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     finish: typeof import("@/app/api/attempts/[id]/finish/route");
     imp: typeof import("@/app/api/import/route");
     plays: typeof import("@/app/api/plays/route");
+    board: typeof import("@/app/api/leaderboard/route");
+    prof: typeof import("@/app/api/profile/route");
     auth: typeof import("@/app/api/auth/[...all]/route");
     schedule: typeof import("@/platform/schedule");
     daily: typeof import("@/platform/daily");
@@ -33,6 +35,8 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       finish: await import("@/app/api/attempts/[id]/finish/route"),
       imp: await import("@/app/api/import/route"),
       plays: await import("@/app/api/plays/route"),
+      board: await import("@/app/api/leaderboard/route"),
+      prof: await import("@/app/api/profile/route"),
       auth: await import("@/app/api/auth/[...all]/route"),
       schedule: await import("@/platform/schedule"),
       daily: await import("@/platform/daily"),
@@ -141,5 +145,57 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     expect(d.kpis.players).toBeGreaterThan(0);
     expect(d.days).toHaveLength(14);
     expect(d.games.find((g) => g.gameId === "echo")?.practice).toBeGreaterThanOrEqual(1);
+  });
+  it("ranks counted dailies on the leaderboards, and nothing else", async () => {
+    const puzzle = 1;
+    const [g1, g2] = m.schedule.gamesForPuzzle(puzzle);
+    const players: { cookie: string; id: string }[] = [];
+    for (let i = 0; i < 3; i++) {
+      const cookie = await guest();
+      const token = decodeURIComponent(cookie.split("=")[1]!).split(".")[0];
+      const { rows } = await pool.query("select user_id from session where token = $1", [token]);
+      players.push({ cookie, id: rows[0].user_id });
+    }
+    const [a, b, c] = players as [(typeof players)[0], (typeof players)[0], (typeof players)[0]];
+    const add = (userId: string, gameId: string, score: number, status = "counted") =>
+      pool.query("insert into attempt (id, user_id, game_id, mode, puzzle, seed, status, score, started_at, finished_at) values (gen_random_uuid()::text, $1, $2, 'daily', $3, 's', $4, $5, now(), now())", [userId, gameId, puzzle, status, score]);
+    await add(a.id, g1!, 900);
+    await add(b.id, g1!, 500);
+    await add(c.id, g1!, 100);
+    await add(a.id, g2!, 10);
+    await add(b.id, g2!, 20);
+    await add(c.id, g2!, 99_999, "flagged");
+
+    expect((await call(m.prof.POST, "/api/profile", b.cookie, { name: "  Bea<script>  " })).status).toBe(200);
+    const get = async (q: string, cookie: string | null) => {
+      const r = await m.board.GET(new Request(`${base}/api/leaderboard?${q}`, { headers: cookie ? { cookie } : {} }));
+      return { status: r.status, body: await r.json() };
+    };
+
+    const game = await get(`board=game&puzzle=${puzzle}&game=${g1}`, c.cookie);
+    expect(game.status).toBe(200);
+    expect(game.body.players).toBe(3);
+    expect(game.body.top.map((r: { score: number }) => r.score)).toEqual([900, 500, 100]);
+    expect(game.body.top[1].name).toBe("Beascript");
+    expect(game.body.top[0].name).toMatch(/^Player [0-9A-F]{4}$/);
+    expect(game.body.me).toMatchObject({ rank: 3, you: true });
+    expect(JSON.stringify(game.body)).not.toContain(a.id);
+
+    // g1: a 1000, b 500, c 0. g2 (c flagged, so 2 players): b 1000, a 0.
+    const day = await get(`board=daily&puzzle=${puzzle}`, a.cookie);
+    expect(day.body.top.map((r: { score: number; games: number }) => [r.score, r.games])).toEqual([
+      [1500, 2],
+      [1000, 2],
+      [0, 1],
+    ]);
+    expect(day.body.me.rank).toBe(2);
+
+    const week = await get(`board=weekly&puzzle=${puzzle}`, null);
+    expect(week.body.players).toBe(3);
+    expect(week.body.me).toBeNull();
+
+    expect((await get(`board=game&puzzle=${puzzle}&game=nope`, null)).status).toBe(400);
+    expect((await get(`board=daily&puzzle=999999`, null)).status).toBe(400);
+    expect((await get(`board=bogus&puzzle=1`, null)).status).toBe(400);
   });
 });
