@@ -21,6 +21,7 @@ import type { DifficultyId, GameResult, PlayableGame } from "@/platform/types";
 import { useDaily } from "@/platform/useDaily";
 import { rankAfterFinish, SERVER_SYNC } from "@/platform/server-sync";
 import { DuelReplay, ownTimeline } from "./DuelReplay";
+import { Celebration } from "./Celebration";
 import { ScoreCountUp } from "./ScoreCountUp";
 import { ShareSheet } from "./ShareSheet";
 import { StreakCelebration } from "./StreakCelebration";
@@ -63,6 +64,8 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
 
   // The Play button is gone by now; move focus here so keyboard and screen reader users land on the result.
   const root = useRef<HTMLDivElement>(null);
+  const scoreRef = useRef<HTMLDivElement>(null);
+  const forgeRef = useRef<HTMLElement>(null);
   useEffect(() => root.current?.focus({ preventScroll: true }), []);
 
   useEffect(() => {
@@ -188,11 +191,12 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
   };
 
   const many = result.rounds.length > 20;
-  const stats: { label: string; value: React.ReactNode; href?: string; testId?: string }[] = [];
+  const stats: { label: string; value: React.ReactNode; href?: string; testId?: string; tone?: string }[] = [];
   if (compare?.league)
     stats.push({
       label: "League today",
       href: "/leagues",
+      tone: "#a597ff",
       value: compare.league.played ? (
         <>
           Beat <b className="num">{compare.league.beaten}</b> of {compare.league.played}
@@ -204,6 +208,7 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
   if (compare)
     stats.push({
       label: "Your usual",
+      tone: "#6fa8dc",
       value:
         compare.usual === null ? (
           "First time"
@@ -214,12 +219,13 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
           </>
         ),
     });
-  if (previousBest !== null) stats.push({ label: `Best before${result.difficulty && result.difficulty !== "normal" ? ` (${result.difficulty})` : ""}`, value: <b className="num">{fmt(previousBest)}</b> });
-  stats.push({ label: "Time", value: <b className="num">{(result.durationMs / 1000).toFixed(1)}s</b> });
+  if (previousBest !== null) stats.push({ label: `Best before${result.difficulty && result.difficulty !== "normal" ? ` (${result.difficulty})` : ""}`, value: <b className="num">{fmt(previousBest)}</b>, tone: "#f0c866" });
+  stats.push({ label: "Time", value: <b className="num">{(result.durationMs / 1000).toFixed(1)}s</b>, tone: "#6cc2c9" });
 
   return (
     <div className={s.results} ref={root} tabIndex={-1} data-tone={verdict.tone} data-daily={forgeInfo ? true : undefined} style={{ ["--c" as string]: `var(--cat-${game.category})` }} data-testid="results">
       <div className={s.aura} aria-hidden />
+      <Celebration level={verdict.tone} color={`var(--cat-${game.category})`} delayMs={1050} anchor={scoreRef} />
       <h1 className="sr-only">
         {game.title} finished. {fmt(result.score)} points, {correct} of {result.rounds.length} correct{isBest ? ", a personal best" : ""}.
       </h1>
@@ -233,7 +239,8 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
 
       <div className={s.grid}>
         <section className={s.hero} aria-label="Your score">
-          <div className={s.sheen} aria-hidden />
+          <div className={s.rays} aria-hidden />
+          <div className={s.halo} aria-hidden />
           {(verdict.tone === "top" || verdict.tone === "good") && (
             <div className={s.sparks} aria-hidden>
               {SPARKS.map((p, i) => (
@@ -264,7 +271,7 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
             </div>
           )}
 
-          <div className={s.score} data-testid="final-score" data-score={result.score} aria-hidden>
+          <div className={s.score} ref={scoreRef} data-testid="final-score" data-score={result.score} aria-hidden>
             <ScoreCountUp value={result.score} durationMs={1000} sound />
             <span className={s.pts}>pts</span>
           </div>
@@ -316,7 +323,7 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
         </section>
 
         {forgeInfo && (
-          <section className={s.forge} data-forged={forged || undefined} style={{ ["--glow" as string]: forgeInfo.gem.glow }} aria-label="Today's Daygem">
+          <section ref={forgeRef} className={s.forge} data-forged={forged || undefined} style={{ ["--glow" as string]: forgeInfo.gem.glow }} aria-label="Today's Daygem">
             <div className={`eyebrow ${s.forgeLab}`}>{forgeInfo.shards === 3 ? `Daygem No. ${daily?.puzzle}` : "Today's Daygem"}</div>
             <GemForge
               gem={forgeInfo.gem}
@@ -367,7 +374,7 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
                 <span className={s.statValue}>{st.value}</span>
               </>
             );
-            const style = { animationDelay: `${1150 + i * 90}ms` };
+            const style = { animationDelay: `${1350 + i * 120}ms`, ["--t" as string]: st.tone ?? "#a3a3ad" };
             return st.href ? (
               <Link key={st.label} href={st.href} className={s.stat} style={style}>
                 {body}
@@ -440,11 +447,7 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
         </span>
       </div>
 
-      <pre className={s.preview} aria-label="Share preview">
-        {text.split("\n")[0]}
-        {"\n"}
-        {sharePattern(result.rounds)}
-      </pre>
+      {forged && gemEarned && forgeInfo && <Celebration level="top" color={forgeInfo.gem.glow} delayMs={0} anchor={forgeRef} />}
       {celebrate && milestone !== null && <StreakCelebration days={milestone} onClose={() => setCelebrate(false)} />}
       {sharing && <ShareSheet text={text} card={card} fileName={`${game.id}-${result.puzzle ?? "free"}`} onClose={() => setSharing(false)} />}
     </div>

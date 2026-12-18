@@ -64,7 +64,7 @@ export function Header() {
             <span className="sr-only"> Daygems</span>
           </Link>
           {/* Phones: the league sits in the top bar next to the streak and gems. */}
-          <Link href="/leagues" className={`${s.chip} ${s.league} num`} title={league ? `${TIERS[league.tier]} League, you're #${league.you.rank}` : "League"}>
+          <Link href="/leagues" className={`${s.chip} ${s.league} num`} data-testid="header-league" title={league ? `${TIERS[league.tier]} League, you're #${league.you.rank}` : "League"}>
             {league && <GemImage gem={GEMS[league.tier]!} shards={3} size={20} glow={false} />}
             {league ? `#${league.you.rank}` : "–"}
             <span className="sr-only"> in your league</span>

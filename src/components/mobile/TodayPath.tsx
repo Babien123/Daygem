@@ -134,7 +134,7 @@ export function TodayPath() {
         {allDone && <ShareDay daily={daily} size="sm" />}
       </div>
 
-      <section className={s.section} aria-labelledby="free-heading">
+      <section className={s.section} aria-labelledby="free-heading" data-testid="free-play">
         <div className={s.sectionHead}>
           <h2 id="free-heading">Free play</h2>
           <Link href="/explore">
@@ -253,7 +253,7 @@ function Step({ slot, x, next, done, total, tough }: { slot: DailySlotView; x: n
             </>
           )}
         </small>
-        {tough && <em className={s.tough}>Toughest today</em>}
+        {tough && <em className={s.tough} data-testid="toughest">Toughest today</em>}
         <span className="sr-only">{isDone ? ". Done. Play again as practice" : ". Play"}</span>
       </span>
     </Link>

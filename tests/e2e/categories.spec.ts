@@ -12,18 +12,15 @@ test("desktop sidebar lists every category with its game count", async ({ page, 
   await expect(side.getByRole("link", { name: /Strategy/ })).toHaveAttribute("aria-current", "page");
 });
 
-test("home shows six categories and More unfolds the rest", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "With the sidebar (desktop), home has no category chips.");
+test("phone home has a Free play grid with every category", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Phones only; desktop has the sidebar.");
   await page.goto("/");
-  const nav = page.getByRole("navigation", { name: "Categories" });
-  await expect(nav.locator("a")).toHaveCount(6);
-  await nav.scrollIntoViewIfNeeded();
-  if (SHOTS) await nav.screenshot({ path: `${SHOTS}/home-chips-${isMobile ? "mobile" : "desktop"}.png` });
-  await nav.getByRole("button", { name: /More/ }).click();
-  await expect(nav.locator("a")).toHaveCount(13);
-  await expect(nav.getByRole("button", { name: /Less/ })).toBeVisible();
-  // A home chip opens the category page.
-  await nav.getByRole("link", { name: /Strategy/ }).click();
+  const grid = page.getByTestId("free-play");
+  await grid.scrollIntoViewIfNeeded();
+  await expect(grid.locator('a[href^="/categories/"]')).toHaveCount(13);
+  await expect(grid.getByRole("button", { name: /Surprise me/ })).toBeVisible();
+  if (SHOTS) await grid.screenshot({ path: `${SHOTS}/home-free-play-mobile.png` });
+  await grid.getByRole("link", { name: /Strategy/ }).click();
   await expect(page).toHaveURL(/\/categories\/strategy$/);
   await expect(page.getByRole("heading", { level: 1, name: "Strategy" })).toBeVisible();
 });
