@@ -1,0 +1,31 @@
+.game { width: 100%; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); overflow-x: clip; }
+.wanted {
+  display: flex; align-items: center; gap: var(--space-3); padding: 8px 14px 8px 10px; border-radius: var(--radius-lg);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--cat-observation) 22%, var(--surface-1)), var(--surface-1) 70%);
+  border: 1px solid color-mix(in oklab, var(--cat-observation) 45%, transparent);
+}
+.wantedLabel { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-2); }
+.wantedIcon { display: grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 14px; background: #121218; box-shadow: inset 0 0 0 1px var(--line-2); animation: card 380ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
+.wantedIcon svg { width: 44px; height: 44px; }
+@keyframes card { from { transform: rotateY(90deg) scale(0.8); opacity: 0; } }
+.wantedText { color: var(--text-1); font-weight: 600; font-size: var(--text-md); }
+.wantedText::first-letter { text-transform: uppercase; }
+.field {
+  position: relative; width: min(100%, 520px, calc(100dvh - 400px)); min-width: min(100%, 300px); aspect-ratio: 1; margin: 0 auto; border-radius: var(--radius-xl);
+  border: 1px solid var(--line-1); background: radial-gradient(80% 80% at 50% 40%, color-mix(in oklab, var(--cat-observation) 10%, transparent), transparent 70%), var(--surface-inset);
+}
+.crowd { position: absolute; inset: 6px; }
+.icon {
+  position: absolute; transform: translate(-50%, -50%) rotate(var(--tilt)); padding: 0; border: 0; background: transparent; border-radius: 50%;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; animation: pop 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.icon svg { width: 100%; height: 100%; display: block; overflow: visible; }
+@keyframes pop { from { transform: translate(-50%, -50%) rotate(var(--tilt)) scale(0.2); opacity: 0; } }
+@media (hover: hover) { .icon:hover { filter: brightness(1.15) drop-shadow(0 0 6px rgba(255, 255, 255, 0.25)); } }
+.icon[data-wrong] { animation: shake 360ms var(--ease-out); filter: drop-shadow(0 0 6px var(--danger)); }
+@keyframes shake { 25% { transform: translate(calc(-50% - 5px), -50%) rotate(var(--tilt)); } 50% { transform: translate(calc(-50% + 4px), -50%) rotate(var(--tilt)); } 75% { transform: translate(calc(-50% - 2px), -50%) rotate(var(--tilt)); } }
+.field[data-over] .icon { opacity: 0.25; transition: opacity 300ms; }
+.field[data-over] .icon[data-answer] { opacity: 1; filter: drop-shadow(0 0 10px #fff); animation: reveal 600ms ease-in-out 3; }
+@keyframes reveal { 50% { transform: translate(-50%, -50%) rotate(var(--tilt)) scale(1.3); } }
+.hint { margin: 0; text-align: center; color: var(--text-3); font-size: var(--text-sm); }
+@media (prefers-reduced-motion: reduce) { .icon, .wantedIcon, .field[data-over] .icon[data-answer] { animation: none; } }

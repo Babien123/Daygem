@@ -1,4 +1,14 @@
 import {
+  SpotCover,
+  SpotGame,
+  LookoutCover,
+  LookoutGame,
+  PairUpCover,
+  PairUpGame,
+  SameSameCover,
+  SameSameGame,
+  StrayCover,
+  StrayGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -235,6 +245,11 @@ import { linkwordMeta } from "./linkword/meta";
 import { spellboundMeta } from "./spellbound/meta";
 import { blackoutMeta } from "./blackout/meta";
 import { blocksMeta } from "./blocks/meta";
+import { spotMeta } from "./spot/meta";
+import { lookoutMeta } from "./lookout/meta";
+import { pairUpMeta } from "./pairup/meta";
+import { sameSameMeta } from "./samesame/meta";
+import { strayMeta } from "./stray/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -327,6 +342,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...lastOrdersMeta, status: "live", View: LastOrdersGame, Cover: LastOrdersCover },
   { ...tuneUpMeta, status: "live", View: TuneUpGame, Cover: TuneUpCover },
   { ...imposterMeta, status: "live", View: ImposterGame, Cover: ImposterCover },
+  { ...spotMeta, status: "live", View: SpotGame, Cover: SpotCover },
+  { ...lookoutMeta, status: "live", View: LookoutGame, Cover: LookoutCover },
+  { ...pairUpMeta, status: "live", View: PairUpGame, Cover: PairUpCover },
+  { ...sameSameMeta, status: "live", View: SameSameGame, Cover: SameSameCover },
+  { ...strayMeta, status: "live", View: StrayGame, Cover: StrayCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
