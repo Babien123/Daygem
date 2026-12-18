@@ -1,4 +1,14 @@
 import {
+  SixesCover,
+  SixesGame,
+  PixelsCover,
+  PixelsGame,
+  GridlockCover,
+  GridlockGame,
+  CodebreakCover,
+  CodebreakGame,
+  BridgesCover,
+  BridgesGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -235,6 +245,11 @@ import { linkwordMeta } from "./linkword/meta";
 import { spellboundMeta } from "./spellbound/meta";
 import { blackoutMeta } from "./blackout/meta";
 import { blocksMeta } from "./blocks/meta";
+import { sixesMeta } from "./sixes/meta";
+import { pixelsMeta } from "./pixels/meta";
+import { gridlockMeta } from "./gridlock/meta";
+import { codebreakMeta } from "./codebreak/meta";
+import { bridgesMeta } from "./bridges/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -327,6 +342,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...lastOrdersMeta, status: "live", View: LastOrdersGame, Cover: LastOrdersCover },
   { ...tuneUpMeta, status: "live", View: TuneUpGame, Cover: TuneUpCover },
   { ...imposterMeta, status: "live", View: ImposterGame, Cover: ImposterCover },
+  { ...sixesMeta, status: "live", View: SixesGame, Cover: SixesCover },
+  { ...pixelsMeta, status: "live", View: PixelsGame, Cover: PixelsCover },
+  { ...gridlockMeta, status: "live", View: GridlockGame, Cover: GridlockCover },
+  { ...codebreakMeta, status: "live", View: CodebreakGame, Cover: CodebreakCover },
+  { ...bridgesMeta, status: "live", View: BridgesGame, Cover: BridgesCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
