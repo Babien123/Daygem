@@ -1,4 +1,14 @@
 import {
+  PipesCover,
+  PipesGame,
+  ReflectCover,
+  ReflectGame,
+  NetCover,
+  NetGame,
+  ViewpointCover,
+  ViewpointGame,
+  RollCover,
+  RollGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -235,6 +245,11 @@ import { linkwordMeta } from "./linkword/meta";
 import { spellboundMeta } from "./spellbound/meta";
 import { blackoutMeta } from "./blackout/meta";
 import { blocksMeta } from "./blocks/meta";
+import { pipesMeta } from "./pipes/meta";
+import { reflectMeta } from "./reflect/meta";
+import { netMeta } from "./net/meta";
+import { viewpointMeta } from "./viewpoint/meta";
+import { rollMeta } from "./roll/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -327,6 +342,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...lastOrdersMeta, status: "live", View: LastOrdersGame, Cover: LastOrdersCover },
   { ...tuneUpMeta, status: "live", View: TuneUpGame, Cover: TuneUpCover },
   { ...imposterMeta, status: "live", View: ImposterGame, Cover: ImposterCover },
+  { ...pipesMeta, status: "live", View: PipesGame, Cover: PipesCover },
+  { ...reflectMeta, status: "live", View: ReflectGame, Cover: ReflectCover },
+  { ...netMeta, status: "live", View: NetGame, Cover: NetCover },
+  { ...viewpointMeta, status: "live", View: ViewpointGame, Cover: ViewpointCover },
+  { ...rollMeta, status: "live", View: RollGame, Cover: RollCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
