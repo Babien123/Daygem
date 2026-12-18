@@ -59,6 +59,16 @@ import {
   BlendGame,
   YardstickCover,
   YardstickGame,
+  CurrencyCover,
+  CurrencyGame,
+  FactOrFictionCover,
+  FactOrFictionGame,
+  BookshelfCover,
+  BookshelfGame,
+  LandmarksCover,
+  LandmarksGame,
+  PatentCover,
+  PatentGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -325,6 +335,11 @@ import { midwayMeta } from "./midway/meta";
 import { eclipseMeta } from "./eclipse/meta";
 import { blendMeta } from "./blend/meta";
 import { yardstickMeta } from "./yardstick/meta";
+import { currencyMeta } from "./currency/meta";
+import { factOrFictionMeta } from "./factorfiction/meta";
+import { bookshelfMeta } from "./bookshelf/meta";
+import { landmarksMeta } from "./landmarks/meta";
+import { patentMeta } from "./patent/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -447,6 +462,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...eclipseMeta, status: "live", View: EclipseGame, Cover: EclipseCover },
   { ...blendMeta, status: "live", View: BlendGame, Cover: BlendCover },
   { ...yardstickMeta, status: "live", View: YardstickGame, Cover: YardstickCover },
+  { ...currencyMeta, status: "live", View: CurrencyGame, Cover: CurrencyCover },
+  { ...factOrFictionMeta, status: "live", View: FactOrFictionGame, Cover: FactOrFictionCover },
+  { ...bookshelfMeta, status: "live", View: BookshelfGame, Cover: BookshelfCover },
+  { ...landmarksMeta, status: "live", View: LandmarksGame, Cover: LandmarksCover },
+  { ...patentMeta, status: "live", View: PatentGame, Cover: PatentCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
