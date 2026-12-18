@@ -1,4 +1,14 @@
 import {
+  LadderCover,
+  LadderGame,
+  WheelCover,
+  WheelGame,
+  CrackCover,
+  CrackGame,
+  HalvesCover,
+  HalvesGame,
+  VowellessCover,
+  VowellessGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -235,6 +245,11 @@ import { linkwordMeta } from "./linkword/meta";
 import { spellboundMeta } from "./spellbound/meta";
 import { blackoutMeta } from "./blackout/meta";
 import { blocksMeta } from "./blocks/meta";
+import { ladderMeta } from "./ladder/meta";
+import { wheelMeta } from "./wheel/meta";
+import { crackMeta } from "./crack/meta";
+import { halvesMeta } from "./halves/meta";
+import { vowellessMeta } from "./vowelless/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -327,6 +342,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...lastOrdersMeta, status: "live", View: LastOrdersGame, Cover: LastOrdersCover },
   { ...tuneUpMeta, status: "live", View: TuneUpGame, Cover: TuneUpCover },
   { ...imposterMeta, status: "live", View: ImposterGame, Cover: ImposterCover },
+  { ...ladderMeta, status: "live", View: LadderGame, Cover: LadderCover },
+  { ...wheelMeta, status: "live", View: WheelGame, Cover: WheelCover },
+  { ...crackMeta, status: "live", View: CrackGame, Cover: CrackCover },
+  { ...halvesMeta, status: "live", View: HalvesGame, Cover: HalvesCover },
+  { ...vowellessMeta, status: "live", View: VowellessGame, Cover: VowellessCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
