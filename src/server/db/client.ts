@@ -1,5 +1,6 @@
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { databaseUrl } from "../../../scripts/database-url.mjs";
 import * as schema from "./schema";
 
 /**
@@ -13,7 +14,7 @@ const g = globalThis as unknown as { __daygemDb?: Db | null };
 
 export function getDb(): Db | null {
   if (g.__daygemDb !== undefined) return g.__daygemDb;
-  const url = process.env.DATABASE_URL;
+  const url = databaseUrl();
   if (!url) return (g.__daygemDb = null);
   const pool = new Pool({ connectionString: strictSsl(url), max: 5, idleTimeoutMillis: 10_000 });
   return (g.__daygemDb = drizzle(pool, { schema }));
