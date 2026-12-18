@@ -36,7 +36,7 @@
 .pad:active:not(:disabled) { transform: scale(0.96); }
 .pad:disabled { cursor: default; }
 .padName { font-weight: 650; font-size: var(--text-md); }
-.key { position: absolute; left: 10px; top: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
+.key { position: absolute; left: 10px; top: 8px; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 6px; font-family: var(--font-mono); font-size: 10px; font-weight: 500; color: var(--text-3); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line-2); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.5); }
 .pad[data-flash="ok0"] { animation: ok0 380ms var(--ease-out); }
 .pad[data-flash="ok1"] { animation: ok1 380ms var(--ease-out); }
 @keyframes ok0 { 30% { box-shadow: 0 0 0 3px var(--c), 0 0 28px var(--c); transform: scale(1.04); } }
