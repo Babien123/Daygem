@@ -50,7 +50,7 @@ export const angDist = (a: number, b: number) => {
   return Math.min(d, Math.PI * 2 - d);
 };
 
-export function createStage(seed: string, n: number): Stage {
+export function createStage(seed: string, n = 1): Stage {
   const r: Rng = createRng(`stick:${seed}:${n}`);
   const boss = n % 5 === 0;
   const pins = boss ? 8 + Math.min(4, Math.floor(n / 5)) : 5 + Math.min(5, Math.floor((n + 1) / 2));

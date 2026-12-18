@@ -24,7 +24,7 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
   const [lives, setLives] = useState(LIVES);
   const [combo, setCombo] = useState(0);
   const [banner, setBanner] = useState<{ n: number; text: string; sub?: string } | null>(null);
-  const [lostFlash, setLostFlash] = useState(0);
+  const fieldRef = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState(false);
   const finished = useRef(false);
   const gameStart = useRef(0);
@@ -87,7 +87,12 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
         } else if (e.kind === "lost") {
           setLives(e.livesLeft);
           setCombo(0);
-          setLostFlash(now);
+          const f = fieldRef.current;
+          if (f) {
+            f.removeAttribute("data-lost");
+            void f.offsetWidth;
+            f.setAttribute("data-lost", "");
+          }
           shake.add(0.6);
           sfx.thud();
         } else if (e.kind === "level") {
@@ -314,7 +319,7 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
           <span key={k} className={s.life} data-on={k < lives} />
         ))}
       </div>
-      <div className={s.field} key={lostFlash} data-lost={lostFlash ? true : undefined}>
+      <div className={s.field} ref={fieldRef}>
         <canvas
           ref={canvasRef}
           className={s.canvas}
