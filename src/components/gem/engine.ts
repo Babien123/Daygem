@@ -339,11 +339,19 @@ export function createForge(o: ForgeOptions): Forge {
     // Where it flies in from: high and wide on its own side, spiralling down onto the gem.
     const ang = (k + 0.5) * (TAU / 3);
     const from = new THREE.Vector3(Math.cos(ang) * 2.6, 1.7, Math.sin(ang) * 2.6);
+    // A single shard (first or second daily): it condenses out of light above the gem, then sweeps
+    // down in a wide arc (a quadratic curve through \`bend\`) and snaps into its slot.
+    // In view space (x right, y up, z towards the camera), turned into the gem's frame every frame.
+    const side = k === 1 ? 1 : -1;
+    const bornW = new THREE.Vector3(side * 0.72, 0.5, 0.7);
+    const bendW = new THREE.Vector3(-side * 1.05, 0.28, 0.9);
+    const born = new THREE.Vector3();
+    const bend = new THREE.Vector3();
     // Gathering (the third shard): every shard hovers apart, tilted out, before they all close in.
     const apart = new THREE.Vector3(Math.cos(ang) * 0.72, 0.16 + (k - 1) * 0.1, Math.sin(ang) * 0.72);
     const apartQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-Math.sin(ang), 0, Math.cos(ang)), -0.42);
     const fromQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(2.2 * (k - 1) + 1.1, 2.6 + k, 1.4 - k));
-    return { grp, mat, seamMat, ghostMesh, from, fromQ, apart, apartQ, start: null as number | null, locked: false };
+    return { grp, mat, gmat, seamMat, ghostMesh, from, born, bend, bornW, bendW, fromQ, apart, apartQ, start: null as number | null, locked: false };
   });
 
   // Sparkles: a trail behind the flying shard, and a burst when the gem is forged.
@@ -394,9 +402,14 @@ export function createForge(o: ForgeOptions): Forge {
   const G_IN = 0.3, G_ARRIVE = 1.25, G_CLOSE = 2.15, G_FUSE = 2.8;
   const fuseAt = start === 3 ? (gather ? G_FUSE : -99) : null;
   const baseZoom = o.zoom ?? 1;
+  // Single-shard timeline: condense from light, fly, snap into place.
+  const A_BORN = 0.35, A_FLY = 1.05, A_LOCK = 2.3;
+  const arrive = animIdx >= 0 && !gather;
+  const bez = (s: { born: THREE.Vector3; bend: THREE.Vector3 }, p: number, out: THREE.Vector3) =>
+    out.copy(s.born).multiplyScalar((1 - p) * (1 - p)).addScaledVector(s.bend, 2 * (1 - p) * p);
   let forgedFired = fuseAt !== null && fuseAt < 0;
 
-  const tmpQ = new THREE.Quaternion(), idQ = new THREE.Quaternion();
+  const tmpQ = new THREE.Quaternion(), idQ = new THREE.Quaternion(), invQ = new THREE.Quaternion();
   const tmpV = new THREE.Vector3();
   let clock = 0;
 
@@ -405,7 +418,7 @@ export function createForge(o: ForgeOptions): Forge {
     // Spin: always turning in the air; quicker for a moment while a shard flies in and when it fuses.
     let rot = o.angle ?? 0;
     if (o.spin !== false) {
-      const flying = gather ? easeInOut((clock - G_ARRIVE) / (G_FUSE - G_ARRIVE)) * 2.6 : animIdx >= 0 ? easeInOut((clock - 0.35) / FLY) * 1.4 : 1.4;
+      const flying = gather ? easeInOut((clock - G_ARRIVE) / (G_FUSE - G_ARRIVE)) * 2.6 : arrive ? easeInOut((clock - A_FLY) / (A_LOCK - A_FLY)) * 0.9 + (clock > A_LOCK ? (1 - Math.exp(-(clock - A_LOCK) * 2)) * 1.6 : 0) : 1.4;
       rot += clock * 0.45 + flying + (fuse > 0 ? (1 - Math.exp(-fuse * 1.4)) * 3.2 : 0);
     }
     gem.rotation.set(0.1 + Math.sin(clock * 0.7) * 0.05, rot, Math.sin(clock * 0.5) * 0.04);
@@ -454,6 +467,76 @@ export function createForge(o: ForgeOptions): Forge {
         trailFrom = shards[2]!.grp.getWorldPosition(new THREE.Vector3());
         trailT = (clock - G_IN) / (G_ARRIVE - G_IN);
       }
+    } else if (arrive) {
+      const L = clock - A_LOCK;
+      const kick = L > 0 ? Math.exp(-L * 3.2) : 0;
+      // Camera: drifts back a little while the shard travels, punches in on the snap, settles.
+      const z = baseZoom * (1 - 0.2 * easeInOut((clock - A_BORN) / 0.5) * (L > 0 ? Math.exp(-L * 4) : 1) + (L > 0 ? 0.05 * Math.exp(-L * 3) * Math.sin(Math.min(L * 9, Math.PI)) : 0));
+      if (Math.abs(cam.zoom - z) > 1e-4) {
+        cam.zoom = z;
+        cam.updateProjectionMatrix();
+      }
+      // The whole stone gives a small springy bump when the shard lands.
+      gem.scale.setScalar(1 + (L > 0 ? 0.075 * Math.exp(-L * 4.5) * Math.cos(L * 16) : 0));
+      // Keep the flight path fixed on screen while the gem turns under it.
+      gem.updateMatrixWorld();
+      invQ.copy(gem.quaternion).invert();
+      shards.forEach((s, i) => {
+        s.born.copy(s.bornW).sub(gem.position).applyQuaternion(invQ);
+        s.bend.copy(s.bendW).sub(gem.position).applyQuaternion(invQ);
+        const placed = s.grp.visible;
+        s.ghostMesh.visible = !placed || (i === animIdx && clock < A_FLY + (A_LOCK - A_FLY) * 0.6);
+        if (i === animIdx) {
+          // The empty slot breathes, so you can see where it's going.
+          s.gmat.uniforms.flash!.value = L < 0 && clock > A_BORN ? 0.035 + 0.035 * Math.sin(clock * 7) : 0;
+        }
+        if (!placed) return;
+        if (i !== animIdx) {
+          // The shards already in place light up as the new one joins them.
+          s.mat.uniforms.flash!.value = kick * 0.18;
+          s.mat.uniforms.bright!.value = 1 + kick * 0.4;
+          s.seamMat.opacity = 0;
+          return;
+        }
+        const born = Math.min(1, Math.max(0, (clock - A_BORN) / (A_FLY - A_BORN)));
+        const fly = Math.min(1, Math.max(0, (clock - A_FLY) / (A_LOCK - A_FLY)));
+        // Fast out of the light, slow and precise into the slot.
+        const p = fly < 1 ? 1 - Math.pow(1 - easeInOut(fly), 1.6) : 1;
+        if (clock < A_BORN) {
+          s.grp.visible = true;
+          s.grp.scale.setScalar(0.0001);
+          return;
+        }
+        if (fly <= 0) {
+          s.grp.position.copy(s.born);
+          s.grp.position.y += (1 - born) * 0.25;
+          // Grows out of the light with a little overshoot, turning on itself.
+          const g = born < 1 ? 1 + 2.7 * (born - 1) ** 3 + 1.7 * (born - 1) ** 2 : 1;
+          s.grp.scale.setScalar(Math.max(0.0001, 0.62 * g));
+          tmpQ.setFromEuler(new THREE.Euler(born * 2.4 + 0.6, born * 5, 0.4));
+          s.grp.quaternion.copy(tmpQ);
+          s.mat.uniforms.flash!.value = 0.55 * (1 - born) * (1 - born) + 0.06;
+          s.mat.uniforms.bright!.value = 1.3;
+        } else {
+          bez(s, p, s.grp.position);
+          s.grp.scale.setScalar(0.62 + 0.38 * easeInOut(fly));
+          tmpQ.setFromEuler(new THREE.Euler(2.4 + 0.6, 5, 0.4)).slerp(idQ, easeInOut(fly));
+          s.grp.quaternion.copy(tmpQ);
+          s.mat.uniforms.flash!.value = fly < 1 ? 0.06 * (1 - fly) : kick * 0.3;
+          s.mat.uniforms.bright!.value = fly < 1 ? 1.25 - 0.2 * fly : 1 + kick * 0.45;
+          if (fly < 1) {
+            trailFrom = s.grp.getWorldPosition(new THREE.Vector3());
+            trailT = fly;
+          }
+        }
+        if (L > 0 && !s.locked) {
+          s.locked = true;
+          o.onLock?.(i);
+        }
+        // A brief line of light along the new seams, then it's one stone again.
+        s.seamMat.opacity = L > 0 ? Math.exp(-L * 5) * 0.55 : 0;
+        flash = Math.max(flash, kick * 0.7, fly <= 0 && clock > A_BORN ? 0.4 * (1 - born) : 0);
+      });
     } else shards.forEach((s, i) => {
       const placed = s.grp.visible;
       const tt = placed && s.start !== null ? (clock - s.start) / FLY : 0;
@@ -498,6 +581,28 @@ export function createForge(o: ForgeOptions): Forge {
         spPos[i * 3 + 1] = tmpV.y + Math.cos(i * 78.233) * 0.06 * (1 - f);
         spPos[i * 3 + 2] = tmpV.z;
         spAlpha[i] = Math.sin(f * Math.PI) * 0.9;
+      } else if (arrive && clock > A_BORN && clock < A_FLY) {
+        // Light condensing into the new shard: specks spiral in from all round.
+        const sh = shards[animIdx]!;
+        const born = (clock - A_BORN) / (A_FLY - A_BORN);
+        const a = i * 2.399963 + clock * 3;
+        const r = (1 - born) * (0.5 + ((i * 0.618) % 1) * 0.9);
+        tmpV.set(Math.cos(a) * r, Math.sin(i * 1.7) * r * 0.6, Math.sin(a) * r).add(sh.born).applyMatrix4(gem.matrixWorld);
+        spPos[i * 3] = tmpV.x;
+        spPos[i * 3 + 1] = tmpV.y;
+        spPos[i * 3 + 2] = tmpV.z;
+        spAlpha[i] = Math.min(1, born * 4) * (0.6 + 0.4 * Math.sin(i + clock * 12));
+      } else if (arrive && trailFrom) {
+        // A comet tail along the flight path.
+        const lag = i / TR;
+        const sh = shards[animIdx]!;
+        const fp = Math.max(0, trailT - lag * 0.3);
+        const p = 1 - Math.pow(1 - easeInOut(fp), 1.6);
+        bez(sh, p, tmpV).applyMatrix4(gem.matrixWorld);
+        spPos[i * 3] = tmpV.x + Math.sin(i * 12.9898) * 0.05 * lag;
+        spPos[i * 3 + 1] = tmpV.y + Math.cos(i * 78.233) * 0.05 * lag;
+        spPos[i * 3 + 2] = tmpV.z;
+        spAlpha[i] = (1 - lag) * Math.min(1, (1 - trailT) * 6) * (fp > 0 ? 1 : 0);
       } else if (trailFrom && !gather) {
         const lag = i / TR;
         const shard = shards[animIdx]!;
@@ -520,8 +625,16 @@ export function createForge(o: ForgeOptions): Forge {
       } else spAlpha[i] = 0;
     }
     const fz = fuse > 0 ? fuse : -1;
+    const lz = arrive ? clock - A_LOCK : -1;
     for (let i = TR; i < SP; i++) {
-      if (fz > 0 && fz < 4) {
+      if (lz > 0 && lz < 2.2) {
+        // A ring of sparks thrown out round the gem's girdle when the shard snaps in.
+        const v = burst[i]!, k = 1 - Math.exp(-lz * 2.4);
+        spPos[i * 3] = v.x * k * 1.25;
+        spPos[i * 3 + 1] = v.y * k * 0.35 + lz * 0.12 + 0.05;
+        spPos[i * 3 + 2] = v.z * k * 1.25;
+        spAlpha[i] = Math.min(1, lz * 8) * (1 - lz / 2.2) * (0.5 + 0.5 * Math.sin(i * 3.1 + lz * 11) ** 2);
+      } else if (fz > 0 && fz < 4) {
         const v = burst[i]!, k = 1 - Math.exp(-fz * 1.1);
         spPos[i * 3] = v.x * k * 1.6;
         spPos[i * 3 + 1] = v.y * k * 1.2 + fz * 0.08;
@@ -536,16 +649,16 @@ export function createForge(o: ForgeOptions): Forge {
       forgedFired = true;
       o.onForged?.();
     }
-    if (bloom) bloom.strength = 0.32 + flash * 0.35 + (fz > 0 ? Math.exp(-fz * 1.6) * 0.9 : 0) + (trailFrom ? 0.15 : 0);
+    if (bloom) bloom.strength = 0.32 + flash * 0.35 + (fz > 0 ? Math.exp(-fz * 1.6) * 0.9 : 0) + (lz > 0 ? Math.exp(-lz * 2.5) * 0.55 : 0) + (trailFrom ? 0.15 : 0);
     haloMat.opacity = 0.08 + flash * 0.2 + (start === 3 && fuse > 0 ? 0.16 + Math.exp(-fz * 1.4) * 0.3 : start === 3 && fuseAt !== null && fuseAt < 0 ? 0.16 : 0);
-    ringMat.opacity = fz > 0 && fz < 2.4 ? (1 - fz / 2.4) * 0.8 : 0;
+    ringMat.opacity = fz > 0 && fz < 2.4 ? (1 - fz / 2.4) * 0.8 : lz > 0 && lz < 1.3 ? (1 - lz / 1.3) * 0.7 : 0;
     // Rays: a blaze at the moment of fusion, then a slow, quiet shine behind the finished gem.
     const done3 = start === 3 && (fz > 0 || (fuseAt !== null && fuseAt < 0));
-    rayMat.opacity = done3 ? 0.13 + (fz > 0 ? Math.exp(-fz * 1.3) * 0.75 : 0) : gather ? easeInOut((clock - G_CLOSE) / (G_FUSE - G_CLOSE)) * 0.12 : 0;
+    rayMat.opacity = done3 ? 0.13 + (fz > 0 ? Math.exp(-fz * 1.3) * 0.75 : 0) : gather ? easeInOut((clock - G_CLOSE) / (G_FUSE - G_CLOSE)) * 0.12 : lz > 0 ? Math.exp(-lz * 1.8) * 0.3 : 0;
     rayMat.rotation = clock * 0.12;
-    const rs = 6 * (fz > 0 ? 0.6 + 0.4 * (1 - Math.exp(-fz * 3)) : 1);
+    const rs = lz > 0 && !done3 ? 3 + 1.6 * (1 - Math.exp(-lz * 3)) : 6 * (fz > 0 ? 0.6 + 0.4 * (1 - Math.exp(-fz * 3)) : 1);
     rays.scale.set(rs, rs, 1);
-    ring.scale.setScalar(fz > 0 ? 1 + fz * 2.2 : 1);
+    ring.scale.setScalar(fz > 0 ? 1 + fz * 2.2 : lz > 0 ? 1 + (1 - Math.exp(-lz * 3)) * 1.6 : 1);
     if (composer) composer.render();
     else renderer.render(scene, cam);
   }
