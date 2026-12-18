@@ -204,3 +204,13 @@ export const ViewpointCover = lazyPart(() => import("./viewpoint/Cover"), "Viewp
 export const ViewpointGame = lazyPart(() => import("./viewpoint/ViewpointGame"), "ViewpointGame");
 export const RollCover = lazyPart(() => import("./roll/Cover"), "RollCover");
 export const RollGame = lazyPart(() => import("./roll/RollGame"), "RollGame");
+export const SpotCover = lazyPart(() => import("./spot/Cover"), "SpotCover");
+export const SpotGame = lazyPart(() => import("./spot/SpotGame"), "SpotGame");
+export const LookoutCover = lazyPart(() => import("./lookout/Cover"), "LookoutCover");
+export const LookoutGame = lazyPart(() => import("./lookout/LookoutGame"), "LookoutGame");
+export const PairUpCover = lazyPart(() => import("./pairup/Cover"), "PairUpCover");
+export const PairUpGame = lazyPart(() => import("./pairup/PairUpGame"), "PairUpGame");
+export const SameSameCover = lazyPart(() => import("./samesame/Cover"), "SameSameCover");
+export const SameSameGame = lazyPart(() => import("./samesame/SameSameGame"), "SameSameGame");
+export const StrayCover = lazyPart(() => import("./stray/Cover"), "StrayCover");
+export const StrayGame = lazyPart(() => import("./stray/StrayGame"), "StrayGame");

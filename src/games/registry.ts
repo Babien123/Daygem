@@ -39,6 +39,16 @@ import {
   ViewpointGame,
   RollCover,
   RollGame,
+  SpotCover,
+  SpotGame,
+  LookoutCover,
+  LookoutGame,
+  PairUpCover,
+  PairUpGame,
+  SameSameCover,
+  SameSameGame,
+  StrayCover,
+  StrayGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -295,6 +305,11 @@ import { reflectMeta } from "./reflect/meta";
 import { netMeta } from "./net/meta";
 import { viewpointMeta } from "./viewpoint/meta";
 import { rollMeta } from "./roll/meta";
+import { spotMeta } from "./spot/meta";
+import { lookoutMeta } from "./lookout/meta";
+import { pairUpMeta } from "./pairup/meta";
+import { sameSameMeta } from "./samesame/meta";
+import { strayMeta } from "./stray/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -407,6 +422,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...netMeta, status: "live", View: NetGame, Cover: NetCover },
   { ...viewpointMeta, status: "live", View: ViewpointGame, Cover: ViewpointCover },
   { ...rollMeta, status: "live", View: RollGame, Cover: RollCover },
+  { ...spotMeta, status: "live", View: SpotGame, Cover: SpotCover },
+  { ...lookoutMeta, status: "live", View: LookoutGame, Cover: LookoutCover },
+  { ...pairUpMeta, status: "live", View: PairUpGame, Cover: PairUpCover },
+  { ...sameSameMeta, status: "live", View: SameSameGame, Cover: SameSameCover },
+  { ...strayMeta, status: "live", View: StrayGame, Cover: StrayCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
