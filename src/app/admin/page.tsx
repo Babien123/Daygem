@@ -8,7 +8,9 @@ import { namedPlayers } from "@/server/accounts";
 import { ADMIN_COOKIE, adminData, adminToken, isAdminToken } from "@/server/admin";
 import { guestName } from "@/server/leaderboard";
 import { getDb } from "@/server/db/client";
+import { loadPicks, stockholmToday } from "@/server/daily-picks";
 import { AdminMarker } from "./AdminMarker";
+import { DailyPicker } from "./DailyPicker";
 import s from "./admin.module.css";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
@@ -31,7 +33,7 @@ function Login({ wrong }: { wrong: boolean }) {
   );
 }
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ wrong?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ wrong?: string; daily?: string }> }) {
   if (!adminToken()) notFound();
   const jar = await cookies();
   if (!isAdminToken(jar.get(ADMIN_COOKIE)?.value)) return <Login wrong={Boolean((await searchParams).wrong)} />;
@@ -46,6 +48,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     );
   }
   const { kpis: k, days, games, hours, latest } = await adminData(db);
+  await loadPicks(db, { fresh: true });
+  const dailyMessage = (await searchParams).daily;
   const names = await namedPlayers(db);
   const title = (id: string) => gameById(id)?.title ?? id;
   const categoryOf = (id: string) => gameById(id)?.category as CategoryId | undefined;
@@ -78,6 +82,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           What players do on Daygem, from the server. Days and times are Stockholm time. Practice plays are recorded from 18 Dec 2026, dailies from 17 Dec.
         </p>
       </div>
+
+      <DailyPicker today={stockholmToday()} message={dailyMessage} />
 
       <section className={s.stats} aria-label="Key numbers">
         <div className={s.stat}>
