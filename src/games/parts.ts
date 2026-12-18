@@ -164,3 +164,13 @@ export const TuneUpCover = lazyPart(() => import("./tuneup/Cover"), "TuneUpCover
 export const TuneUpGame = lazyPart(() => import("./tuneup/TuneUpGame"), "TuneUpGame");
 export const ImposterCover = lazyPart(() => import("./imposter/Cover"), "ImposterCover");
 export const ImposterGame = lazyPart(() => import("./imposter/ImposterGame"), "ImposterGame");
+export const PairsCover = lazyPart(() => import("./pairs/Cover"), "PairsCover");
+export const PairsGame = lazyPart(() => import("./pairs/PairsGame"), "PairsGame");
+export const RetraceCover = lazyPart(() => import("./retrace/Cover"), "RetraceCover");
+export const RetraceGame = lazyPart(() => import("./retrace/RetraceGame"), "RetraceGame");
+export const SeenItCover = lazyPart(() => import("./seenit/Cover"), "SeenItCover");
+export const SeenItGame = lazyPart(() => import("./seenit/SeenItGame"), "SeenItGame");
+export const RewindCover = lazyPart(() => import("./rewind/Cover"), "RewindCover");
+export const RewindGame = lazyPart(() => import("./rewind/RewindGame"), "RewindGame");
+export const SnapshotCover = lazyPart(() => import("./snapshot/Cover"), "SnapshotCover");
+export const SnapshotGame = lazyPart(() => import("./snapshot/SnapshotGame"), "SnapshotGame");

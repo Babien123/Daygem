@@ -1,4 +1,14 @@
 import {
+  PairsCover,
+  PairsGame,
+  RetraceCover,
+  RetraceGame,
+  SeenItCover,
+  SeenItGame,
+  RewindCover,
+  RewindGame,
+  SnapshotCover,
+  SnapshotGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -235,6 +245,11 @@ import { linkwordMeta } from "./linkword/meta";
 import { spellboundMeta } from "./spellbound/meta";
 import { blackoutMeta } from "./blackout/meta";
 import { blocksMeta } from "./blocks/meta";
+import { pairsMeta } from "./pairs/meta";
+import { retraceMeta } from "./retrace/meta";
+import { seenItMeta } from "./seenit/meta";
+import { rewindMeta } from "./rewind/meta";
+import { snapshotMeta } from "./snapshot/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -327,6 +342,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...lastOrdersMeta, status: "live", View: LastOrdersGame, Cover: LastOrdersCover },
   { ...tuneUpMeta, status: "live", View: TuneUpGame, Cover: TuneUpCover },
   { ...imposterMeta, status: "live", View: ImposterGame, Cover: ImposterCover },
+  { ...pairsMeta, status: "live", View: PairsGame, Cover: PairsCover },
+  { ...retraceMeta, status: "live", View: RetraceGame, Cover: RetraceCover },
+  { ...seenItMeta, status: "live", View: SeenItGame, Cover: SeenItCover },
+  { ...rewindMeta, status: "live", View: RewindGame, Cover: RewindCover },
+  { ...snapshotMeta, status: "live", View: SnapshotGame, Cover: SnapshotCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
