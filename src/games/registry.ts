@@ -1,4 +1,14 @@
 import {
+  CurrencyCover,
+  CurrencyGame,
+  FactOrFictionCover,
+  FactOrFictionGame,
+  BookshelfCover,
+  BookshelfGame,
+  LandmarksCover,
+  LandmarksGame,
+  PatentCover,
+  PatentGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -235,6 +245,11 @@ import { linkwordMeta } from "./linkword/meta";
 import { spellboundMeta } from "./spellbound/meta";
 import { blackoutMeta } from "./blackout/meta";
 import { blocksMeta } from "./blocks/meta";
+import { currencyMeta } from "./currency/meta";
+import { factOrFictionMeta } from "./factorfiction/meta";
+import { bookshelfMeta } from "./bookshelf/meta";
+import { landmarksMeta } from "./landmarks/meta";
+import { patentMeta } from "./patent/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -327,6 +342,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...lastOrdersMeta, status: "live", View: LastOrdersGame, Cover: LastOrdersCover },
   { ...tuneUpMeta, status: "live", View: TuneUpGame, Cover: TuneUpCover },
   { ...imposterMeta, status: "live", View: ImposterGame, Cover: ImposterCover },
+  { ...currencyMeta, status: "live", View: CurrencyGame, Cover: CurrencyCover },
+  { ...factOrFictionMeta, status: "live", View: FactOrFictionGame, Cover: FactOrFictionCover },
+  { ...bookshelfMeta, status: "live", View: BookshelfGame, Cover: BookshelfCover },
+  { ...landmarksMeta, status: "live", View: LandmarksGame, Cover: LandmarksCover },
+  { ...patentMeta, status: "live", View: PatentGame, Cover: PatentCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
