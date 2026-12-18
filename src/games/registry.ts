@@ -29,6 +29,16 @@ import {
   CodebreakGame,
   BridgesCover,
   BridgesGame,
+  PipesCover,
+  PipesGame,
+  ReflectCover,
+  ReflectGame,
+  NetCover,
+  NetGame,
+  ViewpointCover,
+  ViewpointGame,
+  RollCover,
+  RollGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -280,6 +290,11 @@ import { pixelsMeta } from "./pixels/meta";
 import { gridlockMeta } from "./gridlock/meta";
 import { codebreakMeta } from "./codebreak/meta";
 import { bridgesMeta } from "./bridges/meta";
+import { pipesMeta } from "./pipes/meta";
+import { reflectMeta } from "./reflect/meta";
+import { netMeta } from "./net/meta";
+import { viewpointMeta } from "./viewpoint/meta";
+import { rollMeta } from "./roll/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -387,6 +402,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...gridlockMeta, status: "live", View: GridlockGame, Cover: GridlockCover },
   { ...codebreakMeta, status: "live", View: CodebreakGame, Cover: CodebreakCover },
   { ...bridgesMeta, status: "live", View: BridgesGame, Cover: BridgesCover },
+  { ...pipesMeta, status: "live", View: PipesGame, Cover: PipesCover },
+  { ...reflectMeta, status: "live", View: ReflectGame, Cover: ReflectCover },
+  { ...netMeta, status: "live", View: NetGame, Cover: NetCover },
+  { ...viewpointMeta, status: "live", View: ViewpointGame, Cover: ViewpointCover },
+  { ...rollMeta, status: "live", View: RollGame, Cover: RollCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
