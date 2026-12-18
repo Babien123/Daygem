@@ -1,11 +1,57 @@
-.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--text-1); }
-.mark { flex: none; }
-.today { fill: var(--accent); }
-.word {
-  font-family: var(--font-display);
-  font-weight: 650;
-  font-size: 19px;
-  letter-spacing: -0.035em;
-  line-height: 1;
-  transform: translateY(-1px);
+.logo { display: inline-flex; color: var(--text-1); }
+.word { display: block; flex: none; overflow: visible; }
+
+.facet { transform-box: view-box; }
+.tl { fill: #9d90f8; }
+.tr { fill: #c3baff; }
+.br { fill: var(--accent); }
+.bl { fill: #5b4bd4; }
+.flash { fill: #c3baff; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.loz { transition: filter 0.6s ease; transform-box: fill-box; transform-origin: center; }
+
+/* Today's set is done: the stone glows. */
+.word[data-done] .loz { filter: drop-shadow(0 0 1.4px rgba(165, 151, 255, 0.95)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .facet { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+  /* Hovering the brand link opens the stone a little, like a jeweller's exploded view. */
+  :global(a:hover) > :global(.brand-logo) .facet,
+  :global(a:focus-visible) > :global(.brand-logo) .facet {
+    transform: translate(calc(var(--dx) * 0.28), calc(var(--dy) * 0.28));
+  }
+
+  /* Intro (once per visit): the four facets fly in and lock together. */
+  .word[data-state="intro"] .facet { animation: assemble 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; }
+  .word[data-state="intro"] .tr { animation-delay: 0.06s; }
+  .word[data-state="intro"] .br { animation-delay: 0.12s; }
+  .word[data-state="intro"] .bl { animation-delay: 0.18s; }
+  .word[data-state="intro"] .loz { animation: settle 1s ease both; }
+
+  /* Today's set completed: bigger flight, a spin and a flash. */
+  .word[data-state="forge"] .facet { animation: assemble-big 1.1s cubic-bezier(0.2, 0.9, 0.25, 1.2) both; }
+  .word[data-state="forge"] .loz { animation: settle-spin 1.4s cubic-bezier(0.3, 0.9, 0.3, 1) both; }
+  .word[data-state="forge"] .flash { animation: flash 1.4s ease-out both; }
+}
+
+@keyframes assemble {
+  0% { transform: translate(calc(var(--dx) * 2.2), calc(var(--dy) * 2.2)) scale(0.6); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes assemble-big {
+  0% { transform: translate(calc(var(--dx) * 4), calc(var(--dy) * 4)) rotate(40deg) scale(0.4); opacity: 0; }
+  55% { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes settle { from { transform: none; } to { transform: none; } }
+@keyframes settle-spin {
+  0% { transform: rotate(-90deg) scale(0.8); }
+  70% { transform: rotate(8deg) scale(1.15); }
+  100% { transform: none; }
+}
+@keyframes flash {
+  0%, 55% { opacity: 0; transform: scale(0.3); }
+  70% { opacity: 0.55; }
+  100% { opacity: 0; transform: scale(1.6); }
 }
