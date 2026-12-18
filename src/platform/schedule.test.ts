@@ -3,7 +3,10 @@ import { CATEGORIES } from "./categories";
 import { DAILY_POOL } from "./daily-pool";
 import { LIVE_GAMES } from "@/games/registry";
 import { gamesForPuzzle, setForPuzzle } from "./schedule";
-import { dateKeyForPuzzle, nextThemeDay, puzzlesOfWeek, themeFor, THEME_ORDER, weekdayOf, weekOf } from "./theme";
+import { dateKeyForPuzzle, nextThemeDay, puzzlesOfWeek, themeFor, themeRotationFor, THEME_ORDER, weekdayOf, weekOf } from "./theme";
+import { FIXED_DAILY, fixedTrioFor } from "./fixed-daily";
+import { dailySetFor, puzzleNumberFor, themeSetFor } from "./daily";
+import { DAILY_GAMES } from "@/games/registry";
 
 describe("daily pool", () => {
   it("only names live games, with enough for the featured slots", () => {
@@ -15,9 +18,8 @@ describe("daily pool", () => {
   });
   it("ordinary days only use pool games, never repeat a category, and always have a geography game", () => {
     for (let p = 1; p < 300; p++) {
-      const { slots, theme } = setForPuzzle(p);
-      if (theme) continue;
-      const ids = slots.map((s) => s.gameId!);
+      if (themeRotationFor(p)) continue;
+      const ids = dailySetFor(p, DAILY_GAMES).map((s) => s.gameId!);
       expect(ids.every((id) => DAILY_POOL.includes(id))).toBe(true);
       const cats = ids.map((id) => LIVE_GAMES.find((g) => g.id === id)!.category);
       expect(new Set(cats).size).toBe(3);
@@ -37,21 +39,50 @@ describe("theme days", () => {
     expect(puzzlesOfWeek(2)).toEqual([0, 1, 2, 3, 4, 5, 6]);
   });
   it("is every Sunday, cycling through every category", () => {
-    expect(themeFor(6)).toBe(THEME_ORDER[0]);
-    expect(themeFor(13)).toBe(THEME_ORDER[1]);
-    expect(themeFor(5)).toBeNull();
-    expect(nextThemeDay(2)).toEqual({ puzzle: 6, category: THEME_ORDER[0] });
+    expect(themeRotationFor(6)).toBe(THEME_ORDER[0]);
+    expect(themeRotationFor(13)).toBe(THEME_ORDER[1]);
+    expect(themeRotationFor(5)).toBeNull();
     expect(new Set(THEME_ORDER).size).toBe(CATEGORIES.length);
   });
   it("fills all three slots with different games of the theme", () => {
     for (let k = 0; k < 26; k++) {
       const p = 6 + 7 * k;
-      const { slots, theme } = setForPuzzle(p);
-      const ids = gamesForPuzzle(p);
+      const theme = themeRotationFor(p)!;
+      const slots = themeSetFor(p, theme, LIVE_GAMES);
+      const ids = slots.map((s) => s.gameId!);
       expect(ids).toHaveLength(3);
       expect(new Set(ids).size).toBe(3);
       for (const id of ids) expect(LIVE_GAMES.find((g) => g.id === id)!.category).toBe(theme);
       expect(slots.every((s) => s.seed === `daily:${p}:${s.gameId}`)).toBe(true);
     }
+  });
+});
+
+describe("fixed Daily Set", () => {
+  const from = puzzleNumberFor(FIXED_DAILY.from);
+  const cat = (id: string) => LIVE_GAMES.find((g) => g.id === id)?.category;
+  it("only names live games, geography then memory then reaction", () => {
+    const trios = [...FIXED_DAILY.trios, ...Object.values(FIXED_DAILY.overrides)];
+    for (const t of trios) {
+      for (const id of t) expect(cat(id), id).toBeDefined();
+      expect(new Set(t).size).toBe(3);
+    }
+    for (const t of FIXED_DAILY.trios) expect(t.map(cat)).toEqual(["geography", "memory", "reaction"]);
+  });
+  it("starts 2026-12-18 with Outline, Echo, Flinch and alternates with Shape Rush, Afterimage, Pop", () => {
+    expect(from).toBe(4);
+    expect(gamesForPuzzle(4)).toEqual(["outline", "echo", "flinch"]);
+    expect(gamesForPuzzle(5)).toEqual(["shaperush", "afterimage", "pop"]);
+    expect(gamesForPuzzle(6)).toEqual(["outline", "echo", "flinch"]);
+    expect(gamesForPuzzle(7)).toEqual(["shaperush", "afterimage", "pop"]);
+    const { slots, theme } = setForPuzzle(6); // a Sunday: no theme while the fixed set is on
+    expect(theme).toBeNull();
+    expect(themeFor(6)).toBeNull();
+    expect(nextThemeDay(4)).toBeNull();
+    expect(slots.every((s) => s.seed === `daily:6:${s.gameId}`)).toBe(true);
+  });
+  it("leaves the days before it as they were", () => {
+    expect(fixedTrioFor(3)).toBeNull();
+    expect(gamesForPuzzle(3)).toEqual(dailySetFor(3, DAILY_GAMES).map((s) => s.gameId));
   });
 });
