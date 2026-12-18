@@ -1,4 +1,5 @@
 import { SITE } from "./config";
+import { fixedTrioFor } from "./fixed-daily";
 import type { CategoryId } from "./types";
 
 /**
@@ -39,17 +40,24 @@ export function puzzlesOfWeek(puzzle: number): number[] {
   return Array.from({ length: 7 }, (_, i) => puzzle - wd + i);
 }
 
-/** The theme category for a puzzle, or null on ordinary days. */
+/** The theme category for a puzzle, or null on ordinary days (and while the fixed Daily Set is on). */
 export function themeFor(puzzle: number): CategoryId | null {
+  if (fixedTrioFor(puzzle, dateKeyForPuzzle(puzzle))) return null;
+  return themeRotationFor(puzzle);
+}
+
+/** The theme a Sunday would get from the weekly rotation, ignoring the fixed Daily Set. */
+export function themeRotationFor(puzzle: number): CategoryId | null {
   if (weekdayOf(puzzle) !== THEME_WEEKDAY) return null;
   const k = weekOf(puzzle) - weekOf(1);
   return THEME_ORDER[((k % THEME_ORDER.length) + THEME_ORDER.length) % THEME_ORDER.length]!;
 }
 
-/** The next theme day on or after `puzzle`. */
-export function nextThemeDay(puzzle: number): { puzzle: number; category: CategoryId } {
-  for (let p = puzzle; ; p++) {
+/** The next theme day on or after `puzzle` (within a year), or null while the fixed Daily Set replaces them. */
+export function nextThemeDay(puzzle: number): { puzzle: number; category: CategoryId } | null {
+  for (let p = puzzle; p < puzzle + 400; p++) {
     const c = themeFor(p);
     if (c) return { puzzle: p, category: c };
   }
+  return null;
 }
