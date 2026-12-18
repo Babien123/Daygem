@@ -1,8 +1,5 @@
 import { dailySeed, type DailySlot, puzzleNumberFor } from "./daily";
-<<<<<<< HEAD
 import { pickFor } from "./daily-picks";
-=======
->>>>>>> origin/main
 
 /**
  * FIXED DAILY SET (Gustav, 2026-12-18). While this is on, the Daily Set is hand-picked instead of
@@ -13,10 +10,7 @@ import { pickFor } from "./daily-picks";
  *   - `overrides`  pin a specific date (YYYY-MM-DD) to its own trio; wins over `trios`.
  *   - `enabled`    set to false to go back to the automatic rotation (daily-pool.ts).
  * Dates before `from` keep the set they had, so old results and leaderboards stay valid.
-<<<<<<< HEAD
  * The admin page can also pick a date's three games without code (daily-picks.ts); those win over this file.
-=======
->>>>>>> origin/main
  * Every id must be a live game; a unit test checks this.
  */
 export const FIXED_DAILY = {
@@ -31,15 +25,10 @@ export const FIXED_DAILY = {
 
 const FROM_PUZZLE = puzzleNumberFor(FIXED_DAILY.from);
 
-<<<<<<< HEAD
 /** The hand-picked trio for a puzzle (admin page, then this file), or null when the automatic rotation applies. */
 export function fixedTrioFor(puzzle: number, dateKey?: string): readonly string[] | null {
   const picked = dateKey ? pickFor(dateKey) : undefined;
   if (picked) return picked;
-=======
-/** The fixed trio for a puzzle, or null when the automatic rotation applies. */
-export function fixedTrioFor(puzzle: number, dateKey?: string): readonly string[] | null {
->>>>>>> origin/main
   if (!FIXED_DAILY.enabled || puzzle < FROM_PUZZLE) return null;
   const pinned = dateKey ? FIXED_DAILY.overrides[dateKey] : undefined;
   if (pinned) return pinned;
