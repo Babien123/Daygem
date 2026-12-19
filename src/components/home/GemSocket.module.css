@@ -1,0 +1,78 @@
+.socket {
+  --glow: #8b7cf6;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 78px;
+  padding: 9px 14px 9px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--line-2);
+  background:
+    radial-gradient(180px 90px at 38px 50%, color-mix(in srgb, var(--glow) 13%, transparent), transparent 70%),
+    var(--surface-1);
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 200ms, transform 120ms;
+}
+.socket:hover { border-color: var(--line-3); }
+.socket:active { transform: scale(0.99); }
+.socket:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+.socket[data-ready] {
+  border-color: color-mix(in srgb, var(--glow) 55%, transparent);
+  background:
+    radial-gradient(260px 120px at 38px 50%, color-mix(in srgb, var(--glow) 24%, transparent), transparent 72%),
+    var(--surface-1);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 16%, transparent), 0 14px 34px -18px var(--glow);
+}
+.art { flex: none; display: grid; place-items: center; width: 58px; height: 58px; }
+.text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.text b { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+.text small { font-size: 13px; color: var(--text-2); line-height: 1.3; }
+.slots { flex: none; display: flex; gap: 6px; }
+.slots i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px dashed color-mix(in srgb, var(--glow) 42%, transparent);
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: color-mix(in srgb, var(--glow) 70%, var(--text-3));
+  transition: border-color 300ms, background-color 300ms;
+}
+.slots i[data-on] { border-style: solid; border-color: color-mix(in srgb, var(--glow) 60%, transparent); background: color-mix(in srgb, var(--glow) 14%, transparent); }
+.slots em {
+  width: 11px;
+  height: 11px;
+  border-radius: 2.5px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff, var(--glow) 46%, color-mix(in srgb, var(--glow) 55%, #000));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--glow) 70%, transparent);
+}
+/* A shard has just dropped in: one ring, one flash. */
+.slots i[data-landed]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 11px;
+  border: 1.5px solid var(--glow);
+  animation: ring 700ms cubic-bezier(.2, .8, .2, 1) both;
+}
+.slots i[data-landed] em { animation: land 420ms cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes ring { from { opacity: 0.9; transform: scale(0.8); } to { opacity: 0; transform: scale(1.9); } }
+@keyframes land { from { transform: rotate(45deg) scale(1.9); filter: brightness(2.2); } to { transform: rotate(45deg) scale(1); filter: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .slots i[data-landed]::after, .slots i[data-landed] em { animation: none; }
+  .slots i[data-landed]::after { display: none; }
+}
+@media (max-width: 359px) {
+  .text small { display: none; }
+}

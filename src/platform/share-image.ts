@@ -1,6 +1,7 @@
 "use client";
 
 import { WORD } from "@/components/layout/logo-paths";
+import { bucketOf, placementText, type Placement } from "./rank";
 import { compactRounds } from "./share";
 import type { RoundOutcome } from "./types";
 
@@ -31,6 +32,11 @@ export interface CardData {
   hook?: string;
   /** Where to play, shown under the hook. */
   link?: string | null;
+  /**
+   * One game's card: the place this run earned, drawn as the main motif exactly as on the results
+   * screen ("12th place · out of 248 players", with the crowd's curve and your needle when there is one).
+   */
+  place?: { placement: Placement; title: string; score: number };
 }
 
 const W = 1080;
@@ -149,9 +155,55 @@ export async function drawShareCard(data: CardData): Promise<HTMLCanvasElement> 
     c.textBaseline = "alphabetic";
   }
 
-  // Rows
-  const top = 440;
-  const rowH = Math.min(210, (H - top - 420) / Math.max(1, data.rows.length));
+  // The place, as on the results screen: label, the big ordinal, who it is out of, and the crowd's curve.
+  let top = 440;
+  if (data.place) {
+    const pt = placementText(data.place.placement, data.place.title);
+    const gold = pt.tier === "gold";
+    c.fillStyle = TEXT3;
+    c.font = `500 26px ${SANS}`;
+    c.fillText(pt.label.replace(/^Your/, "My").toUpperCase().split("").join("\u200a"), 84, 462);
+    const hg = c.createLinearGradient(0, 470, 0, 580);
+    hg.addColorStop(0.25, gold ? "#fff6d8" : "#ffffff");
+    hg.addColorStop(1, gold ? "#f0c866" : "#cdc4ff");
+    c.fillStyle = hg;
+    c.font = `800 118px ${DISPLAY}`;
+    c.fillText(fitText(c, pt.headline.replace(/^Your/, "My"), W - 168), 78, 574);
+    if (pt.sub) {
+      c.fillStyle = TEXT2;
+      c.font = `500 34px ${SANS}`;
+      c.fillText(fitText(c, `${pt.sub.before}${pt.sub.strong}${pt.sub.after}`, W - 168), 84, 628);
+    }
+    top = 672;
+    const d = data.place.placement.kind === "today" && pt.crowd ? data.place.placement.dist : null;
+    if (d) {
+      const x0 = 84, w = W - 168, base = 768, hMax = 90;
+      const n = d.counts.length, gap = 6, bw = (w - gap * (n - 1)) / n;
+      const max = Math.max(1, ...d.counts);
+      const mine = bucketOf(d, data.place.score);
+      d.counts.forEach((cnt, i) => {
+        const bh = cnt === 0 && i !== mine ? 0 : Math.max(i === mine ? 12 : 6, (cnt / max) * hMax);
+        if (!bh) return;
+        rr(c, x0 + i * (bw + gap), base - bh, bw, bh, Math.min(6, bw / 3));
+        c.fillStyle = i === mine ? (gold ? "#f0c866" : ACCENT) : "#322f47";
+        c.fill();
+      });
+      // The needle on your bar.
+      const nx = x0 + mine * (bw + gap) + bw / 2;
+      c.strokeStyle = "rgba(255,255,255,0.85)";
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(nx, 668);
+      c.lineTo(nx, base - 14);
+      c.stroke();
+      c.fillStyle = "#ffffff";
+      c.beginPath();
+      c.arc(nx, 668, 7, 0, Math.PI * 2);
+      c.fill();
+      top = 786;
+    }
+  }
+  const rowH = data.place ? 178 : Math.min(210, (H - top - 420) / Math.max(1, data.rows.length));
   data.rows.forEach((row, i) => {
     const y = top + i * rowH;
     rr(c, 84, y, W - 168, rowH - 24, 28);

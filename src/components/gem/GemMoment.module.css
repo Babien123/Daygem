@@ -1,0 +1,39 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(70% 46% at 50% 38%, color-mix(in srgb, var(--glow) 16%, transparent), transparent 70%),
+    #08080b;
+  animation: in 260ms linear both;
+}
+.panel {
+  width: 100%;
+  max-width: 440px;
+  min-height: min(100%, 720px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(28px, env(safe-area-inset-top)) 20px max(22px, env(safe-area-inset-bottom));
+  text-align: center;
+  outline: none;
+}
+.eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3); }
+.stage { width: min(78vw, 300px); margin: auto 0 0; }
+.words { margin: 8px 0 auto; min-height: 84px; opacity: 0; transform: translateY(8px); transition: opacity 500ms cubic-bezier(.2, .8, .2, 1), transform 500ms cubic-bezier(.2, .8, .2, 1); }
+.scrim[data-done] .words { opacity: 1; transform: none; }
+.title { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 9vw, 40px); line-height: 1.05; letter-spacing: -0.04em; }
+.sub { margin-top: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 13px; border-radius: 999px; border: 1px solid var(--line-2); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
+/* A flawless gem: gold edge and one sheen across the label. */
+.sub[data-flawless] { border-color: rgba(240, 200, 102, 0.6); color: #f6dfa2; background: linear-gradient(100deg, transparent 40%, rgba(240, 200, 102, 0.28) 50%, transparent 60%) 120% 0 / 250% 100% no-repeat, rgba(240, 200, 102, 0.07); }
+.scrim[data-done] .sub[data-flawless] { animation: sheen 1300ms cubic-bezier(.2, .8, .2, 1) 300ms both; }
+.actions { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.go { width: 100%; height: 56px; border-radius: 17px; font-size: 18px; }
+@keyframes in { from { opacity: 0; } }
+@keyframes sheen { to { background-position: -40% 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .words { transition: opacity 200ms linear; transform: none; }
+  .scrim[data-done] .sub[data-flawless] { animation: none; }
+}

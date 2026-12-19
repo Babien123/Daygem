@@ -12,3 +12,8 @@
 .tab[aria-current="page"] { background: var(--surface-3); color: var(--text-1); box-shadow: var(--shadow-1); }
 .leagues { color: var(--text-2); font-size: var(--text-sm); }
 .leagues:hover { color: var(--text-1); }
+
+@media (max-width: 760px) {
+  .head { gap: 6px; margin-bottom: 18px; }
+  .lead { font-size: var(--text-sm); }
+}

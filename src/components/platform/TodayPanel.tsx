@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import { usePhone } from "@/components/mobile/usePhone";
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
 import { Snowflake } from "@/components/ui/Glyphs";
 import { StreakFlame } from "@/components/ui/StreakFlame";
@@ -28,6 +29,8 @@ export function TodayPanel({ headingLevel = 1, compact = false, hero = false }: 
   const results = useResults();
   const st = useStreak();
   const league = useLeague();
+  // Phones always get the slim row cards.
+  const phone = usePhone();
   const H = headingLevel === 1 ? "h1" : "h2";
   const puzzle = daily?.puzzle;
   // Ranked on the whole day's form, so it stays put; computed only from earlier days.
@@ -164,7 +167,7 @@ export function TodayPanel({ headingLevel = 1, compact = false, hero = false }: 
       <DailyStrip slots={daily.slots} />
       <div className={s.grid}>
         {daily.slots.map((slot) => (
-          <DailyChallengeCard key={slot.index} slot={slot} level={headingLevel === 1 ? 2 : 3} compact={compact} flag={flag(slot.game?.id)} />
+          <DailyChallengeCard key={slot.index} slot={slot} level={headingLevel === 1 ? 2 : 3} compact={compact || phone} flag={flag(slot.game?.id)} />
         ))}
       </div>
     </section>

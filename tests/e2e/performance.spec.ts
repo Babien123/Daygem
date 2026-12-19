@@ -8,7 +8,8 @@ test("explore shows every cover as an image, without loading cover code", async 
     if (r.resourceType() === "script") scripts.push(r.url());
   });
   await page.goto("/explore");
-  const covers = page.locator('img[src^="/covers/"]');
+  // Phones get shelves and wider screens a grid; only one of them is shown.
+  const covers = page.locator('img[src^="/covers/"]:visible');
   await expect(covers.first()).toBeVisible();
   expect(await covers.count()).toBeGreaterThan(40);
   // The first cover really loads and is an SVG drawing.

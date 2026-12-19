@@ -7,6 +7,9 @@
  * channel (fire). The ray also passes through a seeded 3D noise field inside the stone (silk, clouds and
  * tiny glints) that rotates with the gem, so the inside reads as deep and textured instead of flat.
  *
+ * Shards meet on solid cut faces (no hollow shells), missing shards are dark smoky glass with the same
+ * facets, and there are no outlines or wireframes anywhere: joins show only as light from inside.
+ *
  * Only imported dynamically (results screen, image script), so three.js never lands in the main bundle.
  */
 import * as THREE from "three";
@@ -30,7 +33,7 @@ export const STONES: Record<GemId, { tint: string; deep: string; disp: number; s
 const vert = /* glsl */ `varying vec3 vL;void main(){vL=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 
 const frag = /* glsl */ `
-uniform samplerCube env;uniform vec3 tint;uniform vec3 deep;uniform float disp,flash,bright,ghost,silk,seed;uniform vec3 camL;uniform mat3 rotW;
+uniform samplerCube env;uniform vec3 tint;uniform vec3 deep;uniform float disp,flash,bright,ghost,silk,seed,seam,frost;uniform vec2 seamA;uniform vec3 camL;uniform mat3 rotW;
 varying vec3 vL;
 const float STEP=6.2831853/32.;
 vec3 pav(float phi){float q=(floor(phi/STEP)+.5)*STEP;return normalize(vec3(cos(q)*.88,-.78,sin(q)*.88));}
@@ -80,8 +83,15 @@ void main(){
   col*=.9+.22*hash(floor(N*37.)+seed);
   float fres=.04+.96*pow(1.-ndv,5.);
   col=mix(col,refl*mix(vec3(1.),tint,.3)*.8,fres)+refl*.035;
+  // A newborn shard: frost glittering across the facets before it clears.
+  col+=frost*(vec3(.82,.92,1.)*(.1+pow(noise(vL*9.+seed*3.),4.)*1.1+step(.972,hash(floor(vL*46.)+seed))*1.6));
   col=col*bright+flash*vec3(1.);
-  if(ghost>.5){col=deep*.22+refl*.03+tint*.014+tint*cloud*.02;}
+  // Missing shards are dark smoky glass with the same facets: the stone's shape always shows.
+  if(ghost>.5){col=deep*.2+tint*.016+tint*cloud*.025+min(refl,vec3(1.))*(.02+.1*fres)+flash*tint;}
+  // Light leaking along the cut faces where shards meet (never an outline: it falls off into the stone).
+  float pa=atan(vL.z,vL.x),pr=length(vL.xz);
+  float sd=min(abs(sin(pa-seamA.x)),abs(sin(pa-seamA.y)))*pr;
+  col+=mix(tint,vec3(1.),.4)*seam*(exp(-sd*26.)*.55+exp(-sd*7.)*.07);
   gl_FragColor=vec4(col,1.);
 }`;
 
@@ -90,8 +100,17 @@ export interface ForgeOptions {
   gem: GemId;
   /** Shards in place at the start (0-3). */
   shards: number;
-  /** Fly the last of `shards` in (and forge the gem when it's the third). */
+  /**
+   * The moment to play with the last of `shards`:
+   *   "shard"  it condenses out of light, flies in on an arc and locks (about 2.2 s)
+   *   "fuse"   the third arrives, all three drift apart, charge, and close into one stone (about 3.6 s)
+   * Left out, the gem just turns.
+   */
+  animate?: "shard" | "fuse" | null;
+  /** Older name for `animate`: true plays "fuse" for the third shard and "shard" otherwise. */
   animateLast?: boolean;
+  /** Called at each beat of the moment, for sound and haptics. */
+  onPhase?: (phase: ForgePhase) => void;
   bloom?: boolean;
   /** Transparent background (for still images). */
   transparent?: boolean;
@@ -114,7 +133,14 @@ export interface ForgeOptions {
   onLock?: (index: number) => void;
 }
 
+export type ForgePhase = "born" | "fly" | "lock" | "charge" | "close" | "fuse" | "done";
+
+/** How long each moment runs, in seconds. */
+export const MOMENT_SECONDS = { shard: 2.2, fuse: 3.6 } as const;
+
 export interface Forge {
+  /** Jump the moment to its end state (the gem keeps turning). */
+  skip(): void;
   /** Stop drawing (e.g. while a dialog covers it) and carry on later where it left off. */
   setPaused(paused: boolean): void;
   /** Freeze the clock at t seconds since start and draw (deterministic, for tests and stills). */
@@ -123,7 +149,6 @@ export interface Forge {
   dispose(): void;
 }
 
-const FLY = 1.6;
 const TAU = Math.PI * 2;
 const ease = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 4));
 const easeInOut = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -157,7 +182,26 @@ function brilliantShards(): THREE.BufferGeometry[] {
     L.push([g0, b0, bm], [g0, bm, gm], [gm, bm, b1], [gm, b1, g1]);
     L.push([b0, pm, bm], [bm, pm, b1], [b0, p0, pm], [pm, p1, b1], [p0, cul, pm], [pm, cul, p1], [p0, pm, p1]);
   }
-  return tri.map((list) => {
+  // The cut faces where shards meet, so a shard on its own is solid, not an open shell.
+  // Each is the stone's profile in the plane of the cut, fanned from a point inside it.
+  const caps: { a: number; out: number }[][] = [[], [], []];
+  for (let k = 0; k < 3; k++) {
+    caps[k]!.push({ a: (k * N) / 3 * step, out: -1 }, { a: ((k + 1) * N) / 3 * step, out: 1 });
+  }
+  const capTris = (a: number, out: number) => {
+    const prof: [number, number][] = [[0, tY], [tR, tY], [1, gT], [1, gB], [0.42, -0.5], [0, cY]];
+    const c = P(0.38, -0.12, a);
+    const pts = prof.map(([r, y]) => P(r, y, a));
+    const nOut = new THREE.Vector3(-Math.sin(a) * out, 0, Math.cos(a) * out);
+    const res: THREE.Vector3[][] = [];
+    for (let i = 0; i < pts.length; i++) {
+      const p0 = pts[i]!, p1 = pts[(i + 1) % pts.length]!;
+      const n = new THREE.Vector3().subVectors(p0, c).cross(new THREE.Vector3().subVectors(p1, c));
+      res.push(n.dot(nOut) >= 0 ? [c, p0, p1] : [c, p1, p0]);
+    }
+    return res;
+  };
+  return tri.map((list, k) => {
     const pos: number[] = [];
     for (const [a, b, c] of list) {
       const n = new THREE.Vector3().subVectors(b!, a!).cross(new THREE.Vector3().subVectors(c!, a!));
@@ -166,6 +210,7 @@ function brilliantShards(): THREE.BufferGeometry[] {
       if (n.dot(out) < 0) pos.push(a!.x, a!.y, a!.z, c!.x, c!.y, c!.z, b!.x, b!.y, b!.z);
       else pos.push(a!.x, a!.y, a!.z, b!.x, b!.y, b!.z, c!.x, c!.y, c!.z);
     }
+    for (const { a, out } of caps[k]!) for (const [x, y, z] of capTris(a, out)) pos.push(x!.x, x!.y, x!.z, y!.x, y!.y, y!.z, z!.x, z!.y, z!.z);
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     return g;
@@ -266,164 +311,389 @@ export function createForge(o: ForgeOptions): Forge {
   ring.position.y = 0.04;
   scene.add(ring);
   disposables.push(haloTex, haloMat, ringGeo, ringMat);
+  // Light rays that blaze out when the gem is forged and keep turning slowly behind it.
+  const rayCanvas = document.createElement("canvas");
+  rayCanvas.width = rayCanvas.height = 512;
+  {
+    const g = rayCanvas.getContext("2d")!;
+    g.translate(256, 256);
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * TAU + (i % 2 ? 0.08 : 0);
+      const len = i % 3 === 0 ? 250 : i % 3 === 1 ? 190 : 150;
+      const wid = i % 3 === 0 ? 0.07 : 0.045;
+      const grad = g.createLinearGradient(0, 0, Math.cos(a) * len, Math.sin(a) * len);
+      grad.addColorStop(0, "rgba(255,255,255,0.9)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(Math.cos(a - wid) * len, Math.sin(a - wid) * len);
+      g.lineTo(Math.cos(a + wid) * len, Math.sin(a + wid) * len);
+      g.closePath();
+      g.fill();
+    }
+  }
+  const rayTex = new THREE.CanvasTexture(rayCanvas);
+  const rayMat = new THREE.SpriteMaterial({ map: rayTex, color: glowCol, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const rays = new THREE.Sprite(rayMat);
+  rays.scale.set(6, 6, 1);
+  rays.position.set(0, -0.15, -1.5);
+  if (!o.transparent) scene.add(rays);
+  disposables.push(rayTex, rayMat);
+
+  // A soft point of light: the mote a shard condenses from, and the white of the fusing flash.
+  const moteTex = radialTexture([[0, "rgba(255,255,255,1)"], [0.18, "rgba(255,255,255,.75)"], [0.5, "rgba(255,255,255,.14)"], [1, "rgba(255,255,255,0)"]], 128);
+  const moteMat = new THREE.SpriteMaterial({ map: moteTex, color: glowCol, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+  const mote = new THREE.Sprite(moteMat);
+  scene.add(mote);
+  disposables.push(moteTex, moteMat);
 
   const gem = new THREE.Group();
   scene.add(gem);
   const geos = brilliantShards();
+  const SECTOR = TAU / 3;
   const shards = geos.map((geo, k) => {
     const mat = mkMat(false), gmat = mkMat(true);
+    for (const m of [mat, gmat]) {
+      m.uniforms.seam = { value: 0 };
+      m.uniforms.frost = { value: 0 };
+      m.uniforms.seamA = { value: new THREE.Vector2(k * SECTOR, (k + 1) * SECTOR) };
+    }
     const grp = new THREE.Group();
     const mesh = new THREE.Mesh(geo, mat);
     hook(mesh, mat);
     grp.add(mesh);
-    const edges = new THREE.EdgesGeometry(geo, 20);
-    const seamMat = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
-    grp.add(new THREE.LineSegments(edges, seamMat));
     const ghostMesh = new THREE.Mesh(geo, gmat);
     hook(ghostMesh, gmat);
-    const ghostEdgeMat = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.05, depthWrite: false });
-    ghostMesh.add(new THREE.LineSegments(edges, ghostEdgeMat));
     gem.add(ghostMesh);
     grp.visible = false;
     gem.add(grp);
-    disposables.push(geo, edges, seamMat, ghostEdgeMat);
-    // Where it flies in from: high and wide on its own side, spiralling down onto the gem.
-    const ang = (k + 0.5) * (TAU / 3);
-    const from = new THREE.Vector3(Math.cos(ang) * 4.6, 2.4, Math.sin(ang) * 4.6);
-    const fromQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(2.2 * (k - 1) + 1.1, 2.6 + k, 1.4 - k));
-    return { grp, mat, seamMat, ghostMesh, from, fromQ, start: null as number | null, locked: false };
+    disposables.push(geo);
+    const ang = (k + 0.5) * SECTOR;
+    /** Straight out of the stone through the middle of this shard. */
+    const out = new THREE.Vector3(Math.cos(ang), 0, Math.sin(ang));
+    // How it tumbles before it finds its place.
+    const tumble = new THREE.Quaternion().setFromEuler(new THREE.Euler(1.9 + k * 0.7, 2.4 - k, 0.9 + k * 0.5));
+    return { grp, mat, gmat, ghostMesh, out, tumble };
   });
 
-  // Sparkles: a trail behind the flying shard, and a burst when the gem is forged.
-  const SP = 90;
+  // Sparks: a thin trail behind a flying shard (first TR points) and a burst when the gem fuses.
+  const SP = 76, TR = 40;
   const spGeo = new THREE.BufferGeometry();
   const spPos = new Float32Array(SP * 3);
   const spAlpha = new Float32Array(SP);
   spGeo.setAttribute("position", new THREE.BufferAttribute(spPos, 3));
   spGeo.setAttribute("alpha", new THREE.BufferAttribute(spAlpha, 1));
   const dotTex = radialTexture([[0, "#fff"], [0.2, "rgba(255,255,255,.8)"], [1, "rgba(255,255,255,0)"]], 64);
-  const spMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: { map: { value: dotTex }, color: { value: glowCol }, size: { value: 34 * renderer.getPixelRatio() } },
-    vertexShader: "attribute float alpha;varying float a;uniform float size;void main(){a=alpha;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=size*(.6+alpha*.6)/-mv.z;gl_Position=projectionMatrix*mv;}",
-    fragmentShader: "uniform sampler2D map;uniform vec3 color;varying float a;void main(){gl_FragColor=vec4(color,1.)*texture2D(map,gl_PointCoord)*a;}",
-  });
-  const points = new THREE.Points(spGeo, spMat);
+  const pointsMat = (size: number) => {
+    const m = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { map: { value: dotTex }, color: { value: glowCol }, size: { value: size * renderer.getPixelRatio() } },
+      vertexShader: "attribute float alpha;varying float a;uniform float size;void main(){a=alpha;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=size*(.55+alpha*.6)/-mv.z;gl_Position=projectionMatrix*mv;}",
+      fragmentShader: "uniform sampler2D map;uniform vec3 color;varying float a;void main(){gl_FragColor=vec4(color,1.)*texture2D(map,gl_PointCoord)*a;}",
+    });
+    disposables.push(m);
+    return m;
+  };
+  const points = new THREE.Points(spGeo, pointsMat(26));
   points.frustumCulled = false;
   scene.add(points);
-  disposables.push(spGeo, dotTex, spMat);
+  disposables.push(spGeo, dotTex);
   const burst = Array.from({ length: SP }, (_, i) => {
-    const a = (i * 2.399963) % TAU, e = ((i * 0.618) % 1) - 0.35, s = 0.7 + ((i * 0.37) % 1) * 1.3;
-    return new THREE.Vector3(Math.cos(a) * s, e * s * 1.1, Math.sin(a) * s);
+    const a = (i * 2.399963) % TAU, e = ((i * 0.618) % 1) - 0.4, sp = 0.75 + ((i * 0.37) % 1) * 1.2;
+    return new THREE.Vector3(Math.cos(a) * sp, e * sp * 1.1, Math.sin(a) * sp);
   });
+
+  // A little dust drifting in the light around the stone.
+  const DUST = 26;
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPos = new Float32Array(DUST * 3);
+  const dustAlpha = new Float32Array(DUST);
+  dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+  dustGeo.setAttribute("alpha", new THREE.BufferAttribute(dustAlpha, 1));
+  const dust = new THREE.Points(dustGeo, pointsMat(11));
+  dust.frustumCulled = false;
+  if (!o.transparent && o.spin !== false) scene.add(dust);
+  disposables.push(dustGeo);
 
   let composer: EffectComposer | null = null;
   let bloom: UnrealBloomPass | null = null;
   if (o.bloom) {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, cam));
+    // Low and controlled: only the highlights glow.
     bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.35, 0.35, 1.1);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
   }
 
   const start = Math.max(0, Math.min(3, o.shards));
-  const animIdx = o.animateLast && start > 0 ? start - 1 : -1;
-  shards.forEach((s, i) => {
-    s.grp.visible = i < start;
-    s.start = i < start ? (i === animIdx ? 0.35 : -99) : null;
-    s.locked = i !== animIdx;
-  });
-  const fuseAt = start === 3 ? (animIdx === 2 ? 0.35 + FLY + 0.15 : -99) : null;
-  let forgedFired = fuseAt !== null && fuseAt < 0;
+  const mode: "shard" | "fuse" | null = start === 0 ? null : (o.animate ?? (o.animateLast ? (start === 3 ? "fuse" : "shard") : null));
+  const newIdx = mode ? start - 1 : -1;
+  const live = o.spin !== false;
+  const baseZoom = o.zoom ?? 1;
 
-  const tmpQ = new THREE.Quaternion(), idQ = new THREE.Quaternion();
-  const tmpV = new THREE.Vector3();
+  // ---- Timelines (seconds) -------------------------------------------------------------------
+  // A, one shard:  0.20 born from a point of light · 0.70 flies in on an arc · 1.60 snaps the last
+  //                few millimetres and locks (flash along the seam, ring, short rays) · 2.2 done.
+  const A_BORN = 0.2, A_FLY = 0.7, A_SNAP = 1.6, A_LOCK = 1.68, A_END = MOMENT_SECONDS.shard;
+  // B, the gem:    0.00 the third is born · 0.50 it flies in while all three drift apart and hover ·
+  //                1.40 light pulses from the seams, twice, quickening · 2.10 they close · 2.35 fuse
+  //                (flash, rays, shockwave, sparks) · 2.40 one stone, a slow hero turn · 3.6 at rest.
+  const B_FLY = 0.5, B_HOVER = 1.3, B_CHARGE = 1.4, B_CLOSE = 2.1, B_FUSE = 2.35, B_TURN = 2.4, B_END = MOMENT_SECONDS.fuse;
+  const END = mode === "fuse" ? B_END : mode === "shard" ? A_END : 0;
+  const APART = 0.24;
+
+  const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
+  const outCubic = (x: number) => 1 - Math.pow(1 - clamp01(x), 3);
+  /** Past the target, then back: the click of something seating itself. */
+  const backOut = (x: number) => {
+    const u = clamp01(x) - 1;
+    return 1 + 2.70158 * u * u * u + 1.70158 * u * u;
+  };
+
+  // Where the new shard is born (off to the side, up where the score is) and the arc it flies,
+  // in view space: x right, y up, z towards the camera. Turned into the gem's frame every frame.
+  const side = newIdx === 1 ? -1 : 1;
+  const bornW = new THREE.Vector3(side * 0.86, 0.6, 0.7);
+  const bendW = new THREE.Vector3(side * 0.05, 0.86, 0.8);
+  const born = new THREE.Vector3(), bend = new THREE.Vector3(), seat = new THREE.Vector3();
+  const tmpQ = new THREE.Quaternion(), idQ = new THREE.Quaternion(), invQ = new THREE.Quaternion(), spinQ = new THREE.Quaternion();
+  const tmpV = new THREE.Vector3(), tmpW = new THREE.Vector3();
+  const Y = new THREE.Vector3(0, 1, 0);
+  const bez = (p: number, to: THREE.Vector3, into: THREE.Vector3) =>
+    into.copy(born).multiplyScalar((1 - p) * (1 - p)).addScaledVector(bend, 2 * (1 - p) * p).addScaledVector(to, p * p);
+
+  const fired = new Set<ForgePhase>();
+  let quiet = false;
+  const fire = (ph: ForgePhase) => {
+    if (fired.has(ph)) return;
+    fired.add(ph);
+    if (ph === "lock") o.onLock?.(newIdx);
+    if (ph === "fuse") o.onForged?.();
+    if (!quiet || ph === "done") o.onPhase?.(ph);
+  };
   let clock = 0;
 
   function draw() {
-    const fuse = fuseAt === null ? -1 : clock - fuseAt;
-    // Spin: always turning in the air; quicker for a moment while a shard flies in and when it fuses.
-    let rot = o.angle ?? 0;
-    if (o.spin !== false) {
-      const flying = animIdx >= 0 ? easeInOut((clock - 0.35) / FLY) : 1;
-      rot += clock * 0.45 + flying * 1.4 + (fuse > 0 ? (1 - Math.exp(-fuse * 1.4)) * 3.2 : 0);
-    }
-    gem.rotation.set(0.1 + Math.sin(clock * 0.7) * 0.05, rot, Math.sin(clock * 0.5) * 0.04);
-    gem.position.y = o.spin === false ? 0 : Math.sin(clock * 1.1) * 0.06;
+    const t = clock;
+    const T = mode === "fuse" ? t - B_FUSE : -1; // since fusion
+    const L = mode === "shard" ? t - A_LOCK : -1; // since the lock
 
-    let flash = 0;
-    let trailFrom: THREE.Vector3 | null = null;
-    let trailT = 0;
+    // Always turning slowly (8° a second); the finished gem takes one slow hero turn.
+    let rot = o.angle ?? 0;
+    if (live) rot += t * 0.14 + 0.5 + (mode === "fuse" ? TAU * outCubic((t - B_TURN) / 1.2) : 0);
+    gem.rotation.set(0.1 + (live ? Math.sin(t * 0.6) * 0.03 : 0), rot, live ? Math.sin(t * 0.45) * 0.025 : 0);
+    gem.position.y = live ? Math.sin(t * 0.9) * 0.035 : 0;
+    // A small springy bump when something seats.
+    gem.scale.setScalar(1 + (L > 0 ? 0.05 * Math.exp(-L * 6) * Math.cos(L * 20) : 0) + (T > 0 ? 0.07 * Math.exp(-T * 5) * Math.cos(T * 14) : 0));
+    gem.updateMatrixWorld();
+    invQ.copy(gem.quaternion).invert();
+    born.copy(bornW).sub(gem.position).applyQuaternion(invQ);
+    bend.copy(bendW).sub(gem.position).applyQuaternion(invQ);
+
+    const zoom = baseZoom * (1 + (mode === "fuse" ? -0.1 * easeInOut((t - 0.3) / 0.9) * (1 - easeInOut((t - B_CLOSE) / 0.3)) + 0.08 * outCubic((t - B_TURN) / 1.2) : 0) + (L > 0 ? 0.03 * Math.exp(-L * 5) : 0));
+    if (Math.abs(cam.zoom - zoom) > 1e-4) {
+      cam.zoom = zoom;
+      cam.updateProjectionMatrix();
+    }
+
+    let glow = 0; // extra bloom and halo, 0..1
+    let moteA = 0, moteS = 0.5;
+    let trailP = -1, trailFade = 0;
+    const trailTo = seat;
+    mote.material.color.copy(glowCol);
+
+    // How far the shards stand apart (fuse only), and the charge pulsing in the seams.
+    let apart = 0, pulse = 0;
+    if (mode === "fuse") {
+      apart = t < B_CLOSE ? easeInOut((t - B_FLY) / (B_HOVER - B_FLY)) : 1 - Math.pow(clamp01((t - B_CLOSE) / (B_FUSE - B_CLOSE)), 3);
+      if (t >= B_CHARGE && t < B_FUSE) {
+        const u = clamp01((t - B_CHARGE) / (B_CLOSE - B_CHARGE));
+        // Two pulses, the second sooner than the first, then held bright while they close.
+        pulse = t < B_CLOSE ? 0.18 + 0.82 * Math.pow(Math.sin(Math.PI * 2 * Math.pow(u, 1.5)), 2) : 0.6 + 0.4 * clamp01((t - B_CLOSE) / (B_FUSE - B_CLOSE));
+        glow = Math.max(glow, pulse * 0.5);
+      }
+    }
+
     shards.forEach((s, i) => {
-      const placed = s.grp.visible;
-      const tt = placed && s.start !== null ? (clock - s.start) / FLY : 0;
-      const p = ease(tt);
-      s.ghostMesh.visible = !placed || tt < 1;
-      if (!placed) return;
-      // Spiral in: the start point swings round the gem as it closes in.
-      const swing = (1 - p) * 2.2;
-      tmpV.copy(s.from).applyAxisAngle(new THREE.Vector3(0, 1, 0), swing).multiplyScalar(Math.pow(1 - p, 1.3));
-      s.grp.position.copy(tmpV);
-      tmpQ.copy(s.fromQ).slerp(idQ, easeInOut(tt));
-      s.grp.quaternion.copy(tmpQ);
-      s.grp.scale.setScalar(tt < 1 ? 0.55 + 0.45 * p : 1);
-      if (tt > 0 && tt < 1) {
-        trailFrom = s.grp.getWorldPosition(new THREE.Vector3());
-        trailT = tt;
+      const placed = i < start;
+      const isNew = i === newIdx;
+      const u = s.mat.uniforms;
+      u.flash!.value = 0;
+      u.bright!.value = 1;
+      u.seam!.value = 0;
+      u.frost!.value = 0;
+      s.gmat.uniforms.flash!.value = 0;
+      s.grp.scale.setScalar(1);
+      s.grp.position.set(0, 0, 0);
+      s.grp.quaternion.copy(idQ);
+      if (!placed) {
+        s.grp.visible = false;
+        s.ghostMesh.visible = true;
+        return;
       }
-      const lock = clock - (s.start ?? 0) - FLY;
-      if (lock > 0 && !s.locked) {
-        s.locked = true;
-        o.onLock?.(i);
+      s.grp.visible = true;
+      s.ghostMesh.visible = false;
+
+      if (mode === "fuse") {
+        // Drifting apart: out along its own direction, a slow bob and twist, like breathing out.
+        const hover = apart * (1 - clamp01((t - B_CLOSE) / 0.2));
+        seat.copy(s.out).multiplyScalar(APART * apart);
+        seat.y += (0.05 * Math.sin(t * 2.6 + i * 2.1) + (i - 1) * 0.05) * hover;
+        tmpQ.setFromAxisAngle(s.out, (0.16 * Math.sin(t * 1.9 + i * 1.3) + 0.1) * hover);
+        if (isNew && t < B_HOVER) {
+          flyIn(s, i, t, 0, B_FLY, B_HOVER, seat, tmpQ);
+        } else {
+          s.grp.position.copy(seat);
+          s.grp.quaternion.copy(tmpQ);
+        }
+        u.seam!.value = (t >= B_FLY ? 0.12 * apart : 0) + pulse * 0.88 + (T > 0 ? Math.exp(-T * 9) * 1.0 : 0);
+        u.bright!.value = 1 + pulse * 0.15 + (T > 0 ? Math.exp(-T * 1.6) * 0.35 : 0);
+        u.flash!.value += T > 0 ? Math.exp(-T * 18) * 0.45 : 0;
+      } else if (mode === "shard") {
+        if (isNew) {
+          // The seat it is flying to: a hair's breadth out of place, closed by the snap.
+          const snap = backOut((t - A_SNAP) / (A_LOCK - A_SNAP));
+          seat.copy(s.out).multiplyScalar(0.075 * (1 - snap));
+          if (t < A_SNAP) flyIn(s, i, t, A_BORN, A_FLY, A_SNAP, seat, idQ);
+          else s.grp.position.copy(seat);
+          // The empty place breathes until the shard gets there.
+          s.ghostMesh.visible = t < A_FLY + (A_SNAP - A_FLY) * 0.75;
+          s.gmat.uniforms.flash!.value = t > A_BORN && t < A_SNAP ? 0.012 + 0.012 * Math.sin(t * 6) : 0;
+          if (L > 0) {
+            u.seam!.value = Math.exp(-L * 5.5) * 1.1;
+            u.flash!.value += Math.exp(-L * 14) * 0.14;
+          }
+        } else if (L > 0) u.seam!.value = Math.exp(-L * 6) * 0.5;
+        // The whole stone shines a little brighter for a second after the lock.
+        if (L > 0) u.bright!.value = 1 + 0.3 * Math.exp(-L * 2.2) + 0.12 * clamp01(1 - (L - 0.1) / 1.0);
       }
-      const f = lock > 0 && lock < 1.5 ? Math.exp(-lock * 3.2) : 0;
-      const fz = fuse > 0 ? Math.exp(-fuse * 2.2) : 0;
-      s.mat.uniforms.flash!.value = f * 0.45 + fz * 0.4;
-      s.mat.uniforms.bright!.value = 1 + (fuse > 0 ? Math.exp(-fuse * 1.1) * 0.6 : 0) + (tt > 0 && tt < 1 ? 0.25 : 0);
-      s.seamMat.opacity = f * 0.75 + fz * 0.85;
-      flash = Math.max(flash, f);
     });
 
-    // Sparkle trail behind the flying shard (first 40 points), burst on fusion (the rest).
-    const TR = 40;
-    for (let i = 0; i < TR; i++) {
-      if (trailFrom) {
-        const lag = i / TR;
-        const shard = shards[animIdx]!;
-        const tp = ease(trailT - lag * 0.22);
-        tmpV.copy(shard.from).applyAxisAngle(new THREE.Vector3(0, 1, 0), (1 - tp) * 2.2).multiplyScalar(Math.pow(1 - tp, 1.3));
-        tmpV.applyMatrix4(gem.matrixWorld);
-        const jitter = Math.sin(i * 12.9898) * 0.08;
-        spPos[i * 3] = tmpV.x + jitter;
-        spPos[i * 3 + 1] = tmpV.y + Math.cos(i * 78.233) * 0.08;
-        spPos[i * 3 + 2] = tmpV.z;
-        spAlpha[i] = (1 - lag) * 0.9 * Math.min(1, (1 - trailT) * 5);
-      } else spAlpha[i] = 0;
+    /** Birth (a point of light condensing into crystal) and the flight along the arc, for the new shard. */
+    function flyIn(s: (typeof shards)[number], _i: number, time: number, tBorn: number, tFly: number, tArrive: number, to: THREE.Vector3, toQ: THREE.Quaternion) {
+      const u = s.mat.uniforms;
+      if (time < tBorn) {
+        s.grp.visible = false;
+        return;
+      }
+      const b = clamp01((time - tBorn) / (tFly - tBorn));
+      const f = clamp01((time - tFly) / (tArrive - tFly));
+      const p = easeInOut(f);
+      bez(p, to, s.grp.position);
+      // Grows out of the light with a small overshoot, then to full size on the way in.
+      s.grp.scale.setScalar(Math.max(0.0001, 0.5 * backOut(b) + 0.5 * easeInOut(f)));
+      spinQ.setFromAxisAngle(Y, (1 - p) * 2.4 + b * 1.2);
+      s.grp.quaternion.copy(s.tumble).premultiply(spinQ).slerp(toQ, easeInOut(f));
+      // Light, then crystal: white-hot at first, a skin of frost that clears as it leaves.
+      u.flash!.value = 0.7 * Math.pow(1 - b, 3);
+      u.frost!.value = Math.sin(Math.PI * clamp01((time - tBorn) / (tFly - tBorn + 0.12))) * 0.5;
+      u.bright!.value = 1.25 - 0.25 * f;
+      moteA = Math.max(moteA, Math.sin(Math.PI * Math.min(1, b * 1.15)) * 0.8 * (1 - f));
+      moteS = 0.3 + 0.9 * Math.sin(Math.PI * Math.min(1, b));
+      mote.position.copy(s.grp.position).applyMatrix4(gem.matrixWorld);
+      glow = Math.max(glow, 0.3 * (1 - b));
+      if (f > 0) trailP = p;
     }
-    const fz = fuse > 0 ? fuse : -1;
+
+    // ---- beats, for sound and haptics ----
+    if (mode === "shard") {
+      if (t >= A_BORN) fire("born");
+      if (t >= A_FLY) fire("fly");
+      if (t >= A_LOCK) fire("lock");
+      if (t >= A_END) fire("done");
+    } else if (mode === "fuse") {
+      if (t >= 0.02) fire("born");
+      if (t >= B_FLY) fire("fly");
+      if (t >= B_CHARGE) fire("charge");
+      if (t >= B_CLOSE) fire("close");
+      if (t >= B_FUSE) {
+        fire("lock");
+        fire("fuse");
+      }
+      if (t >= B_END) fire("done");
+    }
+
+    // ---- the thin trail of light behind the flying shard; it dies 0.4 s after arrival ----
+    const arriveAt = mode === "fuse" ? B_HOVER : A_SNAP;
+    if (trailP < 0 && mode && t >= arriveAt && t < arriveAt + 0.4) {
+      trailP = 1;
+      trailFade = (t - arriveAt) / 0.4;
+    }
+    for (let i = 0; i < TR; i++) {
+      if (trailP < 0) {
+        spAlpha[i] = 0;
+        continue;
+      }
+      const lag = i / TR;
+      const pp = Math.max(0, trailP - lag * 0.42 - trailFade * 0.2);
+      bez(pp, trailTo, tmpV).applyMatrix4(gem.matrixWorld);
+      spPos[i * 3] = tmpV.x;
+      spPos[i * 3 + 1] = tmpV.y;
+      spPos[i * 3 + 2] = tmpV.z;
+      spAlpha[i] = pp <= 0 ? 0 : (1 - lag) * (1 - lag) * 0.7 * (1 - trailFade) * Math.min(1, trailP * 5);
+    }
+    // ---- sparks: a few at the lock, twenty to forty in the stone's colour at the fusion ----
     for (let i = TR; i < SP; i++) {
-      if (fz > 0 && fz < 4) {
-        const v = burst[i]!, k = 1 - Math.exp(-fz * 1.1);
-        spPos[i * 3] = v.x * k * 1.6;
-        spPos[i * 3 + 1] = v.y * k * 1.2 + fz * 0.08;
-        spPos[i * 3 + 2] = v.z * k * 1.6;
-        spAlpha[i] = Math.min(1, fz * 5) * (1 - fz / 4) * (0.5 + 0.5 * Math.sin(i * 3.1 + fz * 9) ** 2);
-      } else spAlpha[i] = 0;
+      const v = burst[i]!;
+      if (L > 0 && L < 0.9 && i < TR + 12) {
+        const k = 1 - Math.exp(-L * 4);
+        tmpV.copy(shards[newIdx]!.out).multiplyScalar(0.55).addScaledVector(v, k * 0.42).applyMatrix4(gem.matrixWorld);
+        spAlpha[i] = (1 - L / 0.9) * 0.85;
+      } else if (T > 0 && T < 1.5) {
+        const k = 1 - Math.exp(-T * 2.2);
+        tmpV.set(v.x * k * 1.5, v.y * k * 1.2 - T * T * 0.18, v.z * k * 1.5);
+        spAlpha[i] = Math.min(1, T * 10) * Math.pow(1 - T / 1.5, 1.5) * (0.55 + 0.45 * Math.sin(i * 3.1 + T * 12) ** 2);
+      } else {
+        spAlpha[i] = 0;
+        continue;
+      }
+      spPos[i * 3] = tmpV.x;
+      spPos[i * 3 + 1] = tmpV.y;
+      spPos[i * 3 + 2] = tmpV.z;
     }
     spGeo.attributes.position!.needsUpdate = true;
     spGeo.attributes.alpha!.needsUpdate = true;
 
-    if (fuse > 0 && !forgedFired) {
-      forgedFired = true;
-      o.onForged?.();
+    for (let i = 0; i < DUST; i++) {
+      const a = i * 2.399963 + t * (0.05 + (i % 5) * 0.012), r = 1.3 + ((i * 0.618) % 1) * 1.5;
+      dustPos[i * 3] = Math.cos(a) * r;
+      dustPos[i * 3 + 1] = ((((i * 0.37) % 1) * 2.6 + t * (0.03 + (i % 3) * 0.012)) % 2.6) - 1.2;
+      dustPos[i * 3 + 2] = Math.sin(a) * r * 0.6 - 0.4;
+      dustAlpha[i] = 0.1 + 0.16 * Math.sin(i * 1.7 + t * 0.8) ** 2;
     }
-    if (bloom) bloom.strength = 0.32 + flash * 0.35 + (fz > 0 ? Math.exp(-fz * 1.6) * 0.55 : 0) + (trailFrom ? 0.15 : 0);
-    haloMat.opacity = 0.08 + flash * 0.2 + (start === 3 && fuse > 0 ? 0.16 + Math.exp(-fz * 1.4) * 0.3 : start === 3 && fuseAt !== null && fuseAt < 0 ? 0.16 : 0);
-    ringMat.opacity = fz > 0 && fz < 2.4 ? (1 - fz / 2.4) * 0.8 : 0;
-    ring.scale.setScalar(fz > 0 ? 1 + fz * 2.2 : 1);
+    dustGeo.attributes.position!.needsUpdate = true;
+    dustGeo.attributes.alpha!.needsUpdate = true;
+
+    // ---- the white of the fusion (0.12 s), over everything ----
+    if (T > 0 && T < 0.3) {
+      moteA = Math.max(moteA, Math.exp(-T / 0.045) * 0.9);
+      moteS = 1.9 + T * 7;
+      mote.position.set(0, -0.15, 1);
+      mote.material.color.set("#ffffff").lerp(glowCol, clamp01(T / 0.12));
+    }
+    moteMat.opacity = moteA;
+    mote.scale.setScalar(moteS);
+
+    const whole = start === 3 && (mode !== "fuse" || T > 0);
+    const lockGlow = L > 0 ? Math.exp(-L * 4) : 0;
+    const fuseGlow = T > 0 ? Math.exp(-T * 2.4) : 0;
+    if (bloom) bloom.strength = 0.33 + glow * 0.15 + lockGlow * 0.1 + fuseGlow * 0.28;
+    // A faint glow of the stone's own colour behind it; stronger as it charges and once it is whole.
+    haloMat.opacity = live ? 0.09 + start * 0.012 + glow * 0.3 + lockGlow * 0.1 + fuseGlow * 0.3 + (whole ? 0.07 : 0) : 0.08;
+    // Ring: a thin one from the lock, a shockwave from the fusion. Both grow and fade out.
+    const ringT = T > 0 ? T / 0.8 : L > 0 ? L / 0.7 : 2;
+    ringMat.opacity = ringT < 1 ? Math.pow(1 - ringT, 1.6) * (T > 0 ? 0.85 : 0.6) : 0;
+    ring.scale.setScalar(T > 0 ? 0.9 + outCubic(ringT) * 1.35 : 0.95 + outCubic(ringT) * 0.75);
+    // Rays: a few short ones at the lock; a blaze at the fusion that dies over a second; then barely there.
+    rayMat.opacity = T > 0 ? Math.exp(-T * 3.4) * 0.42 + 0.012 : L > 0 ? Math.exp(-L * 6) * 0.18 : whole && live ? 0.012 : 0;
+    rayMat.rotation = t * 0.1;
+    const rs = T > 0 ? 3.2 + 3 * outCubic(T / 0.5) : L > 0 ? 2.4 + 1.2 * outCubic(L / 0.4) : 5.6;
+    rays.scale.set(rs, rs, 1);
+
     if (composer) composer.render();
     else renderer.render(scene, cam);
   }
@@ -468,8 +738,15 @@ export function createForge(o: ForgeOptions): Forge {
     setPaused(p) {
       paused = p;
     },
+    skip() {
+      // No beats for what was skipped past: the caller keeps it silent.
+      quiet = true;
+      if (clock < END) clock = END;
+      if (frozen || o.spin === false) draw();
+    },
     seek(t) {
       frozen = true;
+      fired.clear();
       clock = t;
       draw();
     },

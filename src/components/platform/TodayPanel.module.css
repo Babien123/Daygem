@@ -82,3 +82,6 @@ a.tile:hover { border-color: var(--accent-line); transform: translateY(-1px); }
 .panel[aria-busy]:not([data-compact]) { min-height: 660px; }
 @media (max-width: 960px) { .panel[aria-busy]:not([data-compact]) { min-height: 1080px; } }
 @media (max-width: 640px) { .panel[aria-busy]:not([data-compact]) { min-height: 1580px; } }
+@media (max-width: 760px) {
+  .titleBlock { gap: 6px; }
+}
