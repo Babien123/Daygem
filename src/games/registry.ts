@@ -275,6 +275,16 @@ import {
   CapitalRunGame,
   LocalTimeCover,
   LocalTimeGame,
+  AntipodeCover,
+  AntipodeGame,
+  CrossingCover,
+  CrossingGame,
+  DropInCover,
+  DropInGame,
+  FlippedCover,
+  FlippedGame,
+  LandlockedCover,
+  LandlockedGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -288,6 +298,11 @@ import { continentalMeta } from "./continental/meta";
 import { shapeRushMeta } from "./shaperush/meta";
 import { capitalRunMeta } from "./capitalrun/meta";
 import { localTimeMeta } from "./localtime/meta";
+import { antipodeMeta } from "./antipode/meta";
+import { crossingMeta } from "./crossing/meta";
+import { dropInMeta } from "./dropin/meta";
+import { flippedMeta } from "./flipped/meta";
+import { landlockedMeta } from "./landlocked/meta";
 import { pinpointMeta } from "./pinpoint/meta";
 import { bisectMeta } from "./bisect/meta";
 import { counterweightMeta } from "./counterweight/meta";
@@ -440,6 +455,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...shapeRushMeta, status: "live", View: ShapeRushGame, Cover: ShapeRushCover },
   { ...capitalRunMeta, status: "live", View: CapitalRunGame, Cover: CapitalRunCover },
   { ...localTimeMeta, status: "live", View: LocalTimeGame, Cover: LocalTimeCover },
+  { ...antipodeMeta, status: "live", View: AntipodeGame, Cover: AntipodeCover },
+  { ...crossingMeta, status: "live", View: CrossingGame, Cover: CrossingCover },
+  { ...dropInMeta, status: "live", View: DropInGame, Cover: DropInCover },
+  { ...flippedMeta, status: "live", View: FlippedGame, Cover: FlippedCover },
+  { ...landlockedMeta, status: "live", View: LandlockedGame, Cover: LandlockedCover },
   { ...echoMeta, status: "live", View: EchoGame, Cover: EchoCover },
   { ...hueMeta, status: "live", View: HueGame, Cover: HueCover },
   { ...flinchMeta, status: "live", View: FlinchGame, Cover: FlinchCover },

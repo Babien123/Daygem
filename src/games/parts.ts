@@ -148,6 +148,16 @@ export const CapitalRunCover = lazyPart(() => import("./capitalrun/Cover"), "Cap
 export const CapitalRunGame = lazyPart(() => import("./capitalrun/CapitalRunGame"), "CapitalRunGame");
 export const LocalTimeCover = lazyPart(() => import("./localtime/Cover"), "LocalTimeCover");
 export const LocalTimeGame = lazyPart(() => import("./localtime/LocalTimeGame"), "LocalTimeGame");
+export const AntipodeCover = lazyPart(() => import("./antipode/Cover"), "AntipodeCover");
+export const AntipodeGame = lazyPart(() => import("./antipode/AntipodeGame"), "AntipodeGame");
+export const CrossingCover = lazyPart(() => import("./crossing/Cover"), "CrossingCover");
+export const CrossingGame = lazyPart(() => import("./crossing/CrossingGame"), "CrossingGame");
+export const DropInCover = lazyPart(() => import("./dropin/Cover"), "DropInCover");
+export const DropInGame = lazyPart(() => import("./dropin/DropInGame"), "DropInGame");
+export const FlippedCover = lazyPart(() => import("./flipped/Cover"), "FlippedCover");
+export const FlippedGame = lazyPart(() => import("./flipped/FlippedGame"), "FlippedGame");
+export const LandlockedCover = lazyPart(() => import("./landlocked/Cover"), "LandlockedCover");
+export const LandlockedGame = lazyPart(() => import("./landlocked/LandlockedGame"), "LandlockedGame");
 export const SplitCover = lazyPart(() => import("./split/Cover"), "SplitCover");
 export const SplitGame = lazyPart(() => import("./split/SplitGame"), "SplitGame");
 export const ExactChangeCover = lazyPart(() => import("./exactchange/Cover"), "ExactChangeCover");
