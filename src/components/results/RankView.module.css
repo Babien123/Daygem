@@ -185,8 +185,86 @@
 .gap b { font-family: var(--font-mono); color: var(--text-1); }
 .rank[data-landed] .gap { opacity: 1; }
 
+/* ---------- Friends ---------- */
+/* On the curve: a small initial where each friend landed. */
+.friend {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 50%;
+  background: #f4f4f6;
+  color: #0b0b0d;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 2px #0e0d13, 0 2px 6px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 240ms var(--ease), transform 360ms cubic-bezier(.2, 1.4, .4, 1);
+  pointer-events: none;
+}
+.friend[data-ahead] { background: #f0c866; }
+.rank[data-landed] .friend { opacity: 1; transform: none; }
+/* Under it: who, their score and the gap to you. */
+.friends { width: 100%; max-width: 460px; margin-top: 10px; opacity: 0; transition: opacity 320ms var(--ease) 260ms; }
+.rank[data-landed] .friends, .rank[data-state="none"] .friends { opacity: 1; }
+.friends p { margin: 0 0 6px; font-size: 13.5px; color: var(--text-2); }
+.friends ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.friends li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line-1);
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.friends li i {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f4f4f6;
+  color: #0b0b0d;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  font-style: normal;
+}
+.friends li[data-ahead] i { background: #f0c866; }
+.friends li span { max-width: 9ch; overflow: hidden; text-overflow: ellipsis; }
+.friends li b { font-family: var(--font-mono); font-weight: 600; color: var(--text-1); }
+.friends li em { font-style: normal; font-family: var(--font-mono); font-size: 11.5px; color: var(--success); }
+.friends li[data-ahead] em { color: var(--text-3); }
+
+/* Phones: friends are one tight row (initial, name, gap to you) and take the place of the "pts behind" line. */
+@media (max-width: 899px) {
+  .friends { margin-top: 8px; }
+  .friends p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .friends ul { flex-wrap: nowrap; overflow-x: auto; justify-content: safe center; scrollbar-width: none; }
+  .friends ul::-webkit-scrollbar { display: none; }
+  .friends li { flex: none; height: 26px; gap: 5px; padding: 0 9px 0 4px; font-size: 12.5px; }
+  .friends li b { display: none; }
+  .rank[data-friends] .gap { display: none; }
+}
+/* Short phones: a lower curve, so the main button stays on the first screen. */
+@media (max-width: 899px) and (max-height: 780px) {
+  .plot { height: 62px; }
+  .curve { margin-top: 6px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .headline, .sub, .pill, .needle, .gap, .curve .axis, .curve .legend { transition: opacity 200ms linear; transform: none; }
+  .headline, .sub, .pill, .needle, .gap, .friend, .friends, .curve .axis, .curve .legend { transition: opacity 200ms linear; transform: none; }
   .rank[data-go] .bars i, .rank[data-go] .near li { animation: fade 200ms linear both; transform: none; }
   .rank[data-landed] .ring, .rank[data-shimmer] .headline > span:first-child { animation: none; }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
