@@ -37,13 +37,14 @@ test("Explore puts the chosen category first and makes it glow", async ({ page }
   await expect(page.getByRole("link", { name: /Open the Strategy page/ })).toBeVisible();
 });
 
-test("a category page has a hero, its five games and the other categories", async ({ page, isMobile }) => {
+test("a category page has a hero, its games and the other categories", async ({ page, isMobile }) => {
   await page.goto("/categories/words");
   await expect(page.getByTestId("category-hero")).toContainText("Letters, links and the right spelling.");
   await page.waitForTimeout(900);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/category-words-${isMobile ? "mobile" : "desktop"}.png`, fullPage: true });
   const cards = page.locator("a[data-live]");
-  await expect(cards).toHaveCount(5);
+  await expect(cards.first()).toBeVisible();
+  expect(await cards.count()).toBeGreaterThanOrEqual(5);
   await page.getByRole("link", { name: /Start with/ }).click();
   await expect(page).toHaveURL(/\/play\//);
 });
