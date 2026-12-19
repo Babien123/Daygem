@@ -1,6 +1,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { gameById } from "@/games/registry";
 import { gamesForPuzzle } from "@/platform/schedule";
+import { loadPicks } from "./daily-picks";
 import { puzzlesOfWeek } from "@/platform/theme";
 import { cleanName, isBlockedName } from "@/platform/names";
 import type { Db } from "./db/client";
@@ -74,6 +75,7 @@ export async function leaderboard(
 
   let gameId: string | null = null;
   let entries: { userId: string; score: number; games?: number }[];
+  await loadPicks(db, { now });
   let games = gamesForPuzzle(puzzle);
 
   if (board === "game") {
