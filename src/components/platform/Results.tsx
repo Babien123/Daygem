@@ -22,6 +22,8 @@ import { useDaily } from "@/platform/useDaily";
 import { useLeague } from "@/platform/useSocial";
 import { rankAfterFinish, SERVER_SYNC } from "@/platform/server-sync";
 import { DuelReplay, ownTimeline } from "./DuelReplay";
+import { Celebration } from "./Celebration";
+import { RankHero, type RankSource } from "./RankHero";
 import { ScoreCountUp } from "./ScoreCountUp";
 import { ShareSheet } from "./ShareSheet";
 import { StreakCelebration } from "./StreakCelebration";
@@ -65,6 +67,8 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
 
   // The Play button is gone by now; move focus here so keyboard and screen reader users land on the result.
   const root = useRef<HTMLDivElement>(null);
+  const scoreRef = useRef<HTMLDivElement>(null);
+  const forgeRef = useRef<HTMLElement>(null);
   useEffect(() => root.current?.focus({ preventScroll: true }), []);
 
   useEffect(() => {
@@ -103,12 +107,14 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
     }
     // Percentile: against your league on a daily, otherwise against your own earlier runs.
     let pct: { value: number; of: string } | null = null;
+    let runs: { rank: number; of: number } | null = null;
     if (league && league.played >= 3) pct = { value: Math.round((100 * league.beaten) / league.played), of: "of your league today" };
     else if (result.mode !== "daily") {
       const mine = others.filter((r) => r.gameId === game.id && sameDifficulty(r, result.difficulty ?? "normal")).map((r) => r.score);
       if (mine.length >= 3) pct = { value: Math.round((100 * mine.filter((x) => x < result.score).length) / mine.length), of: `of your ${mine.length} earlier runs` };
+      runs = { rank: 1 + mine.filter((x) => x > result.score).length, of: mine.length + 1 };
     }
-    return { usual: hasHistory ? usual : null, league, pct };
+    return { usual: hasHistory ? usual : null, league, pct, runs };
     // Today arrives a moment after the first render; results are read once it's there.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result, today?.puzzle, liveLeague]);
@@ -121,6 +127,18 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
     if (compare?.pct && compare.pct.of.includes("league")) parts.push(`better than ${compare.pct.value}% of my league`);
     return parts.length ? parts.join(" · ") : null;
   })();
+  const rankSource: RankSource | null = useMemo(() => {
+    if (result.mode === "ghost") return null;
+    const local = compare?.league && compare.league.played > 0
+      ? { rank: compare.league.played - compare.league.beaten + 1, of: compare.league.played + 1, kind: "league" as const }
+      : compare?.runs
+        ? { ...compare.runs, kind: "runs" as const }
+        : null;
+    const daily = result.mode === "daily" && result.puzzle !== undefined ? { gameId: result.gameId, puzzle: result.puzzle } : null;
+    if (!local && !daily) return null;
+    return { local, daily, pct: local?.kind === "runs" ? (compare?.pct ?? null) : null };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [compare, result]);
   const verdict = verdictFor(quality, compare?.pct?.value ?? null, isBest, won);
   const link = shareLink(result.mode === "daily" ? "/daily" : `/play/${game.id}`);
   const text = shareText({ gameTitle: game.title, puzzle: result.mode === "practice" ? undefined : result.puzzle, score: result.score, rounds: result.rounds, ghost: result.ghost, vs, link });
@@ -190,22 +208,12 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
   };
 
   const many = result.rounds.length > 20;
-  const stats: { label: string; value: React.ReactNode; href?: string; testId?: string }[] = [];
-  if (compare?.league)
-    stats.push({
-      label: "League today",
-      href: "/leagues",
-      value: compare.league.played ? (
-        <>
-          Beat <b className="num">{compare.league.beaten}</b> of {compare.league.played}
-        </>
-      ) : (
-        "First to play"
-      ),
-    });
+  const stats: { label: string; value: React.ReactNode; href?: string; testId?: string; tone?: string }[] = [];
+  // Your place in the league is the rank card's job; the stats are the supporting cast.
   if (compare)
     stats.push({
       label: "Your usual",
+      tone: "#6fa8dc",
       value:
         compare.usual === null ? (
           "First time"
@@ -216,12 +224,13 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
           </>
         ),
     });
-  if (previousBest !== null) stats.push({ label: `Best before${result.difficulty && result.difficulty !== "normal" ? ` (${result.difficulty})` : ""}`, value: <b className="num">{fmt(previousBest)}</b> });
-  stats.push({ label: "Time", value: <b className="num">{(result.durationMs / 1000).toFixed(1)}s</b> });
+  if (previousBest !== null) stats.push({ label: `Best before${result.difficulty && result.difficulty !== "normal" ? ` (${result.difficulty})` : ""}`, value: <b className="num">{fmt(previousBest)}</b>, tone: "#f0c866" });
+  stats.push({ label: "Time", value: <b className="num">{(result.durationMs / 1000).toFixed(1)}s</b>, tone: "#6cc2c9" });
 
   return (
     <div className={s.results} ref={root} tabIndex={-1} data-tone={verdict.tone} data-daily={forgeInfo ? true : undefined} style={{ ["--c" as string]: `var(--cat-${game.category})` }} data-testid="results">
       <div className={s.aura} aria-hidden />
+      <Celebration level={verdict.tone} color={`var(--cat-${game.category})`} delayMs={1050} anchor={scoreRef} />
       <h1 className="sr-only">
         {game.title} finished. {fmt(result.score)} points, {correct} of {result.rounds.length} correct{isBest ? ", a personal best" : ""}.
       </h1>
@@ -235,7 +244,8 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
 
       <div className={s.grid}>
         <section className={s.hero} aria-label="Your score">
-          <div className={s.sheen} aria-hidden />
+          <div className={s.rays} aria-hidden />
+          <div className={s.halo} aria-hidden />
           {(verdict.tone === "top" || verdict.tone === "good") && (
             <div className={s.sparks} aria-hidden>
               {SPARKS.map((p, i) => (
@@ -266,7 +276,7 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
             </div>
           )}
 
-          <div className={s.score} data-testid="final-score" data-score={result.score} aria-hidden>
+          <div className={s.score} ref={scoreRef} data-testid="final-score" data-score={result.score} aria-hidden>
             <ScoreCountUp value={result.score} durationMs={1000} sound />
             <span className={s.pts}>pts</span>
           </div>
@@ -289,17 +299,9 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
             )}
           </div>
 
-          {result.mode === "daily" && result.puzzle !== undefined && <LiveRank gameId={result.gameId} puzzle={result.puzzle} />}
-
-          {compare?.pct && (
-            <div className={s.pct} data-testid="percentile">
-              <div className={s.pctText}>
-                Better than <b className="num">{compare.pct.value}%</b> {compare.pct.of}
-              </div>
-              <div className={s.pctTrack} aria-hidden>
-                <span className={s.pctFill} style={{ width: `${Math.max(2, compare.pct.value)}%` }} />
-                <span className={s.pctMark} style={{ left: `${compare.pct.value}%` }} />
-              </div>
+          {rankSource && (
+            <div className={s.rankWrap}>
+              <RankHero source={rankSource} />
             </div>
           )}
 
@@ -318,7 +320,7 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
         </section>
 
         {forgeInfo && (
-          <section className={s.forge} data-forged={forged || undefined} style={{ ["--glow" as string]: forgeInfo.gem.glow }} aria-label="Today's Daygem">
+          <section ref={forgeRef} className={s.forge} data-forged={forged || undefined} style={{ ["--glow" as string]: forgeInfo.gem.glow }} aria-label="Today's Daygem">
             <div className={`eyebrow ${s.forgeLab}`}>{forgeInfo.shards === 3 ? `Daygem No. ${daily?.puzzle}` : "Today's Daygem"}</div>
             <GemForge
               gem={forgeInfo.gem}
@@ -369,7 +371,7 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
                 <span className={s.statValue}>{st.value}</span>
               </>
             );
-            const style = { animationDelay: `${1150 + i * 90}ms` };
+            const style = { animationDelay: `${1350 + i * 120}ms`, ["--t" as string]: st.tone ?? "#a3a3ad" };
             return st.href ? (
               <Link key={st.label} href={st.href} className={s.stat} style={style}>
                 {body}
@@ -442,11 +444,7 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
         </span>
       </div>
 
-      <pre className={s.preview} aria-label="Share preview">
-        {text.split("\n")[0]}
-        {"\n"}
-        {sharePattern(result.rounds)}
-      </pre>
+      {forged && gemEarned && forgeInfo && <Celebration level="top" color={forgeInfo.gem.glow} delayMs={0} anchor={forgeRef} />}
       {celebrate && milestone !== null && <StreakCelebration days={milestone} onClose={() => setCelebrate(false)} />}
       {sharing && <ShareSheet text={text} card={card} fileName={`${game.id}-${result.puzzle ?? "free"}`} onClose={() => setSharing(false)} />}
     </div>
@@ -462,31 +460,5 @@ function Delta({ now, was }: { now: number; was: number }) {
       {pct > 0 ? "+" : ""}
       {pct}%
     </span>
-  );
-}
-
-/** "You're #3 of 12 today": this game's real board, once the run has reached the server. */
-function LiveRank({ gameId, puzzle }: { gameId: string; puzzle: number }) {
-  const [rank, setRank] = useState<{ rank: number; players: number } | null>(null);
-  useEffect(() => {
-    if (!SERVER_SYNC) return;
-    let live = true;
-    void rankAfterFinish(gameId, puzzle).then((r) => live && setRank(r));
-    return () => {
-      live = false;
-    };
-  }, [gameId, puzzle]);
-  if (!rank) return null;
-  return (
-    <Link href={`/leaderboards?board=games&game=${gameId}`} className={s.liveRank} data-testid="live-rank">
-      {rank.players === 1 ? (
-        <>First to finish today. You&apos;re <b className="num">#1</b> so far</>
-      ) : (
-        <>
-          You&apos;re <b className="num">#{rank.rank}</b> of <b className="num">{rank.players}</b> today
-        </>
-      )}
-      <span aria-hidden> →</span>
-    </Link>
   );
 }

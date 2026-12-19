@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { createLevels, css, type Find, scoreFind, SETTINGS } from "./logic";
+import { createLevels, type Find, scoreFind, SETTINGS, tileColors } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./Tint.module.css";
 
@@ -73,8 +73,7 @@ export function TintGame({ seed, difficulty = "normal", onFinish }: GameViewProp
     setWrong((w) => ({ cell, n: (w?.n ?? 0) + 1 }));
   };
 
-  const base = css(lv.l, lv.c, lv.h);
-  const odd = css(lv.l + lv.delta, lv.c, lv.h);
+  const { base, odd } = useMemo(() => tileColors(lv), [lv]);
   const secs = Math.ceil(left / 1000);
 
   return (

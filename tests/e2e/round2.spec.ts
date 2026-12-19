@@ -29,12 +29,18 @@ async function loseEcho(page: Page) {
   await page.getByRole("button", { name: other, exact: true }).dispatchEvent("pointerdown");
 }
 
-test("home leads with one big block: today's three, streak and league", async ({ page }) => {
+test("home leads with one big block: today's three, streak and league", async ({ page, isMobile }) => {
   await page.goto("/");
   const hero = page.getByTestId("today-hero");
   await expect(hero).toBeVisible();
-  await expect(hero.getByTestId("hero-streak")).toBeVisible();
-  await expect(hero.getByTestId("hero-league")).toContainText("#");
+  if (isMobile) {
+    // Phones: streak and league live in the top bar, today's three are a path of steps.
+    await expect(page.getByTestId("header-streak")).toBeVisible();
+    await expect(page.getByTestId("header-league")).toContainText("#");
+  } else {
+    await expect(hero.getByTestId("hero-streak")).toBeVisible();
+    await expect(hero.getByTestId("hero-league")).toContainText("#");
+  }
   await expect(hero.getByTestId("toughest")).toHaveCount(1);
   await expect(hero.locator('a[href*="?mode=daily"]')).toHaveCount(3);
 });

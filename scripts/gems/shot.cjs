@@ -12,7 +12,7 @@ const fs = require("fs"), path = require("path");
   await p.goto("file://" + dir + "/page.html");
   const jobs = JSON.parse(process.argv[3] || '[{"gem":"amethyst","shards":3,"animateLast":true,"t":[0.6,1.2,1.9,2.4,3.0,5.0]}]');
   for (const j of jobs) {
-    await p.evaluate((o) => window.forge({ gem: o.gem, shards: o.shards, animateLast: o.animateLast, bloom: true, pixelRatio: 1, allowSoftware: true }), j);
+    await p.evaluate((o) => window.forge({ gem: o.gem, shards: o.shards, animateLast: o.animateLast, bloom: true, pixelRatio: 1, allowSoftware: true, zoom: o.zoom }), j);
     for (const t of j.t) {
       await p.evaluate((t) => window.__f.seek(t), t);
       await p.screenshot({ path: `${out}/${j.gem}-${j.shards}-${t}.png` });

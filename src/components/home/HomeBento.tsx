@@ -19,6 +19,8 @@ import { GROUP_SIZE, MOVE_ZONE, TIERS, toughestToday } from "@/platform/league";
 import { useDaily } from "@/platform/useDaily";
 import { useLeague, useStreak } from "@/platform/useSocial";
 import type { PlayableGame } from "@/platform/types";
+import { TodayPath } from "@/components/mobile/TodayPath";
+import { usePhone } from "@/components/mobile/usePhone";
 import { DailyTile } from "./DailyTile";
 import s from "./HomeBento.module.css";
 
@@ -29,6 +31,12 @@ const weekday = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString(
 
 /** The home page: one bento of today's three, the gem being forged, streak, league and popular games. */
 export function HomeBento() {
+  // Phones get their own one-screen layout (client only: the set itself is client-only too).
+  if (usePhone()) return <TodayPath />;
+  return <Bento />;
+}
+
+function Bento() {
   const daily = useDaily();
   const results = useResults();
   const st = useStreak();
