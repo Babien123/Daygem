@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fitBox, toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import { useAnimatedViewBox } from "@/games/kit/useViewBox";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRun, type Hop, HOP_MS, HOPS, scoreHop } from "./logic";
@@ -110,6 +111,7 @@ export function CapitalRunGame({ seed, onFinish }: GameViewProps) {
         score={sumPoints(answers)}
         timer={phase === "ask" ? { key: `t${index}`, ms: HOP_MS } : null}
       />
+      <ComboMeter streak={streakOf(answers, (x) => x.correct)} multiplier={comboMultiplier(streakOf(answers, (x) => x.correct))} />
 
       <div className={s.stage} data-phase={phase}>
         <svg viewBox={vb.join(" ")} className={s.map} aria-hidden>
@@ -150,6 +152,7 @@ export function CapitalRunGame({ seed, onFinish }: GameViewProps) {
               <span className={s.key}>{k + 1}</span>
               <span className={s.cap}>{o.capital}</span>
               {phase === "reveal" && <span className={s.country}>{o.country.label}</span>}
+              {state === "answer" && a?.correct && <Spark tone={a.multiplier >= 1.3 ? "great" : "good"} />}
             </button>
           );
         })}
