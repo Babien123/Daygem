@@ -124,3 +124,9 @@ a.tile:hover { border-color: var(--line-3); }
 @media (prefers-reduced-motion: reduce) {
   .tile, .gemArt { animation: none; }
 }
+
+/* Until the client knows today's date the bento is a skeleton. Reserve roughly the finished
+   height so the library below doesn't jump down when it fills in (layout shift on phones). */
+.loading { min-height: 760px; }
+@media (max-width: 1240px) and (min-width: 761px) { .loading { min-height: 1150px; } }
+@media (max-width: 760px) { .loading { min-height: 1000px; } }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toMap, WORLD } from "@/games/kit/atlas";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import { WorldMap } from "@/games/kit/WorldMap";
@@ -165,7 +165,7 @@ export function DueNorthGame({ seed, onFinish }: GameViewProps) {
       <div className={s.footer}>
         <span className={s.hint}>{phase === "order" ? "Tap a numbered city to undo. The last one fills itself in." : "Lines are true latitudes: on this map they run straight across."}</span>
         {phase === "reveal" && (
-          <button type="button" className={s.next} onClick={next} autoFocus>
+          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
             {index + 1 < ROUNDS ? "Next" : "See results"} →
           </button>
         )}

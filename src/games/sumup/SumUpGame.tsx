@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { sumPoints } from "@/games/kit/scoring";
@@ -100,6 +102,7 @@ export function SumUpGame({ seed, onFinish }: GameViewProps) {
         <div className={s.target} key={`t${clears.length}`} data-testid="sumup-target">
           <span className="eyebrow">Target</span>
           <span className={`${s.targetNum} num`}>{g.target}</span>
+          {clears.length > 0 && <Spark tone="good" sparks={12} spread={70} />}
         </div>
         <div className={s.sum} key={`b${bust}`} data-bust={bust > 0 || undefined}>
           <span className="eyebrow">Your sum</span>

@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
@@ -172,6 +174,7 @@ export function SleightGame({ seed, onFinish }: GameViewProps) {
                 data-picked={phase === "reveal" && slot === pickSlot}
                 aria-label={`Tile ${slot + 1}`}
               >
+            {state === "gem" && last?.correct && <Spark tone="good" sparks={12} spread={60} />}
                 <span
                   key={move ? `m${stepNo}` : "still"}
                   className={s.arc}

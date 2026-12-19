@@ -157,3 +157,13 @@ export const leagueMember = pgTable(
   },
   (t) => [uniqueIndex("league_member_period_user").on(t.period, t.userId), index("league_member_group").on(t.groupId)],
 );
+
+/**
+ * Daily Set picked by hand on the admin page: one row per calendar date (YYYY-MM-DD), three game
+ * ids in slot order. A row wins over src/platform/fixed-daily.ts and the automatic rotation.
+ */
+export const dailyPick = pgTable("daily_pick", {
+  dateKey: text("date_key").primaryKey(),
+  games: jsonb("games").$type<string[]>().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

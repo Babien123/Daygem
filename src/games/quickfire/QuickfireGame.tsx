@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Call, createSums, scoreCall, TIME_BY } from "./logic";
 import { sfx } from "@/platform/sfx";
@@ -87,12 +88,14 @@ export function QuickfireGame({ seed, difficulty = "normal", onFinish }: GameVie
 
   return (
     <div className={s.game}>
-      <GameHud round={right} label="Correct" prompt={over ? "Time!" : streak >= 3 ? `${streak} in a row · ×${Math.min(1.5, 1 + streak * 0.1).toFixed(1)}` : "Right or wrong?"} score={sumPoints(calls)} timer={null} />
+      <GameHud round={right} label="Correct" prompt={over ? "Time!" : "Right or wrong?"} score={sumPoints(calls)} timer={null} />
+      <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
       <div className={s.clock} data-low={secs <= 8 || undefined}>
         <span className={s.bar} style={{ transform: `scaleX(${left / TIME_MS})` }} />
         <span className={`${s.secs} num`}>{secs}s</span>
       </div>
       <div className={s.stage} key={`f${flash?.n ?? 0}`} data-flash={flash ? (flash.ok ? "ok" : "bad") : undefined}>
+        {flash?.ok && <Spark tone={streak >= 5 ? "great" : "good"} sparks={10} spread={80} />}
         {!over ? (
           <div className={`${s.sum} num`} key={i} data-testid="quickfire-sum" data-correct={sum.correct}>
             <span>{sum.text}</span>

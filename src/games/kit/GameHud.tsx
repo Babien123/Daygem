@@ -43,8 +43,12 @@ export function GameHud({
   // The score pops whenever it goes up.
   const prev = useRef(score);
   const [bump, setBump] = useState(0);
+  const [delta, setDelta] = useState(0);
   useEffect(() => {
-    if (score > prev.current) setBump((b) => b + 1);
+    if (score > prev.current) {
+      setDelta(score - prev.current);
+      setBump((b) => b + 1);
+    }
     prev.current = score;
   }, [score]);
 
@@ -61,8 +65,15 @@ export function GameHud({
         <div className={s.prompt}>{prompt}</div>
         <div className={`${s.item} ${s.right}`}>
           <span className="eyebrow">Score</span>
-          <span key={bump} className={`num ${bump ? s.bump : ""}`} data-testid="running-score">
-            {score.toLocaleString("en-US")}
+          <span className={s.scoreWrap}>
+            <span key={bump} className={`num ${bump ? s.bump : ""}`} data-testid="running-score">
+              {score.toLocaleString("en-US")}
+            </span>
+            {bump > 0 && (
+              <span key={`d${bump}`} className={s.delta} aria-hidden>
+                +{delta.toLocaleString("en-US")}
+              </span>
+            )}
           </span>
         </div>
       </div>
@@ -82,4 +93,13 @@ export function scrollGameIntoView(el: HTMLElement | null) {
   const header = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 60;
   const top = el.getBoundingClientRect().top;
   if (top < header + 4) window.scrollTo({ top: window.scrollY + top - header - 12, behavior: "smooth" });
+}
+
+/**
+ * Callback ref for a round's "Next" button: focuses it for keyboard players without
+ * scrolling the page (plain autoFocus scrolled the button into view on phones,
+ * pushing the HUD and the result off the top of the screen).
+ */
+export function focusNoScroll(el: HTMLElement | null) {
+  el?.focus({ preventScroll: true });
 }

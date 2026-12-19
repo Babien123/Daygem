@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, type Clock, clockKey, createRounds, diffLabel, hhmm, ROUND_MS, ROUNDS, scoreAnswer } from "./logic";
 import s from "./LocalTime.module.css";
@@ -112,6 +113,7 @@ export function LocalTimeGame({ seed, onFinish }: GameViewProps) {
         score={sumPoints(answers)}
         timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
+      <ComboMeter streak={streakOf(answers, (x) => x.correct)} multiplier={comboMultiplier(streakOf(answers, (x) => x.correct))} />
 
       <div className={s.stage} key={`s${index}`}>
         <div className={s.place}>
@@ -140,6 +142,7 @@ export function LocalTimeGame({ seed, onFinish }: GameViewProps) {
               <span className={s.key}>{k + 1}</span>
               <span className={`${s.optTime} num`}>{hhmm(o.min)}</span>
               <span className={s.day} data-shift={o.day || undefined}>{dayWord(o.day)}</span>
+              {state === "answer" && a?.correct && <Spark tone={a.multiplier >= 1.3 ? "great" : "good"} />}
             </button>
           );
         })}
@@ -147,7 +150,7 @@ export function LocalTimeGame({ seed, onFinish }: GameViewProps) {
       <div className={s.footer}>
         <span className={s.hint}>{phase === "ask" ? "24-hour clock. Watch for the date line." : `${r.to.city} is ${diffLabel(r.diff).replace("−", "").replace("+", "")} ${r.diff > 0 ? "ahead of" : "behind"} ${r.from.city} today.`}</span>
         {phase === "reveal" && (
-          <button type="button" className={s.next} onClick={next} autoFocus>
+          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
             {index + 1 < ROUNDS ? "Next" : "See results"} →
           </button>
         )}

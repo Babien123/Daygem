@@ -24,6 +24,8 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     auth: typeof import("@/app/api/auth/[...all]/route");
     schedule: typeof import("@/platform/schedule");
     daily: typeof import("@/platform/daily");
+    picks: typeof import("@/server/daily-picks");
+    pickApi: typeof import("@/app/api/daily-picks/route");
   };
   let m: Mod;
   let pool: import("pg").Pool;
@@ -36,7 +38,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     process.env.RESEND_API_KEY = "re_test"; // switches the email link on; sending is stubbed below
     const pg = await import("pg");
     pool = new pg.default.Pool({ connectionString: URL_ });
-    await pool.query("truncate attempt, profile, session, account, verification, \"user\" cascade");
+    await pool.query("truncate attempt, profile, session, account, verification, daily_pick, \"user\" cascade");
     m = {
       attempts: await import("@/app/api/attempts/route"),
       finish: await import("@/app/api/attempts/[id]/finish/route"),
@@ -53,6 +55,8 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       auth: await import("@/app/api/auth/[...all]/route"),
       schedule: await import("@/platform/schedule"),
       daily: await import("@/platform/daily"),
+      picks: await import("@/server/daily-picks"),
+      pickApi: await import("@/app/api/daily-picks/route"),
     };
   });
   afterAll(async () => {
@@ -407,5 +411,27 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       const row = await reviewAttempt(getDb()!, r.id, "approve");
       expect(row?.status).toBe("counted");
     });
+  });
+  it("admin picks change which games count today, and can be undone", async () => {
+    const { getDb } = await import("@/server/db/client");
+    const db = getDb()!;
+    const puzzle = todayPuzzle();
+    const dateKey = m.daily.dateKeyOf(new Date());
+    const before = m.schedule.gamesForPuzzle(puzzle);
+    const trio = ["borders", "hue", "tint"].map((g, i) => (before.includes(g) ? ["continental", "lastorders", "clash"][i]! : g));
+    expect(await m.picks.savePick(db, "2020-01-01", trio)).toEqual({ error: "past-date" });
+    expect(await m.picks.savePick(db, dateKey, [trio[0], trio[0], trio[1]])).toEqual({ error: "bad-games" });
+    expect(await m.picks.savePick(db, m.picks.stockholmToday(), trio)).toEqual({ ok: true });
+    const api = await (await m.pickApi.GET()).json();
+    expect(api.picks[m.picks.stockholmToday()]).toEqual(trio);
+
+    if (m.picks.stockholmToday() === dateKey) {
+      m.picks.resetPicksCache(); // as on a fresh server instance: the start call must read the database
+      const cookie = await guest();
+      expect((await call(m.attempts.POST, "/api/attempts", cookie, { gameId: trio[2], puzzle, tzOffset: tz })).status).toBe(201);
+      expect((await call(m.attempts.POST, "/api/attempts", cookie, { gameId: before[0], puzzle, tzOffset: tz })).status).toBe(409);
+    }
+    expect(await m.picks.savePick(db, m.picks.stockholmToday(), null)).toEqual({ ok: true });
+    expect(m.schedule.gamesForPuzzle(m.daily.puzzleNumberFor(m.picks.stockholmToday()))).not.toEqual(trio);
   });
 });

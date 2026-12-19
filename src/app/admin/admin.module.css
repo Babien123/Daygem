@@ -31,3 +31,14 @@
 .inline button { padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line, #26262c); background: transparent; color: inherit; cursor: pointer; font-size: 12px; }
 .inline button:hover { border-color: #e5484d; color: #ff8b8f; }
 .badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #e5484d; color: #fff; font-size: 12px; vertical-align: middle; }
+.notice { font-size: 13px; margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--accent, #8b5cf6) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent, #8b5cf6) 40%, transparent); }
+.dailySection { scroll-margin-top: 80px; }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.pick { border: 1px solid var(--line, #26262c); border-radius: 12px; padding: 12px 14px; background: var(--surface-1, #121216); display: grid; gap: 8px; margin: 0; }
+.pick[data-source="picked"] { border-color: color-mix(in srgb, var(--accent, #8b5cf6) 55%, transparent); }
+.pickHead { display: grid; gap: 2px; }
+.pickHead .muted { margin: 0; font-size: 12px; }
+.pick select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line, #26262c); background: var(--surface-2, #18181d); color: inherit; font: inherit; font-size: 14px; }
+.pickActions { display: flex; gap: 8px; }
+.pickActions button { padding: 8px 14px; border-radius: 8px; border: 0; background: var(--accent, #8b5cf6); color: white; font-weight: 600; cursor: pointer; font-size: 13px; }
+.pickActions .ghost { background: transparent; border: 1px solid var(--line, #26262c); color: var(--text-2, #c4c4cc); font-weight: 500; }

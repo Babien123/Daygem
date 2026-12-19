@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
@@ -200,7 +200,7 @@ export function CrownsGame({ seed, difficulty = "normal", onFinish }: GameViewPr
           </button>
         )}
         {phase !== "play" && (
-          <button type="button" className={s.next} onClick={next} autoFocus>
+          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
             {round + 1 < puzzles.length ? "Next puzzle" : "See results"} →
           </button>
         )}

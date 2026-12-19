@@ -86,3 +86,21 @@ describe("fixed Daily Set", () => {
     expect(gamesForPuzzle(3)).toEqual(dailySetFor(3, DAILY_GAMES).map((s) => s.gameId));
   });
 });
+
+describe("admin-picked Daily Sets", () => {
+  it("win over the fixed list for their date, and a bad pick is dropped", async () => {
+    const { setPicks } = await import("./daily-picks");
+    const { cleanPicks } = await import("./pick-rules");
+    try {
+      setPicks(cleanPicks({ "2026-12-19": ["borders", "hue", "tint"], "2026-12-21": ["borders", "borders", "tint"], "2026-12-22": ["nope", "hue", "tint"] }));
+      expect(gamesForPuzzle(5)).toEqual(["borders", "hue", "tint"]);
+      expect(gamesForPuzzle(7)).toEqual(["shaperush", "afterimage", "pop"]); // duplicate: ignored
+      expect(gamesForPuzzle(8)).toEqual(["outline", "echo", "flinch"]); // unknown game: ignored
+      setPicks(cleanPicks({ "2026-12-27": ["borders", "hue", "tint"] }));
+      expect(themeFor(13)).toBeNull();
+    } finally {
+      setPicks({});
+    }
+    expect(gamesForPuzzle(5)).toEqual(["shaperush", "afterimage", "pop"]);
+  });
+});

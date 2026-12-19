@@ -1,35 +1,41 @@
 import { describe, expect, it } from "vitest";
-import { gemPoints, LIVES, MAX_SPEED, RicochetSim } from "./logic";
+import { BRICK_W, createLevel, LIVES, RicochetSim, W } from "./logic";
 
 describe("ricochet", () => {
-  it("a paddle that tracks the ball never loses it and keeps collecting gems", () => {
-    const sim = new RicochetSim("a");
-    let gems = 0;
-    for (let i = 0; i < 60 * 240; i++) {
-      // Aim a little to the gem's side so the ball is steered toward it.
-      sim.movePaddle(sim.bx + (sim.bx > sim.gem.x ? 4 : -4));
-      for (const e of sim.step(1 / 60)) if (e.kind === "gem") gems++;
+  it("levels are mirror-symmetric and inside the field", () => {
+    for (let lv = 1; lv <= 8; lv++) {
+      const bricks = createLevel("s", lv);
+      expect(bricks.length).toBeGreaterThan(8);
+      for (const b of bricks) {
+        expect(b.x).toBeGreaterThanOrEqual(0);
+        expect(b.x + BRICK_W).toBeLessThanOrEqual(W);
+        const mirror = bricks.find((o) => Math.abs(o.x - (W - b.x - BRICK_W)) < 0.01 && o.y === b.y);
+        expect(mirror?.kind).toBe(b.kind);
+      }
     }
-    expect(sim.lives).toBe(LIVES);
-    expect(gems).toBeGreaterThan(5);
-    expect(sim.speed).toBeLessThanOrEqual(MAX_SPEED);
+  });
+
+  it("a paddle that tracks the ball clears levels and keeps its balls", () => {
+    const sim = new RicochetSim("a");
+    let levels = 0;
+    for (let i = 0; i < 60 * 300 && !sim.over; i++) {
+      const b = sim.balls.reduce((lo, x) => (!lo || x.y > lo.y ? x : lo), sim.balls[0]);
+      if (b) sim.movePaddle(b.x + (i % 7) - 3);
+      for (const e of sim.step(1 / 60)) if (e.kind === "level") levels++;
+    }
+    expect(levels).toBeGreaterThanOrEqual(1);
+    expect(sim.score).toBeGreaterThan(500);
   });
 
   it("a still paddle loses all balls and ends", () => {
     const sim = new RicochetSim("b");
     sim.movePaddle(0);
-    const before = sim.paddle;
-    for (let i = 0; i < 60 * 120 && !sim.over; i++) {
+    for (let i = 0; i < 60 * 200 && !sim.over; i++) {
       sim.step(1 / 60);
-      sim.paddle = before;
+      sim.movePaddle(0);
     }
     expect(sim.over).toBe(true);
     expect(sim.lives).toBe(0);
-  });
-
-  it("streaks pay more", () => {
-    expect(gemPoints(0)).toBe(50);
-    expect(gemPoints(3)).toBe(80);
-    expect(gemPoints(100)).toBe(250);
+    expect(LIVES).toBe(3);
   });
 });

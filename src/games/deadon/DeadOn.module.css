@@ -44,4 +44,8 @@
 .mark[data-kind="you"] { background: var(--text-1); top: -2px; height: 10px; width: 10px; border-radius: 50%; transform: translateX(-5px); animation: slide 600ms var(--ease-out) both; }
 .mark[data-kind="you"] b { bottom: auto; top: 16px; color: var(--text-1); }
 @keyframes slide { from { left: 0; } }
-.next { height: 46px; min-width: 160px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius-md); background: var(--text-1); color: var(--text-inverse); font-weight: 600; cursor: pointer; }
+.next { height: 46px; min-width: 160px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius-md); background: linear-gradient(180deg, #ffffff, #dcdce4); color: var(--text-inverse); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 8px 24px -10px rgba(255, 255, 255, 0.35); transition: transform 120ms var(--ease-out); font-weight: 600; cursor: pointer; animation: nextIn 360ms var(--ease-out) 120ms both; }
+.next:hover { transform: translateY(-1px); }
+.next:active { transform: translateY(1px) scale(0.98); }
+@keyframes nextIn { from { transform: translateY(6px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .next { animation: none; } }

@@ -2,6 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { gameById } from "@/games/registry";
 import { dailySeed } from "@/platform/daily";
 import { isInSet } from "@/platform/schedule";
+import { loadPicks } from "./daily-picks";
 import type { Db } from "./db/client";
 import { attempt, profile } from "./db/schema";
 import { claimError, type GameStats, isValidTzOffset, judge, outlierReason, puzzleForOffset, type FinishClaim, type Verdict } from "./rules";
@@ -34,6 +35,7 @@ export async function startDaily(
   if (typeof puzzle !== "number" || !Number.isInteger(puzzle)) return fail("bad-puzzle");
   if (!isValidTzOffset(tzOffset)) return fail("bad-tz");
   if (puzzleForOffset(now, tzOffset) !== puzzle) return fail("not-today", 409);
+  await loadPicks(db, { now });
   if (!isInSet(puzzle, gameId)) return fail("not-in-set", 409);
 
   await ensureProfile(db, userId, tzOffset);

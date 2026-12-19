@@ -2,14 +2,27 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
+import { Bursts, useBursts } from "@/games/kit/Juice";
 import { sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { createPatterns, LIVES, type LevelResult, scoreLevel, SHOW_MS, STRIKES_PER_LEVEL } from "./logic";
+import { createPatterns, gridFor, LIVES, type LevelResult, scoreLevel, SHOW_MS, STRIKES_PER_LEVEL } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./Afterimage.module.css";
 
 type Phase = "ready" | "show" | "recall" | "cleared" | "failed" | "over";
 const LEAD_MS = 650;
+
+const cellPos = (cell: number, size: number) => ({ x: (((cell % size) + 0.5) / size) * 100, y: ((Math.floor(cell / size) + 0.5) / size) * 100 });
+
+/** A small cut gem: the life icon (Daygem). */
+function LifeGem({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 24 22" className={s.life} data-on={on} aria-hidden>
+      <path d="M6 1h12l5 6.5L12 21 1 7.5z" className={s.gemBody} />
+      <path d="M1 7.5h22M6 1l3 6.5L12 21l3-13.5L18 1M9 7.5h6" className={s.gemFacets} />
+    </svg>
+  );
+}
 
 export function AfterimageGame({ seed, onFinish }: GameViewProps) {
   const patterns = useMemo(() => createPatterns(seed), [seed]);
@@ -23,6 +36,7 @@ export function AfterimageGame({ seed, onFinish }: GameViewProps) {
   const resultsRef = useRef<LevelResult[]>([]);
   const gameStart = useRef(0);
   const finished = useRef(false);
+  const [bursts, burst] = useBursts(12);
   const p = patterns[Math.min(attempt, patterns.length - 1)]![level - 1]!;
 
   useEffect(() => {
@@ -80,9 +94,12 @@ export function AfterimageGame({ seed, onFinish }: GameViewProps) {
         const next = [...hits, cell];
         setHits(next);
         sfx.hit(next.length);
+        burst({ ...cellPos(cell, p.size), tone: "accent", sparks: 8, spread: 34 });
         if (next.length === p.tiles.length) {
           sfx.levelUp();
-          record(scoreLevel(p, misses.length, true));
+          const res = scoreLevel(p, misses.length, true);
+          record(res);
+          burst({ x: 50, y: 50, tone: misses.length === 0 ? "great" : "good", label: misses.length === 0 ? `Flawless +${res.points}` : `+${res.points}`, sparks: 0 });
           setPhase("cleared");
         }
         return;
@@ -90,6 +107,7 @@ export function AfterimageGame({ seed, onFinish }: GameViewProps) {
       const nextMiss = [...misses, cell];
       setMisses(nextMiss);
       sfx.wrong();
+      burst({ ...cellPos(cell, p.size), tone: "bad", sparks: 0 });
       if (nextMiss.length >= STRIKES_PER_LEVEL) {
         record(scoreLevel(p, nextMiss.length, false));
         const left = lives - 1;
@@ -97,7 +115,7 @@ export function AfterimageGame({ seed, onFinish }: GameViewProps) {
         setPhase(left > 0 ? "failed" : "over");
       }
     },
-    [phase, hits, misses, p, lives],
+    [phase, hits, misses, p, lives, burst],
   );
 
   const cleared = results.filter((r) => r.cleared).length;
@@ -110,18 +128,26 @@ export function AfterimageGame({ seed, onFinish }: GameViewProps) {
       <div className={s.status}>
         <div className={s.lives} role="img" aria-label={`${lives} lives left`}>
           {Array.from({ length: LIVES }, (_, i) => (
-            <span key={i} className={s.life} data-on={i < lives} />
+            <LifeGem key={i} on={i < lives} />
           ))}
         </div>
         <div className={s.strikes} aria-label={`${misses.length} of ${STRIKES_PER_LEVEL} misses`}>
           {Array.from({ length: STRIKES_PER_LEVEL }, (_, i) => (
             <span key={i} className={s.strike} data-on={i < misses.length}>
-              ✕
+              <span aria-hidden>✕</span>
             </span>
           ))}
         </div>
       </div>
       <div className={s.board} data-phase={phase} data-testid="afterimage-board" key={`${level}-${attempt}`}>
+        {phase === "ready" && (
+          <div className={s.banner} aria-hidden>
+            <span className={s.bannerLevel}>{attempt > 0 ? "Try again" : `Level ${level}`}</span>
+            <span className={s.bannerSub}>
+              {level > 1 && attempt === 0 && gridFor(level) !== gridFor(level - 1) ? `Bigger grid · ${p.size}×${p.size}` : `${p.tiles.length} tiles`}
+            </span>
+          </div>
+        )}
         <div className={s.grid} style={{ gridTemplateColumns: `repeat(${p.size}, 1fr)` }}>
           {Array.from({ length: p.size * p.size }, (_, cell) => {
             const inPattern = p.tiles.includes(cell);
@@ -157,6 +183,7 @@ export function AfterimageGame({ seed, onFinish }: GameViewProps) {
               </button>
             );
           })}
+          <Bursts bursts={bursts} />
         </div>
       </div>
       <p className={s.hint}>

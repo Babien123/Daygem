@@ -3,6 +3,7 @@
 .life { width: 28px; height: 6px; border-radius: 3px; background: var(--surface-3); transition: background var(--dur-3); }
 .life[data-on="true"] { background: var(--accent); }
 .board {
+  position: relative;
   display: grid; gap: clamp(4px, 1vw, 8px);
   padding: clamp(10px, 2vw, 18px);
   border-radius: var(--radius-xl);

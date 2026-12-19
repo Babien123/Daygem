@@ -1,0 +1,103 @@
+/**
+ * Vowelless themes. Rules for every entry (checked by hand, keep them when adding more):
+ *  - a common English word or phrase that clearly belongs to the theme, spelled the same in US and UK English
+ *    (no COLOUR/COLOR, PYJAMAS/PAJAMAS, TRAINERS/SNEAKERS);
+ *  - letters A-Z and spaces only, at least four consonants once the vowels (A E I O U) are gone (Y stays);
+ *  - no two entries anywhere share the same consonants, so the skeleton points to one answer.
+ */
+export interface Theme {
+  name: string;
+  items: string[];
+}
+
+export const THEMES: readonly Theme[] = [
+  {
+    name: "Food and drink",
+    items: [
+      "CHOCOLATE CAKE", "APPLE PIE", "ICE CREAM", "FRUIT SALAD", "PANCAKES", "SPAGHETTI", "HOT CHOCOLATE", "ORANGE JUICE",
+      "CHEESEBURGER", "FISH AND CHIPS", "PEANUT BUTTER", "SCRAMBLED EGGS", "GARLIC BREAD", "TOMATO SOUP", "LEMONADE",
+      "MILKSHAKE", "SANDWICH", "STRAWBERRY JAM", "CHICKEN CURRY", "ROAST BEEF", "MASHED POTATOES", "BLUEBERRY MUFFIN",
+      "CARROT CAKE", "BANANA SPLIT", "MEATBALLS", "CHEESECAKE",
+    ],
+  },
+  {
+    name: "Animals",
+    items: [
+      "ELEPHANT", "GIRAFFE", "KANGAROO", "CROCODILE", "POLAR BEAR", "PENGUIN", "DOLPHIN", "HEDGEHOG", "OCTOPUS",
+      "RHINOCEROS", "GORILLA", "FLAMINGO", "CHIMPANZEE", "KILLER WHALE", "BALD EAGLE", "GRIZZLY BEAR", "HUMMINGBIRD",
+      "TORTOISE", "PORCUPINE", "HIPPOPOTAMUS", "SQUIRREL", "ALLIGATOR", "CHEETAH", "SEA TURTLE", "BLUE WHALE", "PEACOCK",
+    ],
+  },
+  {
+    name: "Sports",
+    items: [
+      "BASKETBALL", "TABLE TENNIS", "ICE HOCKEY", "VOLLEYBALL", "BADMINTON", "SWIMMING", "CYCLING", "BOXING", "SKIING",
+      "SNOWBOARDING", "SURFING", "ARCHERY", "FENCING", "GYMNASTICS", "HIGH JUMP", "LONG JUMP", "POLE VAULT", "MARATHON",
+      "WATER POLO", "HORSE RACING", "FIGURE SKATING", "WEIGHTLIFTING", "CRICKET", "BASEBALL", "TENNIS",
+    ],
+  },
+  {
+    name: "Jobs",
+    items: [
+      "FIREFIGHTER", "POLICE OFFICER", "DOCTOR", "TEACHER", "DENTIST", "FARMER", "PLUMBER", "ELECTRICIAN",
+      "CARPENTER", "ARCHITECT", "LIBRARIAN", "JOURNALIST", "PHOTOGRAPHER", "MUSICIAN", "LAWYER", "SCIENTIST", "ENGINEER",
+      "HAIRDRESSER", "TAXI DRIVER", "BUS DRIVER", "ACCOUNTANT", "GARDENER", "MECHANIC", "BUTCHER", "ZOOKEEPER", "SHOPKEEPER", "POLITICIAN",
+    ],
+  },
+  {
+    name: "Musical instruments",
+    items: [
+      "DRUMS", "TRUMPET", "SAXOPHONE", "CLARINET", "HARMONICA", "TROMBONE",
+      "DOUBLE BASS", "ACCORDION", "XYLOPHONE", "BAGPIPES", "TAMBOURINE", "FRENCH HORN", "ELECTRIC GUITAR",
+      "GRAND PIANO", "BASSOON", "KEYBOARD", "TRIANGLE", "STEEL DRUMS", "DRUM KIT", "BASS GUITAR", "PIPE ORGAN", "SNARE DRUM", "GLOCKENSPIEL", "MANDOLIN",
+    ],
+  },
+  {
+    name: "At the beach",
+    items: [
+      "SANDCASTLE", "SUNSCREEN", "BEACH TOWEL", "SUNGLASSES", "SEASHELL", "BUCKET AND SPADE", "LIFEGUARD", "SURFBOARD",
+      "DECK CHAIR", "BEACH BALL", "SWIMSUIT", "FLIP FLOPS", "PALM TREE", "SEAGULL", "LIGHTHOUSE", "ROCK POOL", "SUNBURN",
+      "BEACH UMBRELLA", "SAND DUNES", "SNORKEL", "STARFISH", "SUNBATHING", "PICNIC BASKET", "BOARDWALK",
+    ],
+  },
+  {
+    name: "Weather",
+    items: [
+      "THUNDERSTORM", "RAINBOW", "SUNSHINE", "SNOWFLAKE", "HAILSTONES", "HURRICANE", "TORNADO", "LIGHTNING", "HEATWAVE",
+      "DRIZZLE", "BLIZZARD", "HUMIDITY", "CLOUDY SKIES", "MONSOON", "ICICLES", "WEATHER FORECAST", "TEMPERATURE",
+      "HEAVY RAIN", "MORNING DEW", "RAIN CLOUD", "STRONG WINDS", "THUNDER", "FROSTY MORNING", "SNOWSTORM",
+    ],
+  },
+  {
+    name: "In the kitchen",
+    items: [
+      "FRYING PAN", "KETTLE", "TOASTER", "REFRIGERATOR", "DISHWASHER", "MICROWAVE", "OVEN GLOVES", "WOODEN SPOON",
+      "CUTTING BOARD", "ROLLING PIN", "CHEESE GRATER", "BOTTLE OPENER", "CAN OPENER", "MIXING BOWL", "TEASPOON", "SAUCEPAN",
+      "COLANDER", "WHISK", "BLENDER", "COFFEE MACHINE", "SPATULA", "KITCHEN SINK", "BREAD KNIFE", "FREEZER",
+    ],
+  },
+  {
+    name: "Clothes",
+    items: [
+      "RAINCOAT", "SCARF", "GLOVES", "BASEBALL CAP", "HIGH HEELS", "SOCKS", "LEATHER JACKET",
+      "WINTER COAT", "NECKTIE", "SANDALS", "SKIRT", "SHORTS", "CARDIGAN", "WEDDING DRESS",
+      "BALLET SHOES", "SWEATSHIRT", "SUNHAT", "TRACKSUIT", "PARTY DRESS", "SILK SCARF", "DENIM JACKET", "SWIMMING TRUNKS",
+    ],
+  },
+  {
+    name: "Around the house",
+    items: [
+      "BEDROOM", "BATHROOM", "LIVING ROOM", "STAIRCASE", "FRONT DOOR", "WINDOW", "BOOKSHELF", "ARMCHAIR", "TELEVISION",
+      "ALARM CLOCK", "WARDROBE", "CURTAINS", "CARPET", "CHIMNEY", "FIREPLACE", "GARDEN SHED", "DOORBELL", "MIRROR",
+      "LAMPSHADE", "PILLOW", "BATHTUB", "TOOTHBRUSH", "WASHING MACHINE", "VACUUM CLEANER", "LIGHT SWITCH",
+    ],
+  },
+  {
+    name: "Space",
+    items: [
+      "SOLAR SYSTEM", "MILKY WAY", "BLACK HOLE", "SHOOTING STAR", "FULL MOON", "SPACESHIP", "ROCKET", "SATELLITE",
+      "TELESCOPE", "JUPITER", "SATURN", "NEPTUNE", "GALAXY", "ASTEROID", "METEOR SHOWER", "LUNAR ECLIPSE",
+      "SPACE STATION", "CONSTELLATION", "ASTRONAUT", "MERCURY", "MOON LANDING", "CRESCENT MOON", "NORTH STAR", "LAUNCH PAD",
+    ],
+  },
+];

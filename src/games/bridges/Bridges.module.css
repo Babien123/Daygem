@@ -1,0 +1,42 @@
+.game { width: 100%; max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.of { color: var(--text-3); font-size: var(--text-sm); }
+.wrap { position: relative; margin: 0 auto; padding: 10px; border-radius: var(--radius-xl); border: 1px solid var(--line-2);
+  background: radial-gradient(90% 90% at 50% 20%, #12201f, #0b0e10); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8); transition: border-color 300ms, box-shadow 300ms;
+  animation: enter 380ms var(--ease-out) both; }
+@keyframes enter { from { transform: translateY(8px) scale(0.98); opacity: 0; } }
+.wrap:has(.board[data-solved]) { border-color: rgba(127, 196, 166, 0.7); box-shadow: 0 0 0 4px rgba(127, 196, 166, 0.14), 0 0 60px -10px rgba(127, 196, 166, 0.55); }
+.board { position: relative; width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+.svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dot { fill: rgba(255, 255, 255, 0.09); }
+.bridge line { stroke: #bfe9d6; stroke-width: 0.075; stroke-linecap: round; }
+.bridge[data-v="1"] line, .bridge[data-v="2"] line { animation: lay 260ms var(--ease-out) both; }
+@keyframes lay { from { stroke-width: 0.2; stroke: #ffffff; } }
+.bridge[data-aim] line { stroke: #7fc4a6; stroke-dasharray: 0.12 0.1; opacity: 0.85; animation: none; }
+.bridge[data-aim][data-v="2"] line { stroke: #e5675f; }
+.bridge[data-blocked] line { stroke: #e5675f; animation: blocked 600ms var(--ease-out) both; }
+@keyframes blocked { 0%, 60% { opacity: 1; stroke-width: 0.13; } 100% { opacity: 0.25; } }
+.bridge[data-blocked][data-v="1"] line, .bridge[data-blocked][data-v="2"] line { animation: blockedKeep 600ms var(--ease-out) both; }
+@keyframes blockedKeep { 0%, 60% { stroke: #e5675f; stroke-width: 0.13; } 100% { stroke: #bfe9d6; } }
+.board[data-solved] .bridge line { stroke: #7fc4a6; filter: drop-shadow(0 0 0.06px #7fc4a6); }
+.hit { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; z-index: 1; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hit[data-horiz] { height: 28px; margin-top: -14px; }
+.hit:not([data-horiz]) { width: 28px; margin-left: -14px; }
+.hit:hover { background: rgba(127, 196, 166, 0.08); border-radius: 8px; }
+.hit:focus-visible { outline: 2px solid var(--accent-strong); border-radius: 8px; }
+.island { position: absolute; z-index: 2; padding: 0; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.island:disabled { cursor: default; }
+.disc {
+  width: 68%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(0.95rem, 0.6rem + 1.8vw, 1.35rem); color: var(--text-1); background: radial-gradient(circle at 35% 30%, #2d3236, #1b1e22 70%);
+  border: 2px solid #3a4046; box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.8); transition: background 200ms, border-color 200ms, color 200ms, transform 120ms;
+}
+.island:hover:not(:disabled) .disc { border-color: #5d676f; }
+.island[data-state="full"] .disc { background: radial-gradient(circle at 35% 30%, #a6e3c8, #7fc4a6 60%, #4f9c7c); border-color: #b8f0d6; color: #0b2a1e; }
+.island[data-state="over"] .disc { background: radial-gradient(circle at 35% 30%, #6a2c28, #4a1f1d); border-color: #e5675f; color: #ffd9d6; }
+.island[data-sel] .disc { border-color: #f4f4f6; transform: scale(1.12); box-shadow: 0 0 0 4px rgba(244, 244, 246, 0.18), 0 0 18px rgba(127, 196, 166, 0.6); }
+.island[data-reach] .disc { border-color: rgba(127, 196, 166, 0.9); border-style: dashed; }
+.island[data-pulse] .disc { animation: pulse 520ms cubic-bezier(0.34, 1.7, 0.6, 1); }
+@keyframes pulse { 40% { transform: scale(1.25); box-shadow: 0 0 22px rgba(184, 240, 214, 0.9); } }
+.island:focus-visible .disc { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.board[data-done] .island .disc { animation: pulse 600ms cubic-bezier(0.34, 1.7, 0.6, 1) both; animation-delay: inherit; }
+@media (prefers-reduced-motion: reduce) { .wrap, .disc, .bridge line { animation: none !important; } }

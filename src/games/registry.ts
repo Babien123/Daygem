@@ -1,4 +1,130 @@
 import {
+  StickCover,
+  StickGame,
+  PuttCover,
+  PuttGame,
+  ShatterCover,
+  ShatterGame,
+  FlutterCover,
+  FlutterGame,
+  CoilCover,
+  CoilGame,
+  TwistCover,
+  TwistGame,
+  DetourCover,
+  DetourGame,
+  SalvoCover,
+  SalvoGame,
+  CrumbleCover,
+  CrumbleGame,
+  BreachCover,
+  BreachGame,
+  NestedCover,
+  NestedGame,
+  SowCover,
+  SowGame,
+  FourUpCover,
+  FourUpGame,
+  PairsCover,
+  PairsGame,
+  RetraceCover,
+  RetraceGame,
+  SeenItCover,
+  SeenItGame,
+  RewindCover,
+  RewindGame,
+  SnapshotCover,
+  SnapshotGame,
+  WhackCover,
+  WhackGame,
+  CountUpCover,
+  CountUpGame,
+  ArrowsCover,
+  ArrowsGame,
+  TwinsCover,
+  TwinsGame,
+  CatchCover,
+  CatchGame,
+  SixesCover,
+  SixesGame,
+  PixelsCover,
+  PixelsGame,
+  GridlockCover,
+  GridlockGame,
+  CodebreakCover,
+  CodebreakGame,
+  BridgesCover,
+  BridgesGame,
+  PipesCover,
+  PipesGame,
+  ReflectCover,
+  ReflectGame,
+  NetCover,
+  NetGame,
+  ViewpointCover,
+  ViewpointGame,
+  RollCover,
+  RollGame,
+  SpotCover,
+  SpotGame,
+  LookoutCover,
+  LookoutGame,
+  PairUpCover,
+  PairUpGame,
+  SameSameCover,
+  SameSameGame,
+  StrayCover,
+  StrayGame,
+  PourCover,
+  PourGame,
+  MidwayCover,
+  MidwayGame,
+  EclipseCover,
+  EclipseGame,
+  BlendCover,
+  BlendGame,
+  YardstickCover,
+  YardstickGame,
+  CurrencyCover,
+  CurrencyGame,
+  FactOrFictionCover,
+  FactOrFictionGame,
+  BookshelfCover,
+  BookshelfGame,
+  LandmarksCover,
+  LandmarksGame,
+  PatentCover,
+  PatentGame,
+  LadderCover,
+  LadderGame,
+  WheelCover,
+  WheelGame,
+  CrackCover,
+  CrackGame,
+  HalvesCover,
+  HalvesGame,
+  VowellessCover,
+  VowellessGame,
+  FactorCover,
+  FactorGame,
+  SignsCover,
+  SignsGame,
+  SolveCover,
+  SolveGame,
+  BargainCover,
+  BargainGame,
+  MagicCover,
+  MagicGame,
+  LanesCover,
+  LanesGame,
+  ContourCover,
+  ContourGame,
+  NoteCountCover,
+  NoteCountGame,
+  RushDragCover,
+  RushDragGame,
+  OddBeatCover,
+  OddBeatGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -95,12 +221,6 @@ import {
   TurncoatGame,
   FencesCover,
   FencesGame,
-  OutpostCover,
-  OutpostGame,
-  SiegeCover,
-  SiegeGame,
-  AuctionCover,
-  AuctionGame,
   SweetSpotCover,
   SweetSpotGame,
   SnapCover,
@@ -155,6 +275,16 @@ import {
   CapitalRunGame,
   LocalTimeCover,
   LocalTimeGame,
+  AntipodeCover,
+  AntipodeGame,
+  CrossingCover,
+  CrossingGame,
+  DropInCover,
+  DropInGame,
+  FlippedCover,
+  FlippedGame,
+  LandlockedCover,
+  LandlockedGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -168,6 +298,11 @@ import { continentalMeta } from "./continental/meta";
 import { shapeRushMeta } from "./shaperush/meta";
 import { capitalRunMeta } from "./capitalrun/meta";
 import { localTimeMeta } from "./localtime/meta";
+import { antipodeMeta } from "./antipode/meta";
+import { crossingMeta } from "./crossing/meta";
+import { dropInMeta } from "./dropin/meta";
+import { flippedMeta } from "./flipped/meta";
+import { landlockedMeta } from "./landlocked/meta";
 import { pinpointMeta } from "./pinpoint/meta";
 import { bisectMeta } from "./bisect/meta";
 import { counterweightMeta } from "./counterweight/meta";
@@ -214,9 +349,6 @@ import { swarmMeta } from "./swarm/meta";
 import { capitalsMeta } from "./capitals/meta";
 import { turncoatMeta } from "./turncoat/meta";
 import { fencesMeta } from "./fences/meta";
-import { outpostMeta } from "./outpost/meta";
-import { siegeMeta } from "./siege/meta";
-import { auctionMeta } from "./auction/meta";
 import { sweetSpotMeta } from "./sweetspot/meta";
 import { snapMeta } from "./snap/meta";
 import { moodMeta } from "./mood/meta";
@@ -235,12 +367,75 @@ import { linkwordMeta } from "./linkword/meta";
 import { spellboundMeta } from "./spellbound/meta";
 import { blackoutMeta } from "./blackout/meta";
 import { blocksMeta } from "./blocks/meta";
+import { pairsMeta } from "./pairs/meta";
+import { retraceMeta } from "./retrace/meta";
+import { seenItMeta } from "./seenit/meta";
+import { rewindMeta } from "./rewind/meta";
+import { snapshotMeta } from "./snapshot/meta";
+import { whackMeta } from "./whack/meta";
+import { countUpMeta } from "./countup/meta";
+import { arrowsMeta } from "./arrows/meta";
+import { twinsMeta } from "./twins/meta";
+import { catchMeta } from "./catch/meta";
+import { sixesMeta } from "./sixes/meta";
+import { pixelsMeta } from "./pixels/meta";
+import { gridlockMeta } from "./gridlock/meta";
+import { codebreakMeta } from "./codebreak/meta";
+import { bridgesMeta } from "./bridges/meta";
+import { pipesMeta } from "./pipes/meta";
+import { reflectMeta } from "./reflect/meta";
+import { netMeta } from "./net/meta";
+import { viewpointMeta } from "./viewpoint/meta";
+import { rollMeta } from "./roll/meta";
+import { spotMeta } from "./spot/meta";
+import { lookoutMeta } from "./lookout/meta";
+import { pairUpMeta } from "./pairup/meta";
+import { sameSameMeta } from "./samesame/meta";
+import { strayMeta } from "./stray/meta";
+import { pourMeta } from "./pour/meta";
+import { midwayMeta } from "./midway/meta";
+import { eclipseMeta } from "./eclipse/meta";
+import { blendMeta } from "./blend/meta";
+import { yardstickMeta } from "./yardstick/meta";
+import { currencyMeta } from "./currency/meta";
+import { factOrFictionMeta } from "./factorfiction/meta";
+import { bookshelfMeta } from "./bookshelf/meta";
+import { landmarksMeta } from "./landmarks/meta";
+import { patentMeta } from "./patent/meta";
+import { ladderMeta } from "./ladder/meta";
+import { wheelMeta } from "./wheel/meta";
+import { crackMeta } from "./crack/meta";
+import { halvesMeta } from "./halves/meta";
+import { vowellessMeta } from "./vowelless/meta";
+import { factorMeta } from "./factor/meta";
+import { signsMeta } from "./signs/meta";
+import { solveMeta } from "./solve/meta";
+import { bargainMeta } from "./bargain/meta";
+import { magicMeta } from "./magic/meta";
+import { lanesMeta } from "./lanes/meta";
+import { contourMeta } from "./contour/meta";
+import { noteCountMeta } from "./notecount/meta";
+import { rushDragMeta } from "./rushdrag/meta";
+import { oddBeatMeta } from "./oddbeat/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
 
 
 
+import { fourUpMeta } from "./fourup/meta";
+import { sowMeta } from "./sow/meta";
+import { nestedMeta } from "./nested/meta";
+import { breachMeta } from "./breach/meta";
+import { crumbleMeta } from "./crumble/meta";
+import { salvoMeta } from "./salvo/meta";
+import { detourMeta } from "./detour/meta";
+import { twistMeta } from "./twist/meta";
+import { coilMeta } from "./coil/meta";
+import { flutterMeta } from "./flutter/meta";
+import { shatterMeta } from "./shatter/meta";
+import { puttMeta } from "./putt/meta";
+import { stickMeta } from "./stick/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -260,6 +455,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...shapeRushMeta, status: "live", View: ShapeRushGame, Cover: ShapeRushCover },
   { ...capitalRunMeta, status: "live", View: CapitalRunGame, Cover: CapitalRunCover },
   { ...localTimeMeta, status: "live", View: LocalTimeGame, Cover: LocalTimeCover },
+  { ...antipodeMeta, status: "live", View: AntipodeGame, Cover: AntipodeCover },
+  { ...crossingMeta, status: "live", View: CrossingGame, Cover: CrossingCover },
+  { ...dropInMeta, status: "live", View: DropInGame, Cover: DropInCover },
+  { ...flippedMeta, status: "live", View: FlippedGame, Cover: FlippedCover },
+  { ...landlockedMeta, status: "live", View: LandlockedGame, Cover: LandlockedCover },
   { ...echoMeta, status: "live", View: EchoGame, Cover: EchoCover },
   { ...hueMeta, status: "live", View: HueGame, Cover: HueCover },
   { ...flinchMeta, status: "live", View: FlinchGame, Cover: FlinchCover },
@@ -296,9 +496,6 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...reckonMeta, status: "live", View: ReckonGame, Cover: ReckonCover },
   { ...turncoatMeta, status: "live", View: TurncoatGame, Cover: TurncoatCover },
   { ...fencesMeta, status: "live", View: FencesGame, Cover: FencesCover },
-  { ...outpostMeta, status: "live", View: OutpostGame, Cover: OutpostCover },
-  { ...siegeMeta, status: "live", View: SiegeGame, Cover: SiegeCover },
-  { ...auctionMeta, status: "live", View: AuctionGame, Cover: AuctionCover },
   { ...sweetSpotMeta, status: "live", View: SweetSpotGame, Cover: SweetSpotCover },
   { ...snapMeta, status: "live", View: SnapGame, Cover: SnapCover },
   { ...moodMeta, status: "live", View: MoodGame, Cover: MoodCover },
@@ -327,6 +524,69 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...lastOrdersMeta, status: "live", View: LastOrdersGame, Cover: LastOrdersCover },
   { ...tuneUpMeta, status: "live", View: TuneUpGame, Cover: TuneUpCover },
   { ...imposterMeta, status: "live", View: ImposterGame, Cover: ImposterCover },
+  { ...fourUpMeta, status: "live", View: FourUpGame, Cover: FourUpCover },
+  { ...sowMeta, status: "live", View: SowGame, Cover: SowCover },
+  { ...nestedMeta, status: "live", View: NestedGame, Cover: NestedCover },
+  { ...breachMeta, status: "live", View: BreachGame, Cover: BreachCover },
+  { ...crumbleMeta, status: "live", View: CrumbleGame, Cover: CrumbleCover },
+  { ...salvoMeta, status: "live", View: SalvoGame, Cover: SalvoCover },
+  { ...detourMeta, status: "live", View: DetourGame, Cover: DetourCover },
+  { ...twistMeta, status: "live", View: TwistGame, Cover: TwistCover },
+  { ...coilMeta, status: "live", View: CoilGame, Cover: CoilCover },
+  { ...flutterMeta, status: "live", View: FlutterGame, Cover: FlutterCover },
+  { ...shatterMeta, status: "live", View: ShatterGame, Cover: ShatterCover },
+  { ...puttMeta, status: "live", View: PuttGame, Cover: PuttCover },
+  { ...stickMeta, status: "live", View: StickGame, Cover: StickCover },
+  { ...pairsMeta, status: "live", View: PairsGame, Cover: PairsCover },
+  { ...retraceMeta, status: "live", View: RetraceGame, Cover: RetraceCover },
+  { ...seenItMeta, status: "live", View: SeenItGame, Cover: SeenItCover },
+  { ...rewindMeta, status: "live", View: RewindGame, Cover: RewindCover },
+  { ...snapshotMeta, status: "live", View: SnapshotGame, Cover: SnapshotCover },
+  { ...whackMeta, status: "live", View: WhackGame, Cover: WhackCover },
+  { ...countUpMeta, status: "live", View: CountUpGame, Cover: CountUpCover },
+  { ...arrowsMeta, status: "live", View: ArrowsGame, Cover: ArrowsCover },
+  { ...twinsMeta, status: "live", View: TwinsGame, Cover: TwinsCover },
+  { ...catchMeta, status: "live", View: CatchGame, Cover: CatchCover },
+  { ...sixesMeta, status: "live", View: SixesGame, Cover: SixesCover },
+  { ...pixelsMeta, status: "live", View: PixelsGame, Cover: PixelsCover },
+  { ...gridlockMeta, status: "live", View: GridlockGame, Cover: GridlockCover },
+  { ...codebreakMeta, status: "live", View: CodebreakGame, Cover: CodebreakCover },
+  { ...bridgesMeta, status: "live", View: BridgesGame, Cover: BridgesCover },
+  { ...pipesMeta, status: "live", View: PipesGame, Cover: PipesCover },
+  { ...reflectMeta, status: "live", View: ReflectGame, Cover: ReflectCover },
+  { ...netMeta, status: "live", View: NetGame, Cover: NetCover },
+  { ...viewpointMeta, status: "live", View: ViewpointGame, Cover: ViewpointCover },
+  { ...rollMeta, status: "live", View: RollGame, Cover: RollCover },
+  { ...spotMeta, status: "live", View: SpotGame, Cover: SpotCover },
+  { ...lookoutMeta, status: "live", View: LookoutGame, Cover: LookoutCover },
+  { ...pairUpMeta, status: "live", View: PairUpGame, Cover: PairUpCover },
+  { ...sameSameMeta, status: "live", View: SameSameGame, Cover: SameSameCover },
+  { ...strayMeta, status: "live", View: StrayGame, Cover: StrayCover },
+  { ...pourMeta, status: "live", View: PourGame, Cover: PourCover },
+  { ...midwayMeta, status: "live", View: MidwayGame, Cover: MidwayCover },
+  { ...eclipseMeta, status: "live", View: EclipseGame, Cover: EclipseCover },
+  { ...blendMeta, status: "live", View: BlendGame, Cover: BlendCover },
+  { ...yardstickMeta, status: "live", View: YardstickGame, Cover: YardstickCover },
+  { ...currencyMeta, status: "live", View: CurrencyGame, Cover: CurrencyCover },
+  { ...factOrFictionMeta, status: "live", View: FactOrFictionGame, Cover: FactOrFictionCover },
+  { ...bookshelfMeta, status: "live", View: BookshelfGame, Cover: BookshelfCover },
+  { ...landmarksMeta, status: "live", View: LandmarksGame, Cover: LandmarksCover },
+  { ...patentMeta, status: "live", View: PatentGame, Cover: PatentCover },
+  { ...ladderMeta, status: "live", View: LadderGame, Cover: LadderCover },
+  { ...wheelMeta, status: "live", View: WheelGame, Cover: WheelCover },
+  { ...crackMeta, status: "live", View: CrackGame, Cover: CrackCover },
+  { ...halvesMeta, status: "live", View: HalvesGame, Cover: HalvesCover },
+  { ...vowellessMeta, status: "live", View: VowellessGame, Cover: VowellessCover },
+  { ...factorMeta, status: "live", View: FactorGame, Cover: FactorCover },
+  { ...signsMeta, status: "live", View: SignsGame, Cover: SignsCover },
+  { ...solveMeta, status: "live", View: SolveGame, Cover: SolveCover },
+  { ...bargainMeta, status: "live", View: BargainGame, Cover: BargainCover },
+  { ...magicMeta, status: "live", View: MagicGame, Cover: MagicCover },
+  { ...lanesMeta, status: "live", View: LanesGame, Cover: LanesCover },
+  { ...contourMeta, status: "live", View: ContourGame, Cover: ContourCover },
+  { ...noteCountMeta, status: "live", View: NoteCountGame, Cover: NoteCountCover },
+  { ...rushDragMeta, status: "live", View: RushDragGame, Cover: RushDragCover },
+  { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */

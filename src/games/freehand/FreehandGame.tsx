@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
+import { GameHud, scrollGameIntoView, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
@@ -195,7 +195,7 @@ export function FreehandGame({ seed: _seed, onFinish }: GameViewProps) {
       <div className={s.footer}>
         <span className={s.meta}>{best > 0 ? `Best so far ${best.toFixed(1)}%` : "Score: how close to a perfect shape, fitted to your drawing"}</span>
         {phase === "result" && (
-          <button type="button" className={s.next} onClick={next} autoFocus>
+          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
             {last ? "See results" : "Next shape"} →
           </button>
         )}
