@@ -182,12 +182,14 @@ export function sceneAt(seed: string, level: number): Scene {
 
   // Ground row: houses, trees, a car, a mailbox, spread across the width.
   type G = "house" | "tree" | "pine" | "car" | "mailbox";
+  const WIDTH_OF: Record<G, number> = { house: 52, tree: 30, pine: 28, car: 32, mailbox: 14 };
   const row: G[] = ["house", "tree"];
   if (level >= 1) row.push(rng.next() < 0.5 ? "pine" : "tree");
   if (level >= 2) row.push("car");
-  if (level >= 3) row.push(rng.next() < 0.5 ? "house" : "mailbox");
   if (level >= 4) row.push("tree");
-  const WIDTH: Record<G, number> = { house: 52, tree: 30, pine: 28, car: 32, mailbox: 14 };
+  // A second house only if the row still fits inside the picture (it overflowed the edge before).
+  if (level >= 3) row.push(rng.next() < 0.5 && row.reduce((t, g) => t + WIDTH_OF[g], 0) + WIDTH_OF.house <= W - 8 ? "house" : "mailbox");
+  const WIDTH = WIDTH_OF;
   const order = rng.shuffle(row);
   const used = order.reduce((t, g) => t + WIDTH[g], 0);
   const spare = Math.max(0, W - 8 - used);
@@ -261,6 +263,8 @@ function pickDiffs(rng: Rng, parts: Part[], n: number): Diff[] {
       const y = (y1 + y2) / 2;
       const r = Math.max(p.hr * p.s, p.hr * p.s * factor) + Math.hypot(x2 - x1, y2 - y1) / 2;
       if (out.some((d) => Math.hypot(d.x - x, d.y - y) < d.r + r + 2)) continue;
+      // Never hide a difference past the picture's edge.
+      if (x < 6 || x > W - 6 || y < 6 || y > H - 6) continue;
       out.push({ part: p.id, op, side: rng.next() < 0.5 ? 0 : 1, factor, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, r: Math.max(12, Math.round(r + 2)) });
     }
   }
