@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { databaseUrl } from "./scripts/database-url.mjs";
 
 /** Basic security headers for every page. Safe for a site with no third-party scripts yet. */
 const securityHeaders = [
@@ -12,7 +13,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   // Daily attempts go to the server only when the site is built with a database.
-  env: { NEXT_PUBLIC_SERVER_SYNC: process.env.DATABASE_URL ? "1" : "" },
+  env: { NEXT_PUBLIC_SERVER_SYNC: databaseUrl() ? "1" : "" },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
