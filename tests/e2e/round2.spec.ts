@@ -34,7 +34,7 @@ test("home leads with one big block: today's three, streak and league", async ({
   const hero = page.getByTestId("today-hero");
   await expect(hero).toBeVisible();
   if (isMobile) {
-    // Phones: streak and league live in the top bar, today's three are a path of steps.
+    // Phones: streak and league live in the top bar, today's three are a pile of cards.
     await expect(page.getByTestId("header-streak")).toBeVisible();
     await expect(page.getByTestId("header-league")).toContainText("#");
   } else {
