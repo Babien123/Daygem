@@ -176,6 +176,13 @@ test("Shape Rush: name silhouettes for 45 seconds", async ({ page, isMobile }) =
   const COUNTRY_LABEL = new Map(ATLAS.map((c) => [c.name, c.label]));
   for (let k = 0; k < 6; k++) {
     const name = (await page.getByTestId("shaperush-shape").getAttribute("data-answer"))!;
+    // The whole silhouette must fit inside the stage (tall countries used to spill out and get cut).
+    const fit = await page.getByTestId("shaperush-shape").evaluate((svg) => {
+      const a = svg.getBoundingClientRect();
+      const b = svg.parentElement!.getBoundingClientRect();
+      return a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && a.left >= b.left - 1 && a.right <= b.right + 1;
+    });
+    expect(fit, `${name} fits the stage`).toBe(true);
     await page.getByRole("button", { name: new RegExp(`${COUNTRY_LABEL.get(name) ?? name}$`) }).click();
     await page.clock.runFor(100);
   }
