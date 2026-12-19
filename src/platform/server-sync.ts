@@ -1,6 +1,7 @@
 import { playerStore } from "./player";
 import { refreshServerLeague } from "./server-league";
 import { resultsStore } from "./results-store";
+import type { Distribution, Placement } from "./rank";
 import type { GameResult } from "./types";
 
 /**
@@ -114,6 +115,31 @@ export async function rankAfterFinish(gameId: string, puzzle: number): Promise<{
   return b?.me ? { rank: b.me.rank, players: b.players } : null;
 }
 
+/** A game's board as a placement for the results screen. Null when you aren't on it. */
+export function placementFromBoard(b: BoardData | null): (Placement & { kind: "today" }) | null {
+  if (!b?.me || b.players <= 0) return null;
+  return {
+    kind: "today",
+    rank: b.me.rank,
+    players: b.players,
+    runs: typeof b.runs === "number" ? b.runs : null,
+    dist: b.dist ?? null,
+    median: b.median ?? null,
+    best: b.best ?? null,
+    near: (b.near ?? []).map((r) => ({ rank: r.rank, name: r.name, score: r.score, ...(r.you ? { you: true as const } : {}) })),
+  };
+}
+
+/**
+ * Where a daily you just finished puts you among today's players, with the crowd around it. Waits for
+ * the finish to reach the server first. Null when it wasn't recorded (offline, server off).
+ */
+export async function placementAfterFinish(gameId: string, puzzle: number): Promise<(Placement & { kind: "today" }) | null> {
+  const done = finished.get(key(gameId, puzzle));
+  if (!done || !(await done)) return null;
+  return placementFromBoard(await fetchBoard("game", puzzle, gameId));
+}
+
 /** Practice and ghost runs, so the admin page can see which games people choose. */
 export function syncPlay(result: GameResult): void {
   if (!SERVER_SYNC || result.mode === "daily") return;
@@ -156,6 +182,12 @@ export interface BoardData {
   top: BoardRow[];
   around: BoardRow[];
   me: BoardRow | null;
+  /** One game's board only (see the server's BoardResponse). */
+  near?: BoardRow[];
+  dist?: Distribution | null;
+  median?: number | null;
+  best?: number | null;
+  runs?: number | null;
 }
 
 const NAME_KEY = "daygem:syncedName";

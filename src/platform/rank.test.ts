@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import { betterThanPercent, bucketOf, gapAbove, needleAt, ordinal, ordinalSuffix, placementText, topPercent } from "./rank";
+
+describe("ordinal", () => {
+  it("uses the right English ending", () => {
+    const want: Record<number, string> = { 1: "1st", 2: "2nd", 3: "3rd", 4: "4th", 10: "10th", 11: "11th", 12: "12th", 13: "13th", 14: "14th", 21: "21st", 22: "22nd", 23: "23rd", 24: "24th", 100: "100th", 101: "101st", 102: "102nd", 103: "103rd", 111: "111th", 112: "112th", 113: "113th", 121: "121st", 1011: "1,011th", 1021: "1,021st", 2312: "2,312th" };
+    for (const [k, v] of Object.entries(want)) expect(ordinal(Number(k))).toBe(v);
+    expect(ordinalSuffix(22)).toBe("nd");
+    expect(ordinalSuffix(1013)).toBe("th");
+  });
+});
+
+describe("percentages", () => {
+  it("top percent counts players at your place or better, never 0", () => {
+    expect(topPercent(12, 248)).toBe(5);
+    expect(topPercent(1, 248)).toBe(1);
+    expect(topPercent(248, 248)).toBe(100);
+    expect(topPercent(1, 5000)).toBe(1);
+  });
+  it("better-than counts the other players", () => {
+    expect(betterThanPercent(1, 248)).toBe(100);
+    expect(betterThanPercent(248, 248)).toBe(0);
+    expect(betterThanPercent(171, 248)).toBe(31);
+    expect(betterThanPercent(1, 1)).toBe(0);
+  });
+});
+
+describe("placementText", () => {
+  it("today's board: place among players, runs as an extra", () => {
+    const t = placementText({ kind: "today", rank: 12, players: 248, runs: 3412 }, "Outline");
+    expect(t.label).toBe("Your place today");
+    expect(t.headline).toBe("12th place");
+    expect(`${t.sub!.before}${t.sub!.strong}${t.sub!.after}`).toBe("out of 248 players who played Outline today");
+    expect(t.pill).toBe("Top 5% · 3,412 runs played today");
+    expect(t.crowd).toBe(true);
+    expect(t.tier).toBe("top");
+    expect(t.from).toBe(248);
+  });
+  it("no run count from the server: no made-up number", () => {
+    expect(placementText({ kind: "today", rank: 12, players: 248 }, "Outline").pill).toBe("Top 5%");
+    expect(placementText({ kind: "today", rank: 12, players: 248, runs: null }, "Outline").pill).toBe("Top 5%");
+  });
+  it("few players: no percentage, no curve", () => {
+    const t = placementText({ kind: "today", rank: 2, players: 3, runs: 7 }, "Outline");
+    expect(t.headline).toBe("2nd place");
+    expect(`${t.sub!.before}${t.sub!.strong}${t.sub!.after}`).toBe("out of 3 players so far today");
+    expect(t.pill).toBe("7 runs played today");
+    expect(t.pill).not.toMatch(/%/);
+    expect(t.crowd).toBe(false);
+    expect(placementText({ kind: "today", rank: 2, players: 19 }, "Outline").pill).toBeNull();
+    expect(placementText({ kind: "today", rank: 2, players: 20 }, "Outline").crowd).toBe(true);
+  });
+  it("alone on the board", () => {
+    const t = placementText({ kind: "today", rank: 1, players: 1 }, "Outline");
+    expect(t.headline).toBe("1st place");
+    expect(`${t.sub!.before}${t.sub!.strong}${t.sub!.after}`).toBe("You're the first player today");
+    expect(t.tier).toBe("rest");
+  });
+  it("a poor result is honest and kind", () => {
+    const t = placementText({ kind: "today", rank: 171, players: 248 }, "Outline");
+    expect(t.pill).toBe("Better than 31%");
+    expect(t.tier).toBe("rest");
+    const last = placementText({ kind: "today", rank: 248, players: 248 }, "Outline");
+    expect(last.label).toBe("Tough one today");
+    expect(last.pill).toBeNull();
+  });
+  it("podium and top 1% are gold", () => {
+    expect(placementText({ kind: "today", rank: 3, players: 248 }, "Outline").tier).toBe("gold");
+    expect(placementText({ kind: "today", rank: 40, players: 5000 }, "Outline").tier).toBe("gold");
+    expect(placementText({ kind: "today", rank: 100, players: 248 }, "Outline").tier).toBe("upper");
+  });
+  it("league fallback", () => {
+    const t = placementText({ kind: "league", rank: 4, players: 25 }, "Echo");
+    expect(t.label).toBe("Your place in your league");
+    expect(`${t.sub!.before}${t.sub!.strong}${t.sub!.after}`).toBe("out of 25 players in your league today");
+    expect(t.crowd).toBe(false);
+  });
+  it("free play: this run among your own", () => {
+    const t = placementText({ kind: "runs", rank: 3, runs: 12 }, "Outline");
+    expect(t.headline).toBe("Your 3rd best");
+    expect(`${t.sub!.before}${t.sub!.strong}${t.sub!.after}`).toBe("of 12 runs of Outline");
+    expect(placementText({ kind: "runs", rank: 1, runs: 12 }, "Outline").headline).toBe("Your best run");
+    expect(placementText({ kind: "runs", rank: 1, runs: 1 }, "Outline").headline).toBe("First run");
+  });
+  it("ghost duel: win, loss, tie", () => {
+    expect(placementText({ kind: "ghost", name: "You", margin: 120 }, "Outline").spoken).toBe("You beat yesterday's you by 120.");
+    expect(placementText({ kind: "ghost", name: "Mira", margin: -40 }, "Outline").spoken).toBe("Mira wins by 40.");
+    expect(placementText({ kind: "ghost", name: "Mira", margin: 0 }, "Outline").headline).toBe("Dead heat");
+  });
+});
+
+describe("curve helpers", () => {
+  const d = { lo: 0, hi: 1000, counts: Array.from({ length: 30 }, () => 1) };
+  it("places the needle and the bucket", () => {
+    expect(needleAt(d, 840)).toBeCloseTo(0.84);
+    expect(needleAt(d, 2000)).toBe(1);
+    expect(bucketOf(d, 840)).toBe(25);
+    expect(bucketOf(d, 1000)).toBe(29);
+    expect(needleAt({ lo: 5, hi: 5, counts: [3] }, 5)).toBe(0.5);
+  });
+  it("gap to the place above skips ties", () => {
+    const near = [
+      { rank: 10, name: "A", score: 860 },
+      { rank: 11, name: "B", score: 845 },
+      { rank: 12, name: "C", score: 840 },
+      { rank: 12, name: "You", score: 840, you: true as const },
+      { rank: 14, name: "D", score: 800 },
+    ];
+    expect(gapAbove(near, 840)).toEqual({ points: 5, rank: 11 });
+    expect(gapAbove([{ rank: 1, name: "You", score: 900, you: true }], 900)).toBeNull();
+    expect(gapAbove(undefined, 1)).toBeNull();
+  });
+});

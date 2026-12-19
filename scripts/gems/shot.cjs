@@ -1,4 +1,5 @@
-// Dev helper: node scripts/gems/shot.cjs <outdir> — renders animation frames of the forge for review.
+// Dev helper: node scripts/gems/shot.cjs <outdir> [jobs-json] — renders frames of the gem moments for review.
+// Needs /tmp/gemr/bundle.js: npx esbuild scripts/gems/entry.ts --bundle --format=iife --outfile=/tmp/gemr/bundle.js
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
 (async () => {
@@ -10,12 +11,12 @@ const fs = require("fs"), path = require("path");
   p.on("console", (m) => console.log("console:", m.text()));
   p.on("pageerror", (e) => console.log("err:", e.message));
   await p.goto("file://" + dir + "/page.html");
-  const jobs = JSON.parse(process.argv[3] || '[{"gem":"amethyst","shards":3,"animateLast":true,"t":[0.6,1.2,1.9,2.4,3.0,5.0]}]');
+  const jobs = JSON.parse(process.argv[3] || '[{"gem":"emerald","shards":1,"animate":"shard","t":[0,0.3,0.7,1.2,1.6,1.7,2.2]},{"gem":"emerald","shards":3,"animate":"fuse","t":[0,0.5,1.0,1.4,1.9,2.1,2.15,2.4,3.0,3.6]}]');
   for (const j of jobs) {
-    await p.evaluate((o) => window.forge({ gem: o.gem, shards: o.shards, animateLast: o.animateLast, bloom: true, pixelRatio: 1, allowSoftware: true, zoom: o.zoom }), j);
+    await p.evaluate((o) => window.forge({ gem: o.gem, shards: o.shards, animate: o.animate, animateLast: o.animateLast, bloom: true, spin: true, pixelRatio: 1, allowSoftware: true, zoom: o.zoom }), j);
     for (const t of j.t) {
       await p.evaluate((t) => window.__f.seek(t), t);
-      await p.screenshot({ path: `${out}/${j.gem}-${j.shards}-${t}.png` });
+      await p.screenshot({ path: `${out}/${j.gem}-${j.animate || "idle"}-${j.shards}-${t}.png` });
     }
   }
   await b.close();
