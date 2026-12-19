@@ -49,3 +49,18 @@ describe("spot", () => {
     expect(clearBonus(6000)).toBeGreaterThan(clearBonus(25000));
   });
 });
+
+describe("spot bounds", () => {
+  it("keeps every difference inside the picture", async () => {
+    const { createScenes, W, H } = await import("./logic");
+    for (let s = 0; s < 300; s++)
+      for (const sc of createScenes(`b${s}`)) {
+        expect(sc.diffs.length).toBeGreaterThanOrEqual(3);
+        for (const d of sc.diffs) {
+          expect(d.x).toBeGreaterThan(0);
+          expect(d.x).toBeLessThan(W);
+          expect(d.y).toBeLessThan(H);
+        }
+      }
+  });
+});
