@@ -1,9 +1,10 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, PICK_MS, ROUNDS, scorePick, scoreRound, WHY_MS } from "./logic";
 import s from "./Imposter.module.css";
@@ -122,6 +123,7 @@ export function ImposterGame({ seed, onFinish }: GameViewProps) {
         score={sumPoints(answers)}
         timer={phase === "pick" ? { key: `p${index}`, ms: PICK_MS } : phase === "why" ? { key: `w${index}`, ms: WHY_MS, tone: "accent" } : null}
       />
+      <ComboMeter streak={streakOf(answers, (x) => x.right && x.whyRight)} multiplier={comboMultiplier(streakOf(answers, (x) => x.right && x.whyRight))} />
       <div className={s.grid} key={`g${index}`} data-testid="imposter-grid" data-answer={r.imposter} data-reason={r.reason}>
         {r.items.map((item, k) => {
           const isImp = item === r.imposter;
@@ -131,6 +133,7 @@ export function ImposterGame({ seed, onFinish }: GameViewProps) {
               <span className={s.key}>{k + 1}</span>
               <span className={s.word}>{item}</span>
               {state === "found" && <span className={s.stamp}>Imposter</span>}
+              {state === "found" && <Spark tone="good" />}
             </button>
           );
         })}
@@ -151,7 +154,7 @@ export function ImposterGame({ seed, onFinish }: GameViewProps) {
             <div className={s.reveal} data-ok={a?.whyRight || undefined}>
               <span className={s.whyLabel}>{a?.right ? (a.whyRight ? "Exactly:" : a.why ? "Not quite. The link:" : "Out of time. The link:") : "The link:"}</span>
               <span className={s.reasonText}>{r.reason}</span>
-              <button type="button" className={s.primary} onClick={next} autoFocus>
+              <button type="button" className={s.primary} onClick={next} ref={focusNoScroll}>
                 {index + 1 < ROUNDS ? "Next four" : "See results"}
               </button>
             </div>

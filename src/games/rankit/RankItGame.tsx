@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
@@ -156,7 +156,7 @@ export function RankItGame({ seed, onFinish }: GameViewProps) {
             Lock in
           </button>
         ) : (
-          <button type="button" className={s.go} onClick={next} autoFocus>
+          <button type="button" className={s.go} onClick={next} ref={focusNoScroll}>
             {index + 1 < ROUNDS ? "Next" : "See results"} →
           </button>
         )}

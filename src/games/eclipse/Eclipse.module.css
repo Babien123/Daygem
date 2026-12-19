@@ -1,0 +1,29 @@
+.stage {
+  display: block; width: 100%; padding: 0; aspect-ratio: 16 / 10.5; max-height: 420px; cursor: pointer; color: inherit; font: inherit; -webkit-touch-callout: none;
+  background: radial-gradient(70% 70% at 30% 50%, rgba(217, 163, 91, 0.12), transparent 70%), linear-gradient(180deg, #0d0d12, #0a0a0d);
+}
+.stage:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.svg { display: block; width: 100%; height: 100%; animation: in 360ms var(--ease-out) both; }
+@keyframes in { from { opacity: 0; } }
+.track { stroke: rgba(255, 255, 255, 0.08); stroke-width: 0.6; stroke-dasharray: 2 2; }
+.ball { filter: drop-shadow(0 0 3px rgba(255, 215, 122, 0.8)); }
+.ball[data-reveal] { animation: land 600ms 300ms cubic-bezier(0.34, 1.7, 0.6, 1) both; transform-box: fill-box; transform-origin: center; }
+@keyframes land { from { opacity: 0; transform: scale(0.3); } }
+.wall { transition: opacity 400ms var(--ease-out); }
+.wall[data-open] { opacity: 0.28; }
+.wallEdge { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 0.6; }
+.post line { stroke: #f2f0ea; stroke-width: 1.6; stroke-linecap: round; }
+.goal line { stroke: #ffd77a; stroke-width: 1.6; stroke-linecap: round; filter: drop-shadow(0 0 2px rgba(255, 215, 122, 0.8)); }
+.goal .goalFaint { stroke: rgba(255, 215, 122, 0.22); stroke-width: 0.6; stroke-dasharray: 1.5 2; filter: none; }
+.strobe { fill: #ffd77a; opacity: 0; animation: strobe 300ms var(--ease-out) forwards; }
+@keyframes strobe { to { opacity: 0.65; } }
+.you circle { fill: none; stroke: #fff; stroke-width: 1; stroke-dasharray: 1.6 1.2; }
+.you text { fill: var(--text-2); font-family: var(--font-mono); font-size: 4.5px; }
+.readyRing { fill: none; stroke: rgba(255, 215, 122, 0.6); stroke-width: 0.6; animation: ring 700ms ease-out both; transform-box: fill-box; transform-origin: center; }
+@keyframes ring { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.kind {
+  position: absolute; left: 12px; bottom: 10px; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-3);
+  padding: 3px 9px; border-radius: var(--radius-pill); border: 1px solid var(--line-2); background: rgba(12, 12, 16, 0.7); pointer-events: none;
+}
+.kind[data-kind="slowing"], .kind[data-kind="speeding"], .kind[data-kind="bounce"] { color: var(--cat-estimation); border-color: rgba(217, 163, 91, 0.4); }
+@media (prefers-reduced-motion: reduce) { .svg, .ball[data-reveal], .readyRing { animation: none; } .strobe { animation: none; opacity: 0.65; } }

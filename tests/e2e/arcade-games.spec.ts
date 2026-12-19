@@ -29,32 +29,30 @@ test("Drift: steer through gates, then crash", async ({ page, isMobile }) => {
   await expect(page.getByTestId("final-score")).toBeVisible({ timeout: 8000 });
 });
 
-test("Ricochet: track the ball for gems, then let three go", async ({ page, isMobile }) => {
+test("Ricochet: keep the paddle under the ball, then let the balls go", async ({ page, isMobile }) => {
+  test.setTimeout(90_000);
   await start(page, "ricochet");
   const field = page.getByTestId("ricochet-field");
-  await expect(field).toHaveAttribute("data-ball", /\d/);
-  const box = (await field.boundingBox())!;
-  // Track the ball from inside the page, every frame: a round trip per move is too slow on CI runners.
+  await expect(field).toHaveAttribute("data-bricks", /\d/);
+  const bricks = Number(await field.getAttribute("data-bricks"));
+  // Track the lowest ball from inside the page, every frame (a round trip per move is too slow on CI).
   await field.evaluate((el) => {
+    (window as unknown as { __track: boolean }).__track = true;
     const loop = () => {
-      const round = document.querySelector('[data-testid="round"]')?.textContent;
-      if (round !== "0") return;
-      const [bx, gx, gy] = (el.getAttribute("data-ball") ?? "50,50,40").split(",").map(Number) as [number, number, number];
+      if (!(window as unknown as { __track: boolean }).__track) return;
+      const [bx] = (el.getAttribute("data-ball") || "50,100").split(",").map(Number) as [number];
       const r = el.getBoundingClientRect();
-      // Aim: the paddle offset sets the bounce angle (up to 62° at the edge, paddle 22 wide, at y 126).
-      const angle = Math.atan2(gx - bx, 126 - gy);
-      const off = Math.max(-0.85, Math.min(0.85, angle / ((62 * Math.PI) / 180)));
-      const x = bx - off * 11;
-      el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: r.x + (x / 100) * r.width, clientY: r.y + r.height * 0.9 }));
+      el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: r.x + ((bx + 3) / 100) * r.width, clientY: r.y + r.height * 0.9 }));
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
   });
-  await page.waitForTimeout(1500);
+  await expect.poll(async () => Number(await field.getAttribute("data-bricks")), { timeout: 30_000 }).toBeLessThan(bricks);
   await shot(page, "ricochet-play", isMobile);
-  await expect(page.getByTestId("round")).not.toHaveText("0", { timeout: 40_000 });
-  expect(Number(await page.getByTestId("round").textContent())).toBeGreaterThanOrEqual(1);
+  expect(Number(await page.getByTestId("running-score").textContent())).toBeGreaterThan(0);
+  await field.evaluate(() => ((window as unknown as { __track: boolean }).__track = false));
+  const box = (await field.boundingBox())!;
   await field.dispatchEvent("pointermove", { clientX: box.x + 2, clientY: box.y + box.height * 0.9 });
-  await expect(page.getByText("Game over")).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByText("Game over")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("final-score")).toBeVisible({ timeout: 8000 });
 });

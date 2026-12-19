@@ -1,6 +1,6 @@
 "use client";
 
-import { SITE } from "./config";
+import { WORD } from "@/components/layout/logo-paths";
 import { compactRounds } from "./share";
 import type { RoundOutcome } from "./types";
 
@@ -56,26 +56,32 @@ function rr(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: num
 
 const squareColor = (q: number) => (q >= 0.8 ? ACCENT : q >= 0.4 ? "#4f7fd9" : q > 0 ? "#cfcfd8" : "#26262d");
 
-function logo(c: CanvasRenderingContext2D, x: number, y: number, s: number) {
+/** The wordmark "day ◆ gem" from the same outlines as the site logo, `h` px tall, top-left at x, y. */
+function logo(c: CanvasRenderingContext2D, x: number, y: number, h: number) {
+  const [bx, by, , bh] = WORD.box;
+  const k = h / bh;
   c.save();
-  c.translate(x, y);
-  c.scale(s / 24, s / 24);
-  c.strokeStyle = "rgba(242,242,245,0.25)";
-  c.lineWidth = 1.2;
-  rr(c, 1, 1, 22, 22, 7);
-  c.stroke();
+  c.translate(x - bx * k, y - by * k);
+  c.scale(k, k);
   c.fillStyle = TEXT;
-  c.strokeStyle = TEXT;
-  c.lineWidth = 0.8;
-  c.lineJoin = "round";
-  const gem = new Path2D("M6.6 9.4 9.3 6.2h5.4l2.7 3.2L12 18.4Z");
-  c.fill(gem);
-  c.stroke(gem);
-  c.strokeStyle = "#09090b";
-  c.lineWidth = 0.7;
-  c.stroke(new Path2D("M6.6 9.4h10.8"));
-  c.fillStyle = ACCENT;
-  c.fill(new Path2D("M9.4 9.4h5.2L12 16.6Z"));
+  c.fill(new Path2D(WORD.day));
+  c.fill(new Path2D(WORD.gem));
+  const { cx, cy, r } = WORD.loz;
+  const facets: [number, number, number, number, string][] = [
+    [-r, 0, 0, -r, "#9d90f8"],
+    [0, -r, r, 0, "#c3baff"],
+    [r, 0, 0, r, ACCENT],
+    [0, r, -r, 0, "#5b4bd4"],
+  ];
+  for (const [ax, ay, bx2, by2, col] of facets) {
+    c.beginPath();
+    c.moveTo(cx + ax, cy + ay);
+    c.lineTo(cx + bx2, cy + by2);
+    c.lineTo(cx, cy);
+    c.closePath();
+    c.fillStyle = col;
+    c.fill();
+  }
   c.restore();
 }
 
@@ -116,11 +122,8 @@ export async function drawShareCard(data: CardData): Promise<HTMLCanvasElement> 
   }
 
   // Header
-  logo(c, 84, 84, 56);
-  c.fillStyle = TEXT;
-  c.font = `700 40px ${DISPLAY}`;
+  logo(c, 84, 88, 52);
   c.textBaseline = "middle";
-  c.fillText(SITE.name.toLowerCase(), 160, 113);
   c.fillStyle = TEXT2;
   c.font = `500 30px ${SANS}`;
   c.textAlign = "right";

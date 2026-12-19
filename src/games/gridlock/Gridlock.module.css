@@ -1,0 +1,44 @@
+.game { width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.wrap { position: relative; width: min(100% - 22px, 420px, 48dvh); margin: 0 auto; }
+.board {
+  position: relative; aspect-ratio: 1; border-radius: 18px; background: radial-gradient(90% 90% at 50% 20%, #17201d, #0d0f10);
+  border: 1px solid var(--line-2); box-shadow: 0 0 0 6px #121417, 0 0 0 7px var(--line-1), 0 24px 50px -20px rgba(0, 0, 0, 0.9);
+  touch-action: none; user-select: none; -webkit-user-select: none; animation: enter 380ms var(--ease-out) both;
+}
+@keyframes enter { from { transform: translateY(8px) scale(0.98); opacity: 0; } }
+.board[data-solved] { box-shadow: 0 0 0 6px #121417, 0 0 0 7px rgba(127, 196, 166, 0.6), 0 0 70px -10px rgba(127, 196, 166, 0.6); }
+.slot { position: absolute; width: calc(100% / 6); height: calc(100% / 6); }
+.slot::after { content: ""; position: absolute; inset: 42%; border-radius: 50%; background: rgba(255, 255, 255, 0.06); }
+.exit {
+  position: absolute; right: -14px; width: 20px; top: calc(var(--exit-row) * 100% / 6 + 4px); height: calc(100% / 6 - 8px);
+  display: grid; place-items: center; border-radius: 0 8px 8px 0; background: #0d0f10; z-index: 0;
+}
+.exitArrow { color: var(--cat-logic); font-size: 22px; font-weight: 800; line-height: 1; animation: nudge 1.4s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateX(3px); opacity: 0.6; } }
+.board::before {
+  content: ""; position: absolute; right: -8px; top: calc(var(--exit-row) * 100% / 6 + 4px); height: calc(100% / 6 - 8px); width: 9px; background: #0d0f10; z-index: 0;
+}
+.block {
+  position: absolute; z-index: 1; padding: 0; border: 0; border-radius: 12px; cursor: grab; display: grid; place-items: center;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 92%, white), var(--c) 45%, color-mix(in srgb, var(--c) 70%, black));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 0 rgba(0, 0, 0, 0.22), 0 6px 14px -6px rgba(0, 0, 0, 0.8);
+  transition: left 200ms cubic-bezier(0.3, 1.4, 0.5, 1), top 200ms cubic-bezier(0.3, 1.4, 0.5, 1), filter 140ms, box-shadow 140ms;
+  touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.block[data-dragging] { transition: none; cursor: grabbing; z-index: 3; filter: brightness(1.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 14px 26px -8px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(255, 255, 255, 0.5); }
+.block[data-stuck] { filter: saturate(0.75) brightness(0.88); }
+.block[data-gem] { z-index: 2; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 0 24px -4px rgba(127, 196, 166, 0.8); filter: none; }
+.block:focus-visible { outline: 2px solid #f4f4f6; outline-offset: 2px; }
+.block:disabled { cursor: default; }
+.block[data-bump][data-horiz] { animation: bumpX 260ms var(--ease-out); }
+.block[data-bump]:not([data-horiz]) { animation: bumpY 260ms var(--ease-out); }
+@keyframes bumpX { 30% { transform: translateX(-4px); } 60% { transform: translateX(3px); } }
+@keyframes bumpY { 30% { transform: translateY(-4px); } 60% { transform: translateY(3px); } }
+.grip { width: 26%; max-width: 22px; height: 4px; border-radius: 3px; background: rgba(0, 0, 0, 0.22); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22), 0 -6px 0 rgba(0, 0, 0, 0.22); }
+.block:not([data-horiz]) .grip { width: 4px; height: 22%; max-height: 22px; box-shadow: 6px 0 0 rgba(0, 0, 0, 0.22), -6px 0 0 rgba(0, 0, 0, 0.22); }
+.gem { width: 48%; height: 70%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); animation: shine 2.4s ease-in-out infinite; }
+@keyframes shine { 50% { filter: drop-shadow(0 0 6px rgba(233, 255, 245, 0.9)); } }
+.board[data-solved] .block[data-gem] { transition: left 700ms cubic-bezier(0.5, 0, 0.75, 0); opacity: 0; transition-property: left, opacity; transition-duration: 700ms, 400ms; transition-delay: 0ms, 450ms; }
+.board[data-done] .block:not([data-gem]) { animation: settle 700ms var(--ease-out) both; }
+@keyframes settle { 40% { filter: brightness(1.25); } }
+@media (prefers-reduced-motion: reduce) { .board, .exitArrow, .gem, .block { animation: none !important; } }

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type ColorId, COLORS, createCards, scoreTap, type Tap, TIME_MS } from "./logic";
 import { sfx } from "@/platform/sfx";
@@ -88,12 +89,14 @@ export function ClashGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game}>
-      <GameHud round={right} label="Correct" prompt={over ? "Time!" : streak >= 3 ? `${streak} in a row` : "Tap the INK colour"} score={sumPoints(taps)} timer={null} />
+      <GameHud round={right} label="Correct" prompt={over ? "Time!" : "Tap the INK colour"} score={sumPoints(taps)} timer={null} />
+      <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
       <div className={s.clock} data-low={secs <= 5 || undefined}>
         <span className={s.bar} style={{ transform: `scaleX(${left / TIME_MS})` }} />
         <span className={`${s.secs} num`}>{secs}s</span>
       </div>
       <div className={s.stage} data-flash={flash ? (flash.ok ? "ok" : "bad") : undefined} key={`f${flash?.n ?? 0}`}>
+        {flash?.ok && <Spark tone={streak >= 5 ? "great" : "good"} sparks={10} spread={80} />}
         {!over ? (
           <span className={s.word} key={i} style={{ color: ink(card.ink).ink }} data-testid="clash-word" data-ink={card.ink}>
             {ink(card.word).label}

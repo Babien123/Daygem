@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fitBox, polyline, toMap, WORLD } from "@/games/kit/atlas";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import { useAnimatedViewBox } from "@/games/kit/useViewBox";
@@ -230,7 +230,7 @@ export function HeadingGame({ seed, onFinish }: GameViewProps) {
             Lock in
           </button>
         ) : (
-          <button type="button" className={s.next} onClick={next} autoFocus>
+          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
             {index + 1 < ROUNDS ? "Next" : "See results"} →
           </button>
         )}

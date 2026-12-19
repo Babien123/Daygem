@@ -1,0 +1,44 @@
+.sparks { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 5; }
+.ring {
+  position: absolute; left: 0; top: 0; border-radius: 50%; border: 3px solid; translate: -50% -50%;
+  animation: ring 460ms var(--ease-out) forwards;
+}
+@keyframes ring { from { scale: 0.2; opacity: 0.95; } to { scale: 1; opacity: 0; } }
+.spark {
+  position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 2px;
+  transform: rotate(var(--a)) translateX(0) scale(1);
+  animation: spark 520ms cubic-bezier(0.16, 0.9, 0.3, 1) forwards;
+}
+@keyframes spark {
+  0% { transform: rotate(var(--a)) translateX(4px) scale(1.2); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(var(--d)) scale(0.2); opacity: 0; }
+}
+.float {
+  position: absolute; translate: -50% -50%; white-space: nowrap; pointer-events: none; z-index: 6;
+  font-family: var(--font-display); font-weight: 750; font-size: var(--text-xl); letter-spacing: -0.02em;
+  color: #6ff0b0; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  animation: float 760ms var(--ease-out) forwards;
+}
+.float[data-tone="bad"] { color: #ff6b5e; font-size: var(--text-md); }
+.float[data-tone="gold"] { color: #ffd45c; font-size: var(--text-2xl); }
+@keyframes float {
+  0% { transform: translateY(6px) scale(0.6); opacity: 0; }
+  18% { transform: translateY(-4px) scale(1.12); opacity: 1; }
+  100% { transform: translateY(-40px) scale(1); opacity: 0; }
+}
+.lives { display: inline-flex; gap: 4px; }
+.heart { width: 20px; height: 20px; fill: #ff5a5a; filter: drop-shadow(0 0 6px rgba(255, 90, 90, 0.5)); transition: fill 200ms, filter 200ms, transform 300ms; }
+.heart[data-lost] { fill: #34343b; filter: none; animation: lost 420ms var(--ease-out); }
+@keyframes lost { 0% { transform: scale(1.5); fill: #ff5a5a; } 100% { transform: scale(1); } }
+.combo {
+  display: inline-flex; flex-direction: column; align-items: center; line-height: 1;
+  font-family: var(--font-display); font-weight: 750; font-size: var(--text-lg); color: var(--text-3);
+  min-width: 72px;
+}
+.combo small { font-family: var(--font-sans); font-weight: 500; font-size: var(--text-xs); margin-top: 2px; }
+.combo[data-on] { color: var(--cat-reaction); animation: combo 320ms cubic-bezier(0.34, 1.7, 0.6, 1); }
+@keyframes combo { from { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) {
+  .spark, .ring { animation-duration: 1ms; }
+  .combo[data-on], .heart[data-lost] { animation: none; }
+}

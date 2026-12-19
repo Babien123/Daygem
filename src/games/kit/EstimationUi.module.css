@@ -1,0 +1,37 @@
+/* Shared look for the second-wave estimation games (Pour, Midway, Eclipse, Blend, Yardstick). */
+.game { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.stage {
+  position: relative; overflow: hidden; border-radius: var(--radius-xl); border: 1px solid var(--line-1);
+  background: radial-gradient(75% 80% at 50% 38%, rgba(217, 163, 91, 0.13), transparent 70%), var(--surface-inset);
+  transition: border-color 260ms, box-shadow 260ms; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+}
+.stage[data-tier="perfect"] { border-color: rgba(255, 215, 122, 0.7); box-shadow: 0 0 0 1px rgba(255, 215, 122, 0.25), 0 0 40px rgba(255, 215, 122, 0.12) inset; }
+.stage[data-tier="great"] { border-color: rgba(79, 191, 139, 0.6); }
+.stage[data-tier="good"] { border-color: rgba(217, 163, 91, 0.55); }
+.stage[data-tier="off"] { border-color: rgba(224, 165, 74, 0.45); }
+.stage[data-tier="miss"] { border-color: rgba(229, 103, 95, 0.55); }
+.stage[data-tier="perfect"]::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(60% 60% at 50% 50%, rgba(255, 215, 122, 0.22), transparent 70%); animation: flash 900ms var(--ease-out) both;
+}
+@keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+.footer { display: flex; align-items: center; justify-content: center; gap: var(--space-3); min-height: 52px; flex-wrap: wrap; }
+.go {
+  height: 50px; min-width: 190px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius-md);
+  background: var(--text-1); color: var(--text-inverse); font-weight: 650; font-size: var(--text-md); cursor: pointer;
+  touch-action: manipulation; transition: transform 120ms var(--ease-out), opacity 200ms; animation: rise 300ms var(--ease-out) both;
+}
+.go:active:not(:disabled) { transform: scale(0.97); }
+.go:disabled { opacity: 0.35; cursor: default; }
+.go:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.hint { margin: 0; text-align: center; color: var(--text-3); font-size: var(--text-sm); }
+.keys { display: none; }
+@media (hover: hover) { .keys { display: inline; } }
+.target { color: var(--cat-estimation); font-weight: 700; }
+.compare { display: flex; justify-content: center; gap: var(--space-8); animation: rise 340ms 120ms var(--ease-out) both; }
+.compare > div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.compareNum { font-family: var(--font-display); font-weight: 800; font-size: var(--text-2xl); line-height: 1; }
+.compareNum[data-you] { color: var(--text-1); }
+.compareNum[data-real] { color: var(--cat-estimation); }
+@media (prefers-reduced-motion: reduce) { .stage[data-tier="perfect"]::after, .go, .compare { animation: none; } }

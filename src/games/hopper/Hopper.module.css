@@ -1,7 +1,9 @@
 .game { width: 100%; max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
 .bad { color: var(--danger); font-weight: 600; }
-.field { position: relative; width: 100%; aspect-ratio: 160 / 90; max-height: 56dvh; margin: 0 auto; border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--line-2); background: radial-gradient(120% 90% at 70% 0%, color-mix(in oklab, var(--cat-arcade) 16%, #13131a), #08080b 80%); }
+.field { position: relative; width: 100%; aspect-ratio: 160 / 90; max-height: 56dvh; margin: 0 auto; border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--line-2); background: #0d0b12; }
 .field[data-over] { border-color: color-mix(in oklab, var(--danger) 60%, transparent); }
 .canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
 .hint { margin: 0; text-align: center; color: var(--text-3); font-size: var(--text-sm); }
 @media (max-width: 560px) { .field { aspect-ratio: 4 / 3; max-height: none; } }
+.zone { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); font-family: var(--font-display); font-weight: 800; font-size: clamp(1.1rem, 0.8rem + 1.6vw, 1.6rem); letter-spacing: 0.12em; text-transform: uppercase; color: #fff; text-shadow: 0 0 20px rgba(255, 255, 255, 0.5); pointer-events: none; animation: zone 2200ms ease-out forwards; }
+@keyframes zone { 0% { opacity: 0; letter-spacing: 0.4em; } 20% { opacity: 1; letter-spacing: 0.12em; } 75% { opacity: 1; } 100% { opacity: 0; } }

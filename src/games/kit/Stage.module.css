@@ -1,0 +1,87 @@
+/*
+ * Shared look for game stages and answer buttons, so every game reads as one family.
+ * Combine with a game's own class: className={`${k.stage} ${s.stage}`}, and set --tint to the category colour.
+ */
+.stage {
+  --tint: var(--accent);
+  position: relative; overflow: hidden; isolation: isolate;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--line-2);
+  background:
+    radial-gradient(70% 75% at 50% 42%, color-mix(in oklab, var(--tint) 14%, transparent), transparent 72%),
+    radial-gradient(120% 120% at 50% 120%, rgba(0, 0, 0, 0.55), transparent 60%),
+    linear-gradient(180deg, #101015, #0a0a0d);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(0, 0, 0, 0.4), 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+  transition: border-color 240ms, box-shadow 320ms;
+}
+/* faint dot grid, fading toward the edges */
+.stage::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1.4px);
+  background-size: 22px 22px; background-position: center;
+  mask-image: radial-gradient(75% 70% at 50% 50%, #000 20%, transparent 85%);
+}
+
+.option {
+  --tint: var(--accent);
+  position: relative; display: flex; align-items: center; gap: 12px;
+  min-height: 58px; padding: 10px 16px; text-align: left;
+  border-radius: var(--radius-lg); border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, #23232b, #18181e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 0 rgba(0, 0, 0, 0.5), 0 8px 18px -12px rgba(0, 0, 0, 0.9);
+  color: var(--text-1); font-weight: 600; font-size: var(--text-md); cursor: pointer;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms var(--ease-out), border-color 160ms, background 200ms, box-shadow 200ms, opacity 220ms, color 200ms;
+}
+@media (hover: hover) {
+  .option:hover:not(:disabled) {
+    border-color: color-mix(in oklab, var(--tint) 65%, transparent);
+    background: linear-gradient(180deg, color-mix(in oklab, var(--tint) 14%, #24242c), color-mix(in oklab, var(--tint) 6%, #19191f));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 3px color-mix(in oklab, var(--tint) 14%, transparent), 0 10px 22px -12px rgba(0, 0, 0, 0.9);
+    transform: translateY(-1px);
+  }
+}
+.option:active:not(:disabled) { transform: translateY(1px) scale(0.985); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+.option:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.option:disabled { cursor: default; }
+
+.keycap {
+  flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--text-3);
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line-2); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+@media (hover: none) { .keycap { display: none; } }
+
+/* result states, set with data-state on the option */
+.option[data-state="answer"] {
+  border-color: var(--success); color: #eafff4;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--success) 30%, #1d1d23), color-mix(in oklab, var(--success) 16%, #16161b));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 3px color-mix(in oklab, var(--success) 22%, transparent), 0 0 28px -6px color-mix(in oklab, var(--success) 60%, transparent);
+  animation: answerIn 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes answerIn { 0% { transform: scale(0.97); } 45% { transform: scale(1.035); } 100% { transform: scale(1); } }
+.option[data-state="picked"] {
+  border-color: var(--danger); color: #ffe9e7;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--danger) 26%, #1d1d23), color-mix(in oklab, var(--danger) 12%, #16161b));
+  animation: shake 360ms var(--ease-out);
+}
+.option[data-state="dim"] { opacity: 0.32; }
+@keyframes shake { 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } }
+.mark { margin-left: auto; font-size: 15px; font-weight: 700; animation: markIn 360ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
+@keyframes markIn { from { transform: scale(0); opacity: 0; } }
+
+/* primary "Next" button used after a round */
+.next {
+  display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 22px; border: 0; border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #ffffff, #dcdce4); color: var(--text-inverse); font-weight: 650; font-size: var(--text-md); cursor: pointer;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 8px 24px -10px rgba(255, 255, 255, 0.35);
+  animation: nextIn 360ms var(--ease-out) 120ms both; transition: transform 120ms var(--ease-out);
+}
+.next:hover { transform: translateY(-1px); }
+.next:active { transform: translateY(1px) scale(0.98); }
+.next:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@keyframes nextIn { from { transform: translateY(6px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .option, .option[data-state], .mark, .next { animation: none; transition: none; }
+}

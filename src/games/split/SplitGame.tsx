@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { sumPoints } from "@/games/kit/scoring";
@@ -172,6 +174,7 @@ export function SplitGame({ seed, onFinish }: GameViewProps) {
               }}
               disabled={phase === "over"}
             >
+              {fl?.kind === "hit" && fl.lanes.includes(lane) && <Spark key={`sp${hits.length}`} tone="good" sparks={10} spread={60} />}
               {on && <span className={s.orb} key={`o${i}`} />}
               <span className={s.key}>{lane === "left" ? "F" : "J"}</span>
             </button>

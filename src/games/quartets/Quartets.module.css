@@ -18,7 +18,7 @@
 @keyframes shakeA { 25% { translate: -5px 0; } 50% { translate: 4px 0; } 75% { translate: -2px 0; } }
 @keyframes shakeB { 25% { translate: -5px 0; } 50% { translate: 4px 0; } 75% { translate: -2px 0; } }
 .solved {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: clamp(58px, 10dvh, 76px);
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: clamp(58px, 10dvh, 76px);
   border-radius: var(--radius-md); color: #121216; text-align: center; animation: slot 520ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
 }
 @keyframes slot { from { transform: scale(0.9); opacity: 0; } }

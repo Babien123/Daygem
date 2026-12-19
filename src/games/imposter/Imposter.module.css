@@ -14,7 +14,7 @@
 .tile:disabled { cursor: default; }
 .tile:focus-visible, .reason:focus-visible, .primary:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 .word { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.15rem, 0.9rem + 1.2vw, 1.6rem); line-height: 1.1; overflow-wrap: anywhere; }
-.key { position: absolute; left: 12px; top: 10px; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
+.key { position: absolute; left: 12px; top: 10px; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 6px; font-family: var(--font-mono); font-size: 10px; font-weight: 500; color: var(--text-3); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line-2); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.5); }
 .tile[data-state="found"] { border-color: var(--success); background: rgba(79, 191, 139, 0.16); animation: found 600ms var(--ease-out); }
 @keyframes found { 30% { transform: scale(1.04); } }
 .tile[data-state="answer"] { border-color: var(--success); background: rgba(79, 191, 139, 0.12); }
