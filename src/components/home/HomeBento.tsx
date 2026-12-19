@@ -40,7 +40,7 @@ export function HomeBento() {
 
   if (!daily || !gemInfo) {
     return (
-      <div className={s.bento} aria-busy>
+      <div className={`${s.bento} ${s.loading}`} aria-busy>
         <div className={`${s.tile} ${s.day} skeleton`} style={{ minHeight: 380 }} />
         <div className={`${s.tile} ${s.gem} skeleton`} />
         <div className={`${s.tile} ${s.stats} skeleton`} />
