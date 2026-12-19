@@ -6,7 +6,7 @@ const P = (x: number, y: number, z: number) => [(x - y) * A, ((x + y) * A) / 2 -
 const pts = (...ps: (readonly [number, number])[]) => ps.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ");
 
 /** An isometric drawing of a heightmap. +x goes down-right, +y down-left, columns drawn back to front. */
-export function Stack({ heights, tone = "idle", className, style }: { heights: Heights; tone?: "idle" | "right" | "wrong"; className?: string; style?: React.CSSProperties }) {
+export function Stack({ heights, tone = "idle", className, style, frame }: { heights: Heights; tone?: "idle" | "right" | "wrong"; className?: string; style?: React.CSSProperties; /** Position inside a parent <svg> (the cover). */ frame?: { x: string; y: string; width: string; height: string } }) {
   const n = heights.length;
   const cubes: [number, number, number][] = [];
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (let z = 0; z < heights[y]![x]!; z++) cubes.push([x, y, z]);
@@ -17,7 +17,7 @@ export function Stack({ heights, tone = "idle", className, style }: { heights: H
   const w = 2 * n * A + 8;
   const h = n * A + maxH * A + 8;
   return (
-    <svg viewBox={`${minX} ${minY} ${w} ${h}`} className={className} style={style} data-tone={tone} role="img" aria-label="A stack of cubes">
+    <svg viewBox={`${minX} ${minY} ${w} ${h}`} {...frame} className={className} style={style} data-tone={tone} role="img" aria-label="A stack of cubes">
       <polygon points={pts(P(0, 0, 0), P(n, 0, 0), P(n, n, 0), P(0, n, 0))} fill="var(--blocks-floor)" stroke="var(--blocks-grid)" strokeWidth="1" />
       {Array.from({ length: n - 1 }, (_, k) => (
         <g key={k} stroke="var(--blocks-grid)" strokeWidth="0.8">
