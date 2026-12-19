@@ -23,6 +23,9 @@ test("Ladder: climb five ladders at par", async ({ page }) => {
       await game.locator('[data-pos="0"]').dispatchEvent("pointerdown");
       await key(page, path[0]![0] === "X" ? "Q" : "X");
       await expect(game).toHaveAttribute("data-word", path[0]!);
+      // The refused letter keeps the tile selected; tap it again to clear the selection.
+      await game.locator('[data-pos="0"]').dispatchEvent("pointerdown");
+      await expect(game.locator('[data-pos="0"]')).not.toHaveAttribute("data-sel", /.*/);
     }
     for (let k = 1; k < path.length; k++) {
       const pos = [...path[k]!].findIndex((c, i) => c !== path[k - 1]![i]);
