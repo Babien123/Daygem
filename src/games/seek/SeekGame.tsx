@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
@@ -166,6 +168,7 @@ export function SeekGame({ seed, onFinish }: GameViewProps) {
             return (
               <li key={p.word} data-found={i >= 0 || undefined} style={i >= 0 ? { ["--h" as string]: HUES[i % HUES.length] } : undefined}>
                 {p.word}
+                {i >= 0 && <Spark tone="good" sparks={8} spread={40} />}
               </li>
             );
           })}

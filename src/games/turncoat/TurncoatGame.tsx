@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import type { GameViewProps } from "@/platform/types";
 import { AI, aiMove, type Board, count, createSetup, flipsFor, isOver, legalMoves, N, play, ROCK, scoreGame, type Side, xy, YOU } from "./logic";
 import { TURNCOAT_TIPS } from "./tips";
@@ -197,7 +197,7 @@ export function TurncoatGame({ seed, onFinish }: GameViewProps) {
               <button type="button" className={s.ghostBtn} onClick={() => setRp(rp === null ? -1 : null)} data-testid="turncoat-replay">
                 {rp === null ? "↺ Watch replay" : `Move ${rp + 1} / ${hist.length} · Stop`}
               </button>
-              <button type="button" className={s.next} onClick={finish} autoFocus>
+              <button type="button" className={s.next} onClick={finish} ref={focusNoScroll}>
                 See results →
               </button>
             </span>

@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { WORLD } from "@/games/pinpoint/logic";
@@ -107,6 +109,7 @@ export function WarmerGame({ seed, onFinish }: GameViewProps) {
       />
 
       <div className={s.mapWrap}>
+        {phase === "found" && <Spark tone="great" sparks={20} spread={140} />}
         <svg viewBox={`0 0 ${WORLD.width} ${WORLD.height}`} className={s.map} role="img" aria-label="World map with your guesses">
           <g className={s.land}>
             {WORLD.countries.map((c, i) => (

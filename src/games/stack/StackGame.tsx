@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { sumPoints } from "@/games/kit/scoring";
@@ -175,6 +177,7 @@ export function StackGame({ seed, onFinish }: GameViewProps) {
         {flash && (
           <span key={`p${flash.n}`} className={s.perfect}>
             Perfect{flash.run > 1 ? ` ×${flash.run}` : ""}
+            <Spark tone={flash.run > 1 ? "great" : "good"} sparks={12} spread={80} />
           </span>
         )}
       </div>

@@ -116,12 +116,14 @@ export function ReportView({ week }: { week?: number }) {
                 </b>
               </li>
             )}
-            <li>
-              <span>Next theme day</span>
-              <b>
-                {r.nextTheme.label} · {day(r.nextTheme.puzzle, { weekday: "long", day: "numeric", month: "short" })}
-              </b>
-            </li>
+            {r.nextTheme && (
+              <li>
+                <span>Next theme day</span>
+                <b>
+                  {r.nextTheme.label} · {day(r.nextTheme.puzzle, { weekday: "long", day: "numeric", month: "short" })}
+                </b>
+              </li>
+            )}
           </ul>
         </section>
         <section className={s.card}>

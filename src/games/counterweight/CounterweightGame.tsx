@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
@@ -117,6 +119,7 @@ export function CounterweightGame({ seed, onFinish }: GameViewProps) {
       </div>
 
       <div className={s.question} data-phase={phase} data-correct={last?.correct}>
+            {last?.correct && <Spark tone="good" sparks={14} spread={90} />}
         <span className={`eyebrow ${s.qLabel}`}>How many circles balance this?</span>
         <Scale
           left={round.question}

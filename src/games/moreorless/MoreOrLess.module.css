@@ -1,7 +1,7 @@
 .game { width: 100%; max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
 .good { color: var(--success); font-weight: 600; }
 .bad { color: var(--danger); font-weight: 600; }
-.duel { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: var(--space-3); }
+.duel { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: var(--space-3); }
 @media (max-width: 640px) { .duel { grid-template-columns: 1fr; gap: var(--space-2); } .vs { display: none; } .card { min-height: 150px; padding: var(--space-4); } }
 .vs { display: grid; place-items: center; color: var(--text-3); font-family: var(--font-display); font-weight: 700; font-size: var(--text-sm); text-transform: uppercase; letter-spacing: var(--tracking-caps); }
 .card {

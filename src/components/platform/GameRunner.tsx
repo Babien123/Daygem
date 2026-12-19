@@ -22,6 +22,7 @@ import { setSfxVoice, sfx } from "@/platform/sfx";
 import { dateKeyForPuzzle } from "@/platform/theme";
 import { compactTimeline, valueAt } from "@/platform/timeline";
 import type { DifficultyId, GameResult, PlayMode, RoundOutcome } from "@/platform/types";
+import { PbFlash } from "./PbFlash";
 import { Results } from "./Results";
 import { SoundToggle } from "./SoundToggle";
 import { syncFinish, syncPlay, syncStart } from "@/platform/server-sync";
@@ -144,6 +145,13 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
     [playStart],
   );
 
+  // This device's best before this run (same difficulty), for the mid-game "New best!" moment. Not in ghost races.
+  const bestBefore = useMemo(
+    () => (phase.name === "playing" && mode !== "ghost" ? bestScore(resultsStore.getSnapshot().filter((r) => r.gameId === game.id && sameDifficulty(r, effDifficulty)), game.id) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [phase.name === "playing" ? phase.seed : null, game.id, mode, effDifficulty],
+  );
+
   const View = game.View;
   const cat = categoryById(game.category);
   const back = mode === "daily" || mode === "ghost" ? "/daily" : "/explore";
@@ -161,6 +169,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
           <ModeBadge mode={mode} puzzle={mode === "ghost" ? ghostPuzzle : today?.puzzle} difficulty={levels && mode === "practice" ? effDifficulty : undefined} />
           <SoundToggle className={s.quit} testId="game-sound-toggle" />
         </div>
+        <PbFlash key={phase.seed} best={bestBefore} live={live} />
         {mode === "ghost" && ghost && <GhostBar ghost={ghost} you={live} startedAt={phase.startedAt} />}
         <LiveScoreContext.Provider value={report}>
           <Suspense fallback={<p className={s.loadingGame} role="status">Loading {game.title}…</p>}>

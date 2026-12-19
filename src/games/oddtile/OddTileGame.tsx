@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { ComboMeter } from "@/games/kit/Juice";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps } from "@/platform/types";
 import { type Answer, createRounds, ROUND_MS, ROUNDS, type Round, scoreAnswer } from "./logic";
 import { GlyphIcon } from "./Glyph";
@@ -91,6 +92,7 @@ export function OddTileGame({ seed, onFinish }: GameViewProps) {
         score={sumPoints(results)}
         timer={!answered ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
+      <ComboMeter streak={streakOf(results, (x) => x.right)} multiplier={comboMultiplier(streakOf(results, (x) => x.right))} />
       <div
         key={index}
         className={s.grid}

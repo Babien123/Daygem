@@ -6,7 +6,7 @@
 .secs { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: var(--text-sm); font-weight: 600; }
 .targetRow { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 .target, .sum { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--line-2); background: var(--surface-1); }
-.target { border-color: color-mix(in oklab, var(--cat-numbers) 55%, transparent); background: color-mix(in oklab, var(--cat-numbers) 10%, var(--surface-1)); animation: tgt 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.target { position: relative; border-color: color-mix(in oklab, var(--cat-numbers) 55%, transparent); background: color-mix(in oklab, var(--cat-numbers) 10%, var(--surface-1)); animation: tgt 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 @keyframes tgt { from { transform: scale(0.92); } }
 .targetNum { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 1.6rem + 3vw, 3.4rem); line-height: 1; color: var(--cat-numbers); }
 .sumNum { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.4rem, 1.6rem + 3vw, 3.4rem); line-height: 1; }
@@ -20,13 +20,16 @@
 .grid { display: grid; gap: clamp(6px, 1.6vw, 10px); width: min(100%, 420px, 44dvh); margin: 0 auto; }
 .tile {
   aspect-ratio: 1; padding: 0; border-radius: var(--radius-lg); border: 1px solid var(--line-3); cursor: pointer;
-  background: linear-gradient(180deg, #2a2a33, #1d1d23); color: var(--text-1);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--cat-numbers) 12%, #2b2b34), #1b1b21); color: var(--text-1);
+  border-color: color-mix(in oklab, var(--cat-numbers) 28%, var(--line-3));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 0 #0c0c10, 0 10px 18px -10px rgba(0, 0, 0, 0.9);
   font-family: var(--font-display); font-weight: 700; font-size: clamp(1.4rem, 0.9rem + 2.4vw, 2.2rem);
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-  animation: fall 380ms cubic-bezier(0.34, 1.4, 0.64, 1) both; transition: transform 100ms var(--ease-out), background 140ms, border-color 140ms;
+  animation: fall 380ms cubic-bezier(0.34, 1.4, 0.64, 1) both; transition: transform 100ms var(--ease-out), background 140ms, border-color 140ms, box-shadow 100ms;
 }
 @keyframes fall { from { transform: translateY(-30px) scale(0.8); opacity: 0; } }
-.tile:active { transform: scale(0.93); }
-.tile[data-selected] { background: linear-gradient(180deg, color-mix(in oklab, var(--cat-numbers) 55%, #2a2a33), color-mix(in oklab, var(--cat-numbers) 30%, #1d1d23)); border-color: var(--cat-numbers); color: #fff; transform: scale(0.96); box-shadow: 0 0 18px color-mix(in oklab, var(--cat-numbers) 30%, transparent); }
+.tile:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 0 #0c0c10; }
+@media (hover: hover) { .tile:hover:not([data-selected]) { border-color: color-mix(in oklab, var(--cat-numbers) 60%, transparent); } }
+.tile[data-selected] { background: linear-gradient(180deg, color-mix(in oklab, var(--cat-numbers) 55%, #2a2a33), color-mix(in oklab, var(--cat-numbers) 30%, #1d1d23)); border-color: var(--cat-numbers); color: #fff; transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 0 #0c0c10, 0 0 22px color-mix(in oklab, var(--cat-numbers) 40%, transparent); }
 .grid[data-over] .tile { opacity: 0.4; }
 .hint { margin: 0; text-align: center; color: var(--text-3); font-size: var(--text-sm); }

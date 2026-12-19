@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps } from "@/platform/types";
@@ -147,7 +147,7 @@ export function TallyGame({ seed, onFinish }: GameViewProps) {
       </div>
       {phase === "result" && (
         <div className={s.footer}>
-          <button type="button" className={s.next} onClick={next} autoFocus>
+          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
             {index + 1 < ROUNDS ? "Next chain" : "See results"} →
           </button>
         </div>

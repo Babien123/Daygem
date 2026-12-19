@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { createRng } from "@/platform/rng";
@@ -107,6 +109,7 @@ export function QuartetsGame({ seed, onFinish }: GameViewProps) {
           <div key={x.group.name} className={s.solved} data-level={x.level} data-revealed={x.revealed || undefined}>
             <span className={s.groupName}>{x.group.name}</span>
             <span className={s.groupWords}>{x.group.words.join(", ")}</span>
+            {!x.revealed && <Spark tone="great" sparks={14} spread={120} />}
           </div>
         ))}
         {words.length > 0 && (

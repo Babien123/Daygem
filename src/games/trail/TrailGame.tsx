@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { sumPoints } from "@/games/kit/scoring";
@@ -109,6 +111,7 @@ export function TrailGame({ seed, onFinish }: GameViewProps) {
         ))}
       </div>
       <div className={s.board} data-phase={phase} style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }} key={`b${level}-${lives}`}>
+        {phase === "cleared" && <Spark tone="great" sparks={18} spread={120} />}
         {Array.from({ length: COLS * ROWS }, (_, cell) => {
           const n = cells.indexOf(cell) + 1;
           const done = n > 0 && n < next;

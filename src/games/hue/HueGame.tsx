@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
+import { GameHud, scrollGameIntoView, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
@@ -116,7 +116,7 @@ export function HueGame({ seed, onFinish }: GameViewProps) {
       {phase === "reveal" && (
         <div className={s.after}>
           <span className={s.meta}>ΔE {res?.dE.toFixed(1)} · 1–2 is barely visible, 10 is clearly different</span>
-          <button type="button" className={s.go} onClick={next} autoFocus>
+          <button type="button" className={s.go} onClick={next} ref={focusNoScroll}>
             {last ? "See results" : "Next colour"} →
           </button>
         </div>

@@ -13,7 +13,7 @@ import { gemCollection, gemOfDay } from "@/platform/gems";
 import { useResults, useToday } from "@/platform/hooks";
 import { useStreak } from "@/platform/useSocial";
 import { AdminChip } from "./AdminChip";
-import { Logo } from "./Logo";
+import { Logo } from "./LiveLogo";
 import { isActive, NAV } from "./nav";
 import s from "./Header.module.css";
 

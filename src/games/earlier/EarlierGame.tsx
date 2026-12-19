@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { ComboMeter } from "@/games/kit/Juice";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { formatYear } from "./data";
 import { type Answer, createRounds, ROUND_MS, ROUNDS, scoreAnswer } from "./logic";
@@ -88,6 +89,7 @@ export function EarlierGame({ seed, onFinish }: GameViewProps) {
         score={sumPoints(answers)}
         timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
+      <ComboMeter streak={streakOf(answers, (x) => x.right)} multiplier={comboMultiplier(streakOf(answers, (x) => x.right))} />
       <div className={s.pair} key={`p${index}`} data-testid="earlier-pair" data-first={r.first} data-phase={phase}>
         {r.pair.map((ev, k) => {
           const state = phase === "ask" ? "idle" : k === r.first ? "first" : "later";
