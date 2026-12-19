@@ -16,6 +16,8 @@ test("the deck shows today's games, and the top card plays the next one", async 
   await expect(play).toHaveAccessibleName(/^Play /);
   const box = await play.boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(44);
+  // The page says it is dark itself, so phone browsers don't darken it a second time.
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
   // No sideways scrolling, whatever the width.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
