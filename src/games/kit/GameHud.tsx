@@ -65,14 +65,16 @@ export function GameHud({
         <div className={s.prompt}>{prompt}</div>
         <div className={`${s.item} ${s.right}`}>
           <span className="eyebrow">Score</span>
-          <span key={bump} className={`num ${bump ? s.bump : ""}`} data-testid="running-score">
-            {score.toLocaleString("en-US")}
-          </span>
-          {bump > 0 && (
-            <span key={`d${bump}`} className={s.delta} aria-hidden>
-              +{delta.toLocaleString("en-US")}
+          <span className={s.scoreWrap}>
+            <span key={bump} className={`num ${bump ? s.bump : ""}`} data-testid="running-score">
+              {score.toLocaleString("en-US")}
             </span>
-          )}
+            {bump > 0 && (
+              <span key={`d${bump}`} className={s.delta} aria-hidden>
+                +{delta.toLocaleString("en-US")}
+              </span>
+            )}
+          </span>
         </div>
       </div>
       <div className={s.timer} aria-hidden data-urgent={(timer && urgent) || undefined}>

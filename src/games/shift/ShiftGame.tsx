@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
@@ -124,6 +126,7 @@ export function ShiftGame({ seed, onFinish }: GameViewProps) {
               onClick={() => answer(it.id)}
               aria-label={`${it.shape}`}
             >
+            {phase === "result" && it.id === sc.target && res?.right && <Spark tone="good" sparks={10} spread={50} />}
               <svg viewBox="0 0 24 24">
                 <ShapeSvg shape={it.shape} color={COLORS[it.color]!} />
               </svg>

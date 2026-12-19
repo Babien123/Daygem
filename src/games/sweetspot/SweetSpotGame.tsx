@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
@@ -110,6 +112,7 @@ export function SweetSpotGame({ seed, onFinish }: GameViewProps) {
         }}
         aria-label="Tap to stop the needle"
       >
+            {res?.hit && <Spark tone={res.perfect ? "great" : "good"} sparks={res.perfect ? 16 : 10} spread={90} />}
         <div className={s.track} key={index}>
           <div className={s.zone} style={{ left: `${r.center - r.width / 2}%`, width: `${r.width}%` }}>
             <span className={s.center} />

@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
@@ -144,6 +146,7 @@ export function BisectGame({ seed, onFinish }: GameViewProps) {
       />
 
       <div className={s.boardWrap}>
+        {last && last.quality >= 0.85 && <Spark key={`sp${index}`} tone={last.quality >= 0.97 ? "great" : "good"} sparks={16} spread={110} />}
         <svg
           ref={svgRef}
           viewBox="0 0 100 100"

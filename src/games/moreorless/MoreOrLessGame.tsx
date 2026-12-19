@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { comboMultiplier, sumPoints } from "@/games/kit/scoring";
@@ -136,6 +138,7 @@ export function MoreOrLessGame({ seed, onFinish }: GameViewProps) {
         timer={phase === "ask" ? { key: `q${i}`, ms: ROUND_MS, tone: "neutral" } : null}
       />
       <div className={s.duel} data-phase={phase} key={`d${i}`}>
+        {phase === "reveal" && steps[steps.length - 1]?.correct && <Spark tone="good" sparks={14} spread={100} />}
         <div className={s.card} data-side="a">
           <span className={s.eyebrow}>Population</span>
           <span className={s.name}>{a.name}</span>
