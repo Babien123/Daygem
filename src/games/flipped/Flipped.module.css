@@ -16,7 +16,8 @@
   letter-spacing: var(--tracking-display); white-space: nowrap; animation: rise 220ms var(--ease-out) both;
 }
 .turned { position: absolute; bottom: 10px; right: 12px; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
-.shape { width: 86%; height: 86%; margin-top: 18px; animation: in 240ms cubic-bezier(0.34, 1.4, 0.64, 1) both; overflow: visible; }
+/* Absolute box so the square viewBox always fits the stage (height: 86% on a grid item was ignored). */
+.shape { position: absolute; left: 7%; top: calc(7% + 18px); width: 86%; height: calc(86% - 18px); animation: in 240ms cubic-bezier(0.34, 1.4, 0.64, 1) both; overflow: visible; }
 @keyframes in { from { transform: scale(0.75); opacity: 0; } }
 @keyframes rise { from { transform: translate(-50%, 6px); opacity: 0; } }
 .turn { transition: transform 620ms cubic-bezier(0.5, 0, 0.2, 1); }

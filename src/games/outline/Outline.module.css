@@ -5,7 +5,8 @@
 .stage[data-correct="true"] { border-color: color-mix(in oklab, var(--success) 60%, transparent); box-shadow: inset 0 0 60px -20px color-mix(in oklab, var(--success) 45%, transparent), 0 0 0 3px color-mix(in oklab, var(--success) 12%, transparent); }
 .stage[data-correct="false"] { border-color: color-mix(in oklab, var(--danger) 60%, transparent); box-shadow: inset 0 0 60px -20px color-mix(in oklab, var(--danger) 40%, transparent); }
 
-.shape { width: 84%; height: 84%; overflow: visible; transition: transform 560ms var(--ease-out); filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 18px color-mix(in oklab, var(--cat-geography) 22%, transparent)); }
+/* Absolute box: as a grid item, height: 84% was ignored and tall countries spilled out of the stage. */
+.shape { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; overflow: visible; transition: transform 560ms var(--ease-out); filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 18px color-mix(in oklab, var(--cat-geography) 22%, transparent)); }
 .stage[data-phase="reveal"] .shape { transform: translateX(-14%) scale(0.76); }
 @media (max-width: 640px) { .stage[data-phase="reveal"] .shape { transform: translate(-12%, 4%) scale(0.68); } }
 .shape path {
