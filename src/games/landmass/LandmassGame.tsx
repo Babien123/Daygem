@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
@@ -229,7 +229,7 @@ function Reveal({ round, answer, onNext, isLast }: { round: Round; answer: Answe
           multiplier={answer.multiplier}
           missText={answer.pick === null ? "+0 · no answer" : "+0 · combo lost"}
         />
-        <button type="button" className={s.next} onClick={onNext} autoFocus>
+        <button type="button" className={s.next} onClick={onNext} ref={focusNoScroll}>
           {isLast ? "See results" : "Next"} <span aria-hidden>→</span>
         </button>
       </div>

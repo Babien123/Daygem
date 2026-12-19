@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { chime, freqOf, tone, unlockAudio } from "@/games/kit/audio";
 import { GameHud } from "@/games/kit/GameHud";
@@ -139,6 +141,7 @@ export function PitchGame({ seed, onFinish }: GameViewProps) {
       </div>
 
       <div className={s.stage} data-phase={phase} data-answer={pair.up ? "up" : "down"} data-testid="pitch-stage" data-correct={phase === "reveal" ? String(last?.right) : undefined}>
+            {phase === "reveal" && last?.right && <Spark tone="good" sparks={14} spread={90} />}
         {phase === "ready" ? (
           <button type="button" className={s.start} onClick={start}>
             <span className={s.startBig}>Tap to listen</span>

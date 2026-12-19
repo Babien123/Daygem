@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import type { GameViewProps } from "@/platform/types";
 import { AI, aiMove, BOXES, createBoard, draw, EDGES, edgeEnds, H, isOver, isSafe, scoreGame, type State, W, YOU } from "./logic";
 import { FENCES_TIPS } from "./tips";
@@ -192,7 +192,7 @@ export function FencesGame({ seed, onFinish }: GameViewProps) {
             <span className={s.hint}>
               {outcome.you} plot{outcome.you === 1 ? "" : "s"} × 50{outcome.result === "win" ? " + 400 for the win" : outcome.result === "draw" ? " + 200 for the draw" : ""}
             </span>
-            <button type="button" className={s.next} onClick={finish} autoFocus>
+            <button type="button" className={s.next} onClick={finish} ref={focusNoScroll}>
               See results →
             </button>
           </>

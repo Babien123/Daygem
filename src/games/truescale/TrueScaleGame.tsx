@@ -1,7 +1,7 @@
 "use client";
 
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { sumPoints } from "@/games/kit/scoring";
 import type { Country } from "@/games/landmass/logic";
 import { formatArea } from "@/games/landmass/logic";
@@ -195,7 +195,7 @@ function Result({ round, answer, onNext, isLast }: { round: Round; answer: Answe
       </div>
       <div className={s.resultRow}>
         <span className={s.points}>{answer.points > 0 ? `+${answer.points}` : "+0"}</span>
-        <button type="button" className={s.next} onClick={onNext} autoFocus>
+        <button type="button" className={s.next} onClick={onNext} ref={focusNoScroll}>
           {isLast ? "See results" : "Next"} <span aria-hidden>→</span>
         </button>
       </div>

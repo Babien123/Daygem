@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { audioNow, chime, freqOf, tone, unlockAudio } from "@/games/kit/audio";
 import { GameHud } from "@/games/kit/GameHud";
@@ -125,6 +127,7 @@ export function MoodGame({ seed, onFinish }: GameViewProps) {
         <span className={s.stage}>{stageLabel}</span>
       </div>
       <div className={s.stageBox} data-testid="mood-stage" data-answer={chord.quality} data-phase={phase} data-result={res ? (res.right ? "right" : "wrong") : undefined}>
+            {res?.right && <Spark tone="good" sparks={14} spread={90} />}
         {phase === "ready" ? (
           <button type="button" className={s.start} onClick={() => void play()} autoFocus>
             <span className={s.speaker} aria-hidden>

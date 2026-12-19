@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ATLAS_BY_NAME, type AtlasCountry, fitBox, toMap, WORLD } from "@/games/kit/atlas";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import { useAnimatedViewBox } from "@/games/kit/useViewBox";
@@ -314,7 +314,7 @@ export function BordersGame({ seed, onFinish }: GameViewProps) {
               : `Missed: ${r.neighbours.filter((n) => !found.includes(n.name)).map((n) => n.label).join(", ")}`}
         </span>
         {phase === "reveal" && (
-          <button type="button" className={s.next} onClick={next} autoFocus>
+          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
             {index + 1 < ROUNDS ? "Next" : "See results"} →
           </button>
         )}

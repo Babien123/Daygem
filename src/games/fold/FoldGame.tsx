@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
@@ -106,7 +106,7 @@ export function FoldGame({ seed, onFinish }: GameViewProps) {
         })}
       </div>
       {phase === "reveal" && (
-        <button type="button" className={s.next} onClick={next} autoFocus>
+        <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
           {index + 1 < ROUNDS ? "Next" : "See results"} →
         </button>
       )}

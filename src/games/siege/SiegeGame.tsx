@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import type { GameViewProps } from "@/platform/types";
 import { applyMove, canMove, cellXY, COLS, createMap, type FoeKind, FOES, hpOf, LIVES, MAX_LEVEL, type Move, pointAt, ROWS, scoreSiege, type Tower, type TowerKind, TOWERS, towerStat, WAVES, WaveSim } from "./logic";
 import { SIEGE_TIPS } from "./tips";
@@ -318,7 +318,7 @@ export function SiegeGame({ seed, onFinish }: GameViewProps) {
           </button>
         )}
         {phase === "over" && (
-          <button type="button" className={s.go} onClick={finish} autoFocus>
+          <button type="button" className={s.go} onClick={finish} ref={focusNoScroll}>
             See results →
           </button>
         )}
