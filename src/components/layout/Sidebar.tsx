@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { CATEGORIES, categoryHref } from "@/platform/categories";
 import type { CategoryId } from "@/platform/types";
-import { Logo } from "./Logo";
+import { Logo } from "./LiveLogo";
 import { isActive, NAV } from "./nav";
 import s from "./Sidebar.module.css";
 
@@ -16,7 +16,7 @@ export function Sidebar({ counts }: { counts: Partial<Record<CategoryId, number>
     <aside className={s.side}>
       <div className={s.inner}>
         <Link href="/" className={s.brand}>
-          <Logo />
+          <Logo height={26} />
           <span className="sr-only"> home</span>
         </Link>
         <Suspense fallback={<SideNav counts={counts} pathname="" category={null} />}>
