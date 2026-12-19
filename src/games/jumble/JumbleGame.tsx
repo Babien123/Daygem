@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { sumPoints } from "@/games/kit/scoring";
@@ -135,6 +137,7 @@ export function JumbleGame({ seed, onFinish }: GameViewProps) {
       </div>
 
       <div className={s.stage} data-state={state} key={`r${i}`}>
+        {state === "right" && <Spark tone="good" sparks={16} spread={110} />}
         <div className={s.slots} data-testid="jumble-slots" style={{ ["--n" as string]: r.letters.length }}>
           {r.letters.map((_, pos) => {
             const tile = slots[pos];

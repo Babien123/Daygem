@@ -43,8 +43,12 @@ export function GameHud({
   // The score pops whenever it goes up.
   const prev = useRef(score);
   const [bump, setBump] = useState(0);
+  const [delta, setDelta] = useState(0);
   useEffect(() => {
-    if (score > prev.current) setBump((b) => b + 1);
+    if (score > prev.current) {
+      setDelta(score - prev.current);
+      setBump((b) => b + 1);
+    }
     prev.current = score;
   }, [score]);
 
@@ -64,6 +68,11 @@ export function GameHud({
           <span key={bump} className={`num ${bump ? s.bump : ""}`} data-testid="running-score">
             {score.toLocaleString("en-US")}
           </span>
+          {bump > 0 && (
+            <span key={`d${bump}`} className={s.delta} aria-hidden>
+              +{delta.toLocaleString("en-US")}
+            </span>
+          )}
         </div>
       </div>
       <div className={s.timer} aria-hidden data-urgent={(timer && urgent) || undefined}>
