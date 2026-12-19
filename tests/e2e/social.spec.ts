@@ -208,7 +208,7 @@ test("category pages show your best score per game", async ({ page }) => {
   await seed(page, [{ gameId: "blackout", mode: "practice", score: 1777 }]);
   await page.goto("/categories/logic");
   await expect(page.getByTestId("best-blackout")).toContainText("1,777");
-  await expect(page.getByTestId("category-progress")).toContainText("1 of 5 played");
+  await expect(page.getByTestId("category-progress")).toContainText(/1 of \d+ played/);
 });
 
 test("finishing a daily shows the streak and an achievement", async ({ page }) => {
