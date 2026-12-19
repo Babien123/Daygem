@@ -39,3 +39,25 @@
 .cardMeta { color: var(--text-3); font-size: var(--text-xs); }
 .cardNote { color: var(--text-3); font-size: var(--text-xs); font-style: italic; }
 @keyframes cardIn { from { opacity: 0; transform: translateY(-4px); } }
+
+/* ---------- Phone: rank, player, today and the total. No sideways scrolling. ---------- */
+@media (max-width: 640px) {
+  .wrap { overflow: hidden; border-radius: 20px; }
+  .table { min-width: 0; }
+  .row { grid-template-columns: 30px minmax(0, 1fr) 46px 54px; gap: 6px; height: 52px; padding: 0 14px 0 10px; font-size: 15px; }
+  .head { height: 36px; font-size: 10.5px; letter-spacing: 0.1em; }
+  .day:not([data-today]) { display: none; }
+  /* The one day column left is today's: say so instead of a weekday letter. */
+  .head .day[data-today] { font-size: 0; }
+  .head .day[data-today]::after { content: "Today"; font-size: 10.5px; }
+  .day { font-size: 13px; }
+  .total { font-family: var(--font-mono); font-size: 15.5px; }
+  .rank { font-family: var(--font-mono); font-size: 13px; }
+  .row[data-zone="up"]:not(.head) { background: linear-gradient(90deg, var(--success-dim), transparent 70%); }
+  .row[data-zone="down"]:not(.head) { background: linear-gradient(90deg, var(--danger-dim), transparent 70%); }
+  .row[data-you] { background: linear-gradient(90deg, rgba(139, 124, 246, 0.26), rgba(139, 124, 246, 0.06)); box-shadow: inset 0 0 0 1px var(--accent-line); }
+  .card { max-width: none; }
+}
+@media (max-width: 640px) {
+  .head .total { font-family: inherit; font-size: 10.5px; font-weight: 500; color: var(--text-3); }
+}

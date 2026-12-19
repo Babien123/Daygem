@@ -592,8 +592,12 @@ const ENTRIES: readonly CatalogGame[] = [
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
 export const CATALOG: readonly CatalogGame[] = ENTRIES.map((g) => (g.status === "live" ? { ...g, daily: DAILY_POOL.includes(g.id) } : g));
 
-/** Games featured on the home page library row, in order. */
-export const HOME_PICKS = ["thread", "quartets", "warmer", "crowns", "freehand", "tint", "echo", "stack"] as const;
+/**
+ * Games featured on the home page library row, in order. Gustav's call (2026-12-19): only geography,
+ * reaction, observation and memory games, plus Freehand. Echo, Flinch and Borders are left out because
+ * they are already in "Popular games" right above.
+ */
+export const HOME_PICKS = ["outline", "pop", "afterimage", "tint", "shaperush", "freehand", "oddtile", "warmer"] as const;
 
 export const LIVE_GAMES: readonly PlayableGame[] = CATALOG.filter((g): g is PlayableGame => g.status === "live");
 

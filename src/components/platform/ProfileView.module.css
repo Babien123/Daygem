@@ -74,3 +74,8 @@
 @media (max-width: 960px) { .duo { grid-template-columns: 1fr; } }
 .achToGo { font-size: 11px; color: var(--accent-strong); font-family: var(--font-mono); }
 .nameErr { color: #ff8b8f; font-size: var(--text-xs); }
+
+/* Phone: the same heavy section titles as the other tabs. */
+@media (max-width: 760px) {
+  .section > h2, .sectionTitle { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; }
+}
