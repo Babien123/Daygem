@@ -5,4 +5,14 @@
 .canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
 .pop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: var(--font-display); font-weight: 800; color: #ffe1ef; text-shadow: 0 0 14px rgba(224, 143, 176, 0.9); pointer-events: none; white-space: nowrap; animation: pop 900ms var(--ease-out) forwards; }
 @keyframes pop { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.8); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -80%); } }
+.field[data-over] { animation: crash 500ms var(--ease-out); }
+@keyframes crash { from { box-shadow: 0 0 0 3px var(--danger), inset 0 0 80px rgba(240, 80, 80, 0.45); } }
+.chain {
+  position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); padding: 4px 10px; border-radius: var(--radius-pill); pointer-events: none;
+  font-family: var(--font-mono); font-size: var(--text-xs); color: #fbe7a6; background: rgba(240, 215, 122, 0.12); border: 1px solid rgba(240, 215, 122, 0.4);
+  animation: chipIn 260ms var(--ease-out);
+}
+.chain[data-hot] { color: #2a1d00; background: linear-gradient(180deg, #ffe7a3, #f3b75b); border-color: transparent; box-shadow: 0 0 18px rgba(255, 190, 80, 0.6); }
+@keyframes chipIn { from { transform: translateX(-50%) scale(0.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .chain, .field[data-over] { animation: none; } }
 .hint { margin: 0; text-align: center; color: var(--text-3); font-size: var(--text-sm); }

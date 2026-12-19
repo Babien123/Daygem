@@ -64,7 +64,7 @@ export function SweetSpotGame({ seed, onFinish }: GameViewProps) {
     if (finished.current) return;
     finished.current = true;
     const all = resultsRef.current;
-    onFinish({ score: sumPoints(all), rounds: all.map(({ quality, points }) => ({ quality, points })), durationMs: Math.round(performance.now() - gameStart.current) });
+    onFinish({ perfect: all.every((a) => a.hit), score: sumPoints(all), rounds: all.map(({ quality, points }) => ({ quality, points })), durationMs: Math.round(performance.now() - gameStart.current) });
   }, [index, onFinish]);
 
   // Auto-advance after a short look at the result.

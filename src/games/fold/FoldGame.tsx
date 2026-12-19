@@ -58,7 +58,7 @@ export function FoldGame({ seed, onFinish }: GameViewProps) {
     else if (!finished.current) {
       finished.current = true;
       const all = answersRef.current;
-      onFinish({
+      onFinish({ perfect: all.every((a) => a.correct),
         score: sumPoints(all),
         rounds: all.map(({ quality, points }): RoundOutcome => ({ quality, points })),
         durationMs: Math.round(performance.now() - gameStart.current),
