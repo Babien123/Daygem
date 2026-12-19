@@ -51,6 +51,20 @@ describe("auth base address", async () => {
   });
 });
 
+describe("outliers are held for review", async () => {
+  const { outlierReason } = await import("./rules");
+  const st = { n: 50, median: 1000, p99: 2000, fastMs: 20_000 };
+  it("needs enough earlier results", () => {
+    expect(outlierReason(99_999, 1_000, { ...st, n: 5 })).toBeNull();
+    expect(outlierReason(99_999, 30_000, null)).toBeNull();
+  });
+  it("holds scores far above everyone and runs far faster than everyone", () => {
+    expect(outlierReason(2_500, 30_000, st)).toBeNull();
+    expect(outlierReason(4_100, 30_000, st)).toBe("score-outlier");
+    expect(outlierReason(1_500, 9_000, st)).toBe("time-outlier");
+  });
+});
+
 describe("which database", async () => {
   const { databaseUrl } = await import("../../scripts/database-url.mjs");
   const env = { DATABASE_URL: "main", DATABASE_URL_UNPOOLED: "main-direct", PREVIEW_DATABASE_URL: "preview", PREVIEW_DATABASE_URL_UNPOOLED: "preview-direct" };

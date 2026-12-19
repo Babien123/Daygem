@@ -3,6 +3,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { CategoryChips } from "@/components/platform/CategoryChips";
 import { GameCard } from "@/components/platform/GameCard";
 import { HomeBento } from "@/components/home/HomeBento";
+import { LeagueMoveNotice } from "@/components/platform/LeagueNews";
 import { CATALOG, HOME_PICKS, LIVE_GAMES } from "@/games/registry";
 import s from "./home.module.css";
 
@@ -16,6 +17,7 @@ export default function HomePage() {
         <CategoryChips showAll={false} limit={6} linkTo="page" />
       </div>
 
+      <LeagueMoveNotice />
       <HomeBento />
 
       <section className={s.section}>

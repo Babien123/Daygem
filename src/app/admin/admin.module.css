@@ -30,6 +30,7 @@
 .inline { margin: 0; }
 .inline button { padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line, #26262c); background: transparent; color: inherit; cursor: pointer; font-size: 12px; }
 .inline button:hover { border-color: #e5484d; color: #ff8b8f; }
+.badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #e5484d; color: #fff; font-size: 12px; vertical-align: middle; }
 .notice { font-size: 13px; margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--accent, #8b5cf6) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent, #8b5cf6) 40%, transparent); }
 .dailySection { scroll-margin-top: 80px; }
 .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }

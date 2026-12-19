@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { gamesForPuzzle } from "../../src/platform/schedule";
 import { goToASimpleDailyDay, playSimpleDaily } from "./simple-daily";
 
 /** Local puzzle number for a date (No. 1 = 15 Dec 2026). */
@@ -148,7 +149,10 @@ test("friend codes: add a friend and race them in a private league", async ({ br
   await b.close();
 });
 
-test("your group has 25 players and places you after you play", async ({ page }) => {
+test("your group has 25 players and places you after you play", async ({ page, request }) => {
+  // Local practice league only: with a server the real league needs a server-counted daily (server-sync.spec).
+  const health = await request.get("/api/health").catch(() => null);
+  test.skip(Boolean(health?.ok() && (await health.json()).server), "live leagues come from the server");
   const games = await todaysGames(page);
   const p = puzzleOf(new Date());
   await page.evaluate(([g, pz]) => {
@@ -159,6 +163,28 @@ test("your group has 25 players and places you after you play", async ({ page })
   await expect(page.getByTestId("league-you")).toBeVisible();
   await expect(page.getByTestId("league-summary")).toContainText("Quartz league");
   await expect(page.getByTestId("league-summary")).toContainText("#");
+  await expect(page.getByTestId("rival-of-week")).toContainText("Rival of the week");
+});
+
+test("a promotion last week shows a one-time 'You moved up' notice", async ({ page, request }) => {
+  const health = await request.get("/api/health").catch(() => null);
+  test.skip(Boolean(health?.ok() && (await health.json()).server), "live leagues come from the server");
+  // Tuesday of the second week: last week (puzzles 1-6) is over and you won it.
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 12, 0));
+  const rs: R[] = [];
+  for (let p = 1; p <= 6; p++) for (const g of gamesForPuzzle(p)) rs.push({ gameId: g, mode: "daily", puzzle: p, score: 999999 });
+  await seed(page, rs);
+  await page.goto("/");
+  const notice = page.getByTestId("league-move-notice");
+  await expect(notice).toContainText("You moved up to Topaz!");
+  await expect(notice).toContainText("#1 in Quartz");
+  await page.goto("/leagues");
+  await expect(page.getByTestId("league-move-notice")).toBeVisible();
+  await page.getByTestId("league-move-close").click();
+  await expect(page.getByTestId("league-move-notice")).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.getByTestId("today-hero")).toBeVisible();
+  await expect(page.getByTestId("league-move-notice")).toHaveCount(0);
 });
 
 test("profile shows the season, achievements and a won duel", async ({ page }) => {

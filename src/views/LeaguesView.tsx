@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { LeagueTable } from "@/components/platform/LeagueTable";
+import { LeagueMoveNotice, RivalOfWeek } from "@/components/platform/LeagueNews";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { usePlayer, useResults, useToday } from "@/platform/hooks";
@@ -11,11 +12,30 @@ import { GEMS } from "@/platform/gem-list";
 import { BEST_DAYS, GROUP_SIZE, MOVE_ZONE, privateTable, TIERS } from "@/platform/league";
 import { addFriend, createLeague, deleteLeague, displayName, makeFriendCode, parseFriendCode, removeFriend, setName, updateLeague } from "@/platform/player";
 import { sfx } from "@/platform/sfx";
+import { SITE } from "@/platform/config";
+import { SERVER_SYNC } from "@/platform/server-sync";
 import { weekdayOf } from "@/platform/theme";
 import { useLeague } from "@/platform/useSocial";
+import { periodEnd, periodFor } from "@/platform/league-period";
+import type { toLeagueState } from "@/platform/server-league";
+
+type LiveLeague = ReturnType<typeof toLeagueState>;
 import s from "@/app/leagues/leagues.module.css";
 
 type Tab = "group" | "friends";
+
+function useEndsIn(end: (now: Date) => Date) {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const id = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  if (!now) return "";
+  const ms = end(now).getTime() - now.getTime();
+  const h = Math.floor(ms / 3_600_000);
+  return h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : `${h}h ${Math.floor((ms % 3_600_000) / 60_000)}m`;
+}
 
 function useWeekEnds() {
   const [now, setNow] = useState<Date | null>(null);
@@ -40,7 +60,7 @@ export function LeaguesView({ tab: initial }: { tab?: string }) {
       <header className={s.head}>
         <div className="eyebrow">Competition</div>
         <h1 className={s.title}>Leagues</h1>
-        <p className={s.lead}>Each week you play in a group of {GROUP_SIZE}. Your Daily results earn points, the top {MOVE_ZONE} move up a tier and the bottom {MOVE_ZONE} move down. Or start a private league with friends.</p>
+        <p className={s.lead}>Each {SERVER_SYNC && SITE.leaguePeriod === "month" ? "month" : "week"} you play in a group of {GROUP_SIZE}. Your Daily results earn points, the top {MOVE_ZONE} move up a tier and the bottom {MOVE_ZONE} move down. Or start a private league with friends.</p>
         <div className={s.tabs} role="tablist" aria-label="League view">
           <button type="button" role="tab" aria-selected={tab === "group"} className={s.tab} onClick={() => setTab("group")}>
             Your group
@@ -58,15 +78,20 @@ export function LeaguesView({ tab: initial }: { tab?: string }) {
 function Group() {
   const today = useToday();
   const league = useLeague();
-  const ends = useWeekEnds();
+  const weekEnds = useWeekEnds();
+  const live = league && "live" in league ? (league as LiveLeague) : null;
+  const monthEnds = useEndsIn((now) => (live && today ? periodEnd(periodFor(today.puzzle, live.period.kind), now) : now));
+  const ends = live?.period.kind === "month" ? monthEnds : weekEnds;
   if (!today || !league) return <div className={`skeleton ${s.sk}`} />;
   const you = league.you;
+  const unit = live?.period.kind === "month" ? "month" : "week";
   const zone = you.daysPlayed === 0 ? "idle" : you.rank <= MOVE_ZONE ? "up" : you.rank > GROUP_SIZE - MOVE_ZONE ? "down" : "stay";
   const todayIndex = (weekdayOf(today.puzzle) + 6) % 7;
   const last = league.history[league.history.length - 1];
 
   return (
     <>
+      <LeagueMoveNotice />
       <section className={s.summary} data-zone={zone} data-testid="league-summary">
         <div className={s.tierBadge}>
           <GemIcon gem={GEMS[league.tier]!} size={52} />
@@ -87,16 +112,16 @@ function Group() {
           <span className={`${s.sumBig} num`}>{you.total}</span>
         </div>
         <div className={s.sumStat}>
-          <span className="eyebrow">Week ends in</span>
+          <span className="eyebrow">{unit === "month" ? "Month" : "Week"} ends in</span>
           <span className={`${s.sumBig} num`}>{ends}</span>
         </div>
         <p className={s.zoneMsg}>
-          {zone === "idle"
-            ? "Play today's Daily Set to get placed. Players who don't play aren't moved."
+          {zone === "idle" || (live && !live.placed)
+            ? "Play today's Daily Set to get placed in a group. Players who don't play aren't moved."
             : zone === "up"
               ? league.tier === TIERS.length - 1
                 ? "Top of the top tier. Hold it."
-                : `Promotion zone: finish here and next week you play in ${TIERS[league.tier + 1]}.`
+                : `Promotion zone: finish here and next ${unit} you play in ${TIERS[league.tier + 1]}.`
               : zone === "down"
                 ? league.tier === 0
                   ? "Bottom of the group. Quartz is the first tier, so you can't drop lower."
@@ -105,7 +130,7 @@ function Group() {
           {last && last.moved !== "idle" && (
             <span className={s.lastWeek}>
               {" "}
-              Last week: #{last.rank} in {TIERS[last.tier]}
+              Last {unit}: #{last.rank} in {TIERS[last.tier]}
               {last.moved === "up" ? ", promoted" : last.moved === "down" ? ", relegated" : ""}.
             </span>
           )}
@@ -114,10 +139,22 @@ function Group() {
 
       <div className={s.layout}>
         <div className={s.main}>
-          <LeagueTable rows={league.rows} zones todayIndex={todayIndex} testId="group-table" />
-          <p className={s.practiceNote}>
-            <Badge tone="muted">Preview</Badge> Until accounts launch, your group is filled with practice rivals who play at your level: their scores come from your own usual score in each game, so you climb by beating your average. Friends you add are real.
-          </p>
+          <RivalOfWeek />
+          <LeagueTable rows={league.rows} zones todayIndex={live?.period.kind === "month" ? live.period.puzzles.indexOf(today.puzzle) : todayIndex} testId="group-table" />
+          {live ? (
+            <p className={s.practiceNote} data-testid="league-live-note">
+              <Badge tone="muted">Live</Badge>{" "}
+              {live.placed
+                ? `${live.realPlayers} real ${live.realPlayers === 1 ? "player" : "players"} in your group. `
+                : "You'll join a group of real players when you finish a daily. "}
+              Practice rivals (marked with their style) fill the empty places until more players join. They play at the level of the real players in the group, and
+              everyone in the group sees the same table.
+            </p>
+          ) : (
+            <p className={s.practiceNote}>
+              <Badge tone="muted">Preview</Badge> Until accounts launch, your group is filled with practice rivals who play at your level: their scores come from your own usual score in each game, so you climb by beating your average. Friends you add are real.
+            </p>
+          )}
         </div>
         <aside className={s.aside}>
           <ol className={s.ladder} aria-label="League tiers, highest first">
@@ -139,17 +176,17 @@ function Group() {
               <span className={`${s.zone} ${s.up}`} />
               <div>
                 <h3>Top {MOVE_ZONE} move up</h3>
-                <p>Finish in the top five of your group and next week you play a tier higher.</p>
+                <p>Finish in the top five of your group and next {unit} you play a tier higher.</p>
               </div>
             </div>
             <div className={s.rule}>
               <span className={`${s.zone} ${s.down}`} />
               <div>
                 <h3>Bottom {MOVE_ZONE} move down</h3>
-                <p>Players who don&apos;t play all week aren&apos;t moved at all.</p>
+                <p>Players who don&apos;t play all {unit} aren&apos;t moved at all.</p>
               </div>
             </div>
-            <p className={s.fine}>Each game you play earns 0 to 100 points by how many in the group you beat, so a hard puzzle never decides a week. Your best {BEST_DAYS} days count.</p>
+            <p className={s.fine}>Each game you play earns 0 to 100 points by how many in the group you beat, so a hard puzzle never decides a week. Your best {live ? live.period.bestDays : BEST_DAYS} days count.</p>
           </div>
         </aside>
       </div>

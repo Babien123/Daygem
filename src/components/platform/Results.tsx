@@ -19,6 +19,7 @@ import { MILESTONES, streakInfo } from "@/platform/streak";
 import { tipFor } from "@/platform/tips";
 import type { DifficultyId, GameResult, PlayableGame } from "@/platform/types";
 import { useDaily } from "@/platform/useDaily";
+import { useLeague } from "@/platform/useSocial";
 import { rankAfterFinish, SERVER_SYNC } from "@/platform/server-sync";
 import { DuelReplay, ownTimeline } from "./DuelReplay";
 import { ScoreCountUp } from "./ScoreCountUp";
@@ -53,6 +54,7 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
   const [sharing, setSharing] = useState(false);
   const results = useResults();
   const player = usePlayer();
+  const liveLeague = useLeague();
   const today = useToday();
   const daily = useDaily();
   const isBest = previousBest !== null && result.score > previousBest && result.score > 0;
@@ -95,7 +97,7 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
     const hasHistory = others.some((r) => r.gameId === game.id && r.mode !== "ghost" && sameDifficulty(r, result.difficulty ?? "normal"));
     let league: { beaten: number; played: number } | null = null;
     if (result.mode === "daily") {
-      const st = leagueState(results, displayName(player), today.puzzle);
+      const st = liveLeague ?? leagueState(results, displayName(player), today.puzzle);
       const scores = st.rows.filter((r) => r.member.kind !== "you").map((r) => r.member.score(today.puzzle, game.id)).filter((x): x is number => x !== null);
       league = { beaten: scores.filter((x) => x < result.score).length, played: scores.length };
     }
@@ -109,7 +111,7 @@ export function Results({ game, result, previousBest, onAgain }: { game: Playabl
     return { usual: hasHistory ? usual : null, league, pct };
     // Today arrives a moment after the first render; results are read once it's there.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result, today?.puzzle]);
+  }, [result, today?.puzzle, liveLeague]);
   const vs = (() => {
     const parts: string[] = [];
     if (compare?.usual) {

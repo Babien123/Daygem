@@ -120,3 +120,21 @@ test("signing in to the admin page adds an Admin shortcut to the header", async 
   await page.getByTestId("admin-chip").click();
   await expect(page).toHaveURL(/\/admin/);
 });
+
+test("leagues: a counted daily places you in a live group with practice rivals in the empty places", async ({ page, request }) => {
+  const health = await request.get("/api/health");
+  test.skip(!health.ok() || !(await health.json()).server, "built without a database");
+  await page.goto("/leagues");
+  await expect(page.getByTestId("league-live-note")).toContainText("You'll join a group");
+  const puzzle = puzzleNumberFor(dateKeyOf(new Date()));
+  const gameId = gamesForPuzzle(puzzle)[0]!;
+  const tzOffset = await page.evaluate(() => -new Date().getTimezoneOffset());
+  const start = await page.request.post("/api/attempts", { data: { gameId, puzzle, tzOffset } });
+  const { id } = await start.json();
+  await page.request.post(`/api/attempts/${id}/finish`, { data: { score: 1500, durationMs: 2000, rounds: [] } });
+  await page.reload();
+  await expect(page.getByTestId("league-live-note")).toContainText(/\d+ real players? in your group/);
+  await expect(page.getByTestId("group-table").getByRole("row")).toHaveCount(26);
+  await expect(page.getByTestId("league-you")).toBeVisible();
+  await expect(page.getByTestId("rival-of-week")).toContainText("Rival of the week");
+});

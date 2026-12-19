@@ -92,6 +92,7 @@ export const profile = pgTable("profile", {
  *   started   created, not finished (a reload doesn't start another)
  *   counted   finished and plausible: goes on leaderboards
  *   flagged   finished but implausible (too fast, impossible score): kept, never ranked
+ *   review    far outside what everyone else scores: held off the boards until the admin decides
  *   imported  uploaded from the player's local history before the server existed: never ranked
  *   practice  a practice or ghost run (mode says which), recorded for the admin page: never ranked
  */
@@ -119,6 +120,42 @@ export const attempt = pgTable(
     uniqueIndex("attempt_one_daily").on(t.userId, t.gameId, t.puzzle).where(sql`${t.mode} = 'daily'`),
     index("attempt_board_idx").on(t.puzzle, t.gameId, t.status),
   ],
+);
+
+/**
+ * Real leagues (stage 4). A group holds up to 25 real players of one tier in one period (a week by
+ * default); practice rivals fill the empty places on screen. Players join lazily when they finish
+ * their first counted daily of the period. When a new period starts, a player's result in their last
+ * group decides their new tier (top 5 up, bottom 5 down, idle players stay).
+ */
+export const leagueGroup = pgTable(
+  "league_group",
+  {
+    id: text("id").primaryKey(),
+    period: text("period").notNull(),
+    tier: integer("tier").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("league_group_period_tier").on(t.period, t.tier)],
+);
+
+export const leagueMember = pgTable(
+  "league_member",
+  {
+    period: text("period").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    groupId: text("group_id")
+      .notNull()
+      .references(() => leagueGroup.id, { onDelete: "cascade" }),
+    tier: integer("tier").notNull(),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Filled in once the period is over: final place and what happened. */
+    finalRank: integer("final_rank"),
+    moved: text("moved"),
+  },
+  (t) => [uniqueIndex("league_member_period_user").on(t.period, t.userId), index("league_member_group").on(t.groupId)],
 );
 
 /**

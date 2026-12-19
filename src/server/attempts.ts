@@ -5,7 +5,7 @@ import { isInSet } from "@/platform/schedule";
 import { loadPicks } from "./daily-picks";
 import type { Db } from "./db/client";
 import { attempt, profile } from "./db/schema";
-import { claimError, isValidTzOffset, judge, puzzleForOffset, type FinishClaim } from "./rules";
+import { claimError, type GameStats, isValidTzOffset, judge, outlierReason, puzzleForOffset, type FinishClaim, type Verdict } from "./rules";
 
 export type AttemptRow = typeof attempt.$inferSelect;
 export type Failure = { error: string; status: number };
@@ -67,13 +67,17 @@ export async function finishAttempt(
   if (!row) return fail("not-found", 404);
   if (row.status !== "started") return fail("already-finished", 409);
 
-  const verdict = judge(claim, now.getTime() - row.startedAt.getTime());
+  let verdict: Verdict = judge(claim, now.getTime() - row.startedAt.getTime());
+  if (verdict.status === "counted") {
+    const reason = outlierReason(claim.score, claim.durationMs, await gameStats(db, row.gameId, now));
+    if (reason) verdict = { status: "review", reason };
+  }
   const timeline = Array.isArray(body.timeline) && body.timeline.length <= 400 ? body.timeline : null;
   const [updated] = await db
     .update(attempt)
     .set({
       status: verdict.status,
-      flagReason: verdict.status === "flagged" ? verdict.reason : null,
+      flagReason: verdict.status === "counted" ? null : verdict.reason,
       score: Math.round(claim.score),
       durationMs: Math.round(claim.durationMs),
       rounds: claim.rounds,
@@ -184,4 +188,30 @@ export async function recordPlay(
     finishedAt: now,
   });
   return { id };
+}
+
+/** A game's counted dailies over the last 60 days, for the outlier check. */
+export async function gameStats(db: Db, gameId: string, now = new Date()): Promise<GameStats | null> {
+  const r = await db.execute(sql`
+    select count(*)::int as n,
+           coalesce(percentile_cont(0.5) within group (order by score), 0)::float as median,
+           coalesce(percentile_cont(0.99) within group (order by score), 0)::float as p99,
+           coalesce(percentile_cont(0.01) within group (order by duration_ms), 0)::float as "fastMs"
+    from attempt
+    where game_id = ${gameId} and mode = 'daily' and status = 'counted' and finished_at > ${new Date(now.getTime() - 60 * 86_400_000)}`);
+  return (r.rows[0] as unknown as GameStats) ?? null;
+}
+
+/** Admin decision on a held result: count it, or keep it off the boards for good. */
+export async function reviewAttempt(db: Db, id: string, action: "approve" | "reject"): Promise<AttemptRow | null> {
+  const [row] = await db
+    .update(attempt)
+    .set(action === "approve" ? { status: "counted", flagReason: null } : { status: "flagged" })
+    .where(and(eq(attempt.id, id), eq(attempt.status, "review")))
+    .returning();
+  return row ?? null;
+}
+
+export async function toReview(db: Db, limit = 50) {
+  return db.select().from(attempt).where(eq(attempt.status, "review")).orderBy(sql`${attempt.finishedAt} desc`).limit(limit);
 }

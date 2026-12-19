@@ -12,18 +12,23 @@ const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 /** A weekly league table: rank, player, points per day and the best-five total. */
 export function LeagueTable({ rows, zones = false, todayIndex, testId }: { rows: readonly Row[]; zones?: boolean; todayIndex: number; testId?: string }) {
   const [open, setOpen] = useState<string | null>(null);
+  // A week shows all seven days; a month shows the seven days up to today.
+  const len = rows[0]?.days.length ?? 7;
+  const from = len <= 7 ? 0 : Math.max(0, Math.min(todayIndex - 6, len - 7));
+  const labels = len === 7 ? DAYS : Array.from({ length: Math.min(7, len) }, (_, i) => String(from + i + 1));
+  const shown = (days: readonly (number | null)[]) => days.slice(from, from + 7);
   return (
     <div className={s.wrap} data-testid={testId}>
       <div className={s.table} role="table" aria-label="League table">
         <div className={`${s.row} ${s.head}`} role="row">
           <span role="columnheader">#</span>
           <span role="columnheader">Player</span>
-          {DAYS.map((d, i) => (
-            <span key={i} role="columnheader" className={s.day} data-today={i === todayIndex || undefined}>
+          {labels.map((d, i) => (
+            <span key={i} role="columnheader" className={s.day} data-today={from + i === todayIndex || undefined}>
               {d}
             </span>
           ))}
-          <span role="columnheader" className={s.total} title={`Best ${BEST_DAYS} days`}>
+          <span role="columnheader" className={s.total} title={len === 7 ? `Best ${BEST_DAYS} days` : "Best days of the month"}>
             Pts
           </span>
         </div>
@@ -54,8 +59,8 @@ export function LeagueTable({ rows, zones = false, todayIndex, testId }: { rows:
                 {r.member.kind === "you" && r.member.name !== "You" && <span className={s.tag}>you</span>}
                 {r.member.kind === "friend" && <span className={`${s.tag} ${s.friend}`}>friend</span>}
               </span>
-              {r.days.map((d, i) => (
-                <span key={i} className={`${s.day} num`} role="cell" data-today={i === todayIndex || undefined} data-empty={d === null || undefined}>
+              {shown(r.days).map((d, i) => (
+                <span key={i} className={`${s.day} num`} role="cell" data-today={from + i === todayIndex || undefined} data-empty={d === null || undefined}>
                   {d === null ? "·" : d}
                 </span>
               ))}
@@ -73,10 +78,10 @@ export function LeagueTable({ rows, zones = false, todayIndex, testId }: { rows:
                   </span>
                   <p>{p.blurb}</p>
                   <p className={s.cardMeta}>
-                    Favourite: {CATEGORIES.find((c) => c.id === p.favourite)?.label ?? p.favourite} · {played.length} day{played.length === 1 ? "" : "s"} played this week
+                    Favourite: {CATEGORIES.find((c) => c.id === p.favourite)?.label ?? p.favourite} · {played.length} day{played.length === 1 ? "" : "s"} played{len === 7 ? " this week" : ""}
                     {bestDay !== null ? ` · best day ${bestDay} pts` : ""}
                   </p>
-                  <p className={s.cardNote}>Practice rival. Real players replace practice rivals once accounts open.</p>
+                  <p className={s.cardNote}>Practice rival: keeps an empty place in the group busy until a real player takes it.</p>
                 </div>
               </div>
             )}

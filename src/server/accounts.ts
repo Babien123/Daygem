@@ -28,6 +28,12 @@ export async function mergeGuestInto(db: Db, guestId: string, accountId: string)
       where g.user_id = ${guestId} and g.mode = 'daily'
         and exists (select 1 from attempt a where a.user_id = ${accountId} and a.mode = 'daily' and a.game_id = g.game_id and a.puzzle = g.puzzle)`);
     await tx.update(attempt).set({ userId: accountId }).where(eq(attempt.userId, guestId));
+    // League places: the account keeps its own group in a period both were in; otherwise it takes the guest's.
+    await tx.execute(sql`
+      delete from league_member g
+      where g.user_id = ${guestId}
+        and exists (select 1 from league_member a where a.user_id = ${accountId} and a.period = g.period)`);
+    await tx.execute(sql`update league_member set user_id = ${accountId} where user_id = ${guestId}`);
 
     const [g] = await tx.select().from(profile).where(eq(profile.userId, guestId));
     if (!g) return;

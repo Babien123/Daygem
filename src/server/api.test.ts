@@ -20,6 +20,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     exp: typeof import("@/app/api/me/export/route");
     del: typeof import("@/app/api/me/delete/route");
     hist: typeof import("@/app/api/me/history/route");
+    league: typeof import("@/app/api/league/route");
     auth: typeof import("@/app/api/auth/[...all]/route");
     schedule: typeof import("@/platform/schedule");
     daily: typeof import("@/platform/daily");
@@ -50,6 +51,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       exp: await import("@/app/api/me/export/route"),
       del: await import("@/app/api/me/delete/route"),
       hist: await import("@/app/api/me/history/route"),
+      league: await import("@/app/api/league/route"),
       auth: await import("@/app/api/auth/[...all]/route"),
       schedule: await import("@/platform/schedule"),
       daily: await import("@/platform/daily"),
@@ -311,6 +313,103 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       await resetName(getDb()!, id);
       const { rows } = await pool.query("select name from profile where user_id = $1", [id]);
       expect(rows[0].name).toBe("");
+    });
+  });
+  describe("real leagues", () => {
+    const userOf = async (cookie: string) => {
+      const token = decodeURIComponent(cookie.split("=")[1]!).split(".")[0];
+      const { rows } = await pool.query("select user_id from session where token = $1", [token]);
+      return rows[0]?.user_id as string;
+    };
+    /** Plays today's first daily through the routes and returns its final status. */
+    async function playDaily(cookie: string, score: number, durationMs = 30_000, gameIndex = 0) {
+      const puzzle = todayPuzzle();
+      const gameId = m.schedule.gamesForPuzzle(puzzle)[gameIndex]!;
+      const a = await (await call(m.attempts.POST, "/api/attempts", cookie, { gameId, puzzle, tzOffset: tz })).json();
+      await pool.query("update attempt set started_at = now() - interval '5 minutes' where id = $1", [a.id]);
+      const f = await call(m.finish.POST, `/api/attempts/${a.id}/finish`, cookie, { score, durationMs, rounds: [] }, { params: Promise.resolve({ id: a.id }) });
+      return { ...(await f.json()), gameId, puzzle };
+    }
+    const league = async (cookie: string) => (await m.league.GET(new Request(`${base}/api/league?puzzle=${todayPuzzle()}`, { headers: { cookie } }))).json();
+
+    it("a counted daily puts you in a group; the group shows real players and no user ids", async () => {
+      await pool.query("delete from league_member; delete from league_group");
+      const a = await guest();
+      const before = await league(a);
+      expect(before.placed).toBe(false);
+      expect((await playDaily(a, 1200)).status).toBe("counted");
+      const b = await guest();
+      await playDaily(b, 800);
+      const la = await league(a);
+      expect(la.placed).toBe(true);
+      expect(la.period.kind).toBe("week");
+      expect(la.group.members).toHaveLength(2);
+      expect(la.group.members.filter((x: { you?: boolean }) => x.you)).toHaveLength(1);
+      expect(la.group.scores.map((x: { score: number }) => x.score).sort()).toEqual([1200, 800].sort());
+      const lb = await league(b);
+      expect(lb.group.id).toBe(la.group.id);
+      expect(JSON.stringify(la)).not.toContain(await userOf(a));
+    });
+
+    it("a full group of 25 opens a new one", async () => {
+      const { ensureMember } = await import("@/server/leagues");
+      const { getDb } = await import("@/server/db/client");
+      await pool.query("delete from league_member; delete from league_group");
+      const ids: string[] = [];
+      for (let i = 0; i < 26; i++) {
+        const id = `lg-user-${i}`;
+        await pool.query(`insert into "user" (id, name, email, email_verified, is_anonymous) values ($1, 'x', $2, false, true) on conflict do nothing`, [id, `${id}@t.test`]);
+        ids.push(id);
+      }
+      const groups = await Promise.all(ids.map((id) => ensureMember(getDb()!, id, todayPuzzle())));
+      const counts = new Map<string, number>();
+      for (const g of groups) counts.set(g, (counts.get(g) ?? 0) + 1);
+      expect([...counts.values()].sort((x, y) => y - x)).toEqual([25, 1]);
+    });
+
+    it("the top five of last week's group move up a tier", async () => {
+      const { tierFor } = await import("@/server/leagues");
+      const { periodFor } = await import("@/platform/league-period");
+      const { getDb } = await import("@/server/db/client");
+      await pool.query("delete from league_member; delete from league_group");
+      // The site launched recently, so "last week" is this week, seen from three weeks ahead.
+      const old = periodFor(todayPuzzle(), "week");
+      await pool.query(`insert into league_group (id, period, tier) values ('old-grp', $1, 1)`, [old.id]);
+      // A third, middling player keeps the group's median (what practice rivals play at) between the two.
+      for (const [i, score] of [99_000, 10, 50_000].entries()) {
+        const id = `lg-user-${i}`;
+        await pool.query(`insert into league_member (period, user_id, group_id, tier) values ($1, $2, 'old-grp', 1)`, [old.id, id]);
+        // Every set game of every day that week: player 0 beats everyone, player 1 no one.
+        for (const day of old.puzzles.filter((x) => x >= 1))
+          for (const g of m.schedule.gamesForPuzzle(day))
+            await pool.query("insert into attempt (id, user_id, game_id, mode, puzzle, seed, status, score, started_at, finished_at) values (gen_random_uuid()::text, $1, $2, 'daily', $3, 's', 'counted', $4, now(), now())", [id, g, day, score]);
+      }
+      const later = new Date(Date.now() + 21 * 86_400_000);
+      const top = await tierFor(getDb()!, "lg-user-0", periodFor(todayPuzzle() + 21, "week"), later);
+      expect(top.tier).toBe(2);
+      expect(top.last).toMatchObject({ tier: 1, rank: 1, moved: "up" });
+      expect(top.last?.id).toMatch(/^w\d+$/);
+      const { rows } = await pool.query("select user_id, final_rank, moved from league_member where group_id = 'old-grp' order by final_rank");
+      expect(rows[0]).toMatchObject({ user_id: "lg-user-0", final_rank: 1, moved: "up" });
+      expect(rows.at(-1)).toMatchObject({ user_id: "lg-user-1", final_rank: 25, moved: "down" });
+    });
+
+    it("holds a score far above everyone for review until the admin counts it", async () => {
+      const { reviewAttempt } = await import("@/server/attempts");
+      const { getDb } = await import("@/server/db/client");
+      const puzzle = todayPuzzle();
+      const gameId = m.schedule.gamesForPuzzle(puzzle)[1]!;
+      await pool.query("delete from attempt where game_id = $1 and mode = 'daily'", [gameId]);
+      for (let i = 0; i < 25; i++) {
+        await pool.query("insert into attempt (id, user_id, game_id, mode, puzzle, seed, status, score, duration_ms, started_at, finished_at) values (gen_random_uuid()::text, $1, $2, 'daily', $3, 's', 'counted', $4, 40000, now(), now())", [`lg-user-${i}`, gameId, puzzle - 1 - (i % 5), 900 + i * 10]);
+      }
+      const c = await guest();
+      const r = await playDaily(c, 50_000, 30_000, 1);
+      expect(r.status).toBe("review");
+      const board = await (await m.board.GET(new Request(`${base}/api/leaderboard?board=game&puzzle=${puzzle}&game=${gameId}`, { headers: { cookie: c } }))).json();
+      expect(board.me).toBeNull();
+      const row = await reviewAttempt(getDb()!, r.id, "approve");
+      expect(row?.status).toBe("counted");
     });
   });
   it("admin picks change which games count today, and can be undone", async () => {
