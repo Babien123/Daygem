@@ -26,7 +26,7 @@ export const CATEGORIES: readonly Category[] = [
   { id: "numbers", label: "Numbers", blurb: "Quick sums, sharp head.", description: "Mental arithmetic at speed. Hit the target, check the sum, keep the streak.", tagline: "Quick sums, sharp head.", trains: ["Mental maths", "Speed", "Accuracy"] },
   { id: "sound", label: "Sound & Rhythm", blurb: "Play with the sound on.", description: "Listen closely. Keep the beat, hear which note is higher and play a tune back from memory. Best with sound on.", tagline: "Play with your ears.", trains: ["Rhythm", "Pitch", "Harmony"] },
   { id: "arcade", label: "Arcade", blurb: "Short, sharp and replayable.", description: "One-button skill games. Timing, precision and one more go.", tagline: "One button. One more go.", trains: ["Timing", "Precision", "Reflexes"] },
-  { id: "strategy", label: "Strategy", blurb: "Plan a few moves ahead.", description: "Turn-based games against the computer: flip the board, close the boxes, build a town, defend the road and win the auction.", tagline: "Plan ahead, outsmart the computer.", trains: ["Planning", "Risk", "Tactics"] },
+  { id: "strategy", label: "Strategy", blurb: "Plan a few moves ahead.", description: "Turn-based duels against the computer: classic board games with a fresh twist every day.", tagline: "Plan ahead, outsmart the computer.", trains: ["Planning", "Risk", "Tactics"] },
 ] as const;
 
 /** Order used where only a few categories fit (the home page shows the first six). */

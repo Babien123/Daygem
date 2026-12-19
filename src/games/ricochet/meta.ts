@@ -3,12 +3,12 @@ import type { GameMeta } from "@/platform/types";
 export const ricochetMeta: GameMeta = {
   id: "ricochet",
   title: "Ricochet",
-  tagline: "Keep the ball alive and bank it into the gem. Every gem makes it faster.",
+  tagline: "Shatter walls of gem bricks. Chain hits for combos, catch power-ups, clear level after level.",
   category: "arcade",
-  durationSec: 90,
+  durationSec: 120,
   howToPlay: [
-    "Move your finger or mouse to slide the paddle (arrow keys work too).",
-    "Bounce the ball into the gem. Where it hits the paddle sets the angle: the edges send it wide.",
-    "Each gem is worth 50, plus 10 more for every gem in a row. Each gem speeds the ball up. Three balls.",
+    "Move your finger or mouse to slide the paddle (arrow keys work too). Where the ball hits the paddle sets its angle: the edges send it wide.",
+    "Break every coloured brick to clear the level. Dark bricks take two hits; grey stone never breaks. Glowing bricks drop power-ups: catch them.",
+    "Bricks broken before the ball returns to the paddle build a combo worth up to 8x. Three balls. Today's levels are the same for everyone.",
   ],
 };

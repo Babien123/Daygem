@@ -1,4 +1,30 @@
 import {
+  StickCover,
+  StickGame,
+  PuttCover,
+  PuttGame,
+  ShatterCover,
+  ShatterGame,
+  FlutterCover,
+  FlutterGame,
+  CoilCover,
+  CoilGame,
+  TwistCover,
+  TwistGame,
+  DetourCover,
+  DetourGame,
+  SalvoCover,
+  SalvoGame,
+  CrumbleCover,
+  CrumbleGame,
+  BreachCover,
+  BreachGame,
+  NestedCover,
+  NestedGame,
+  SowCover,
+  SowGame,
+  FourUpCover,
+  FourUpGame,
   PairsCover,
   PairsGame,
   RetraceCover,
@@ -195,12 +221,6 @@ import {
   TurncoatGame,
   FencesCover,
   FencesGame,
-  OutpostCover,
-  OutpostGame,
-  SiegeCover,
-  SiegeGame,
-  AuctionCover,
-  AuctionGame,
   SweetSpotCover,
   SweetSpotGame,
   SnapCover,
@@ -314,9 +334,6 @@ import { swarmMeta } from "./swarm/meta";
 import { capitalsMeta } from "./capitals/meta";
 import { turncoatMeta } from "./turncoat/meta";
 import { fencesMeta } from "./fences/meta";
-import { outpostMeta } from "./outpost/meta";
-import { siegeMeta } from "./siege/meta";
-import { auctionMeta } from "./auction/meta";
 import { sweetSpotMeta } from "./sweetspot/meta";
 import { snapMeta } from "./snap/meta";
 import { moodMeta } from "./mood/meta";
@@ -391,6 +408,19 @@ import { reckonMeta } from "./reckon/meta";
 
 
 
+import { fourUpMeta } from "./fourup/meta";
+import { sowMeta } from "./sow/meta";
+import { nestedMeta } from "./nested/meta";
+import { breachMeta } from "./breach/meta";
+import { crumbleMeta } from "./crumble/meta";
+import { salvoMeta } from "./salvo/meta";
+import { detourMeta } from "./detour/meta";
+import { twistMeta } from "./twist/meta";
+import { coilMeta } from "./coil/meta";
+import { flutterMeta } from "./flutter/meta";
+import { shatterMeta } from "./shatter/meta";
+import { puttMeta } from "./putt/meta";
+import { stickMeta } from "./stick/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -446,9 +476,6 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...reckonMeta, status: "live", View: ReckonGame, Cover: ReckonCover },
   { ...turncoatMeta, status: "live", View: TurncoatGame, Cover: TurncoatCover },
   { ...fencesMeta, status: "live", View: FencesGame, Cover: FencesCover },
-  { ...outpostMeta, status: "live", View: OutpostGame, Cover: OutpostCover },
-  { ...siegeMeta, status: "live", View: SiegeGame, Cover: SiegeCover },
-  { ...auctionMeta, status: "live", View: AuctionGame, Cover: AuctionCover },
   { ...sweetSpotMeta, status: "live", View: SweetSpotGame, Cover: SweetSpotCover },
   { ...snapMeta, status: "live", View: SnapGame, Cover: SnapCover },
   { ...moodMeta, status: "live", View: MoodGame, Cover: MoodCover },
@@ -477,6 +504,19 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...lastOrdersMeta, status: "live", View: LastOrdersGame, Cover: LastOrdersCover },
   { ...tuneUpMeta, status: "live", View: TuneUpGame, Cover: TuneUpCover },
   { ...imposterMeta, status: "live", View: ImposterGame, Cover: ImposterCover },
+  { ...fourUpMeta, status: "live", View: FourUpGame, Cover: FourUpCover },
+  { ...sowMeta, status: "live", View: SowGame, Cover: SowCover },
+  { ...nestedMeta, status: "live", View: NestedGame, Cover: NestedCover },
+  { ...breachMeta, status: "live", View: BreachGame, Cover: BreachCover },
+  { ...crumbleMeta, status: "live", View: CrumbleGame, Cover: CrumbleCover },
+  { ...salvoMeta, status: "live", View: SalvoGame, Cover: SalvoCover },
+  { ...detourMeta, status: "live", View: DetourGame, Cover: DetourCover },
+  { ...twistMeta, status: "live", View: TwistGame, Cover: TwistCover },
+  { ...coilMeta, status: "live", View: CoilGame, Cover: CoilCover },
+  { ...flutterMeta, status: "live", View: FlutterGame, Cover: FlutterCover },
+  { ...shatterMeta, status: "live", View: ShatterGame, Cover: ShatterCover },
+  { ...puttMeta, status: "live", View: PuttGame, Cover: PuttCover },
+  { ...stickMeta, status: "live", View: StickGame, Cover: StickCover },
   { ...pairsMeta, status: "live", View: PairsGame, Cover: PairsCover },
   { ...retraceMeta, status: "live", View: RetraceGame, Cover: RetraceCover },
   { ...seenItMeta, status: "live", View: SeenItGame, Cover: SeenItCover },
