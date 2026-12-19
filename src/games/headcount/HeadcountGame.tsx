@@ -67,7 +67,7 @@ export function HeadcountGame({ seed, onFinish }: GameViewProps) {
       else if (!finished.current) {
         finished.current = true;
         const rounds: RoundOutcome[] = outcomes.map(({ quality, points }) => ({ quality, points }));
-        onFinish({ score: totalScore(outcomes), rounds, durationMs: Math.round(performance.now() - gameStart.current) });
+        onFinish({ perfect: outcomes.every((o) => o.correct), score: totalScore(outcomes), rounds, durationMs: Math.round(performance.now() - gameStart.current) });
       }
     }, REVEAL_MS);
     return () => window.clearTimeout(id);

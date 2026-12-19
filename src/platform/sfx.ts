@@ -325,6 +325,13 @@ export const sfx = {
   sparkle() {
     for (let i = 0; i < 6; i++) note({ f: lad(5 + ((i * 3) % 5)) * 2, at: 0.5 + i * 0.05, dur: 0.16, gain: 0.05, type: "sine" });
   },
+  /** A whole run without a single miss: a bright rising run with a shimmer on top. */
+  perfect() {
+    [0, 2, 4, 5, 7, 9].forEach((k, i) => note({ f: lad(k), at: i * 0.055, dur: 0.28, gain: 0.11, type: "triangle" }));
+    note({ f: lad(9) * 2, at: 0.33, dur: 0.8, gain: 0.06, type: "sine" });
+    for (let i = 0; i < 8; i++) note({ f: lad(4 + ((i * 3) % 6)) * 2, at: 0.42 + i * 0.045, dur: 0.14, gain: 0.04, type: "sine" });
+    buzz([20, 40, 20, 40, 20, 40, 90]);
+  },
   /** A slider moving; t is its position 0..1. */
   slide(t: number) {
     note({ f: 500 + 700 * t, dur: 0.025, gain: 0.04, type: "triangle", attack: 0.002 });

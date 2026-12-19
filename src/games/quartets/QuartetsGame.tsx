@@ -81,7 +81,7 @@ export function QuartetsGame({ seed, onFinish }: GameViewProps) {
       const { groups, bonus } = finalScore(found, mistakes);
       const rounds: RoundOutcome[] = groups.map(({ quality, points }) => ({ quality, points }));
       if (bonus) rounds[rounds.length - 1] = { ...rounds[rounds.length - 1]!, points: rounds[rounds.length - 1]!.points + bonus };
-      onFinish({ score: rounds.reduce((t, r) => t + r.points, 0), rounds, durationMs: Math.round(performance.now() - gameStart.current) });
+      onFinish({ perfect: mistakes === 0 && !solved.some((x) => x.revealed), score: rounds.reduce((t, r) => t + r.points, 0), rounds, durationMs: Math.round(performance.now() - gameStart.current) });
     }, 3200);
     return () => window.clearTimeout(id);
   }, [over, solved, mistakes, onFinish]);

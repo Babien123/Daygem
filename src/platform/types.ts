@@ -63,7 +63,8 @@ export interface GameViewProps {
   /** Only for games with `difficulties`; always "normal" in a daily. */
   difficulty?: DifficultyId;
   /** Called once with the final outcome. The platform shows results. */
-  onFinish: (outcome: { score: number; rounds: RoundOutcome[]; durationMs: number }) => void;
+  /** `perfect`: the game says this run had no misses at all; the platform then shows a short "Perfect round!" moment before the results. */
+  onFinish: (outcome: { score: number; rounds: RoundOutcome[]; durationMs: number; perfect?: boolean }) => void;
 }
 
 export interface GameMeta {

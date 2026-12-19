@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { createGates, DriftSim, GATE_H, H, ORB_R, ORB_Y, W } from "./logic";
+import { createGates, DriftSim, GATE_H, H, ORB_R, ORB_Y, speedAt, W } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./Drift.module.css";
 
@@ -24,6 +24,8 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
   const [score, setScore] = useState(0);
   const [passed, setPassed] = useState(0);
   const [pop, setPop] = useState<{ n: number; text: string; clean: boolean } | null>(null);
+  const [milestone, setMilestone] = useState<{ n: number; gates: number } | null>(null);
+  const [streak, setStreak] = useState(0);
   const [over, setOver] = useState(false);
   const finished = useRef(false);
   const gameStart = useRef(0);
@@ -37,6 +39,10 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
     const trail: { x: number }[] = [];
     const sparks: Spark[] = [];
     let shake = 0;
+    // Juice: a light ring where each gate was passed, a run of clean passes that warms the orb to gold, and a flash every 10 gates.
+    const rings: { x: number; y: number; life: number; hue: number; w: number }[] = [];
+    let clean = 0;
+    let flash = 0;
     let raf = 0;
     let last = performance.now();
     let total = 0;
@@ -68,12 +74,24 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
           roundsRef.current.push({ points: e.points, quality: e.clean ? 1 : 0.6 });
           setScore(total);
           setPassed(sim.next);
-          if (e.clean) setPop({ n: now, text: "Clean +20", clean: true });
+          clean = e.clean ? clean + 1 : 0;
+          setStreak(clean);
+          if (e.clean) setPop({ n: now, text: clean >= 3 ? `Clean ×${clean}` : "Clean +20", clean: true });
           if (e.clean) sfx.coin();
           else sfx.hit(sim.next);
+          rings.push({ x: e.gate.cx, y: ORB_Y, life: 1, hue: e.clean ? (clean >= 5 ? 42 : 150) : 285, w: e.gate.gap });
+          if (sim.next % 10 === 0) {
+            flash = 1;
+            sfx.levelUp();
+            setMilestone({ n: now, gates: sim.next });
+          }
           burst(e.gate.cx, ORB_Y, e.clean ? 16 : 8, e.clean ? 150 : 285, e.clean ? 55 : 35);
         } else {
           burst(sim.x, ORB_Y, 40, 15, 80);
+          burst(sim.x, ORB_Y, 18, 42, 120);
+          rings.push({ x: sim.x, y: ORB_Y, life: 1, hue: 0, w: 30 });
+          clean = 0;
+          setStreak(0);
           shake = 1;
           sfx.thud();
           setOver(true);
@@ -96,14 +114,15 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
       ctx.scale(sx, sy);
 
       // Speed lines.
-      ctx.strokeStyle = "rgba(255,255,255,0.05)";
+      const fast = Math.min(1, (speedAt(sim.t) - 30) / 48);
+      ctx.strokeStyle = `rgba(255,255,255,${0.05 + fast * 0.07})`;
       ctx.lineWidth = 0.4;
       for (let i = 0; i < 9; i++) {
         const x = 6 + i * 11;
         const off = (sim.fallen * 1.6 + i * 37) % (H + 30);
         ctx.beginPath();
         ctx.moveTo(x, off - 30);
-        ctx.lineTo(x, off - 18);
+        ctx.lineTo(x, off - 18 + fast * 10);
         ctx.stroke();
       }
 
@@ -130,21 +149,43 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
         }
       }
 
+      // Pass rings.
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const r = rings[i]!;
+        r.life -= dt * 2.4;
+        if (r.life <= 0) {
+          rings.splice(i, 1);
+          continue;
+        }
+        const k = 1 - r.life;
+        ctx.strokeStyle = `hsla(${r.hue}, 90%, 70%, ${r.life * 0.8})`;
+        ctx.lineWidth = 0.8 * r.life + 0.2;
+        ctx.beginPath();
+        ctx.ellipse(r.x, r.y, r.w * 0.35 + k * r.w * 0.6, 3 + k * 6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (flash > 0) {
+        ctx.fillStyle = `rgba(255, 214, 120, ${flash * 0.16})`;
+        ctx.fillRect(-4, -4, W + 8, H + 8);
+        flash = Math.max(0, flash - dt * 2);
+      }
+
       // Trail and light.
       if (!sim.over) {
         trail.forEach((p, k) => {
           const a = k / trail.length;
-          ctx.fillStyle = `rgba(255, 220, 140, ${a * 0.25})`;
+          ctx.fillStyle = clean >= 5 ? `rgba(255, 190, 80, ${a * 0.4})` : `rgba(255, 220, 140, ${a * 0.25})`;
           ctx.beginPath();
           ctx.arc(p.x, ORB_Y + (trail.length - k) * 1.3, ORB_R * a, 0, Math.PI * 2);
           ctx.fill();
         });
-        const grd = ctx.createRadialGradient(sim.x, ORB_Y, 0, sim.x, ORB_Y, ORB_R * 3.2);
+        const glowR = ORB_R * (3.2 + Math.min(5, clean) * 0.35);
+        const grd = ctx.createRadialGradient(sim.x, ORB_Y, 0, sim.x, ORB_Y, glowR);
         grd.addColorStop(0, "rgba(255,240,200,0.55)");
         grd.addColorStop(1, "rgba(255,200,120,0)");
         ctx.fillStyle = grd;
         ctx.beginPath();
-        ctx.arc(sim.x, ORB_Y, ORB_R * 3.2, 0, Math.PI * 2);
+        ctx.arc(sim.x, ORB_Y, glowR, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#fff6dc";
         ctx.beginPath();
@@ -169,7 +210,7 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
         ctx.fill();
       }
 
-      if (!sim.over || sparks.length || shake > 0) raf = requestAnimationFrame(frame);
+      if (!sim.over || sparks.length || rings.length || shake > 0) raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => {
@@ -241,8 +282,18 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
           data-testid="drift-field"
           aria-label="Drift field. Move your finger or mouse left and right to steer."
         />
+        {streak >= 3 && !over && (
+          <span className={s.streak} data-hot={streak >= 5 || undefined} aria-hidden>
+            Clean ×{streak}
+          </span>
+        )}
+        {milestone && (
+          <span key={milestone.n} className={s.milestone}>
+            {milestone.gates} gates!
+          </span>
+        )}
         {pop && (
-          <span key={pop.n} className={s.pop}>
+          <span key={pop.n} className={s.pop} data-hot={streak >= 5 || undefined}>
             {pop.text}
           </span>
         )}

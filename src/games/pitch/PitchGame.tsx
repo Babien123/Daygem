@@ -81,7 +81,7 @@ export function PitchGame({ seed, onFinish }: GameViewProps) {
     const id = window.setTimeout(() => {
       finished.current = true;
       const all = answersRef.current;
-      onFinish({
+      onFinish({ perfect: all.every((a) => a.right),
         score: sumPoints(all),
         rounds: all.map(({ quality, points }): RoundOutcome => ({ quality, points })),
         durationMs: Math.round(performance.now() - gameStart.current),

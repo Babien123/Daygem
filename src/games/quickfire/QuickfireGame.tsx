@@ -48,7 +48,7 @@ export function QuickfireGame({ seed, difficulty = "normal", onFinish }: GameVie
       if (finished.current) return;
       finished.current = true;
       const all = callsRef.current;
-      onFinish({
+      onFinish({ perfect: all.every((a) => a.right) && all.length >= 10,
         score: sumPoints(all),
         rounds: all.map(({ quality, points }): RoundOutcome => ({ quality, points })),
         durationMs: Math.round(performance.now() - gameStart.current),

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { chime, freqOf, tone, unlockAudio } from "@/games/kit/audio";
 import { GameHud } from "@/games/kit/GameHud";
+import { Bursts, Spark, useBursts } from "@/games/kit/Juice";
 import { sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createTune, EAR_ONLY_FROM, earOnly, KEYS, levelPoints, LIVES, MAX_LEVEL, NOTES, noteMs } from "./logic";
@@ -26,6 +27,11 @@ export function RefrainGame({ seed, onFinish }: GameViewProps) {
   const gameStart = useRef(0);
   const finished = useRef(false);
   const ear = earOnly(level);
+  // Juice: notes that float off each right key, a burst on the wrong one, and whether this level was clean.
+  const [keyBursts, addKeyBurst] = useBursts(10);
+  const levelStrikes = useRef(0);
+  const [lastClean, setLastClean] = useState(false);
+  const keyX = (k: number) => ((k + 0.5) / KEYS) * 100;
 
   const later = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
   useEffect(
@@ -72,6 +78,8 @@ export function RefrainGame({ seed, onFinish }: GameViewProps) {
       tone(freqOf(NOTES[key]!), { dur: 0.42, gain: 0.45 });
       if (tune[pos] !== key) {
         flash(key, "bad");
+        addKeyBurst({ x: keyX(key), y: 45, tone: "bad", sparks: 8, spread: 40 });
+        levelStrikes.current++;
         chime(false);
         const st = strikes + 1;
         setStrikes(st);
@@ -82,7 +90,10 @@ export function RefrainGame({ seed, onFinish }: GameViewProps) {
         return;
       }
       flash(key, "tap");
+      addKeyBurst({ x: keyX(key), y: 30, tone: "accent", sparks: 6, spread: 34, label: "♪" });
       if (pos + 1 < level) return setPos(pos + 1);
+      setLastClean(levelStrikes.current === 0);
+      levelStrikes.current = 0;
       // Level cleared.
       clearedRef.current = [...clearedRef.current, levelPoints(level)];
       setCleared(clearedRef.current);
@@ -138,7 +149,7 @@ export function RefrainGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={s.game} data-nofx>
       <GameHud round={level} label="Notes" prompt={<span className={phase === "missed" ? s.bad : phase === "cleared" ? s.good : undefined}>{prompt}</span>} score={sumPoints(cleared)} timer={null} />
-      <div className={s.lives} role="img" aria-label={`${LIVES - strikes} lives left`}>
+      <div className={s.lives} role="img" aria-label={`${LIVES - strikes} lives left`} data-ear={ear || undefined}>
         {Array.from({ length: LIVES }, (_, k) => (
           <span key={k} className={s.life} data-on={k < LIVES - strikes} />
         ))}
@@ -152,13 +163,21 @@ export function RefrainGame({ seed, onFinish }: GameViewProps) {
           </button>
         ) : (
           <div className={s.centre}>
+            {phase === "cleared" && (
+              <Spark key={`c${level}`} tone={lastClean && ear ? "great" : "good"} sparks={lastClean ? 16 : 10} spread={lastClean ? 110 : 80} />
+            )}
+            {phase === "listen" && level === EAR_ONLY_FROM && (
+              <span className={s.earBadge} key="ear">
+                Ear only now · ×2 points
+              </span>
+            )}
             <div className={s.eq} data-on={phase === "listen" || undefined} aria-hidden key={beat}>
               {Array.from({ length: 9 }, (_, k) => (
                 <span key={k} style={{ animationDelay: `${(k * 53) % 240}ms` }} />
               ))}
             </div>
             <span className={s.caption} data-phase={phase}>
-              {phase === "listen" ? (ear ? "Listen closely" : "Listen") : phase === "play" ? "Your turn" : phase === "cleared" ? "Nice!" : phase === "missed" ? "Not that one" : ""}
+              {phase === "listen" ? (ear ? "Listen closely" : "Listen") : phase === "play" ? "Your turn" : phase === "cleared" ? (lastClean ? (ear ? "Perfect ear!" : "Clean!") : "Nice!") : phase === "missed" ? "Not that one" : ""}
             </span>
           </div>
         )}
@@ -170,6 +189,7 @@ export function RefrainGame({ seed, onFinish }: GameViewProps) {
       </div>
 
       <div className={s.keys} data-testid="refrain-keys">
+        <Bursts bursts={keyBursts} />
         {NOTES.map((_, k) => (
           <button
             key={k}

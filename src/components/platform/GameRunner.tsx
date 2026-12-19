@@ -23,6 +23,7 @@ import { dateKeyForPuzzle } from "@/platform/theme";
 import { compactTimeline, valueAt } from "@/platform/timeline";
 import type { DifficultyId, GameResult, PlayMode, RoundOutcome } from "@/platform/types";
 import { PbFlash } from "./PbFlash";
+import { PerfectFlash } from "./PerfectFlash";
 import { Results } from "./Results";
 import { SoundToggle } from "./SoundToggle";
 import { syncFinish, syncPlay, syncStart } from "@/platform/server-sync";
@@ -108,9 +109,15 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
 
   // The running score over time, for duel replays.
   const samples = useRef<[number, number][]>([]);
+  // "Perfect round!" moment between the last move and the results (only when the game reports a run without misses).
+  const [perfect, setPerfect] = useState<string | null>(null);
+  const finishing = useRef<string | null>(null);
+  const perfectTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(perfectTimer.current), []);
   const onFinish = useCallback(
-    (outcome: { score: number; rounds: RoundOutcome[]; durationMs: number }) => {
-      if (phase.name !== "playing") return;
+    ({ perfect: flawless, ...outcome }: { score: number; rounds: RoundOutcome[]; durationMs: number; perfect?: boolean }) => {
+      if (phase.name !== "playing" || finishing.current === phase.seed) return;
+      finishing.current = phase.seed;
       const timeline = samples.current.length ? compactTimeline(samples.current, outcome.durationMs, outcome.score) : undefined;
       const prior = resultsStore.getSnapshot().filter((r) => r.gameId === game.id && sameDifficulty(r, effDifficulty));
       const previousBest = bestScore(prior, game.id);
@@ -129,7 +136,11 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         if (result.mode === "daily") syncFinish(result);
         else syncPlay(result);
       }
-      setPhase({ name: "results", result, previousBest });
+      if (flawless && outcome.rounds.length >= 3) {
+        setPerfect(phase.seed);
+        sfx.perfect();
+        perfectTimer.current = window.setTimeout(() => setPhase({ name: "results", result, previousBest }), 1700);
+      } else setPhase({ name: "results", result, previousBest });
     },
     [phase, game.id, mode, today, ghostPuzzle, ghost, levels, effDifficulty],
   );
@@ -170,6 +181,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
           <SoundToggle className={s.quit} testId="game-sound-toggle" />
         </div>
         <PbFlash key={phase.seed} best={bestBefore} live={live} />
+        {perfect === phase.seed && <PerfectFlash />}
         {mode === "ghost" && ghost && <GhostBar ghost={ghost} you={live} startedAt={phase.startedAt} />}
         <LiveScoreContext.Provider value={report}>
           <Suspense fallback={<p className={s.loadingGame} role="status">Loading {game.title}…</p>}>

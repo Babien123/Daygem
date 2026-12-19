@@ -46,7 +46,7 @@ export function TurnGame({ seed, onFinish }: GameViewProps) {
       if (finished.current) return;
       finished.current = true;
       const all = picksRef.current;
-      onFinish({
+      onFinish({ perfect: all.every((a) => a.correct) && all.length >= 10,
         score: sumPoints(all),
         rounds: all.map(({ quality, points }): RoundOutcome => ({ quality, points })),
         durationMs: Math.round(performance.now() - gameStart.current),

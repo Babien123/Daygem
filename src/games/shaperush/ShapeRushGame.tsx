@@ -36,7 +36,7 @@ export function ShapeRushGame({ seed, onFinish }: GameViewProps) {
       if (done.current) return;
       done.current = true;
       const all = answersRef.current;
-      onFinish({ score: sumPoints(all), rounds: all.map(({ quality, points }): RoundOutcome => ({ quality, points })), durationMs: GAME_MS });
+      onFinish({ perfect: all.every((a) => a.correct) && all.length >= 10, score: sumPoints(all), rounds: all.map(({ quality, points }): RoundOutcome => ({ quality, points })), durationMs: GAME_MS });
     }, GAME_MS);
     return () => window.clearTimeout(id);
   }, [onFinish]);

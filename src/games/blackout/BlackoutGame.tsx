@@ -98,7 +98,7 @@ export function BlackoutGame({ seed, difficulty = "normal", onFinish }: GameView
     if (finished.current) return;
     finished.current = true;
     const all = resultsRef.current;
-    onFinish({ score: sumPoints(all), rounds: all.map(({ quality, points }) => ({ quality, points })), durationMs: Math.round(performance.now() - gameStart.current) });
+    onFinish({ perfect: all.every((a) => a.solved), score: sumPoints(all), rounds: all.map(({ quality, points }) => ({ quality, points })), durationMs: Math.round(performance.now() - gameStart.current) });
   }, [index, puzzles.length, onFinish]);
 
   useEffect(() => {

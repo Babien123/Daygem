@@ -38,7 +38,7 @@ export function PopGame({ seed, onFinish }: GameViewProps) {
     if (finished.current) return;
     finished.current = true;
     const all = hitsRef.current;
-    onFinish({
+    onFinish({ perfect: all.every((a) => a.hit),
       score: sumPoints(all),
       rounds: all.map(({ quality, points }): RoundOutcome => ({ quality, points })),
       durationMs: Math.round(performance.now() - gameStart.current),

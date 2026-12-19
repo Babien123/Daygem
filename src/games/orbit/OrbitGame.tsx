@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import type { GameViewProps } from "@/platform/types";
-import { CX, CY, createObjects, LANES, OrbitSim, scoreOrbit, SLOT } from "./logic";
+import { CX, CY, createObjects, LANES, OrbitSim, scoreOrbit, SLOT, SPARK_POINTS } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./Orbit.module.css";
 
@@ -24,6 +24,8 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
   const [laps, setLaps] = useState(0);
   const [pop, setPop] = useState<{ n: number; text: string } | null>(null);
   const [over, setOver] = useState(false);
+  const [chain, setChain] = useState(0);
+  const hopAt = useRef(-1e9);
   const finished = useRef(false);
   const gameStart = useRef(0);
 
@@ -39,6 +41,14 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
     let raf = 0;
     let last = performance.now();
     let shake = 0;
+    // Juice: floating +10s, a shock ring every lap, hop whooshes, "Close!" for a last-moment dodge and spark chains.
+    const floats: { x: number; y: number; life: number; text: string; hue: number }[] = [];
+    const waves: { r: number; life: number; hue: number }[] = [];
+    let prevA = 0;
+    let lastSpark = -1e9;
+    let chainN = 0;
+    let flare = 0;
+    let hopSeen = hopAt.current;
 
     const resize = () => {
       const r = canvas.getBoundingClientRect();
@@ -65,21 +75,49 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
         if (e.kind === "spark") {
           const [x, y] = polar(LANES[e.obj.lane], e.obj.slot * SLOT);
           burst(x, y, 10, 50, 30);
+          chainN = now - lastSpark < 1400 ? chainN + 1 : 1;
+          lastSpark = now;
+          setChain(chainN);
+          floats.push({ x, y: y - 3, life: 1, text: chainN >= 3 ? `+${SPARK_POINTS} ×${chainN}` : `+${SPARK_POINTS}`, hue: chainN >= 3 ? 42 : 50 });
           sfx.hit(sim.sparks);
           setScore(scoreOrbit(sim.sparks, sim.laps));
         } else if (e.kind === "lap") {
           setLaps(e.laps);
           setScore(scoreOrbit(sim.sparks, sim.laps));
           setPop({ n: now, text: `Lap ${e.laps} +25` });
+          waves.push({ r: 14, life: 1, hue: 330 });
+          flare = 1;
           sfx.levelUp();
         } else {
           const [x, y] = polar(sim.radius, sim.a);
           burst(x, y, 44, 0, 70);
+          burst(x, y, 16, 330, 110);
+          waves.push({ r: sim.radius, life: 1, hue: 0 });
+          chainN = 0;
+          setChain(0);
           shake = 1;
           sfx.thud();
           setOver(true);
         }
       }
+      if (hopAt.current !== hopSeen) {
+        hopSeen = hopAt.current;
+        const [hx, hy] = polar(sim.radius, sim.a);
+        burst(hx, hy, 5, 300, 22);
+      }
+      if (!sim.over) {
+        const other = (1 - sim.effectiveLane) as 0 | 1;
+        for (let k = Math.floor(prevA / SLOT); k <= Math.floor(sim.a / SLOT) + 1; k++) {
+          const ang = k * SLOT;
+          if (ang <= prevA || ang > sim.a) continue;
+          if (sim.objs.some((o) => o.slot === k && o.kind === "block" && o.lane === other) && now - hopAt.current < 280) {
+            const [nx, ny] = polar(LANES[other], ang);
+            burst(nx, ny, 8, 200, 34);
+            floats.push({ x: nx, y: ny - 3, life: 1, text: "Close!", hue: 200 });
+          }
+        }
+      }
+      prevA = sim.a;
       canvas.dataset.a = sim.a.toFixed(3);
       canvas.dataset.lane = String(sim.lane);
 
@@ -93,7 +131,8 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
       ctx.scale(sc, sc);
 
       // Core.
-      const pulse = 1 + Math.sin(now / 260) * 0.04;
+      const pulse = 1 + Math.sin(now / 260) * 0.04 + flare * 0.5;
+      flare = Math.max(0, flare - dt * 2.5);
       const core = ctx.createRadialGradient(CX, CY, 0, CX, CY, 14 * pulse);
       core.addColorStop(0, "rgba(255,240,250,0.95)");
       core.addColorStop(0.35, "rgba(224,143,176,0.55)");
@@ -111,6 +150,32 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
         ctx.stroke();
         ctx.strokeStyle = "rgba(255,255,255,0.12)";
         ctx.lineWidth = 0.25;
+        ctx.stroke();
+      }
+
+      // Lap progress: a thin arc on the rim that fills towards the next lap.
+      if (!sim.over) {
+        const lapT = (sim.a % (Math.PI * 2)) / (Math.PI * 2);
+        ctx.strokeStyle = "rgba(240, 160, 200, 0.55)";
+        ctx.lineWidth = 0.9;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(CX, CY, 46, -Math.PI / 2, -Math.PI / 2 + lapT * Math.PI * 2);
+        ctx.stroke();
+        ctx.lineCap = "butt";
+      }
+      for (let i = waves.length - 1; i >= 0; i--) {
+        const w = waves[i]!;
+        w.life -= dt * 1.6;
+        w.r += dt * 55;
+        if (w.life <= 0) {
+          waves.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = `hsla(${w.hue}, 85%, 72%, ${w.life * 0.7})`;
+        ctx.lineWidth = 1.6 * w.life + 0.2;
+        ctx.beginPath();
+        ctx.arc(CX, CY, w.r, 0, Math.PI * 2);
         ctx.stroke();
       }
 
@@ -193,7 +258,20 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
         ctx.arc(p.x, p.y, 0.7 * p.life + 0.2, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (!sim.over || sparks.length || shake > 0) raf = requestAnimationFrame(frame);
+      ctx.textAlign = "center";
+      ctx.font = "700 4px system-ui, sans-serif";
+      for (let i = floats.length - 1; i >= 0; i--) {
+        const f = floats[i]!;
+        f.life -= dt * 1.5;
+        if (f.life <= 0) {
+          floats.splice(i, 1);
+          continue;
+        }
+        f.y -= dt * 9;
+        ctx.fillStyle = `hsla(${f.hue}, 95%, 78%, ${Math.min(1, f.life * 1.6)})`;
+        ctx.fillText(f.text, f.x, f.y);
+      }
+      if (!sim.over || sparks.length || waves.length || floats.length || shake > 0) raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => {
@@ -202,14 +280,25 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
     };
   }, [objs]);
 
+  // The chain chip goes away once the gap between sparks gets too long.
+  useEffect(() => {
+    if (chain === 0) return;
+    const id = window.setTimeout(() => setChain(0), 1400);
+    return () => window.clearTimeout(id);
+  }, [chain]);
+
+  const hop = () => {
+    if (!simRef.current || simRef.current.over) return;
+    simRef.current.toggle();
+    hopAt.current = performance.now();
+    sfx.flip();
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === " " || e.key === "ArrowUp" || e.key === "ArrowDown") {
         e.preventDefault();
-        if (!e.repeat) {
-            simRef.current?.toggle();
-            sfx.flip();
-          }
+        if (!e.repeat) hop();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -238,13 +327,15 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
           data-testid="orbit-field"
           onPointerDown={(e) => {
             e.preventDefault();
-            {
-            simRef.current?.toggle();
-            sfx.flip();
-          }
+            hop();
           }}
           aria-label="Orbit. Tap anywhere to hop between the inner and outer lane."
         />
+        {chain >= 3 && !over && (
+          <span className={s.chain} data-hot={chain >= 6 || undefined} aria-hidden>
+            Chain ×{chain}
+          </span>
+        )}
         {pop && (
           <span key={pop.n} className={s.pop}>
             {pop.text}
