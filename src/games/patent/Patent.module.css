@@ -1,0 +1,61 @@
+.game { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.bad { color: var(--danger); font-weight: 600; }
+.card {
+  position: relative; display: flex; flex-direction: column; gap: 6px; padding: var(--space-5); border-radius: var(--radius-xl); overflow: hidden;
+  border: 1px solid rgba(199, 182, 106, 0.4);
+  background:
+    linear-gradient(rgba(199, 182, 106, 0.05) 1px, transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(90deg, rgba(199, 182, 106, 0.05) 1px, transparent 1px) 0 0 / 18px 18px,
+    radial-gradient(80% 90% at 0% 0%, rgba(199, 182, 106, 0.14), transparent 70%), linear-gradient(180deg, #1f2026, #16161b);
+  animation: unroll 420ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both; transition: border-color 220ms, box-shadow 260ms;
+}
+@keyframes unroll { from { transform: translateY(12px) scaleY(0.92); opacity: 0; } }
+.card[data-tone="bull"], .card[data-tone="good"] { border-color: var(--success); box-shadow: 0 0 30px rgba(79, 191, 139, 0.2); }
+.card[data-tone="ok"] { border-color: var(--warning); }
+.card[data-tone="off"] { border-color: var(--danger); }
+.label { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--cat-knowledge); }
+.name { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.4rem, 0.95rem + 2.2vw, 2.2rem); line-height: 1.08; letter-spacing: -0.015em; color: #f6efd2; text-wrap: balance; }
+.marks { color: var(--text-2); font-size: var(--text-sm); line-height: 1.4; }
+.readout { display: flex; align-items: center; justify-content: center; gap: var(--space-4); min-height: 76px; }
+.step {
+  width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line-3); background: var(--surface-2); color: var(--text-1);
+  font-size: 26px; line-height: 1; cursor: pointer; touch-action: manipulation; transition: transform 100ms, border-color 160ms;
+}
+.step:hover { border-color: var(--cat-knowledge); }
+.step:active { transform: scale(0.92); }
+.step:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.year { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.6rem, 1.8rem + 3.5vw, 3.8rem); line-height: 1; letter-spacing: -0.02em; color: var(--text-3); min-width: 4ch; text-align: center; transition: color 200ms; }
+.year[data-touched="true"], .year[data-touched=""] { color: var(--text-1); }
+.result { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: rise 320ms var(--ease-out) both; }
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } }
+.result[data-tone="bull"] .year { color: var(--cat-knowledge); text-shadow: 0 0 24px rgba(199, 182, 106, 0.55); }
+.result[data-tone="good"] .year { color: var(--success); }
+.result[data-tone="ok"] .year { color: var(--warning); }
+.result[data-tone="off"] .year { color: var(--danger); }
+.offText { color: var(--text-2); font-size: var(--text-sm); }
+.timeline { position: relative; padding: 18px 14px 0; }
+.track { position: relative; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #3a3326, #6d5f36 40%, var(--cat-knowledge)); }
+.slider { position: absolute; left: 0; right: 0; top: 6px; width: 100%; height: 34px; margin: 0; -webkit-appearance: none; appearance: none; background: transparent; touch-action: pan-y; cursor: grab; }
+.slider::-webkit-slider-runnable-track { height: 34px; background: transparent; }
+.slider::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 4px solid #121216; box-shadow: 0 0 0 2px #fff, 0 4px 14px rgba(0, 0, 0, 0.5); }
+.slider::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 4px solid #121216; }
+.slider::-moz-range-track { background: transparent; }
+.slider:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 4px; border-radius: 8px; }
+.ticks { position: relative; height: 22px; margin-top: 14px; }
+.ticks span { position: absolute; transform: translateX(-50%); font-family: var(--font-mono); font-size: 12px; color: var(--text-3); }
+.ticks span::before { content: ""; position: absolute; left: 50%; top: -12px; width: 1px; height: 7px; background: var(--line-3); }
+.pin { position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #f6efd2; box-shadow: 0 0 0 2px #121216; opacity: 0.7; }
+.band { position: absolute; top: -4px; bottom: -4px; border-radius: 6px; background: rgba(79, 191, 139, 0.25); animation: fade 400ms both; }
+.gap { position: absolute; top: 3px; height: 4px; background: repeating-linear-gradient(90deg, #fff 0 4px, transparent 4px 8px); opacity: 0.7; animation: fade 400ms 200ms both; }
+@keyframes fade { from { opacity: 0; } }
+.trueMark, .guessMark { position: absolute; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; }
+.trueMark { width: 20px; height: 20px; background: var(--cat-knowledge); box-shadow: 0 0 0 3px #121216, 0 0 18px rgba(199, 182, 106, 0.8); animation: drop 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.guessMark { width: 14px; height: 14px; background: #fff; box-shadow: 0 0 0 3px #121216; }
+@keyframes drop { from { transform: translate(-50%, -260%) scale(0.4); opacity: 0; } }
+.go { align-self: center; height: 50px; min-width: 200px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius-md); background: var(--text-1); color: var(--text-inverse); font-weight: 700; font-size: var(--text-md); cursor: pointer; touch-action: manipulation; }
+.go:disabled { opacity: 0.35; cursor: default; }
+.go:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.hint { margin: 0; text-align: center; color: var(--text-3); font-size: var(--text-sm); }
+@media (hover: none) { .hint { display: none; } }
+
+@media (prefers-reduced-motion: reduce) { .card, .result, .trueMark, .band, .gap { animation: none; } }
