@@ -2,7 +2,7 @@
 
 import { geoPath } from "d3-geo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
+import { GameHud, scrollGameIntoView, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
 import { mapProjection, WORLD } from "@/games/pinpoint/logic";
@@ -193,7 +193,7 @@ export function BallparkGame({ seed, onFinish }: GameViewProps) {
               <span className={`${s.mid} num`}>{ans?.guessKm ? formatKm(ans.guessKm) : "–"}</span>
             </div>
           </div>
-          <button type="button" className={s.go} onClick={next} autoFocus>
+          <button type="button" className={s.go} onClick={next} ref={focusNoScroll}>
             {last ? "See results" : "Next"} →
           </button>
         </div>

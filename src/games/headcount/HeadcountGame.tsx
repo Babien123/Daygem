@@ -4,7 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, ANSWER_WINDOW_MS, createRounds, currentStreak, PANELS, type Panel, ROUNDS, scoreAnswer, totalScore } from "./logic";
 import { GameHud } from "@/games/kit/GameHud";
+import { ComboMeter, Spark } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
+import { comboMultiplier } from "@/games/kit/scoring";
 import s from "./Headcount.module.css";
 
 type Phase = "show" | "hidden" | "reveal";
@@ -99,6 +101,7 @@ export function HeadcountGame({ seed, onFinish }: GameViewProps) {
             : { key: `${index}-${phase}`, ms: phase === "show" ? round.showMs : ANSWER_WINDOW_MS, tone: phase === "hidden" ? "accent" : "neutral" }
         }
       />
+      <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
 
       <div className={s.grid}>
         {round.panels.map((panel, i) => (
@@ -109,6 +112,7 @@ export function HeadcountGame({ seed, onFinish }: GameViewProps) {
             phase={phase}
             isAnswer={i === round.answer}
             isPick={i === pick}
+            won={!!last?.correct}
             onPick={() => answer(i)}
           />
         ))}
@@ -133,6 +137,7 @@ function PanelButton({
   phase,
   isAnswer,
   isPick,
+  won,
   onPick,
 }: {
   panel: Panel;
@@ -140,6 +145,7 @@ function PanelButton({
   phase: Phase;
   isAnswer: boolean;
   isPick: boolean;
+  won: boolean;
   onPick: () => void;
 }) {
   const revealed = phase === "reveal";
@@ -168,6 +174,7 @@ function PanelButton({
           {panel.count}
         </span>
       )}
+      {revealed && isAnswer && won && <Spark tone="good" sparks={14} spread={80} />}
     </button>
   );
 }

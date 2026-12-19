@@ -77,3 +77,8 @@ a.tile:hover { border-color: var(--accent-line); transform: translateY(-1px); }
   .hideSm { display: none; }
   .heroLead { font-size: var(--text-sm); }
 }
+
+/* Skeleton: reserve roughly the finished height so the page below doesn't jump when it fills in. */
+.panel[aria-busy]:not([data-compact]) { min-height: 660px; }
+@media (max-width: 960px) { .panel[aria-busy]:not([data-compact]) { min-height: 1080px; } }
+@media (max-width: 640px) { .panel[aria-busy]:not([data-compact]) { min-height: 1580px; } }

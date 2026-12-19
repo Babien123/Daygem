@@ -1,20 +1,34 @@
 name: CI
 
+# Cost rules (GitHub Actions is only free without limits on PUBLIC repos):
+# - Public repo: full suite on every PR and every push to main (free on standard ubuntu-latest runners).
+# - Private repo (2,000 free minutes/month): unit tests always; browser tests only when
+#   started by hand (Actions > CI > Run workflow) or when the PR has the label "e2e",
+#   and then only desktop in 2 parts. This keeps a private repo far below the free quota.
+# - Draft PRs and docs-only changes never run browser tests.
+
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
 
+# A new push cancels the older, still running run for the same branch/PR.
+# (Adding an unrelated label gets its own group so it doesn't cancel a running test.)
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}${{ (github.event.action == 'labeled' && github.event.label.name != 'e2e') && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:
   unit:
     name: Typecheck + unit tests
+    # Adding a label should not re-run the unit tests, unless it is the e2e label.
+    if: github.event.action != 'labeled' || github.event.label.name == 'e2e'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,13 +40,25 @@ jobs:
       - run: npm test
 
   e2e:
-    name: Browser tests (part ${{ matrix.shard }} of 4)
+    name: Browser tests (part ${{ matrix.shard }})
+    needs: unit
+    if: >-
+      github.event.pull_request.draft != true &&
+      (
+        !github.event.repository.private ||
+        github.event_name == 'workflow_dispatch' ||
+        contains(github.event.pull_request.labels.*.name, 'e2e')
+      )
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(github.event.repository.private && '[1, 2]' || '[1, 2, 3, 4]') }}
+    env:
+      SHARDS: ${{ github.event.repository.private && '2' || '4' }}
+      # Private repo: desktop only (half the minutes). Public: desktop + mobile.
+      PROJECTS: ${{ github.event.repository.private && '--project=desktop' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,7 +69,7 @@ jobs:
       - run: npm run build
       # The tests use the "chrome" channel; GitHub's Ubuntu runners ship Google Chrome, this makes sure it's current.
       - run: npx playwright install --with-deps chrome
-      - run: npx playwright test --trace retain-on-failure --shard ${{ matrix.shard }}/4
+      - run: npx playwright test $PROJECTS --trace retain-on-failure --shard ${{ matrix.shard }}/$SHARDS
         env:
           CI: "1"
       - name: Upload report on failure
@@ -54,4 +80,4 @@ jobs:
           path: |
             playwright-report
             test-results
-          retention-days: 7
+          retention-days: 3

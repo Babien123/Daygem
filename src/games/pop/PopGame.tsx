@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createTargets, type Hit, scoreHit, TARGETS } from "./logic";
 import { sfx } from "@/platform/sfx";
@@ -11,26 +13,17 @@ import s from "./Pop.module.css";
 const LEAD_IN_MS = 700;
 const GAP_MS = 140;
 
-interface Burst {
-  id: number;
-  x: number;
-  y: number;
-  points: number;
-  hit: boolean;
-}
-
 export function PopGame({ seed, onFinish }: GameViewProps) {
   const targets = useMemo(() => createTargets(seed), [seed]);
   const [index, setIndex] = useState(-1);
   const [hits, setHits] = useState<Hit[]>([]);
-  const [bursts, setBursts] = useState<Burst[]>([]);
+  const [bursts, burst] = useBursts();
   const [misclicks, setMisclicks] = useState(0);
   const [comboBroken, setComboBroken] = useState(0);
   const hitsRef = useRef<Hit[]>([]);
   const shownAt = useRef(0);
   const gameStart = useRef(0);
   const finished = useRef(false);
-  const burstId = useRef(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const target = index >= 0 ? targets[index] : undefined;
 
@@ -58,8 +51,8 @@ export function PopGame({ seed, onFinish }: GameViewProps) {
       setHits(hitsRef.current);
       if (hit.hit) sfx.pop();
       else sfx.wrong();
-      const id = ++burstId.current;
-      setBursts((b) => [...b.slice(-5), { id, x: t.x, y: t.y, points: hit.points, hit: hit.hit }]);
+      if (hit.hit) burst({ x: t.x, y: t.y, tone: hit.multiplier >= 1.5 ? "great" : "accent", label: `+${hit.points}`, sparks: 12, spread: 62 });
+      else burst({ x: t.x, y: t.y, tone: "bad", label: "Missed", sparks: 0 });
       const nextIndex = hitsRef.current.length;
       setIndex(-1);
       window.setTimeout(() => {
@@ -67,7 +60,7 @@ export function PopGame({ seed, onFinish }: GameViewProps) {
         else setIndex(nextIndex);
       }, nextIndex >= TARGETS ? 900 : GAP_MS);
     },
-    [finish],
+    [finish, burst],
   );
 
   // A new target starts its clock; if it shrinks away, that's a miss.
@@ -92,8 +85,10 @@ export function PopGame({ seed, onFinish }: GameViewProps) {
     advance(scoreHit(target, ms, streak), target);
   };
 
-  const strayClick = () => {
+  const strayClick = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!target) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    burst({ x: ((e.clientX - box.left) / box.width) * 100, y: ((e.clientY - box.top) / box.height) * 100, tone: "bad", label: "✕", sparks: 0 });
     setMisclicks((m) => m + 1);
     sfx.back();
     setComboBroken(hitsRef.current.length);
@@ -109,16 +104,18 @@ export function PopGame({ seed, onFinish }: GameViewProps) {
         round={Math.min(done + 1, TARGETS)}
         rounds={TARGETS}
         label="Target"
-        prompt={index === -1 && done === 0 ? "Get ready…" : done >= TARGETS ? "Done" : streak >= 2 ? `${streak} in a row` : "Hit it before it's gone"}
+        prompt={index === -1 && done === 0 ? "Get ready…" : done >= TARGETS ? "Done" : "Hit it before it's gone"}
         score={sumPoints(hits)}
         timer={null}
       />
+      <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
       <div
-        className={s.board}
+        className={`${k.stage} ${s.board}`}
+        data-heat={streak >= 6 || undefined}
         data-testid="pop-board"
         onPointerDown={(e) => {
           e.preventDefault();
-          strayClick();
+          strayClick(e);
         }}
       >
         <div className={s.grid} aria-hidden />
@@ -134,20 +131,17 @@ export function PopGame({ seed, onFinish }: GameViewProps) {
             style={{
               left: `${target.x}%`,
               top: `${target.y}%`,
-              width: `${target.r * 2}%`,
+              ["--size" as string]: target.r * 2,
               animationDuration: `${target.lifeMs}ms`,
             }}
           >
+            <span className={s.halo} />
             <span className={s.ring} />
+            <span className={s.timer} style={{ animationDuration: `${target.lifeMs}ms` }} />
             <span className={s.core} />
           </button>
         )}
-        {bursts.map((b) => (
-          <span key={b.id} className={s.burst} data-hit={b.hit} style={{ left: `${b.x}%`, top: `${b.y}%` }}>
-            <span className={s.shock} />
-            <span className={s.label}>{b.hit ? `+${b.points}` : "Missed"}</span>
-          </span>
-        ))}
+        <Bursts bursts={bursts} />
       </div>
       <div className={s.stats}>
         <span>

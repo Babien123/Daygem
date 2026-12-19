@@ -20,7 +20,14 @@ export function GemImage({ gem, shards = 3, size = 64, flawless = false, glow = 
       aria-hidden={alt ? undefined : true}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- tiny static webp, no optimisation needed */}
-      <img src={`/gems/${gem.id}-${n}.webp`} alt="" width={size} height={size} loading="lazy" decoding="async" draggable={false} />
+      <img
+        src={`/gems/${gem.id}-${n}.webp`}
+        // Smaller stills for lists and the collection (scripts/gems/resize-stills.py); phones pick by pixel density.
+        srcSet={`/gems/${gem.id}-${n}-160.webp 160w, /gems/${gem.id}-${n}-320.webp 320w, /gems/${gem.id}-${n}.webp 640w`}
+        sizes={`${size}px`}
+        alt=""
+        width={size}
+        height={size} loading="lazy" decoding="async" draggable={false} />
       {flawless && n === 3 && <span className={s.spark} aria-hidden />}
     </span>
   );

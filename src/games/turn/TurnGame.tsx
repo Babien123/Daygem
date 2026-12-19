@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Card, centred, createCards, type Pick, scorePick, TIME_MS } from "./logic";
 import { sfx } from "@/platform/sfx";
@@ -85,12 +86,14 @@ export function TurnGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game}>
-      <GameHud round={right} label="Correct" prompt={over ? "Time!" : streak >= 3 ? `${streak} in a row` : "Same shape turned, or a mirror image?"} score={sumPoints(picks)} timer={null} />
+      <GameHud round={right} label="Correct" prompt={over ? "Time!" : "Same shape turned, or a mirror image?"} score={sumPoints(picks)} timer={null} />
+      <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
       <div className={s.clock} data-low={secs <= 8 || undefined}>
         <span className={s.bar} style={{ transform: `scaleX(${left / TIME_MS})` }} />
         <span className={`${s.secs} num`}>{secs}s</span>
       </div>
       <div className={s.stage} key={`f${flash?.n ?? 0}`} data-flash={flash ? (flash.ok ? "ok" : "bad") : undefined} data-testid="turn-stage" data-answer={card.mirrored ? "mirror" : "same"}>
+        {flash?.ok && <Spark tone={streak >= 5 ? "great" : "good"} sparks={10} spread={80} />}
         <Shape card={card} side="a" key={`a${i}`} />
         <span className={s.vs} aria-hidden>
           ↻

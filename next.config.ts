@@ -13,9 +13,19 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   // Daily attempts go to the server only when the site is built with a database.
-  env: { NEXT_PUBLIC_SERVER_SYNC: databaseUrl() ? "1" : "" },
+  env: {
+    NEXT_PUBLIC_SERVER_SYNC: databaseUrl() ? "1" : "",
+    // Cache-buster for the pre-rendered cover images (public/covers): new value every deployment.
+    NEXT_PUBLIC_COVER_VERSION: (process.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toString(36)).slice(0, 8),
+  },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Cover URLs carry ?v=<deployment>, so browsers may keep them for good.
+      { source: "/covers/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // Gem stills rarely change: reuse for a day, refresh quietly for a week after that.
+      { source: "/gems/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+    ];
   },
 };
 

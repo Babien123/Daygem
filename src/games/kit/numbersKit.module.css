@@ -1,0 +1,36 @@
+.clock { position: relative; height: 26px; border-radius: 13px; background: var(--surface-2); overflow: hidden; }
+.bar { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, #c99b3e, var(--cat-numbers), #ffe39b); opacity: 0.55; }
+.clock[data-low] .bar { background: var(--danger); animation: blink 0.4s ease-in-out infinite alternate; }
+@keyframes blink { to { opacity: 0.3; } }
+.secs { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: var(--text-sm); font-weight: 700; }
+.clockFlash { position: absolute; left: 6px; top: 3px; bottom: 3px; display: grid; place-items: center; padding: 0 10px; border-radius: 10px; background: #2a1414; font-size: var(--text-sm); font-weight: 800; color: #ff8a80; font-family: var(--font-mono); animation: cf 900ms var(--ease-out) forwards; }
+.clockFlash[data-good] { color: var(--success); background: #12261c; }
+@keyframes cf { 0% { opacity: 0; scale: 1.4; } 15% { opacity: 1; scale: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+
+.burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.ring { position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%; border: 3px solid; opacity: 0; animation: ring 560ms var(--ease-out) forwards; }
+.burst[data-big] .ring { animation-duration: 760ms; border-width: 4px; }
+@keyframes ring { 0% { transform: scale(0.3); opacity: 0.9; } 100% { transform: scale(2.6); opacity: 0; } }
+.spark { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 10px rgba(240, 200, 102, 0.9); animation: spark 620ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+.burst[data-big] .spark { width: 10px; height: 10px; animation-duration: 820ms; }
+@keyframes spark {
+  0% { transform: rotate(var(--a)) translateX(0) scale(1); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(var(--d)) scale(0.2); opacity: 0; }
+}
+
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.pad[data-disabled] { opacity: 0.45; }
+.key {
+  height: clamp(48px, 7.4dvh, 60px); border-radius: var(--radius-md); border: 1px solid var(--line-2); background: linear-gradient(180deg, #24242b, #1a1a20);
+  color: var(--text-1); font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; transition: transform 70ms, border-color 120ms, background 120ms;
+}
+.key:hover:not(:disabled) { border-color: var(--line-3); }
+.key:active:not(:disabled) { transform: scale(0.94); background: #2c2c34; }
+.key[data-k="ok"] { background: var(--cat-numbers); color: #1d1606; border-color: transparent; box-shadow: 0 6px 20px -8px rgba(240, 200, 102, 0.7); }
+.key[data-k="ok"]:active:not(:disabled) { background: #ffe39b; }
+.key[data-k="back"], .key[data-k="-"] { color: var(--text-2); }
+.key:disabled { cursor: default; }
+.key:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.wide { grid-column: 1 / -1; height: 44px; font-size: var(--text-lg); }
+@media (prefers-reduced-motion: reduce) { .ring, .spark, .clockFlash { animation-duration: 1ms; } .clock[data-low] .bar { animation: none; } }

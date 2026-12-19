@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Spark } from "@/games/kit/Juice";
+
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
@@ -142,7 +144,14 @@ export function SnapGame({ seed, onFinish }: GameViewProps) {
           </button>
         )}
         {ripples.map((r) => (
-          <span key={r.id} className={s.ripple} data-kind={r.kind} style={{ left: `${r.x}%`, top: `${r.y}%` }} />
+          <Fragment key={r.id}>
+            <span className={s.ripple} data-kind={r.kind} style={{ left: `${r.x}%`, top: `${r.y}%` }} />
+            {r.kind === "hit" && (
+              <span style={{ position: "absolute", left: `${r.x}%`, top: `${r.y}%`, width: 0, height: 0, pointerEvents: "none" }}>
+                <Spark tone="accent" sparks={10} spread={56} />
+              </span>
+            )}
+          </Fragment>
         ))}
         {done && (
           <div className={s.done}>

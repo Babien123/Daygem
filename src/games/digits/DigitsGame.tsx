@@ -1,5 +1,7 @@
 "use client";
 
+import { Spark } from "@/games/kit/Juice";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { sumPoints } from "@/games/kit/scoring";
@@ -75,6 +77,7 @@ export function DigitsGame({ seed, onFinish }: GameViewProps) {
       />
 
       <div className={s.stage} data-phase={phase}>
+        {phase === "right" && <Spark tone="good" sparks={16} spread={110} />}
         {phase === "show" && (
           <div className={s.number} key={`n${level}`} aria-label={`Number: ${number}`}>
             {number.split("").map((d, i) => (

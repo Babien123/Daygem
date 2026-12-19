@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps } from "@/platform/types";
@@ -132,7 +132,7 @@ export function BlocksGame({ seed, difficulty = "normal", onFinish }: GameViewPr
       ) : (
         <div className={s.footer}>
           <span className={s.note}>{r.heights.length}×{r.heights.length} grid, tallest column {Math.max(...columns)}.</span>
-          <button type="button" className={s.next} onClick={next} autoFocus>
+          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
             {index + 1 < ROUNDS ? "Next stack" : "See results"} →
           </button>
         </div>
