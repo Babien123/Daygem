@@ -314,3 +314,13 @@ export const JunctionCover = lazyPart(() => import("./junction/Cover"), "Junctio
 export const JunctionGame = lazyPart(() => import("./junction/JunctionGame"), "JunctionGame");
 export const TetherCover = lazyPart(() => import("./tether/Cover"), "TetherCover");
 export const TetherGame = lazyPart(() => import("./tether/TetherGame"), "TetherGame");
+export const CampsiteCover = lazyPart(() => import("./campsite/Cover"), "CampsiteCover");
+export const CampsiteGame = lazyPart(() => import("./campsite/CampsiteGame"), "CampsiteGame");
+export const HaulCover = lazyPart(() => import("./haul/Cover"), "HaulCover");
+export const HaulGame = lazyPart(() => import("./haul/HaulGame"), "HaulGame");
+export const LamplightCover = lazyPart(() => import("./lamplight/Cover"), "LamplightCover");
+export const LamplightGame = lazyPart(() => import("./lamplight/LamplightGame"), "LamplightGame");
+export const LiarsCover = lazyPart(() => import("./liars/Cover"), "LiarsCover");
+export const LiarsGame = lazyPart(() => import("./liars/LiarsGame"), "LiarsGame");
+export const MirrorsCover = lazyPart(() => import("./mirrors/Cover"), "MirrorsCover");
+export const MirrorsGame = lazyPart(() => import("./mirrors/MirrorsGame"), "MirrorsGame");

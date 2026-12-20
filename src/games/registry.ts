@@ -305,6 +305,16 @@ import {
   JunctionGame,
   TetherCover,
   TetherGame,
+  CampsiteCover,
+  CampsiteGame,
+  HaulCover,
+  HaulGame,
+  LamplightCover,
+  LamplightGame,
+  LiarsCover,
+  LiarsGame,
+  MirrorsCover,
+  MirrorsGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -466,6 +476,11 @@ import { fuseMeta } from "./fuse/meta";
 import { parryMeta } from "./parry/meta";
 import { junctionMeta } from "./junction/meta";
 import { tetherMeta } from "./tether/meta";
+import { campsiteMeta } from "./campsite/meta";
+import { haulMeta } from "./haul/meta";
+import { lamplightMeta } from "./lamplight/meta";
+import { liarsMeta } from "./liars/meta";
+import { mirrorsMeta } from "./mirrors/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -627,6 +642,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...parryMeta, status: "live", View: ParryGame, Cover: ParryCover },
   { ...junctionMeta, status: "live", View: JunctionGame, Cover: JunctionCover },
   { ...tetherMeta, status: "live", View: TetherGame, Cover: TetherCover },
+  { ...campsiteMeta, status: "live", View: CampsiteGame, Cover: CampsiteCover },
+  { ...lamplightMeta, status: "live", View: LamplightGame, Cover: LamplightCover },
+  { ...mirrorsMeta, status: "live", View: MirrorsGame, Cover: MirrorsCover },
+  { ...liarsMeta, status: "live", View: LiarsGame, Cover: LiarsCover },
+  { ...haulMeta, status: "live", View: HaulGame, Cover: HaulCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
