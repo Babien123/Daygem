@@ -345,6 +345,14 @@ import {
   KaleidoGame,
   ShadowCover,
   ShadowGame,
+  HunchCover,
+  HunchGame,
+  EpochsCover,
+  EpochsGame,
+  FormulaCover,
+  FormulaGame,
+  RollCallCover,
+  RollCallGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -526,6 +534,10 @@ import { haulMeta } from "./haul/meta";
 import { lamplightMeta } from "./lamplight/meta";
 import { liarsMeta } from "./liars/meta";
 import { mirrorsMeta } from "./mirrors/meta";
+import { hunchMeta } from "./hunch/meta";
+import { epochsMeta } from "./epochs/meta";
+import { formulaMeta } from "./formula/meta";
+import { rollCallMeta } from "./rollcall/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -707,6 +719,10 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...lobMeta, status: "live", View: LobGame, Cover: LobCover },
   { ...rippleMeta, status: "live", View: RippleGame, Cover: RippleCover },
   { ...swellMeta, status: "live", View: SwellGame, Cover: SwellCover },
+  { ...hunchMeta, status: "live", View: HunchGame, Cover: HunchCover },
+  { ...epochsMeta, status: "live", View: EpochsGame, Cover: EpochsCover },
+  { ...formulaMeta, status: "live", View: FormulaGame, Cover: FormulaCover },
+  { ...rollCallMeta, status: "live", View: RollCallGame, Cover: RollCallCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */

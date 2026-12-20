@@ -354,3 +354,11 @@ export const RippleCover = lazyPart(() => import("./ripple/Cover"), "RippleCover
 export const RippleGame = lazyPart(() => import("./ripple/RippleGame"), "RippleGame");
 export const SwellCover = lazyPart(() => import("./swell/Cover"), "SwellCover");
 export const SwellGame = lazyPart(() => import("./swell/SwellGame"), "SwellGame");
+export const HunchCover = lazyPart(() => import("./hunch/Cover"), "HunchCover");
+export const HunchGame = lazyPart(() => import("./hunch/HunchGame"), "HunchGame");
+export const EpochsCover = lazyPart(() => import("./epochs/Cover"), "EpochsCover");
+export const EpochsGame = lazyPart(() => import("./epochs/EpochsGame"), "EpochsGame");
+export const FormulaCover = lazyPart(() => import("./formula/Cover"), "FormulaCover");
+export const FormulaGame = lazyPart(() => import("./formula/FormulaGame"), "FormulaGame");
+export const RollCallCover = lazyPart(() => import("./rollcall/Cover"), "RollCallCover");
+export const RollCallGame = lazyPart(() => import("./rollcall/RollCallGame"), "RollCallGame");
