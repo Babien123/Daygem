@@ -236,9 +236,6 @@ export function CaromGame({ seed, onFinish }: GameViewProps) {
           )}
         </svg>
         {res && done && <EstimationVerdict tier={res.tier} detail={res.at === null ? "no mark" : res.off < 0.5 ? "dead on" : `${res.off.toFixed(1)} cm off`} place={end[1] < (Y0 + Y1) / 2 ? "bottom" : "top"} />}
-        {phase === "ask" && (
-          <span className={s.chip}>{r.cushion === 1 ? "Straight to the cushion" : `${r.cushion - 1} bounce${r.cushion > 2 ? "s" : ""} first`}</span>
-        )}
       </div>
       <div className={ui.footer}>
         {done ? (
@@ -246,7 +243,9 @@ export function CaromGame({ seed, onFinish }: GameViewProps) {
             {index + 1 < ROUNDS ? "Next shot" : "See results"} →
           </button>
         ) : phase === "ask" ? (
-          <p className={ui.hint}>Tap the cushion · slide along it, let go to mark</p>
+          <p className={ui.hint}>
+            <span className={ui.target}>{r.cushion === 1 ? "Straight to the cushion" : `${r.cushion - 1} bounce${r.cushion > 2 ? "s" : ""} first`}</span> · tap the rail, slide, let go
+          </p>
         ) : null}
       </div>
     </div>

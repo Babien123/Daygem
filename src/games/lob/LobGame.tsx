@@ -42,11 +42,12 @@ export function LobGame({ seed, onFinish }: GameViewProps) {
   };
 
   // The throw (ready -> fly -> aim) and the landing (reveal), time-based.
+  // One animation runs through ready and fly (so the switch to "fly" doesn't restart it), another for the landing.
+  const anim = phase === "ready" || phase === "fly" ? "throw" : phase === "reveal" ? "land" : null;
   useEffect(() => {
-    if (phase !== "ready" && phase !== "reveal") return;
+    if (anim === null) return;
     let raf = 0;
     const startAt = performance.now();
-    if (phase === "ready") setT(0);
     const loop = (now: number) => {
       const el = Math.max(0, now - startAt) / 1000;
       if (phaseRef.current === "ready") {
@@ -78,7 +79,7 @@ export function LobGame({ seed, onFinish }: GameViewProps) {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [phase, index, tVis, r.flight]);
+  }, [anim, index, tVis, r.flight]);
 
   const lock = useCallback(
     (at: number | null) => {

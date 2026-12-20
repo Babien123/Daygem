@@ -167,7 +167,7 @@ export function multipleOf(r: Pick<Round, "refScale">, scale: number): number {
   return (scale / r.refScale) ** 2;
 }
 
-const CURVE: AccuracyCurve = { perfect: 3, zero: 45 };
+const CURVE: AccuracyCurve = { perfect: 4, zero: 55 };
 export const SPEED: SpeedCurve = { max: 60, windowMs: 11_000, fastestMs: 2500, power: 1.5 };
 
 export interface Mark extends Judged {

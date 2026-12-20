@@ -13,7 +13,7 @@
 .you[data-tier="miss"] { fill: rgba(229, 103, 95, 0.75); stroke: #f3a59f; }
 .ghost { fill: none; stroke: #fff; stroke-width: 0.5; stroke-dasharray: 1.4 1.1; opacity: 0.85; animation: fade 300ms both; pointer-events: none; }
 .pin { fill: rgba(12, 12, 16, 0.6); pointer-events: none; }
-.tag { font-family: var(--font-mono); font-size: 3.4px; fill: var(--text-3); text-anchor: middle; pointer-events: none; }
+.tag { font-family: var(--font-mono); font-size: 3px; fill: var(--text-3); text-anchor: middle; pointer-events: none; }
 .tagYou { fill: var(--cat-estimation); }
 .nudge {
   width: 50px; height: 50px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: var(--surface-2);

@@ -20,9 +20,5 @@
 .gap[data-tier="good"] { stroke: #ffe39a; }
 .mark path { fill: #fff; stroke: #0c0c0f; stroke-width: 0.4; }
 .mark .halo { fill: rgba(255, 255, 255, 0.08); stroke: rgba(255, 255, 255, 0.5); stroke-width: 0.4; }
-.chip {
-  position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); white-space: nowrap; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--cat-estimation);
-  padding: 2px 9px; border-radius: var(--radius-pill); border: 1px solid rgba(217, 163, 91, 0.35); background: rgba(12, 12, 16, 0.75); pointer-events: none;
-}
 .wait { color: var(--text-3); }
 @media (prefers-reduced-motion: reduce) { .svg, .kiss, .truthRing, .gap { animation: none; } .kiss, .truthRing { opacity: 0; } }
