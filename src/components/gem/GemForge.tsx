@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 import type { Gem } from "@/platform/gem-list";
 import { GEMS } from "@/platform/gem-list";
 import { buzz, sfx } from "@/platform/sfx";
@@ -51,6 +51,7 @@ export function GemForge({
   delayMs = 0,
   paused = false,
   zoom = 0.94,
+  grab = false,
 }: {
   gem: Gem;
   shards: number;
@@ -73,6 +74,8 @@ export function GemForge({
   /** Pause drawing, e.g. while a dialog is open over it. */
   paused?: boolean;
   zoom?: number;
+  /** Let a finger or the mouse turn the gem; it coasts and settles back into its slow turn. */
+  grab?: boolean;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLCanvasElement>(null);
@@ -195,10 +198,35 @@ export function GemForge({
     };
   }, [gem.id, drawn, play, background, delayMs, zoom]);
 
+  // Turning it by hand: a full swipe across the stage is about one turn.
+  const drag = useRef<{ x: number; t: number; v: number } | null>(null);
+  const onDown = (e: ReactPointerEvent) => {
+    if (!grab || !forgeRef.current) return;
+    drag.current = { x: e.clientX, t: performance.now(), v: 0 };
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+  const onMove = (e: ReactPointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const w = wrap.current?.clientWidth || 300;
+    const now = performance.now();
+    const rad = ((e.clientX - d.x) / w) * Math.PI * 1.6;
+    const dt = Math.max(1, now - d.t) / 1000;
+    d.v = d.v * 0.5 + (rad / dt) * 0.5;
+    d.x = e.clientX;
+    d.t = now;
+    forgeRef.current?.turn(rad, 0);
+  };
+  const onUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (d && performance.now() - d.t < 120) forgeRef.current?.turn(0, d.v);
+  };
+
   // Before the moment has played, the still shows the gem without its newest shard.
   const stillShards = play && !arrived ? Math.max(0, drawn - 1) : drawn;
   return (
-    <div ref={wrap} className={s.stage} style={size ? { width: size, maxWidth: "100%" } : undefined} role="img" aria-label={label} data-testid="gem-forge" data-mode={mode} data-moment={play ?? undefined}>
+    <div ref={wrap} className={s.stage} style={size ? { width: size, maxWidth: "100%" } : undefined} role="img" aria-label={label} data-testid="gem-forge" data-mode={mode} data-moment={play ?? undefined} data-grab={grab || undefined} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       <canvas ref={ref} className={s.canvas} data-on={mode === "live" || undefined} aria-hidden />
       {mode !== "live" && (
         <div className={s.still} data-arrived={(mode === "still" && arrived && !!play) || undefined} key={stillShards}>

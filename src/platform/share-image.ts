@@ -50,7 +50,7 @@ const TEXT3 = "#6b6b78";
 const DISPLAY = '"Bricolage Grotesque", "Geist", system-ui, sans-serif';
 const SANS = '"Geist", system-ui, sans-serif';
 
-function rr(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function rr(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   c.beginPath();
   c.moveTo(x + r, y);
   c.arcTo(x + w, y, x + w, y + h, r);
@@ -63,7 +63,7 @@ function rr(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: num
 const squareColor = (q: number) => (q >= 0.8 ? ACCENT : q >= 0.4 ? "#4f7fd9" : q > 0 ? "#cfcfd8" : "#26262d");
 
 /** The wordmark "day ◆ gem" from the same outlines as the site logo, `h` px tall, top-left at x, y. */
-function logo(c: CanvasRenderingContext2D, x: number, y: number, h: number) {
+export function logo(c: CanvasRenderingContext2D, x: number, y: number, h: number) {
   const [bx, by, , bh] = WORD.box;
   const k = h / bh;
   c.save();
@@ -91,7 +91,7 @@ function logo(c: CanvasRenderingContext2D, x: number, y: number, h: number) {
   c.restore();
 }
 
-function fitText(c: CanvasRenderingContext2D, text: string, max: number): string {
+export function fitText(c: CanvasRenderingContext2D, text: string, max: number): string {
   if (c.measureText(text).width <= max) return text;
   let t = text;
   while (t.length > 1 && c.measureText(`${t}…`).width > max) t = t.slice(0, -1);

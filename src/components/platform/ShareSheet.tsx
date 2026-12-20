@@ -12,14 +12,33 @@ import s from "./ShareSheet.module.css";
  * Share a result as a picture and/or text. On phones the system share sheet gets both;
  * elsewhere you can copy the text, copy or save the picture.
  */
-export function ShareSheet({ text, card, fileName, onClose }: { text: string; card: CardData; fileName: string; onClose: () => void }) {
+export function ShareSheet({
+  text,
+  card,
+  draw,
+  fileName,
+  onClose,
+  heading = "Share your result",
+  alt = "Your result card",
+  hint = "Spoiler-free: squares show how each round went, not the answers.",
+}: {
+  text: string;
+  /** A result card to draw, or `draw` for any other picture. */
+  card?: CardData;
+  draw?: () => Promise<{ blob: Blob; url: string }>;
+  fileName: string;
+  onClose: () => void;
+  heading?: string;
+  alt?: string;
+  hint?: string;
+}) {
   const [img, setImg] = useState<{ blob: Blob; url: string } | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let alive = true;
-    shareCardBlob(card).then((r) => alive && setImg(r), () => alive && setStatus("Couldn't draw the picture. The text still works."));
+    (draw ? draw() : shareCardBlob(card!)).then((r) => alive && setImg(r), () => alive && setStatus("Couldn't draw the picture. The text still works."));
     return () => {
       alive = false;
     };
@@ -78,15 +97,15 @@ export function ShareSheet({ text, card, fileName, onClose }: { text: string; ca
 
   return createPortal(
     <div className={s.backdrop} onClick={onClose} data-testid="share-sheet">
-      <div className={s.panel} role="dialog" aria-modal="true" aria-label="Share your result" tabIndex={-1} ref={panel} onClick={(e) => e.stopPropagation()}>
+      <div className={s.panel} role="dialog" aria-modal="true" aria-label={heading} tabIndex={-1} ref={panel} onClick={(e) => e.stopPropagation()}>
         <div className={s.head}>
-          <h2 className={s.title}>Share your result</h2>
+          <h2 className={s.title}>{heading}</h2>
           <button type="button" className={s.close} onClick={onClose} aria-label="Close">
             ×
           </button>
         </div>
         <div className={s.preview}>
-          {img ? <img src={img.url} alt="Your result card" className={s.img} data-testid="share-image" /> : <div className={`skeleton ${s.imgSk}`} />}
+          {img ? <img src={img.url} alt={alt} className={s.img} data-testid="share-image" /> : <div className={`skeleton ${s.imgSk}`} />}
         </div>
         <pre className={s.text} data-testid="share-text">
           {text}
@@ -110,7 +129,7 @@ export function ShareSheet({ text, card, fileName, onClose }: { text: string; ca
           ) : null}
         </div>
         <p className={s.status} role="status">
-          {status ?? "Spoiler-free: squares show how each round went, not the answers."}
+          {status ?? hint}
         </p>
       </div>
     </div>,
