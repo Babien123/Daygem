@@ -125,6 +125,16 @@ import {
   RushDragGame,
   OddBeatCover,
   OddBeatGame,
+  CaromCover,
+  CaromGame,
+  FulcrumCover,
+  FulcrumGame,
+  LobCover,
+  LobGame,
+  RippleCover,
+  RippleGame,
+  SwellCover,
+  SwellGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -417,6 +427,11 @@ import { contourMeta } from "./contour/meta";
 import { noteCountMeta } from "./notecount/meta";
 import { rushDragMeta } from "./rushdrag/meta";
 import { oddBeatMeta } from "./oddbeat/meta";
+import { caromMeta } from "./carom/meta";
+import { fulcrumMeta } from "./fulcrum/meta";
+import { lobMeta } from "./lob/meta";
+import { rippleMeta } from "./ripple/meta";
+import { swellMeta } from "./swell/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -587,6 +602,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...noteCountMeta, status: "live", View: NoteCountGame, Cover: NoteCountCover },
   { ...rushDragMeta, status: "live", View: RushDragGame, Cover: RushDragCover },
   { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
+  { ...caromMeta, status: "live", View: CaromGame, Cover: CaromCover },
+  { ...fulcrumMeta, status: "live", View: FulcrumGame, Cover: FulcrumCover },
+  { ...lobMeta, status: "live", View: LobGame, Cover: LobCover },
+  { ...rippleMeta, status: "live", View: RippleGame, Cover: RippleCover },
+  { ...swellMeta, status: "live", View: SwellGame, Cover: SwellCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
