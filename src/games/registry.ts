@@ -285,6 +285,14 @@ import {
   FlippedGame,
   LandlockedCover,
   LandlockedGame,
+  DropoutCover,
+  DropoutGame,
+  SourCover,
+  SourGame,
+  GrooveboxCover,
+  GrooveboxGame,
+  StairsCover,
+  StairsGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -417,6 +425,10 @@ import { contourMeta } from "./contour/meta";
 import { noteCountMeta } from "./notecount/meta";
 import { rushDragMeta } from "./rushdrag/meta";
 import { oddBeatMeta } from "./oddbeat/meta";
+import { dropoutMeta } from "./dropout/meta";
+import { sourMeta } from "./sour/meta";
+import { grooveboxMeta } from "./groovebox/meta";
+import { stairsMeta } from "./stairs/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -587,6 +599,10 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...noteCountMeta, status: "live", View: NoteCountGame, Cover: NoteCountCover },
   { ...rushDragMeta, status: "live", View: RushDragGame, Cover: RushDragCover },
   { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
+  { ...dropoutMeta, status: "live", View: DropoutGame, Cover: DropoutCover },
+  { ...sourMeta, status: "live", View: SourGame, Cover: SourCover },
+  { ...grooveboxMeta, status: "live", View: GrooveboxGame, Cover: GrooveboxCover },
+  { ...stairsMeta, status: "live", View: StairsGame, Cover: StairsCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */

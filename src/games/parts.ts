@@ -294,3 +294,11 @@ export const RushDragCover = lazyPart(() => import("./rushdrag/Cover"), "RushDra
 export const RushDragGame = lazyPart(() => import("./rushdrag/RushDragGame"), "RushDragGame");
 export const OddBeatCover = lazyPart(() => import("./oddbeat/Cover"), "OddBeatCover");
 export const OddBeatGame = lazyPart(() => import("./oddbeat/OddBeatGame"), "OddBeatGame");
+export const DropoutCover = lazyPart(() => import("./dropout/Cover"), "DropoutCover");
+export const DropoutGame = lazyPart(() => import("./dropout/DropoutGame"), "DropoutGame");
+export const SourCover = lazyPart(() => import("./sour/Cover"), "SourCover");
+export const SourGame = lazyPart(() => import("./sour/SourGame"), "SourGame");
+export const GrooveboxCover = lazyPart(() => import("./groovebox/Cover"), "GrooveboxCover");
+export const GrooveboxGame = lazyPart(() => import("./groovebox/GrooveboxGame"), "GrooveboxGame");
+export const StairsCover = lazyPart(() => import("./stairs/Cover"), "StairsCover");
+export const StairsGame = lazyPart(() => import("./stairs/StairsGame"), "StairsGame");
