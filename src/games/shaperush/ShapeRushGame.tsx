@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnswerMap } from "@/games/kit/AnswerMap";
 import { GameHud } from "@/games/kit/GameHud";
 import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
@@ -109,6 +110,9 @@ export function ShapeRushGame({ seed, onFinish }: GameViewProps) {
           </defs>
           <path d={card.country.d} vectorEffect="non-scaling-stroke" />
         </svg>
+        {frozen && last && !last.ok && (
+          <AnswerMap key={`m${last.n}`} answer={last.country.name} className={s.answerMap} caption={<>It was <b>{last.name}</b></>} />
+        )}
         <Bursts bursts={bursts} />
       </div>
 

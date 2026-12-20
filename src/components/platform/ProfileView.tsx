@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { AchievementBadge } from "@/components/ui/Glyphs";
 import { Stat } from "@/components/ui/Stat";
 import { CATALOG, LIVE_GAMES } from "@/games/registry";
-import { type Achievement, closestLocked, SEASON_BADGE_AT } from "@/platform/achievements";
+import { type Achievement, closestLocked, FLAWLESS_AT, perfectRuns, SEASON_BADGE_AT } from "@/platform/achievements";
 import { usePlayer, useResults, useToday } from "@/platform/hooks";
 import { TIERS } from "@/platform/league";
 import { NAME_NOT_ALLOWED, setName } from "@/platform/player";
@@ -50,6 +50,8 @@ export function ProfileView() {
   const records = LIVE_GAMES.map((g) => ({ g, best: bestScore(results.filter((r) => r.mode !== "ghost"), g.id), plays: results.filter((r) => r.gameId === g.id).length }));
   const played = records.filter((r) => r.best !== null).sort((a, b) => b.plays - a.plays);
   const notPlayed = records.length - played.length;
+  const perfect = perfectRuns(results);
+  const perfectGames = new Set(perfect.map((r) => r.gameId));
   const past = season.number > 1 ? Array.from({ length: season.number - 1 }, (_, i) => seasonByNumber(i + 1)) : [];
 
   return (
@@ -85,6 +87,17 @@ export function ProfileView() {
             <Link href="/leagues?tab=friends" className={s.tierLink}>
               {player.friends.length} {player.friends.length === 1 ? "friend" : "friends"}
             </Link>
+            {perfect.length > 0 && (
+              <a
+                href="#ach-flawless"
+                className={s.perfectBadge}
+                data-testid="perfect-badge"
+                data-earned={perfect.length >= FLAWLESS_AT || undefined}
+                title={`${perfect.length} ${perfect.length === 1 ? "game" : "games"} without a single miss, in ${perfectGames.size} ${perfectGames.size === 1 ? "game" : "different games"}`}
+              >
+                <Sparkle /> Perfect <span className="num">× {perfect.length}</span>
+              </a>
+            )}
           </div>
         </div>
       </header>
@@ -187,7 +200,14 @@ export function ProfileView() {
             {(allRecords ? played : played.slice(0, 10)).map(({ g, best, plays }) => (
               <Link key={g.id} href={`/play/${g.id}?mode=practice`} className={s.record}>
                 <CategoryGlyph category={g.category} size={16} />
-                <span className={s.recName}>{g.title}</span>
+                <span className={s.recName}>
+                  {g.title}
+                  {perfectGames.has(g.id) && (
+                    <span className={s.recPerfect} title="You've had a perfect run in this game">
+                      <Sparkle /> <span className="sr-only">Perfect run</span>
+                    </span>
+                  )}
+                </span>
                 <span className={s.recPlays}>
                   {plays} {plays === 1 ? "play" : "plays"}
                 </span>
@@ -224,7 +244,14 @@ export function ProfileView() {
           <div className={s.history}>
             {recent.map((r) => (
               <div key={r.finishedAt + r.gameId} className={s.hrow}>
-                <span className={s.hname}>{title(r.gameId)}</span>
+                <span className={s.hname}>
+                  {title(r.gameId)}
+                  {r.perfect && (
+                    <span className={s.hPerfect} data-testid="recent-perfect">
+                      <Sparkle /> Perfect
+                    </span>
+                  )}
+                </span>
                 {r.mode === "daily" ? (
                   <Badge tone="accent">No. {r.puzzle}</Badge>
                 ) : r.mode === "ghost" ? (
@@ -261,6 +288,14 @@ export function ProfileView() {
   );
 }
 
+function Sparkle() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12 1.5c.8 5.6 3.4 8.2 9 9-5.6.8-8.2 3.4-9 9-.8-5.6-3.4-8.2-9-9 5.6-.8 8.2-3.4 9-9Z" />
+    </svg>
+  );
+}
+
 function Icon() {
   return (
     <svg width="28" height="28" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -272,7 +307,7 @@ function Icon() {
 
 function AchievementTile({ a, color }: { a: Achievement; color: string }) {
   return (
-    <div className={s.ach} data-done={a.done || undefined} data-testid={`ach-${a.id}`}>
+    <div className={s.ach} data-done={a.done || undefined} data-testid={`ach-${a.id}`} id={a.id === "flawless" ? "ach-flawless" : undefined}>
       <AchievementBadge glyph={a.glyph} color={color} done={a.done} />
       <div className={s.achText}>
         <span className={s.achTitle}>{a.title}</span>

@@ -42,3 +42,14 @@
 .pickActions { display: flex; gap: 8px; }
 .pickActions button { padding: 8px 14px; border-radius: 8px; border: 0; background: var(--accent, #8b5cf6); color: white; font-weight: 600; cursor: pointer; font-size: 13px; }
 .pickActions .ghost { background: transparent; border: 1px solid var(--line, #26262c); color: var(--text-2, #c4c4cc); font-weight: 500; }
+.fill { margin: 0 0 14px; padding: 14px 16px; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--accent, #8b5cf6) 50%, transparent); background: color-mix(in srgb, var(--accent, #8b5cf6) 6%, var(--surface-1, #121216)); display: grid; gap: 10px; }
+.fillHead { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+.fillHead .muted { margin: 2px 0 0; max-width: 70ch; }
+.fillHead button { flex: none; padding: 9px 16px; border-radius: 8px; border: 0; background: var(--accent, #8b5cf6); color: white; font-weight: 600; cursor: pointer; font-size: 13px; }
+.fillHead button:disabled { opacity: 0.5; cursor: default; }
+.fillList { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; }
+.fillList li { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.fillList li[data-kept] { color: var(--text-3, #8a8a93); }
+.fillList .muted { margin: 0; font-size: 12px; }
+.fillDay { width: 92px; flex: none; color: var(--text-3, #8a8a93); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .fillHead { flex-direction: column; } .fillHead button { width: 100%; } }

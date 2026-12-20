@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { collectedGems, gemCollection, gemOfDay, GEMS, todaysGem } from "./gems";
+import { collectedGems, gemCollection, gemOfDay, GEMS, todaysGem, weekGems } from "./gems";
 import { TIERS } from "./league";
 import { gamesForPuzzle } from "./schedule";
 import type { GameResult } from "./types";
@@ -56,5 +56,27 @@ describe("gems", () => {
     expect(c.counts.map((x) => x.gem.id)).toEqual(GEMS.map((g) => g.id));
     expect(c.counts.reduce((t, x) => t + x.count, 0)).toBe(3);
     expect(c.kinds).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("this week's gems", () => {
+  it("is seven days, Monday first, with today in its place", () => {
+    for (const today of [1, 5, 12, 40]) {
+      const week = weekGems([], today);
+      expect(week).toHaveLength(7);
+      expect(week.map((d) => d.letter).join("")).toBe("MTWTFSS");
+      expect(week.filter((d) => d.state === "today").map((d) => d.puzzle)).toEqual([today]);
+      // Days run in order, and none before launch has a gem.
+      for (const d of week) if (d.puzzle === null) expect(d.gem).toBeNull();
+    }
+  });
+  it("marks collected, missed and coming days from results only", () => {
+    const today = 40;
+    const week = weekGems([...fullDay(today - 1), res(today, gamesForPuzzle(today)[0]!, 100)], today);
+    const at = (p: number) => week.find((d) => d.puzzle === p);
+    if (at(today - 1)) expect(at(today - 1)).toMatchObject({ state: "collected", shards: 3 });
+    if (at(today - 2)) expect(at(today - 2)!.state).toBe("missed");
+    if (at(today + 1)) expect(at(today + 1)!.state).toBe("ahead");
+    expect(at(today)).toMatchObject({ state: "today", shards: 1 });
   });
 });

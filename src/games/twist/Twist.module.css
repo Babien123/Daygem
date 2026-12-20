@@ -31,4 +31,6 @@
 .quad[data-q="1"] .arrow[data-dir="ccw"] { top: -14%; right: 30%; } .quad[data-q="1"] .arrow[data-dir="cw"] { right: -14%; top: 30%; }
 .quad[data-q="2"] .arrow[data-dir="cw"] { left: -14%; bottom: 30%; } .quad[data-q="2"] .arrow[data-dir="ccw"] { bottom: -14%; left: 30%; }
 .quad[data-q="3"] .arrow[data-dir="cw"] { bottom: -14%; right: 30%; } .quad[data-q="3"] .arrow[data-dir="ccw"] { right: -14%; bottom: 30%; }
-@media (max-width: 480px) { .board { width: 100%; } }
+/* A turning corner swings its arrows past the board; clip that so phones never get a sideways scroll mid-spin. */
+.wrap { overflow-x: clip; }
+@media (max-width: 480px) { .board { width: 100%; padding: 22px; } }

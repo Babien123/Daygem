@@ -164,6 +164,16 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
 .tip b { color: var(--text-1); }
 .tipIcon { color: var(--accent-strong); flex: none; }
 
+/* Short phones (360 x 740 and the like): tighter cards, so the main button is on the first screen. */
+@media (max-width: 899px) and (max-height: 780px) {
+  .stat { padding: 7px 6px 8px; }
+  .stat b { font-size: 20px; }
+  .shard { padding: 5px 12px 5px 5px; }
+  .shardArt { width: 62px; height: 62px; border-radius: 13px; }
+  .line { min-height: 40px; }
+  .primary { height: 52px; }
+}
+
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes fade { from { opacity: 0; } }
 

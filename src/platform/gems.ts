@@ -1,5 +1,6 @@
 import { perfectDays } from "./achievements";
 import { gamesForPuzzle } from "./schedule";
+import { puzzlesOfWeek } from "./theme";
 import type { GameResult } from "./types";
 
 /**
@@ -68,4 +69,37 @@ export function gemCollection(results: readonly GameResult[]): GemCollection {
 /** The gem for today, and whether you have it yet. */
 export function todaysGem(results: readonly GameResult[], puzzle: number): { gem: Gem; collected: CollectedGem | null } {
   return { gem: gemOfDay(puzzle), collected: collectedGems(results).find((c) => c.puzzle === puzzle) ?? null };
+}
+
+/** One day of this week's row of gems. */
+export interface WeekGemDay {
+  /** Puzzle number, or null for a day before launch. */
+  puzzle: number | null;
+  /** M T W T F S S */
+  letter: string;
+  gem: Gem | null;
+  /** collected: you have it. missed: the day passed without it. today / ahead: still open. */
+  state: "collected" | "missed" | "today" | "ahead" | "none";
+  /** Shards so far (today only; a collected day is 3). */
+  shards: number;
+  flawless: boolean;
+}
+
+const WEEK_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
+
+/** This week's seven gems, Monday first: which you have, which you missed, and what is still to come. */
+export function weekGems(results: readonly GameResult[], today: number): WeekGemDay[] {
+  const mine = new Map(collectedGems(results).map((c) => [c.puzzle, c]));
+  return puzzlesOfWeek(today).map((p, i) => {
+    const letter = WEEK_LETTERS[i]!;
+    if (p < 1) return { puzzle: null, letter, gem: null, state: "none", shards: 0, flawless: false };
+    const got = mine.get(p);
+    const gem = gemOfDay(p);
+    if (got) return { puzzle: p, letter, gem, state: "collected", shards: 3, flawless: got.flawless };
+    if (p < today) return { puzzle: p, letter, gem, state: "missed", shards: 0, flawless: false };
+    if (p > today) return { puzzle: p, letter, gem, state: "ahead", shards: 0, flawless: false };
+    const games = gamesForPuzzle(p);
+    const played = new Set(results.filter((r) => r.mode === "daily" && r.puzzle === p).map((r) => r.gameId));
+    return { puzzle: p, letter, gem, state: "today", shards: Math.min(3, games.filter((g) => played.has(g)).length), flawless: false };
+  });
 }

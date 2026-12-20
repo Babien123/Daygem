@@ -27,5 +27,5 @@ export function ScoreCountUp({ value, durationMs = 900, sound = false }: { value
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [value, durationMs, sound]);
-  return <span className="num">{shown}</span>;
+  return <span className="num">{shown.toLocaleString("en-US")}</span>;
 }

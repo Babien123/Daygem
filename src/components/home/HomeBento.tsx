@@ -13,7 +13,8 @@ import { Snowflake } from "@/components/ui/Glyphs";
 import { StreakFlame } from "@/components/ui/StreakFlame";
 import { gameById } from "@/games/registry";
 import { categoryById } from "@/platform/categories";
-import { todaysGem } from "@/platform/gems";
+import { todaysGem, weekGems } from "@/platform/gems";
+import { WeekGems } from "./WeekGems";
 import { useResults } from "@/platform/hooks";
 import { GROUP_SIZE, MOVE_ZONE, TIERS, toughestToday } from "@/platform/league";
 import { useDaily } from "@/platform/useDaily";
@@ -46,6 +47,7 @@ function Bento() {
   const puzzle = daily?.puzzle;
   const tough = useMemo(() => (puzzle ? toughestToday(results.filter((r) => r.puzzle !== puzzle), puzzle) : null), [results, puzzle]);
   const gemInfo = useMemo(() => (puzzle ? todaysGem(results, puzzle) : null), [results, puzzle]);
+  const week = useMemo(() => (puzzle ? weekGems(results, puzzle) : null), [results, puzzle]);
   const doneIds = useMemo(() => (daily ? daily.slots.filter((x) => x.state === "done" && x.game).map((x) => x.game!.id) : []), [daily]);
   const ranks = useDayRanks(puzzle, doneIds);
   const { reveal, shards: shownShards, landed } = useDeckReveal(daily, gemInfo?.gem.glow ?? "#8b7cf6");
@@ -152,6 +154,7 @@ function Bento() {
             <i key={i} data-on={i < shards || undefined} data-shard-slot={i + 1} data-landed={landed === i + 1 || undefined} />
           ))}
         </span>
+        {week && <WeekGems days={week} inline size={26} />}
       </Link>
 
       <div className={`${s.tile} ${s.stats}`}>

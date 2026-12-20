@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnswerMap } from "@/games/kit/AnswerMap";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
@@ -190,6 +191,9 @@ function Reveal({ round, answer, onNext, isLast }: { round: Round; answer: Answe
           {shape(big)}
           {shape(small)}
         </svg>
+        {!answer.correct && (
+          <AnswerMap answer={big.name} others={picked ? [picked.name] : []} className={s.answerMap} testId="landmass-answer-map" />
+        )}
         <div className={s.legend}>
           {[round.a, round.b].map((c) => (
             <span key={c.name} className={c === round.a ? s.toneA : s.toneB}>

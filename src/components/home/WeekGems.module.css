@@ -1,0 +1,56 @@
+/* This week's seven gems. Sits right under the gem's socket as its lower half. */
+.week {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  /* Pulled up against the socket above: the two read as one piece. */
+  margin-top: -7px;
+  padding: 5px 12px 6px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line-1);
+  background: var(--surface-inset);
+  color: var(--text-2);
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 200ms;
+}
+.week:hover { border-color: var(--line-2); }
+.week:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+.week[data-inline] { min-height: 0; margin-top: 16px; padding: 0; border: 0; background: none; justify-content: center; }
+.lab {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.lab b { font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--text-1); }
+.lab b span { color: var(--text-3); }
+.row { flex: 1; display: flex; justify-content: space-between; gap: 2px; max-width: 320px; margin-left: auto; }
+.week[data-inline] .row { flex: none; gap: 8px; margin: 0; }
+.day { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.day em { font-style: normal; font-family: var(--font-mono); font-size: 9.5px; line-height: 1; color: var(--text-3); }
+.stone { position: relative; display: grid; place-items: center; }
+/* A missed day (or one before launch): an empty setting, solid, not an outline. */
+.stone i { width: 42%; height: 42%; border-radius: 3px; transform: rotate(45deg); background: var(--surface-3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.day[data-state="none"] .stone i { background: var(--surface-2); }
+.day[data-state="ahead"] .stone { opacity: 0.55; }
+.day[data-state="collected"] .stone { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--glow) 55%, transparent)); }
+.day[data-state="today"] em { color: var(--text-1); font-weight: 700; }
+.day[data-state="today"] .stone::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 12px;
+  height: 2px;
+  margin-left: -6px;
+  border-radius: 1px;
+  background: var(--glow);
+}

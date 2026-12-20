@@ -24,7 +24,7 @@ import { tipFor } from "@/platform/tips";
 import type { DifficultyId, GameResult, PlayableGame } from "@/platform/types";
 import { useDaily } from "@/platform/useDaily";
 import { useLeague } from "@/platform/useSocial";
-import { betterThanPercent, type Placement } from "@/platform/rank";
+import { betterThanPercent, friendMarks, type Placement } from "@/platform/rank";
 import { gemMoment, markSeenOnce, seenList } from "@/platform/seen";
 import { SERVER_SYNC } from "@/platform/server-sync";
 import { DuelReplay, ownTimeline } from "./DuelReplay";
@@ -112,6 +112,8 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
   }, [compare, result]);
   const dailyKey = useMemo(() => (result.mode === "daily" && result.puzzle !== undefined ? { gameId: result.gameId, puzzle: result.puzzle } : null), [result]);
   const { placement, waiting } = usePlacement(dailyKey, localPlacement);
+  // Friends who played the same daily, from their friend codes.
+  const friends = useMemo(() => (dailyKey ? friendMarks(player.friends, dailyKey.puzzle, dailyKey.gameId, result.score) : []), [dailyKey, player.friends, result.score]);
 
   const vs = (() => {
     const parts: string[] = [];
@@ -255,7 +257,7 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
       <div className={s.grid}>
         <div className={s.main}>
           <div className={s.hero} data-testid={result.ghost ? "duel-result" : placement?.kind === "today" ? "live-rank" : "rank-hero"} data-won={won || undefined}>
-            <RankView placement={placement} waiting={waiting} title={game.title} score={result.score} variant={variant} skip={skip} best={isBest} />
+            <RankView placement={placement} waiting={waiting} title={game.title} score={result.score} variant={variant} skip={skip} best={isBest} friends={friends} />
           </div>
 
           {result.ghost && (

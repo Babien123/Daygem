@@ -94,3 +94,51 @@ test("results lead with the place, in words", async ({ page }) => {
   await expect(page.getByTestId("place-sub")).toContainText(/out of \d+ players|first player/);
   await expect(page.getByTestId("next-daily").or(page.getByRole("link", { name: "Back to today" }).first())).toBeVisible();
 });
+
+test("a friend's score for the same daily shows on the results", async ({ page }) => {
+  const { game } = await goToASimpleDailyDay(page);
+  const puzzle = Number((await page.getByText(/No\. \d+/).first().textContent())!.match(/No\. (\d+)/)![1]);
+  await page.evaluate(
+    ([puzzle, game]) => localStorage.setItem("ff:v1:player", JSON.stringify({ id: "me-e2e", name: "", friends: [{ id: "f-mira", name: "Mira", at: new Date().toISOString(), days: { [puzzle as number]: { [game as string]: 1_000_000 } } }], leagues: [], seen: [] })),
+    [puzzle, game] as const,
+  );
+  await playSimpleDaily(page, game);
+  const friends = page.getByTestId("place-friends");
+  await expect(friends).toBeVisible({ timeout: 10_000 });
+  await expect(friends).toContainText("Mira is ahead of you");
+  await expect(friends.getByRole("listitem")).toHaveCount(1);
+});
+
+test("the home shows this week's gems, and yesterday's set as the last card of the pile", async ({ page, isMobile }) => {
+  const { day, game } = await goToASimpleDailyDay(page);
+  await playSimpleDaily(page, game);
+  const score = Number(await page.getByTestId("final-score").getAttribute("data-score"));
+
+  await page.goto("/");
+  const week = page.getByTestId("week-gems");
+  await expect(week).toBeVisible();
+  await expect(week).toHaveAccessibleName(/This week: \d of 7 gems collected/);
+  // Nothing of yesterday's on the day itself (nothing was played the day before).
+  await expect(page.getByTestId("deck-yesterday")).toHaveCount(0);
+
+  // The next day, that set is yesterday's.
+  const next = new Date(day);
+  next.setDate(next.getDate() + 1);
+  await page.clock.setFixedTime(next);
+  await page.goto("/");
+  await expect(page.getByTestId("daily-deck")).toBeVisible();
+  if (!isMobile) return; // the pile is the phone layout
+  const yesterday = page.getByTestId("deck-yesterday");
+  await expect(yesterday).toHaveAttribute("aria-label", /^Yesterday, Daily Set number \d+: [\d,]+ points in 1 of 3 games$/);
+  // It lies at the bottom; a tap on its edge brings it up.
+  await expect(yesterday).toHaveAttribute("data-pos", "3");
+  const box = (await yesterday.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height - 10);
+  await expect(yesterday).toHaveAttribute("data-pos", "0");
+  const card = page.getByTestId("yesterday-card");
+  await expect(card).toContainText(GAME_TITLE[game]);
+  await expect(card).toContainText(score.toLocaleString("en-US"));
+  await expect(card).toContainText("Not played");
+  // Today's three are still three.
+  await expect(page.getByTestId("daily-deck").locator('[data-testid^="daily-card-"]')).toHaveCount(3);
+});

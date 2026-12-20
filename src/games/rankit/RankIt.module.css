@@ -31,3 +31,5 @@
 .footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-2); }
 .hint { color: var(--text-3); font-size: var(--text-sm); max-width: 40ch; }
 .go { height: 46px; min-width: 140px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-md); background: var(--text-1); color: var(--text-inverse); font-weight: 600; cursor: pointer; }
+/* Phones: Lock in sits right under the list, above the fine print, so it is on screen without scrolling. */
+@media (max-width: 560px) { .go { order: -1; width: 100%; } .footer { margin-top: 0; } }

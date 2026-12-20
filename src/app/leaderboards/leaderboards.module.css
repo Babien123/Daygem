@@ -17,3 +17,15 @@
   .head { gap: 6px; margin-bottom: 18px; }
   .lead { font-size: var(--text-sm); }
 }
+
+/* ---------- Phone: same head as the other tabs, tabs as one full-width control ---------- */
+@media (max-width: 760px) {
+  .head { margin-bottom: 12px; }
+  .head :global(.eyebrow) { display: none; }
+  .title { font-family: var(--font-display); font-weight: 800; font-size: 29px; letter-spacing: -0.04em; line-height: 1.05; }
+  .lead { font-size: 13.5px; line-height: 1.4; color: var(--text-3); }
+  .tabsRow { margin-bottom: 12px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; padding: 4px; border-radius: 16px; }
+  .tab { height: 44px; justify-content: center; border-radius: 12px; font-size: 14px; font-weight: 600; }
+  .leagues { display: none; }
+}

@@ -4,6 +4,7 @@ import { categoryById } from "@/platform/categories";
 import type { CatalogGame } from "@/platform/types";
 import { BestScore } from "./BestScore";
 import { GameArt } from "./GameArt";
+import { NewBadge } from "./NewBadge";
 import s from "./GameCard.module.css";
 
 /** `showBest` adds the player's best score (from this device) to the card footer. */
@@ -12,6 +13,7 @@ export function GameCard({ game, showBest = false }: { game: CatalogGame; showBe
   const body = (
     <>
       <GameArt id={game.id} category={game.category} dim={!live} Cover={game.status === "live" ? game.Cover : undefined} />
+      {live && <NewBadge gameId={game.id} />}
       <div className={s.meta}>
         <div className={s.top}>
           <h3 className={s.title}>{game.title}</h3>

@@ -28,7 +28,7 @@ test("a full daily run is scored, saved, and locked to one attempt", async ({ pa
   await expect(score).toBeVisible({ timeout: 10_000 });
   const value = Number(await score.getAttribute("data-score"));
   // The count-up lands on the real score.
-  await expect(score.locator(".num")).toHaveText(String(value), { timeout: 10_000 });
+  await expect(score.locator(".num")).toHaveText(value.toLocaleString("en-US"), { timeout: 10_000 });
   expect(Number.isFinite(value)).toBe(true);
 
   // Daily page reflects the result.

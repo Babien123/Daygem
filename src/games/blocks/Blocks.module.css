@@ -34,6 +34,15 @@
 .next:active { transform: translateY(1px) scale(0.98); }
 @keyframes nextIn { from { transform: translateY(6px); opacity: 0; } }
 @media (max-height: 720px) { .key { height: 42px; } }
+/* Phones: the keypad in two rows (1-5 ⌫ / 6-9 0 ✓) so the whole round fits on one screen. */
+@media (max-width: 899px) {
+  .pad { grid-template-columns: repeat(6, 1fr); }
+  .pad .key[data-k="⌫"] { grid-column: 6; grid-row: 1; }
+  .pad .key[data-k="0"] { grid-column: 5; grid-row: 2; }
+  .pad .key[data-k="✓"] { grid-column: 6; grid-row: 2; }
+  .key { height: 54px; }
+}
+@media (max-width: 899px) and (max-height: 720px) { .key { height: 46px; } }
 
 .play { display: flex; flex-direction: column; gap: var(--space-3); }
 .side { display: flex; flex-direction: column; gap: var(--space-3); }

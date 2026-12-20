@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { betterThanPercent, bucketOf, gapAbove, needleAt, ordinal, ordinalSuffix, placementText, topPercent } from "./rank";
+import { betterThanPercent, bucketOf, friendMarks, friendsLine, gapAbove, needleAt, ordinal, ordinalSuffix, placementText, topPercent } from "./rank";
 
 describe("ordinal", () => {
   it("uses the right English ending", () => {
@@ -109,5 +109,30 @@ describe("curve helpers", () => {
     expect(gapAbove(near, 840)).toEqual({ points: 5, rank: 11 });
     expect(gapAbove([{ rank: 1, name: "You", score: 900, you: true }], 900)).toBeNull();
     expect(gapAbove(undefined, 1)).toBeNull();
+  });
+});
+
+describe("friends on the curve", () => {
+  const friends: { id: string; name: string; days: Record<number, Record<string, number>> }[] = [
+    { id: "a", name: "Mira", days: { 5: { outline: 700, echo: 100 } } },
+    { id: "b", name: "Oskar", days: { 5: { outline: 400 }, 4: { outline: 999 } } },
+    { id: "c", name: "Yara", days: { 4: { outline: 800 } } },
+  ];
+  it("keeps only friends who played this game on this puzzle, best first", () => {
+    expect(friendMarks(friends, 5, "outline", 500)).toEqual([
+      { id: "a", name: "Mira", score: 700, ahead: true },
+      { id: "b", name: "Oskar", score: 400, ahead: false },
+    ]);
+    expect(friendMarks(friends, 5, "flinch", 500)).toEqual([]);
+  });
+  it("a tie is not ahead", () => {
+    expect(friendMarks(friends, 5, "outline", 700)[0]!.ahead).toBe(false);
+  });
+  it("says where you stand in one line", () => {
+    expect(friendsLine([])).toBeNull();
+    expect(friendsLine(friendMarks(friends, 5, "outline", 500))).toBe("You're ahead of 1 of 2 friends");
+    expect(friendsLine(friendMarks(friends, 5, "outline", 900))).toBe("You're ahead of all 2 friends");
+    expect(friendsLine(friendMarks(friends, 5, "outline", 100))).toBe("All 2 friends are ahead of you");
+    expect(friendsLine(friendMarks(friends, 5, "echo", 50))).toBe("Mira is ahead of you");
   });
 });

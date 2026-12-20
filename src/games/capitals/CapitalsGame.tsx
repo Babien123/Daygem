@@ -1,13 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnswerMap } from "@/games/kit/AnswerMap";
 import { GameHud } from "@/games/kit/GameHud";
+import { CITIES } from "@/games/pinpoint/logic";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { ComboMeter, Spark } from "@/games/kit/Juice";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, ROUND_MS, ROUNDS, scoreAnswer } from "./logic";
 import s from "./Capitals.module.css";
+
+/** Where Capitals' country names differ from the map's. */
+const MAP_NAME: Record<string, string> = { "North Macedonia": "Macedonia", "Bosnia and Herzegovina": "Bosnia and Herz.", "Dominican Republic": "Dominican Rep." };
+/** The capital as a map pin, when the Pinpoint city list has it. */
+const capitalPin = (country: string, capital: string): [number, number] | undefined => {
+  const c = CITIES.find((x) => x.name === capital && x.country === country);
+  return c ? [c.lon, c.lat] : undefined;
+};
 
 const REGION: Record<string, string> = { europe: "Europe", asia: "Asia", africa: "Africa", americas: "The Americas", oceania: "Oceania", mideast: "Middle East" };
 
@@ -99,6 +109,9 @@ export function CapitalsGame({ seed, onFinish }: GameViewProps) {
             <span key={t} data-on={t <= r.country.tier} />
           ))}
         </span>
+        {phase === "reveal" && a && !a.right && (
+          <AnswerMap answer={MAP_NAME[r.country.name] ?? r.country.name} pin={capitalPin(r.country.name, r.country.capital)} className={s.answerMap} testId="capitals-answer-map" />
+        )}
         {phase === "reveal" && (
           <span className={s.note}>
             {a?.right ? `${r.country.capital} it is.` : trapped ? `${a!.picked} is famous, but the capital is ${r.country.capital}.` : `The capital of ${r.country.name} is ${r.country.capital}.`}
