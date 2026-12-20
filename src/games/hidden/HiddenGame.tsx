@@ -36,6 +36,7 @@ export function HiddenGame({ seed, onFinish }: GameViewProps) {
 
   const finishRound = useCallback(
     (solved: boolean, missCount: number) => {
+      if (answersRef.current.length > index) return;
       const a = scoreRound(solved, performance.now() - shownAt.current, missCount, streakOf(answersRef.current, (x) => x.solved));
       answersRef.current = [...answersRef.current, a];
       setAnswers(answersRef.current);
@@ -52,7 +53,7 @@ export function HiddenGame({ seed, onFinish }: GameViewProps) {
         window.setTimeout(() => sfx.solved(), 100);
       }
     },
-    [r, burst],
+    [r, burst, index],
   );
 
   const judge = useCallback(
@@ -180,11 +181,7 @@ export function HiddenGame({ seed, onFinish }: GameViewProps) {
   }, [phase, next]);
 
   const a = phase !== "play" ? answers[index] : undefined;
-  let prompt: ReactNode = (
-    <span className={s.ask}>
-      Find the hidden <b className={s.theme}>{r.theme.label}</b>
-    </span>
-  );
+  let prompt: ReactNode = <span className={s.ask}>Read across the spaces</span>;
   if (a?.solved) prompt = <PointsLine points={a.points} parts={[`${Math.max(0, 100 - 30 * a.misses)} found`, ...(a.speed ? [`${a.speed} speed`] : [])]} multiplier={a.multiplier} />;
   else if (a)
     prompt = (

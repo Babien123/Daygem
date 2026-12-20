@@ -2,8 +2,12 @@ import { expect, type Page, test } from "@playwright/test";
 
 async function start(page: Page, id: string) {
   await page.goto(`/play/${id}?mode=practice`);
-  await page.getByRole("button", { name: "Play", exact: true }).click();
-  await expect(page.getByTestId(id)).toBeVisible({ timeout: 30_000 });
+  // Retry the click in case it landed before hydration.
+  await expect(async () => {
+    const play = page.getByRole("button", { name: "Play", exact: true });
+    if (await play.isVisible()) await play.click({ timeout: 5000 });
+    await expect(page.getByTestId(id)).toBeVisible({ timeout: 5000 });
+  }).toPass({ timeout: 90_000 });
 }
 async function results(page: Page, min = 1) {
   await expect(page.getByTestId("final-score")).toBeVisible({ timeout: 20_000 });
@@ -80,7 +84,7 @@ test("Hidden: find the hidden words, one wrong guess", async ({ page }) => {
     const len = Number(await game.getAttribute("data-len"));
     if (i === 0) {
       await game.locator(`[data-index="${st + 1}"]`).click();
-      await game.locator(`[data-index="${st + len}"]`).click();
+      await game.locator(`[data-index="${st + len - 1}"]`).click();
       await expect(game.locator("[data-wrong]").first()).toBeAttached();
     }
     await game.locator(`[data-index="${st}"]`).click();

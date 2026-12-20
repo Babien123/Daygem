@@ -37,11 +37,14 @@ export function DialsGame({ seed, onFinish }: GameViewProps) {
     setFocus(0);
   }
 
+  const turnsRef = useRef(turns);
+  turnsRef.current = turns;
   const rows = rowsAt(r.rings, turns);
   const okRows = rows.map(rowOk);
 
   const finishRound = useCallback(
     (ok: boolean, t: number[]) => {
+      if (answersRef.current.length > index) return;
       const a = scoreRound(ok, performance.now() - shownAt.current, streakOf(answersRef.current, (x) => x.solved), ok ? rowsAt(r.rings, t) : r.words);
       answersRef.current = [...answersRef.current, a];
       setAnswers(answersRef.current);
@@ -58,22 +61,24 @@ export function DialsGame({ seed, onFinish }: GameViewProps) {
         }));
       }
     },
-    [r, burst],
+    [r, burst, index],
   );
 
   const turn = useCallback(
     (dial: number, by: 1 | -1) => {
-      if (phase !== "play") return;
+      if (phase !== "play" || answersRef.current.length > index) return;
       setFocus(dial);
-      const t = turns.map((x, c) => (c === dial ? x + by : x));
+      const cur = turnsRef.current;
+      const t = cur.map((x, c) => (c === dial ? x + by : x));
+      turnsRef.current = t;
       setTurns(t);
-      const before = rowsAt(r.rings, turns).filter(rowOk).length;
+      const before = rowsAt(r.rings, cur).filter(rowOk).length;
       const after = rowsAt(r.rings, t).filter(rowOk).length;
       if (solved(r.rings, t)) finishRound(true, t);
       else if (after > before) sfx.coin();
       else sfx.tick();
     },
-    [phase, turns, r, finishRound],
+    [phase, index, r, finishRound],
   );
 
   const timeoutRef = useRef(() => {});
@@ -151,7 +156,7 @@ export function DialsGame({ seed, onFinish }: GameViewProps) {
   };
 
   const a = phase !== "play" ? answers[index] : undefined;
-  let prompt: ReactNode = <span className={s.ask}>Turn the dials until all three rows are words</span>;
+  let prompt: ReactNode = <span className={s.ask}>Make all three rows words</span>;
   if (a?.solved) prompt = <PointsLine points={a.points} parts={["100 unlocked", ...(a.speed ? [`${a.speed} speed`] : [])]} multiplier={a.multiplier} />;
   else if (a)
     prompt = (
@@ -237,7 +242,9 @@ export function DialsGame({ seed, onFinish }: GameViewProps) {
           </button>
         )}
       </div>
-      <p className={s.hint}>Drag a dial or use its arrows. Rows light up when they spell a word. On a keyboard: ← → to pick, ↑ ↓ to turn.</p>
+      <p className={s.hint}>
+        Drag a dial or use its arrows. Rows light up when they spell a word.<span className={s.keys}> Keyboard: ← → to pick a dial, ↑ ↓ to turn it.</span>
+      </p>
     </div>
   );
 }

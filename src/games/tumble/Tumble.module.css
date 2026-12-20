@@ -14,7 +14,7 @@
 .wellWrap { display: flex; justify-content: center; }
 .well {
   --cols: 6; --rows: 7;
-  position: relative; width: min(100%, 380px); aspect-ratio: 6 / 7; border-radius: 18px;
+  position: relative; width: min(100%, 370px, calc(52vh * 6 / 7)); min-width: min(100%, 280px); aspect-ratio: 6 / 7; border-radius: 18px;
   background: radial-gradient(120% 80% at 50% 100%, #1d2216 0%, #141519 60%), var(--surface-inset);
   border: 1px solid var(--line-2); box-shadow: inset 0 10px 30px -18px #000, 0 24px 60px -34px rgba(0, 0, 0, 0.9);
   touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden;
@@ -60,5 +60,5 @@
 .overLine b { color: var(--text-1); }
 .primary { min-height: 52px; border: 0; border-radius: var(--radius-md); background: var(--accent); color: #fff; font-weight: 700; font-size: var(--text-md); cursor: pointer; }
 .primary:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
-@media (max-width: 420px) { .well { width: min(100%, 340px); } .ghost, .enter { min-width: 0; flex: 1; } }
+@media (max-width: 420px) { .well { width: min(100%, 340px, calc(52vh * 6 / 7)); } .ghost, .enter { min-width: 0; flex: 1; } }
 @media (prefers-reduced-motion: reduce) { .tile, .face { transition: none; animation: none !important; } .entry { animation: none !important; } }

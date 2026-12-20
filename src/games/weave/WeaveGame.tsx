@@ -33,6 +33,7 @@ export function WeaveGame({ seed, onFinish }: GameViewProps) {
 
   const finishRound = useCallback(
     (solved: boolean, set: ReadonlySet<number>) => {
+      if (answersRef.current.length > index) return;
       const words = solved ? split(r.letters, set) : null;
       const a = scoreRound(solved, performance.now() - shownAt.current, streakOf(answersRef.current, (x) => x.solved), words);
       answersRef.current = [...answersRef.current, a];
@@ -46,7 +47,7 @@ export function WeaveGame({ seed, onFinish }: GameViewProps) {
         setLifted(r.mask.flatMap((m, i) => (m ? [i] : [])));
       }
     },
-    [r, burst],
+    [r, burst, index],
   );
 
   const setAndCheck = useCallback(

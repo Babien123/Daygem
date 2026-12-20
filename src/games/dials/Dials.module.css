@@ -29,8 +29,8 @@
   background: linear-gradient(90deg, #121317 0%, #23252c 30%, #2a2c33 50%, #23252c 70%, #121317 100%);
   border: 1px solid var(--line-2); box-shadow: inset 0 12px 16px -10px #000, inset 0 -12px 16px -10px #000;
   touch-action: none; user-select: none; -webkit-user-select: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 78%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0, #000 26%, #000 74%, rgba(0, 0, 0, 0.25) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0, #000 26%, #000 74%, rgba(0, 0, 0, 0.25) 100%);
   transition: border-color 200ms;
 }
 .window:active { cursor: grabbing; }
@@ -55,6 +55,7 @@
 .controls { display: flex; justify-content: center; min-height: 48px; }
 .ghost { min-height: 46px; min-width: 120px; padding: 0 18px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: transparent; color: var(--text-2); font-weight: 650; font-size: var(--text-md); cursor: pointer; touch-action: manipulation; }
 .ghost:hover { color: var(--text-1); border-color: var(--line-3); }
+@media (hover: none) { .keys { display: none; } }
 .hint { margin: 0; text-align: center; font-size: var(--text-sm); color: var(--text-3); }
 @media (max-width: 420px) { .lock { padding: 0 16px; } .read { min-width: 0; padding: 6px 10px; letter-spacing: 0.08em; } }
 @media (prefers-reduced-motion: reduce) { .cell { transition: none; animation: none !important; } }

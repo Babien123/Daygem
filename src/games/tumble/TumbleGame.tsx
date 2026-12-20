@@ -277,7 +277,7 @@ export function TumbleGame({ seed, onFinish }: GameViewProps) {
           <span className={s.rim} aria-hidden />
           <svg className={s.lines} viewBox={`0 0 ${COLS * 10} ${ROWS * 10}`} preserveAspectRatio="none" aria-hidden>
             {pts.length > 1 && (
-              <polyline points={pts.map((p) => `${p.col * 10 + 5},${(ROWS - p.row) * 10 - 5}`).join(" ")} fill="none" stroke={valid ? "#5bd99a" : "#a8cf6e"} strokeOpacity="0.75" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              <polyline points={pts.map((p) => `${p.col * 10 + 5},${(ROWS - p.row) * 10 - 5}`).join(" ")} fill="none" stroke={valid ? "#5bd99a" : "#a8cf6e"} strokeOpacity="0.6" strokeWidth="6" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
             )}
           </svg>
           {board.map((c, col) =>

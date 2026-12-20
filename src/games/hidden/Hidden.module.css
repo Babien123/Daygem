@@ -1,6 +1,5 @@
 .game { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
 .ask { color: var(--text-2); font-size: var(--text-md); }
-.theme { color: var(--cat-words); font-family: var(--font-display); }
 .bad { color: var(--danger); font-weight: 650; font-family: var(--font-display); letter-spacing: 0.02em; }
 
 .stage { --tint: var(--cat-words); padding: 18px clamp(10px, 3vw, 24px) 26px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
@@ -15,9 +14,9 @@
 .word { display: inline-flex; animation: wordIn 420ms var(--ease-out) both; }
 @keyframes wordIn { from { opacity: 0; transform: translateY(6px); } }
 .letter {
-  --w: clamp(30px, 7.6vw, 42px);
+  --w: clamp(28px, 7vw, 36px);
   width: var(--w); height: 50px; padding: 0; border: 0; background: transparent; cursor: pointer; position: relative;
-  font-family: var(--font-display); font-weight: 800; font-size: clamp(1.25rem, 0.95rem + 1.4vw, 1.75rem); color: var(--text-1); letter-spacing: 0;
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 1rem + 1.3vw, 1.7rem); color: var(--text-1); letter-spacing: 0;
   touch-action: none; -webkit-tap-highlight-color: transparent; transition: color 140ms, background 140ms;
   border-bottom: 2px solid #ffffff14;
 }
