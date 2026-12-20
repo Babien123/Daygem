@@ -306,3 +306,11 @@ export const FloorplanCover = lazyPart(() => import("./floorplan/Cover"), "Floor
 export const FloorplanGame = lazyPart(() => import("./floorplan/FloorplanGame"), "FloorplanGame");
 export const SafeCover = lazyPart(() => import("./safe/Cover"), "SafeCover");
 export const SafeGame = lazyPart(() => import("./safe/SafeGame"), "SafeGame");
+export const FuseCover = lazyPart(() => import("./fuse/Cover"), "FuseCover");
+export const FuseGame = lazyPart(() => import("./fuse/FuseGame"), "FuseGame");
+export const ParryCover = lazyPart(() => import("./parry/Cover"), "ParryCover");
+export const ParryGame = lazyPart(() => import("./parry/ParryGame"), "ParryGame");
+export const JunctionCover = lazyPart(() => import("./junction/Cover"), "JunctionCover");
+export const JunctionGame = lazyPart(() => import("./junction/JunctionGame"), "JunctionGame");
+export const TetherCover = lazyPart(() => import("./tether/Cover"), "TetherCover");
+export const TetherGame = lazyPart(() => import("./tether/TetherGame"), "TetherGame");

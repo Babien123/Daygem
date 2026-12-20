@@ -297,6 +297,14 @@ import {
   FlippedGame,
   LandlockedCover,
   LandlockedGame,
+  FuseCover,
+  FuseGame,
+  ParryCover,
+  ParryGame,
+  JunctionCover,
+  JunctionGame,
+  TetherCover,
+  TetherGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -454,6 +462,10 @@ import { flutterMeta } from "./flutter/meta";
 import { shatterMeta } from "./shatter/meta";
 import { puttMeta } from "./putt/meta";
 import { stickMeta } from "./stick/meta";
+import { fuseMeta } from "./fuse/meta";
+import { parryMeta } from "./parry/meta";
+import { junctionMeta } from "./junction/meta";
+import { tetherMeta } from "./tether/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -611,6 +623,10 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...spinMeta, status: "live", View: SpinGame, Cover: SpinCover },
   { ...floorplanMeta, status: "live", View: FloorplanGame, Cover: FloorplanCover },
   { ...safeMeta, status: "live", View: SafeGame, Cover: SafeCover },
+  { ...fuseMeta, status: "live", View: FuseGame, Cover: FuseCover },
+  { ...parryMeta, status: "live", View: ParryGame, Cover: ParryCover },
+  { ...junctionMeta, status: "live", View: JunctionGame, Cover: JunctionCover },
+  { ...tetherMeta, status: "live", View: TetherGame, Cover: TetherCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
