@@ -285,6 +285,14 @@ import {
   FlippedGame,
   LandlockedCover,
   LandlockedGame,
+  CheckoutCover,
+  CheckoutGame,
+  SlicesCover,
+  SlicesGame,
+  OdometerCover,
+  OdometerGame,
+  SteppingCover,
+  SteppingGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -436,6 +444,10 @@ import { flutterMeta } from "./flutter/meta";
 import { shatterMeta } from "./shatter/meta";
 import { puttMeta } from "./putt/meta";
 import { stickMeta } from "./stick/meta";
+import { checkoutMeta } from "./checkout/meta";
+import { slicesMeta } from "./slices/meta";
+import { odometerMeta } from "./odometer/meta";
+import { steppingMeta } from "./stepping/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -587,6 +599,10 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...noteCountMeta, status: "live", View: NoteCountGame, Cover: NoteCountCover },
   { ...rushDragMeta, status: "live", View: RushDragGame, Cover: RushDragCover },
   { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
+  { ...checkoutMeta, status: "live", View: CheckoutGame, Cover: CheckoutCover },
+  { ...slicesMeta, status: "live", View: SlicesGame, Cover: SlicesCover },
+  { ...odometerMeta, status: "live", View: OdometerGame, Cover: OdometerCover },
+  { ...steppingMeta, status: "live", View: SteppingGame, Cover: SteppingCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
