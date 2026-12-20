@@ -55,3 +55,75 @@ export function isNewGame(id: string, dateKey: string, batches: readonly NewBatc
 export function newGameIds(dateKey: string, batches: readonly NewBatch[] = NEW_BATCHES): Set<string> {
   return new Set(batches.filter((b) => dateKey >= b.since && dateKey <= b.until).flatMap((b) => b.ids));
 }
+
+export interface ShelfGame {
+  id: string;
+  category: string;
+}
+
+/**
+ * The home page's "New" shelf: games from current batches, untried ones first, newest batch first,
+ * and within a batch dealt one category at a time (so the first cards aren't five memory games in a
+ * row). The deal rotates every day, so the shelf looks a little different each visit. Tried games go
+ * to the back. `games` maps ids to live games (unknown or retired ids drop out); `skip` hides ids,
+ * e.g. today's daily set, which is already on screen.
+ */
+export function newShelf(
+  dateKey: string,
+  games: (id: string) => ShelfGame | undefined,
+  played: ReadonlySet<string>,
+  skip: ReadonlySet<string> = new Set(),
+  batches: readonly NewBatch[] = NEW_BATCHES,
+): { untried: ShelfGame[]; tried: ShelfGame[]; total: number; triedCount: number } {
+  const seen = new Set<string>();
+  const current = batches.filter((b) => dateKey >= b.since && dateKey <= b.until);
+  // Newest batch first; same-day batches stay in file order.
+  const byDate = [...current].sort((a, b) => (a.since === b.since ? 0 : a.since < b.since ? 1 : -1));
+  const groups = new Map<string, ShelfGame[]>();
+  for (const b of byDate) {
+    for (const id of b.ids) {
+      const g = games(id);
+      if (!g || seen.has(id)) continue;
+      seen.add(id);
+      const list = groups.get(b.since) ?? [];
+      list.push(g);
+      groups.set(b.since, list);
+    }
+  }
+  const day = dayNumber(dateKey);
+  const ordered: ShelfGame[] = [];
+  for (const list of groups.values()) ordered.push(...deal(list, day));
+  const visible = ordered.filter((g) => !skip.has(g.id));
+  return {
+    untried: visible.filter((g) => !played.has(g.id)),
+    tried: visible.filter((g) => played.has(g.id)),
+    total: ordered.length,
+    triedCount: ordered.filter((g) => played.has(g.id)).length,
+  };
+}
+
+const dayNumber = (dateKey: string) => Math.round(Date.parse(`${dateKey}T00:00:00Z`) / 86_400_000) || 0;
+
+/** Round-robin over categories; which category leads and which game of each comes first shift daily. */
+function deal(list: ShelfGame[], day: number): ShelfGame[] {
+  const cats: string[] = [];
+  const byCat = new Map<string, ShelfGame[]>();
+  for (const g of list) {
+    if (!byCat.has(g.category)) {
+      cats.push(g.category);
+      byCat.set(g.category, []);
+    }
+    byCat.get(g.category)!.push(g);
+  }
+  const rot = <T,>(a: T[], n: number) => (a.length ? [...a.slice(n % a.length), ...a.slice(0, n % a.length)] : a);
+  const order = rot(cats, day);
+  const queues = order.map((c) => rot(byCat.get(c)!, day));
+  const out: ShelfGame[] = [];
+  for (let i = 0; out.length < list.length; i++) {
+    for (const q of queues) {
+      const g = q[i];
+      if (g) out.push(g);
+    }
+  }
+  return out;
+}
