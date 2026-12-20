@@ -28,3 +28,9 @@
   .games::-webkit-scrollbar { display: none; }
   .games > * { scroll-snap-align: start; }
 }
+
+/* Phones: Today is one screen; categories live in its Free play grid. */
+@media (max-width: 760px) {
+  .home { padding-top: 14px; }
+  .chips, .section { display: none; }
+}

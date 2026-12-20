@@ -45,6 +45,38 @@
   background: var(--surface-2); border: 1px solid var(--line-2);
   margin-bottom: var(--space-2);
 }
+.introArt {
+  position: relative;
+  width: min(100%, 300px);
+  margin-bottom: var(--space-6);
+  border-radius: 22px;
+  padding: 1px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 70%, transparent), rgba(255, 255, 255, 0.06) 45%, color-mix(in srgb, var(--c) 35%, transparent));
+  box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--c) 70%, transparent), 0 0 0 6px color-mix(in srgb, var(--c) 7%, transparent);
+  animation: artIn 700ms var(--ease-out) both;
+}
+.introArt > :first-child { border-radius: 21px; overflow: hidden; }
+.introArt::after {
+  content: ""; position: absolute; inset: 1px; border-radius: 21px; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.16) 45%, transparent 60%);
+  background-size: 260% 100%;
+  animation: artShine 2.6s 0.5s var(--ease-out) both;
+}
+.introGlyph {
+  position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%);
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line-2));
+  color: var(--c); box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.8);
+}
+@keyframes artIn { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+@keyframes artShine { from { background-position: 120% 0; } to { background-position: -40% 0; } }
+.startBtn { min-width: 220px; height: 54px; font-size: var(--text-lg); border-radius: 16px; }
+@media (max-width: 760px) {
+  .introArt { width: min(78%, 260px); }
+  .startBtn { width: 100%; }
+  .levels { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .introArt, .introArt::after { animation: none; } }
 .introTitle { font-size: clamp(2rem, 1.4rem + 2.4vw, var(--text-4xl)); }
 .introTag { color: var(--text-2); font-size: var(--text-lg); max-width: 40ch; }
 .howWrap { width: 100%; display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-2); }

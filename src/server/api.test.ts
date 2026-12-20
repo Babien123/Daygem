@@ -199,6 +199,16 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     expect(game.body.top[0].name).toMatch(/^Player [0-9A-F]{4}$/);
     expect(game.body.me).toMatchObject({ rank: 3, you: true });
     expect(JSON.stringify(game.body)).not.toContain(a.id);
+    // The results screen's extras: the rows around you, a coarse histogram, median, best, runs played.
+    expect(game.body.near.map((r: { rank: number; you?: boolean }) => [r.rank, !!r.you])).toEqual([[1, false], [2, false], [3, true]]);
+    expect(game.body.dist).toMatchObject({ lo: 0, hi: 1000 });
+    expect(game.body.dist.counts).toHaveLength(30);
+    expect(game.body.dist.counts.reduce((x: number, y: number) => x + y, 0)).toBe(3);
+    expect(game.body.median).toBe(500);
+    expect(game.body.best).toBe(900);
+    expect(game.body.runs).toBe(3); // three finished dailies of g1 on that puzzle; g2's don't count here
+    expect((await get(`board=game&puzzle=${puzzle}&game=${g1}`, null)).body.near).toEqual([]);
+    expect((await get(`board=daily&puzzle=${puzzle}`, a.cookie)).body.dist).toBeUndefined();
 
     // g1: a 1000, b 500, c 0. g2 (c flagged, so 2 players): b 1000, a 0.
     const day = await get(`board=daily&puzzle=${puzzle}`, a.cookie);

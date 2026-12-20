@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayTotals, gamePoints, pageOf, placementPoints, rank, weekTotals } from "./ranking";
+import { dayTotals, gamePoints, pageOf, placementPoints, rank, weekTotals, histogram, median, neighbours, niceCeil } from "./ranking";
 
 describe("rank", () => {
   it("sorts high first and shares ranks on ties", () => {
@@ -75,5 +75,36 @@ describe("pageOf", () => {
   });
   it("does not repeat top rows when you are just below them", () => {
     expect(pageOf(ranked, "u10").around[0]!.userId).toBe("u10");
+  });
+});
+
+describe("the crowd on the results screen", () => {
+  it("neighbours: you with two rows on each side, clipped at the ends", () => {
+    const ranked = rank(Array.from({ length: 9 }, (_, i) => ({ userId: `u${i}`, score: 900 - i * 10 })));
+    expect(neighbours(ranked, "u4").map((r) => r.userId)).toEqual(["u2", "u3", "u4", "u5", "u6"]);
+    expect(neighbours(ranked, "u0").map((r) => r.userId)).toEqual(["u0", "u1", "u2"]);
+    expect(neighbours(ranked, "u8").map((r) => r.userId)).toEqual(["u6", "u7", "u8"]);
+    expect(neighbours(ranked, "nobody")).toEqual([]);
+    expect(neighbours(ranked, null)).toEqual([]);
+  });
+  it("median", () => {
+    expect(median([])).toBeNull();
+    expect(median([5])).toBe(5);
+    expect(median([1, 9, 5])).toBe(5);
+    expect(median([1, 2, 3, 10])).toBe(3);
+  });
+  it("niceCeil rounds up to a round number", () => {
+    expect([0, 1, 7, 86, 250, 251, 980, 1000, 1001, 3412].map(niceCeil)).toEqual([1, 1, 10, 100, 250, 500, 1000, 1000, 2000, 5000]);
+  });
+  it("histogram: every score lands in exactly one bucket, the best in the last one it fits", () => {
+    const scores = [0, 10, 520, 520, 840, 980];
+    const h = histogram(scores, 10)!;
+    expect(h.lo).toBe(0);
+    expect(h.hi).toBe(1000);
+    expect(h.counts).toEqual([2, 0, 0, 0, 0, 2, 0, 0, 1, 1]);
+    expect(h.counts.reduce((a, b) => a + b, 0)).toBe(scores.length);
+    expect(histogram([1000], 10)!.counts[9]).toBe(1);
+    expect(histogram([], 10)).toBeNull();
+    expect(histogram([0, 0], 4)).toEqual({ lo: 0, hi: 1, counts: [2, 0, 0, 0] });
   });
 });

@@ -5,7 +5,10 @@ test("home shows today's Daily Set with a playable challenge", async ({ page }) 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: /^(Today's three|\w+ day|Today's set is done\.)$/ })).toBeVisible();
   await expect(page.getByText(/Daily Set No\. \d+/)).toBeVisible();
-  await expect(page.getByRole("link", { name: /(Landmass|Warmer|True Scale|Outline).*Play/s }).first()).toBeVisible();
+  // Whatever today's games are, the first one is a playable daily link.
+  const first = page.locator('a[href*="?mode=daily"]').first();
+  await expect(first).toBeVisible();
+  await expect(first).toHaveAccessibleName(/Play/);
 });
 
 test("a game that isn't in today's set can't be played as a daily", async ({ page }) => {

@@ -102,3 +102,44 @@ export function pageOf<T extends Ranked>(ranked: readonly T[], me: string | null
   const near = i >= top ? ranked.slice(Math.max(top, i - around), i + around + 1) : [];
   return { top: head, around: near, me: mine };
 }
+
+/** Your row with up to `around` rows on each side, best first. Empty when you're not on the board. */
+export function neighbours<T extends Ranked>(ranked: readonly T[], me: string | null, around = 2): T[] {
+  const i = me ? ranked.findIndex((r) => r.userId === me) : -1;
+  return i < 0 ? [] : ranked.slice(Math.max(0, i - around), i + around + 1);
+}
+
+/** The middle score (mean of the two middle ones for an even count). Null for no scores. */
+export function median(scores: readonly number[]): number | null {
+  if (!scores.length) return null;
+  const s = [...scores].sort((a, b) => a - b);
+  const mid = s.length >> 1;
+  return s.length % 2 ? s[mid]! : Math.round((s[mid - 1]! + s[mid]!) / 2);
+}
+
+/** The next "round" number at or above x: 1, 2, 2.5, 5 or 10 times a power of ten. */
+export function niceCeil(x: number): number {
+  if (x <= 0) return 1;
+  const pow = Math.pow(10, Math.floor(Math.log10(x)));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * pow >= x) return m * pow;
+  return 10 * pow;
+}
+
+export interface Histogram {
+  lo: number;
+  hi: number;
+  counts: number[];
+}
+
+/**
+ * A coarse picture of everyone's scores: `buckets` equal steps from 0 (or the lowest score, if
+ * below zero) up to a round number above the best. Counts only, so it says nothing about any one player.
+ */
+export function histogram(scores: readonly number[], buckets = 30): Histogram | null {
+  if (!scores.length) return null;
+  const lo = Math.min(0, ...scores);
+  const hi = lo + niceCeil(Math.max(...scores) - lo);
+  const counts = Array.from({ length: buckets }, () => 0);
+  for (const s of scores) counts[Math.min(buckets - 1, Math.max(0, Math.floor(((s - lo) / (hi - lo)) * buckets)))]!++;
+  return { lo, hi, counts };
+}

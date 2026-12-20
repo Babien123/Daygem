@@ -26,6 +26,15 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Browsers that force dark pages look for a dark theme of the site's own before they
+   recolour it. This is that theme: the same colours, declared for dark mode. */
+@media (prefers-color-scheme: dark) {
+  html {
+    color-scheme: dark;
+    background: var(--surface-0);
+  }
+}
+
 /* A faint top light so the page is not a flat black void. */
 body::before {
   content: "";

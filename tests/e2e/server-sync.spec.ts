@@ -32,7 +32,7 @@ test("a daily game creates a guest account and a counted attempt on the server",
     if (finishing) expect((await finishing).status()).toBe(200);
   }
   await expect(page.getByTestId("final-score")).toBeVisible();
-  await expect(page.getByTestId("live-rank")).toContainText(/#\d+/);
+  await expect(page.getByTestId("live-rank")).toContainText(/\d+(st|nd|rd|th) place/);
 
   // Asking to start again returns the same attempt, now counted: one attempt per game and day.
   const again = await page.request.post("/api/attempts", { data: start.request().postDataJSON() });

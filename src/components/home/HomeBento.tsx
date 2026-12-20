@@ -19,7 +19,11 @@ import { GROUP_SIZE, MOVE_ZONE, TIERS, toughestToday } from "@/platform/league";
 import { useDaily } from "@/platform/useDaily";
 import { useLeague, useStreak } from "@/platform/useSocial";
 import type { PlayableGame } from "@/platform/types";
-import { DailyTile } from "./DailyTile";
+import { TodayPhone } from "@/components/mobile/TodayPhone";
+import { usePhone } from "@/components/mobile/usePhone";
+import { useDayRanks } from "@/platform/day-ranks";
+import { DailyDeck, DailyDeckSkeleton } from "./DailyDeck";
+import { useDeckReveal } from "./useDeckReveal";
 import s from "./HomeBento.module.css";
 
 /** Popular free-play games: one memory, one reaction, one geography. */
@@ -29,6 +33,12 @@ const weekday = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString(
 
 /** The home page: one bento of today's three, the gem being forged, streak, league and popular games. */
 export function HomeBento() {
+  // Phones get their own one-screen layout (client only: the set itself is client-only too).
+  if (usePhone()) return <TodayPhone />;
+  return <Bento />;
+}
+
+function Bento() {
   const daily = useDaily();
   const results = useResults();
   const st = useStreak();
@@ -36,12 +46,25 @@ export function HomeBento() {
   const puzzle = daily?.puzzle;
   const tough = useMemo(() => (puzzle ? toughestToday(results.filter((r) => r.puzzle !== puzzle), puzzle) : null), [results, puzzle]);
   const gemInfo = useMemo(() => (puzzle ? todaysGem(results, puzzle) : null), [results, puzzle]);
+  const doneIds = useMemo(() => (daily ? daily.slots.filter((x) => x.state === "done" && x.game).map((x) => x.game!.id) : []), [daily]);
+  const ranks = useDayRanks(puzzle, doneIds);
+  const { reveal, shards: shownShards, landed } = useDeckReveal(daily, gemInfo?.gem.glow ?? "#8b7cf6");
   const popular = POPULAR_IDS.map((ids) => ids.map((id) => gameById(id)).find((g): g is PlayableGame => !!g && g.status === "live")).filter((g) => !!g);
 
   if (!daily || !gemInfo) {
     return (
       <div className={`${s.bento} ${s.loading}`} aria-busy>
-        <div className={`${s.tile} ${s.day} skeleton`} style={{ minHeight: 380 }} />
+        <div className={`${s.tile} ${s.day}`} style={{ minHeight: 380 }}>
+          <div className={s.dayHead}>
+            <div>
+              <div className="eyebrow">Daily Set</div>
+              <div className={s.title}>Today&apos;s three</div>
+            </div>
+          </div>
+          <div className={s.cards}>
+            <DailyDeckSkeleton layout="fan" />
+          </div>
+        </div>
         <div className={`${s.tile} ${s.gem} skeleton`} />
         <div className={`${s.tile} ${s.stats} skeleton`} />
       </div>
@@ -50,10 +73,8 @@ export function HomeBento() {
 
   const allDone = daily.playableCount > 0 && daily.completed === daily.playableCount;
   const title = allDone ? "Today's set is done." : daily.theme ? `${categoryById(daily.theme).label} day` : "Today's three";
-  const nextIdx = daily.slots.find((x) => x.state === "open")?.index;
-  const flag = (id: string | undefined) => (tough && id === tough.gameId && daily.slots.some((x) => x.state === "open") ? "Toughest today" : undefined);
   const { gem, collected } = gemInfo;
-  const shards = collected ? 3 : Math.min(3, daily.completed);
+  const shards = collected && !reveal ? 3 : shownShards;
   const left = daily.playableCount - daily.completed;
 
   // League: top five, plus you if you're further down.
@@ -88,9 +109,7 @@ export function HomeBento() {
           </div>
         )}
         <div className={s.cards}>
-          {daily.slots.map((slot) => (
-            <DailyTile key={slot.index} slot={slot} next={slot.index === nextIdx} flag={flag(slot.game?.id)} />
-          ))}
+          <DailyDeck slots={daily.slots} layout="fan" ranks={ranks} reveal={reveal} tough={tough?.gameId ?? null} gemGlow={gem.glow} />
         </div>
         {/* Mobile: the gem progress lives inside the today card. */}
         <Link href="/profile#gems" className={s.mProg}>
@@ -130,7 +149,7 @@ export function HomeBento() {
         </span>
         <span className={s.shardRow} aria-hidden>
           {[0, 1, 2].map((i) => (
-            <i key={i} data-on={i < shards || undefined} />
+            <i key={i} data-on={i < shards || undefined} data-shard-slot={i + 1} data-landed={landed === i + 1 || undefined} />
           ))}
         </span>
       </Link>

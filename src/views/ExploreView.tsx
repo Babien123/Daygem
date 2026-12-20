@@ -1,4 +1,5 @@
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
+import { GameArt } from "@/components/platform/GameArt";
 import { GameCard } from "@/components/platform/GameCard";
 import { CATALOG } from "@/games/registry";
 import Link from "next/link";
@@ -44,8 +45,39 @@ export function ExploreView({ category }: { category?: string }) {
 
       {games.length === 0 && <p className={s.empty}>{fresh ? "No new games right now. Check back soon." : "No games in this category yet. It is on the roadmap."}</p>}
 
+      {/* Phones, all categories: one swipeable shelf per category instead of a 78-card column. */}
+      {!active && (
+        <div className={s.shelves}>
+          {CATEGORIES.map((c) => {
+            const list = live.filter((g) => g.category === c.id);
+            if (!list.length) return null;
+            return (
+              <section key={c.id} className={s.shelf} style={{ ["--c" as string]: `var(--cat-${c.id})` }} aria-label={c.label}>
+                <Link href={categoryHref(c.id)} className={s.shelfHead}>
+                  <CategoryGlyph category={c.id} size={18} />
+                  <b>{c.label}</b>
+                  <span className="num">{list.length}</span>
+                  <span aria-hidden className={s.shelfMore}>→</span>
+                </Link>
+                <div className={s.shelfRow}>
+                  {list.map((g) => (
+                    <Link key={g.id} href={`/play/${g.id}?mode=practice`} className={s.tile}>
+                      <span className={s.tileArt}>
+                        <GameArt id={g.id} category={g.category} Cover={g.status === "live" ? g.Cover : undefined} bare />
+                      </span>
+                      <b>{g.title}</b>
+                      <small>{g.tagline}</small>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
+
       {live.length > 0 && (
-        <section className={s.group}>
+        <section className={`${s.group} ${active ? "" : s.wide}`}>
           <h2 className={s.groupTitle}>Play now</h2>
           <div className={s.grid}>
             {live.map((g) => (

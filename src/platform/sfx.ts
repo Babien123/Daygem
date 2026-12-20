@@ -332,6 +332,32 @@ export const sfx = {
     for (let i = 0; i < 8; i++) note({ f: lad(4 + ((i * 3) % 6)) * 2, at: 0.42 + i * 0.045, dur: 0.14, gain: 0.04, type: "sine" });
     buzz([20, 40, 20, 40, 20, 40, 90]);
   },
+  /** A shard condensing out of light: a soft rising breath. */
+  gemBorn() {
+    noise({ dur: 0.45, gain: 0.03, from: 900, to: 5200, q: 2.4 });
+    note({ f: lad(4), to: lad(7), dur: 0.4, gain: 0.03, type: "sine", attack: 0.12 });
+  },
+  /** A shard locking into the gem: a click, then one note in that stone's own key (k = which gem). */
+  gemLock(k = 0) {
+    noise({ dur: 0.04, gain: 0.12, from: 2600, to: 900, q: 0.8 });
+    note({ f: lad(2 + (k % 5)), at: 0.02, dur: 0.6, gain: 0.11, type: "triangle" });
+    note({ f: lad(2 + (k % 5)) * 2, at: 0.02, dur: 0.9, gain: 0.04, type: "sine" });
+  },
+  /** The three shards charging before they close: a tone that climbs, with two quickening pulses. */
+  gemCharge(k = 0) {
+    note({ f: lad(k % 5) / 2, to: lad(k % 5) * 1.5, dur: 0.95, gain: 0.06, type: "sine", attack: 0.2 });
+    note({ f: lad(2 + (k % 5)), at: 0.2, dur: 0.16, gain: 0.05, type: "triangle" });
+    note({ f: lad(4 + (k % 5)), at: 0.5, dur: 0.14, gain: 0.06, type: "triangle" });
+  },
+  /** The gem fusing: a deep clang with a glittering chord over it. */
+  gemFuse(k = 0) {
+    const root = 2 + (k % 5);
+    note({ f: lad(root) / 4, dur: 1.3, gain: 0.2, type: "sine", attack: 0.004 });
+    note({ f: lad(root) / 2, dur: 0.9, gain: 0.1, type: "triangle", attack: 0.004 });
+    noise({ dur: 0.18, gain: 0.1, from: 3200, to: 500, q: 0.7 });
+    [0, 2, 4, 7].forEach((d, i) => note({ f: lad(Math.min(9, root + d)) * (i === 3 ? 1 : 1), at: 0.05 + i * 0.045, dur: 1.1, gain: 0.07, type: "triangle" }));
+    for (let i = 0; i < 7; i++) note({ f: lad(4 + ((i * 3) % 6)) * 2, at: 0.2 + i * 0.07, dur: 0.2, gain: 0.035, type: "sine" });
+  },
   /** A slider moving; t is its position 0..1. */
   slide(t: number) {
     note({ f: 500 + 700 * t, dur: 0.025, gain: 0.04, type: "triangle", attack: 0.002 });

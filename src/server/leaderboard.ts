@@ -2,11 +2,11 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { gameById } from "@/games/registry";
 import { gamesForPuzzle } from "@/platform/schedule";
 import { loadPicks } from "./daily-picks";
-import { puzzlesOfWeek } from "@/platform/theme";
+import { dateKeyForPuzzle, puzzlesOfWeek } from "@/platform/theme";
 import { cleanName, isBlockedName } from "@/platform/names";
 import type { Db } from "./db/client";
 import { attempt, profile } from "./db/schema";
-import { dayTotals, pageOf, rank, weekTotals, type GameRow } from "./ranking";
+import { dayTotals, histogram, median, neighbours, pageOf, rank, weekTotals, type GameRow, type Histogram } from "./ranking";
 import { livePuzzles } from "./rules";
 
 export type Board = "daily" | "game" | "weekly";
@@ -31,6 +31,51 @@ export interface BoardResponse {
   top: BoardRow[];
   around: BoardRow[];
   me: BoardRow | null;
+  /**
+   * One game's board only, for the results screen: the rows right around you (names and scores, as
+   * on the public board), a coarse histogram of every player's score, the median and best score, and
+   * how many runs of the game were played that day in any mode.
+   */
+  near?: BoardRow[];
+  dist?: Histogram | null;
+  median?: number | null;
+  best?: number | null;
+  runs?: number | null;
+}
+
+/** Buckets in the score histogram. Coarse on purpose: a shape, not anyone's score. */
+export const DIST_BUCKETS = 30;
+
+/**
+ * Every finished run of a game on a puzzle's day: counted or flagged dailies, plus practice and ghost
+ * runs that finished on that calendar day (UTC). Cached for a few seconds, since every finisher asks.
+ */
+const runsCache = new Map<string, { at: number; n: number }>();
+const RUNS_TTL_MS = 15_000;
+export async function runsPlayed(db: Db, puzzle: number, gameId: string, now = new Date()): Promise<number | null> {
+  const key = `${puzzle}:${gameId}`;
+  const hit = runsCache.get(key);
+  if (hit && now.getTime() - hit.at < RUNS_TTL_MS && now.getTime() >= hit.at) return hit.n;
+  try {
+    const dayStart = new Date(`${dateKeyForPuzzle(puzzle)}T00:00:00Z`);
+    const dayEnd = new Date(dayStart.getTime() + 86_400_000);
+    const [{ n } = { n: 0 }] = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(attempt)
+      .where(
+        and(
+          eq(attempt.gameId, gameId),
+          sql`${attempt.score} is not null`,
+          sql`${attempt.finishedAt} is not null`,
+          sql`((${attempt.mode} = 'daily' and ${attempt.puzzle} = ${puzzle} and ${attempt.status} <> 'imported') or (${attempt.mode} <> 'daily' and ${attempt.finishedAt} >= ${dayStart} and ${attempt.finishedAt} < ${dayEnd}))`,
+        ),
+      );
+    if (runsCache.size > 500) runsCache.clear();
+    runsCache.set(key, { at: now.getTime(), n });
+    return n;
+  } catch {
+    return null;
+  }
 }
 
 type Failure = { error: string; status: number };
@@ -98,7 +143,8 @@ export async function leaderboard(
 
   const ranked = rank(entries);
   const view = pageOf(ranked, userId);
-  const shown = [...view.top, ...view.around, ...(view.me ? [view.me] : [])];
+  const near = board === "game" ? neighbours(ranked, userId) : [];
+  const shown = [...view.top, ...view.around, ...(view.me ? [view.me] : []), ...near];
   const ids = [...new Set(shown.map((r) => r.userId))];
   const names = new Map<string, string>();
   if (ids.length) {
@@ -114,6 +160,12 @@ export async function leaderboard(
     ...(r.userId === userId ? { you: true as const } : {}),
   });
 
+  const scores = ranked.map((r) => r.score);
+  const crowd =
+    board === "game" && gameId
+      ? { near: near.map(out), dist: histogram(scores, DIST_BUCKETS), median: median(scores), best: scores.length ? Math.max(...scores) : null, runs: await runsPlayed(db, puzzle, gameId, now) }
+      : null;
+
   return {
     board,
     puzzle,
@@ -124,6 +176,7 @@ export async function leaderboard(
     top: view.top.map(out),
     around: view.around.map(out),
     me: view.me ? out(view.me) : null,
+    ...(crowd ?? {}),
   };
 }
 

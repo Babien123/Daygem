@@ -22,6 +22,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#09090b",
+  // The site is dark by design. Saying so in a meta tag stops phone browsers that
+  // "force dark" pages (Samsung Internet, Chrome's auto dark theme, in-app tabs)
+  // from darkening it a second time, which crushed every colour towards black.
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
