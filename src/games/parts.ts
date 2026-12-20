@@ -372,3 +372,11 @@ export const HiddenCover = lazyPart(() => import("./hidden/Cover"), "HiddenCover
 export const HiddenGame = lazyPart(() => import("./hidden/HiddenGame"), "HiddenGame");
 export const DialsCover = lazyPart(() => import("./dials/Cover"), "DialsCover");
 export const DialsGame = lazyPart(() => import("./dials/DialsGame"), "DialsGame");
+export const CheckoutCover = lazyPart(() => import("./checkout/Cover"), "CheckoutCover");
+export const CheckoutGame = lazyPart(() => import("./checkout/CheckoutGame"), "CheckoutGame");
+export const SlicesCover = lazyPart(() => import("./slices/Cover"), "SlicesCover");
+export const SlicesGame = lazyPart(() => import("./slices/SlicesGame"), "SlicesGame");
+export const OdometerCover = lazyPart(() => import("./odometer/Cover"), "OdometerCover");
+export const OdometerGame = lazyPart(() => import("./odometer/OdometerGame"), "OdometerGame");
+export const SteppingCover = lazyPart(() => import("./stepping/Cover"), "SteppingCover");
+export const SteppingGame = lazyPart(() => import("./stepping/SteppingGame"), "SteppingGame");

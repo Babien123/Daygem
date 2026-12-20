@@ -363,6 +363,14 @@ import {
   HiddenGame,
   DialsCover,
   DialsGame,
+  CheckoutCover,
+  CheckoutGame,
+  SlicesCover,
+  SlicesGame,
+  OdometerCover,
+  OdometerGame,
+  SteppingCover,
+  SteppingGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -553,6 +561,10 @@ import { chainMeta } from "./chain/meta";
 import { tumbleMeta } from "./tumble/meta";
 import { hiddenMeta } from "./hidden/meta";
 import { dialsMeta } from "./dials/meta";
+import { checkoutMeta } from "./checkout/meta";
+import { slicesMeta } from "./slices/meta";
+import { odometerMeta } from "./odometer/meta";
+import { steppingMeta } from "./stepping/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -743,6 +755,10 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...tumbleMeta, status: "live", View: TumbleGame, Cover: TumbleCover },
   { ...hiddenMeta, status: "live", View: HiddenGame, Cover: HiddenCover },
   { ...dialsMeta, status: "live", View: DialsGame, Cover: DialsCover },
+  { ...checkoutMeta, status: "live", View: CheckoutGame, Cover: CheckoutCover },
+  { ...slicesMeta, status: "live", View: SlicesGame, Cover: SlicesCover },
+  { ...odometerMeta, status: "live", View: OdometerGame, Cover: OdometerCover },
+  { ...steppingMeta, status: "live", View: SteppingGame, Cover: SteppingCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
