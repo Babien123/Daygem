@@ -285,6 +285,16 @@ import {
   FlippedGame,
   LandlockedCover,
   LandlockedGame,
+  GrappleCover,
+  GrappleGame,
+  BounceCover,
+  BounceGame,
+  TiltCover,
+  TiltGame,
+  LanternCover,
+  LanternGame,
+  HerdCover,
+  HerdGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -436,6 +446,11 @@ import { flutterMeta } from "./flutter/meta";
 import { shatterMeta } from "./shatter/meta";
 import { puttMeta } from "./putt/meta";
 import { stickMeta } from "./stick/meta";
+import { grappleMeta } from "./grapple/meta";
+import { bounceMeta } from "./bounce/meta";
+import { tiltMeta } from "./tilt/meta";
+import { lanternMeta } from "./lantern/meta";
+import { herdMeta } from "./herd/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -587,6 +602,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...noteCountMeta, status: "live", View: NoteCountGame, Cover: NoteCountCover },
   { ...rushDragMeta, status: "live", View: RushDragGame, Cover: RushDragCover },
   { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
+  { ...grappleMeta, status: "live", View: GrappleGame, Cover: GrappleCover },
+  { ...bounceMeta, status: "live", View: BounceGame, Cover: BounceCover },
+  { ...tiltMeta, status: "live", View: TiltGame, Cover: TiltCover },
+  { ...lanternMeta, status: "live", View: LanternGame, Cover: LanternCover },
+  { ...herdMeta, status: "live", View: HerdGame, Cover: HerdCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
