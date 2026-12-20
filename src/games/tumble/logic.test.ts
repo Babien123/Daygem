@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Board, clear, COLS, createTumble, drop, dropInterval, dropTimes, filled, findWord, isTumbleWord, positions, ROWS, scoreWord, START_ROWS, streakAt, surviveBonus, touching, TIME_MS } from "./logic";
+import { type Board, clear, COLS, createTumble, drop, dropInterval, dropTimes, filled, findWord, hasWord, isTumbleWord, rescue, positions, ROWS, scoreWord, START_ROWS, streakAt, surviveBonus, touching, TIME_MS } from "./logic";
 
 describe("tumble", () => {
   it("starts with a playable well", () => {
@@ -67,5 +67,31 @@ describe("tumble", () => {
     expect(streakAt(f, 11_000)).toBe(0);
     expect(surviveBonus(b)).toBe(150 + 10 * (COLS * ROWS - 3));
     expect(isTumbleWord("CUMS")).toBe(false);
+  });
+  it("rescue always leaves a word to find, even after big clears", () => {
+    expect(rescue(createTumble("x").initial, 500)).toBeNull();
+    for (let s = 0; s < 300; s++) {
+      let board: Board = createTumble(`r${s}`).initial;
+      let id = 1000;
+      for (let k = 0; k < 8; k++) {
+        const w = findWord(board)!;
+        expect(w, `seed ${s} step ${k}`).not.toBeNull();
+        board = clear(board, new Set(w));
+        const r = rescue(board, id);
+        if (r) {
+          id += r.ids.length;
+          expect(filled(r.board)).toBe(filled(board) + r.ids.length);
+          board = r.board;
+        }
+        expect(hasWord(board), `seed ${s} step ${k}`).toBe(true);
+      }
+    }
+    // An empty well gets a whole word.
+    const empty: Board = Array.from({ length: COLS }, () => []);
+    for (let n = 0; n < 10; n++) {
+      const r = rescue(empty, n)!;
+      expect(r.ids.length).toBe(3);
+      expect(hasWord(r.board)).toBe(true);
+    }
   });
 });

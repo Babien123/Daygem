@@ -21,6 +21,7 @@ import {
   findWord,
   isTumbleWord,
   positions,
+  rescue,
   ROWS,
   scoreWord,
   streakAt,
@@ -136,7 +137,14 @@ export function TumbleGame({ seed, onFinish }: GameViewProps) {
     const cx = cs.reduce((t, c) => t + c.col + 0.5, 0) / cs.length;
     const cy = cs.reduce((t, c) => t + c.row + 0.5, 0) / cs.length;
     burst({ x: (cx / COLS) * 100, y: 100 - (cy / ROWS) * 100, tone: w.length >= 5 ? "great" : "good", sparks: 8 + w.length * 2, spread: 40 + w.length * 10, label: `+${f.points}` });
-    setBoard(clear(boardRef.current, new Set(p)));
+    const cleared = clear(boardRef.current, new Set(p));
+    // A big clear can leave letters that spell nothing: top the well up so there is always a word to find.
+    const saved = rescue(cleared, nextId.current + 1);
+    if (saved) {
+      nextId.current += saved.ids.length;
+      setNewIds(new Set(saved.ids));
+    }
+    setBoard(saved?.board ?? cleared);
     setPath([]);
     setFlash({ n: performance.now(), kind: "good", text: w });
     sfx.thud();
@@ -174,8 +182,10 @@ export function TumbleGame({ seed, onFinish }: GameViewProps) {
 
   const onDown = (e: React.PointerEvent) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    const id = tileAt(e.clientX, e.clientY, false);
-    if (id === null) return;
+    // Prefer the tile actually under the finger (it may still be falling), else the grid cell.
+    const hit = (e.target as HTMLElement).closest?.("[data-id]")?.getAttribute("data-id");
+    const id = hit ? Number(hit) : tileAt(e.clientX, e.clientY, false);
+    if (id === null || !positions(boardRef.current).has(id)) return;
     e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     press(id);
