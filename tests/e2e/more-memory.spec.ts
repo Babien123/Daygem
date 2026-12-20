@@ -93,7 +93,13 @@ test("Floorplan: put everything back, one wrong room", async ({ page, isMobile }
     const rooms = await page.getByTestId("floorplan-room").count();
     const room = n === 2 ? (answer + 1) % rooms : answer;
     await page.locator(`[data-testid="floorplan-room"][data-room="${room}"]`).click();
-    if (n === 2) await expect(game.locator('[data-state="wrong"]')).toHaveCount(1);
+    if (n === 2) {
+      // Exactly one room is marked wrong (the tapped one) and the real room is shown.
+      await expect(game.locator('[data-testid="floorplan-room"][data-state="wrong"]')).toHaveCount(1);
+      await expect(game.locator(`[data-testid="floorplan-room"][data-room="${room}"]`)).toHaveAttribute("data-state", "wrong");
+      await expect(game.locator(`[data-testid="floorplan-room"][data-room="${answer}"]`)).toHaveAttribute("data-state", "answer");
+      await expect(page.getByText(/It was here|where it was first/)).toBeVisible();
+    }
     if (n === 5) await shot(page, "floorplan-find", isMobile);
     n++;
     await phaseOf(game, /^(feedback|done)$/);
