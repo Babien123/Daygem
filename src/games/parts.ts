@@ -294,3 +294,13 @@ export const RushDragCover = lazyPart(() => import("./rushdrag/Cover"), "RushDra
 export const RushDragGame = lazyPart(() => import("./rushdrag/RushDragGame"), "RushDragGame");
 export const OddBeatCover = lazyPart(() => import("./oddbeat/Cover"), "OddBeatCover");
 export const OddBeatGame = lazyPart(() => import("./oddbeat/OddBeatGame"), "OddBeatGame");
+export const WeaveCover = lazyPart(() => import("./weave/Cover"), "WeaveCover");
+export const WeaveGame = lazyPart(() => import("./weave/WeaveGame"), "WeaveGame");
+export const ChainCover = lazyPart(() => import("./chain/Cover"), "ChainCover");
+export const ChainGame = lazyPart(() => import("./chain/ChainGame"), "ChainGame");
+export const TumbleCover = lazyPart(() => import("./tumble/Cover"), "TumbleCover");
+export const TumbleGame = lazyPart(() => import("./tumble/TumbleGame"), "TumbleGame");
+export const HiddenCover = lazyPart(() => import("./hidden/Cover"), "HiddenCover");
+export const HiddenGame = lazyPart(() => import("./hidden/HiddenGame"), "HiddenGame");
+export const DialsCover = lazyPart(() => import("./dials/Cover"), "DialsCover");
+export const DialsGame = lazyPart(() => import("./dials/DialsGame"), "DialsGame");
