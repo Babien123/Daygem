@@ -61,16 +61,43 @@
 .note { color: var(--text-3); font-size: var(--text-sm); margin: 0; max-width: 70ch; }
 
 @media (max-width: 640px) {
-  .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: var(--space-4); padding: var(--space-4) var(--space-2); }
-  /* Four across is narrow: names must never run into each other. */
-  .tile { min-width: 0; }
-  .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
-  .meta { font-size: 10.5px; }
-  .tile > span[data-gem] { width: 62px !important; height: 62px !important; }
-  .case { padding: var(--space-3); }
+  .wrap { gap: 12px; }
+  .summary { gap: 8px; }
+  .stat { flex-direction: row; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-1); background: var(--surface-1); }
+  .stat b { font-size: 16px; }
+  .stat span { font-size: 9.5px; }
+  /* One lit shelf you swipe along: the stones stay big instead of shrinking to fit four across. */
+  .shelf {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 96px; grid-template-columns: none; gap: 4px;
+    overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+    padding: 22px 10px 14px; scroll-padding: 0 10px;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 30%),
+      linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0, rgba(255, 255, 255, 0.05) 1px, transparent 1px) bottom / 100% 40% no-repeat local,
+      #0f0e14;
+  }
+  .shelf::-webkit-scrollbar { display: none; }
+  .tile { min-width: 0; scroll-snap-align: start; }
+  .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .meta { font-size: 10.5px; white-space: nowrap; }
+  .tile > span[data-gem] { width: 76px !important; height: 76px !important; }
+  .case { padding: 14px 12px 12px; }
   .cal { gap: 4px; }
-  .cell { border-radius: 8px; }
+  .cell { border-radius: 9px; }
   .cell em { font-size: 8px; top: 2px; left: 4px; }
   .legend { display: none; }
+  .odds { padding: 0 16px 14px; }
+  .odds[data-closed] { padding-bottom: 0; }
+  .odds[data-closed] ul, .odds[data-closed] p { display: none; }
+  .oddsToggle { appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 0; border: 0; background: none; color: var(--text-3); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .oddsPeek { display: flex; margin-left: auto; }
+  .oddsPeek > span { margin-left: -5px; }
+  .oddsToggle svg { flex: none; transition: transform 160ms var(--ease-out); }
+  .oddsToggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .oddsToggle[aria-expanded="true"] .oddsPeek { visibility: hidden; }
+  .odds ul { margin-top: 2px; }
+  /* What you own comes first on the shelf. */
+  .tile:not([data-have]) { order: 1; }
+  .note { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .tile { animation: none; } }

@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { GemImage } from "@/components/gem/GemImage";
+import { StrengthBars } from "@/components/mobile/StrengthBars";
+import { usePhone } from "@/components/mobile/usePhone";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
@@ -15,6 +18,8 @@ import { TIERS } from "@/platform/league";
 import { NAME_NOT_ALLOWED, setName } from "@/platform/player";
 import { bestScore, resultsStore } from "@/platform/results-store";
 import { daysLeft, seasonByNumber } from "@/platform/seasons";
+import { gemCollection, todaysGem } from "@/platform/gems";
+import { ordinal } from "@/platform/rank";
 import { fmt } from "@/platform/share";
 import { useAchievements, useLeague, useStreak } from "@/platform/useSocial";
 import { SERVER_SYNC } from "@/platform/server-sync";
@@ -36,13 +41,14 @@ export function ProfileView() {
   const [draft, setDraft] = useState<string | null>(null);
   const [nameErr, setNameErr] = useState(false);
   const [allRecords, setAllRecords] = useState(false);
+  const phone = usePhone();
 
   if (!today || !ach || !streak) return <div className={`skeleton ${s.sk}`} />;
 
   const dailies = results.filter((r) => r.mode === "daily");
   const puzzles = new Set(dailies.map((r) => r.puzzle));
   const bestDaily = Math.max(0, ...[...puzzles].map((p) => dailies.filter((r) => r.puzzle === p).reduce((a, r) => a + r.score, 0)));
-  const recent = [...results].reverse().slice(0, 8);
+  const recent = [...results].reverse();
   const title = (id: string) => CATALOG.find((g) => g.id === id)?.title ?? id;
   const { season, seasonal, permanent } = ach;
   const seasonDone = seasonal.filter((a) => a.done).length;
@@ -54,32 +60,35 @@ export function ProfileView() {
   const perfectGames = new Set(perfect.map((r) => r.gameId));
   const past = season.number > 1 ? Array.from({ length: season.number - 1 }, (_, i) => seasonByNumber(i + 1)) : [];
 
-  return (
-    <div className={s.wrap}>
-      <header className={s.head}>
-        <h1 className="sr-only">Your profile</h1>
-        <div className={s.avatar} aria-hidden>
-          {player.name ? <span className={s.initial}>{player.name.slice(0, 1).toUpperCase()}</span> : <Icon />}
-        </div>
-        <div className={s.who}>
-          <input
-            className={s.nameInput}
-            value={draft ?? player.name}
-            placeholder="Guest player"
-            aria-label="Display name"
-            maxLength={18}
-            onChange={(e) => setDraft(e.target.value)}
-            onBlur={() => {
-              if (draft !== null) setNameErr(!setName(draft));
-              setDraft(null);
-            }}
-            onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-            data-testid="profile-name"
-          />
-          {nameErr && <div className={s.nameErr}>{NAME_NOT_ALLOWED}</div>}
-          <div className={s.sub}>
-            <Badge tone="neutral">Playing on this device</Badge>
-            {league && (
+  const all = [...seasonal, ...permanent];
+  const achDone = all.filter((a) => a.done).length;
+  const RECORDS = phone ? 5 : 10;
+  const gems = gemCollection(results);
+  const latest = gems.all[gems.all.length - 1];
+  const heroGem = latest?.gem ?? todaysGem(results, today.puzzle).gem;
+
+  const nameField = (
+    <>
+      <input
+        className={s.nameInput}
+        value={draft ?? player.name}
+        placeholder="Guest player"
+        aria-label="Display name"
+        maxLength={18}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => {
+          if (draft !== null) setNameErr(!setName(draft));
+          setDraft(null);
+        }}
+        onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+        data-testid="profile-name"
+      />
+      {nameErr && <div className={s.nameErr}>{NAME_NOT_ALLOWED}</div>}
+    </>
+  );
+  const chips = (
+    <>
+            {league && !phone && (
               <Link href="/leagues" className={s.tierLink}>
                 {TIERS[league.tier]} league{league.you.daysPlayed ? ` · #${league.you.rank}` : ""}
               </Link>
@@ -98,6 +107,71 @@ export function ProfileView() {
                 <Sparkle /> Perfect <span className="num">× {perfect.length}</span>
               </a>
             )}
+    </>
+  );
+
+  return (
+    <div className={s.wrap} data-phone={phone || undefined} data-testid="profile">
+      {phone ? (
+        <>
+          <header className={s.hero} style={{ ["--glow" as string]: heroGem.glow }} data-testid="you-hero">
+            <h1 className="sr-only">Your profile</h1>
+            <div className={s.heroTop}>
+              <div className={s.avatar} aria-hidden>
+                {player.name ? <span className={s.initial}>{player.name.slice(0, 1).toUpperCase()}</span> : <Icon />}
+              </div>
+              <div className={s.who}>
+                {nameField}
+                {league ? (
+                  <Link href="/leagues" className={s.heroLine}>
+                    <b>{TIERS[league.tier]} league</b>
+                    {league.you.daysPlayed ? <> · {ordinal(league.you.rank)}</> : null} <span aria-hidden>›</span>
+                  </Link>
+                ) : (
+                  <div className={s.heroLine}>Playing on this device</div>
+                )}
+              </div>
+              <a href="#gems" className={s.heroGem} aria-label={latest ? `Your latest Daygem: ${heroGem.name}` : "Your Daygems"}>
+                <GemImage gem={heroGem} shards={latest ? 3 : 0} size={76} flawless={latest?.flawless} />
+              </a>
+            </div>
+            <div className={s.sub}>{chips}</div>
+            <dl className={s.heroStats}>
+              <div>
+                <dd className="num">{puzzles.size}</dd>
+                <dt>{puzzles.size === 1 ? "Day played" : "Days played"}</dt>
+              </div>
+              <div>
+                <dd className="num">{bestDaily.toLocaleString("en-US")}</dd>
+                <dt>Best day</dt>
+              </div>
+              <div>
+                <dd className="num">{results.length}</dd>
+                <dt>Games</dt>
+              </div>
+              <div>
+                <dd className="num">
+                  {achDone}
+                  <small>/{all.length}</small>
+                </dd>
+                <dt>Badges</dt>
+              </div>
+            </dl>
+          </header>
+          <StreakCard compact />
+        </>
+      ) : (
+        <>
+      <header className={s.head}>
+        <h1 className="sr-only">Your profile</h1>
+        <div className={s.avatar} aria-hidden>
+          {player.name ? <span className={s.initial}>{player.name.slice(0, 1).toUpperCase()}</span> : <Icon />}
+        </div>
+        <div className={s.who}>
+          {nameField}
+          <div className={s.sub}>
+            <Badge tone="neutral">Playing on this device</Badge>
+            {chips}
           </div>
         </div>
       </header>
@@ -106,11 +180,13 @@ export function ProfileView() {
         <StreakCard />
         <div className={s.stats}>
           <Stat label="Daily Sets" value={puzzles.size} hint="days played" />
-          <Stat label="Best day" value={bestDaily} hint="Daily Set total" />
+          <Stat label="Best day" value={bestDaily.toLocaleString("en-US")} hint="Daily Set total" />
           <Stat label="Games played" value={results.length} hint="all modes" />
-          <Stat label="Achievements" value={[...seasonal, ...permanent].filter((a) => a.done).length} hint={`of ${seasonal.length + permanent.length}`} />
+          <Stat label="Achievements" value={achDone} hint={`of ${all.length}`} />
         </div>
       </div>
+        </>
+      )}
 
       {SERVER_SYNC && <AccountCard />}
 
@@ -122,12 +198,15 @@ export function ProfileView() {
       <div className={s.duo}>
         <section className={s.section}>
           <h2 className={s.h2}>Your strengths</h2>
-          <StrengthRadar results={results} />
+          {phone ? <StrengthBars results={results} /> : <StrengthRadar results={results} />}
         </section>
-        <section className={s.section}>
-          <h2 className={s.h2}>Days played</h2>
-          <PlayCalendar results={results} today={today.puzzle} streak={streak} />
-        </section>
+        {/* On a phone the streak week and the month's display case already show your days. */}
+        {!phone && (
+          <section className={s.section}>
+            <h2 className={s.h2}>Days played</h2>
+            <PlayCalendar results={results} today={today.puzzle} streak={streak} />
+          </section>
+        )}
       </div>
 
       {closestLocked([...seasonal, ...permanent]).length > 0 && (
@@ -169,7 +248,14 @@ export function ProfileView() {
       </section>
 
       <section className={s.section}>
-        <h2 className={s.h2}>Milestones</h2>
+        <div className={s.recHead}>
+          <h2 className={s.h2}>Milestones</h2>
+          {phone && (
+            <span className={s.muted}>
+              {permanent.filter((a) => a.done).length} of {permanent.length}
+            </span>
+          )}
+        </div>
         <div className={s.achGrid}>
           {permanent.map((a) => (
             <AchievementTile key={a.id} a={a} color="#cfcfd8" />
@@ -197,7 +283,7 @@ export function ProfileView() {
           <p className={s.muted}>Your best score in each game will collect here.</p>
         ) : (
           <div className={s.records}>
-            {(allRecords ? played : played.slice(0, 10)).map(({ g, best, plays }) => (
+            {(allRecords ? played : played.slice(0, RECORDS)).map(({ g, best, plays }) => (
               <Link key={g.id} href={`/play/${g.id}?mode=practice`} className={s.record}>
                 <CategoryGlyph category={g.category} size={16} />
                 <span className={s.recName}>
@@ -216,7 +302,7 @@ export function ProfileView() {
             ))}
           </div>
         )}
-        {played.length > 10 && (
+        {played.length > RECORDS && (
           <button type="button" className={s.more} onClick={() => setAllRecords((v) => !v)}>
             {allRecords ? "Show fewer" : `Show all ${played.length}`}
           </button>
@@ -242,7 +328,7 @@ export function ProfileView() {
           />
         ) : (
           <div className={s.history}>
-            {recent.map((r) => (
+            {recent.slice(0, phone ? 5 : 8).map((r) => (
               <div key={r.finishedAt + r.gameId} className={s.hrow}>
                 <span className={s.hname}>
                   {title(r.gameId)}
