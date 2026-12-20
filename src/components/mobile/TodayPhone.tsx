@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { DailyDeck, DailyDeckSkeleton, DeckDots } from "@/components/home/DailyDeck";
 import { GemSocket } from "@/components/home/GemSocket";
+import { NewShelf } from "@/components/home/NewShelf";
 import { WeekGems } from "@/components/home/WeekGems";
 import { useYesterdayCard } from "@/components/home/YesterdayCard";
 import { useDeckReveal } from "@/components/home/useDeckReveal";
@@ -164,6 +165,8 @@ export function TodayPhone() {
         <StreakRisk />
         <ReportTeaser />
       </div>
+
+      <NewShelf variant="phone" />
 
       <section className={s.section} aria-labelledby="free-heading" data-testid="free-play">
         <div className={s.sectionHead}>
