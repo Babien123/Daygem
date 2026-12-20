@@ -1,0 +1,28 @@
+.svg { display: block; width: 100%; height: auto; max-height: 52dvh; overflow: visible; }
+.gear { animation: pop 380ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
+@keyframes pop { from { opacity: 0; transform-origin: 0 0; scale: 0.6; } }
+.body { fill: #3b414b; stroke: #0b0c10; stroke-width: 0.7; stroke-linejoin: round; }
+.inner { fill: #2b3038; stroke: #15171c; stroke-width: 0.5; }
+.spoke { fill: #3b414b; }
+.hub { fill: #8b929e; stroke: #0b0c10; stroke-width: 0.6; }
+.gear[data-role="driver"] .body { fill: #6f5fd9; }
+.gear[data-role="driver"] .inner { fill: #4a3fa3; }
+.gear[data-role="driver"] .spoke { fill: #6f5fd9; }
+.gear[data-role="target"] .body { fill: #e2b955; }
+.gear[data-role="target"] .inner { fill: #a7832f; }
+.gear[data-role="target"] .spoke { fill: #e2b955; }
+.spin { animation: spin var(--dur, 5s) linear infinite; transform-origin: 0 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.belt line { stroke: #c9a26b; stroke-width: 1.8; stroke-linecap: round; }
+.pulley { fill: #1b1d22; stroke: #c9a26b; stroke-width: 1.4; }
+.pulleyIn { fill: #2a2d34; }
+.arrow path { fill: none; stroke: #b9adff; stroke-width: 1.8; stroke-linecap: round; }
+.arrow polygon { fill: #b9adff; }
+.tag { fill: #fff; font: 700 5px var(--font-display, sans-serif); text-anchor: middle; pointer-events: none; }
+.ring { fill: none; stroke: #f0c866; stroke-width: 0.9; stroke-dasharray: 2.4 2; opacity: 0.85; pointer-events: none; animation: ring 2.4s ease-in-out infinite; }
+@keyframes ring { 50% { opacity: 0.35; } }
+.svg[data-jam] .train { animation: jam 160ms linear 6; }
+.svg[data-jam] .body { stroke: #e5675f; stroke-width: 1; }
+@keyframes jam { 25% { transform: translate(0.6px, -0.4px); } 75% { transform: translate(-0.6px, 0.4px); } }
+@media (min-width: 900px) and (min-height: 640px) { .svg { max-height: 62dvh; } }
+@media (prefers-reduced-motion: reduce) { .spin, .gear, .ring, .svg[data-jam] .train { animation: none; } }

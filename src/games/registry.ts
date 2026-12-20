@@ -125,6 +125,16 @@ import {
   RushDragGame,
   OddBeatCover,
   OddBeatGame,
+  GearsCover,
+  GearsGame,
+  InlayCover,
+  InlayGame,
+  CastCover,
+  CastGame,
+  SliceCover,
+  SliceGame,
+  RoverCover,
+  RoverGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -417,6 +427,11 @@ import { contourMeta } from "./contour/meta";
 import { noteCountMeta } from "./notecount/meta";
 import { rushDragMeta } from "./rushdrag/meta";
 import { oddBeatMeta } from "./oddbeat/meta";
+import { gearsMeta } from "./gears/meta";
+import { inlayMeta } from "./inlay/meta";
+import { castMeta } from "./cast/meta";
+import { sliceMeta } from "./slice/meta";
+import { roverMeta } from "./rover/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -587,6 +602,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...noteCountMeta, status: "live", View: NoteCountGame, Cover: NoteCountCover },
   { ...rushDragMeta, status: "live", View: RushDragGame, Cover: RushDragCover },
   { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
+  { ...gearsMeta, status: "live", View: GearsGame, Cover: GearsCover },
+  { ...inlayMeta, status: "live", View: InlayGame, Cover: InlayCover },
+  { ...castMeta, status: "live", View: CastGame, Cover: CastCover },
+  { ...sliceMeta, status: "live", View: SliceGame, Cover: SliceCover },
+  { ...roverMeta, status: "live", View: RoverGame, Cover: RoverCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
