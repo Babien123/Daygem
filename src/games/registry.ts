@@ -285,6 +285,16 @@ import {
   FlippedGame,
   LandlockedCover,
   LandlockedGame,
+  CampsiteCover,
+  CampsiteGame,
+  HaulCover,
+  HaulGame,
+  LamplightCover,
+  LamplightGame,
+  LiarsCover,
+  LiarsGame,
+  MirrorsCover,
+  MirrorsGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -436,6 +446,11 @@ import { flutterMeta } from "./flutter/meta";
 import { shatterMeta } from "./shatter/meta";
 import { puttMeta } from "./putt/meta";
 import { stickMeta } from "./stick/meta";
+import { campsiteMeta } from "./campsite/meta";
+import { haulMeta } from "./haul/meta";
+import { lamplightMeta } from "./lamplight/meta";
+import { liarsMeta } from "./liars/meta";
+import { mirrorsMeta } from "./mirrors/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -587,6 +602,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...noteCountMeta, status: "live", View: NoteCountGame, Cover: NoteCountCover },
   { ...rushDragMeta, status: "live", View: RushDragGame, Cover: RushDragCover },
   { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
+  { ...campsiteMeta, status: "live", View: CampsiteGame, Cover: CampsiteCover },
+  { ...lamplightMeta, status: "live", View: LamplightGame, Cover: LamplightCover },
+  { ...mirrorsMeta, status: "live", View: MirrorsGame, Cover: MirrorsCover },
+  { ...liarsMeta, status: "live", View: LiarsGame, Cover: LiarsCover },
+  { ...haulMeta, status: "live", View: HaulGame, Cover: HaulCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
