@@ -133,11 +133,13 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         ...(timeline ? { timeline } : {}),
         ...(mode === "ghost" && ghost ? { ghost: { name: ghost.name, score: ghost.score, puzzle: ghostPuzzle!, timeline: ghost.timeline } } : {}),
       };
+      const isPerfect = !!flawless && outcome.rounds.length >= 3;
+      if (isPerfect) result.perfect = true;
       if (resultsStore.save(result)) {
         if (result.mode === "daily") syncFinish(result);
         else syncPlay(result);
       }
-      if (flawless && outcome.rounds.length >= 3) {
+      if (isPerfect) {
         setPerfect(phase.seed);
         sfx.perfect();
         perfectTimer.current = window.setTimeout(() => setPhase({ name: "results", result, previousBest }), 1700);

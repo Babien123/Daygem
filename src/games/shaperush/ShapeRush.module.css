@@ -38,4 +38,7 @@
 @keyframes rise { from { transform: translateY(8px); opacity: 0; } }
 .opt[data-state="picked"] { animation: none; }
 @media (max-width: 640px) { .opt { min-height: 68px; font-size: var(--text-md); } }
+/* After a miss: where the country really is. */
+.answerMap { position: absolute; right: 10px; bottom: 10px; width: clamp(140px, 34%, 240px); z-index: 3; animation-duration: 260ms; }
+@media (max-width: 640px) { .answerMap { width: 46%; right: 6px; bottom: 6px; padding: 5px; } }
 @media (prefers-reduced-motion: reduce) { .shape, .shapeOut, .opt, .stage[data-frozen] { animation: none; } .shapeOut { display: none; } }

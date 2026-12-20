@@ -69,7 +69,7 @@
     scrollbar-width: none;
   }
   .shelfRow::-webkit-scrollbar { display: none; }
-  .tile { display: flex; flex-direction: column; gap: 3px; min-width: 0; scroll-snap-align: start; -webkit-tap-highlight-color: transparent; }
+  .tile { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; scroll-snap-align: start; -webkit-tap-highlight-color: transparent; }
   .tileArt {
     display: block;
     position: relative;

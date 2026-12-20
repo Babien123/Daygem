@@ -79,3 +79,16 @@
 @media (max-width: 760px) {
   .section > h2, .sectionTitle { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; }
 }
+/* "Perfect" badge: runs without a single miss. Lavender sparkle, brighter once Flawless is earned. */
+.perfectBadge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px;
+  font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.02em; text-decoration: none;
+  color: #e4dcff; background: color-mix(in oklab, var(--accent) 16%, transparent); border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+}
+.perfectBadge svg { color: #c9b8ff; filter: drop-shadow(0 0 4px color-mix(in oklab, var(--accent) 70%, transparent)); }
+.perfectBadge[data-earned] { background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 34%, transparent), color-mix(in oklab, var(--accent) 12%, transparent)); box-shadow: 0 0 18px -6px var(--accent); }
+.perfectBadge:hover { border-color: var(--accent); }
+.recName, .hname { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.recPerfect { color: #c9b8ff; display: inline-flex; }
+.hPerfect { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #d9ceff; padding: 1px 7px; border-radius: 999px; background: color-mix(in oklab, var(--accent) 14%, transparent); }
+.ach { scroll-margin-top: 90px; }

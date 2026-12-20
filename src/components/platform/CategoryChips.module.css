@@ -49,3 +49,8 @@
   .chip { height: 32px; padding: 0 11px; gap: 6px; font-size: 13px; }
   .wrap .chip:not([data-active]) :global(.num) { display: none; }
 }
+
+/* "New" filter in Explore: a small glowing dot so recently launched games are easy to find. */
+.newChip .newDot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-strong); box-shadow: 0 0 8px var(--accent); }
+.newChip[data-active] { border-color: var(--accent-line); background: color-mix(in oklab, var(--accent) 16%, var(--surface-2)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 14%, transparent); }
+.newChip[data-active] :global(.num) { color: var(--accent-strong); }
