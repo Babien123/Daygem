@@ -285,6 +285,14 @@ import {
   FlippedGame,
   LandlockedCover,
   LandlockedGame,
+  HunchCover,
+  HunchGame,
+  EpochsCover,
+  EpochsGame,
+  FormulaCover,
+  FormulaGame,
+  RollCallCover,
+  RollCallGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -436,6 +444,10 @@ import { flutterMeta } from "./flutter/meta";
 import { shatterMeta } from "./shatter/meta";
 import { puttMeta } from "./putt/meta";
 import { stickMeta } from "./stick/meta";
+import { hunchMeta } from "./hunch/meta";
+import { epochsMeta } from "./epochs/meta";
+import { formulaMeta } from "./formula/meta";
+import { rollCallMeta } from "./rollcall/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -587,6 +599,10 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...noteCountMeta, status: "live", View: NoteCountGame, Cover: NoteCountCover },
   { ...rushDragMeta, status: "live", View: RushDragGame, Cover: RushDragCover },
   { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
+  { ...hunchMeta, status: "live", View: HunchGame, Cover: HunchCover },
+  { ...epochsMeta, status: "live", View: EpochsGame, Cover: EpochsCover },
+  { ...formulaMeta, status: "live", View: FormulaGame, Cover: FormulaCover },
+  { ...rollCallMeta, status: "live", View: RollCallGame, Cover: RollCallCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
