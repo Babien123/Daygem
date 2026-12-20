@@ -380,3 +380,11 @@ export const OdometerCover = lazyPart(() => import("./odometer/Cover"), "Odomete
 export const OdometerGame = lazyPart(() => import("./odometer/OdometerGame"), "OdometerGame");
 export const SteppingCover = lazyPart(() => import("./stepping/Cover"), "SteppingCover");
 export const SteppingGame = lazyPart(() => import("./stepping/SteppingGame"), "SteppingGame");
+export const DropoutCover = lazyPart(() => import("./dropout/Cover"), "DropoutCover");
+export const DropoutGame = lazyPart(() => import("./dropout/DropoutGame"), "DropoutGame");
+export const SourCover = lazyPart(() => import("./sour/Cover"), "SourCover");
+export const SourGame = lazyPart(() => import("./sour/SourGame"), "SourGame");
+export const GrooveboxCover = lazyPart(() => import("./groovebox/Cover"), "GrooveboxCover");
+export const GrooveboxGame = lazyPart(() => import("./groovebox/GrooveboxGame"), "GrooveboxGame");
+export const StairsCover = lazyPart(() => import("./stairs/Cover"), "StairsCover");
+export const StairsGame = lazyPart(() => import("./stairs/StairsGame"), "StairsGame");

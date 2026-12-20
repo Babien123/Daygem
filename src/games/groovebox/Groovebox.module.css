@@ -1,0 +1,73 @@
+.game { width: 100%; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+
+.stage {
+  position: relative; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4) var(--space-3); border-radius: var(--radius-xl); border: 1px solid var(--line-2); overflow: hidden;
+  background: radial-gradient(80% 60% at 50% 0%, rgba(139, 124, 246, 0.10), transparent 70%), linear-gradient(180deg, #101015, #0a0a0d);
+  transition: border-color 250ms, box-shadow 250ms;
+}
+.stage[data-phase="ready"] { min-height: 230px; }
+.stage[data-result="perfect"] { border-color: var(--success); box-shadow: 0 0 50px -18px var(--success); }
+.stage[data-result="miss"] { border-color: var(--danger); }
+
+.grid { display: grid; grid-template-columns: 92px repeat(8, minmax(0, 1fr)); column-gap: 4px; row-gap: 6px; align-items: center; }
+/* a little extra air between beats */
+.grid > :nth-child(9n + 4), .grid > :nth-child(9n + 6), .grid > :nth-child(9n + 8) { margin-left: 4px; }
+@media (max-width: 520px) { .grid { grid-template-columns: 44px repeat(8, minmax(0, 1fr)); column-gap: 3px; } .grid > :nth-child(9n + 4), .grid > :nth-child(9n + 6), .grid > :nth-child(9n + 8) { margin-left: 2px; } }
+.corner { display: block; }
+.count { text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); padding-bottom: 2px; border-bottom: 2px solid transparent; transition: color 80ms, border-color 80ms; }
+.count[data-beat] { color: var(--text-2); font-weight: 650; }
+.count[data-now] { color: var(--text-1); border-bottom-color: var(--accent, #8b7cf6); }
+
+.label {
+  --c: #fff; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 8px; border-radius: 10px; border: 1px solid transparent; background: rgba(255, 255, 255, 0.03);
+  color: var(--text-2); font-size: var(--text-sm); font-weight: 600; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: border-color 150ms, background 150ms;
+}
+.label:active { background: rgba(255, 255, 255, 0.08); border-color: var(--c); }
+.label:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (hover: hover) { .label:hover { border-color: var(--line-2); color: var(--text-1); } }
+@media (max-width: 520px) { .label { justify-content: center; padding: 0; } .labelName { display: none; } }
+
+.cell {
+  --c: #fff; position: relative; height: 48px; min-width: 0; padding: 0; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.06); background: rgba(255, 255, 255, 0.04);
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background 120ms, border-color 120ms, box-shadow 120ms, transform 90ms var(--ease-out);
+}
+.cell[data-beat] { background: rgba(255, 255, 255, 0.075); }
+.cell:disabled { cursor: default; }
+.cell:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (hover: hover) { .cell:hover:not(:disabled) { border-color: var(--c); } }
+.cell:active:not(:disabled) { transform: scale(0.94); }
+.cell[data-col] { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.13); box-shadow: inset 0 -3px 0 rgba(139, 124, 246, 0.7); }
+.cell[data-state="on"] { background: var(--c); border-color: var(--c); }
+.cell[data-sounding] { box-shadow: 0 0 18px var(--c); transform: scale(1.06); }
+.cell[data-state="hit"] { background: var(--c); border-color: var(--success); box-shadow: inset 0 0 0 2px var(--success); }
+.cell[data-state="missed"] { background: transparent; border: 2px dashed var(--c); }
+.cell[data-state="extra"] { background: rgba(240, 90, 90, 0.35); border-color: var(--danger); }
+.cell[data-state="extra"]::after { content: "×"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-weight: 700; }
+
+.summary { position: relative; display: flex; justify-content: center; gap: var(--space-2); flex-wrap: wrap; font-size: var(--text-sm); font-weight: 600; }
+.summary > span { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2); }
+.summary > span[data-k="hit"] { border-color: var(--success); color: var(--text-1); }
+.summary > span[data-k="missed"] { border-style: dashed; }
+.summary > span[data-k="extra"] { border-color: var(--danger); }
+
+.start {
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
+  background: rgba(10, 10, 13, 0.84); backdrop-filter: blur(3px); border: 0; color: var(--text-1); font-weight: 650; font-size: var(--text-md); cursor: pointer; padding: var(--space-5); text-align: center;
+}
+.start small { color: var(--text-3); font-weight: 400; font-size: var(--text-sm); max-width: 32ch; }
+.speaker { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: var(--cat-sound); color: #1b0c18; animation: breathe 1600ms ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.08); box-shadow: 0 0 30px -4px var(--cat-sound); } }
+
+.controls { display: flex; gap: var(--space-2); align-items: stretch; flex-wrap: wrap; }
+.controls > * { flex: 1 1 0; min-width: 0; }
+.btn, .check {
+  min-height: 48px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03); color: var(--text-1);
+  font-size: var(--text-sm); font-weight: 600; cursor: pointer; white-space: nowrap; touch-action: manipulation; transition: border-color 150ms, background 150ms, opacity 150ms;
+}
+.btn span { color: var(--text-3); margin-right: 4px; font-size: 11px; }
+.btn[data-on] { border-color: var(--cat-sound); background: rgba(236, 111, 214, 0.12); }
+.btn[data-mine][data-on] { border-color: #8b7cf6; background: rgba(139, 124, 246, 0.14); }
+.check { background: var(--text-1); color: #111; border-color: transparent; }
+.btn:disabled, .check:disabled { opacity: 0.35; cursor: default; }
+.btn:focus-visible, .check:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (prefers-reduced-motion: reduce) { .speaker { animation: none; } .cell { transition: none; } }

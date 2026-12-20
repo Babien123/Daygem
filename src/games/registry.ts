@@ -371,6 +371,14 @@ import {
   OdometerGame,
   SteppingCover,
   SteppingGame,
+  DropoutCover,
+  DropoutGame,
+  SourCover,
+  SourGame,
+  GrooveboxCover,
+  GrooveboxGame,
+  StairsCover,
+  StairsGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -524,6 +532,10 @@ import { fulcrumMeta } from "./fulcrum/meta";
 import { lobMeta } from "./lob/meta";
 import { rippleMeta } from "./ripple/meta";
 import { swellMeta } from "./swell/meta";
+import { dropoutMeta } from "./dropout/meta";
+import { sourMeta } from "./sour/meta";
+import { grooveboxMeta } from "./groovebox/meta";
+import { stairsMeta } from "./stairs/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -759,6 +771,10 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...slicesMeta, status: "live", View: SlicesGame, Cover: SlicesCover },
   { ...odometerMeta, status: "live", View: OdometerGame, Cover: OdometerCover },
   { ...steppingMeta, status: "live", View: SteppingGame, Cover: SteppingCover },
+  { ...dropoutMeta, status: "live", View: DropoutGame, Cover: DropoutCover },
+  { ...sourMeta, status: "live", View: SourGame, Cover: SourCover },
+  { ...grooveboxMeta, status: "live", View: GrooveboxGame, Cover: GrooveboxCover },
+  { ...stairsMeta, status: "live", View: StairsGame, Cover: StairsCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
