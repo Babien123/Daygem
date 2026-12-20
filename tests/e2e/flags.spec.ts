@@ -44,8 +44,9 @@ test("Flag Rush: name flags for 45 seconds with two options", async ({ page }) =
   await expect.poll(async () => Number(await page.getByTestId("final-score").getAttribute("data-score")), { timeout: 8000 }).toBeGreaterThan(1200);
 });
 
-test("Daily mode has no theme picker", async ({ page }) => {
+test("Flags opened as a daily while not in today's set runs as free play, with the picker", async ({ page }) => {
   await page.goto("/play/flags?mode=daily");
-  await expect(page.getByRole("button", { name: /^Play/ })).toBeVisible();
-  await expect(page.getByTestId("theme-picker")).toHaveCount(0);
+  // Not in the Daily Set yet, so it falls back to free play (GameRunner), which offers themes.
+  await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+  await expect(page.getByTestId("theme-picker")).toBeVisible();
 });
