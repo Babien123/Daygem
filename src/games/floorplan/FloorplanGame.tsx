@@ -173,7 +173,8 @@ export function FloorplanGame({ seed, onFinish }: GameViewProps) {
   const stop = house.stops[si]!;
   const door = walking && leg === 0 && stop.door >= 0 ? house.doors[stop.door]! : null;
   const here = house.rooms[stop.room]!;
-  const pos = door ? { x: door.x, y: door.y } : { x: here.cx, y: here.cy };
+  // The light stands a little above the middle so whatever it leaves is not under it.
+  const pos = door ? { x: door.x, y: door.y } : { x: here.cx, y: here.cy - 16 };
   const litRoom = walking ? (door ? house.stops[si - 1]!.room : stop.room) : -1;
   const { carrying, now } = walking ? walkState(house, si, leg) : { carrying: null, now: null };
 
