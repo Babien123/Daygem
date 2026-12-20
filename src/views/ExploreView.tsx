@@ -1,6 +1,7 @@
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
 import { GameArt } from "@/components/platform/GameArt";
 import { GameCard } from "@/components/platform/GameCard";
+import { NewBadge } from "@/components/platform/NewBadge";
 import { CATALOG } from "@/games/registry";
 import Link from "next/link";
 import { CATEGORIES, categoryById, categoryHref } from "@/platform/categories";
@@ -46,7 +47,7 @@ export function ExploreView({ category }: { category?: string }) {
       {games.length === 0 && <p className={s.empty}>{fresh ? "No new games right now. Check back soon." : "No games in this category yet. It is on the roadmap."}</p>}
 
       {/* Phones, all categories: one swipeable shelf per category instead of a 78-card column. */}
-      {!active && (
+      {!active && !fresh && (
         <div className={s.shelves}>
           {CATEGORIES.map((c) => {
             const list = live.filter((g) => g.category === c.id);
@@ -62,6 +63,7 @@ export function ExploreView({ category }: { category?: string }) {
                 <div className={s.shelfRow}>
                   {list.map((g) => (
                     <Link key={g.id} href={`/play/${g.id}?mode=practice`} className={s.tile}>
+                      <NewBadge gameId={g.id} placement="tile" />
                       <span className={s.tileArt}>
                         <GameArt id={g.id} category={g.category} Cover={g.status === "live" ? g.Cover : undefined} bare />
                       </span>
@@ -77,7 +79,7 @@ export function ExploreView({ category }: { category?: string }) {
       )}
 
       {live.length > 0 && (
-        <section className={`${s.group} ${active ? "" : s.wide}`}>
+        <section className={`${s.group} ${active || fresh ? "" : s.wide}`}>
           <h2 className={s.groupTitle}>Play now</h2>
           <div className={s.grid}>
             {live.map((g) => (

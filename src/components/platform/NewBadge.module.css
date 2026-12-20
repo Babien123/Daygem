@@ -8,3 +8,5 @@
 }
 /* Over the top-left corner of a game card's art. */
 .badge[data-placement="card"] { position: absolute; z-index: 2; top: calc(var(--space-2) + 8px); left: calc(var(--space-2) + 8px); }
+/* On a phone shelf tile in Explore (the tile is position: relative). */
+.badge[data-placement="tile"] { position: absolute; z-index: 2; top: 6px; left: 6px; height: 18px; padding: 0 7px; font-size: 10px; }
