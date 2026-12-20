@@ -1,7 +1,7 @@
 .stage { width: 100%; max-width: 680px; margin: 0 auto; }
 .stage:has([data-wide]) { max-width: 980px; }
 
-.topbar { display: grid; grid-template-columns: 40px 1fr auto auto; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5); }
+.topbar { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5); }
 .quit {
   cursor: pointer; padding: 0; background: transparent;
   display: grid; place-items: center; width: 36px; height: 36px;
@@ -10,7 +10,9 @@
   transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
 }
 .quit:hover { color: var(--text-1); border-color: var(--line-3); }
-.topTitle { font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); }
+.topTitle { font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* "· Normal" / "· No. 12" in the mode badge: hidden on narrow phones, where it pushed the sound button off screen. */
+@media (max-width: 400px) { .topbar .badgeExtra { display: none; } }
 
 .countdown { display: grid; place-items: center; min-height: 52vh; }
 .count {
