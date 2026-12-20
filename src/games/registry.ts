@@ -147,6 +147,16 @@ import {
   SliceGame,
   RoverCover,
   RoverGame,
+  CaromCover,
+  CaromGame,
+  FulcrumCover,
+  FulcrumGame,
+  LobCover,
+  LobGame,
+  RippleCover,
+  RippleGame,
+  SwellCover,
+  SwellGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -483,6 +493,11 @@ import { suspectMeta } from "./suspect/meta";
 import { stargazeMeta } from "./stargaze/meta";
 import { kaleidoMeta } from "./kaleido/meta";
 import { shadowMeta } from "./shadow/meta";
+import { caromMeta } from "./carom/meta";
+import { fulcrumMeta } from "./fulcrum/meta";
+import { lobMeta } from "./lob/meta";
+import { rippleMeta } from "./ripple/meta";
+import { swellMeta } from "./swell/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -687,6 +702,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...stargazeMeta, status: "live", View: StargazeGame, Cover: StargazeCover },
   { ...kaleidoMeta, status: "live", View: KaleidoGame, Cover: KaleidoCover },
   { ...shadowMeta, status: "live", View: ShadowGame, Cover: ShadowCover },
+  { ...caromMeta, status: "live", View: CaromGame, Cover: CaromCover },
+  { ...fulcrumMeta, status: "live", View: FulcrumGame, Cover: FulcrumCover },
+  { ...lobMeta, status: "live", View: LobGame, Cover: LobCover },
+  { ...rippleMeta, status: "live", View: RippleGame, Cover: RippleCover },
+  { ...swellMeta, status: "live", View: SwellGame, Cover: SwellCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */

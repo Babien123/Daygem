@@ -344,3 +344,13 @@ export const KaleidoCover = lazyPart(() => import("./kaleido/Cover"), "KaleidoCo
 export const KaleidoGame = lazyPart(() => import("./kaleido/KaleidoGame"), "KaleidoGame");
 export const ShadowCover = lazyPart(() => import("./shadow/Cover"), "ShadowCover");
 export const ShadowGame = lazyPart(() => import("./shadow/ShadowGame"), "ShadowGame");
+export const CaromCover = lazyPart(() => import("./carom/Cover"), "CaromCover");
+export const CaromGame = lazyPart(() => import("./carom/CaromGame"), "CaromGame");
+export const FulcrumCover = lazyPart(() => import("./fulcrum/Cover"), "FulcrumCover");
+export const FulcrumGame = lazyPart(() => import("./fulcrum/FulcrumGame"), "FulcrumGame");
+export const LobCover = lazyPart(() => import("./lob/Cover"), "LobCover");
+export const LobGame = lazyPart(() => import("./lob/LobGame"), "LobGame");
+export const RippleCover = lazyPart(() => import("./ripple/Cover"), "RippleCover");
+export const RippleGame = lazyPart(() => import("./ripple/RippleGame"), "RippleGame");
+export const SwellCover = lazyPart(() => import("./swell/Cover"), "SwellCover");
+export const SwellGame = lazyPart(() => import("./swell/SwellGame"), "SwellGame");
