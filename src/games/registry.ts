@@ -137,6 +137,16 @@ import {
   FloorplanGame,
   SafeCover,
   SafeGame,
+  GearsCover,
+  GearsGame,
+  InlayCover,
+  InlayGame,
+  CastCover,
+  CastGame,
+  SliceCover,
+  SliceGame,
+  RoverCover,
+  RoverGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -453,6 +463,11 @@ import { tubeMeta } from "./tube/meta";
 import { spinMeta } from "./spin/meta";
 import { floorplanMeta } from "./floorplan/meta";
 import { safeMeta } from "./safe/meta";
+import { gearsMeta } from "./gears/meta";
+import { inlayMeta } from "./inlay/meta";
+import { castMeta } from "./cast/meta";
+import { sliceMeta } from "./slice/meta";
+import { roverMeta } from "./rover/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -647,6 +662,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...mirrorsMeta, status: "live", View: MirrorsGame, Cover: MirrorsCover },
   { ...liarsMeta, status: "live", View: LiarsGame, Cover: LiarsCover },
   { ...haulMeta, status: "live", View: HaulGame, Cover: HaulCover },
+  { ...gearsMeta, status: "live", View: GearsGame, Cover: GearsCover },
+  { ...inlayMeta, status: "live", View: InlayGame, Cover: InlayCover },
+  { ...castMeta, status: "live", View: CastGame, Cover: CastCover },
+  { ...sliceMeta, status: "live", View: SliceGame, Cover: SliceCover },
+  { ...roverMeta, status: "live", View: RoverGame, Cover: RoverCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */

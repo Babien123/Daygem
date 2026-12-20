@@ -1,0 +1,27 @@
+.svg { display: block; width: 100%; height: auto; max-height: 36dvh; overflow: visible; }
+.solid { animation: in 360ms var(--ease-out) both; }
+@keyframes in { from { opacity: 0; transform: scale(0.96); } }
+.face { stroke: #0b0b0f; stroke-width: 1.2; stroke-linejoin: round; }
+.sheet { fill: #8f80f5; fill-opacity: 0.16; stroke: #b9adff; stroke-opacity: 0.45; stroke-width: 1; stroke-dasharray: 5 4; pointer-events: none; }
+.hidden { stroke: #9a98ad; stroke-width: 1; stroke-dasharray: 3 3.5; opacity: 0.4; }
+.cut { stroke: #d6ceff; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 4 4; opacity: 0.75; }
+.cut[data-vis] { stroke-dasharray: none; opacity: 1; filter: drop-shadow(0 0 3px #8f80f5); }
+.half { animation: part 700ms cubic-bezier(0.3, 0.9, 0.3, 1) both; }
+@keyframes part { from { transform: translate(0, 0); } to { transform: translate(var(--px), var(--py)); } }
+.cutFace { stroke: #e7e2ff; stroke-width: 1.6; stroke-linejoin: round; }
+.solidName { position: absolute; left: 14px; top: 10px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); pointer-events: none; }
+
+.options > button.option { justify-content: center; min-height: 96px; padding: 8px; }
+.shape { width: 74px; height: 74px; overflow: visible; }
+.shape polygon { fill: rgba(143, 128, 245, 0.22); stroke: #b9adff; stroke-width: 0.07; stroke-linejoin: round; }
+.option[data-state="answer"] .shape polygon { fill: rgba(79, 191, 139, 0.3); stroke: #9be8c3; }
+.option[data-state="picked"] .shape polygon { fill: rgba(229, 103, 95, 0.25); stroke: #f3a19b; }
+.key { position: absolute; top: 6px; right: 6px; }
+
+@media (min-width: 900px) and (min-height: 640px) {
+  .svg { max-height: 60dvh; }
+  .options { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .options > button.option { min-height: 132px; }
+  .shape { width: 96px; height: 96px; }
+}
+@media (prefers-reduced-motion: reduce) { .solid, .half { animation: none; } }
