@@ -68,3 +68,5 @@
 @media (prefers-reduced-motion: reduce) { .opt, .stack :global(.vp-cube), /* Seen through the stack when the eye is round the back. */
 .stack :global(.vp-behind .vp-arrow) { fill-opacity: 0.85; }
 .stack :global(.vp-eye) { animation: none !important; } }
+/* Short phone screens: a slightly smaller stack and outlines so all four answers fit. */
+@media (max-width: 520px) and (max-height: 760px) { .stack { height: clamp(140px, 24dvh, 290px); } .outline { max-height: 11dvh; } }

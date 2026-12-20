@@ -30,3 +30,5 @@
 .walls i { width: 4px; height: 14px; border-radius: 2px; background: #e6b450; }
 .aiWalls { color: var(--text-3); font-size: var(--text-sm); margin-left: var(--space-2); }
 @media (max-width: 480px) { .board { width: 100%; } .aiWalls { width: 100%; text-align: center; margin: 0; } }
+/* Short phone screens: a touch smaller board so Step / Wall stay on screen. */
+@media (max-width: 640px) and (max-height: 760px) { .board { width: min(100%, 50dvh, 500px); } }
