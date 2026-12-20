@@ -48,3 +48,33 @@ test("the home library row shows the eight chosen games", async ({ page, isMobil
   for (const title of ["Outline", "Pop", "Afterimage", "Tint", "Shape Rush", "Freehand", "Odd Tile", "Warmer"]) await expect(row.getByRole("heading", { name: title, exact: true })).toBeVisible();
   for (const title of ["Thread", "Quartets", "Crowns", "Stack"]) await expect(row.getByRole("heading", { name: title, exact: true })).toHaveCount(0);
 });
+
+test("phone: You opens on a player card, with shelves to swipe instead of a long column", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  await page.goto("/");
+  await page.evaluate(() => {
+    const rounds = Array.from({ length: 5 }, () => ({ quality: 0.8, points: 100 }));
+    const run = (gameId: string, score: number) => ({ gameId, mode: "practice", seed: gameId + score, score, rounds, durationMs: 40000, finishedAt: new Date().toISOString() });
+    localStorage.setItem("ff:v1:results", JSON.stringify([run("outline", 4000), run("outline", 4304), run("pop", 700), run("pop", 900)]));
+  });
+  await page.goto("/profile");
+  const hero = page.getByTestId("you-hero");
+  await expect(hero).toBeVisible();
+  await expect(hero).toContainText("Games");
+  await expect(hero.locator("dd").nth(2)).toHaveText("4");
+  // Strengths are bars per played category, not the wide radar.
+  const strengths = page.getByTestId("strengths");
+  await expect(strengths.getByRole("link", { name: /Geography/ })).toBeVisible();
+  await expect(strengths).toContainText("Strongest");
+  // The achievements sit on a sideways shelf, so the season card stays short.
+  const season = page.getByTestId("season");
+  expect((await season.boundingBox())!.height).toBeLessThan(420);
+  // The odds are folded away until asked for.
+  const odds = page.getByRole("button", { name: /odds/ });
+  await expect(page.getByText("Same stone for everyone on a day")).toBeHidden();
+  await odds.click();
+  await expect(page.getByText("Same stone for everyone on a day")).toBeVisible();
+  // Personal records use a thousands separator.
+  await expect(page.getByRole("link", { name: /Outline/ }).last()).toContainText("4,304");
+  expect(await fits(page)).toBe(true);
+});
