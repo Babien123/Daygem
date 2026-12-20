@@ -50,7 +50,8 @@ export function createTumble(seed: string): Tumble {
     return letters.shift()!;
   };
   let id = 0;
-  const initial: Board = Array.from({ length: COLS }, () => Array.from({ length: START_ROWS }, () => ({ id: ++id, ch: take() })));
+  let initial: Board = Array.from({ length: COLS }, () => Array.from({ length: START_ROWS }, () => ({ id: ++id, ch: take() })));
+  initial = rescue(initial, id + 1)?.board ?? initial;
   const stream: Spawn[] = Array.from({ length: 400 }, () => ({ ch: take(), roll: rng.next() }));
   return { initial, stream };
 }
@@ -121,7 +122,7 @@ function dictionary() {
 export const isTumbleWord = (w: string) => dictionary().words.has(w);
 
 /** A path that spells a word on the board (longest found first), for the e2e bot and the "stuck?" hint. */
-export function findWord(board: Board, minLen = 3): number[] | null {
+export function findWord(board: Board, minLen = 3, any = false): number[] | null {
   const { words, prefixes } = dictionary();
   const pos = positions(board);
   const at = new Map<string, Tile>();
@@ -140,9 +141,37 @@ export function findWord(board: Board, minLen = 3): number[] | null {
   };
   for (const t of at.values()) {
     walk([t], t.ch);
-    if (best && (best as number[]).length >= 5) break;
+    if (best && (any || (best as number[]).length >= 5)) break;
   }
   return best;
+}
+
+export const hasWord = (board: Board) => findWord(board, 3, true) !== null;
+
+/** Letters tried, in order, when the well needs a word. */
+const RESCUE_LETTERS = "EASTRONILDUPMGCBHY";
+/** Short words dropped into one column (read upwards) when no single letter can make a word. */
+const PLANTS = ["SUN", "TEA", "OAK", "ARM", "CUP", "PEN", "OWL", "EGG", "RAT", "DOG"];
+
+/**
+ * The well must never be wordless: a long clear can leave a handful of letters that spell nothing.
+ * Returns the board with the fewest extra tiles (ids from `nextId` up) that gives it a word: one letter
+ * if any fits, else a short word dropped into the emptiest column. Null when the board already has a
+ * word, or when there is no room left (the well is about to overflow anyway). Deterministic.
+ */
+export function rescue(board: Board, nextId: number): { board: Board; ids: number[] } | null {
+  if (hasWord(board)) return null;
+  const cols = board.map((c, i) => ({ i, h: c.length })).filter((c) => c.h < ROWS).sort((a, b) => a.h - b.h || a.i - b.i);
+  for (const ch of RESCUE_LETTERS)
+    for (const { i } of cols) {
+      const b = board.map((c, j) => (j === i ? [...c, { id: nextId, ch }] : c));
+      if (hasWord(b)) return { board: b, ids: [nextId] };
+    }
+  const col = cols.find((c) => c.h <= ROWS - 3);
+  if (!col) return null;
+  const word = PLANTS[(nextId + filled(board)) % PLANTS.length]!;
+  const tiles = [...word].map((ch, k) => ({ id: nextId + k, ch }));
+  return { board: board.map((c, j) => (j === col.i ? [...c, ...tiles] : c)), ids: tiles.map((t) => t.id) };
 }
 
 export interface Find extends RoundOutcome {
