@@ -157,6 +157,16 @@ import {
   RippleGame,
   SwellCover,
   SwellGame,
+  MillCover,
+  MillGame,
+  LeapfrogCover,
+  LeapfrogGame,
+  SpillCover,
+  SpillGame,
+  SpanCover,
+  SpanGame,
+  SnareCover,
+  SnareGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -592,6 +602,11 @@ import { bounceMeta } from "./bounce/meta";
 import { tiltMeta } from "./tilt/meta";
 import { lanternMeta } from "./lantern/meta";
 import { herdMeta } from "./herd/meta";
+import { snareMeta } from "./snare/meta";
+import { spanMeta } from "./span/meta";
+import { spillMeta } from "./spill/meta";
+import { leapfrogMeta } from "./leapfrog/meta";
+import { millMeta } from "./mill/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -795,6 +810,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...tiltMeta, status: "live", View: TiltGame, Cover: TiltCover },
   { ...lanternMeta, status: "live", View: LanternGame, Cover: LanternCover },
   { ...herdMeta, status: "live", View: HerdGame, Cover: HerdCover },
+  { ...snareMeta, status: "live", View: SnareGame, Cover: SnareCover },
+  { ...spanMeta, status: "live", View: SpanGame, Cover: SpanCover },
+  { ...spillMeta, status: "live", View: SpillGame, Cover: SpillCover },
+  { ...leapfrogMeta, status: "live", View: LeapfrogGame, Cover: LeapfrogCover },
+  { ...millMeta, status: "live", View: MillGame, Cover: MillCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
