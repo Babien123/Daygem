@@ -285,6 +285,16 @@ import {
   FlippedGame,
   LandlockedCover,
   LandlockedGame,
+  TangleCover,
+  TangleGame,
+  SuspectCover,
+  SuspectGame,
+  StargazeCover,
+  StargazeGame,
+  KaleidoCover,
+  KaleidoGame,
+  ShadowCover,
+  ShadowGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -417,6 +427,11 @@ import { contourMeta } from "./contour/meta";
 import { noteCountMeta } from "./notecount/meta";
 import { rushDragMeta } from "./rushdrag/meta";
 import { oddBeatMeta } from "./oddbeat/meta";
+import { tangleMeta } from "./tangle/meta";
+import { suspectMeta } from "./suspect/meta";
+import { stargazeMeta } from "./stargaze/meta";
+import { kaleidoMeta } from "./kaleido/meta";
+import { shadowMeta } from "./shadow/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -587,6 +602,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...noteCountMeta, status: "live", View: NoteCountGame, Cover: NoteCountCover },
   { ...rushDragMeta, status: "live", View: RushDragGame, Cover: RushDragCover },
   { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
+  { ...tangleMeta, status: "live", View: TangleGame, Cover: TangleCover },
+  { ...suspectMeta, status: "live", View: SuspectGame, Cover: SuspectCover },
+  { ...stargazeMeta, status: "live", View: StargazeGame, Cover: StargazeCover },
+  { ...kaleidoMeta, status: "live", View: KaleidoGame, Cover: KaleidoCover },
+  { ...shadowMeta, status: "live", View: ShadowGame, Cover: ShadowCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
