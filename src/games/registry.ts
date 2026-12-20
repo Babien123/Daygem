@@ -125,6 +125,10 @@ import {
   RushDragGame,
   OddBeatCover,
   OddBeatGame,
+  ZoomOutCover,
+  ZoomOutGame,
+  DaylightCover,
+  DaylightGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -417,6 +421,8 @@ import { contourMeta } from "./contour/meta";
 import { noteCountMeta } from "./notecount/meta";
 import { rushDragMeta } from "./rushdrag/meta";
 import { oddBeatMeta } from "./oddbeat/meta";
+import { zoomOutMeta } from "./zoomout/meta";
+import { daylightMeta } from "./daylight/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -587,6 +593,8 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...noteCountMeta, status: "live", View: NoteCountGame, Cover: NoteCountCover },
   { ...rushDragMeta, status: "live", View: RushDragGame, Cover: RushDragCover },
   { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
+  { ...zoomOutMeta, status: "live", View: ZoomOutGame, Cover: ZoomOutCover },
+  { ...daylightMeta, status: "live", View: DaylightGame, Cover: DaylightCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */

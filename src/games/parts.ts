@@ -294,3 +294,7 @@ export const RushDragCover = lazyPart(() => import("./rushdrag/Cover"), "RushDra
 export const RushDragGame = lazyPart(() => import("./rushdrag/RushDragGame"), "RushDragGame");
 export const OddBeatCover = lazyPart(() => import("./oddbeat/Cover"), "OddBeatCover");
 export const OddBeatGame = lazyPart(() => import("./oddbeat/OddBeatGame"), "OddBeatGame");
+export const ZoomOutCover = lazyPart(() => import("./zoomout/Cover"), "ZoomOutCover");
+export const ZoomOutGame = lazyPart(() => import("./zoomout/ZoomOutGame"), "ZoomOutGame");
+export const DaylightCover = lazyPart(() => import("./daylight/Cover"), "DaylightCover");
+export const DaylightGame = lazyPart(() => import("./daylight/DaylightGame"), "DaylightGame");
