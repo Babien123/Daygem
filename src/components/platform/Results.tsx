@@ -33,7 +33,7 @@ import { ShareSheet } from "./ShareSheet";
 import { StreakCelebration } from "./StreakCelebration";
 import s from "./Results.module.css";
 
-const sameDifficulty = (r: GameResult, d: DifficultyId) => (r.difficulty ?? "normal") === d;
+const sameDifficulty = (r: GameResult, d: DifficultyId, t?: string) => (r.difficulty ?? "normal") === d && (r.theme ?? null) === (t ?? null);
 
 const GemMoment = dynamic(() => import("@/components/gem/GemMoment").then((m) => m.GemMoment), { ssr: false });
 
@@ -85,7 +85,7 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
     if (!today) return null;
     const others = results.filter((r) => r.finishedAt !== result.finishedAt || r.gameId !== result.gameId);
     const usual = makeReference(others.filter((r) => r.finishedAt < result.finishedAt))(game.id, today.puzzle + 1);
-    const hasHistory = others.some((r) => r.gameId === game.id && r.mode !== "ghost" && sameDifficulty(r, result.difficulty ?? "normal"));
+    const hasHistory = others.some((r) => r.gameId === game.id && r.mode !== "ghost" && sameDifficulty(r, result.difficulty ?? "normal", result.theme));
     let league: { beaten: number; played: number } | null = null;
     if (result.mode === "daily") {
       const st = liveLeague ?? leagueState(results, displayName(player), today.puzzle);
@@ -94,7 +94,7 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
     }
     let runs: { rank: number; of: number } | null = null;
     if (result.mode === "practice") {
-      const mine = others.filter((r) => r.gameId === game.id && r.mode !== "ghost" && sameDifficulty(r, result.difficulty ?? "normal")).map((r) => r.score);
+      const mine = others.filter((r) => r.gameId === game.id && r.mode !== "ghost" && sameDifficulty(r, result.difficulty ?? "normal", result.theme)).map((r) => r.score);
       runs = { rank: 1 + mine.filter((x) => x > result.score).length, of: mine.length + 1 };
     }
     return { usual: hasHistory ? usual : null, league, runs };
@@ -209,8 +209,9 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
     return () => window.clearTimeout(id);
   }, [milestone, forgeInfo, momentOpen]);
 
+  const themeName = result.theme ? (game.themes?.find((t) => t.id === result.theme)?.label ?? result.theme) : undefined;
   const card = {
-    eyebrow: result.mode === "practice" ? "Free play" : `No. ${result.puzzle}`,
+    eyebrow: result.mode === "practice" ? `Free play${themeName ? ` · ${themeName}` : ""}` : `No. ${result.puzzle}`,
     title: game.title,
     badge: result.ghost ? (won ? `Beat ${result.ghost.name}` : `Ghost duel vs ${result.ghost.name}`) : isBest ? "Personal best" : result.difficulty && result.difficulty !== "normal" ? `${result.difficulty[0]!.toUpperCase()}${result.difficulty.slice(1)}` : undefined,
     rows: [{ title: `${correct}/${result.rounds.length} rounds`, color: categoryColor(game.category), rounds: result.rounds, score: result.score }],
@@ -250,7 +251,7 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
       <div className={s.meta}>
         <i aria-hidden />
         <span>
-          {game.title} · {cat.label} · {result.mode === "daily" ? `Daily No. ${result.puzzle}` : result.mode === "ghost" ? `Ghost duel · No. ${result.puzzle}` : `Free play${result.difficulty ? ` · ${result.difficulty}` : ""}`}
+          {game.title} · {cat.label} · {result.mode === "daily" ? `Daily No. ${result.puzzle}` : result.mode === "ghost" ? `Ghost duel · No. ${result.puzzle}` : `Free play${result.difficulty ? ` · ${result.difficulty}` : ""}${themeName ? ` · ${themeName}` : ""}`}
         </span>
       </div>
 
