@@ -95,3 +95,36 @@
   .head { gap: 6px; margin-bottom: 18px; }
   .lead { font-size: var(--text-sm); }
 }
+
+/* ---------- Phone: the league as one tight card and a table that fits the screen ---------- */
+@media (max-width: 760px) {
+  .head { margin-bottom: 12px; }
+  .head :global(.eyebrow), .lead { display: none; }
+  .title { font-family: var(--font-display); font-weight: 800; font-size: 29px; letter-spacing: -0.04em; line-height: 1.05; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-top: 8px; padding: 4px; border-radius: 16px; }
+  .tab { height: 44px; padding: 0 8px; border-radius: 12px; font-size: 14px; white-space: nowrap; }
+  .summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    padding: 0;
+    margin-bottom: 14px;
+    border-radius: 22px;
+    overflow: hidden;
+    background: radial-gradient(140% 120% at 0% 0%, var(--accent-dim), transparent 60%), linear-gradient(180deg, #16151c, #121116);
+    box-shadow: 0 22px 44px -26px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .tierBadge { grid-column: 1 / -1; gap: 14px; padding: 16px 18px 14px; }
+  .tierTitle { font-weight: 800; font-size: 25px; letter-spacing: -0.03em; line-height: 1.05; }
+  .sumStat { gap: 3px; padding: 12px 6px 13px; align-items: center; text-align: center; border-top: 1px solid var(--line-1); }
+  .sumStat + .sumStat { border-left: 1px solid var(--line-1); }
+  .sumStat :global(.eyebrow) { font-size: 9.5px; letter-spacing: 0.1em; white-space: nowrap; }
+  .sumBig { font-family: var(--font-mono); font-weight: 600; font-size: 21px; letter-spacing: -0.01em; white-space: nowrap; }
+  .dim { font-size: 13px; }
+  .zoneMsg { padding: 11px 18px 13px; font-size: 13.5px; line-height: 1.4; background: rgba(255, 255, 255, 0.02); }
+  .summary[data-zone="up"] .zoneMsg { background: var(--success-dim); }
+  .summary[data-zone="down"] .zoneMsg { color: color-mix(in oklab, var(--warning) 70%, var(--text-1)); }
+  .layout { gap: 22px; }
+  .main { gap: 12px; }
+  .tier { height: 48px; border-radius: 14px; }
+  .panel { padding: 16px; border-radius: 20px; }
+}

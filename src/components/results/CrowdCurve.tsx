@@ -1,4 +1,4 @@
-import { bucketOf, needleAt, ordinal, type Distribution } from "@/platform/rank";
+import { bucketOf, needleAt, ordinal, type Distribution, type FriendMark } from "@/platform/rank";
 import s from "./RankView.module.css";
 
 const short = (x: number) => (Math.abs(x) >= 10_000 ? `${Math.round(x / 1000)}k` : Math.round(x).toLocaleString("en-US"));
@@ -7,13 +7,21 @@ const short = (x: number) => (Math.abs(x) >= 10_000 ? `${Math.round(x / 1000)}k`
  * Everyone's scores today as a row of bars, with a needle where you landed ("You · 12th").
  * Decorative for screen readers: the same facts are in the text around it.
  */
-export function CrowdCurve({ dist, score, rank, median, best }: { dist: Distribution; score: number; rank: number; median?: number | null; best?: number | null }) {
+export function CrowdCurve({ dist, score, rank, median, best, friends = [] }: { dist: Distribution; score: number; rank: number; median?: number | null; best?: number | null; /** Friends who played today: a small initial where each of them landed. */ friends?: readonly FriendMark[] }) {
   const max = Math.max(1, ...dist.counts);
   const mine = bucketOf(dist, score);
   const at = needleAt(dist, score);
   // The needle stands on your bar; its label stays inside the chart at either edge.
   const x = ((mine + 0.5) / dist.counts.length) * 100;
   const side = at > 0.78 ? "right" : at < 0.22 ? "left" : "mid";
+  // Friends in the same bar sit on top of each other; a friend outside today's range is pinned to the edge.
+  const stackOf = new Map<number, number>();
+  const marks = friends.map((f) => {
+    const b = bucketOf(dist, f.score);
+    const level = stackOf.get(b) ?? 0;
+    stackOf.set(b, level + 1);
+    return { ...f, x: ((b + 0.5) / dist.counts.length) * 100, level };
+  });
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((k) => dist.lo + (dist.hi - dist.lo) * k);
   return (
     <div className={s.curve} aria-hidden data-testid="crowd-curve">
@@ -23,6 +31,11 @@ export function CrowdCurve({ dist, score, rank, median, best }: { dist: Distribu
             <i key={i} data-you={i === mine || undefined} style={{ height: `${c === 0 ? 0 : Math.max(3, (c / max) * 100)}%`, animationDelay: `${Math.abs(i - mine) * 14}ms` }} />
           ))}
         </div>
+        {marks.map((f, i) => (
+          <span key={f.id} className={s.friend} data-ahead={f.ahead || undefined} style={{ left: `${f.x}%`, bottom: 4 + f.level * 20, transitionDelay: `${120 + i * 70}ms` }}>
+            {f.name.trim().charAt(0).toUpperCase() || "?"}
+          </span>
+        ))}
         <div className={s.needle} style={{ left: `${x}%` }} data-side={side}>
           <span className={s.needleTag}>
             You <span>·</span> <b className="num">{ordinal(rank)}</b>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { gapAbove, ordinal, placementText, type Placement } from "@/platform/rank";
+import { friendsLine, gapAbove, ordinal, placementText, type FriendMark, type Placement } from "@/platform/rank";
 import { buzz, sfx } from "@/platform/sfx";
 import { CrowdCurve } from "./CrowdCurve";
 import { NeighbourRows } from "./NeighbourRows";
@@ -30,6 +30,7 @@ export function RankView({
   skip = false,
   delayMs = 600,
   best = false,
+  friends = [],
 }: {
   placement: Placement | null;
   /** Still asking the server: hold the space, show nothing made up. */
@@ -41,6 +42,8 @@ export function RankView({
   delayMs?: number;
   /** A personal best: lets the landing shimmer gold as a top place does. */
   best?: boolean;
+  /** Friends who played the same daily (from their friend codes). */
+  friends?: readonly FriendMark[];
 }) {
   // The place is revealed a beat after the screen opens (or as soon as a late answer arrives).
   const [go, setGo] = useState(false);
@@ -75,6 +78,7 @@ export function RankView({
             <p className={s.sub}>Finding your place among today&apos;s players…</p>
           </>
         )}
+        {!waiting && <Friends friends={friends} score={score} />}
       </section>
     );
   }
@@ -90,7 +94,7 @@ export function RankView({
   const shimmer = settled && (text.tier === "gold" || text.tier === "top" || best);
 
   return (
-    <section className={s.rank} data-kind={placement.kind} data-tier={text.tier} data-go={go || undefined} data-landed={settled && go ? true : undefined} data-shimmer={shimmer || undefined} data-testid="rank-view">
+    <section className={s.rank} data-kind={placement.kind} data-tier={text.tier} data-go={go || undefined} data-landed={settled && go ? true : undefined} data-shimmer={shimmer || undefined} data-friends={friends.length > 0 || undefined} data-testid="rank-view">
       <div className={s.label}>{text.label}</div>
       <div className={s.headline} data-testid="place" data-place={text.rank ?? undefined}>
         <span aria-hidden>
@@ -119,13 +123,38 @@ export function RankView({
           {text.pill}
         </div>
       )}
-      {showCurve && <CrowdCurve dist={today!.dist!} score={score} rank={today!.rank} median={today!.median} best={today!.best} />}
+      {showCurve && <CrowdCurve dist={today!.dist!} score={score} rank={today!.rank} median={today!.median} best={today!.best} friends={friends} />}
       {showRows && <NeighbourRows rows={near} />}
       {gap && (
         <p className={s.gap} data-testid="place-gap">
           <b className="num">{gap.points.toLocaleString("en-US")}</b> {gap.points === 1 ? "pt" : "pts"} behind {ordinal(gap.rank)}
         </p>
       )}
+      <Friends friends={friends} score={score} />
     </section>
   );
 }
+
+function Friends({ friends, score }: { friends: readonly FriendMark[]; score: number }) {
+  const line = friendsLine(friends);
+  if (!line) return null;
+  return (
+    <div className={s.friends} data-testid="place-friends">
+      <p>{line}</p>
+      <ul aria-label="Friends today">
+        {friends.map((f) => (
+          <li key={f.id} data-ahead={f.ahead || undefined}>
+            <i aria-hidden>{f.name.trim().charAt(0).toUpperCase() || "?"}</i>
+            <span>{f.name}</span>
+            <b className="num">{f.score.toLocaleString("en-US")}</b>
+            <span className="sr-only">points, </span>
+            <em className="num">
+              {f.score === score ? "level" : `${f.ahead ? "+" : "−"}${Math.abs(f.score - score).toLocaleString("en-US")}`}
+            </em>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+

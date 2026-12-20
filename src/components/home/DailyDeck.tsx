@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { GameArt } from "@/components/platform/GameArt";
 import { Icon } from "@/components/ui/Icon";
 import btn from "@/components/ui/Button.module.css";
@@ -23,10 +23,24 @@ export interface DeckReveal {
   phase: "front" | "back";
 }
 
+/** One more card at the very bottom of the pile that isn't a game (yesterday's results). Pile only. */
+export interface DeckExtra {
+  id: string;
+  /** Spoken name of the card. */
+  label: string;
+  /** The words on its edge while it lies behind. */
+  lip: string;
+  lipRight?: string;
+  /** Category colour variable or colour for its edge. */
+  color?: string;
+  node: ReactNode;
+}
+
 const STACK = [
   { y: 0, scale: 1, rot: -0.5 },
   { y: 33, scale: 0.93, rot: 0 },
   { y: 64, scale: 0.86, rot: 0 },
+  { y: 93, scale: 0.79, rot: 0 },
 ];
 
 function stackTransform(pos: number) {
@@ -52,6 +66,7 @@ export function DailyDeck({
   tough = null,
   gemGlow = "#8b7cf6",
   headingLevel = "h2",
+  extra = null,
 }: {
   slots: readonly DailySlotView[];
   layout: DeckLayoutMode;
@@ -61,10 +76,14 @@ export function DailyDeck({
   tough?: string | null;
   gemGlow?: string;
   headingLevel?: "h2" | "h3";
+  extra?: DeckExtra | null;
 }) {
   const phone = usePhone();
   const base = useMemo(() => deckOrder(slots), [slots]);
-  const baseKey = base.order.join(",");
+  // The extra card's place in the order: after every game.
+  const X = slots.length;
+  const pile = useMemo(() => (extra ? [...base.order, X] : base.order), [base.order, extra, X]);
+  const baseKey = pile.join(",");
   const revealIdx = reveal ? (slots.find((x) => x.game?.id === reveal.gameId)?.index ?? null) : null;
   // Browsing (swipes, taps, arrow keys) is a view on top of the real order; it resets whenever the
   // real order changes and on every visit, so "first unplayed on top" is what you come back to.
@@ -73,7 +92,7 @@ export function DailyDeck({
 
   const holding = revealIdx !== null;
   const fan = layout === "fan" || (base.fan && !holding);
-  const order = holding ? bringToTop(base.order, revealIdx) : (browse ?? base.order);
+  const order = holding ? bringToTop(pile, revealIdx) : (browse ?? pile);
   const total = slots.length;
   const playable = !fan && !holding && order.length > 1;
 
@@ -151,7 +170,7 @@ export function DailyDeck({
     window.setTimeout(() => {
       d.el.style.transition = "";
       sfx.flip();
-      setBrowse((b) => cycle(b ?? base.order, 1));
+      setBrowse((b) => cycle(b ?? pile, 1));
     }, 190);
   };
   // After a swipe the card's place changes, and React writes the new transform. After a spring-back
@@ -186,6 +205,7 @@ export function DailyDeck({
       data-count={n}
       data-all-done={base.fan || undefined}
       data-holding={holding || undefined}
+      data-extra={(extra && !fan) || undefined}
       role="group"
       aria-roledescription="card stack"
       aria-label={`Today's ${n === 3 ? "three" : n} games${fan ? "" : ". Use the arrow keys to browse"}`}
@@ -338,6 +358,43 @@ export function DailyDeck({
           </div>
         );
       })}
+      {extra && !fan && (() => {
+        const pos = order.indexOf(X);
+        return (
+          <div
+            key={extra.id}
+            ref={(el) => {
+              if (el) cardEls.current.set(X, el);
+              else cardEls.current.delete(X);
+            }}
+            className={`${s.card} ${s.extra}`}
+            role="group"
+            aria-label={extra.label}
+            data-state="extra"
+            data-pos={pos}
+            data-top={pos === 0 || undefined}
+            data-testid={`deck-${extra.id}`}
+            style={{ transform: stackTransform(pos), zIndex: 10 - pos, ["--c" as string]: extra.color ?? "var(--text-3)" }}
+            onPointerDown={(e) => onPointerDown(e, X)}
+            onPointerMove={onPointerMove}
+            onPointerUp={(e) => endDrag(e)}
+            onPointerCancel={(e) => endDrag(e, true)}
+          >
+            <div className={`${s.face} ${s.extraFace}`} inert={pos !== 0 || undefined}>
+              {extra.node}
+            </div>
+            <button type="button" className={s.veil} tabIndex={pos === 0 ? -1 : 0} aria-hidden={pos === 0 || undefined} disabled={pos === 0 || holding} onClick={() => raise(X)} aria-label={`Show ${extra.label}`}>
+              <span className={s.lip}>
+                <span className={s.lipName}>
+                  <i aria-hidden />
+                  {extra.lip}
+                </span>
+                {extra.lipRight && <span className="num">{extra.lipRight}</span>}
+              </span>
+            </button>
+          </div>
+        );
+      })()}
       <span className={s.floor} aria-hidden />
     </div>
   );

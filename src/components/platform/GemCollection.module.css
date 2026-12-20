@@ -62,6 +62,11 @@
 
 @media (max-width: 640px) {
   .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: var(--space-4); padding: var(--space-4) var(--space-2); }
+  /* Four across is narrow: names must never run into each other. */
+  .tile { min-width: 0; }
+  .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+  .meta { font-size: 10.5px; }
+  .tile > span[data-gem] { width: 62px !important; height: 62px !important; }
   .case { padding: var(--space-3); }
   .cal { gap: 4px; }
   .cell { border-radius: 8px; }

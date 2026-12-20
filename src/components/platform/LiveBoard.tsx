@@ -9,6 +9,7 @@ import { usePlayer } from "@/platform/hooks";
 import { NAME_NOT_ALLOWED, setName } from "@/platform/player";
 import { gamesForPuzzle } from "@/platform/schedule";
 import { type BoardData, type BoardKind, type BoardRow, fetchBoard, syncName } from "@/platform/server-sync";
+import { MIN_CROWD, ordinal, topPercent } from "@/platform/rank";
 import s from "./LeaderboardPreview.module.css";
 
 type Tab = "daily" | "games" | "weekly";
@@ -102,7 +103,7 @@ export function LiveBoard({ board, puzzle, game }: { board: Tab; puzzle: number;
 function Table({ data }: { data: BoardData }) {
   const unit = data.board === "weekly" ? "days" : data.board === "daily" ? `of ${data.games.length} games` : null;
   const row = (r: BoardRow) => (
-    <div key={`${r.rank}-${r.name}-${r.you ? 1 : 0}`} className={`${s.row} ${r.you ? s.you : ""}`} role="row" data-testid={r.you ? "board-you" : undefined}>
+    <div key={`${r.rank}-${r.name}-${r.you ? 1 : 0}`} className={`${s.row} ${r.you ? s.you : ""}`} role="row" data-rank={r.rank <= 3 ? r.rank : undefined} data-testid={r.you ? "board-you" : undefined}>
       <span className="num" role="cell">
         {r.rank}
       </span>
@@ -122,8 +123,20 @@ function Table({ data }: { data: BoardData }) {
     </div>
   );
   const meShown = data.me && (data.top.some((r) => r.you) || data.around.some((r) => r.you));
+  const pct = data.me && data.players >= MIN_CROWD ? topPercent(data.me.rank, data.players) : null;
   return (
     <>
+      {/* Phones lead with your place in words, like the results screen. */}
+      {data.me && (
+        <div className={s.hero} data-tier={data.me.rank === 1 ? "gold" : undefined} data-testid="board-place">
+          <span className={s.heroLabel}>{data.board === "weekly" ? "Your place this week" : data.board === "game" ? "Your place in this game" : "Your place today"}</span>
+          <b className={s.heroPlace}>{ordinal(data.me.rank)} place</b>
+          <span className={s.heroSub}>
+            out of <strong className="num">{data.players.toLocaleString("en-US")}</strong> {data.players === 1 ? "player" : "players"}
+            {pct !== null && pct <= 50 && <em className="num">Top {pct}%</em>}
+          </span>
+        </div>
+      )}
       <div className={s.summary} data-testid="board-summary">
         <span>
           <strong className="num">{data.players}</strong> {data.players === 1 ? "player" : "players"}

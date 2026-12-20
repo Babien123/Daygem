@@ -2,7 +2,7 @@ import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
 import { GameArt } from "@/components/platform/GameArt";
 import { GameCard } from "@/components/platform/GameCard";
 import { NewBadge } from "@/components/platform/NewBadge";
-import { CATALOG } from "@/games/registry";
+import { CATALOG, HOME_PICKS } from "@/games/registry";
 import Link from "next/link";
 import { CATEGORIES, categoryById, categoryHref } from "@/platform/categories";
 import { CategoryChips } from "@/components/platform/CategoryChips";
@@ -18,6 +18,7 @@ export function ExploreView({ category }: { category?: string }) {
   const games = active ? CATALOG.filter((g) => g.category === active) : fresh ? CATALOG.filter((g) => fresh.has(g.id)) : CATALOG;
   const live = games.filter((g) => g.status === "live");
   const upcoming = games.filter((g) => g.status !== "live");
+  const picks = HOME_PICKS.map((id) => CATALOG.find((g) => g.id === id)).filter((g) => g !== undefined && g.status === "live");
 
   return (
     <div className="page">
@@ -49,6 +50,25 @@ export function ExploreView({ category }: { category?: string }) {
       {/* Phones, all categories: one swipeable shelf per category instead of a 78-card column. */}
       {!active && !fresh && (
         <div className={s.shelves}>
+          {/* The best ones first, on bigger cards. */}
+          <section className={`${s.shelf} ${s.top}`} aria-label="Start here" data-testid="explore-picks">
+            <div className={s.shelfHead}>
+              <b>Start here</b>
+              <span>Our best {picks.length}</span>
+            </div>
+            <div className={s.shelfRow}>
+              {picks.map((g) => (
+                <Link key={g!.id} href={`/play/${g!.id}?mode=practice`} className={s.tile} style={{ ["--c" as string]: `var(--cat-${g!.category})` }}>
+                  <span className={s.tileArt}>
+                    <GameArt id={g!.id} category={g!.category} Cover={g!.status === "live" ? g!.Cover : undefined} bare />
+                    <span className={s.tileCat}>{categoryById(g!.category).label}</span>
+                  </span>
+                  <b>{g!.title}</b>
+                  <small>{g!.tagline}</small>
+                </Link>
+              ))}
+            </div>
+          </section>
           {CATEGORIES.map((c) => {
             const list = live.filter((g) => g.category === c.id);
             if (!list.length) return null;

@@ -75,6 +75,10 @@
 .achToGo { font-size: 11px; color: var(--accent-strong); font-family: var(--font-mono); }
 .nameErr { color: #ff8b8f; font-size: var(--text-xs); }
 
+/* Phone: the same heavy section titles as the other tabs. */
+@media (max-width: 760px) {
+  .section > h2, .sectionTitle { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; }
+}
 /* "Perfect" badge: runs without a single miss. Lavender sparkle, brighter once Flawless is earned. */
 .perfectBadge {
   display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px;

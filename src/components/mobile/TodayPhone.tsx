@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { DailyDeck, DailyDeckSkeleton, DeckDots } from "@/components/home/DailyDeck";
 import { GemSocket } from "@/components/home/GemSocket";
+import { WeekGems } from "@/components/home/WeekGems";
+import { useYesterdayCard } from "@/components/home/YesterdayCard";
 import { useDeckReveal } from "@/components/home/useDeckReveal";
 import { Countdown } from "@/components/platform/Countdown";
 import { ReportTeaser } from "@/components/platform/ReportTeaser";
@@ -17,7 +19,7 @@ import { Icon } from "@/components/ui/Icon";
 import { LIVE_GAMES } from "@/games/registry";
 import { CATEGORIES, categoryById } from "@/platform/categories";
 import { useDayBoard, useDayRanks } from "@/platform/day-ranks";
-import { todaysGem } from "@/platform/gems";
+import { todaysGem, weekGems } from "@/platform/gems";
 import { useResults } from "@/platform/hooks";
 import { toughestToday } from "@/platform/league";
 import { ordinal } from "@/platform/rank";
@@ -39,6 +41,8 @@ export function TodayPhone() {
   const results = useResults();
   const puzzle = daily?.puzzle;
   const gemInfo = useMemo(() => (puzzle ? todaysGem(results, puzzle) : null), [results, puzzle]);
+  const yesterday = useYesterdayCard(puzzle);
+  const week = useMemo(() => (puzzle ? weekGems(results, puzzle) : null), [results, puzzle]);
   const tough = useMemo(() => (puzzle ? toughestToday(results.filter((r) => r.puzzle !== puzzle), puzzle) : null), [results, puzzle]);
   const doneIds = useMemo(() => (daily ? daily.slots.filter((x) => x.state === "done" && x.game).map((x) => x.game!.id) : []), [daily]);
   const ranks = useDayRanks(puzzle, doneIds);
@@ -132,11 +136,12 @@ export function TodayPhone() {
       )}
 
       <div className={s.deckWrap}>
-        <DailyDeck slots={daily.slots} layout="stack" ranks={ranks} reveal={reveal} tough={tough?.gameId ?? null} gemGlow={gem.glow} />
+        <DailyDeck slots={daily.slots} layout="stack" ranks={ranks} reveal={reveal} tough={tough?.gameId ?? null} gemGlow={gem.glow} extra={yesterday} />
         <DeckDots slots={daily.slots} nextIndex={nextIdx} />
       </div>
 
       <GemSocket gem={gem} shards={collected && !reveal ? 3 : shards} landed={landed} collected={collected} ready={ready} onCollect={() => setMoment(true)} left={daily.playableCount - daily.completed} />
+      {week && <WeekGems days={week} />}
 
       {settled && (
         <div className={s.after}>

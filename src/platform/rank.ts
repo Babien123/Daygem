@@ -171,3 +171,35 @@ export function gapAbove(near: readonly Neighbour[] | undefined, score: number):
   }
   return null;
 }
+
+/** A friend's score in the same daily game, for the curve and the line under it. */
+export interface FriendMark {
+  id: string;
+  name: string;
+  score: number;
+  /** They scored more than you. */
+  ahead: boolean;
+}
+
+/**
+ * Friends (added by friend code) who played this game on this puzzle, best first. Only real scores
+ * from their codes: a friend who hasn't played, or whose code is older than the puzzle, is left out.
+ */
+export function friendMarks(friends: readonly { id: string; name: string; days: Record<number, Record<string, number>> }[], puzzle: number, gameId: string, myScore: number, max = 6): FriendMark[] {
+  const out: FriendMark[] = [];
+  for (const f of friends) {
+    const v = f.days[puzzle]?.[gameId];
+    if (typeof v === "number" && Number.isFinite(v)) out.push({ id: f.id, name: f.name, score: v, ahead: v > myScore });
+  }
+  return out.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).slice(0, max);
+}
+
+/** "You beat Mira and Oskar" / "Mira beat you" / "You beat 2 of 3 friends": one honest line. */
+export function friendsLine(marks: readonly FriendMark[]): string | null {
+  if (marks.length === 0) return null;
+  const behind = marks.filter((m) => !m.ahead);
+  if (marks.length === 1) return marks[0]!.ahead ? `${marks[0]!.name} is ahead of you` : `You're ahead of ${marks[0]!.name}`;
+  if (behind.length === marks.length) return `You're ahead of all ${marks.length} friends`;
+  if (behind.length === 0) return `All ${marks.length} friends are ahead of you`;
+  return `You're ahead of ${behind.length} of ${marks.length} friends`;
+}
