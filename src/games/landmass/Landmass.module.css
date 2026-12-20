@@ -79,6 +79,8 @@
 .morph path { stroke-width: 1.5; stroke-linejoin: round; }
 .morph[data-tone="a"] path { fill: color-mix(in oklab, var(--tone-a) 30%, transparent); stroke: var(--tone-a); }
 .morph[data-tone="b"] path { fill: color-mix(in oklab, var(--tone-b) 14%, transparent); stroke: var(--tone-b); }
+.answerMap { position: absolute; top: 10px; right: 10px; width: clamp(130px, 38%, 220px); z-index: 2; animation-delay: 700ms; }
+@media (max-width: 640px) { .answerMap { width: 42%; top: 6px; right: 6px; padding: 5px; } }
 .legend {
   position: absolute; left: var(--space-3); right: var(--space-3); bottom: var(--space-3);
   display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap;

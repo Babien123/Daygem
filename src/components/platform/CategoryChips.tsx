@@ -5,6 +5,8 @@ import { useState } from "react";
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
 import { CATALOG } from "@/games/registry";
 import { CATEGORIES, categoryHref, POPULAR } from "@/platform/categories";
+import { dateKeyOf } from "@/platform/daily";
+import { newGameIds } from "@/platform/new-games";
 import type { CategoryId } from "@/platform/types";
 import s from "./CategoryChips.module.css";
 
@@ -14,10 +16,13 @@ import s from "./CategoryChips.module.css";
  * - `linkTo="filter"` (Explore) filters the library; the active chip moves to the front and glows.
  * - `linkTo="page"` (home) opens the category's own page.
  * - `limit` shows only the most popular few plus a "More" chip that unfolds the rest.
+ * - In Explore (`linkTo="filter"`) a "New" chip filters to recently launched games while there are any; `newActive` marks it chosen.
  */
-export function CategoryChips({ active, showAll = true, limit, linkTo = "filter" }: { active?: CategoryId; showAll?: boolean; limit?: number; linkTo?: "filter" | "page" }) {
+export function CategoryChips({ active, showAll = true, limit, linkTo = "filter", newActive = false }: { active?: CategoryId; showAll?: boolean; limit?: number; linkTo?: "filter" | "page"; newActive?: boolean }) {
   const [open, setOpen] = useState(false);
   const live = CATALOG.filter((g) => g.status === "live");
+  const fresh = newGameIds(dateKeyOf(new Date()));
+  const newCount = linkTo === "filter" ? live.filter((g) => fresh.has(g.id)).length : 0;
   const byCat = new Map<string, string[]>();
   live.forEach((g) => byCat.set(g.category, [...(byCat.get(g.category) ?? []), g.title]));
 
@@ -53,8 +58,14 @@ export function CategoryChips({ active, showAll = true, limit, linkTo = "filter"
     <nav className={s.chips} aria-label="Categories">
       {activeChip && chip(activeChip)}
       {showAll && (
-        <Link href="/explore" className={s.chip} data-active={!active || undefined}>
+        <Link href="/explore" className={s.chip} data-active={(!active && !newActive) || undefined}>
           All <span className="num">{live.length}</span>
+        </Link>
+      )}
+      {newCount > 0 && (
+        <Link href="/explore?category=new" className={`${s.chip} ${s.newChip}`} data-active={newActive || undefined} aria-current={newActive ? "page" : undefined} data-testid="chip-new">
+          <span className={s.newDot} aria-hidden />
+          New <span className="num">{newCount}</span>
         </Link>
       )}
       {shown.filter((c) => c !== activeChip).map(chip)}

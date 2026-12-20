@@ -1,0 +1,20 @@
+.map {
+  margin: 0; padding: 8px; display: grid; gap: 6px;
+  border-radius: var(--radius-md); background: rgba(10, 10, 14, 0.88); border: 1px solid var(--line-2);
+  backdrop-filter: blur(6px); box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.9);
+  animation: pop 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  pointer-events: none;
+}
+@keyframes pop { from { transform: translateY(8px) scale(0.94); opacity: 0; } }
+.map svg { display: block; width: 100%; height: auto; aspect-ratio: 2; overflow: hidden; border-radius: 6px; background: #121218; }
+.land path { fill: #2a2a33; stroke: #0d0d12; stroke-width: 0.4; vector-effect: non-scaling-stroke; }
+.other { fill: color-mix(in oklab, var(--danger) 45%, #2a2a33); }
+.hit { fill: var(--cat-geography); filter: drop-shadow(0 0 6px var(--cat-geography)); animation: blink 900ms ease-in-out 2; }
+@keyframes blink { 50% { fill: #fff; } }
+.ring { fill: none; stroke: #fff; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.ringPulse { fill: none; stroke: var(--cat-geography); stroke-width: 2; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: pulse 1.2s ease-out infinite; }
+@keyframes pulse { from { transform: scale(0.5); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+.pin { fill: #fff; stroke: #0d0d12; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.caption { font-size: 12px; line-height: 1.25; color: var(--text-2); text-align: center; }
+.caption b { color: var(--text-1); font-weight: 650; }
+@media (prefers-reduced-motion: reduce) { .map, .hit, .ringPulse { animation: none; } .ringPulse { display: none; } }

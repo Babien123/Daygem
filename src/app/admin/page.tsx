@@ -87,7 +87,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </p>
       </div>
 
-      <DailyPicker today={stockholmToday()} message={dailyMessage} />
+      <DailyPicker today={stockholmToday()} message={dailyMessage} stats={new Map(games.map((g) => [g.gameId, g]))} />
 
       <section className={s.stats} aria-label="Key numbers">
         <div className={s.stat}>

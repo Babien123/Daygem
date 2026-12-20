@@ -55,6 +55,8 @@ export interface GameResult {
   ghost?: { name: string; score: number; puzzle: number; timeline?: [number, number][] };
   /** Score over time, [ms, score], compacted. Missing for games that don't report a live score. */
   timeline?: [number, number][];
+  /** The game reported a run without a single miss (3+ rounds). Only games that track misses set it. */
+  perfect?: true;
 }
 
 export interface GameViewProps {
