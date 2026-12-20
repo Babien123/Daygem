@@ -4,12 +4,16 @@ import { CATALOG } from "@/games/registry";
 import Link from "next/link";
 import { CATEGORIES, categoryById, categoryHref } from "@/platform/categories";
 import { CategoryChips } from "@/components/platform/CategoryChips";
+import { dateKeyOf } from "@/platform/daily";
+import { newGameIds } from "@/platform/new-games";
 import type { CategoryId } from "@/platform/types";
 import s from "@/app/explore/explore.module.css";
 
 export function ExploreView({ category }: { category?: string }) {
   const active = CATEGORIES.find((c) => c.id === category)?.id as CategoryId | undefined;
-  const games = active ? CATALOG.filter((g) => g.category === active) : CATALOG;
+  // "?category=new": recently launched games (new-games.ts), newest batch's categories in library order.
+  const fresh = category === "new" ? newGameIds(dateKeyOf(new Date())) : null;
+  const games = active ? CATALOG.filter((g) => g.category === active) : fresh ? CATALOG.filter((g) => fresh.has(g.id)) : CATALOG;
   const live = games.filter((g) => g.status === "live");
   const upcoming = games.filter((g) => g.status !== "live");
 
@@ -22,8 +26,13 @@ export function ExploreView({ category }: { category?: string }) {
       </header>
 
       <div className={s.filters}>
-        <CategoryChips active={active} />
+        <CategoryChips active={active} newActive={!!fresh} />
       </div>
+      {fresh && (
+        <p className={s.catLead} data-testid="explore-new-lead">
+          Recently added games. The New badge goes away once you&apos;ve played one.
+        </p>
+      )}
       {active && (
         <p className={s.catLead}>
           <CategoryGlyph category={active} size={18} /> {categoryById(active).description}{" "}
@@ -33,7 +42,7 @@ export function ExploreView({ category }: { category?: string }) {
         </p>
       )}
 
-      {games.length === 0 && <p className={s.empty}>No games in this category yet. It is on the roadmap.</p>}
+      {games.length === 0 && <p className={s.empty}>{fresh ? "No new games right now. Check back soon." : "No games in this category yet. It is on the roadmap."}</p>}
 
       {live.length > 0 && (
         <section className={s.group}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnswerMap } from "@/games/kit/AnswerMap";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
 import k from "@/games/kit/Stage.module.css";
@@ -111,15 +112,7 @@ export function OutlineGame({ seed, onFinish }: GameViewProps) {
             {r.country.name}
           </span>
         )}
-        {phase === "reveal" && located && (
-          <div className={s.locator}>
-            <svg viewBox={`0 0 ${WORLD.width} ${WORLD.height}`} aria-hidden>
-              {WORLD.countries.map((c) => (
-                <path key={c.name} d={c.d} data-hit={c.name === r.country.name || undefined} />
-              ))}
-            </svg>
-          </div>
-        )}
+        {phase === "reveal" && located && <AnswerMap answer={r.country.name} className={s.locator} testId="outline-answer-map" />}
         <Bursts bursts={bursts} />
       </div>
 

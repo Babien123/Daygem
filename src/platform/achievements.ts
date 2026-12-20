@@ -15,7 +15,7 @@ import type { GameResult } from "./types";
  * for sale and none change scores. Season achievements are new every month; the rest are permanent.
  */
 
-export type Glyph = "flame" | "star" | "grid" | "ghost" | "crown" | "compass" | "bolt" | "shield" | "people" | "medal" | "sun" | "mountain";
+export type Glyph = "flame" | "star" | "grid" | "ghost" | "crown" | "compass" | "bolt" | "shield" | "people" | "medal" | "sun" | "mountain" | "sparkle";
 
 export interface Achievement {
   id: string;
@@ -74,6 +74,12 @@ export function perfectDays(results: readonly GameResult[]): number[] {
     });
   });
 }
+
+/** Runs the game itself called flawless: no miss at all (only games that track misses report it). */
+export const perfectRuns = (results: readonly GameResult[]) => results.filter((r) => r.perfect === true);
+
+/** Number of perfect runs needed for the Flawless achievement. */
+export const FLAWLESS_AT = 5;
 
 const ghostWins = (rs: readonly GameResult[]) => rs.filter((r) => r.mode === "ghost" && r.ghost && r.score > r.ghost.score);
 
@@ -139,6 +145,7 @@ export function permanentAchievements(ctx: Ctx): Achievement[] {
     mk("ghost1", "Spooked", "Win your first ghost duel.", "ghost", 1, ghostWins(rs).length),
     mk("gems", "Gem hunter", `Collect all ${GEMS.length} kinds of gem by finishing Daily Sets.`, "crown", GEMS.length, new Set(fullDays(rs).map((p) => gemOfDay(p).id)).size),
     mk("perfect", "Perfect day", "Beat your usual score in all three games of one Daily Set.", "sun", 1, perfectDays(rs).length),
+    mk("flawless", "Flawless", `Finish ${FLAWLESS_AT} games without a single miss.`, "sparkle", FLAWLESS_AT, perfectRuns(rs).length),
   ];
 }
 

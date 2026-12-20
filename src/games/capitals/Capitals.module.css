@@ -16,6 +16,7 @@
 .tier { display: flex; gap: 4px; }
 .tier span { width: 18px; height: 4px; border-radius: 2px; background: var(--surface-3); }
 .tier span[data-on="true"] { background: var(--cat-knowledge); }
+.answerMap { width: clamp(150px, 40%, 210px); padding: 5px; animation-delay: 120ms; }
 .note { color: var(--text-2); font-size: var(--text-sm); animation: rise 300ms var(--ease-out) both; }
 .options { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
 .opt {
