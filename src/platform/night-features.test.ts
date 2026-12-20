@@ -15,7 +15,7 @@ describe("new games", () => {
     expect(isNewGame("pairs", "2026-12-18")).toBe(false);
     expect(isNewGame("pairs", "2027-02-01")).toBe(false);
     expect(isNewGame("echo", "2026-12-20")).toBe(false);
-    expect(newGameIds("2026-12-25").size).toBe(63);
+    expect(newGameIds("2026-12-25").size).toBe(120);
   });
 });
 

@@ -44,6 +44,12 @@ export const NEW_BATCHES: readonly NewBatch[] = [
     until: "2027-01-16",
     ids: ["sow", "nested", "breach", "crumble", "salvo", "fourup", "detour", "twist", "coil", "flutter", "shatter", "putt", "stick"],
   },
+  {
+    // The 57-game batch: geography to 20, every other category to 15 (PR 30).
+    since: "2026-12-20",
+    until: "2027-01-17",
+    ids: ["bounce", "campsite", "carom", "cast", "chain", "checkout", "daylight", "dials", "dropout", "epochs", "floorplan", "formula", "fulcrum", "fuse", "gears", "grapple", "groovebox", "haul", "herd", "hidden", "hunch", "inlay", "junction", "kaleido", "lamplight", "lantern", "leapfrog", "liars", "lob", "mill", "mirrors", "odometer", "parry", "ripple", "rollcall", "rover", "safe", "shadow", "slice", "slices", "snare", "sour", "span", "spill", "spin", "stairs", "stargaze", "stepping", "suspect", "swell", "tangle", "tether", "tilt", "tube", "tumble", "weave", "zoomout"],
+  },
 ];
 
 /** Is this game in a batch whose badge window includes `dateKey`? (Whether the player has tried it is checked separately.) */
