@@ -100,7 +100,7 @@ export function ParryGame({ seed, onFinish }: GameViewProps) {
           continue;
         }
         if (st.feint && el > st.retreatMs + 280) {
-          addFx({ dir: st.dir, grade: "dodged", text: "Feint" });
+          addFx({ dir: st.dir, grade: "dodged", text: "Dodged" });
           remove(st);
           continue;
         }
@@ -243,11 +243,11 @@ export function ParryGame({ seed, onFinish }: GameViewProps) {
         ))}
         {fx.map((f) => {
           const p = at(f.dir, RING + 4);
-          const good = f.grade === "perfect" || f.grade === "great" || f.grade === "good";
+          const good = f.grade === "perfect" || f.grade === "great" || f.grade === "good" || f.grade === "dodged";
           return (
             <span key={f.id} className={s.fx}>
-              {good && <Sparks x={p.x} y={p.y} color={f.grade === "perfect" ? "#ffd34d" : "#c9bcff"} count={f.grade === "perfect" ? 14 : 9} spread={f.grade === "perfect" ? 70 : 48} />}
-              <FloatText x={p.x + VEC[f.dir][0] * 14} y={p.y + VEC[f.dir][1] * 12} text={f.text} tone={f.grade === "perfect" ? "gold" : good ? "good" : "bad"} />
+              {good && f.grade !== "dodged" && <Sparks x={p.x} y={p.y} color={f.grade === "perfect" ? "#ffd34d" : "#c9bcff"} count={f.grade === "perfect" ? 14 : 9} spread={f.grade === "perfect" ? 70 : 48} />}
+              <FloatText x={Math.max(24, Math.min(76, p.x + VEC[f.dir][0] * 14))} y={p.y + VEC[f.dir][1] * 12 - (VEC[f.dir][0] ? 7 : 0)} text={f.text} tone={f.grade === "perfect" ? "gold" : good ? "good" : "bad"} />
             </span>
           );
         })}

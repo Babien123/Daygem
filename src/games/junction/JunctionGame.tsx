@@ -156,7 +156,7 @@ export function JunctionGame({ seed, onFinish }: GameViewProps) {
   }, [flip]);
 
   const st = streakOf(results, (r) => r.ok);
-  const lever = (way: Way) => (way === "L" ? -40 : 40);
+  const lever = (way: Way) => (way === "L" ? 40 : -40);
 
   return (
     <div className={s.game} ref={rootRef} data-testid="junction">
