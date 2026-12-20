@@ -12,12 +12,17 @@ async function shot(page: Page, name: string, isMobile: boolean) {
 }
 async function start(page: Page, id: string) {
   await page.goto(`/play/${id}?mode=practice`, { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "Play", exact: true }).click({ timeout: 30_000 });
-  await expect(page.getByTestId(id)).toBeVisible({ timeout: 30_000 });
+  // Under load the first click can land before hydration and do nothing, so click until the game is up.
+  await expect(async () => {
+    const play = page.getByRole("button", { name: "Play", exact: true });
+    if (await play.isVisible()) await play.click({ timeout: 2000 });
+    await expect(page.getByTestId(id)).toBeVisible({ timeout: 3000 });
+  }).toPass({ timeout: 45_000 });
 }
 async function finalScore(page: Page, timeout = 15_000) {
   await expect(page.getByTestId("final-score")).toBeVisible({ timeout });
-  return Number((await page.getByTestId("final-score").textContent())!.replace(/\D/g, ""));
+  // The visible number counts up over ~700 ms; data-score holds the final value straight away.
+  return Number(await page.getByTestId("final-score").getAttribute("data-score"));
 }
 /** Run `body` (a function source taking no arguments) every animation frame until the page navigates. */
 async function bot(page: Page, body: string) {
