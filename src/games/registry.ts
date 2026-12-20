@@ -379,6 +379,16 @@ import {
   GrooveboxGame,
   StairsCover,
   StairsGame,
+  GrappleCover,
+  GrappleGame,
+  BounceCover,
+  BounceGame,
+  TiltCover,
+  TiltGame,
+  LanternCover,
+  LanternGame,
+  HerdCover,
+  HerdGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -577,6 +587,11 @@ import { checkoutMeta } from "./checkout/meta";
 import { slicesMeta } from "./slices/meta";
 import { odometerMeta } from "./odometer/meta";
 import { steppingMeta } from "./stepping/meta";
+import { grappleMeta } from "./grapple/meta";
+import { bounceMeta } from "./bounce/meta";
+import { tiltMeta } from "./tilt/meta";
+import { lanternMeta } from "./lantern/meta";
+import { herdMeta } from "./herd/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -775,6 +790,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...sourMeta, status: "live", View: SourGame, Cover: SourCover },
   { ...grooveboxMeta, status: "live", View: GrooveboxGame, Cover: GrooveboxCover },
   { ...stairsMeta, status: "live", View: StairsGame, Cover: StairsCover },
+  { ...grappleMeta, status: "live", View: GrappleGame, Cover: GrappleCover },
+  { ...bounceMeta, status: "live", View: BounceGame, Cover: BounceCover },
+  { ...tiltMeta, status: "live", View: TiltGame, Cover: TiltCover },
+  { ...lanternMeta, status: "live", View: LanternGame, Cover: LanternCover },
+  { ...herdMeta, status: "live", View: HerdGame, Cover: HerdCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */

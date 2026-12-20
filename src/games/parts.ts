@@ -388,3 +388,13 @@ export const GrooveboxCover = lazyPart(() => import("./groovebox/Cover"), "Groov
 export const GrooveboxGame = lazyPart(() => import("./groovebox/GrooveboxGame"), "GrooveboxGame");
 export const StairsCover = lazyPart(() => import("./stairs/Cover"), "StairsCover");
 export const StairsGame = lazyPart(() => import("./stairs/StairsGame"), "StairsGame");
+export const GrappleCover = lazyPart(() => import("./grapple/Cover"), "GrappleCover");
+export const GrappleGame = lazyPart(() => import("./grapple/GrappleGame"), "GrappleGame");
+export const BounceCover = lazyPart(() => import("./bounce/Cover"), "BounceCover");
+export const BounceGame = lazyPart(() => import("./bounce/BounceGame"), "BounceGame");
+export const TiltCover = lazyPart(() => import("./tilt/Cover"), "TiltCover");
+export const TiltGame = lazyPart(() => import("./tilt/TiltGame"), "TiltGame");
+export const LanternCover = lazyPart(() => import("./lantern/Cover"), "LanternCover");
+export const LanternGame = lazyPart(() => import("./lantern/LanternGame"), "LanternGame");
+export const HerdCover = lazyPart(() => import("./herd/Cover"), "HerdCover");
+export const HerdGame = lazyPart(() => import("./herd/HerdGame"), "HerdGame");
