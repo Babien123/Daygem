@@ -129,6 +129,14 @@ import {
   ZoomOutGame,
   DaylightCover,
   DaylightGame,
+  TubeCover,
+  TubeGame,
+  SpinCover,
+  SpinGame,
+  FloorplanCover,
+  FloorplanGame,
+  SafeCover,
+  SafeGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -423,6 +431,10 @@ import { rushDragMeta } from "./rushdrag/meta";
 import { oddBeatMeta } from "./oddbeat/meta";
 import { zoomOutMeta } from "./zoomout/meta";
 import { daylightMeta } from "./daylight/meta";
+import { tubeMeta } from "./tube/meta";
+import { spinMeta } from "./spin/meta";
+import { floorplanMeta } from "./floorplan/meta";
+import { safeMeta } from "./safe/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -595,6 +607,10 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
   { ...zoomOutMeta, status: "live", View: ZoomOutGame, Cover: ZoomOutCover },
   { ...daylightMeta, status: "live", View: DaylightGame, Cover: DaylightCover },
+  { ...tubeMeta, status: "live", View: TubeGame, Cover: TubeCover },
+  { ...spinMeta, status: "live", View: SpinGame, Cover: SpinCover },
+  { ...floorplanMeta, status: "live", View: FloorplanGame, Cover: FloorplanCover },
+  { ...safeMeta, status: "live", View: SafeGame, Cover: SafeCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */

@@ -298,3 +298,11 @@ export const ZoomOutCover = lazyPart(() => import("./zoomout/Cover"), "ZoomOutCo
 export const ZoomOutGame = lazyPart(() => import("./zoomout/ZoomOutGame"), "ZoomOutGame");
 export const DaylightCover = lazyPart(() => import("./daylight/Cover"), "DaylightCover");
 export const DaylightGame = lazyPart(() => import("./daylight/DaylightGame"), "DaylightGame");
+export const TubeCover = lazyPart(() => import("./tube/Cover"), "TubeCover");
+export const TubeGame = lazyPart(() => import("./tube/TubeGame"), "TubeGame");
+export const SpinCover = lazyPart(() => import("./spin/Cover"), "SpinCover");
+export const SpinGame = lazyPart(() => import("./spin/SpinGame"), "SpinGame");
+export const FloorplanCover = lazyPart(() => import("./floorplan/Cover"), "FloorplanCover");
+export const FloorplanGame = lazyPart(() => import("./floorplan/FloorplanGame"), "FloorplanGame");
+export const SafeCover = lazyPart(() => import("./safe/Cover"), "SafeCover");
+export const SafeGame = lazyPart(() => import("./safe/SafeGame"), "SafeGame");
