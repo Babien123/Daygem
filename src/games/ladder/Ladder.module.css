@@ -95,3 +95,5 @@
 @keyframes pop { from { transform: scale(1.6); opacity: 0; } }
 @media (hover: none) { .hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .tile, .gtile, .rung, .rungBtn, .burst, .current, .toast, .primary, .solution { animation: none !important; } }
+/* Short phone screens: less empty ladder so the keyboard stays on screen. */
+@media (max-width: 640px) and (max-height: 760px) { .board { min-height: 200px; } }
