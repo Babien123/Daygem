@@ -353,6 +353,16 @@ import {
   FormulaGame,
   RollCallCover,
   RollCallGame,
+  WeaveCover,
+  WeaveGame,
+  ChainCover,
+  ChainGame,
+  TumbleCover,
+  TumbleGame,
+  HiddenCover,
+  HiddenGame,
+  DialsCover,
+  DialsGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -538,6 +548,11 @@ import { hunchMeta } from "./hunch/meta";
 import { epochsMeta } from "./epochs/meta";
 import { formulaMeta } from "./formula/meta";
 import { rollCallMeta } from "./rollcall/meta";
+import { weaveMeta } from "./weave/meta";
+import { chainMeta } from "./chain/meta";
+import { tumbleMeta } from "./tumble/meta";
+import { hiddenMeta } from "./hidden/meta";
+import { dialsMeta } from "./dials/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -723,6 +738,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...epochsMeta, status: "live", View: EpochsGame, Cover: EpochsCover },
   { ...formulaMeta, status: "live", View: FormulaGame, Cover: FormulaCover },
   { ...rollCallMeta, status: "live", View: RollCallGame, Cover: RollCallCover },
+  { ...weaveMeta, status: "live", View: WeaveGame, Cover: WeaveCover },
+  { ...chainMeta, status: "live", View: ChainGame, Cover: ChainCover },
+  { ...tumbleMeta, status: "live", View: TumbleGame, Cover: TumbleCover },
+  { ...hiddenMeta, status: "live", View: HiddenGame, Cover: HiddenCover },
+  { ...dialsMeta, status: "live", View: DialsGame, Cover: DialsCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
