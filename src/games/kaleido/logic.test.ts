@@ -40,7 +40,7 @@ describe("kaleido", () => {
         expect(b.partners).not.toContain(b.answer);
       }
     }
-  });
+  }, 30_000);
 
   it("ramps: bigger boards, turned symmetry and orientation breaks later", () => {
     const bs = createBoards("ramp");

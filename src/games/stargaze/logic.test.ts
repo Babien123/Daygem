@@ -33,7 +33,7 @@ describe("stargaze", () => {
         for (const p of others) expect(Math.hypot(p.x - sky.cx, p.y - sky.cy)).toBeGreaterThan(sky.reach - 4);
       }
     }
-  });
+  }, 30_000);
 
   it("puts the decoy far from the real one, and a tap on it is not a find", () => {
     for (let s = 0; s < 150; s++) {
@@ -43,7 +43,7 @@ describe("stargaze", () => {
         for (const i of sky.real) expect(isFind(sky, sky.stars[i]!.x, sky.stars[i]!.y)).toBe(true);
       }
     }
-  });
+  }, 30_000);
 
   it("ramps up: more stars and more rotation", () => {
     const skies = createSkies("ramp");

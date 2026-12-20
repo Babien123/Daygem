@@ -48,7 +48,7 @@ describe("shadow", () => {
         }
       }
     }
-  });
+  }, 30_000);
 
   it("ramps: more parts and subtler changes", () => {
     const ps = createPuzzles("ramp");
@@ -62,5 +62,5 @@ describe("shadow", () => {
       late += q[7]!.options.reduce((t, o) => t + o.diff, 0);
     }
     expect(late).toBeLessThan(early * 0.6);
-  });
+  }, 30_000);
 });

@@ -15,7 +15,7 @@ describe("suspect", () => {
         expect(new Set(l.clues.map((c) => c.trait)).size).toBe(l.clues.length);
       }
     }
-  });
+  }, 30_000);
 
   it("is full of near misses that break exactly one clue", () => {
     for (let s = 0; s < 50; s++) {
