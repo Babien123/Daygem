@@ -85,3 +85,5 @@
 .primary { min-height: 52px; border: 0; border-radius: var(--radius-md); background: var(--accent); color: #fff; font-weight: 700; font-size: var(--text-md); cursor: pointer; }
 .primary:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .letter, .centre { transition: none; } .burst, .rankUp, .chip, .typed > span, .say, .rank { animation: none !important; } }
+/* Short phone screens: a touch smaller wheel so Shuffle and Enter stay on screen. */
+@media (max-width: 640px) and (max-height: 760px) { .wheel { width: min(300px, 82vw, 40dvh); } }

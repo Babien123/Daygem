@@ -44,3 +44,5 @@
 .hint { margin: 0; text-align: center; color: var(--text-3); font-size: var(--text-sm); }
 @media (hover: none) { .key { display: none; } }
 @media (prefers-reduced-motion: reduce) { .card, .guest, .bubble { animation: none; } }
+/* Short phone screens: a lower counter so the whole menu fits. */
+@media (max-width: 640px) and (max-height: 760px) { .stage { min-height: clamp(190px, 32dvh, 320px); } }

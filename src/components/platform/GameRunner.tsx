@@ -337,9 +337,14 @@ function DiffPips({ id }: { id: DifficultyId }) {
 }
 
 function ModeBadge({ mode, puzzle, difficulty }: { mode: PlayMode; puzzle?: number; difficulty?: DifficultyId }) {
-  if (mode === "daily") return <Badge tone="accent">Daily{puzzle ? ` · No. ${puzzle}` : ""}</Badge>;
-  if (mode === "ghost") return <Badge tone="accent">Ghost duel{puzzle ? ` · No. ${puzzle}` : ""}</Badge>;
-  return <Badge tone="neutral">Free play{difficulty ? ` · ${difficulty[0]!.toUpperCase()}${difficulty.slice(1)}` : ""}</Badge>;
+  // The part after the dot drops on narrow phones so the title and sound button keep their room.
+  if (mode === "daily") return <Badge tone="accent">Daily{puzzle ? <span className={s.badgeExtra}> · No. {puzzle}</span> : null}</Badge>;
+  if (mode === "ghost") return <Badge tone="accent">Ghost duel{puzzle ? <span className={s.badgeExtra}> · No. {puzzle}</span> : null}</Badge>;
+  return (
+    <Badge tone="neutral">
+      Free play{difficulty ? <span className={s.badgeExtra}> · {difficulty[0]!.toUpperCase()}{difficulty.slice(1)}</span> : null}
+    </Badge>
+  );
 }
 
 /** You vs the ghost, live: the ghost's score grows at the pace of their run. */

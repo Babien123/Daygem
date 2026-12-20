@@ -74,4 +74,6 @@
 .primary { min-height: 52px; border: 0; border-radius: var(--radius-md); background: var(--accent); color: #fff; font-weight: 700; font-size: var(--text-md); cursor: pointer; animation: drop 300ms var(--ease-out) 400ms both; }
 .primary:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 @media (max-height: 760px) { .vault { --cell: clamp(42px, 11.5vw, 56px); gap: 5px; padding: 10px; } .row { gap: 5px; } }
+/* Short phone screens: height-aware gems so all six tries and the keyboard fit without scrolling. */
+@media (max-width: 640px) and (max-height: 760px) { .vault { --cell: clamp(30px, min(11.5vw, 5.2dvh), 56px); gap: 4px; padding: 8px; } }
 @media (prefers-reduced-motion: reduce) { .cell, .row, .reveal, .primary, .toast, .face::after { animation: none !important; } .cell[data-mark] .face, .cell[data-mark] .ch { transition-delay: 0ms; } }
