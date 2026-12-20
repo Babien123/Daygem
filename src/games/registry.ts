@@ -125,6 +125,16 @@ import {
   RushDragGame,
   OddBeatCover,
   OddBeatGame,
+  MillCover,
+  MillGame,
+  LeapfrogCover,
+  LeapfrogGame,
+  SpillCover,
+  SpillGame,
+  SpanCover,
+  SpanGame,
+  SnareCover,
+  SnareGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -436,6 +446,11 @@ import { flutterMeta } from "./flutter/meta";
 import { shatterMeta } from "./shatter/meta";
 import { puttMeta } from "./putt/meta";
 import { stickMeta } from "./stick/meta";
+import { snareMeta } from "./snare/meta";
+import { spanMeta } from "./span/meta";
+import { spillMeta } from "./spill/meta";
+import { leapfrogMeta } from "./leapfrog/meta";
+import { millMeta } from "./mill/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -587,6 +602,11 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...noteCountMeta, status: "live", View: NoteCountGame, Cover: NoteCountCover },
   { ...rushDragMeta, status: "live", View: RushDragGame, Cover: RushDragCover },
   { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
+  { ...snareMeta, status: "live", View: SnareGame, Cover: SnareCover },
+  { ...spanMeta, status: "live", View: SpanGame, Cover: SpanCover },
+  { ...spillMeta, status: "live", View: SpillGame, Cover: SpillCover },
+  { ...leapfrogMeta, status: "live", View: LeapfrogGame, Cover: LeapfrogCover },
+  { ...millMeta, status: "live", View: MillGame, Cover: MillCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
