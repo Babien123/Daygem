@@ -26,3 +26,20 @@ describe("thread", () => {
     expect(scoreSolve(5, 99999999).points).toBe(200);
   });
 });
+
+describe("thread difficulties", () => {
+  it("easy is smaller with more numbers, hard is one size up, all solvable", () => {
+    const sizes = { easy: [4, 5, 6], normal: [5, 6, 7], hard: [6, 7, 8] } as const;
+    for (const d of ["easy", "normal", "hard"] as const) {
+      for (const seed of ["a", "b", "2026-12-21"]) {
+        const ps = createPuzzles(seed, d);
+        expect(ps.map((p) => p.size)).toEqual(sizes[d]);
+        for (const p of ps) expect(solved(p, p.solution)).toBe(true);
+      }
+    }
+    expect(createPuzzles("x", "easy")[0]!.last).toBe(6);
+  });
+  it("normal is the daily puzzle exactly", () => {
+    expect(createPuzzles("2026-12-21", "normal")).toEqual(createPuzzles("2026-12-21"));
+  });
+});

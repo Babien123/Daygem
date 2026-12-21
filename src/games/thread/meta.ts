@@ -11,4 +11,9 @@ export const threadMeta: GameMeta = {
     "The path must pass through every square once and reach the numbers in order. Drag back to undo.",
     "Three puzzles: 5×5, 6×6, 7×7. 200 for each solve plus up to 800 for speed.",
   ],
+  difficulties: [
+    { id: "easy", label: "Easy", blurb: "4×4, 5×5, 6×6 with extra numbers" },
+    { id: "normal", label: "Normal", blurb: "5×5, 6×6, 7×7, the daily sizes" },
+    { id: "hard", label: "Hard", blurb: "6×6, 7×7, 8×8" },
+  ],
 };

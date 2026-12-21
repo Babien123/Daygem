@@ -5,14 +5,14 @@ import { GameHud } from "@/games/kit/GameHud";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { type Answer, createPuzzles, ROUND_MS, ROUNDS, scoreAnswer } from "./logic";
+import { type Answer, createPuzzles, ROUNDS, scoreAnswer } from "./logic";
 import s from "./NextInLine.module.css";
 
 type Phase = "ask" | "reveal";
 const REVEAL_MS = 1900;
 
-export function NextInLineGame({ seed, onFinish }: GameViewProps) {
-  const puzzles = useMemo(() => createPuzzles(seed), [seed]);
+export function NextInLineGame({ seed, difficulty = "normal", onFinish }: GameViewProps) {
+  const puzzles = useMemo(() => createPuzzles(seed, difficulty), [seed, difficulty]);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("ask");
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -42,7 +42,7 @@ export function NextInLineGame({ seed, onFinish }: GameViewProps) {
 
   useEffect(() => {
     if (phase === "ask") {
-      const id = window.setTimeout(() => pick(null), ROUND_MS);
+      const id = window.setTimeout(() => pick(null), p.timeMs);
       return () => window.clearTimeout(id);
     }
     const id = window.setTimeout(() => {
@@ -58,7 +58,7 @@ export function NextInLineGame({ seed, onFinish }: GameViewProps) {
       }
     }, REVEAL_MS);
     return () => window.clearTimeout(id);
-  }, [phase, index, pick, onFinish]);
+  }, [phase, index, pick, onFinish, p.timeMs]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -87,7 +87,7 @@ export function NextInLineGame({ seed, onFinish }: GameViewProps) {
           )
         }
         score={sumPoints(answers)}
-        timer={phase === "ask" ? { key: `q${index}`, ms: ROUND_MS } : null}
+        timer={phase === "ask" ? { key: `q${index}`, ms: p.timeMs } : null}
       />
 
       <div className={s.row} key={`r${index}`} data-phase={phase}>
