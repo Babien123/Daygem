@@ -21,8 +21,8 @@ const capitalPin = (country: string, capital: string): [number, number] | undefi
 
 const REGION: Record<string, string> = { europe: "Europe", asia: "Asia", africa: "Africa", americas: "The Americas", oceania: "Oceania", mideast: "Middle East" };
 
-export function CapitalsGame({ seed, onFinish }: GameViewProps) {
-  const rounds = useMemo(() => createRounds(seed), [seed]);
+export function CapitalsGame({ seed, theme, onFinish }: GameViewProps) {
+  const rounds = useMemo(() => createRounds(seed, theme), [seed, theme]);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<"ask" | "reveal">("ask");
   const [answers, setAnswers] = useState<Answer[]>([]);

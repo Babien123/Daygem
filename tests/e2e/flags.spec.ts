@@ -50,3 +50,29 @@ test("Flags opened as a daily while not in today's set runs as free play, with t
   await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
   await expect(page.getByTestId("theme-picker")).toBeVisible();
 });
+
+test("Find the Flag: a country name, four flags; names show after each answer", async ({ page }) => {
+  await page.goto("/play/findflag?mode=practice");
+  await page.getByTestId("theme-picker").getByRole("radio", { name: "Europe" }).click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  for (let r = 1; r <= 10; r++) {
+    await expect(page.getByTestId("round")).toHaveText(new RegExp(`^${r} /`));
+    const code = await page.getByTestId("findflag-card").getAttribute("data-answer");
+    await expect(page.locator("button[data-code]")).toHaveCount(4);
+    if (r === 3) await page.locator(`button[data-code]:not([data-code="${code}"])`).first().click();
+    else await page.locator(`button[data-code="${code}"]`).click();
+    await expect(page.locator(`button[data-code="${code}"]`)).toHaveAttribute("data-state", "answer");
+  }
+  await expect(page.getByTestId("final-score")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/Free play · Europe/).first()).toBeVisible();
+});
+
+for (const id of ["outline", "shaperush", "capitals"]) {
+  test(`${id} offers continent themes in free play`, async ({ page }) => {
+    await page.goto(`/play/${id}?mode=practice`);
+    const picker = page.getByTestId("theme-picker");
+    await picker.getByRole("radio", { name: "Africa" }).click();
+    await page.getByRole("button", { name: "Play", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Quit game" })).toBeVisible();
+  });
+}
