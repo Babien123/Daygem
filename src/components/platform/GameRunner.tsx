@@ -33,7 +33,9 @@ import s from "./GameRunner.module.css";
 type Phase = { name: "intro" } | { name: "countdown"; n: number } | { name: "playing"; seed: string; startedAt: number } | { name: "results"; result: GameResult; previousBest: number | null };
 
 const DIFF_KEY = (id: string) => `daygem:difficulty:${id}`;
-const sameDifficulty = (r: GameResult, d: DifficultyId) => (r.difficulty ?? "normal") === d;
+const THEME_KEY = (id: string) => `daygem:theme:${id}`;
+/** Same difficulty and same theme (a missing theme is the game's default one), so bests compare like with like. */
+const sameDifficulty = (r: GameResult, d: DifficultyId, t?: string) => (r.difficulty ?? "normal") === d && (r.theme ?? null) === (t ?? null);
 const fmtDay = (puzzle: number) => new Date(`${dateKeyForPuzzle(puzzle)}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" });
 
 /**
@@ -56,6 +58,11 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
   const [difficulty, setDifficulty] = useState<DifficultyId>("normal");
   const levels = game.difficulties;
   const effDifficulty: DifficultyId = mode === "practice" && levels ? difficulty : "normal";
+  const themes = game.themes;
+  const [theme, setTheme] = useState<string | undefined>(themes?.[0]?.id);
+  // Only free play picks a theme; dailies and duels use the default (first) one. Saved results leave the default out.
+  const effTheme = mode === "practice" && themes ? theme : themes?.[0]?.id;
+  const storedTheme = themes && effTheme !== themes[0]!.id ? effTheme : undefined;
 
   // The game itself is a separate download; start it while the intro is showing.
   useEffect(() => preloadPart(game.View), [game.View]);
@@ -69,6 +76,24 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
       /* ignore */
     }
   }, [game.id, levels]);
+  useEffect(() => {
+    if (!themes) return;
+    try {
+      const saved = window.localStorage.getItem(THEME_KEY(game.id));
+      if (saved && themes.some((t) => t.id === saved)) setTheme(saved);
+    } catch {
+      /* ignore */
+    }
+  }, [game.id, themes]);
+  const chooseTheme = (t: string) => {
+    setTheme(t);
+    sfx.select(Math.min(4, themes!.findIndex((x) => x.id === t)));
+    try {
+      window.localStorage.setItem(THEME_KEY(game.id), t);
+    } catch {
+      /* ignore */
+    }
+  };
   const chooseDifficulty = (d: DifficultyId) => {
     setDifficulty(d);
     sfx.select(levels!.findIndex((l) => l.id === d));
@@ -120,7 +145,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
       if (phase.name !== "playing" || finishing.current === phase.seed) return;
       finishing.current = phase.seed;
       const timeline = samples.current.length ? compactTimeline(samples.current, outcome.durationMs, outcome.score) : undefined;
-      const prior = resultsStore.getSnapshot().filter((r) => r.gameId === game.id && sameDifficulty(r, effDifficulty));
+      const prior = resultsStore.getSnapshot().filter((r) => r.gameId === game.id && sameDifficulty(r, effDifficulty, storedTheme));
       const previousBest = bestScore(prior, game.id);
       const result: GameResult = {
         gameId: game.id,
@@ -130,6 +155,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         ...outcome,
         finishedAt: new Date().toISOString(),
         ...(levels && mode === "practice" ? { difficulty: effDifficulty } : {}),
+        ...(storedTheme ? { theme: storedTheme } : {}),
         ...(timeline ? { timeline } : {}),
         ...(mode === "ghost" && ghost ? { ghost: { name: ghost.name, score: ghost.score, puzzle: ghostPuzzle!, timeline: ghost.timeline } } : {}),
       };
@@ -145,7 +171,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         perfectTimer.current = window.setTimeout(() => setPhase({ name: "results", result, previousBest }), 1700);
       } else setPhase({ name: "results", result, previousBest });
     },
-    [phase, game.id, mode, today, ghostPuzzle, ghost, levels, effDifficulty],
+    [phase, game.id, mode, today, ghostPuzzle, ghost, levels, effDifficulty, storedTheme],
   );
 
   // Running score, for the ghost bar.
@@ -161,9 +187,9 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
 
   // This device's best before this run (same difficulty), for the mid-game "New best!" moment. Not in ghost races.
   const bestBefore = useMemo(
-    () => (phase.name === "playing" && mode !== "ghost" ? bestScore(resultsStore.getSnapshot().filter((r) => r.gameId === game.id && sameDifficulty(r, effDifficulty)), game.id) : null),
+    () => (phase.name === "playing" && mode !== "ghost" ? bestScore(resultsStore.getSnapshot().filter((r) => r.gameId === game.id && sameDifficulty(r, effDifficulty, storedTheme)), game.id) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [phase.name === "playing" ? phase.seed : null, game.id, mode, effDifficulty],
+    [phase.name === "playing" ? phase.seed : null, game.id, mode, effDifficulty, storedTheme],
   );
 
   const View = game.View;
@@ -180,7 +206,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
           <span className={s.topTitle} role="heading" aria-level={1}>
             {game.title}
           </span>
-          <ModeBadge mode={mode} puzzle={mode === "ghost" ? ghostPuzzle : today?.puzzle} difficulty={levels && mode === "practice" ? effDifficulty : undefined} />
+          <ModeBadge mode={mode} puzzle={mode === "ghost" ? ghostPuzzle : today?.puzzle} difficulty={levels && mode === "practice" ? effDifficulty : undefined} theme={storedTheme ? themes?.find((t) => t.id === storedTheme)?.label : undefined} />
           <SoundToggle className={s.quit} testId="game-sound-toggle" />
         </div>
         <PbFlash key={phase.seed} best={bestBefore} live={live} />
@@ -188,7 +214,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         {mode === "ghost" && ghost && <GhostBar ghost={ghost} you={live} startedAt={phase.startedAt} />}
         <LiveScoreContext.Provider value={report}>
           <Suspense fallback={<p className={s.loadingGame} role="status">Loading {game.title}…</p>}>
-            <View seed={phase.seed} mode={mode} difficulty={effDifficulty} onFinish={onFinish} />
+            <View seed={phase.seed} mode={mode} difficulty={effDifficulty} theme={effTheme} onFinish={onFinish} />
           </Suspense>
         </LiveScoreContext.Provider>
       </div>
@@ -282,6 +308,20 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         </div>
       ) : (
         <>
+          {mode === "practice" && themes && (
+            <div className={s.themes} role="radiogroup" aria-label="Theme" data-testid="theme-picker">
+              <span className={`eyebrow ${s.themesTitle}`}>
+                Theme<span className={s.themeBlurb}> · {themes.find((t) => t.id === theme)?.blurb ?? ""}</span>
+              </span>
+              <div className={s.themeGrid}>
+                {themes.map((t) => (
+                  <button key={t.id} type="button" role="radio" aria-checked={t.id === theme} title={t.blurb} className={s.themeBtn} data-on={t.id === theme || undefined} data-theme={t.id} onClick={() => chooseTheme(t.id)}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {mode === "practice" && levels && (
             <div className={s.levels} role="radiogroup" aria-label="Difficulty" data-testid="difficulty">
               {levels.map((l) => (
@@ -306,6 +346,8 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
                   ? "Duels never change your daily score. Rematch as often as you like."
                   : levels
                     ? "Free play: new puzzles every time. Dailies always use Normal."
+                    : themes
+                      ? `Free play: new puzzles every time. Dailies always use ${themes[0]!.label}.`
                     : "Free play: new puzzles every time, doesn't affect today's score."}
             </span>
           </div>
@@ -338,13 +380,14 @@ function DiffPips({ id }: { id: DifficultyId }) {
   );
 }
 
-function ModeBadge({ mode, puzzle, difficulty }: { mode: PlayMode; puzzle?: number; difficulty?: DifficultyId }) {
+function ModeBadge({ mode, puzzle, difficulty, theme }: { mode: PlayMode; puzzle?: number; difficulty?: DifficultyId; theme?: string }) {
   // The part after the dot drops on narrow phones so the title and sound button keep their room.
   if (mode === "daily") return <Badge tone="accent">Daily{puzzle ? <span className={s.badgeExtra}> · No. {puzzle}</span> : null}</Badge>;
   if (mode === "ghost") return <Badge tone="accent">Ghost duel{puzzle ? <span className={s.badgeExtra}> · No. {puzzle}</span> : null}</Badge>;
   return (
     <Badge tone="neutral">
       Free play{difficulty ? <span className={s.badgeExtra}> · {difficulty[0]!.toUpperCase()}{difficulty.slice(1)}</span> : null}
+      {theme ? <span className={s.badgeExtra}> · {theme}</span> : null}
     </Badge>
   );
 }

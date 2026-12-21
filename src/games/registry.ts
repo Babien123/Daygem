@@ -271,6 +271,10 @@ import {
   ContinentalGame,
   ShapeRushCover,
   ShapeRushGame,
+  FlagsCover,
+  FlagsGame,
+  FlagRushCover,
+  FlagRushGame,
   CapitalRunCover,
   CapitalRunGame,
   LocalTimeCover,
@@ -296,6 +300,8 @@ import { headingMeta } from "./heading/meta";
 import { dueNorthMeta } from "./duenorth/meta";
 import { continentalMeta } from "./continental/meta";
 import { shapeRushMeta } from "./shaperush/meta";
+import { flagsMeta } from "./flags/meta";
+import { flagRushMeta } from "./flagrush/meta";
 import { capitalRunMeta } from "./capitalrun/meta";
 import { localTimeMeta } from "./localtime/meta";
 import { antipodeMeta } from "./antipode/meta";
@@ -453,6 +459,8 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...dueNorthMeta, status: "live", View: DueNorthGame, Cover: DueNorthCover },
   { ...continentalMeta, status: "live", View: ContinentalGame, Cover: ContinentalCover },
   { ...shapeRushMeta, status: "live", View: ShapeRushGame, Cover: ShapeRushCover },
+  { ...flagsMeta, status: "live", View: FlagsGame, Cover: FlagsCover },
+  { ...flagRushMeta, status: "live", View: FlagRushGame, Cover: FlagRushCover },
   { ...capitalRunMeta, status: "live", View: CapitalRunGame, Cover: CapitalRunCover },
   { ...localTimeMeta, status: "live", View: LocalTimeGame, Cover: LocalTimeCover },
   { ...antipodeMeta, status: "live", View: AntipodeGame, Cover: AntipodeCover },
