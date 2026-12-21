@@ -53,3 +53,5 @@
 .fillList .muted { margin: 0; font-size: 12px; }
 .fillDay { width: 92px; flex: none; color: var(--text-3, #8a8a93); font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .fillHead { flex-direction: column; } .fillHead button { width: 100%; } }
+.starBars { display: flex; align-items: flex-end; gap: 3px; height: 22px; width: 90px; }
+.starBars i { flex: 1; border-radius: 2px 2px 0 0; background: #f0c866; }
