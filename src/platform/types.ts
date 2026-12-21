@@ -62,7 +62,9 @@ export interface GameResult {
   /** Free-play theme, for games with `themes`. Missing means the first (default) theme. */
   theme?: string;
   /** Ghost duels: who was raced, their score and how their run went (for the replay). */
-  ghost?: { name: string; score: number; puzzle: number; timeline?: [number, number][] };
+  ghost?: { name: string; score: number; puzzle: number; timeline?: [number, number][]; /** Raced from a friend's challenge link. */ challenge?: true };
+  /** A daily played from a friend's challenge link: who sent it and their score (the run still counts as usual). */
+  challenge?: { name: string; score: number };
   /** Score over time, [ms, score], compacted. Missing for games that don't report a live score. */
   timeline?: [number, number][];
   /** The game reported a run without a single miss (3+ rounds). Only games that track misses set it. */

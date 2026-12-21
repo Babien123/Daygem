@@ -200,3 +200,20 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
 /* ---------- Rate this game: after the buttons, so it never pushes the way forward down ---------- */
 .rateWrap { width: 100%; }
 @media (max-width: 899px) { .rateWrap { order: 1; } }
+
+/* "Challenge a friend": a quiet text button under the main actions (keeps the phone fold free). */
+.challengeLink {
+  align-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
+  border: 1px solid var(--accent-line); border-radius: 999px; background: var(--accent-dim);
+  color: var(--text-1); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer;
+}
+.challengeLink:hover { border-color: var(--accent); }
+.challengeLink:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.challengeLink span { color: var(--accent); }
+/* A daily played from a challenge: who won, right under the place. */
+.vsLine {
+  margin: calc(var(--space-2) * -1) auto 0; padding: 8px 14px; border-radius: 999px; width: fit-content; max-width: 100%;
+  border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03); font-size: 14px; color: var(--text-2); text-align: center;
+}
+.vsLine b { color: var(--text-1); }
+.vsLine[data-won] { border-color: rgba(240, 200, 102, 0.45); }

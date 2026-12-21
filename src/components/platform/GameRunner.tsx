@@ -13,6 +13,7 @@ import { LIVE_GAMES } from "@/games/registry";
 import { categoryById } from "@/platform/categories";
 import { dailySeed } from "@/platform/daily";
 import { useResults, useToday } from "@/platform/hooks";
+import { challengePlay, type Challenge } from "@/platform/challenge";
 import { bestGhost, type Ghost } from "@/platform/league";
 import { displayName, playerStore } from "@/platform/player";
 import { bestScore, dailyResult, resultsStore } from "@/platform/results-store";
@@ -20,7 +21,7 @@ import { isInSet } from "@/platform/schedule";
 import { fmt } from "@/platform/share";
 import { setSfxVoice, sfx } from "@/platform/sfx";
 import { dateKeyForPuzzle } from "@/platform/theme";
-import { compactTimeline, valueAt } from "@/platform/timeline";
+import { compactTimeline, syntheticTimeline, valueAt } from "@/platform/timeline";
 import type { DifficultyId, GameResult, PlayMode, RoundOutcome } from "@/platform/types";
 import { PbFlash } from "./PbFlash";
 import { PerfectFlash } from "./PerfectFlash";
@@ -45,14 +46,23 @@ const fmtDay = (puzzle: number) => new Date(`${dateKeyForPuzzle(puzzle)}T12:00:0
  * Modes: "daily" (today's set, one counted attempt), "practice" (free play, any difficulty) and
  * "ghost" (an earlier day's puzzle, raced against the best run of that day).
  */
-export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { gameId: string; mode: PlayMode; puzzle?: number }) {
+export function GameRunner({ gameId, mode: requestedMode, puzzle: requestedPuzzle, challenge }: { gameId: string; mode: PlayMode; puzzle?: number; /** From a friend's challenge link (?c=). */ challenge?: Challenge | null }) {
   const game = LIVE_GAMES.find((g) => g.id === gameId)!;
   const today = useToday();
   const results = useResults();
+  // A challenge is your daily if you haven't played that puzzle yet, else a duel against their run.
+  const cPlay = challenge && today ? challengePlay(challenge, gameId, today.puzzle, !!dailyResult(results, today.puzzle, gameId), (p) => isInSet(p, gameId)) : null;
+  const fromChallenge = cPlay === "daily" || cPlay === "duel";
+  const requested: PlayMode = cPlay === "daily" ? "daily" : cPlay === "duel" ? "ghost" : requestedMode;
+  const ghostPuzzle = fromChallenge ? challenge!.puzzle : requestedPuzzle;
   // Only games in today's Daily Set can be played as a daily; anything else is free play.
   const inToday = today ? isInSet(today.puzzle, gameId) : true;
-  const ghostOk = !!today && requested === "ghost" && !!ghostPuzzle && ghostPuzzle >= 1 && ghostPuzzle < today.puzzle && isInSet(ghostPuzzle, gameId);
-  const mode: PlayMode = requested === "daily" && inToday ? "daily" : ghostOk ? "ghost" : "practice";
+  // Ghost duels are for earlier days; a challenge may also duel on today's puzzle once you've played it.
+  const ghostOk = !!today && requested === "ghost" && !!ghostPuzzle && ghostPuzzle >= 1 && (ghostPuzzle < today.puzzle || (fromChallenge && ghostPuzzle === today.puzzle)) && isInSet(ghostPuzzle, gameId);
+  const liveMode: PlayMode = requested === "daily" && inToday ? "daily" : ghostOk ? "ghost" : "practice";
+  // Fixed from Start to the results: finishing a challenge daily must not turn the run into a duel mid-way.
+  const [frozenMode, setFrozenMode] = useState<PlayMode | null>(null);
+  const mode = frozenMode ?? liveMode;
   const [phase, setPhase] = useState<Phase>({ name: "intro" });
   const [attempt, setAttempt] = useState(0);
   const [difficulty, setDifficulty] = useState<DifficultyId>("normal");
@@ -106,9 +116,14 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
 
   // Freeze the ghost when the intro opens, so it can't change mid-duel.
   const ghost = useMemo<Ghost | null>(
-    () => (mode === "ghost" && today && ghostPuzzle ? bestGhost(resultsStore.getSnapshot(), displayName(playerStore.get()), playerStore.get().friends, ghostPuzzle, today.puzzle, game.id) : null),
+    () =>
+      fromChallenge && (mode === "ghost" || mode === "daily")
+        ? challengeGhost(challenge!, game.durationSec)
+        : mode === "ghost" && today && ghostPuzzle
+          ? bestGhost(resultsStore.getSnapshot(), displayName(playerStore.get()), playerStore.get().friends, ghostPuzzle, today.puzzle, game.id)
+          : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mode, today?.puzzle, ghostPuzzle, game.id, attempt],
+    [mode, today?.puzzle, ghostPuzzle, game.id, attempt, fromChallenge],
   );
 
   const existing = today && mode === "daily" ? dailyResult(results, today.puzzle, game.id) : undefined;
@@ -157,7 +172,8 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         ...(levels && mode === "practice" ? { difficulty: effDifficulty } : {}),
         ...(storedTheme ? { theme: storedTheme } : {}),
         ...(timeline ? { timeline } : {}),
-        ...(mode === "ghost" && ghost ? { ghost: { name: ghost.name, score: ghost.score, puzzle: ghostPuzzle!, timeline: ghost.timeline } } : {}),
+        ...(mode === "ghost" && ghost ? { ghost: { name: ghost.name, score: ghost.score, puzzle: ghostPuzzle!, timeline: ghost.timeline, ...(fromChallenge ? { challenge: true as const } : {}) } } : {}),
+        ...(mode === "daily" && fromChallenge && ghost ? { challenge: { name: ghost.name, score: ghost.score } } : {}),
       };
       const isPerfect = !!flawless && outcome.rounds.length >= 3;
       if (isPerfect) result.perfect = true;
@@ -171,7 +187,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         perfectTimer.current = window.setTimeout(() => setPhase({ name: "results", result, previousBest }), 1700);
       } else setPhase({ name: "results", result, previousBest });
     },
-    [phase, game.id, mode, today, ghostPuzzle, ghost, levels, effDifficulty, storedTheme],
+    [phase, game.id, mode, today, ghostPuzzle, ghost, levels, effDifficulty, storedTheme, fromChallenge],
   );
 
   // Running score, for the ghost bar.
@@ -211,7 +227,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         </div>
         <PbFlash key={phase.seed} best={bestBefore} live={live} />
         {perfect === phase.seed && <PerfectFlash />}
-        {mode === "ghost" && ghost && <GhostBar ghost={ghost} you={live} startedAt={phase.startedAt} />}
+        {(mode === "ghost" || (mode === "daily" && fromChallenge)) && ghost && <GhostBar ghost={ghost} you={live} startedAt={phase.startedAt} />}
         <LiveScoreContext.Provider value={report}>
           <Suspense fallback={<p className={s.loadingGame} role="status">Loading {game.title}…</p>}>
             <View seed={phase.seed} mode={mode} difficulty={effDifficulty} theme={effTheme} onFinish={onFinish} />
@@ -240,6 +256,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         result={phase.result}
         previousBest={phase.previousBest}
         onAgain={() => {
+          setFrozenMode(null);
           setAttempt((a) => a + 1);
           setLive(0);
           setPhase({ name: "intro" });
@@ -252,6 +269,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
     setLive(0);
     samples.current = [];
     if (mode === "daily" && today && !existing) syncStart(game.id, today.puzzle);
+    setFrozenMode(mode);
     setPhase({ name: "countdown", n: 3 });
   };
 
@@ -273,7 +291,39 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         <ModeBadge mode={mode} puzzle={mode === "ghost" ? ghostPuzzle : today?.puzzle} />
       </div>
 
-      {mode === "ghost" && (
+      {fromChallenge && ghost && (mode === "daily" || mode === "ghost") ? (
+        <div className={s.ghostCard} data-testid="challenge-intro" data-play={mode}>
+          <span className={s.ghostIcon} aria-hidden>
+            ⚔️
+          </span>
+          <div>
+            <div className={s.ghostTitle}>
+              {ghost.name} challenged you · <span className="num">{fmt(ghost.score)}</span>
+            </div>
+            {mode === "daily" ? (
+              <p>
+                Beat <b>{ghost.name}</b> on today&apos;s {game.title}. This is your daily, so this run counts as usual. Their pace shows above the game.
+              </p>
+            ) : (
+              <p>
+                {challenge!.puzzle === today?.puzzle ? <>You already played today&apos;s {game.title}, so this is a duel on the same puzzle</> : <>A duel on {fmtDay(challenge!.puzzle)}&apos;s puzzle</>}. Race <b>{ghost.name}</b>&apos;s run: it never changes your daily score.
+              </p>
+            )}
+          </div>
+        </div>
+      ) : cPlay === "later" ? (
+        <div className={s.ghostCard} data-testid="challenge-later">
+          <span className={s.ghostIcon} aria-hidden>
+            ⚔️
+          </span>
+          <div>
+            <div className={s.ghostTitle}>{challenge!.name}&apos;s challenge opens tomorrow</div>
+            <p>{challenge!.name} is a day ahead of you (No. {challenge!.puzzle}). Come back tomorrow to race their run. Until then, this is free play.</p>
+          </div>
+        </div>
+      ) : null}
+
+      {mode === "ghost" && !fromChallenge && (
         <div className={s.ghostCard} data-testid="ghost-intro">
           <span className={s.ghostIcon}>
             <GhostIcon size={22} />
@@ -390,6 +440,12 @@ function ModeBadge({ mode, puzzle, difficulty, theme }: { mode: PlayMode; puzzle
       {theme ? <span className={s.badgeExtra}> · {theme}</span> : null}
     </Badge>
   );
+}
+
+/** A friend's run from their challenge link; their real pace when the link carried it. */
+function challengeGhost(c: Challenge, durationSec: number): Ghost {
+  const ms = c.timeline?.length ? c.timeline[c.timeline.length - 1]![0] : durationSec * 1000 * 0.85;
+  return { name: c.name, kind: "friend", score: c.score, durationMs: ms, timeline: c.timeline && c.timeline.length > 1 ? c.timeline : syntheticTimeline(`challenge:${c.name}:${c.puzzle}:${c.gameId}`, c.score, ms) };
 }
 
 /** You vs the ghost, live: the ghost's score grows at the pace of their run. */
