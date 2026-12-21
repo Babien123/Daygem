@@ -8,6 +8,7 @@ import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import type { Gem } from "@/platform/gems";
 import { markSeenOnce } from "@/platform/seen";
 import { GemForge } from "./GemForge";
+import { GemShare } from "./GemShare";
 import s from "./GemMoment.module.css";
 
 /**
@@ -19,12 +20,14 @@ export function GemMoment({ gem, puzzle, flawless, onClose }: { gem: Gem; puzzle
   const panel = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(false);
   const [skip, setSkip] = useState(false);
+  const [sharing, setSharing] = useState(false);
   useFocusTrap(panel);
   useEffect(() => {
+    if (sharing) return; // the share sheet on top handles the keys
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, sharing]);
   useEffect(() => markSeenOnce(puzzle, "fused", 3), [puzzle]);
   // The words never wait on the 3D (slow devices, no WebGL).
   useEffect(() => {
@@ -63,11 +66,17 @@ export function GemMoment({ gem, puzzle, flawless, onClose }: { gem: Gem; puzzle
           <Button variant="accent" size="lg" onClick={onClose} className={s.go} data-testid="gem-continue">
             Continue
           </Button>
-          <Link href="/profile#gems" className={`${btn.btn} ${btn.ghost} ${btn.lg}`} onClick={onClose}>
-            View collection
-          </Link>
+          <div className={s.row}>
+            <Button variant="secondary" size="lg" onClick={() => setSharing(true)} data-testid="gem-moment-share">
+              Share gem
+            </Button>
+            <Link href="/profile#gems" className={`${btn.btn} ${btn.ghost} ${btn.lg}`} onClick={onClose}>
+              View collection
+            </Link>
+          </div>
         </div>
       </div>
+      {sharing && <GemShare gem={gem} puzzle={puzzle} flawless={flawless} onClose={() => setSharing(false)} />}
     </div>
   );
 }

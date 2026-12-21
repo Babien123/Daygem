@@ -12,8 +12,8 @@ import s from "./Thread.module.css";
 type Phase = "play" | "solved" | "skipped";
 const SKIP_AFTER_MS = 45_000;
 
-export function ThreadGame({ seed, onFinish }: GameViewProps) {
-  const puzzles = useMemo(() => createPuzzles(seed), [seed]);
+export function ThreadGame({ seed, difficulty = "normal", onFinish }: GameViewProps) {
+  const puzzles = useMemo(() => createPuzzles(seed, difficulty), [seed, difficulty]);
   const [round, setRound] = useState(0);
   const [phase, setPhase] = useState<Phase>("play");
   const [path, setPath] = useState<number[]>([]);

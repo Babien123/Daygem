@@ -12,4 +12,9 @@ export const counterweightMeta: GameMeta = {
     "A right answer scores 100, plus a speed bonus that grows the faster you solve it. Right answers in a row build a combo, up to × 1.5.",
     "Five puzzles, from one shape to three that depend on each other.",
   ],
+  difficulties: [
+    { id: "easy", label: "Easy", blurb: "One or two shapes, lighter weights, more time" },
+    { id: "normal", label: "Normal", blurb: "Up to three shapes, the daily mix" },
+    { id: "hard", label: "Hard", blurb: "Three shapes, heavier weights, no free clues" },
+  ],
 };

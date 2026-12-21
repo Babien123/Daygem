@@ -27,7 +27,8 @@
 .days b { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; color: #f6dfa2; background: rgba(240, 200, 102, 0.12); }
 .days .more { justify-content: center; color: var(--text-3); font-size: 13px; }
 .note { margin: 14px 0 0; max-width: 32ch; font-size: 14px; line-height: 1.45; color: var(--text-3); }
-.done { width: 100%; margin-top: 16px; flex: none; }
+.actions { width: 100%; margin-top: 16px; flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.actions > * { width: 100%; }
 @keyframes in { from { opacity: 0; } }
 @keyframes up { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
 @keyframes gem { from { opacity: 0; transform: scale(0.9); } }
