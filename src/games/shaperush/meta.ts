@@ -1,4 +1,5 @@
 import type { GameMeta } from "@/platform/types";
+import { SHAPE_THEMES } from "@/games/kit/shape-theme-list";
 
 export const shapeRushMeta: GameMeta = {
   id: "shaperush",
@@ -11,4 +12,5 @@ export const shapeRushMeta: GameMeta = {
     "The first few are big and famous. After that, the wrong name is a country from the same continent.",
     "100 per right answer plus a speed bonus, with a combo for streaks. A wrong answer breaks the combo and freezes you for a second. Arrow keys work too.",
   ],
+  themes: SHAPE_THEMES,
 };

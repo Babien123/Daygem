@@ -30,6 +30,8 @@
 .sub[data-flawless] { border-color: rgba(240, 200, 102, 0.6); color: #f6dfa2; background: linear-gradient(100deg, transparent 40%, rgba(240, 200, 102, 0.28) 50%, transparent 60%) 120% 0 / 250% 100% no-repeat, rgba(240, 200, 102, 0.07); }
 .scrim[data-done] .sub[data-flawless] { animation: sheen 1300ms cubic-bezier(.2, .8, .2, 1) 300ms both; }
 .actions { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.row > * { width: 100%; }
 .go { width: 100%; height: 56px; border-radius: 17px; font-size: 18px; }
 @keyframes in { from { opacity: 0; } }
 @keyframes sheen { to { background-position: -40% 0, 0 0; } }

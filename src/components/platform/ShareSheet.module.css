@@ -1,5 +1,5 @@
 .backdrop {
-  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: var(--space-4);
+  position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: var(--space-4);
   background: rgba(5, 5, 7, 0.72); backdrop-filter: blur(6px); animation: fade 180ms var(--ease-out) both;
 }
 @keyframes fade { from { opacity: 0; } }

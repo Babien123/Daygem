@@ -13,8 +13,8 @@ import s from "./Counterweight.module.css";
 
 type Phase = "think" | "reveal";
 
-export function CounterweightGame({ seed, onFinish }: GameViewProps) {
-  const rounds = useMemo(() => createRounds(seed), [seed]);
+export function CounterweightGame({ seed, difficulty = "normal", onFinish }: GameViewProps) {
+  const rounds = useMemo(() => createRounds(seed, difficulty), [seed, difficulty]);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("think");
   const [answers, setAnswers] = useState<Answer[]>([]);

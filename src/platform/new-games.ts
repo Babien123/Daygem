@@ -56,6 +56,12 @@ export const NEW_BATCHES: readonly NewBatch[] = [
     until: "2027-01-17",
     ids: ["flags", "flagrush"],
   },
+  {
+    // Find the Flag: Flags turned around (country name, four flags).
+    since: "2026-12-21",
+    until: "2027-01-18",
+    ids: ["findflag"],
+  },
 ];
 
 /** Is this game in a batch whose badge window includes `dateKey`? (Whether the player has tried it is checked separately.) */

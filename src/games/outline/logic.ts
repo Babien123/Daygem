@@ -1,5 +1,6 @@
 import { comboMultiplier, speedBonus, type SpeedCurve } from "@/games/kit/scoring";
 import { COUNTRIES, type Country } from "@/games/landmass/logic";
+import { inShapeTheme, isWorld } from "@/games/kit/shape-themes";
 import { createRng } from "@/platform/rng";
 import type { RoundOutcome } from "@/platform/types";
 
@@ -29,7 +30,8 @@ const AREA_BANDS: [number, number][] = [
   [20_000, 150_000],
 ];
 
-export function createRounds(seed: string): Round[] {
+export function createRounds(seed: string, theme?: string): Round[] {
+  if (!isWorld(theme)) return themedRounds(seed, theme!);
   const rng = createRng(`outline:${seed}`);
   const used = new Set<string>();
   return AREA_BANDS.map(([lo, hi], index) => {
@@ -38,6 +40,23 @@ export function createRounds(seed: string): Round[] {
     used.add(country.name);
     const similar = COUNTRIES.filter((c) => c !== country && Math.max(c.area, country.area) / Math.min(c.area, country.area) < 2.5);
     const others = rng.shuffle(similar.length >= 3 ? similar : COUNTRIES.filter((c) => c !== country)).slice(0, 3);
+    return { index, country, options: rng.shuffle([country, ...others]) };
+  });
+}
+
+/**
+ * A continent theme: the theme's countries sorted by size and cut into eight bands, biggest first,
+ * one country from each. Decoys are the closest in size from the same theme.
+ */
+function themedRounds(seed: string, theme: string): Round[] {
+  const rng = createRng(`outline:${theme}:${seed}`);
+  const pool = COUNTRIES.filter((c) => inShapeTheme(c.name, theme)).sort((a, b) => b.area - a.area);
+  const n = pool.length;
+  return Array.from({ length: ROUNDS }, (_, index) => {
+    const band = pool.slice(Math.floor((index * n) / ROUNDS), Math.max(Math.floor(((index + 1) * n) / ROUNDS), Math.floor((index * n) / ROUNDS) + 1));
+    const country = rng.pick(band);
+    const bySize = pool.filter((c) => c !== country).sort((a, b) => Math.abs(Math.log(a.area / country.area)) - Math.abs(Math.log(b.area / country.area)));
+    const others = rng.shuffle(bySize.slice(0, 6)).slice(0, 3);
     return { index, country, options: rng.shuffle([country, ...others]) };
   });
 }
