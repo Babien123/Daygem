@@ -61,7 +61,8 @@ describe("outliers are held for review", async () => {
   });
   it("holds scores far above everyone and runs far faster than everyone", () => {
     expect(outlierReason(2_500, 30_000, st)).toBeNull();
-    expect(outlierReason(4_100, 30_000, st)).toBe("score-outlier");
+    expect(outlierReason(4_100, 30_000, st)).toBeNull();
+    expect(outlierReason(8_100, 30_000, st)).toBe("score-outlier");
     expect(outlierReason(1_500, 9_000, st)).toBe("time-outlier");
     expect(outlierReason(200, 2_000, st)).toBeNull();
   });

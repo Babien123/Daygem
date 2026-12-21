@@ -43,7 +43,7 @@ const sameDifficulty = (r: GameResult, d: DifficultyId, t?: string) => (r.diffic
 
 const GemMoment = dynamic(() => import("@/components/gem/GemMoment").then((m) => m.GemMoment), { ssr: false });
 
-export function Results({ game, result, previousBest, day, onAgain, variant = "crowd" }: { game: PlayableGame; result: GameResult; previousBest: number | null; /** The day the run counts for (a puzzle number). */ day?: number; onAgain: () => void; /** Which picture sits under the place (see RankView). */ variant?: RankVariant }) {
+export function Results({ game, result, previousBest, day, onAgain, onSettings, variant = "crowd" }: { game: PlayableGame; result: GameResult; previousBest: number | null; /** The day the run counts for (a puzzle number). */ day?: number; onAgain: () => void; /** Back to the start screen, for games with a difficulty or theme to pick. */ onSettings?: () => void; /** Which picture sits under the place (see RankView). */ variant?: RankVariant }) {
   const [sharing, setSharing] = useState(false);
   const results = useResults();
   const player = usePlayer();
@@ -465,6 +465,11 @@ export function Results({ game, result, previousBest, day, onAgain, variant = "c
               <Link href="/daily" className={s.backLink}>
                 Back to today
               </Link>
+            )}
+            {onSettings && (
+              <button type="button" className={s.backLink} onClick={onSettings}>
+                Change {[game.difficulties && "difficulty", game.themes && "theme"].filter(Boolean).join(" or ")}
+              </button>
             )}
             {result.mode === "daily" && <span className={s.note}>Play as often as you like. New puzzles each time, and your best score today counts.</span>}
           </div>

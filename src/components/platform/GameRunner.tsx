@@ -287,11 +287,12 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         previousBest={phase.previousBest}
         day={phase.day}
         onAgain={() => {
-          // Chasing a score: straight into the next run, unless there is a difficulty, theme or duel to look at first.
-          if (mode === "daily" || (mode === "practice" && !levels && !themes)) return begin();
+          // Chasing a score: straight into the next run. A duel shows who you race first.
+          if (mode !== "ghost") return begin();
           setAttempt((a) => a + 1);
           setPhase({ name: "intro" });
         }}
+        onSettings={mode === "practice" && (levels || themes) ? () => setPhase({ name: "intro" }) : undefined}
       />
     );
   }

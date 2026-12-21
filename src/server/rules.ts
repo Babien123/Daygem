@@ -64,12 +64,13 @@ export const THIN_MAX_SCORE = 50_000;
 export const MAX_RUN_MS = 6 * 3_600_000;
 
 /**
- * Anti-cheat, second line: a result far outside what everyone else gets is held for review (shown
+ * Anti-cheat, second line. Generous on purpose: with unlimited tries good players pull away from the
+ * crowd, and the admin can take a score off afterwards. A result far outside what everyone else gets is held for review (shown
  * to the player as usual, but kept off leaderboards and leagues until the admin approves it).
  */
 export function outlierReason(score: number, durationMs: number, st: GameStats | null): string | null {
   if (!st || st.n < MIN_STATS) return score > THIN_MAX_SCORE ? "score-outlier" : null;
-  if (score > Math.max(st.p99 * 1.5, st.median * 4) && score > st.median + 200) return "score-outlier";
+  if (score > Math.max(st.p99 * 3, st.median * 8) && score > st.median + 200) return "score-outlier";
   // Losing early is fast too: only a fast run with a good score is odd.
   if (score > st.median && st.fastMs > 0 && durationMs < st.fastMs * 0.5) return "time-outlier";
   return null;
