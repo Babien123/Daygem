@@ -14,8 +14,8 @@ import s from "./Outline.module.css";
 
 type Phase = "ask" | "reveal";
 
-export function OutlineGame({ seed, onFinish }: GameViewProps) {
-  const rounds = useMemo(() => createRounds(seed), [seed]);
+export function OutlineGame({ seed, theme, onFinish }: GameViewProps) {
+  const rounds = useMemo(() => createRounds(seed, theme), [seed, theme]);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("ask");
   const [answers, setAnswers] = useState<Answer[]>([]);

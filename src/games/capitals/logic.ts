@@ -17,7 +17,8 @@ export interface Round {
   options: string[];
 }
 
-export function createRounds(seed: string): Round[] {
+export function createRounds(seed: string, theme?: string): Round[] {
+  if (theme && theme !== "world") return themedRounds(seed, theme);
   const rng = createRng(`capitals:${seed}`);
   const used = new Set<string>();
   return PLAN.map((tier, index) => {
@@ -28,6 +29,22 @@ export function createRounds(seed: string): Round[] {
     if (country.trap) wrong.add(country.trap);
     const near = rng.shuffle(COUNTRIES.filter((c) => c.region === country.region && c.name !== country.name));
     for (const c of near) if (wrong.size < 3) wrong.add(c.capital);
+    return { index, country, options: rng.shuffle([country.capital, ...wrong]) };
+  });
+}
+
+/** One region: easy to hard by tier (nearest tier when a tier runs out); decoys from the same region. */
+function themedRounds(seed: string, theme: string): Round[] {
+  const rng = createRng(`capitals:${theme}:${seed}`);
+  const pool = COUNTRIES.filter((c) => c.region === theme);
+  const left = rng.shuffle(pool.length >= ROUNDS ? pool : COUNTRIES);
+  return PLAN.map((tier, index) => {
+    let best = 0;
+    for (let i = 1; i < left.length; i++) if (Math.abs(left[i]!.tier - tier) < Math.abs(left[best]!.tier - tier)) best = i;
+    const country = left.splice(best, 1)[0]!;
+    const wrong = new Set<string>();
+    if (country.trap) wrong.add(country.trap);
+    for (const c of rng.shuffle(pool.filter((c) => c.name !== country.name))) if (wrong.size < 3) wrong.add(c.capital);
     return { index, country, options: rng.shuffle([country.capital, ...wrong]) };
   });
 }
