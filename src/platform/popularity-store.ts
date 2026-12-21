@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { NO_STATS, type PlayCounts, type PlayStats } from "./popularity";
+import { NO_RATINGS, NO_STATS, type GameRatings, type PlayCounts, type PlayStats } from "./popularity";
 import { SERVER_SYNC } from "./server-sync";
 
 /**
@@ -17,14 +17,24 @@ let fetchedAt = 0;
 let loading = false;
 
 const isMap = (x: unknown): x is PlayCounts => !!x && typeof x === "object" && !Array.isArray(x);
+/** Only well-formed { avg, n } entries; anything else (an older cache, a bad reply) is dropped. */
+function ratingsOf(x: unknown): GameRatings {
+  if (!isMap(x)) return NO_RATINGS;
+  const out: Record<string, { avg: number; n: number }> = {};
+  for (const [id, v] of Object.entries(x as Record<string, unknown>)) {
+    const r = v as { avg?: unknown; n?: unknown } | null;
+    if (r && typeof r.avg === "number" && typeof r.n === "number") out[id] = { avg: r.avg, n: r.n };
+  }
+  return out;
+}
 
 function load(): PlayStats {
   if (stats) return stats;
   if (typeof window === "undefined") return NO_STATS;
   try {
-    const raw = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as { at?: number; counts?: unknown; trend?: unknown } | null;
+    const raw = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as { at?: number; counts?: unknown; trend?: unknown; ratings?: unknown } | null;
     if (raw && isMap(raw.counts) && isMap(raw.trend)) {
-      stats = { counts: raw.counts, trend: raw.trend };
+      stats = { counts: raw.counts, trend: raw.trend, ratings: ratingsOf(raw.ratings) };
       fetchedAt = typeof raw.at === "number" ? raw.at : 0;
       return stats;
     }
@@ -53,8 +63,8 @@ async function refresh() {
   try {
     const r = await fetch("/api/popular");
     if (r.ok) {
-      const body = (await r.json()) as { counts?: unknown; trend?: unknown };
-      if (isMap(body.counts) && isMap(body.trend)) set({ counts: body.counts, trend: body.trend });
+      const body = (await r.json()) as { counts?: unknown; trend?: unknown; ratings?: unknown };
+      if (isMap(body.counts) && isMap(body.trend)) set({ counts: body.counts, trend: body.trend, ratings: ratingsOf(body.ratings) });
     }
   } catch {
     /* offline: keep the cached order */

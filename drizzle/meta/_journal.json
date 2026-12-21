@@ -40,8 +40,15 @@
     {
       "idx": 5,
       "version": "7",
-      "when": 1797891587268,
-      "tag": "0005_best_scores",
+      "when": 1797889518475,
+      "tag": "0005_rating_reasons",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797895035682,
+      "tag": "0006_best_scores",
       "breakpoints": true
     }
   ]

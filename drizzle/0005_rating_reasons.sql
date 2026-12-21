@@ -1,0 +1,1 @@
+ALTER TABLE "game_rating" ADD COLUMN "reasons" jsonb DEFAULT '[]'::jsonb NOT NULL;

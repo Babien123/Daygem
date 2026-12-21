@@ -1,5 +1,5 @@
 {
-  "id": "58e4d598-6c26-439c-8baa-ada2b07f19f0",
+  "id": "c686c219-17bd-4db8-b421-eea2f26c3589",
   "prevId": "c4a0a2a6-f754-4c0a-bc06-3fd0d55ca562",
   "version": "7",
   "dialect": "postgresql",
@@ -161,13 +161,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "variant": {
-          "name": "variant",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
         "seed": {
           "name": "seed",
           "type": "text",
@@ -279,60 +272,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "attempt_best_idx": {
-          "name": "attempt_best_idx",
-          "columns": [
-            {
-              "expression": "game_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "variant",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "puzzle",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "attempt_user_idx": {
-          "name": "attempt_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "started_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -416,6 +355,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
+        },
+        "reasons": {
+          "name": "reasons",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
         },
         "created_at": {
           "name": "created_at",

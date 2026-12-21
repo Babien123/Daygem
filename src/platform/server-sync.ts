@@ -230,9 +230,9 @@ export const fetchGameBoard = (q: { gameId: string; puzzle: number; range: Board
   getBoard({ board: "game", puzzle: String(q.puzzle), game: q.gameId, range: q.range, ...(q.variant ? { variant: q.variant } : {}), ...(q.run ? { run: q.run } : {}) });
 
 /** A star rating from the results screen (the latest one per game wins on the server too). */
-export function syncRating(gameId: string, stars: number, plays: number): void {
+export function syncRating(gameId: string, stars: number, plays: number, reasons: readonly string[] = []): void {
   if (!SERVER_SYNC) return;
   void ensureReady()
-    .then((ok) => (ok ? post("/api/ratings", { gameId, stars, plays }) : null))
+    .then((ok) => (ok ? post("/api/ratings", { gameId, stars, plays, reasons }) : null))
     .catch(() => null);
 }
