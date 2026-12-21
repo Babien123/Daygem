@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { GemForge } from "@/components/gem/GemForge";
 import { usePhone } from "@/components/mobile/usePhone";
+import { ChallengeSheet, type ChallengeTarget } from "@/components/challenge/ChallengeSheet";
 import { RankView, type RankVariant } from "@/components/results/RankView";
 import { usePlacement } from "@/components/results/usePlacement";
 import { RateGame } from "@/components/rating/RateGame";
@@ -40,6 +41,8 @@ const GemMoment = dynamic(() => import("@/components/gem/GemMoment").then((m) =>
 
 export function Results({ game, result, previousBest, onAgain, variant = "crowd" }: { game: PlayableGame; result: GameResult; previousBest: number | null; onAgain: () => void; /** Which picture sits under the place (see RankView). */ variant?: RankVariant }) {
   const [sharing, setSharing] = useState(false);
+  // "Challenge a friend": null = closed; `to` null = anyone (no friend picked).
+  const [challenging, setChallenging] = useState<{ to: ChallengeTarget | null } | null>(null);
   const results = useResults();
   const player = usePlayer();
   const liveLeague = useLeague();
@@ -50,6 +53,12 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
   const correct = result.rounds.filter((r) => r.points > 0).length;
   const quality = result.rounds.length ? result.rounds.reduce((a, r) => a + r.quality, 0) / result.rounds.length : 0;
   const won = result.ghost ? result.score > result.ghost.score : null;
+  // A daily played from a friend's challenge link: it still counts as usual, plus who won the challenge.
+  const vsChallenge = result.mode === "daily" && result.challenge ? result.challenge : null;
+  // Daily and duel runs are on a known puzzle, so they can be sent as a challenge (free play can't).
+  const canChallenge = result.puzzle !== undefined && (result.mode === "daily" || result.mode === "ghost");
+  // Who to send it to after a challenge: the person who sent it ("Challenge Mira back").
+  const sender: ChallengeTarget | null = vsChallenge ?? (result.ghost?.challenge ? { name: result.ghost.name, score: result.ghost.score } : null);
   const cat = categoryById(game.category);
 
   // The Play button is gone by now; move focus here so keyboard and screen reader users land on the result.
@@ -261,8 +270,27 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
       <div className={s.grid}>
         <div className={s.main}>
           <div className={s.hero} data-testid={result.ghost ? "duel-result" : placement?.kind === "today" ? "live-rank" : "rank-hero"} data-won={won || undefined}>
-            <RankView placement={placement} waiting={waiting} title={game.title} score={result.score} variant={variant} skip={skip} best={isBest} friends={friends} />
+            <RankView placement={placement} waiting={waiting} title={game.title} score={result.score} variant={variant} skip={skip} best={isBest} friends={friends} onFriend={canChallenge ? (f) => setChallenging({ to: { name: f.name, score: f.score } }) : undefined} />
           </div>
+
+          {vsChallenge && (
+            <p className={s.vsLine} data-testid="challenge-result" data-won={result.score > vsChallenge.score || undefined}>
+              <span aria-hidden>⚔️</span>{" "}
+              {result.score > vsChallenge.score ? (
+                <>
+                  You beat <b>{vsChallenge.name}</b>&apos;s challenge by <b className="num">{fmt(result.score - vsChallenge.score)}</b>
+                </>
+              ) : result.score === vsChallenge.score ? (
+                <>
+                  Dead level with <b>{vsChallenge.name}</b> at <b className="num">{fmt(result.score)}</b>
+                </>
+              ) : (
+                <>
+                  <b>{vsChallenge.name}</b> holds on by <b className="num">{fmt(vsChallenge.score - result.score)}</b>
+                </>
+              )}
+            </p>
+          )}
 
           {result.ghost && (
             <div className={s.replay}>
@@ -435,6 +463,11 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
                 </Button>
               )}
             </div>
+            {canChallenge && (
+              <button type="button" className={s.challengeLink} onClick={() => setChallenging({ to: sender })} data-testid="challenge-button">
+                <span aria-hidden>⚔</span> {sender ? `Challenge ${sender.name} back` : "Challenge a friend"}
+              </button>
+            )}
             {result.mode === "daily" && hasNext && (
               <Link href="/daily" className={s.backLink}>
                 Back to today
@@ -486,6 +519,9 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
         />
       )}
       {celebrate && milestone !== null && <StreakCelebration days={milestone} onClose={() => setCelebrate(false)} />}
+      {challenging && canChallenge && (
+        <ChallengeSheet gameId={game.id} gameTitle={game.title} puzzle={result.puzzle!} score={result.score} timeline={result.timeline} to={challenging.to} onClose={() => setChallenging(null)} />
+      )}
       {sharing && <ShareSheet text={text} card={card} fileName={`${game.id}-${result.puzzle ?? "free"}`} onClose={() => setSharing(false)} />}
     </div>
   );

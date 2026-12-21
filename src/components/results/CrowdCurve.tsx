@@ -7,7 +7,7 @@ const short = (x: number) => (Math.abs(x) >= 10_000 ? `${Math.round(x / 1000)}k`
  * Everyone's scores today as a row of bars, with a needle where you landed ("You · 12th").
  * Decorative for screen readers: the same facts are in the text around it.
  */
-export function CrowdCurve({ dist, score, rank, median, best, friends = [] }: { dist: Distribution; score: number; rank: number; median?: number | null; best?: number | null; /** Friends who played today: a small initial where each of them landed. */ friends?: readonly FriendMark[] }) {
+export function CrowdCurve({ dist, score, rank, median, best, friends = [], onFriend }: { dist: Distribution; score: number; rank: number; median?: number | null; best?: number | null; /** Friends who played today: a small initial where each of them landed. */ friends?: readonly FriendMark[]; /** Tap a friend's initial to challenge them (the list under the curve does the same for keyboards). */ onFriend?: (f: FriendMark) => void }) {
   const max = Math.max(1, ...dist.counts);
   const mine = bucketOf(dist, score);
   const at = needleAt(dist, score);
@@ -32,9 +32,20 @@ export function CrowdCurve({ dist, score, rank, median, best, friends = [] }: { 
           ))}
         </div>
         {marks.map((f, i) => (
-          <span key={f.id} className={s.friend} data-ahead={f.ahead || undefined} style={{ left: `${f.x}%`, bottom: 4 + f.level * 20, transitionDelay: `${120 + i * 70}ms` }}>
+          <button
+            key={f.id}
+            type="button"
+            tabIndex={-1}
+            className={s.friend}
+            data-ahead={f.ahead || undefined}
+            data-testid="curve-friend"
+            disabled={!onFriend}
+            onClick={() => onFriend?.(f)}
+            title={onFriend ? `Challenge ${f.name}` : f.name}
+            style={{ left: `${f.x}%`, bottom: 4 + f.level * 20, transitionDelay: `${120 + i * 70}ms` }}
+          >
             {f.name.trim().charAt(0).toUpperCase() || "?"}
-          </span>
+          </button>
         ))}
         <div className={s.needle} style={{ left: `${x}%` }} data-side={side}>
           <span className={s.needleTag}>

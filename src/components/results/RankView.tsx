@@ -31,6 +31,7 @@ export function RankView({
   delayMs = 600,
   best = false,
   friends = [],
+  onFriend,
 }: {
   placement: Placement | null;
   /** Still asking the server: hold the space, show nothing made up. */
@@ -44,6 +45,8 @@ export function RankView({
   best?: boolean;
   /** Friends who played the same daily (from their friend codes). */
   friends?: readonly FriendMark[];
+  /** Challenge a friend: from their marker on the curve or their chip under it. */
+  onFriend?: (f: FriendMark) => void;
 }) {
   // The place is revealed a beat after the screen opens (or as soon as a late answer arrives).
   const [go, setGo] = useState(false);
@@ -78,7 +81,7 @@ export function RankView({
             <p className={s.sub}>Finding your place among today&apos;s players…</p>
           </>
         )}
-        {!waiting && <Friends friends={friends} score={score} />}
+        {!waiting && <Friends friends={friends} score={score} onFriend={onFriend} />}
       </section>
     );
   }
@@ -123,36 +126,55 @@ export function RankView({
           {text.pill}
         </div>
       )}
-      {showCurve && <CrowdCurve dist={today!.dist!} score={score} rank={today!.rank} median={today!.median} best={today!.best} friends={friends} />}
+      {showCurve && <CrowdCurve dist={today!.dist!} score={score} rank={today!.rank} median={today!.median} best={today!.best} friends={friends} onFriend={onFriend} />}
       {showRows && <NeighbourRows rows={near} />}
       {gap && (
         <p className={s.gap} data-testid="place-gap">
           <b className="num">{gap.points.toLocaleString("en-US")}</b> {gap.points === 1 ? "pt" : "pts"} behind {ordinal(gap.rank)}
         </p>
       )}
-      <Friends friends={friends} score={score} />
+      <Friends friends={friends} score={score} onFriend={onFriend} />
     </section>
   );
 }
 
-function Friends({ friends, score }: { friends: readonly FriendMark[]; score: number }) {
+function Friends({ friends, score, onFriend }: { friends: readonly FriendMark[]; score: number; onFriend?: (f: FriendMark) => void }) {
   const line = friendsLine(friends);
   if (!line) return null;
   return (
     <div className={s.friends} data-testid="place-friends">
-      <p>{line}</p>
+      <p>
+        {line}
+        {onFriend && <span className={s.friendsHint}> · tap one to challenge</span>}
+      </p>
       <ul aria-label="Friends today">
-        {friends.map((f) => (
-          <li key={f.id} data-ahead={f.ahead || undefined}>
-            <i aria-hidden>{f.name.trim().charAt(0).toUpperCase() || "?"}</i>
-            <span>{f.name}</span>
-            <b className="num">{f.score.toLocaleString("en-US")}</b>
-            <span className="sr-only">points, </span>
-            <em className="num">
-              {f.score === score ? "level" : `${f.ahead ? "+" : "−"}${Math.abs(f.score - score).toLocaleString("en-US")}`}
-            </em>
-          </li>
-        ))}
+        {friends.map((f) => {
+          const inner = (
+            <>
+              <i aria-hidden>{f.name.trim().charAt(0).toUpperCase() || "?"}</i>
+              <span>{f.name}</span>
+              <b className="num">{f.score.toLocaleString("en-US")}</b>
+              <span className="sr-only">points, </span>
+              <em className="num">
+                {f.score === score ? "level" : `${f.ahead ? "+" : "−"}${Math.abs(f.score - score).toLocaleString("en-US")}`}
+              </em>
+            </>
+          );
+          return (
+            <li key={f.id} data-ahead={f.ahead || undefined}>
+              {onFriend ? (
+                <button type="button" onClick={() => onFriend(f)} aria-label={`Challenge ${f.name}, ${f.score.toLocaleString("en-US")} points`} data-testid="friend-chip">
+                  {inner}
+                  <span className={s.swords} aria-hidden>
+                    ⚔
+                  </span>
+                </button>
+              ) : (
+                inner
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
