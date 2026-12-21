@@ -1,0 +1,50 @@
+.game { width: 100%; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.ask { color: var(--text-2); font-size: var(--text-md); }
+.bad { color: var(--danger); font-weight: 650; font-family: var(--font-display); letter-spacing: 0.02em; }
+
+.stage { --tint: var(--cat-words); padding: 22px clamp(10px, 3vw, 26px); }
+.stage[data-state="solved"] { border-color: color-mix(in oklab, var(--success) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--success) 18%, transparent), 0 24px 60px -30px rgba(0, 0, 0, 0.9); }
+.stage[data-state="missed"] { border-color: color-mix(in oklab, var(--danger) 45%, transparent); }
+
+/* The two threads the letters hang on. */
+.lineUp, .lineDown { position: absolute; left: 14px; right: 14px; height: 2px; border-radius: 2px; pointer-events: none; }
+.lineUp { top: calc(22px + 26px); background: linear-gradient(90deg, transparent, #a8cf6e88 12%, #a8cf6e88 88%, transparent); }
+.lineDown { top: calc(22px + 64px + 26px); background: linear-gradient(90deg, transparent, #8f86d688 12%, #8f86d688 88%, transparent); }
+
+.strand { --col: calc(100% / var(--n)); position: relative; height: calc(64px + 52px); }
+.tile {
+  position: absolute; top: 64px; width: calc(var(--col) - 5px); margin-left: 2.5px; height: 52px; padding: 0;
+  display: grid; place-items: center; border-radius: 10px; cursor: pointer;
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(1.15rem, 0.8rem + 1.8vw, 1.7rem); color: var(--text-1);
+  border: 1px solid #8f86d655; background: linear-gradient(180deg, #2a2838, #1c1b26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 3px 0 #0a0a0d;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: top 260ms cubic-bezier(0.34, 1.4, 0.64, 1), background 200ms, border-color 200ms, box-shadow 200ms, color 200ms;
+  animation: drop 380ms var(--ease-out) both;
+}
+@keyframes drop { from { opacity: 0; transform: translateY(-10px); } }
+.tile[data-up] { top: 0; border-color: #a8cf6e; background: linear-gradient(180deg, #4a5a33, #2c361f); color: #f3fbe6; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 16px -4px #a8cf6e88, 0 3px 0 #0a0a0d; }
+.tile:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.tile:disabled { cursor: default; }
+@media (hover: hover) { .tile:hover:not(:disabled) { border-color: var(--line-3); } .tile[data-up]:hover:not(:disabled) { border-color: #c9ec93; } }
+.stage[data-state="solved"] .tile { border-color: var(--success); animation: win 600ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.stage[data-state="solved"] .tile[data-up] { background: linear-gradient(180deg, #2f7a54, #1f5038); }
+@keyframes win { 40% { transform: translateY(-5px) scale(1.06); } }
+.tile[data-reveal] { opacity: 0.9; }
+
+.readout { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.read { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 8px 14px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: var(--surface-2); min-width: 0; }
+.read[data-side="up"] { border-left: 3px solid #a8cf6e; }
+.read[data-side="down"] { border-left: 3px solid #8f86d6; }
+.read[data-ok] { border-color: color-mix(in oklab, var(--success) 70%, transparent); background: color-mix(in oklab, var(--success) 10%, var(--surface-2)); }
+.readLabel { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); font-weight: 650; }
+.readWord { font-family: var(--font-display); font-weight: 800; letter-spacing: 0.08em; font-size: var(--text-lg); color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.readMark { margin-left: auto; color: var(--success); font-weight: 800; }
+
+.controls { display: flex; justify-content: center; gap: var(--space-2); min-height: 48px; }
+.ghost { min-height: 46px; min-width: 120px; padding: 0 18px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: transparent; color: var(--text-2); font-weight: 650; font-size: var(--text-md); cursor: pointer; touch-action: manipulation; }
+.ghost:hover:not(:disabled) { color: var(--text-1); border-color: var(--line-3); }
+.ghost:disabled { opacity: 0.4; cursor: default; }
+.hint { margin: 0; text-align: center; font-size: var(--text-sm); color: var(--text-3); }
+@media (max-width: 420px) { .read { padding: 8px 10px; } .readLabel { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; animation: none !important; } }

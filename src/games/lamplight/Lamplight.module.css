@@ -1,0 +1,43 @@
+.game { width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.wrap {
+  position: relative; margin: 0 auto; padding: 10px; border-radius: var(--radius-xl); border: 1px solid var(--line-2);
+  background: radial-gradient(120% 90% at 50% 0%, #19171f, #0b0a0e 75%); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+  transition: border-color 300ms, box-shadow 300ms; animation: enter 380ms var(--ease-out) both;
+}
+@keyframes enter { from { transform: translateY(8px) scale(0.98); opacity: 0; } }
+.wrap:has(.board[data-solved]) { border-color: rgba(255, 215, 122, 0.6); box-shadow: 0 0 0 4px rgba(255, 215, 122, 0.12), 0 0 60px -10px rgba(255, 215, 122, 0.45); }
+.board { display: grid; gap: 3px; width: 100%; aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wall {
+  display: grid; place-items: center; min-width: 0; min-height: 0; border-radius: 6px; background: #2b2a33;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(0.9rem, 0.5rem + 1.6vw, 1.25rem); color: var(--text-1); font-variant-numeric: tabular-nums;
+  transition: color 160ms;
+}
+.wall[data-state="full"] { color: var(--cat-logic); }
+.wall[data-state="over"] { color: var(--danger); }
+.cell {
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 6px; cursor: pointer;
+  background: #16151b; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03); transition: background 220ms, transform 90ms;
+  -webkit-tap-highlight-color: transparent; touch-action: none;
+}
+.cell:disabled { cursor: default; }
+.cell:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 1px; }
+.cell[data-lit] { background: #3d3119; box-shadow: inset 0 0 14px rgba(255, 210, 120, 0.16); }
+.lamp {
+  width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff6d8, #ffd77a 55%, #e0a640);
+  box-shadow: 0 0 0 4px rgba(255, 215, 122, 0.16), 0 0 18px rgba(255, 215, 122, 0.75); animation: on 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes on { from { transform: scale(0.3); opacity: 0; } }
+.dot { width: 18%; aspect-ratio: 1; border-radius: 50%; background: #6b6878; animation: on 160ms var(--ease-out) both; }
+.cell[data-lit] .dot { background: #a08a5a; }
+.cell[data-clash] { background: #3a1d1b; box-shadow: inset 0 0 0 2px var(--danger); }
+.cell[data-clash] .lamp { background: radial-gradient(circle at 40% 35%, #ffd9d4, #e5675f 60%, #a9423b); box-shadow: 0 0 14px rgba(229, 103, 95, 0.7); }
+.cell[data-flash] { animation: flash 900ms var(--ease-out); }
+@keyframes flash { 0%, 40% { box-shadow: inset 0 0 0 2px #ffe08a, 0 0 18px rgba(255, 224, 138, 0.7); } }
+.board[data-solved] .cell { animation: glow 620ms ease-out both; animation-delay: inherit; }
+@keyframes glow { 40% { background: #6a5426; } }
+@media (prefers-reduced-motion: reduce) { .wrap, .lamp, .dot, .cell { animation: none !important; } }
+@media (hover: hover) {
+  .cell:hover:not(:disabled) { background: #211f28; }
+  .cell[data-lit]:hover:not(:disabled) { background: #46381d; }
+}
