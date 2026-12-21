@@ -13,6 +13,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     finish: typeof import("@/app/api/attempts/[id]/finish/route");
     imp: typeof import("@/app/api/import/route");
     plays: typeof import("@/app/api/plays/route");
+    rate: typeof import("@/app/api/ratings/route");
     board: typeof import("@/app/api/leaderboard/route");
     prof: typeof import("@/app/api/profile/route");
     me: typeof import("@/app/api/me/route");
@@ -38,12 +39,13 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     process.env.RESEND_API_KEY = "re_test"; // switches the email link on; sending is stubbed below
     const pg = await import("pg");
     pool = new pg.default.Pool({ connectionString: URL_ });
-    await pool.query("truncate attempt, profile, session, account, verification, daily_pick, \"user\" cascade");
+    await pool.query("truncate game_rating, attempt, profile, session, account, verification, daily_pick, \"user\" cascade");
     m = {
       attempts: await import("@/app/api/attempts/route"),
       finish: await import("@/app/api/attempts/[id]/finish/route"),
       imp: await import("@/app/api/import/route"),
       plays: await import("@/app/api/plays/route"),
+      rate: await import("@/app/api/ratings/route"),
       board: await import("@/app/api/leaderboard/route"),
       prof: await import("@/app/api/profile/route"),
       me: await import("@/app/api/me/route"),
@@ -153,6 +155,22 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     expect((await call(m.plays.POST, "/api/plays", null, { gameId: "echo", mode: "practice", score: 1, durationMs: 1 })).status).toBe(401);
     const { rows } = await pool.query("select mode, status, seed from attempt where id = $1", [(await ok.json()).id]);
     expect(rows[0]).toEqual({ mode: "practice", status: "practice", seed: "practice:hard" });
+  });
+
+  it("keeps one star rating per player and game, the latest wins", async () => {
+    const cookie = await guest();
+    expect((await call(m.rate.POST, "/api/ratings", null, { gameId: "echo", stars: 4 })).status).toBe(401);
+    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "echo", stars: 6 })).status).toBe(400);
+    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "echo", stars: 2.5 })).status).toBe(400);
+    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "nope", stars: 3 })).status).toBe(400);
+    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "echo", stars: 3, plays: 1 })).status).toBe(200);
+    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "echo", stars: 5, plays: 2 })).status).toBe(200);
+    const other = await guest();
+    expect((await call(m.rate.POST, "/api/ratings", other, { gameId: "echo", stars: 2 })).status).toBe(200);
+    const { ratingsOverview } = await import("@/server/ratings");
+    const { getDb } = await import("@/server/db/client");
+    const echo = (await ratingsOverview(getDb()!)).find((r) => r.gameId === "echo");
+    expect(echo).toMatchObject({ ratings: 2, average: 3.5, counts: [0, 1, 0, 0, 1] });
   });
 
   it("admin numbers add up", async () => {

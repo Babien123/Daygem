@@ -7,6 +7,7 @@ import type { CategoryId } from "@/platform/types";
 import { namedPlayers } from "@/server/accounts";
 import { toReview } from "@/server/attempts";
 import { leagueOverview } from "@/server/leagues";
+import { ratingsOverview } from "@/server/ratings";
 import { ADMIN_COOKIE, adminData, adminToken, isAdminToken } from "@/server/admin";
 import { guestName } from "@/server/leaderboard";
 import { getDb } from "@/server/db/client";
@@ -55,6 +56,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const names = await namedPlayers(db);
   const review = await toReview(db);
   const leagues = await leagueOverview(db);
+  const ratings = await ratingsOverview(db);
   const title = (id: string) => gameById(id)?.title ?? id;
   const categoryOf = (id: string) => gameById(id)?.category as CategoryId | undefined;
 
@@ -212,6 +214,51 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               ))}
             </div>
           </>
+        )}
+      </section>
+
+      <section id="ratings">
+        <h2 className={s.h2}>Player ratings</h2>
+        <p className={s.muted}>Stars that players give a game on its results screen (1 to 5, one per player and game, the latest counts). Best average first. Trust an average only once a game has about 10 ratings.</p>
+        {ratings.length === 0 ? (
+          <p className={s.muted}>No ratings yet.</p>
+        ) : (
+          <div className={s.tableWrap}>
+            <table className={s.table}>
+              <thead>
+                <tr>
+                  <th>Game</th>
+                  <th>Category</th>
+                  <th className={s.num}>Average</th>
+                  <th className={s.num}>Ratings</th>
+                  <th className={s.barCell}>1 to 5 stars</th>
+                  <th className={s.num} title="Given or changed in the last 30 days">Last 30 days</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ratings.map((r) => {
+                  const c = categoryOf(r.gameId);
+                  const most = Math.max(1, ...r.counts);
+                  return (
+                    <tr key={r.gameId}>
+                      <td>{title(r.gameId)}</td>
+                      <td>{c ? categoryById(c).label : "–"}</td>
+                      <td className={s.num}>{r.average.toFixed(1)} ★</td>
+                      <td className={s.num}>{r.ratings}</td>
+                      <td className={s.barCell}>
+                        <div className={s.starBars} title={r.counts.map((n, i) => `${i + 1}★ ${n}`).join(" · ")}>
+                          {r.counts.map((n, i) => (
+                            <i key={i} style={{ height: `${Math.max(6, (100 * n) / most)}%`, opacity: n ? 1 : 0.25 }} />
+                          ))}
+                        </div>
+                      </td>
+                      <td className={s.num}>{r.recent}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
 
