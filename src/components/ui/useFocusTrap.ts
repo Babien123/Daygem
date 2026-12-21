@@ -15,6 +15,9 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>) {
     const onKey = (e: KeyboardEvent) => {
       const root = ref.current;
       if (e.key !== "Tab" || !root) return;
+      // Only the topmost dialog traps the keys (e.g. a share sheet opened from a gem viewer).
+      const top = [...document.querySelectorAll('[aria-modal="true"]')].at(-1);
+      if (top && top !== root && !root.contains(top)) return;
       const items = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
       if (!items.length) {
         e.preventDefault();
