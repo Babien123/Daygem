@@ -6,7 +6,7 @@ import { variantOf } from "@/platform/variant";
 import { loadPicks } from "./daily-picks";
 import type { Db } from "./db/client";
 import { attempt, profile } from "./db/schema";
-import { claimError, type GameStats, isValidTzOffset, judge, outlierReason, puzzleForOffset, type FinishClaim, type Verdict } from "./rules";
+import { claimError, type GameStats, isValidTzOffset, judge, MIN_STATS, outlierReason, puzzleForOffset, type FinishClaim, type Verdict } from "./rules";
 
 export type AttemptRow = typeof attempt.$inferSelect;
 export type Failure = { error: string; status: number };
@@ -104,7 +104,10 @@ export async function finishAttempt(
 
   let verdict: Verdict = judge(claim, now.getTime() - row.startedAt.getTime());
   if (verdict.status === "counted") {
-    const reason = outlierReason(claim.score, claim.durationMs, await gameStats(db, row.gameId, now, row.variant));
+    let stats = await gameStats(db, row.gameId, now, row.variant);
+    // A difficulty or theme few have played is judged by the game's standard runs.
+    if (row.variant && (stats?.n ?? 0) < MIN_STATS) stats = await gameStats(db, row.gameId, now);
+    const reason = outlierReason(claim.score, claim.durationMs, stats);
     if (reason) verdict = { status: "review", reason };
   }
   const timeline = Array.isArray(body.timeline) && body.timeline.length <= 400 ? body.timeline : null;
@@ -237,14 +240,25 @@ export async function gameStats(db: Db, gameId: string, now = new Date(), varian
   return (r.rows[0] as unknown as GameStats) ?? null;
 }
 
-/** Admin decision on a held result: count it, or keep it off the boards for good. */
+/** Admin decision: count a held result, or keep it off the boards for good. A counted one can be taken off too. */
 export async function reviewAttempt(db: Db, id: string, action: "approve" | "reject"): Promise<AttemptRow | null> {
   const [row] = await db
     .update(attempt)
     .set(action === "approve" ? { status: "counted", flagReason: null } : { status: "flagged" })
-    .where(and(eq(attempt.id, id), eq(attempt.status, "review")))
+    .where(and(eq(attempt.id, id), action === "approve" ? eq(attempt.status, "review") : sql`${attempt.status} in ('review', 'counted')`))
     .returning();
   return row ?? null;
+}
+
+/** Admin: who leads each game's all-time boards, newest first, so a cheated score can be taken off. */
+export async function boardLeaders(db: Db, limit = 60): Promise<AttemptRow[]> {
+  const best = db
+    .selectDistinctOn([attempt.gameId, attempt.variant])
+    .from(attempt)
+    .where(and(eq(attempt.status, "counted"), sql`${attempt.score} is not null`))
+    .orderBy(attempt.gameId, attempt.variant, sql`${attempt.score} desc`, attempt.finishedAt)
+    .as("best");
+  return db.select().from(best).orderBy(sql`${best.finishedAt} desc`).limit(limit);
 }
 
 export async function toReview(db: Db, limit = 50) {

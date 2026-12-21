@@ -68,8 +68,8 @@ export function TodayPanel({ headingLevel = 1, compact = false, hero = false }: 
             </H>
             <p className={s.heroLead}>
               {allDone
-                ? "Your scores are locked in. Share the day, race yesterday's ghosts, or keep playing free."
-                : `Same three puzzles for everyone, one counted attempt each. ${daily.completed} of ${daily.playableCount} played.`}
+                ? "All three done. Play again to climb the leaderboards, share the day, or race yesterday's ghosts."
+                : `The same three games for everyone. Play as often as you like, your best score counts. ${daily.completed} of ${daily.playableCount} played.`}
             </p>
           </div>
           <div className={s.tiles}>

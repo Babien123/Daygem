@@ -32,6 +32,8 @@ export function usePlacement(run: RankedRun | null, local: Placement | null) {
   const [loading, setLoading] = useState(false);
   /** "review" or "flagged" when the server didn't put the run on the board. */
   const [heldBack, setHeldBack] = useState<string | null>(null);
+  /** The range asked for last: a slower answer to an earlier tap must not take over. */
+  const wanted = useRef<BoardRange>("day");
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -66,10 +68,14 @@ export function usePlacement(run: RankedRun | null, local: Placement | null) {
 
   const choose = useCallback(
     (r: BoardRange) => {
-      if (boards[r]) return setRange(r);
+      wanted.current = r;
+      if (boards[r]) {
+        setLoading(false);
+        return setRange(r);
+      }
       setLoading(true);
       void load(r).then((ok) => {
-        if (!alive.current) return;
+        if (!alive.current || wanted.current !== r) return;
         setLoading(false);
         if (ok) setRange(r);
       });
@@ -77,7 +83,11 @@ export function usePlacement(run: RankedRun | null, local: Placement | null) {
     [boards, load],
   );
   /** Reads the shown board again, e.g. after picking a name. */
-  const refresh = useCallback(() => void load(range), [load, range]);
+  const refresh = useCallback(() => {
+    setBoards((prev) => ({ [range]: prev[range], ...(prev.day ? { day: prev.day } : {}) }));
+    void load(range);
+    if (range !== "day") void load("day");
+  }, [load, range]);
 
   const day = boards.day ?? null;
   return { placement: (boards[range] ?? day ?? (waiting ? null : local)) as Placement | null, day, waiting: waiting && !day, loading, range, choose, refresh, heldBack };

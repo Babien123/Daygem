@@ -25,7 +25,7 @@ export function ExploreView({ category }: { category?: string }) {
       <header className={s.head}>
         <div className="eyebrow">Library</div>
         <h1 className={s.title}>Explore</h1>
-        <p className={s.lead}>Every game is playable any time in practice mode. Daily challenges are drawn from this library.</p>
+        <p className={s.lead}>Play any game, any time. Every one has its own leaderboard. Daily challenges are drawn from this library.</p>
       </header>
 
       <div className={s.filters}>

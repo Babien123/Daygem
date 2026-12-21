@@ -123,7 +123,7 @@ export function Results({ game, result, previousBest, day, onAgain, variant = "c
     return { seed: result.seed, gameId: game.id, variant: v, puzzle: day, daily: v === "" && isInSet(day, game.id) };
   }, [result, day, game]);
   const { placement, day: todays, waiting, loading, range, choose, refresh, heldBack } = usePlacement(ranked, localPlacement);
-  const heldNote = heldBack === "review" ? "This score is unusually high, so it's checked by hand before it goes on the board." : heldBack ? "This run couldn't be verified, so it isn't on the leaderboard." : null;
+  const heldNote = heldBack === "review" ? "This score is being checked before it goes on the leaderboard." : heldBack ? "This run couldn't be verified, so it isn't on the leaderboard." : null;
   // Friends who played the same daily, from their friend codes.
   const friends = useMemo(() => (dailyKey ? friendMarks(player.friends, dailyKey.puzzle, dailyKey.gameId, result.score) : []), [dailyKey, player.friends, result.score]);
 

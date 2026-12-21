@@ -1,6 +1,6 @@
 import { gameById } from "@/games/registry";
 import { GEMS } from "./gem-list";
-import { dateKeyOf } from "./daily";
+import { dateKeyOf, dailySeed } from "./daily";
 import type { FriendCard } from "./player";
 import { gamesForPuzzle } from "./schedule";
 import { createRng, hashString } from "./rng";
@@ -289,7 +289,9 @@ export function bestGhost(results: readonly GameResult[], name: string, friends:
   const rivals = rivalsFor(weekOf(puzzle), state.tier, ref, today, 1);
   const game = gameById(gameId);
   const baseMs = (game?.durationSec ?? 60) * 1000 * 0.85;
-  const mine = results.find((r) => r.mode === "daily" && r.puzzle === puzzle && r.gameId === gameId);
+  // Your run of the shared puzzle itself: a better replay was another puzzle, so it can't be raced here.
+  const shared = dailySeed(puzzle, gameId);
+  const mine = results.find((r) => r.mode !== "ghost" && r.gameId === gameId && r.seed === shared) ?? results.find((r) => r.mode === "daily" && !r.replay && r.puzzle === puzzle && r.gameId === gameId);
   const synth = (key: string, score: number, ms: number) => syntheticTimeline(`${key}:${puzzle}:${gameId}`, score, ms);
   const candidates: Ghost[] = [
     ...(mine ? [{ name: "Your run", kind: "you" as const, score: mine.score, durationMs: mine.durationMs, timeline: mine.timeline && mine.timeline.length > 2 ? mine.timeline : synth("you", mine.score, mine.durationMs) }] : []),

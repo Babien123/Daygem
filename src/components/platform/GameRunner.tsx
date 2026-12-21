@@ -32,7 +32,24 @@ import { SoundToggle } from "./SoundToggle";
 import { recordPlay, syncFinish, syncStart } from "@/platform/server-sync";
 import s from "./GameRunner.module.css";
 
-type Phase = { name: "intro" } | { name: "countdown"; n: number } | { name: "playing"; seed: string; startedAt: number } | { name: "results"; result: GameResult; previousBest: number | null };
+/**
+ * What a run is, fixed when Play is pressed: midnight, a changed Daily Set or a tapped setting must
+ * not turn a run that has started into another one.
+ */
+interface Run {
+  seed: string;
+  mode: PlayMode;
+  puzzle?: number;
+  /** The day it counts for on the boards (a puzzle number). */
+  day?: number;
+  replay: boolean;
+  difficulty: DifficultyId;
+  /** The theme the game is played with, and the same left out when it is the standard one. */
+  theme?: string;
+  storedTheme?: string;
+}
+
+type Phase = { name: "intro" } | { name: "countdown"; n: number; run: Run } | { name: "playing"; run: Run; seed: string; startedAt: number } | { name: "results"; result: GameResult; previousBest: number | null; day?: number };
 
 const DIFF_KEY = (id: string) => `daygem:difficulty:${id}`;
 const THEME_KEY = (id: string) => `daygem:theme:${id}`;
@@ -117,10 +134,35 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
   );
 
   const existing = today && mode === "daily" ? dailyResult(results, today.puzzle, game.id) : undefined;
-  // Seeds of free play and of another go at a daily are made once per attempt; they must never change mid-game.
-  const freshSeed = useMemo(() => `practice:${game.id}:${attempt}:${Date.now()}`, [game.id, attempt]);
-  // The first go at a daily is the puzzle everyone shares. Its answers are known after that, so later goes get new ones.
-  const seed = mode === "daily" ? (today ? (existing ? freshSeed : dailySeed(today.puzzle, game.id)) : null) : mode === "ghost" ? dailySeed(ghostPuzzle!, game.id) : freshSeed;
+  const ready = !!today;
+  // Running score for the ghost bar, and over time for duel replays.
+  const [live, setLive] = useState(0);
+  const samples = useRef<[number, number][]>([]);
+
+  /** Starts a run: decides what it is, tells the server, and counts down. */
+  const begin = () => {
+    if (!today) return;
+    const standard = effDifficulty === "normal" && !storedTheme;
+    // A better score in today's game counts wherever it was played, once the daily itself is done.
+    const best = inToday && standard && mode !== "ghost" ? dailyResult(results, today.puzzle, game.id) : undefined;
+    const runMode: PlayMode = best ? "daily" : mode;
+    // The first go at a daily is the puzzle everyone shares. Its answers are known after that, so later goes get new ones.
+    const seed = runMode === "ghost" ? dailySeed(ghostPuzzle!, game.id) : runMode === "daily" && !best ? dailySeed(today.puzzle, game.id) : `practice:${game.id}:${Date.now()}`;
+    const run: Run = {
+      seed,
+      mode: runMode,
+      puzzle: runMode === "daily" ? today.puzzle : runMode === "ghost" ? ghostPuzzle : undefined,
+      day: today.puzzle,
+      replay: !!best,
+      difficulty: effDifficulty,
+      theme: effTheme,
+      storedTheme,
+    };
+    if (runMode !== "ghost") syncStart(seed, { gameId: game.id, daily: runMode === "daily" && !best ? today.puzzle : undefined, difficulty: effDifficulty, theme: storedTheme });
+    setLive(0);
+    samples.current = [];
+    setPhase({ name: "countdown", n: 3, run });
+  };
 
   // The game's own sound character while it plays and on its results.
   useEffect(() => {
@@ -128,28 +170,17 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
   }, [phase.name, game.category]);
   useEffect(() => () => setSfxVoice(null), []);
 
-  // What this run is, fixed when it starts: midnight or a changed Daily Set mid-game must not turn it into something else.
-  const runInfo = useRef<{ mode: PlayMode; puzzle?: number; day?: number; replay: boolean }>({ mode, replay: false });
-
   // 3-2-1 countdown
   useEffect(() => {
-    if (phase.name !== "countdown" || !seed) return;
-    if (phase.n === 3) {
-      runInfo.current = { mode, puzzle: mode === "daily" ? today?.puzzle : mode === "ghost" ? ghostPuzzle : undefined, day: today?.puzzle, replay: mode === "daily" && !!existing };
-      if (mode !== "ghost") syncStart(seed, { gameId: game.id, daily: mode === "daily" && !existing ? today?.puzzle : undefined, difficulty: effDifficulty, theme: storedTheme });
-    }
+    if (phase.name !== "countdown") return;
     sfx.countdown(phase.n);
     const id = window.setTimeout(() => {
       if (phase.n <= 1) sfx.countdown(0);
-      setPhase(phase.n > 1 ? { name: "countdown", n: phase.n - 1 } : { name: "playing", seed, startedAt: performance.now() });
+      setPhase(phase.n > 1 ? { ...phase, n: phase.n - 1 } : { name: "playing", run: phase.run, seed: phase.run.seed, startedAt: performance.now() });
     }, 600);
     return () => window.clearTimeout(id);
-    // The run is described once, at 3; later changes to today's set don't restart the count.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, seed]);
+  }, [phase]);
 
-  // The running score over time, for duel replays.
-  const samples = useRef<[number, number][]>([]);
   // "Perfect round!" moment between the last move and the results (only when the game reports a run without misses).
   const [perfect, setPerfect] = useState<string | null>(null);
   const finishing = useRef<string | null>(null);
@@ -159,9 +190,9 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
     ({ perfect: flawless, ...outcome }: { score: number; rounds: RoundOutcome[]; durationMs: number; perfect?: boolean }) => {
       if (phase.name !== "playing" || finishing.current === phase.seed) return;
       finishing.current = phase.seed;
-      const run = runInfo.current;
+      const { run } = phase;
       const timeline = samples.current.length ? compactTimeline(samples.current, outcome.durationMs, outcome.score) : undefined;
-      const prior = resultsStore.getSnapshot().filter((r) => r.gameId === game.id && sameDifficulty(r, effDifficulty, storedTheme));
+      const prior = resultsStore.getSnapshot().filter((r) => r.gameId === game.id && sameDifficulty(r, run.difficulty, run.storedTheme));
       const previousBest = bestScore(prior, game.id);
       const result: GameResult = {
         gameId: game.id,
@@ -171,8 +202,8 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         ...(run.replay ? { replay: true as const } : {}),
         ...outcome,
         finishedAt: new Date().toISOString(),
-        ...(levels && run.mode === "practice" ? { difficulty: effDifficulty } : {}),
-        ...(storedTheme ? { theme: storedTheme } : {}),
+        ...(levels && run.mode === "practice" ? { difficulty: run.difficulty } : {}),
+        ...(run.storedTheme ? { theme: run.storedTheme } : {}),
         ...(timeline ? { timeline } : {}),
         ...(run.mode === "ghost" && ghost ? { ghost: { name: ghost.name, score: ghost.score, puzzle: run.puzzle!, timeline: ghost.timeline } } : {}),
       };
@@ -184,14 +215,12 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
       if (isPerfect) {
         setPerfect(phase.seed);
         sfx.perfect();
-        perfectTimer.current = window.setTimeout(() => setPhase({ name: "results", result, previousBest }), 1700);
-      } else setPhase({ name: "results", result, previousBest });
+        perfectTimer.current = window.setTimeout(() => setPhase({ name: "results", result, previousBest, day: run.day }), 1700);
+      } else setPhase({ name: "results", result, previousBest, day: run.day });
     },
-    [phase, game.id, ghost, levels, effDifficulty, storedTheme],
+    [phase, game.id, ghost, levels],
   );
 
-  // Running score, for the ghost bar.
-  const [live, setLive] = useState(0);
   const playStart = phase.name === "playing" ? phase.startedAt : 0;
   const report = useCallback(
     (n: number) => {
@@ -203,9 +232,9 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
 
   // This device's best before this run (same difficulty), for the mid-game "New best!" moment. Not in ghost races.
   const bestBefore = useMemo(
-    () => (phase.name === "playing" && mode !== "ghost" ? bestScore(resultsStore.getSnapshot().filter((r) => r.gameId === game.id && sameDifficulty(r, effDifficulty, storedTheme)), game.id) : null),
+    () => (phase.name === "playing" && phase.run.mode !== "ghost" ? bestScore(resultsStore.getSnapshot().filter((r) => r.gameId === game.id && sameDifficulty(r, phase.run.difficulty, phase.run.storedTheme)), game.id) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [phase.name === "playing" ? phase.seed : null, game.id, mode, effDifficulty, storedTheme],
+    [phase.name === "playing" ? phase.seed : null, game.id],
   );
 
   const View = game.View;
@@ -213,6 +242,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
   const back = mode === "daily" || mode === "ghost" ? "/daily" : "/explore";
 
   if (phase.name === "playing") {
+    const { run } = phase;
     return (
       <div className={s.stage}>
         <div className={s.topbar}>
@@ -222,15 +252,15 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
           <span className={s.topTitle} role="heading" aria-level={1}>
             {game.title}
           </span>
-          <ModeBadge mode={mode} puzzle={mode === "ghost" ? ghostPuzzle : today?.puzzle} difficulty={levels && mode === "practice" ? effDifficulty : undefined} theme={storedTheme ? themes?.find((t) => t.id === storedTheme)?.label : undefined} />
+          <ModeBadge mode={run.mode} puzzle={run.puzzle} difficulty={levels && run.mode === "practice" ? run.difficulty : undefined} theme={run.storedTheme ? themes?.find((t) => t.id === run.storedTheme)?.label : undefined} />
           <SoundToggle className={s.quit} testId="game-sound-toggle" />
         </div>
         <PbFlash key={phase.seed} best={bestBefore} live={live} />
         {perfect === phase.seed && <PerfectFlash />}
-        {mode === "ghost" && ghost && <GhostBar ghost={ghost} you={live} startedAt={phase.startedAt} />}
+        {run.mode === "ghost" && ghost && <GhostBar ghost={ghost} you={live} startedAt={phase.startedAt} />}
         <LiveScoreContext.Provider value={report}>
           <Suspense fallback={<p className={s.loadingGame} role="status">Loading {game.title}…</p>}>
-            <View seed={phase.seed} mode={mode} difficulty={effDifficulty} theme={effTheme} onFinish={onFinish} />
+            <View seed={run.seed} mode={run.mode} difficulty={run.difficulty} theme={run.theme} onFinish={onFinish} />
           </Suspense>
         </LiveScoreContext.Provider>
       </div>
@@ -255,23 +285,16 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         game={game}
         result={phase.result}
         previousBest={phase.previousBest}
-        day={runInfo.current.day}
+        day={phase.day}
         onAgain={() => {
-          setAttempt((a) => a + 1);
-          setLive(0);
-          samples.current = [];
           // Chasing a score: straight into the next run, unless there is a difficulty, theme or duel to look at first.
-          setPhase(mode === "daily" || (mode === "practice" && !levels && !themes) ? { name: "countdown", n: 3 } : { name: "intro" });
+          if (mode === "daily" || (mode === "practice" && !levels && !themes)) return begin();
+          setAttempt((a) => a + 1);
+          setPhase({ name: "intro" });
         }}
       />
     );
   }
-
-  const start = () => {
-    setLive(0);
-    samples.current = [];
-    setPhase({ name: "countdown", n: 3 });
-  };
 
   // Intro
   return (
@@ -343,7 +366,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         </div>
       )}
       <div className={s.actions}>
-        <Button variant="accent" size="lg" disabled={!seed} onClick={start} autoFocus className={s.startBtn}>
+        <Button variant="accent" size="lg" disabled={!ready} onClick={begin} autoFocus className={s.startBtn}>
           <Icon name="play" size={14} /> {mode === "daily" ? (existing ? "Play again" : "Play daily challenge") : mode === "ghost" ? "Start the duel" : "Play"}
         </Button>
         <span className={s.note}>

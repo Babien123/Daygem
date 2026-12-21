@@ -42,6 +42,7 @@ export function claimError(c: Partial<FinishClaim>): string | null {
 export function judge(c: FinishClaim, serverElapsedMs: number): Verdict {
   if (c.score > MAX_SCORE) return { status: "flagged", reason: "score-too-high" };
   if (c.durationMs > serverElapsedMs + CLOCK_SLACK_MS) return { status: "flagged", reason: "clock-mismatch" };
+  if (serverElapsedMs > MAX_RUN_MS) return { status: "flagged", reason: "expired" };
   if (c.durationMs < MIN_DURATION_MS) return { status: "flagged", reason: "too-fast" };
   return { status: "counted" };
 }
@@ -57,15 +58,20 @@ export interface GameStats {
 
 /** Below this many earlier results the statistics are too thin to judge anyone. */
 export const MIN_STATS = 20;
+/** Until then (a new game, or a rarely played difficulty) only scores no game gives are held. */
+export const THIN_MAX_SCORE = 50_000;
+/** A run finished this long after it started doesn't count: its day is over. */
+export const MAX_RUN_MS = 6 * 3_600_000;
 
 /**
  * Anti-cheat, second line: a result far outside what everyone else gets is held for review (shown
  * to the player as usual, but kept off leaderboards and leagues until the admin approves it).
  */
 export function outlierReason(score: number, durationMs: number, st: GameStats | null): string | null {
-  if (!st || st.n < MIN_STATS) return null;
+  if (!st || st.n < MIN_STATS) return score > THIN_MAX_SCORE ? "score-outlier" : null;
   if (score > Math.max(st.p99 * 1.5, st.median * 4) && score > st.median + 200) return "score-outlier";
-  if (st.fastMs > 0 && durationMs < st.fastMs * 0.5) return "time-outlier";
+  // Losing early is fast too: only a fast run with a good score is odd.
+  if (score > st.median && st.fastMs > 0 && durationMs < st.fastMs * 0.5) return "time-outlier";
   return null;
 }
 

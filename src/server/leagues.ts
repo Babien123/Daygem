@@ -1,12 +1,13 @@
-import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { GROUP_SIZE, TIERS } from "@/platform/league";
 import { type GroupMember, type GroupScore, groupTable, type Moved, movement } from "@/platform/league-group";
 import { type Period, periodFor } from "@/platform/league-period";
 export type { GroupMember, GroupScore, Moved };
-import { gamesForPuzzle } from "@/platform/schedule";
+import { gamesForPuzzle, isInSet } from "@/platform/schedule";
 import { dayBests } from "./bests";
+import { loadPicks } from "./daily-picks";
 import type { Db } from "./db/client";
-import { attempt, leagueGroup, leagueMember, profile } from "./db/schema";
+import { leagueGroup, leagueMember, profile } from "./db/schema";
 import { guestName } from "./leaderboard";
 import { livePuzzles } from "./rules";
 
@@ -152,6 +153,15 @@ export async function ensureMember(db: Db, userId: string, puzzle: number, now =
   });
 }
 
+/** After a run is counted: places the player in the period's group if it was one of the day's games. */
+export async function joinLeagueAfter(db: Db, run: { userId: string; gameId: string; puzzle: number | null; variant: string; status: string }) {
+  if (run.status !== "counted" || run.puzzle === null || run.variant !== "") return;
+  await loadPicks(db);
+  if (!isInSet(run.puzzle, run.gameId)) return;
+  const mine = await dayBests(db, { puzzles: [run.puzzle], userIds: [run.userId] });
+  if (mine.some((m) => m.gameId === run.gameId)) await ensureMember(db, run.userId, run.puzzle);
+}
+
 export interface LeagueResponse {
   period: { kind: Period["kind"]; id: string; label: string; bestDays: number; puzzles: number[] };
   tier: number;
@@ -166,11 +176,7 @@ export async function leagueFor(db: Db, userId: string, puzzle: number, now = ne
   const info = { kind: period.kind, id: period.id, label: period.label, bestDays: period.bestDays, puzzles: period.puzzles };
   let [mine] = await db.select().from(leagueMember).where(and(eq(leagueMember.period, period.id), eq(leagueMember.userId, userId)));
   if (!mine) {
-    const [counted] = await db
-      .select({ puzzle: attempt.puzzle })
-      .from(attempt)
-      .where(and(eq(attempt.userId, userId), eq(attempt.mode, "daily"), eq(attempt.status, "counted"), inArray(attempt.puzzle, period.puzzles.filter((p) => p >= 1))))
-      .limit(1);
+    const [counted] = await dayBests(db, { puzzles: period.puzzles.filter((p) => p >= 1), userIds: [userId] });
     if (counted?.puzzle) {
       await ensureMember(db, userId, counted.puzzle, now);
       [mine] = await db.select().from(leagueMember).where(and(eq(leagueMember.period, period.id), eq(leagueMember.userId, userId)));

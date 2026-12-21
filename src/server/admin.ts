@@ -60,41 +60,44 @@ export interface AdminData {
   latest: (typeof attempt.$inferSelect)[];
 }
 
+/** Free play that was started and left isn't a play. */
+const PLAYS = sql.raw(`(select * from attempt where not (mode = 'practice' and status = 'started')) as attempt`);
+
 const rows = async <T>(db: Db, q: ReturnType<typeof sql>): Promise<T[]> => (await db.execute(q)).rows as T[];
 
 export async function adminData(db: Db): Promise<AdminData> {
   const [k] = await rows<Kpis>(
     db,
-    sql`with firsts as (select user_id, min(${DAY}) as first_day from attempt group by user_id),
-            days as (select user_id, count(distinct ${DAY}) as n from attempt group by user_id)
+    sql`with firsts as (select user_id, min(${DAY}) as first_day from ${PLAYS} group by user_id),
+            days as (select user_id, count(distinct ${DAY}) as n from ${PLAYS} group by user_id)
         select
           (select count(*) from firsts)::int as "players",
-          (select count(distinct user_id) from attempt where ${DAY} = ${TODAY})::int as "activeToday",
+          (select count(distinct user_id) from ${PLAYS} where ${DAY} = ${TODAY})::int as "activeToday",
           (select count(*) from firsts where first_day = ${TODAY})::int as "newToday",
-          (select count(*) from attempt where ${DAY} = ${TODAY} and status <> 'imported')::int as "playsToday",
-          (select count(distinct user_id) from attempt where ${DAY} > ${TODAY} - 7)::int as "active7",
+          (select count(*) from ${PLAYS} where ${DAY} = ${TODAY} and status <> 'imported')::int as "playsToday",
+          (select count(distinct user_id) from ${PLAYS} where ${DAY} > ${TODAY} - 7)::int as "active7",
           (select count(*) from days d join firsts f using (user_id) where f.first_day < ${TODAY} and d.n >= 2)::int as "returning",
           (select count(*) from firsts where first_day < ${TODAY})::int as "eligibleForReturn",
-          (select count(*) from attempt where status = 'flagged')::int as "flagged"`,
+          (select count(*) from ${PLAYS} where status = 'flagged')::int as "flagged"`,
   );
 
   const days = await rows<DayRow>(
     db,
     sql`with span as (select generate_series(${TODAY} - 13, ${TODAY}, interval '1 day')::date as day),
-            firsts as (select user_id, min(${DAY}) as first_day from attempt group by user_id),
-            sets as (select ${DAY} as day, user_id from attempt where mode = 'daily' and status in ('counted','flagged') group by 1, 2, puzzle having count(*) >= 3)
+            firsts as (select user_id, min(${DAY}) as first_day from ${PLAYS} group by user_id),
+            sets as (select ${DAY} as day, user_id from ${PLAYS} where mode = 'daily' and status in ('counted','flagged') group by 1, 2, puzzle having count(*) >= 3)
         select to_char(s.day, 'YYYY-MM-DD') as "day",
-          (select count(distinct user_id) from attempt where ${DAY} = s.day)::int as "active",
+          (select count(distinct user_id) from ${PLAYS} where ${DAY} = s.day)::int as "active",
           (select count(*) from firsts where first_day = s.day)::int as "newPlayers",
-          (select count(*) from attempt where ${DAY} = s.day and status <> 'imported')::int as "plays",
-          (select count(*) from attempt where ${DAY} = s.day and mode = 'daily' and status in ('counted','flagged'))::int as "dailies",
+          (select count(*) from ${PLAYS} where ${DAY} = s.day and status <> 'imported')::int as "plays",
+          (select count(*) from ${PLAYS} where ${DAY} = s.day and mode = 'daily' and status in ('counted','flagged'))::int as "dailies",
           (select count(*) from sets where sets.day = s.day)::int as "fullSets"
         from span s order by s.day desc`,
   );
 
   const games = await rows<GameRow>(
     db,
-    sql`with recent as (select * from attempt where ${DAY} > ${TODAY} - 7 and status <> 'imported'),
+    sql`with recent as (select * from ${PLAYS} where ${DAY} > ${TODAY} - 7 and status <> 'imported'),
             per_user as (select game_id, user_id, count(*) as n from recent group by 1, 2)
         select r.game_id as "gameId",
           count(*) filter (where r.status <> 'started')::int as "plays",
@@ -111,7 +114,7 @@ export async function adminData(db: Db): Promise<AdminData> {
   const hours = await rows<{ hour: number; plays: number }>(
     db,
     sql`select extract(hour from started_at at time zone 'Europe/Stockholm')::int as "hour", count(*)::int as "plays"
-        from attempt where ${DAY} > ${TODAY} - 7 and status <> 'imported' group by 1 order by 1`,
+        from ${PLAYS} where ${DAY} > ${TODAY} - 7 and status <> 'imported' group by 1 order by 1`,
   );
 
   const latest = await db.select().from(attempt).orderBy(desc(attempt.startedAt)).limit(50);
