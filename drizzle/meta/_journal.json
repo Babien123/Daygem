@@ -43,6 +43,13 @@
       "when": 1797889518475,
       "tag": "0005_rating_reasons",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797894997151,
+      "tag": "0006_favorites",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,2 @@
+ALTER TABLE "profile" ADD COLUMN IF NOT EXISTS "favorites" jsonb DEFAULT '[]'::jsonb NOT NULL;--> statement-breakpoint
+ALTER TABLE "profile" ADD COLUMN IF NOT EXISTS "favorites_at" timestamp with time zone;

@@ -1,6 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "./db/client";
 import { attempt, gameRating, profile, user } from "./db/schema";
+import { mergeFavorites } from "./library";
 
 /**
  * Saved accounts (stage 3). Everyone starts as a guest. Saving with an email link or Google turns
@@ -56,6 +57,9 @@ export async function mergeGuestInto(db: Db, guestId: string, accountId: string)
         name: a.name || g.name,
         ageOkAt: a.ageOkAt ?? g.ageOkAt,
         importedAt: a.importedAt ?? g.importedAt,
+        // Both devices' hearts survive; the merged list is the newest, so every device takes it.
+        favorites: mergeFavorites(a.favorites, g.favorites),
+        favoritesAt: new Date(),
       })
       .where(eq(profile.userId, accountId));
     await tx.delete(profile).where(eq(profile.userId, guestId));
