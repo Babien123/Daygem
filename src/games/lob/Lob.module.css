@@ -1,0 +1,36 @@
+.stage {
+  aspect-ratio: 16 / 9; max-height: 440px;
+  background: radial-gradient(90% 70% at 30% 20%, rgba(217, 163, 91, 0.12), transparent 70%), linear-gradient(180deg, #121019, #0b0a0e);
+}
+.svg { display: block; width: 100%; height: 100%; touch-action: none; animation: in 360ms var(--ease-out) both; }
+.svg[data-aim] { cursor: crosshair; }
+@keyframes in { from { opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+.horizon { fill: none; stroke: rgba(217, 163, 91, 0.5); stroke-width: 0.6; }
+.tick line { stroke: rgba(255, 255, 255, 0.25); stroke-width: 0.4; }
+.tick text { fill: rgba(255, 255, 255, 0.3); font-family: var(--font-mono); font-size: 3.2px; }
+.tower { fill: #2e2a35; stroke: rgba(255, 255, 255, 0.22); stroke-width: 0.4; }
+.trail { fill: #ffd77a; opacity: 0.55; }
+.hidden { fill: #ffe39a; opacity: 0.4; }
+.ball { filter: drop-shadow(0 0 2px rgba(255, 215, 122, 0.8)); }
+.poof { fill: none; stroke: rgba(255, 227, 154, 0.7); stroke-width: 0.4; animation: poof 600ms ease-out both; transform-box: fill-box; transform-origin: center; }
+@keyframes poof { from { transform: scale(0.4); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+.dust circle { fill: #d9c3a0; animation: dust 700ms ease-out both; }
+@keyframes dust { from { transform: translate(0, 0); opacity: 0.9; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+.crater { fill: rgba(255, 215, 122, 0.25); animation: fade 300ms both; }
+.flag line { stroke: #fff; stroke-width: 0.6; }
+.flag path { fill: #fff; }
+.flag[data-ghost] { opacity: 0.4; }
+.gap { stroke: var(--danger); stroke-width: 1; stroke-linecap: round; animation: fade 300ms 150ms both; }
+.gap[data-tier="perfect"], .gap[data-tier="great"] { stroke: var(--success); }
+.gap[data-tier="good"] { stroke: #ffe39a; }
+.wind line { stroke: rgba(255, 255, 255, 0.16); stroke-width: 0.5; stroke-linecap: round; animation: gust 1200ms linear infinite both; }
+.wind[data-dir="-1"] line { animation-name: gustBack; }
+@keyframes gust { from { transform: translateX(-16px); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } to { transform: translateX(166px); opacity: 0; } }
+@keyframes gustBack { from { transform: translateX(166px); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } to { transform: translateX(-16px); opacity: 0; } }
+.windTag {
+  position: absolute; right: 10px; top: 10px; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--cat-estimation);
+  padding: 3px 9px; border-radius: var(--radius-pill); border: 1px solid rgba(217, 163, 91, 0.4); background: rgba(12, 12, 16, 0.7); pointer-events: none;
+}
+.wait { color: var(--text-3); }
+@media (prefers-reduced-motion: reduce) { .svg, .poof, .dust circle, .crater, .gap, .wind line { animation: none; } .poof, .dust circle { opacity: 0; } }

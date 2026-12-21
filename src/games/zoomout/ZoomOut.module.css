@@ -1,0 +1,51 @@
+.game { width: 100%; max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.bad { color: var(--danger); font-weight: 600; }
+.combo { color: var(--accent-strong); font-weight: 650; }
+.stage { --tint: var(--cat-geography); height: clamp(240px, 46dvh, 440px); background: #0b1118; }
+@media (max-width: 640px) { .stage { height: clamp(210px, 38dvh, 330px); } }
+.stage[data-correct="true"] { border-color: color-mix(in oklab, var(--success) 60%, transparent); box-shadow: inset 0 0 60px -20px color-mix(in oklab, var(--success) 45%, transparent), 0 0 0 3px color-mix(in oklab, var(--success) 12%, transparent); }
+.stage[data-correct="false"] { border-color: color-mix(in oklab, var(--danger) 60%, transparent); box-shadow: inset 0 0 60px -20px color-mix(in oklab, var(--danger) 40%, transparent); }
+.stage::before { display: none; }
+
+/* Absolute box with explicit size: as a grid item the SVG would size from its width. */
+.map { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.sea { fill: #0a1018; }
+/* The lit country: a clear land colour that can never be mistaken for water. */
+.map g path[data-hit] { fill: #5a52a3; stroke: #0b0d11; }
+.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(90% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55)); }
+
+.across {
+  position: absolute; left: 12px; bottom: 10px; display: inline-flex; flex-direction: column; gap: 3px; pointer-events: none;
+  font-family: var(--font-mono); font-size: 11px; color: var(--text-2); text-shadow: 0 1px 2px #000;
+}
+.ruler { display: block; width: 64px; height: 6px; border: 1.5px solid var(--text-2); border-top: 0; }
+
+.nameTag {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 2;
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border-radius: var(--radius-pill);
+  font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); letter-spacing: -0.01em; white-space: nowrap;
+  background: rgba(14, 14, 18, 0.86); border: 1px solid color-mix(in oklab, var(--danger) 55%, transparent); backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
+  animation: tagIn 480ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
+}
+.nameTag[data-correct] { border-color: color-mix(in oklab, var(--success) 60%, transparent); }
+.nameMark { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; background: var(--danger); color: #1a0806; }
+.nameTag[data-correct] .nameMark { background: var(--success); color: #04140b; }
+@keyframes tagIn { from { transform: translate(-50%, -10px) scale(0.9); opacity: 0; } }
+
+.options { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.opt { --tint: var(--cat-geography); min-height: 54px; animation: rise 340ms var(--ease-out) both; }
+.optLabel { min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } }
+@media (max-width: 640px) {
+  .options { grid-template-columns: repeat(2, 1fr); }
+  .opt { min-height: 48px; padding: 6px 12px; font-size: var(--text-sm); }
+}
+
+.footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 46px; flex-wrap: wrap; }
+.hint { color: var(--text-3); font-size: var(--text-sm); }
+@media (max-width: 640px) {
+  .footer[data-phase="reveal"] .hint { display: none; }
+  .next { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .nameTag, .opt { animation: none; } }

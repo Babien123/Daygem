@@ -1,0 +1,37 @@
+.board {
+  position: relative; width: min(100%, 520px, calc(100dvh - var(--header-h, 60px) - 290px)); min-width: min(100%, 340px); margin: 0 auto;
+  padding: clamp(8px, 2vw, 14px); border-radius: var(--radius-xl); border: 1px solid var(--line-2); isolation: isolate;
+  background:
+    radial-gradient(70% 70% at 50% 50%, rgba(139, 124, 246, 0.16), transparent 72%),
+    linear-gradient(180deg, #121219, #0b0b0e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+}
+.grid { position: relative; display: grid; gap: clamp(2px, 0.6vw, 4px); aspect-ratio: 1; }
+.tile {
+  position: relative; min-width: 0; padding: 0; border: 0; border-radius: clamp(3px, 0.8vw, 6px); background: #1a1a22; cursor: pointer;
+  overflow: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  animation: tileIn 420ms var(--ease-out) both; transition: opacity 260ms, transform 110ms var(--ease-out), box-shadow 160ms;
+}
+.tile:nth-child(odd) { background: #191920; }
+@keyframes tileIn { from { opacity: 0; transform: scale(0.7); } }
+.svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: hidden; }
+@media (hover: hover) { .tile:hover:not(:disabled) { box-shadow: inset 0 0 0 2px rgba(196, 184, 255, 0.55); } }
+.tile:active:not(:disabled) { transform: scale(0.9); }
+.tile:focus-visible { outline: none; box-shadow: var(--focus-ring); z-index: 1; }
+.tile:disabled { cursor: default; }
+.tile[data-state="dim"] { opacity: 0.22; }
+.tile[data-state="partner"] { opacity: 0.85; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55); }
+.tile[data-state="answer"] { overflow: visible; z-index: 2; box-shadow: 0 0 0 3px var(--success), 0 0 18px 2px rgba(95, 224, 160, 0.45); animation: pulse 700ms ease-in-out 2; }
+.tile[data-state="picked"] { z-index: 2; box-shadow: 0 0 0 3px var(--danger); }
+@keyframes pulse { 50% { transform: scale(1.12); } }
+/* Faint symmetry guides: the two mirror lines, or (turned) both, as a hint of the centre. */
+.axisV, .axisH { position: absolute; z-index: 1; pointer-events: none; background: rgba(196, 184, 255, 0.22); }
+.axisV { left: 50%; top: 6px; bottom: 6px; width: 1px; transform: translateX(-0.5px); }
+.axisH { top: 50%; left: 6px; right: 6px; height: 1px; transform: translateY(-0.5px); }
+.board[data-symmetry="turn"] .axisV, .board[data-symmetry="turn"] .axisH { background: none; }
+.board[data-symmetry="turn"]::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; z-index: 1;
+  pointer-events: none; background: #0d0d12; border: 1.5px solid rgba(196, 184, 255, 0.6);
+}
+@media (prefers-reduced-motion: reduce) { .tile { animation: none; } }

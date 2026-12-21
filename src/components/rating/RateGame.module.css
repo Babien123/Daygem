@@ -1,0 +1,59 @@
+.rate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--line-1);
+  background: rgba(255, 255, 255, 0.02);
+  animation: rise 420ms var(--ease) 2100ms both;
+}
+.text { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
+.q { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; color: var(--text-1); text-wrap: balance; }
+.line { font-size: 13px; color: var(--text-3); min-height: 1.3em; }
+.rate[data-rated] .line { color: #f0c866; }
+
+.stars { flex: none; display: flex; }
+.star {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--surface-3);
+  cursor: pointer;
+  border-radius: 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+.star svg { width: 27px; height: 27px; fill: currentColor; stroke: var(--line-3); stroke-width: 1; stroke-linejoin: round; transition: transform 160ms var(--ease), color 160ms; }
+.star[data-on] { color: #f0c866; }
+.star[data-on] svg { stroke: #d9ac45; }
+.star:hover svg { transform: scale(1.12); }
+.star:active svg { transform: scale(0.92); }
+.star:focus-visible { outline: 2px solid var(--accent-strong, #a99bff); outline-offset: -2px; }
+.rate[data-rated] .star[data-on] svg { animation: pop 360ms var(--ease) both; }
+.rate[data-rated] .star:nth-child(2) svg { animation-delay: 40ms; }
+.rate[data-rated] .star:nth-child(3) svg { animation-delay: 80ms; }
+.rate[data-rated] .star:nth-child(4) svg { animation-delay: 120ms; }
+.rate[data-rated] .star:nth-child(5) svg { animation-delay: 160ms; }
+
+/* Already rated: one quiet line. */
+.rate[data-compact] { padding: 4px 6px 4px 16px; border-color: transparent; background: none; }
+.rate[data-compact] .star { width: 32px; height: 40px; }
+.rate[data-compact] .star svg { width: 19px; height: 19px; }
+
+/* Narrow phones: the question on its own line, the stars below, big enough to tap. */
+@media (max-width: 420px) {
+  .rate:not([data-compact]) { flex-direction: column; align-items: stretch; gap: 6px; padding: 12px 10px 8px 14px; }
+  .rate:not([data-compact]) .stars { justify-content: space-between; }
+  .rate:not([data-compact]) .star { flex: 1; width: auto; }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pop { 50% { transform: scale(1.22); } }
+@media (prefers-reduced-motion: reduce) {
+  .rate, .star svg { animation: none !important; transition: none !important; }
+}

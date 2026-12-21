@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "./db/client";
-import { attempt, profile, user } from "./db/schema";
+import { attempt, gameRating, profile, user } from "./db/schema";
 
 /**
  * Saved accounts (stage 3). Everyone starts as a guest. Saving with an email link or Google turns
@@ -34,6 +34,14 @@ export async function mergeGuestInto(db: Db, guestId: string, accountId: string)
       where g.user_id = ${guestId}
         and exists (select 1 from league_member a where a.user_id = ${accountId} and a.period = g.period)`);
     await tx.execute(sql`update league_member set user_id = ${accountId} where user_id = ${guestId}`);
+    // Ratings: one per game; the newer of the two wins.
+    await tx.execute(sql`
+      delete from game_rating a using game_rating g
+      where a.user_id = ${accountId} and g.user_id = ${guestId} and a.game_id = g.game_id and g.updated_at > a.updated_at`);
+    await tx.execute(sql`
+      delete from game_rating g using game_rating a
+      where g.user_id = ${guestId} and a.user_id = ${accountId} and a.game_id = g.game_id`);
+    await tx.execute(sql`update game_rating set user_id = ${accountId} where user_id = ${guestId}`);
 
     const [g] = await tx.select().from(profile).where(eq(profile.userId, guestId));
     if (!g) return;
@@ -76,11 +84,13 @@ export async function exportData(db: Db, userId: string) {
   const [u] = await db.select().from(user).where(eq(user.id, userId));
   const [p] = await db.select().from(profile).where(eq(profile.userId, userId));
   const plays = await db.select().from(attempt).where(eq(attempt.userId, userId)).orderBy(attempt.startedAt);
+  const ratings = await db.select().from(gameRating).where(eq(gameRating.userId, userId)).orderBy(gameRating.gameId);
   return {
     exportedAt: new Date().toISOString(),
     account: u ? { id: u.id, email: u.isAnonymous ? null : u.email, name: u.name, guest: Boolean(u.isAnonymous), createdAt: u.createdAt } : null,
     profile: p ?? null,
     plays: plays.map(({ userId: _u, ...rest }) => rest),
+    ratings: ratings.map(({ userId: _u, ...rest }) => rest),
   };
 }
 

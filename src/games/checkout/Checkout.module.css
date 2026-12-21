@@ -1,0 +1,56 @@
+.game { width: 100%; max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.bad { color: var(--danger); font-weight: 650; }
+
+.top { display: flex; align-items: stretch; gap: var(--space-3); }
+.leftBox {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 8px 16px; border-radius: var(--radius-lg);
+  border: 1px solid var(--line-2); background: radial-gradient(90% 120% at 20% 0%, rgba(240, 200, 102, 0.12), transparent 70%), var(--surface-1);
+  transition: border-color 200ms, background 200ms;
+}
+.leftBox[data-state="bust"] { border-color: rgba(229, 103, 95, 0.6); background: rgba(229, 103, 95, 0.1); }
+.leftBox[data-state="won"] { border-color: rgba(79, 191, 139, 0.7); background: rgba(79, 191, 139, 0.12); }
+.left { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 1.5rem + 2.4vw, 2.8rem); line-height: 1; color: var(--cat-numbers); letter-spacing: -0.02em; animation: pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.leftBox[data-state="bust"] .left { color: #ff8a80; }
+.leftBox[data-state="won"] .left { color: var(--success); }
+@keyframes pop { from { transform: scale(0.82); opacity: 0.4; } }
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: min(56%, 230px); }
+.slot {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius-md); border: 1px dashed var(--line-3);
+  background: rgba(255, 255, 255, 0.015); color: var(--text-3); min-height: 62px;
+}
+.slot[data-on] { border-style: solid; border-color: rgba(240, 200, 102, 0.45); background: linear-gradient(180deg, #24211a, #1a1813); color: var(--text-1); animation: pop 240ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.slot b { font-family: var(--font-display); font-weight: 800; font-size: var(--text-lg); line-height: 1.1; }
+.slot small { font-size: var(--text-xs); color: var(--text-2); }
+.slot i { font-style: normal; font-size: 1.4rem; }
+
+.boardWrap { position: relative; width: 100%; max-width: clamp(300px, calc(100svh - 380px), 440px); margin: 0 auto; aspect-ratio: 1; animation: rise 360ms var(--ease-out) both; }
+@keyframes rise { from { transform: translateY(10px) scale(0.98); opacity: 0; } }
+.board { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.rim { fill: #0d0d10; stroke: rgba(255, 255, 255, 0.08); stroke-width: 1; }
+.bed { stroke: #0b0b0d; stroke-width: 0.7; cursor: pointer; transition: filter 120ms, fill 120ms; }
+.bed[data-tone="dark"] { fill: #1c1c22; }
+.bed[data-tone="light"] { fill: #2b2a31; }
+.bed[data-tone="gold"] { fill: #b98a34; }
+.bed[data-tone="violet"] { fill: #6a59c4; }
+@media (hover: hover) {
+  .board:not([data-disabled]) .bed:hover { filter: brightness(1.45); }
+}
+.bed:active { filter: brightness(1.7); }
+.board[data-disabled] .bed { cursor: default; }
+.num { fill: #d8d5cc; font-family: var(--font-display); font-weight: 800; font-size: 8.5px; pointer-events: none; }
+.dart { pointer-events: none; animation: thunk 260ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
+@keyframes thunk { from { transform: scale(2.2); opacity: 0; } }
+.bustTag {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-8deg); padding: 6px 22px; border-radius: var(--radius-md);
+  background: #2a1414; border: 2px solid var(--danger); color: #ff8a80; font-family: var(--font-display); font-weight: 800; font-size: 1.8rem; letter-spacing: 0.04em;
+  pointer-events: none; animation: stamp 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes stamp { from { transform: translate(-50%, -50%) rotate(-8deg) scale(1.8); opacity: 0; } }
+
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); min-height: 52px; }
+.status { color: var(--text-2); font-size: var(--text-sm); }
+.status b { color: var(--text-1); }
+.primary { flex: 1 1 100%; min-height: 52px; border-radius: var(--radius-md); border: 0; background: var(--accent); color: #fff; font-weight: 700; font-size: var(--text-md); cursor: pointer; touch-action: manipulation; }
+.primary:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+@media (min-width: 560px) { .primary { flex: 0 0 auto; margin-left: auto; padding: 0 26px; } }
+@media (prefers-reduced-motion: reduce) { .left, .slot[data-on], .boardWrap, .dart, .bustTag { animation: none; } }

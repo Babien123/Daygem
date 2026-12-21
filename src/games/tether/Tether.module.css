@@ -1,0 +1,43 @@
+.game { width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.mult { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--font-display); font-weight: 750; font-size: var(--text-lg); color: var(--text-2); font-variant-numeric: tabular-nums; transition: color 160ms; }
+.mult[data-max] { color: #c9bcff; text-shadow: 0 0 12px rgba(139, 124, 246, 0.6); }
+.lockBar { display: block; width: 72px; height: 4px; border-radius: 2px; background: #24242c; overflow: hidden; }
+.lockFill { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #6d5ce6, #c9bcff); transform-origin: left center; transform: scaleX(0); }
+.arena {
+  position: relative; width: min(100%, max(300px, calc(100dvh - 280px)), 520px); aspect-ratio: 1; margin: 0 auto; border-radius: var(--radius-xl); overflow: hidden;
+  background: radial-gradient(70% 70% at 50% 50%, color-mix(in oklab, var(--cat-reaction) 10%, transparent), transparent 75%), linear-gradient(180deg, #131318, #0c0c10);
+  border: 1px solid var(--line-1); user-select: none; -webkit-user-select: none; touch-action: none; cursor: none;
+}
+.grid {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  background-image: linear-gradient(#1c1c23 1px, transparent 1px), linear-gradient(90deg, #1c1c23 1px, transparent 1px);
+  background-size: 10% 10%; background-position: -1px -1px;
+}
+.ring {
+  position: absolute; left: 50%; top: 50%; width: 21%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  border: 2px solid #4a4370; background: rgba(139, 124, 246, 0.05); transition: border-color 120ms, background 120ms, box-shadow 160ms;
+}
+.arena[data-on="1"] .ring { border-color: #a99cf5; background: rgba(139, 124, 246, 0.12); box-shadow: 0 0 24px -4px rgba(139, 124, 246, 0.7), inset 0 0 18px rgba(139, 124, 246, 0.25); }
+.arena[data-tell="1"] .ring { border-color: #ffc24d; animation: tell 100ms steps(2) infinite; }
+@keyframes tell { 50% { border-color: #fff1c2; box-shadow: 0 0 26px -2px rgba(255, 194, 77, 0.8); } }
+.orb {
+  position: absolute; left: 50%; top: 50%; width: 5.5%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #c9bcff 35%, #7a68ef 75%); box-shadow: 0 0 18px rgba(139, 124, 246, 0.85);
+}
+.arena[data-tell="1"] .orb { background: radial-gradient(circle at 35% 30%, #ffffff, #ffe08a 40%, #f0a020 80%); box-shadow: 0 0 22px rgba(255, 194, 77, 0.9); }
+.reticle { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; translate: -50% -50%; pointer-events: none; z-index: 2; }
+.reticle::before, .reticle::after { content: ""; position: absolute; background: #ececf2; border-radius: 1px; box-shadow: 0 0 4px rgba(0, 0, 0, 0.8); }
+.reticle::before { left: 50%; top: 0; bottom: 0; width: 2px; translate: -50% 0; }
+.reticle::after { top: 50%; left: 0; right: 0; height: 2px; translate: 0 -50%; }
+.arena[data-on="0"] .reticle::before, .arena[data-on="0"] .reticle::after { background: #ff7a6b; }
+.banner {
+  position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 6px; z-index: 6; cursor: default;
+  background: rgba(10, 10, 13, 0.72); backdrop-filter: blur(3px); font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 750;
+  animation: in 300ms var(--ease-out) both;
+}
+.banner small { font-family: var(--font-sans); font-size: var(--text-sm); font-weight: 500; color: var(--text-2); }
+@keyframes in { from { opacity: 0; } }
+.hint { text-align: center; color: var(--text-3); font-size: var(--text-xs); margin: 0; }
+.touchHint { display: none; }
+@media (hover: none) { .mouseHint { display: none; } .touchHint { display: inline; } }
+@media (prefers-reduced-motion: reduce) { .arena[data-tell="1"] .ring { animation: none; } }

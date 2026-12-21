@@ -7,6 +7,7 @@ import { GemForge } from "@/components/gem/GemForge";
 import { usePhone } from "@/components/mobile/usePhone";
 import { RankView, type RankVariant } from "@/components/results/RankView";
 import { usePlacement } from "@/components/results/usePlacement";
+import { RateGame } from "@/components/rating/RateGame";
 import { Button } from "@/components/ui/Button";
 import { AchievementBadge, Flame } from "@/components/ui/Glyphs";
 import { Icon } from "@/components/ui/Icon";
@@ -224,6 +225,8 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
     place: placement && placement.kind !== "ghost" ? { placement, title: game.title, score: result.score } : undefined,
   };
 
+  // Finished runs of this game, this one included (for the rating card).
+  const plays = results.filter((r) => r.gameId === game.id).length;
   const many = result.rounds.length > 20;
   const diff = compare?.usual != null ? result.score - compare.usual : null;
   const hasNext = !!forgeInfo?.next && !gemEarned;
@@ -438,6 +441,10 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
               </Link>
             )}
             {result.mode === "daily" && <span className={s.note}>Today&apos;s score is locked in. Replays are practice with new puzzles and don&apos;t change it.</span>}
+          </div>
+
+          <div className={s.rateWrap}>
+            <RateGame gameId={game.id} title={game.title} plays={plays} />
           </div>
         </div>
       </div>

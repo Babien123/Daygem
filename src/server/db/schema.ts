@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 /*
  * Daygem's database. The first four tables are Better Auth's (names and columns as it expects);
@@ -167,3 +167,23 @@ export const dailyPick = pgTable("daily_pick", {
   games: jsonb("games").$type<string[]>().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * What players think of a game: 1 to 5 stars from the results screen. One row per player and game;
+ * rating again replaces it. Read by the admin page.
+ */
+export const gameRating = pgTable(
+  "game_rating",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    gameId: text("game_id").notNull(),
+    stars: integer("stars").notNull(),
+    /** Finished runs of the game on the player's device when they rated it. */
+    plays: integer("plays").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.gameId] }), index("game_rating_game").on(t.gameId)],
+);
