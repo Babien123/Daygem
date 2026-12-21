@@ -146,6 +146,8 @@ export const ShapeRushCover = lazyPart(() => import("./shaperush/Cover"), "Shape
 export const ShapeRushGame = lazyPart(() => import("./shaperush/ShapeRushGame"), "ShapeRushGame");
 export const FlagsCover = lazyPart(() => import("./flags/Cover"), "FlagsCover");
 export const FlagsGame = lazyPart(() => import("./flags/FlagsGame"), "FlagsGame");
+export const FindFlagCover = lazyPart(() => import("./findflag/Cover"), "FindFlagCover");
+export const FindFlagGame = lazyPart(() => import("./findflag/FindFlagGame"), "FindFlagGame");
 export const FlagRushCover = lazyPart(() => import("./flagrush/Cover"), "FlagRushCover");
 export const FlagRushGame = lazyPart(() => import("./flagrush/FlagRushGame"), "FlagRushGame");
 export const CapitalRunCover = lazyPart(() => import("./capitalrun/Cover"), "CapitalRunCover");
