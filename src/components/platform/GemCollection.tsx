@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useMemo, useState } from "react";
 import { GemImage } from "@/components/gem/GemImage";
 import { usePhone } from "@/components/mobile/usePhone";
 import { GEMS, gemCollection, gemOfDay } from "@/platform/gems";
@@ -8,6 +9,8 @@ import { gamesForPuzzle } from "@/platform/schedule";
 import { dateKeyForPuzzle } from "@/platform/theme";
 import type { GameResult } from "@/platform/types";
 import s from "./GemCollection.module.css";
+
+const GemViewer = dynamic(() => import("@/components/gem/GemViewer").then((m) => m.GemViewer), { ssr: false });
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const dayLabel = (p: number) => new Date(`${dateKeyForPuzzle(p)}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" });
@@ -20,6 +23,10 @@ export function GemCollection({ results, today }: { results: readonly GameResult
   const c = useMemo(() => gemCollection(results), [results]);
   const phone = usePhone();
   const [oddsOpen, setOddsOpen] = useState(false);
+  /** The kind opened up close (index into GEMS), if any. */
+  const [open, setOpen] = useState<number | null>(null);
+  const closeViewer = useCallback(() => setOpen(null), []);
+  const stepViewer = useCallback((dir: 1 | -1) => setOpen((i) => (i === null ? i : (i + dir + GEMS.length) % GEMS.length)), []);
   const totalWeight = GEMS.reduce((t, g) => t + g.weight, 0);
   const got = new Map(c.all.map((g) => [g.puzzle, g]));
   // Today's shards so far.
@@ -60,19 +67,21 @@ export function GemCollection({ results, today }: { results: readonly GameResult
       <ul className={s.shelf} aria-label="Gem kinds">
         {c.counts.map(({ gem, count, flawless }, i) => (
           <li key={gem.id} className={s.tile} data-have={count > 0 || undefined} style={{ ["--glow" as string]: gem.glow, animationDelay: `${i * 60}ms` }}>
-            <span className={s.spot} aria-hidden />
-            <GemImage gem={gem} shards={count > 0 ? 3 : 0} size={76} flawless={flawless > 0} alt={count > 0 ? `${gem.name} ×${count}` : `${gem.name}, not collected yet`} />
-            <span className={s.name}>{count > 0 ? gem.name : "Undiscovered"}</span>
-            <span className={s.meta}>
-              {count > 0 ? (
-                <>
-                  ×<span className="num">{count}</span>
-                  {flawless ? ` · ${flawless} flawless` : ""}
-                </>
-              ) : (
-                gem.rarity
-              )}
-            </span>
+            <button type="button" className={s.tileBtn} onClick={() => setOpen(i)} aria-haspopup="dialog" data-testid={`gem-kind-${gem.id}`}>
+              <span className={s.spot} aria-hidden />
+              <GemImage gem={gem} shards={count > 0 ? 3 : 0} size={76} flawless={flawless > 0} alt={count > 0 ? `${gem.name} ×${count}` : `${gem.name}, not collected yet`} />
+              <span className={s.name}>{count > 0 ? gem.name : "Undiscovered"}</span>
+              <span className={s.meta}>
+                {count > 0 ? (
+                  <>
+                    ×<span className="num">{count}</span>
+                    {flawless ? ` · ${flawless} flawless` : ""}
+                  </>
+                ) : (
+                  gem.rarity
+                )}
+              </span>
+            </button>
           </li>
         ))}
       </ul>
@@ -140,6 +149,7 @@ export function GemCollection({ results, today }: { results: readonly GameResult
         <p>Same stone for everyone on a day. Beat your usual in all three games and yours is flawless.</p>
       </div>
       </div>
+      {open !== null && <GemViewer gem={GEMS[open]!} mine={c.all.filter((g) => g.gem.id === GEMS[open]!.id)} onClose={closeViewer} onStep={stepViewer} />}
       <p className={s.note}>Every game of a Daily Set adds a shard; finish all three and the day&apos;s Daygem is forged. Beat your usual score in all three and it&apos;s flawless. Rarer stones come up less often.</p>
     </div>
   );

@@ -78,3 +78,22 @@ test("phone: You opens on a player card, with shelves to swipe instead of a long
   await expect(page.getByRole("link", { name: /Outline/ }).last()).toContainText("4,304");
   expect(await fits(page)).toBe(true);
 });
+
+test("You: a gem opens up close, and the player card can be shared as a picture", async ({ page }) => {
+  await page.goto("/profile");
+  await page.getByTestId("gem-kind-emerald").click();
+  const viewer = page.getByTestId("gem-viewer");
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByRole("heading", { name: "Undiscovered" })).toBeVisible();
+  await expect(viewer).toContainText(/about 1 day in \d+/i);
+  await viewer.getByRole("button", { name: "Next kind" }).click();
+  await expect(viewer).toHaveAttribute("data-gem", "sapphire");
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+
+  await page.getByTestId("share-player-card").click();
+  const sheet = page.getByTestId("share-sheet");
+  await expect(sheet.getByRole("heading", { name: "Share your player card" })).toBeVisible();
+  await expect(sheet.getByTestId("share-image")).toBeVisible();
+  await expect(sheet.getByTestId("share-text")).toContainText("Daygem player card");
+});

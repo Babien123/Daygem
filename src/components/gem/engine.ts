@@ -145,6 +145,8 @@ export interface Forge {
   setPaused(paused: boolean): void;
   /** Freeze the clock at t seconds since start and draw (deterministic, for tests and stills). */
   seek(t: number): void;
+  /** Turn the gem by hand: `rad` right now, then it coasts at `velocity` rad/s and settles back into its slow turn. */
+  turn(rad: number, velocity?: number): void;
   resize(): void;
   dispose(): void;
 }
@@ -476,6 +478,9 @@ export function createForge(o: ForgeOptions): Forge {
     if (!quiet || ph === "done") o.onPhase?.(ph);
   };
   let clock = 0;
+  // Turned by hand (a drag): an extra angle that coasts to a stop.
+  let userRot = 0;
+  let userVel = 0;
 
   function draw() {
     const t = clock;
@@ -485,6 +490,7 @@ export function createForge(o: ForgeOptions): Forge {
     // Always turning slowly (8° a second); the finished gem takes one slow hero turn.
     let rot = o.angle ?? 0;
     if (live) rot += t * 0.14 + 0.5 + (mode === "fuse" ? TAU * outCubic((t - B_TURN) / 1.2) : 0);
+    rot += userRot;
     gem.rotation.set(0.1 + (live ? Math.sin(t * 0.6) * 0.03 : 0), rot, live ? Math.sin(t * 0.45) * 0.025 : 0);
     gem.position.y = live ? Math.sin(t * 0.9) * 0.035 : 0;
     // A small springy bump when something seats.
@@ -726,7 +732,13 @@ export function createForge(o: ForgeOptions): Forge {
       o.onSlow();
       return;
     }
-    if (!frozen) clock += Math.min((now - last) / 1000, 0.05);
+    const dt = Math.min((now - last) / 1000, 0.05);
+    if (!frozen) clock += dt;
+    if (userVel) {
+      userRot += userVel * dt;
+      userVel *= Math.exp(-dt * 2.6);
+      if (Math.abs(userVel) < 0.02) userVel = 0;
+    }
     last = now;
     draw();
     raf = requestAnimationFrame(frame);
@@ -749,6 +761,11 @@ export function createForge(o: ForgeOptions): Forge {
       fired.clear();
       clock = t;
       draw();
+    },
+    turn(rad, velocity = 0) {
+      userRot += rad;
+      userVel = Math.max(-14, Math.min(14, velocity));
+      if (frozen || o.spin === false) draw();
     },
     resize() {
       resize();
