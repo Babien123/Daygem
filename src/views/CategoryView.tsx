@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { CategoryChips } from "@/components/platform/CategoryChips";
 import { GameArt } from "@/components/platform/GameArt";
@@ -8,11 +10,14 @@ import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LIVE_GAMES } from "@/games/registry";
 import { CATEGORIES } from "@/platform/categories";
+import { sortByPlays } from "@/platform/popularity";
+import { usePlayStats } from "@/platform/popularity-store";
 import type { CategoryId } from "@/platform/types";
 import s from "./CategoryView.module.css";
 
-/** A category's own landing page: a hero made of its games' covers, what it trains, then every game as a big card. */
+/** A category's own landing page: a hero made of its games' covers, what it trains, then every game as a big card, most played first. */
 export function CategoryView({ id }: { id: string }) {
+  const { counts } = usePlayStats();
   const cat = CATEGORIES.find((c) => c.id === id);
   if (!cat) {
     return (
@@ -21,7 +26,11 @@ export function CategoryView({ id }: { id: string }) {
       </div>
     );
   }
-  const games = LIVE_GAMES.filter((g) => g.category === cat.id);
+  // Most played first; games nobody has played yet keep the library order.
+  const games = sortByPlays(
+    LIVE_GAMES.filter((g) => g.category === cat.id),
+    counts,
+  );
   const minutes = Math.round(games.reduce((t, g) => t + g.durationSec, 0) / 60);
   const first = games[0];
   // Fanned covers for the hero, the middle one on top.
