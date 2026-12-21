@@ -28,6 +28,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     picks: typeof import("@/server/daily-picks");
     pickApi: typeof import("@/app/api/daily-picks/route");
     popular: typeof import("@/app/api/popular/route");
+    lib: typeof import("@/app/api/me/library/route");
   };
   let m: Mod;
   let pool: import("pg").Pool;
@@ -61,6 +62,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       picks: await import("@/server/daily-picks"),
       pickApi: await import("@/app/api/daily-picks/route"),
       popular: await import("@/app/api/popular/route"),
+      lib: await import("@/app/api/me/library/route"),
     };
   });
   afterAll(async () => {
@@ -211,6 +213,32 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     const s = await playStats(getDb()!);
     expect(s.counts.oldhit).toBe(2); // the 40-day-old one is outside the window
     expect(s.trend.oldhit).toBeLessThan(0.5);
+  });
+
+  it("keeps Favorites and Continue playing on the account; the newest favourites list wins", async () => {
+    const cookie = await guest();
+    const put = (body: unknown) => m.lib.PUT(new Request(`${base}/api/me/library`, { method: "PUT", headers: { "content-type": "application/json", cookie }, body: JSON.stringify(body) }));
+    const lib = async () => (await m.lib.GET(new Request(`${base}/api/me/library`, { headers: { cookie } }))).json();
+    expect((await m.lib.GET(new Request(`${base}/api/me/library`))).status).toBe(401);
+    expect(await lib()).toMatchObject({ favorites: [], favoritesAt: null, recent: [] });
+
+    const t1 = new Date(Date.now() - 60_000).toISOString();
+    const r1 = await put({ favorites: ["echo", "nope", "outline", "echo"], at: t1 });
+    expect(r1.status).toBe(200);
+    expect((await r1.json()).favorites).toEqual(["echo", "outline"]);
+    // An older list from a device that was offline loses, and gets the stored one back.
+    const stale = await (await put({ favorites: ["tint"], at: new Date(Date.now() - 120_000).toISOString() })).json();
+    expect(stale).toEqual({ favorites: ["echo", "outline"], favoritesAt: t1 });
+    // A clock in the future is stored as now, so it can't lock the list.
+    const future = await (await put({ favorites: ["pop"], at: new Date(Date.now() + 86_400_000).toISOString() })).json();
+    expect(new Date(future.favoritesAt).getTime()).toBeLessThanOrEqual(Date.now());
+    expect((await put({ favorites: "echo" })).status).toBe(400);
+
+    await call(m.plays.POST, "/api/plays", cookie, { gameId: "tint", mode: "practice", score: 10, durationMs: 20_000 });
+    await call(m.plays.POST, "/api/plays", cookie, { gameId: "pop", mode: "practice", score: 10, durationMs: 20_000 });
+    const after = await lib();
+    expect(after.favorites).toEqual(["pop"]);
+    expect(after.recent.map((r: { gameId: string }) => r.gameId).sort()).toEqual(["pop", "tint"]);
   });
 
   it("admin numbers add up", async () => {
@@ -431,6 +459,9 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       expect((await call(m.age.POST, "/api/me/age", a, { over13: false })).status).toBe(403);
       expect((await call(m.age.POST, "/api/me/age", a, { over13: true })).status).toBe(200);
 
+      const favs = (cookie: string, favorites: string[]) =>
+        m.lib.PUT(new Request(`${base}/api/me/library`, { method: "PUT", headers: { "content-type": "application/json", cookie }, body: JSON.stringify({ favorites, at: new Date().toISOString() }) }));
+      await favs(a, ["echo", "tint"]);
       const saved = await saveWithEmail(a, "ann@example.com");
       const me = await (await get(m.me.GET, "/api/me", saved)).json();
       expect(me).toMatchObject({ saved: true, email: "ann@example.com", name: "Ann", ageOk: true });
@@ -442,10 +473,14 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       // Second device: a new guest plays the same daily (the better run wins) and another one.
       const b = await guest();
       const bId = await userOf(b);
+      await favs(b, ["outline", "echo"]);
       await play(bId, g1, 2, 999);
       await play(bId, g2, 2, 50);
       const again = await saveWithEmail(b, "ann@example.com");
       expect(await userOf(again)).toBe(accountId);
+      // Both devices' hearts survive the sign-in.
+      const merged = await (await get(m.lib.GET, "/api/me/library", again)).json();
+      expect(merged.favorites).toEqual(["echo", "tint", "outline"]);
       const hist = await (await get(m.hist.GET, "/api/me/history", again)).json();
       expect(hist.results.map((r: { score: number }) => r.score).sort((x: number, y: number) => x - y)).toEqual([50, 999]);
       const { rows: gone } = await pool.query('select 1 from "user" where id = $1', [bId]);

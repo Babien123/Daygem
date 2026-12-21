@@ -1,5 +1,5 @@
 {
-  "id": "c0d7884c-e059-4955-96e8-d1dedf3f8a48",
+  "id": "7e8f7397-5d85-4ddf-80a1-8116474fa736",
   "prevId": "c686c219-17bd-4db8-b421-eea2f26c3589",
   "version": "7",
   "dialect": "postgresql",
@@ -161,13 +161,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "variant": {
-          "name": "variant",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
         "seed": {
           "name": "seed",
           "type": "text",
@@ -270,60 +263,6 @@
             },
             {
               "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "attempt_best_idx": {
-          "name": "attempt_best_idx",
-          "columns": [
-            {
-              "expression": "game_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "variant",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "puzzle",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "attempt_user_idx": {
-          "name": "attempt_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "started_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -697,6 +636,19 @@
         },
         "age_ok_at": {
           "name": "age_ok_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "favorites": {
+          "name": "favorites",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "favorites_at": {
+          "name": "favorites_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false

@@ -83,6 +83,10 @@ export const profile = pgTable("profile", {
   importedAt: timestamp("imported_at", { withTimezone: true }),
   /** When the player said they are 13 or older (asked only before saving with email or Google). */
   ageOkAt: timestamp("age_ok_at", { withTimezone: true }),
+  /** Games the player hearted, newest first (synced from every device they play on). */
+  favorites: jsonb("favorites").$type<string[]>().notNull().default([]),
+  /** When the favourites last changed, so the newest list wins between devices. */
+  favoritesAt: timestamp("favorites_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
