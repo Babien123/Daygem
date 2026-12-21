@@ -1,4 +1,5 @@
 import type { GameMeta } from "@/platform/types";
+import { SHAPE_THEMES } from "@/games/kit/shape-theme-list";
 
 export const outlineMeta: GameMeta = {
   id: "outline",
@@ -11,4 +12,5 @@ export const outlineMeta: GameMeta = {
     "The wrong options are countries of a similar size, so look at the shape itself.",
     "100 for a right answer plus up to 200 for speed, with a combo for streaks. Eight countries, 10 seconds each.",
   ],
+  themes: SHAPE_THEMES,
 };

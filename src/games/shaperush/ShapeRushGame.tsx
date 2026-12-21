@@ -18,8 +18,8 @@ function box(c: Country) {
   return `${x0 - pad} ${y0 - pad} ${x1 - x0 + pad * 2} ${y1 - y0 + pad * 2}`;
 }
 
-export function ShapeRushGame({ seed, onFinish }: GameViewProps) {
-  const deck = useMemo(() => createDeck(seed), [seed]);
+export function ShapeRushGame({ seed, theme, onFinish }: GameViewProps) {
+  const deck = useMemo(() => createDeck(seed, theme), [seed, theme]);
   const [pos, setPos] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [frozen, setFrozen] = useState(false);

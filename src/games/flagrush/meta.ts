@@ -1,5 +1,5 @@
 import type { GameMeta } from "@/platform/types";
-import { FLAG_THEMES } from "@/games/flags/themes";
+import { FLAG_THEMES } from "@/games/flags/theme-list";
 
 export const flagRushMeta: GameMeta = {
   id: "flagrush",

@@ -1,4 +1,5 @@
 import type { GameMeta } from "@/platform/types";
+import { CAPITAL_THEMES } from "./themes";
 
 export const capitalsMeta: GameMeta = {
   id: "capitals",
@@ -11,4 +12,5 @@ export const capitalsMeta: GameMeta = {
     "Watch out: the biggest or most famous city often isn't the capital.",
     "100 per right answer plus up to 150 for speed, with a combo for streaks. Ten countries, easy to hard, 8 seconds each.",
   ],
+  themes: CAPITAL_THEMES,
 };
