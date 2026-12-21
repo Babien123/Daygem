@@ -76,7 +76,7 @@ test("coming back from a game turns its card over once and drops a shard in the 
   await expect(card).toHaveAttribute("aria-label", new RegExp(`^${GAME_TITLE[game]}, .*done, [\\d,]+ points`));
   await expect(page.getByTestId("home-gem")).toContainText("1 of 3 shards");
   // The next unplayed game is the one offered now.
-  await expect(deck.locator('a[href*="?mode=daily"]').first()).not.toHaveAttribute("href", new RegExp(`/${game}\\?`));
+  await expect(deck.locator('a[href*="?mode=daily"]').filter({ hasNotText: "Play again" }).first()).not.toHaveAttribute("href", new RegExp(`/${game}\\?`));
 
   // It doesn't play again on the next visit.
   await page.reload();

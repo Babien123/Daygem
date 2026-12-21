@@ -42,6 +42,8 @@ test("trying the last new game pops a toast, and the shelf then says every new g
   await page.goto("/explore");
   await store(ids.slice(1));
   await page.reload();
+  // The page must have read the stored results first (cards show them once it has), or there is no "before" to compare with.
+  await expect(page.getByTestId(`best-${ids[1]}`).first()).toContainText("500");
   await expect(page.getByTestId("new-done-toast")).toHaveCount(0);
   await store(ids);
   await expect(page.getByTestId("new-done-toast")).toContainText("Every new game tried");

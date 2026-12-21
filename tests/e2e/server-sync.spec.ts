@@ -34,11 +34,18 @@ test("a daily game creates a guest account and a counted attempt on the server",
   await expect(page.getByTestId("final-score")).toBeVisible();
   await expect(page.getByTestId("live-rank")).toContainText(/\d+(st|nd|rd|th) place/);
 
-  // Asking to start again returns the same attempt, now counted: one attempt per game and day.
+  // The day's shared puzzle is one attempt: asking for it again returns the same one, now counted.
   const again = await page.request.post("/api/attempts", { data: start.request().postDataJSON() });
   expect(again.status()).toBe(200);
   expect(await again.json()).toMatchObject({ id: (await start.json()).id, status: "counted", created: false });
 
+  // Playing again is a new run of its own, on a fresh puzzle, that also counts for today's board.
+  const replay = page.waitForResponse((r) => r.url().endsWith("/api/attempts") && r.request().method() === "POST");
+  await page.goto(hue!);
+  await page.getByRole("button", { name: "Play again" }).click();
+  const second = await replay;
+  expect(second.status()).toBe(201);
+  expect(second.request().postDataJSON()).toMatchObject({ mode: "practice", gameId: "hue" });
 });
 
 test("the leaderboards page shows the live boards", async ({ page, request }) => {

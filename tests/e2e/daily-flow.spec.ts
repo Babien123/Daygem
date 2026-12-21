@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { GAME_TITLE, goToASimpleDailyDay, playSimpleDaily } from "./simple-daily";
+import { goToASimpleDailyDay, playSimpleDaily } from "./simple-daily";
 
 test("home shows today's Daily Set with a playable challenge", async ({ page }) => {
   await page.goto("/");
@@ -20,7 +20,7 @@ test("a game that isn't in today's set can't be played as a daily", async ({ pag
   await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
 });
 
-test("a full daily run is scored, saved, and locked to one attempt", async ({ page }) => {
+test("a full daily run is scored and saved, and can be played again for a better score", async ({ page }) => {
   const { game } = await goToASimpleDailyDay(page);
   await playSimpleDaily(page, game);
 
@@ -32,14 +32,21 @@ test("a full daily run is scored, saved, and locked to one attempt", async ({ pa
   expect(Number.isFinite(value)).toBe(true);
 
   // Daily page reflects the result.
-  await page.getByRole("link", { name: "Back to today" }).click();
+  await page.getByRole("link", { name: "Back to today" }).first().click();
   await expect(page.getByText("Done").first()).toBeVisible();
   await expect(page.getByRole("table", { name: "Today's results" })).toContainText(value.toLocaleString("en-US"));
 
-  // A second daily attempt is refused; practice is offered instead.
+  // It can be played again: the best run is the day's result.
   await page.goto(`/play/${game}?mode=daily`);
-  await expect(page.getByText(new RegExp(`You played today's ${GAME_TITLE[game]}`))).toBeVisible();
-  await expect(page.getByRole("link", { name: "Play again" })).toBeVisible();
+  await expect(page.getByTestId("best-today")).toContainText(value.toLocaleString("en-US"));
+  await playSimpleDaily(page, game, { again: true });
+  const second = Number(await page.getByTestId("final-score").getAttribute("data-score"));
+  const saved = await page.evaluate((id) => (JSON.parse(localStorage.getItem("ff:v1:results")!) as { gameId: string; mode: string; score: number }[]).filter((r) => r.gameId === id), game);
+  expect(saved).toHaveLength(2);
+  expect(saved.filter((r) => r.mode === "daily").map((r) => r.score)).toEqual([Math.max(value, second)]);
+  // From the results, the next run starts straight away.
+  await page.getByRole("button", { name: "Play again" }).click();
+  await expect(page.getByTestId("round")).toHaveText(/^1 \//, { timeout: 10_000 });
 });
 
 test("explore-only games can't be played as a daily", async ({ page }) => {
