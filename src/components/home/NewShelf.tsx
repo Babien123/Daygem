@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Bursts, useBursts } from "@/games/kit/Juice";
+import { AchievementBadge } from "@/components/ui/Glyphs";
 import { GameArt } from "@/components/platform/GameArt";
 import { GameCard } from "@/components/platform/GameCard";
 import { usePhone } from "@/components/mobile/usePhone";
@@ -11,7 +13,7 @@ import { categoryById } from "@/platform/categories";
 import { dateKeyOf } from "@/platform/daily";
 import { useHydrated, useResults } from "@/platform/hooks";
 import { useDaily } from "@/platform/useDaily";
-import { newShelf, type ShelfGame } from "@/platform/new-games";
+import { newProgress, newShelf, type ShelfGame } from "@/platform/new-games";
 import type { CatalogGame } from "@/platform/types";
 import s from "./NewShelf.module.css";
 
@@ -34,8 +36,10 @@ function useShelf() {
   return useMemo(() => {
     if (!hydrated) return null;
     const played = new Set(results.map((r) => r.gameId));
-    const shelf = newShelf(dateKeyOf(new Date()), liveGame, played, new Set(skipKey ? skipKey.split(",") : []));
-    return shelf.total ? shelf : null;
+    const dateKey = dateKeyOf(new Date());
+    const shelf = newShelf(dateKey, liveGame, played, new Set(skipKey ? skipKey.split(",") : []));
+    const { key } = newProgress(dateKey, (id) => !!liveGame(id), played);
+    return shelf.total ? { ...shelf, key } : null;
   }, [hydrated, results, skipKey]);
 }
 
@@ -48,10 +52,19 @@ export function NewShelf({ variant }: { variant: "phone" | "desk" }) {
   const shelf = useShelf();
   const phone = usePhone();
   if (!shelf || (variant === "desk" && phone)) return null;
-  const { untried, tried, total, triedCount } = shelf;
+  const { untried, tried, total, triedCount, key } = shelf;
+  const allTried = triedCount === total;
 
   if (variant === "desk") {
-    // Desktop: a quiet single row under the library, only while there's something left to try.
+    // Desktop: a quiet single row under the library; once everything is tried, one line that says so.
+    if (allTried) {
+      return (
+        <section data-testid="new-shelf" aria-label="New games">
+          <SectionHeader eyebrow="Just added" title="New games" link={{ href: "/explore?category=new", label: `All ${total} new` }} />
+          <Cleared total={total} batchKey={key} compact />
+        </section>
+      );
+    }
     if (!untried.length) return null;
     const cards = untried.slice(0, DESK_CARDS).map((g) => gameById(g.id)!);
     return (
@@ -70,7 +83,6 @@ export function NewShelf({ variant }: { variant: "phone" | "desk" }) {
   const tiles = [...untried, ...tried].slice(0, PHONE_TILES);
   const playedIds = new Set(tried.map((g) => g.id));
   const pct = Math.round((triedCount / total) * 100);
-  const allTried = triedCount === total;
 
   return (
     <section className={s.phone} data-testid="new-shelf" aria-labelledby="new-heading">
@@ -84,20 +96,18 @@ export function NewShelf({ variant }: { variant: "phone" | "desk" }) {
         </span>
       </Link>
 
-      <div className={s.progress} data-testid="new-progress">
-        <span className={s.bar} aria-hidden>
-          <i style={{ width: `${Math.max(pct, triedCount ? 3 : 0)}%` }} />
-        </span>
-        <span className={s.progressText}>
-          {allTried ? (
-            <>You&apos;ve tried every new game.</>
-          ) : (
-            <>
-              <b className="num">{triedCount}</b> of <span className="num">{total}</span> tried
-            </>
-          )}
-        </span>
-      </div>
+      {allTried ? (
+        <Cleared total={total} batchKey={key} />
+      ) : (
+        <div className={s.progress} data-testid="new-progress">
+          <span className={s.bar} aria-hidden>
+            <i style={{ width: `${Math.max(pct, triedCount ? 3 : 0)}%` }} />
+          </span>
+          <span className={s.progressText}>
+            <b className="num">{triedCount}</b> of <span className="num">{total}</span> tried
+          </span>
+        </div>
+      )}
 
       <div className={s.row}>
         {tiles.map((t) => {
@@ -141,5 +151,69 @@ export function NewShelf({ variant }: { variant: "phone" | "desk" }) {
         </Link>
       </div>
     </section>
+  );
+}
+
+const CLEARED_KEY = "daygem:new-cleared";
+
+/**
+ * Every new game tried: a small trophy line. The first time for a line-up of batches it lands with a
+ * burst of sparks; after that it just sits there until the next batch arrives.
+ */
+function Cleared({ total, batchKey, compact = false }: { total: number; batchKey: string; compact?: boolean }) {
+  const [bursts, burst] = useBursts(3);
+  const ref = useRef<HTMLDivElement>(null);
+  const [pop, setPop] = useState(false);
+  useEffect(() => {
+    const read = () => {
+      try {
+        return window.localStorage.getItem(CLEARED_KEY);
+      } catch {
+        return null;
+      }
+    };
+    if (read() === batchKey) return;
+    // Waits until the card is on screen (it sits below the fold on phones), and is marked only once
+    // the sparks actually fly, so a quick re-mount doesn't swallow the moment.
+    const el = ref.current;
+    if (!el) return;
+    let t = 0;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        t = window.setTimeout(() => {
+          try {
+            window.localStorage.setItem(CLEARED_KEY, batchKey);
+          } catch {
+            /* private mode: it may celebrate again, nothing breaks */
+          }
+          setPop(true);
+          burst({ x: compact ? 4 : 14, y: 50, tone: "great", sparks: 14, spread: 64 });
+          burst({ x: compact ? 4 : 14, y: 50, tone: "accent", sparks: 10, spread: 40 });
+        }, 250);
+      },
+      { threshold: 0.9 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(t);
+    };
+  }, [batchKey, burst, compact]);
+
+  return (
+    <div ref={ref} className={s.cleared} data-compact={compact || undefined} data-pop={pop || undefined} data-testid="new-cleared">
+      <span className={s.trophy}>
+        <AchievementBadge glyph="sparkle" color="#ffd36e" done size={compact ? 36 : 44} />
+      </span>
+      <span className={s.clearedText}>
+        <b>Every new game tried</b>
+        <small>
+          You&apos;ve played all <span className="num">{total}</span>. New ones land here first.
+        </small>
+      </span>
+      <Bursts bursts={bursts} />
+    </div>
   );
 }

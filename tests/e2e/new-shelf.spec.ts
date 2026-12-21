@@ -27,3 +27,30 @@ test("home shows the newest games, and a played one leaves the front of the shel
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
 });
+
+test("trying the last new game pops a toast, and the shelf then says every new game is tried", async ({ page }) => {
+  const res = await page.request.get("/explore?category=new");
+  const ids = [...new Set([...(await res.text()).matchAll(/\/play\/([a-z0-9]+)\?mode=practice/g)].map((m) => m[1]!))];
+  expect(ids.length).toBeGreaterThan(1);
+  const store = (list: string[]) =>
+    page.evaluate((l) => {
+      const now = new Date().toISOString();
+      localStorage.setItem("ff:v1:results", JSON.stringify(l.map((gameId) => ({ gameId, mode: "practice", seed: "x", score: 500, rounds: [], durationMs: 30000, finishedAt: now }))));
+      window.dispatchEvent(new StorageEvent("storage", { key: "ff:v1:results" }));
+    }, list);
+
+  await page.goto("/explore");
+  await store(ids.slice(1));
+  await page.reload();
+  await expect(page.getByTestId("new-done-toast")).toHaveCount(0);
+  await store(ids);
+  await expect(page.getByTestId("new-done-toast")).toContainText("Every new game tried");
+
+  await page.goto("/");
+  const cleared = page.getByTestId("new-cleared");
+  await cleared.scrollIntoViewIfNeeded();
+  await expect(cleared).toContainText(`all ${ids.length}`);
+  await expect(page.getByTestId("new-progress")).toHaveCount(0);
+  // The sparks are a one-time moment: marked once they've played.
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("daygem:new-cleared"))).not.toBeNull();
+});

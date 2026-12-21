@@ -127,3 +127,15 @@ function deal(list: ShelfGame[], day: number): ShelfGame[] {
   }
   return out;
 }
+
+/** Live game ids among the current batches, and how many of them `played` covers. */
+export function newProgress(dateKey: string, isLive: (id: string) => boolean, played: ReadonlySet<string>, batches: readonly NewBatch[] = NEW_BATCHES) {
+  const ids = [...newGameIds(dateKey, batches)].filter(isLive);
+  const tried = ids.filter((id) => played.has(id)).length;
+  // Changes when a batch starts or ends, so "all tried" is celebrated once per line-up.
+  const key = batches
+    .filter((b) => dateKey >= b.since && dateKey <= b.until)
+    .map((b) => `${b.since}:${b.ids.length}`)
+    .join("|");
+  return { total: ids.length, tried, allTried: ids.length > 0 && tried === ids.length, key };
+}

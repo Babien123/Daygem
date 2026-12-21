@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NEW_BATCHES, newShelf, type NewBatch } from "./new-games";
+import { NEW_BATCHES, newProgress, newShelf, type NewBatch } from "./new-games";
 import { gameById } from "@/games/registry";
 
 const cats: Record<string, string> = { a1: "memory", a2: "memory", a3: "memory", b1: "logic", b2: "logic", c1: "words", z1: "arcade", z2: "arcade" };
@@ -41,5 +41,18 @@ describe("newShelf", () => {
 
   it("every id in the real batches is a live game", () => {
     for (const b of NEW_BATCHES) for (const id of b.ids) expect(gameById(id)?.status, id).toBe("live");
+  });
+});
+
+describe("newProgress", () => {
+  const live = (id: string) => !!cats[id];
+  it("counts live new games, says when all are tried, and keys on the line-up", () => {
+    const p = newProgress("2026-12-15", live, new Set(["a1"]), batches);
+    expect(p).toMatchObject({ total: 8, tried: 1, allTried: false });
+    const all = newProgress("2026-12-15", live, new Set(Object.keys(cats)), batches);
+    expect(all.allTried).toBe(true);
+    expect(all.key).toBe(p.key);
+    expect(newProgress("2026-12-05", live, new Set(), batches).key).not.toBe(p.key);
+    expect(newProgress("2027-03-01", live, new Set(), batches).allTried).toBe(false);
   });
 });
