@@ -1,5 +1,5 @@
 import { createRng } from "@/platform/rng";
-import type { RoundOutcome } from "@/platform/types";
+import type { DifficultyId, RoundOutcome } from "@/platform/types";
 
 /**
  * Thread: draw one path that passes through the numbers in order and fills every cell.
@@ -18,7 +18,15 @@ export interface Puzzle {
 }
 
 export const SIZES = [5, 6, 7];
-const CHECKPOINTS: Record<number, number> = { 5: 6, 6: 8, 7: 10 };
+/**
+ * Boards and numbers per difficulty. Normal is the daily set and must not change.
+ * Easy: smaller boards with more numbers to guide you. Hard: one size up on every board.
+ */
+const PLAN: Record<DifficultyId, readonly { size: number; checkpoints: number }[]> = {
+  easy: [{ size: 4, checkpoints: 6 }, { size: 5, checkpoints: 8 }, { size: 6, checkpoints: 10 }],
+  normal: [{ size: 5, checkpoints: 6 }, { size: 6, checkpoints: 8 }, { size: 7, checkpoints: 10 }],
+  hard: [{ size: 6, checkpoints: 8 }, { size: 7, checkpoints: 10 }, { size: 8, checkpoints: 12 }],
+};
 
 export const cellOf = (r: number, c: number, size: number) => r * size + c;
 export const rc = (cell: number, size: number) => [Math.floor(cell / size), cell % size] as const;
@@ -56,11 +64,10 @@ function randomHamiltonian(size: number, rng: ReturnType<typeof createRng>): num
   return path;
 }
 
-export function createPuzzles(seed: string): Puzzle[] {
-  const rng = createRng(`thread:${seed}`);
-  return SIZES.map((size) => {
+export function createPuzzles(seed: string, difficulty: DifficultyId = "normal"): Puzzle[] {
+  const rng = createRng(difficulty === "normal" ? `thread:${seed}` : `thread:${difficulty}:${seed}`);
+  return PLAN[difficulty].map(({ size, checkpoints: k }) => {
     const solution = randomHamiltonian(size, rng);
-    const k = CHECKPOINTS[size]!;
     const n = solution.length;
     const idx = new Set<number>([0, n - 1]);
     for (let j = 1; j < k - 1; j++) {

@@ -65,3 +65,29 @@ describe("counterweight scoring", () => {
     expect(scoreAnswer(r, r.answer, 1000, 2).points).toBe(840);
   });
 });
+
+describe("counterweight difficulties", () => {
+  it("easy and hard puzzles always have exactly one answer", () => {
+    for (const d of ["easy", "hard"] as const) {
+      for (let s = 0; s < 150; s++) {
+        for (const r of createRounds(`d${s}`, d)) {
+          const unknowns = unknownsIn(r.weights);
+          expect(rankOf(r.clues, unknowns)).toBe(unknowns.length);
+          const sols = integerSolutions(r.clues, unknowns);
+          expect(sols).toHaveLength(1);
+          expect(panWeight(r.question, sols[0]!)).toBe(r.answer);
+          expect(new Set(r.choices).size).toBe(4);
+        }
+      }
+    }
+  });
+  it("easy never goes past two shapes, hard uses three from round two", () => {
+    for (let s = 0; s < 50; s++) {
+      expect(Math.max(...createRounds(`e${s}`, "easy").map((r) => unknownsIn(r.weights).length))).toBeLessThanOrEqual(2);
+      expect(createRounds(`e${s}`, "hard").slice(1).every((r) => unknownsIn(r.weights).length === 3)).toBe(true);
+    }
+  });
+  it("normal is the daily puzzle exactly", () => {
+    expect(createRounds("2026-12-21", "normal")).toEqual(createRounds("2026-12-21"));
+  });
+});
