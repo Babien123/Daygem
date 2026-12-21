@@ -196,3 +196,7 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
 @media (prefers-reduced-motion: reduce) {
   .results *, .results *::before { animation-name: fade !important; animation-duration: 200ms !important; animation-delay: 0s !important; }
 }
+
+/* ---------- Rate this game: after the buttons, so it never pushes the way forward down ---------- */
+.rateWrap { width: 100%; }
+@media (max-width: 899px) { .rateWrap { order: 1; } }
