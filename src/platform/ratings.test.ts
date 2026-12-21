@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ASK_AGAIN_AFTER, isStars, ratingPrompt, withRating } from "./ratings";
+import { ASK_AGAIN_AFTER, isStars, ratingPrompt, cleanRatings, withRating, withReasonToggled } from "./ratings";
 
 describe("ratings", () => {
   it("accepts only whole stars from 1 to 5", () => {
@@ -20,5 +20,22 @@ describe("ratings", () => {
     const r = { stars: 4 as const, at: "", plays: 3 };
     expect(ratingPrompt(r, 4)).toBe("rated");
     expect(ratingPrompt(r, 3 + ASK_AGAIN_AFTER)).toBe("ask-again");
+  });
+
+  it("keeps what was wrong only while the rating is low", () => {
+    let s = withRating({}, "outline", 2, 1);
+    s = withReasonToggled(s, "outline", "boring");
+    s = withReasonToggled(s, "outline", "too-hard");
+    expect(s.outline?.reasons).toEqual(["too-hard", "boring"]);
+    s = withReasonToggled(s, "outline", "boring");
+    expect(s.outline?.reasons).toEqual(["too-hard"]);
+    expect(withRating(s, "outline", 1, 2).outline?.reasons).toEqual(["too-hard"]);
+    const up = withRating(s, "outline", 4, 2);
+    expect(up.outline?.reasons).toBeUndefined();
+    expect(withReasonToggled(up, "outline", "bug")).toBe(up);
+  });
+
+  it("drops unknown reasons from storage", () => {
+    expect(cleanRatings({ echo: { stars: 1, at: "x", plays: 2, reasons: ["bug", "hack<script>"] }, bad: { stars: 9 } })).toEqual({ echo: { stars: 1, at: "x", plays: 2, reasons: ["bug"] } });
   });
 });

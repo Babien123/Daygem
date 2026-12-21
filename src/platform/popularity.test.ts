@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { trendingGames, sortByPlays } from "./popularity";
+import { ratingBoost, shownRating, trendingGames, sortByPlays } from "./popularity";
 
 const g = (...ids: string[]) => ids.map((id) => ({ id }));
 const ids = (list: { id: string }[]) => list.map((x) => x.id);
@@ -42,5 +42,27 @@ describe("recentlyPlayed", async () => {
     ];
     expect(recentlyPlayed(r)).toEqual(["a", "b", "c"]);
     expect(recentlyPlayed(r, 2)).toEqual(["a", "b"]);
+  });
+});
+
+describe("ratings in Trending and on cards", () => {
+  it("shows an average only once enough players rated", () => {
+    expect(shownRating(undefined)).toBeNull();
+    expect(shownRating({ avg: 4.64, n: 4 })).toBeNull();
+    expect(shownRating({ avg: 4.64, n: 5 })).toBe(4.6);
+  });
+
+  it("nudges by at most a quarter, and barely on a couple of votes", () => {
+    expect(ratingBoost(undefined)).toBe(1);
+    expect(ratingBoost({ avg: 5, n: 2 })).toBeLessThan(1.06);
+    expect(ratingBoost({ avg: 5, n: 1000 })).toBeCloseTo(1.25, 2);
+    expect(ratingBoost({ avg: 1, n: 1000 })).toBe(0.75);
+    expect(ratingBoost({ avg: 3.5, n: 50 })).toBe(1);
+  });
+
+  it("lets a loved game pass a slightly more played one, but not a much more played one", () => {
+    const loved = { a: { avg: 4.9, n: 60 } };
+    expect(ids(trendingGames(g("a", "b"), { a: 10, b: 11 }, [], 2, loved))).toEqual(["a", "b"]);
+    expect(ids(trendingGames(g("a", "b"), { a: 10, b: 20 }, [], 2, loved))).toEqual(["b", "a"]);
   });
 });

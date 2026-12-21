@@ -173,6 +173,14 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     const { getDb } = await import("@/server/db/client");
     const echo = (await ratingsOverview(getDb()!)).find((r) => r.gameId === "echo");
     expect(echo).toMatchObject({ ratings: 2, average: 3.5, counts: [0, 1, 0, 0, 1] });
+    // "What was wrong?" picks: kept for low ratings only, unknown ones dropped.
+    expect((await call(m.rate.POST, "/api/ratings", other, { gameId: "echo", stars: 1, reasons: ["boring", "bug", "boring", "<x>"] })).status).toBe(200);
+    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "echo", stars: 5, reasons: ["boring"] })).status).toBe(200);
+    const again = (await ratingsOverview(getDb()!)).find((r) => r.gameId === "echo");
+    expect(again?.reasons.map((w) => w.id).sort()).toEqual(["boring", "bug"]);
+    // The averages reach the library (cards and Trending) through /api/popular.
+    const pop = await (await m.popular.GET()).json();
+    expect(pop.ratings.echo).toEqual({ avg: 3, n: 2 });
   });
 
   it("counts player-days for Trending and category order: replays count once, imported results not at all", async () => {
