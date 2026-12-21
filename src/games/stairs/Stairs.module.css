@@ -1,0 +1,68 @@
+.game { width: 100%; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.bar { display: flex; align-items: center; justify-content: space-between; min-height: 22px; }
+.level { color: var(--text-3); font-size: var(--text-sm); }
+
+.stage {
+  position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-3) var(--space-3); border-radius: var(--radius-xl); border: 1px solid var(--line-2); overflow: hidden;
+  background: radial-gradient(80% 70% at 100% 0%, rgba(139, 124, 246, 0.12), transparent 70%), linear-gradient(180deg, #101015, #0a0a0d);
+  transition: border-color 250ms, box-shadow 250ms;
+}
+.stage[data-result="perfect"] { border-color: var(--success); box-shadow: 0 0 50px -18px var(--success); }
+.stage[data-result="miss"] { border-color: var(--danger); }
+
+/* Tiles stand on a staircase that climbs to the right: each slot sits one step higher. */
+.row { --n: 3; --step: 20px; position: relative; height: calc(96px + (var(--n) - 1) * var(--step) + 14px); }
+.stair {
+  position: absolute; bottom: 0; left: calc(var(--i) * 100% / var(--n)); width: calc(100% / var(--n)); height: calc(var(--i) * var(--step) + 10px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025)); border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.stair:first-child { border-top-left-radius: 6px; }
+.tile {
+  --c: #fff; position: absolute; left: calc(var(--i) * 100% / var(--n) + 3px); bottom: calc(var(--i) * var(--step) + 14px); width: calc(100% / var(--n) - 6px); height: 92px;
+  display: grid; place-items: center; padding: 0; border-radius: 14px; border: 1px solid var(--line-2); color: var(--text-1); cursor: grab;
+  background: linear-gradient(180deg, #24242c, #18181d); box-shadow: inset 0 3px 0 var(--c);
+  touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none;
+  transition: left 200ms var(--ease-out), bottom 200ms var(--ease-out), transform 140ms var(--ease-out), border-color 160ms, box-shadow 160ms, opacity 200ms;
+}
+.tile:disabled { cursor: default; }
+.tile:focus-visible { outline: none; box-shadow: inset 0 3px 0 var(--c), var(--focus-ring); }
+@media (hover: hover) { .tile:hover:not(:disabled) { border-color: var(--c); } }
+.tile[data-held] { z-index: 3; cursor: grabbing; transform: translateY(-8px) scale(1.05); border-color: var(--c); box-shadow: inset 0 3px 0 var(--c), 0 14px 30px -10px rgba(0, 0, 0, 0.8); transition: left 120ms var(--ease-out), bottom 120ms var(--ease-out), transform 140ms; }
+.tile[data-lit] { border-color: var(--c); box-shadow: inset 0 3px 0 var(--c), 0 0 26px -6px var(--c); }
+.tile[data-state="right"] { border-color: var(--success); }
+.tile[data-state="wrong"] { border-color: var(--danger); opacity: 0.8; }
+.tile[data-state="moved"] { border-color: var(--line-2); }
+
+.wave { display: flex; align-items: center; gap: 4px; height: 28px; }
+.wave > span { width: 4px; height: 10px; border-radius: 2px; background: var(--c); opacity: 0.55; transition: height 120ms; }
+.wave > span:nth-child(2) { height: 18px; }
+.tile[data-lit] .wave > span { opacity: 1; animation: eq 380ms ease-in-out infinite alternate; }
+.tile[data-lit] .wave > span:nth-child(2) { animation-delay: -120ms; }
+.tile[data-lit] .wave > span:nth-child(3) { animation-delay: -240ms; }
+@keyframes eq { from { height: 6px; } to { height: 26px; } }
+.voice { position: absolute; top: 8px; right: 8px; color: var(--text-3); display: grid; }
+.rank { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--text-2); }
+.tile[data-state="right"] .rank { color: var(--success); }
+.tile[data-state="wrong"] .rank { color: var(--danger); }
+
+.axis { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); padding: 0 4px; }
+
+.start {
+  position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
+  background: rgba(10, 10, 13, 0.84); backdrop-filter: blur(3px); border: 0; color: var(--text-1); font-weight: 650; font-size: var(--text-md); cursor: pointer; padding: var(--space-5); text-align: center;
+}
+.start small { color: var(--text-3); font-weight: 400; font-size: var(--text-sm); max-width: 32ch; }
+.speaker { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: var(--cat-sound); color: #1b0c18; animation: breathe 1600ms ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.08); box-shadow: 0 0 30px -4px var(--cat-sound); } }
+
+.controls { display: flex; gap: var(--space-2); }
+.controls > * { flex: 1 1 0; min-width: 0; }
+.btn, .check {
+  min-height: 48px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03); color: var(--text-1);
+  font-size: var(--text-sm); font-weight: 600; cursor: pointer; touch-action: manipulation; transition: opacity 150ms, border-color 150ms;
+}
+.btn span { color: var(--text-3); margin-right: 4px; font-size: 11px; }
+.check { background: var(--text-1); color: #111; border-color: transparent; }
+.btn:disabled, .check:disabled { opacity: 0.35; cursor: default; }
+.btn:focus-visible, .check:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (prefers-reduced-motion: reduce) { .speaker, .tile[data-lit] .wave > span { animation: none; } .tile { transition: none; } }

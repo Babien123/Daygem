@@ -1,0 +1,46 @@
+.game { width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.bad { color: var(--danger); font-weight: 650; }
+.boardWrap {
+  position: relative; padding: clamp(8px, 2.4vw, 14px); border-radius: var(--radius-xl); border: 1px solid var(--line-1);
+  background: radial-gradient(70% 70% at 30% 20%, rgba(240, 200, 102, 0.08), transparent 70%), var(--surface-inset);
+  animation: rise 360ms var(--ease-out) both; transition: border-color 220ms, box-shadow 220ms;
+}
+.boardWrap[data-result="solved"] { border-color: rgba(79, 191, 139, 0.65); box-shadow: inset 0 0 50px -12px rgba(79, 191, 139, 0.4); }
+.boardWrap[data-result="timeout"] { border-color: rgba(229, 103, 95, 0.5); }
+@keyframes rise { from { transform: translateY(10px); opacity: 0; } }
+.board { position: relative; display: grid; gap: clamp(5px, 1.5vw, 8px); max-width: 440px; margin: 0 auto; }
+.trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+.line { fill: none; stroke: rgba(240, 200, 102, 0.55); stroke-width: 6; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.line[data-reveal] { stroke: rgba(229, 103, 95, 0.55); stroke-dasharray: 2 8; }
+.boardWrap[data-result="solved"] .line { stroke: rgba(79, 191, 139, 0.65); }
+.cell {
+  position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: 0; border-radius: var(--radius-md); cursor: pointer;
+  border: 1px solid var(--line-2); background: linear-gradient(180deg, #202027, #18181d); color: var(--text-1);
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(1rem, 0.7rem + 1.8vw, 1.45rem);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 90ms var(--ease-out), border-color 140ms, background 160ms, box-shadow 160ms;
+}
+.cell:active:not(:disabled) { transform: scale(0.94); }
+.cell:disabled { cursor: default; }
+.cell:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; z-index: 2; }
+.cell > * { position: relative; z-index: 2; }
+.cell[data-near] { border-color: rgba(255, 255, 255, 0.22); background: linear-gradient(180deg, #26262e, #1c1c22); }
+@media (hover: hover) { .cell[data-near]:hover { border-color: rgba(240, 200, 102, 0.6); } }
+.cell[data-on] { border-color: rgba(240, 200, 102, 0.5); background: linear-gradient(180deg, #2c2717, #1f1c12); color: var(--cat-numbers); }
+.cell[data-head] { border-color: var(--cat-numbers); box-shadow: 0 0 0 3px rgba(240, 200, 102, 0.22), 0 0 22px -6px rgba(240, 200, 102, 0.7); }
+.cell[data-goal] { border-style: dashed; border-color: rgba(139, 124, 246, 0.8); background: linear-gradient(180deg, #221f36, #1a182a); }
+.cell[data-goal][data-on] { border-style: solid; }
+.cell[data-wrong] { border-color: var(--danger); }
+.cell[data-solved] { border-color: var(--success); background: linear-gradient(180deg, #1f3a2e, #17261f); color: #b8f0d2; animation: win 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes win { 40% { transform: scale(1.1); } }
+.v[data-shake] { animation: shake 340ms var(--ease-out); }
+@keyframes shake { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
+.flag { position: absolute !important; bottom: 3px; left: 0; right: 0; text-align: center; font-family: var(--font-sans); font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-strong); }
+.actions { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; }
+.status { color: var(--text-2); font-size: var(--text-sm); }
+.status b { color: var(--text-1); }
+.primary, .ghost { min-height: 52px; border-radius: var(--radius-md); font-weight: 700; font-size: var(--text-md); cursor: pointer; padding: 0 18px; touch-action: manipulation; }
+.primary { flex: 1; border: 0; background: var(--accent); color: #fff; }
+.ghost { border: 1px solid var(--line-3); background: transparent; color: var(--text-2); }
+.ghost:disabled { opacity: 0.4; cursor: default; }
+.primary:focus-visible, .ghost:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .boardWrap, .cell[data-solved], .v[data-shake] { animation: none; } }

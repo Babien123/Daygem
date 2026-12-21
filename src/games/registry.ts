@@ -125,6 +125,48 @@ import {
   RushDragGame,
   OddBeatCover,
   OddBeatGame,
+  ZoomOutCover,
+  ZoomOutGame,
+  DaylightCover,
+  DaylightGame,
+  TubeCover,
+  TubeGame,
+  SpinCover,
+  SpinGame,
+  FloorplanCover,
+  FloorplanGame,
+  SafeCover,
+  SafeGame,
+  GearsCover,
+  GearsGame,
+  InlayCover,
+  InlayGame,
+  CastCover,
+  CastGame,
+  SliceCover,
+  SliceGame,
+  RoverCover,
+  RoverGame,
+  CaromCover,
+  CaromGame,
+  FulcrumCover,
+  FulcrumGame,
+  LobCover,
+  LobGame,
+  RippleCover,
+  RippleGame,
+  SwellCover,
+  SwellGame,
+  MillCover,
+  MillGame,
+  LeapfrogCover,
+  LeapfrogGame,
+  SpillCover,
+  SpillGame,
+  SpanCover,
+  SpanGame,
+  SnareCover,
+  SnareGame,
   SplitCover,
   SplitGame,
   ExactChangeCover,
@@ -291,6 +333,78 @@ import {
   FlippedGame,
   LandlockedCover,
   LandlockedGame,
+  FuseCover,
+  FuseGame,
+  ParryCover,
+  ParryGame,
+  JunctionCover,
+  JunctionGame,
+  TetherCover,
+  TetherGame,
+  CampsiteCover,
+  CampsiteGame,
+  HaulCover,
+  HaulGame,
+  LamplightCover,
+  LamplightGame,
+  LiarsCover,
+  LiarsGame,
+  MirrorsCover,
+  MirrorsGame,
+  TangleCover,
+  TangleGame,
+  SuspectCover,
+  SuspectGame,
+  StargazeCover,
+  StargazeGame,
+  KaleidoCover,
+  KaleidoGame,
+  ShadowCover,
+  ShadowGame,
+  HunchCover,
+  HunchGame,
+  EpochsCover,
+  EpochsGame,
+  FormulaCover,
+  FormulaGame,
+  RollCallCover,
+  RollCallGame,
+  WeaveCover,
+  WeaveGame,
+  ChainCover,
+  ChainGame,
+  TumbleCover,
+  TumbleGame,
+  HiddenCover,
+  HiddenGame,
+  DialsCover,
+  DialsGame,
+  CheckoutCover,
+  CheckoutGame,
+  SlicesCover,
+  SlicesGame,
+  OdometerCover,
+  OdometerGame,
+  SteppingCover,
+  SteppingGame,
+  DropoutCover,
+  DropoutGame,
+  SourCover,
+  SourGame,
+  GrooveboxCover,
+  GrooveboxGame,
+  StairsCover,
+  StairsGame,
+  GrappleCover,
+  GrappleGame,
+  BounceCover,
+  BounceGame,
+  TiltCover,
+  TiltGame,
+  LanternCover,
+  LanternGame,
+  HerdCover,
+  HerdGame,
 } from "./parts";
 import { DAILY_POOL } from "@/platform/daily-pool";
 import type { CatalogGame, PlayableGame } from "@/platform/types";
@@ -426,6 +540,31 @@ import { contourMeta } from "./contour/meta";
 import { noteCountMeta } from "./notecount/meta";
 import { rushDragMeta } from "./rushdrag/meta";
 import { oddBeatMeta } from "./oddbeat/meta";
+import { zoomOutMeta } from "./zoomout/meta";
+import { daylightMeta } from "./daylight/meta";
+import { tubeMeta } from "./tube/meta";
+import { spinMeta } from "./spin/meta";
+import { floorplanMeta } from "./floorplan/meta";
+import { safeMeta } from "./safe/meta";
+import { gearsMeta } from "./gears/meta";
+import { inlayMeta } from "./inlay/meta";
+import { castMeta } from "./cast/meta";
+import { sliceMeta } from "./slice/meta";
+import { roverMeta } from "./rover/meta";
+import { tangleMeta } from "./tangle/meta";
+import { suspectMeta } from "./suspect/meta";
+import { stargazeMeta } from "./stargaze/meta";
+import { kaleidoMeta } from "./kaleido/meta";
+import { shadowMeta } from "./shadow/meta";
+import { caromMeta } from "./carom/meta";
+import { fulcrumMeta } from "./fulcrum/meta";
+import { lobMeta } from "./lob/meta";
+import { rippleMeta } from "./ripple/meta";
+import { swellMeta } from "./swell/meta";
+import { dropoutMeta } from "./dropout/meta";
+import { sourMeta } from "./sour/meta";
+import { grooveboxMeta } from "./groovebox/meta";
+import { stairsMeta } from "./stairs/meta";
 import { reckonMeta } from "./reckon/meta";
 
 
@@ -445,6 +584,38 @@ import { flutterMeta } from "./flutter/meta";
 import { shatterMeta } from "./shatter/meta";
 import { puttMeta } from "./putt/meta";
 import { stickMeta } from "./stick/meta";
+import { fuseMeta } from "./fuse/meta";
+import { parryMeta } from "./parry/meta";
+import { junctionMeta } from "./junction/meta";
+import { tetherMeta } from "./tether/meta";
+import { campsiteMeta } from "./campsite/meta";
+import { haulMeta } from "./haul/meta";
+import { lamplightMeta } from "./lamplight/meta";
+import { liarsMeta } from "./liars/meta";
+import { mirrorsMeta } from "./mirrors/meta";
+import { hunchMeta } from "./hunch/meta";
+import { epochsMeta } from "./epochs/meta";
+import { formulaMeta } from "./formula/meta";
+import { rollCallMeta } from "./rollcall/meta";
+import { weaveMeta } from "./weave/meta";
+import { chainMeta } from "./chain/meta";
+import { tumbleMeta } from "./tumble/meta";
+import { hiddenMeta } from "./hidden/meta";
+import { dialsMeta } from "./dials/meta";
+import { checkoutMeta } from "./checkout/meta";
+import { slicesMeta } from "./slices/meta";
+import { odometerMeta } from "./odometer/meta";
+import { steppingMeta } from "./stepping/meta";
+import { grappleMeta } from "./grapple/meta";
+import { bounceMeta } from "./bounce/meta";
+import { tiltMeta } from "./tilt/meta";
+import { lanternMeta } from "./lantern/meta";
+import { herdMeta } from "./herd/meta";
+import { snareMeta } from "./snare/meta";
+import { spanMeta } from "./span/meta";
+import { spillMeta } from "./spill/meta";
+import { leapfrogMeta } from "./leapfrog/meta";
+import { millMeta } from "./mill/meta";
 
 /**
  * The only list of games the platform knows about.
@@ -599,6 +770,63 @@ const ENTRIES: readonly CatalogGame[] = [
   { ...noteCountMeta, status: "live", View: NoteCountGame, Cover: NoteCountCover },
   { ...rushDragMeta, status: "live", View: RushDragGame, Cover: RushDragCover },
   { ...oddBeatMeta, status: "live", View: OddBeatGame, Cover: OddBeatCover },
+  { ...zoomOutMeta, status: "live", View: ZoomOutGame, Cover: ZoomOutCover },
+  { ...daylightMeta, status: "live", View: DaylightGame, Cover: DaylightCover },
+  { ...tubeMeta, status: "live", View: TubeGame, Cover: TubeCover },
+  { ...spinMeta, status: "live", View: SpinGame, Cover: SpinCover },
+  { ...floorplanMeta, status: "live", View: FloorplanGame, Cover: FloorplanCover },
+  { ...safeMeta, status: "live", View: SafeGame, Cover: SafeCover },
+  { ...fuseMeta, status: "live", View: FuseGame, Cover: FuseCover },
+  { ...parryMeta, status: "live", View: ParryGame, Cover: ParryCover },
+  { ...junctionMeta, status: "live", View: JunctionGame, Cover: JunctionCover },
+  { ...tetherMeta, status: "live", View: TetherGame, Cover: TetherCover },
+  { ...campsiteMeta, status: "live", View: CampsiteGame, Cover: CampsiteCover },
+  { ...lamplightMeta, status: "live", View: LamplightGame, Cover: LamplightCover },
+  { ...mirrorsMeta, status: "live", View: MirrorsGame, Cover: MirrorsCover },
+  { ...liarsMeta, status: "live", View: LiarsGame, Cover: LiarsCover },
+  { ...haulMeta, status: "live", View: HaulGame, Cover: HaulCover },
+  { ...gearsMeta, status: "live", View: GearsGame, Cover: GearsCover },
+  { ...inlayMeta, status: "live", View: InlayGame, Cover: InlayCover },
+  { ...castMeta, status: "live", View: CastGame, Cover: CastCover },
+  { ...sliceMeta, status: "live", View: SliceGame, Cover: SliceCover },
+  { ...roverMeta, status: "live", View: RoverGame, Cover: RoverCover },
+  { ...tangleMeta, status: "live", View: TangleGame, Cover: TangleCover },
+  { ...suspectMeta, status: "live", View: SuspectGame, Cover: SuspectCover },
+  { ...stargazeMeta, status: "live", View: StargazeGame, Cover: StargazeCover },
+  { ...kaleidoMeta, status: "live", View: KaleidoGame, Cover: KaleidoCover },
+  { ...shadowMeta, status: "live", View: ShadowGame, Cover: ShadowCover },
+  { ...caromMeta, status: "live", View: CaromGame, Cover: CaromCover },
+  { ...fulcrumMeta, status: "live", View: FulcrumGame, Cover: FulcrumCover },
+  { ...lobMeta, status: "live", View: LobGame, Cover: LobCover },
+  { ...rippleMeta, status: "live", View: RippleGame, Cover: RippleCover },
+  { ...swellMeta, status: "live", View: SwellGame, Cover: SwellCover },
+  { ...hunchMeta, status: "live", View: HunchGame, Cover: HunchCover },
+  { ...epochsMeta, status: "live", View: EpochsGame, Cover: EpochsCover },
+  { ...formulaMeta, status: "live", View: FormulaGame, Cover: FormulaCover },
+  { ...rollCallMeta, status: "live", View: RollCallGame, Cover: RollCallCover },
+  { ...weaveMeta, status: "live", View: WeaveGame, Cover: WeaveCover },
+  { ...chainMeta, status: "live", View: ChainGame, Cover: ChainCover },
+  { ...tumbleMeta, status: "live", View: TumbleGame, Cover: TumbleCover },
+  { ...hiddenMeta, status: "live", View: HiddenGame, Cover: HiddenCover },
+  { ...dialsMeta, status: "live", View: DialsGame, Cover: DialsCover },
+  { ...checkoutMeta, status: "live", View: CheckoutGame, Cover: CheckoutCover },
+  { ...slicesMeta, status: "live", View: SlicesGame, Cover: SlicesCover },
+  { ...odometerMeta, status: "live", View: OdometerGame, Cover: OdometerCover },
+  { ...steppingMeta, status: "live", View: SteppingGame, Cover: SteppingCover },
+  { ...dropoutMeta, status: "live", View: DropoutGame, Cover: DropoutCover },
+  { ...sourMeta, status: "live", View: SourGame, Cover: SourCover },
+  { ...grooveboxMeta, status: "live", View: GrooveboxGame, Cover: GrooveboxCover },
+  { ...stairsMeta, status: "live", View: StairsGame, Cover: StairsCover },
+  { ...grappleMeta, status: "live", View: GrappleGame, Cover: GrappleCover },
+  { ...bounceMeta, status: "live", View: BounceGame, Cover: BounceCover },
+  { ...tiltMeta, status: "live", View: TiltGame, Cover: TiltCover },
+  { ...lanternMeta, status: "live", View: LanternGame, Cover: LanternCover },
+  { ...herdMeta, status: "live", View: HerdGame, Cover: HerdCover },
+  { ...snareMeta, status: "live", View: SnareGame, Cover: SnareCover },
+  { ...spanMeta, status: "live", View: SpanGame, Cover: SpanCover },
+  { ...spillMeta, status: "live", View: SpillGame, Cover: SpillCover },
+  { ...leapfrogMeta, status: "live", View: LeapfrogGame, Cover: LeapfrogCover },
+  { ...millMeta, status: "live", View: MillGame, Cover: MillCover },
 ];
 
 /** `daily` comes from the one editable list in src/platform/daily-pool.ts. */
