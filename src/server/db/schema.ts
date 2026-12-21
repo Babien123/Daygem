@@ -182,6 +182,8 @@ export const gameRating = pgTable(
     stars: integer("stars").notNull(),
     /** Finished runs of the game on the player's device when they rated it. */
     plays: integer("plays").notNull().default(0),
+    /** For 1 or 2 stars: the "What was wrong?" picks (ids from src/platform/ratings.ts REASONS). */
+    reasons: jsonb("reasons").$type<string[]>().notNull().default([]),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

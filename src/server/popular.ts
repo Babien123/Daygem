@@ -11,6 +11,8 @@ export interface PlayStats {
   counts: Record<string, number>;
   /** The same, with recent days weighing more: what's being played right now (Trending). */
   trend: Record<string, number>;
+  /** Players' stars per game (all time): average and how many rated. Feeds the "★ 4.6" on cards and nudges Trending. */
+  ratings: Record<string, { avg: number; n: number }>;
 }
 
 /**
@@ -38,5 +40,8 @@ export async function playStats(db: Db, now = new Date()): Promise<PlayStats> {
     counts[row.gameId] = row.n;
     trend[row.gameId] = Math.round(row.trend * 100) / 100;
   }
-  return { counts, trend };
+  const rr = await db.execute(sql`select game_id as "gameId", avg(stars)::float as avg, count(*)::int as n from game_rating group by game_id`);
+  const ratings: Record<string, { avg: number; n: number }> = {};
+  for (const row of rr.rows as unknown as { gameId: string; avg: number; n: number }[]) ratings[row.gameId] = { avg: Math.round(row.avg * 100) / 100, n: row.n };
+  return { counts, trend, ratings };
 }

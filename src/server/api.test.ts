@@ -159,6 +159,30 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     expect(rows[0]).toEqual({ mode: "practice", status: "practice", seed: "practice:hard" });
   });
 
+  it("keeps one star rating per player and game, the latest wins", async () => {
+    const cookie = await guest();
+    expect((await call(m.rate.POST, "/api/ratings", null, { gameId: "echo", stars: 4 })).status).toBe(401);
+    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "echo", stars: 6 })).status).toBe(400);
+    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "echo", stars: 2.5 })).status).toBe(400);
+    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "nope", stars: 3 })).status).toBe(400);
+    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "echo", stars: 3, plays: 1 })).status).toBe(200);
+    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "echo", stars: 5, plays: 2 })).status).toBe(200);
+    const other = await guest();
+    expect((await call(m.rate.POST, "/api/ratings", other, { gameId: "echo", stars: 2 })).status).toBe(200);
+    const { ratingsOverview } = await import("@/server/ratings");
+    const { getDb } = await import("@/server/db/client");
+    const echo = (await ratingsOverview(getDb()!)).find((r) => r.gameId === "echo");
+    expect(echo).toMatchObject({ ratings: 2, average: 3.5, counts: [0, 1, 0, 0, 1] });
+    // "What was wrong?" picks: kept for low ratings only, unknown ones dropped.
+    expect((await call(m.rate.POST, "/api/ratings", other, { gameId: "echo", stars: 1, reasons: ["boring", "bug", "boring", "<x>"] })).status).toBe(200);
+    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "echo", stars: 5, reasons: ["boring"] })).status).toBe(200);
+    const again = (await ratingsOverview(getDb()!)).find((r) => r.gameId === "echo");
+    expect(again?.reasons.map((w) => w.id).sort()).toEqual(["boring", "bug"]);
+    // The averages reach the library (cards and Trending) through /api/popular.
+    const pop = await (await m.popular.GET()).json();
+    expect(pop.ratings.echo).toEqual({ avg: 3, n: 2 });
+  });
+
   it("counts player-days for Trending and category order: replays count once, imported results not at all", async () => {
     const a = await guest();
     const b = await guest();
@@ -187,22 +211,6 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     const s = await playStats(getDb()!);
     expect(s.counts.oldhit).toBe(2); // the 40-day-old one is outside the window
     expect(s.trend.oldhit).toBeLessThan(0.5);
-  });
-
-  it("keeps one star rating per player and game, the latest wins", async () => {
-    const cookie = await guest();
-    expect((await call(m.rate.POST, "/api/ratings", null, { gameId: "echo", stars: 4 })).status).toBe(401);
-    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "echo", stars: 6 })).status).toBe(400);
-    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "echo", stars: 2.5 })).status).toBe(400);
-    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "nope", stars: 3 })).status).toBe(400);
-    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "echo", stars: 3, plays: 1 })).status).toBe(200);
-    expect((await call(m.rate.POST, "/api/ratings", cookie, { gameId: "echo", stars: 5, plays: 2 })).status).toBe(200);
-    const other = await guest();
-    expect((await call(m.rate.POST, "/api/ratings", other, { gameId: "echo", stars: 2 })).status).toBe(200);
-    const { ratingsOverview } = await import("@/server/ratings");
-    const { getDb } = await import("@/server/db/client");
-    const echo = (await ratingsOverview(getDb()!)).find((r) => r.gameId === "echo");
-    expect(echo).toMatchObject({ ratings: 2, average: 3.5, counts: [0, 1, 0, 0, 1] });
   });
 
   it("admin numbers add up", async () => {

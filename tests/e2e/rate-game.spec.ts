@@ -45,3 +45,30 @@ test("Rate this game: the main button stays above the rating on a small phone", 
   expect(mb.y + mb.height).toBeLessThanOrEqual(740);
   expect(rb.y).toBeGreaterThan(mb.y);
 });
+
+test("Rate this game: 1 or 2 stars ask what was wrong, 3+ clears it", async ({ page }) => {
+  await playCapitals(page);
+  await expect(page.getByTestId("rate-why")).toHaveCount(0);
+  await page.getByTestId("rate-2").click();
+  await expect(page.getByTestId("rate-why")).toBeVisible();
+  await page.getByTestId("why-too-hard").click();
+  await page.getByTestId("why-boring").click();
+  await expect(page.getByTestId("why-boring")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("rate-why")).toContainText("Thanks, that helps");
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem("daygem:ratings")!).capitals);
+  expect((await stored()).reasons).toEqual(["too-hard", "boring"]);
+  await page.getByTestId("rate-4").click();
+  await expect(page.getByTestId("rate-why")).toHaveCount(0);
+  expect((await stored()).reasons).toBeUndefined();
+});
+
+test("Library: players' average stars on cards once enough have rated", async ({ page }) => {
+  await page.goto("/explore");
+  await page.evaluate(() =>
+    localStorage.setItem("daygem:popular", JSON.stringify({ at: Date.now(), counts: {}, trend: {}, ratings: { capitals: { avg: 4.64, n: 12 }, flags: { avg: 5, n: 2 } } })),
+  );
+  await page.reload();
+  const pills = page.locator('[data-testid="star-pill"]:visible');
+  await expect(pills).toHaveCount(1);
+  await expect(pills.first()).toContainText("4.6");
+});

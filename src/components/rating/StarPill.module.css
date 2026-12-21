@@ -1,0 +1,2 @@
+.pill { display: inline-flex; align-items: center; gap: 3px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.pill > span:first-child { color: #f0c866; font-size: 11px; }
