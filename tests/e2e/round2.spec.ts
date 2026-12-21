@@ -119,7 +119,7 @@ test("rivals have a look and a personality", async ({ page }) => {
   await expect(card).toContainText("Practice rival");
 });
 
-test("profile shows strengths, a calendar and what's almost unlocked", async ({ page }) => {
+test("profile shows strengths, a calendar and what's almost unlocked", async ({ page, isMobile }) => {
   const p = puzzleOf(new Date());
   await seed(page, [
     { gameId: "echo", mode: "daily", puzzle: p, score: 900 },
@@ -130,7 +130,9 @@ test("profile shows strengths, a calendar and what's almost unlocked", async ({ 
   ]);
   await page.goto("/profile");
   await expect(page.getByTestId("strengths")).toContainText("Strongest");
-  await expect(page.getByTestId("calendar")).toContainText("1 day played");
+  // Phones show the days in the streak week and the month's display case instead of the heat calendar.
+  if (isMobile) await expect(page.getByTestId("you-hero")).toBeVisible();
+  else await expect(page.getByTestId("calendar")).toContainText("1 day played");
   await expect(page.getByTestId("almost")).toBeVisible();
 });
 

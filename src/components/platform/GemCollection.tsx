@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { GemImage } from "@/components/gem/GemImage";
+import { usePhone } from "@/components/mobile/usePhone";
 import { GEMS, gemCollection, gemOfDay } from "@/platform/gems";
 import { gamesForPuzzle } from "@/platform/schedule";
 import { dateKeyForPuzzle } from "@/platform/theme";
@@ -17,6 +18,8 @@ const dayLabel = (p: number) => new Date(`${dateKeyForPuzzle(p)}T12:00:00`).toLo
  */
 export function GemCollection({ results, today }: { results: readonly GameResult[]; today: number }) {
   const c = useMemo(() => gemCollection(results), [results]);
+  const phone = usePhone();
+  const [oddsOpen, setOddsOpen] = useState(false);
   const totalWeight = GEMS.reduce((t, g) => t + g.weight, 0);
   const got = new Map(c.all.map((g) => [g.puzzle, g]));
   // Today's shards so far.
@@ -108,8 +111,22 @@ export function GemCollection({ results, today }: { results: readonly GameResult
           })}
         </div>
       </div>
-      <div className={s.odds}>
-        <span className="eyebrow">Today&apos;s stone, odds</span>
+      <div className={s.odds} data-closed={(phone && !oddsOpen) || undefined}>
+        {phone ? (
+          <button type="button" className={s.oddsToggle} aria-expanded={oddsOpen} onClick={() => setOddsOpen((v) => !v)}>
+            <span className="eyebrow">Today&apos;s stone, odds</span>
+            <span className={s.oddsPeek} aria-hidden>
+              {GEMS.map((g) => (
+                <GemImage key={g.id} gem={g} shards={3} size={20} glow={false} />
+              ))}
+            </span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+        ) : (
+          <span className="eyebrow">Today&apos;s stone, odds</span>
+        )}
         <ul>
           {GEMS.map((g) => (
             <li key={g.id} style={{ ["--glow" as string]: g.glow }}>
