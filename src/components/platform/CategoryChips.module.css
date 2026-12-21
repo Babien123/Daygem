@@ -54,3 +54,8 @@
 .newChip .newDot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-strong); box-shadow: 0 0 8px var(--accent); }
 .newChip[data-active] { border-color: var(--accent-line); background: color-mix(in oklab, var(--accent) 16%, var(--surface-2)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 14%, transparent); }
 .newChip[data-active] :global(.num) { color: var(--accent-strong); }
+.chipIcon { flex: none; }
+.hotChip { --hot: #f0a35e; }
+.favChip { --hot: #ff6b8b; }
+.hotChip .chipIcon, .favChip .chipIcon { color: var(--hot); }
+.hotChip[data-active], .favChip[data-active] { border-color: color-mix(in oklab, var(--hot) 45%, transparent); background: color-mix(in oklab, var(--hot) 13%, var(--surface-2)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--hot) 12%, transparent); }

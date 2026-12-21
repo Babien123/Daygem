@@ -24,6 +24,7 @@ import { compactTimeline, valueAt } from "@/platform/timeline";
 import type { DifficultyId, GameResult, PlayMode, RoundOutcome } from "@/platform/types";
 import { PbFlash } from "./PbFlash";
 import { PerfectFlash } from "./PerfectFlash";
+import { FavoriteButton } from "./FavoriteButton";
 import { GameArt } from "./GameArt";
 import { Results } from "./Results";
 import { SoundToggle } from "./SoundToggle";
@@ -270,7 +271,10 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         </div>
         <h1 className={s.introTitle}>{game.title}</h1>
         <p className={s.introTag}>{game.tagline}</p>
-        <ModeBadge mode={mode} puzzle={mode === "ghost" ? ghostPuzzle : today?.puzzle} />
+        <div className={s.introBadges}>
+          <ModeBadge mode={mode} puzzle={mode === "ghost" ? ghostPuzzle : today?.puzzle} />
+          <FavoriteButton gameId={game.id} title={game.title} placement="intro" />
+        </div>
       </div>
 
       {mode === "ghost" && (

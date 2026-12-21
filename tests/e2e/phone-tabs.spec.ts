@@ -4,13 +4,14 @@ import { expect, test } from "@playwright/test";
 
 const fits = (page: import("@playwright/test").Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test("phone: Games starts with the best picks on big cards", async ({ page, isMobile }) => {
+test("phone: Games starts with Trending on big cards (the best picks until there are plays)", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone layout");
   await page.goto("/explore");
-  const picks = page.getByTestId("explore-picks");
+  const picks = page.getByTestId("explore-trending");
   await expect(picks).toBeVisible();
-  await expect(picks.getByRole("link")).toHaveCount(8);
-  // Only the four strongest categories, plus Freehand.
+  await expect(picks.locator("a[href^='/play/']")).toHaveCount(8);
+  await expect(picks.getByRole("link", { name: /Trending/ })).toHaveAttribute("href", "/explore?category=trending");
+  // With no play counts yet: the four strongest categories, plus Freehand.
   await expect(picks.getByRole("link", { name: /Outline/ })).toHaveAttribute("href", "/play/outline?mode=practice");
   await expect(picks.getByRole("link", { name: /Freehand/ })).toBeVisible();
   expect(await fits(page)).toBe(true);

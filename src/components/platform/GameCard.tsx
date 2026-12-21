@@ -3,11 +3,12 @@ import { Badge } from "@/components/ui/Badge";
 import { categoryById } from "@/platform/categories";
 import type { CatalogGame } from "@/platform/types";
 import { BestScore } from "./BestScore";
+import { FavoriteButton } from "./FavoriteButton";
 import { GameArt } from "./GameArt";
 import { NewBadge } from "./NewBadge";
 import s from "./GameCard.module.css";
 
-/** `showBest` adds the player's best score (from this device) to the card footer. */
+/** A live game's card has a heart (Favorites) in its top-right corner. `showBest` adds the player's best score (from this device) to the card footer. */
 export function GameCard({ game, showBest = false }: { game: CatalogGame; showBest?: boolean }) {
   const live = game.status === "live";
   const body = (
@@ -29,10 +30,14 @@ export function GameCard({ game, showBest = false }: { game: CatalogGame; showBe
       </div>
     </>
   );
+  // The heart is a sibling of the link: a button can't sit inside one.
   return live ? (
-    <Link href={`/play/${game.id}?mode=practice`} className={s.card} data-live>
-      {body}
-    </Link>
+    <div className={s.wrap}>
+      <Link href={`/play/${game.id}?mode=practice`} className={s.card} data-live>
+        {body}
+      </Link>
+      <FavoriteButton gameId={game.id} title={game.title} />
+    </div>
   ) : (
     <div className={s.card} aria-disabled>
       {body}

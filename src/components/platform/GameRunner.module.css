@@ -245,3 +245,4 @@ a.compareVal:hover { color: var(--text-1); }
 .themeBtn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .themeBtn[data-on] { border-color: var(--accent-line); background: var(--accent-dim); color: var(--text-1); box-shadow: var(--accent-glow); }
 @media (max-width: 480px) { .themeBtn { height: 34px; padding: 0 12px; } }
+.introBadges { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
