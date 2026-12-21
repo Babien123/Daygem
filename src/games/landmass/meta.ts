@@ -1,4 +1,5 @@
 import type { GameMeta } from "@/platform/types";
+import { SHAPE_THEMES } from "@/games/kit/shape-theme-list";
 
 export const landmassMeta: GameMeta = {
   id: "landmass",
@@ -12,4 +13,5 @@ export const landmassMeta: GameMeta = {
     "A right answer scores 100, plus a speed bonus that grows the faster you are. Right answers in a row build a combo, up to × 1.5.",
     "Seven rounds, from easy calls to near ties.",
   ],
+  themes: SHAPE_THEMES,
 };

@@ -83,3 +83,15 @@ describe("fill the coming week", () => {
     expect(hits).toBeGreaterThan(8);
   });
 });
+
+describe("Flag expert", () => {
+  it("counts each flag theme once across the three flag games, World included", async () => {
+    const { flagThemesDone } = await import("./achievements");
+    const { FLAG_THEMES } = await import("@/games/flags/theme-list");
+    const r = (gameId: string, theme: string | undefined, score = 500) => ({ gameId, mode: "practice" as const, seed: "x", score, rounds: [], durationMs: 1, finishedAt: "2026-12-21T10:00:00Z", ...(theme ? { theme } : {}) });
+    const some = [r("flags", undefined), r("flagrush", "europe"), r("findflag", "europe"), r("findflag", "islands", 0), r("outline", "asia")];
+    expect([...flagThemesDone(some)].sort()).toEqual(["europe", "world"]);
+    const all = FLAG_THEMES.map((t, i) => r(["flags", "flagrush", "findflag"][i % 3]!, t.id === "world" ? undefined : t.id));
+    expect(flagThemesDone(all).size).toBe(FLAG_THEMES.length);
+  });
+});

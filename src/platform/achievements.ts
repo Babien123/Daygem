@@ -1,3 +1,4 @@
+import { FLAG_THEMES } from "@/games/flags/theme-list";
 import { LIVE_GAMES } from "@/games/registry";
 import { CATEGORIES } from "./categories";
 import { GEMS, gemOfDay } from "./gem-list";
@@ -15,7 +16,7 @@ import type { GameResult } from "./types";
  * for sale and none change scores. Season achievements are new every month; the rest are permanent.
  */
 
-export type Glyph = "flame" | "star" | "grid" | "ghost" | "crown" | "compass" | "bolt" | "shield" | "people" | "medal" | "sun" | "mountain" | "sparkle";
+export type Glyph = "flame" | "star" | "grid" | "ghost" | "crown" | "compass" | "bolt" | "shield" | "people" | "medal" | "sun" | "mountain" | "sparkle" | "flag";
 
 export interface Achievement {
   id: string;
@@ -81,6 +82,15 @@ export const perfectRuns = (results: readonly GameResult[]) => results.filter((r
 /** Number of perfect runs needed for the Flawless achievement. */
 export const FLAWLESS_AT = 5;
 
+/** The flag games; a scored run in any of them counts for its theme (no theme saved = World). */
+export const FLAG_GAMES = ["flags", "flagrush", "findflag"] as const;
+export function flagThemesDone(results: readonly GameResult[]): Set<string> {
+  const ids = new Set<string>(FLAG_THEMES.map((t) => t.id));
+  const done = new Set<string>();
+  for (const r of results) if ((FLAG_GAMES as readonly string[]).includes(r.gameId) && r.score > 0 && r.mode !== "ghost") done.add(r.theme && ids.has(r.theme) ? r.theme : "world");
+  return done;
+}
+
 const ghostWins = (rs: readonly GameResult[]) => rs.filter((r) => r.mode === "ghost" && r.ghost && r.score > r.ghost.score);
 
 /** Longest run of played days inside a date range (a frozen day keeps it alive but doesn't add). */
@@ -145,6 +155,7 @@ export function permanentAchievements(ctx: Ctx): Achievement[] {
     mk("ghost1", "Spooked", "Win your first ghost duel.", "ghost", 1, ghostWins(rs).length),
     mk("gems", "Gem hunter", `Collect all ${GEMS.length} kinds of gem by finishing Daily Sets.`, "crown", GEMS.length, new Set(fullDays(rs).map((p) => gemOfDay(p).id)).size),
     mk("perfect", "Perfect day", "Beat your usual score in all three games of one Daily Set.", "sun", 1, perfectDays(rs).length),
+    mk("flagexpert", "Flag expert", `Score in a flag game in all ${FLAG_THEMES.length} flag themes, from World to Lookalikes.`, "flag", FLAG_THEMES.length, flagThemesDone(rs).size),
     mk("flawless", "Flawless", `Finish ${FLAWLESS_AT} games without a single miss.`, "sparkle", FLAWLESS_AT, perfectRuns(rs).length),
   ];
 }
