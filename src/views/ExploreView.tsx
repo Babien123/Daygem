@@ -14,6 +14,7 @@ import { useResults } from "@/platform/hooks";
 import { newGameIds } from "@/platform/new-games";
 import { sortByPlays, trendingGames } from "@/platform/popularity";
 import { usePlayStats } from "@/platform/popularity-store";
+import { useRemoteRecent } from "@/platform/library-sync";
 import { recentlyPlayed } from "@/platform/recent";
 import type { CatalogGame, CategoryId, PlayableGame } from "@/platform/types";
 import s from "@/app/explore/explore.module.css";
@@ -31,6 +32,7 @@ export function ExploreView({ category }: { category?: string }) {
   const { counts, trend } = usePlayStats();
   const favIds = useFavorites();
   const results = useResults();
+  const remoteRecent = useRemoteRecent();
   const fresh = category === "new" ? newGameIds(dateKeyOf(new Date())) : null;
   const list = category === "trending" || category === "favorites" ? category : null;
 
@@ -39,7 +41,8 @@ export function ExploreView({ category }: { category?: string }) {
   const pick = (ids: readonly string[]) => ids.map((id) => byId.get(id)).filter((g): g is PlayableGame => !!g);
   const trending = trendingGames(liveAll, trend, HOME_PICKS);
   const favorites = pick(favIds);
-  const recent = pick(recentlyPlayed(results));
+  // This device's results plus what the account played on other devices.
+  const recent = pick(recentlyPlayed([...results, ...remoteRecent.map((r) => ({ gameId: r.gameId, finishedAt: r.at }))]));
 
   const games =
     list === "trending"

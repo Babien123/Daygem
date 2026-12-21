@@ -36,6 +36,13 @@
       "when": 1797852357264,
       "tag": "0004_game_rating",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797889553123,
+      "tag": "0005_favorites",
+      "breakpoints": true
     }
   ]
 }
