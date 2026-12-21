@@ -1,6 +1,6 @@
 import { comboMultiplier, type SpeedCurve, speedBonus } from "@/games/kit/scoring";
 import { createRng, type Rng } from "@/platform/rng";
-import type { RoundOutcome } from "@/platform/types";
+import type { DifficultyId, RoundOutcome } from "@/platform/types";
 
 /**
  * Counterweight: balanced scales tell you how shapes relate. Work out how many
@@ -35,16 +35,56 @@ export interface Round {
 }
 
 export const ROUNDS = 5;
-/** Per round: unknown shapes, and how many clues may simply say "this = N circles". */
-const LEVELS = [
-  { unknowns: 1, direct: 1, timeMs: 20_000 },
-  { unknowns: 2, direct: 2, timeMs: 25_000 },
-  { unknowns: 2, direct: 1, timeMs: 30_000 },
-  { unknowns: 3, direct: 1, timeMs: 40_000 },
-  { unknowns: 3, direct: 1, timeMs: 45_000 },
-] as const;
+
+/**
+ * One round's recipe. `leftMax`: most shapes on a clue's unknown pan. `chain`: at least one clue
+ * has no circles at all, so you must use another clue's result. `qMax`: most shapes in the question.
+ * `pool`: possible hidden weights. `maxAnswer`: biggest answer allowed.
+ */
+interface Level {
+  unknowns: 1 | 2 | 3;
+  direct: number;
+  timeMs: number;
+  leftMax: number;
+  chain: boolean;
+  qMax: number;
+  pool: readonly number[];
+  maxAnswer: number;
+}
+const P4 = [2, 3, 4, 5] as const;
+const P6 = [2, 3, 4, 5, 6, 7] as const;
+const P8 = [2, 3, 4, 5, 6, 7, 8, 9] as const;
+const lv = (unknowns: 1 | 2 | 3, direct: number, timeMs: number, leftMax: number, chain: boolean, qMax: number, pool: readonly number[], maxAnswer = 20): Level =>
+  ({ unknowns, direct, timeMs, leftMax, chain, qMax, pool, maxAnswer });
+
+/** Per difficulty, per round. Normal is the daily recipe and must not change (dailies stay stable). */
+const LEVELS: Record<DifficultyId, readonly Level[]> = {
+  // Easy: one or two shapes, a scale that says the weight straight out, small numbers, more time.
+  easy: [
+    lv(1, 1, 25_000, 2, false, 3, P4, 15),
+    lv(1, 1, 25_000, 2, false, 3, P4, 15),
+    lv(2, 2, 30_000, 2, false, 3, P4, 15),
+    lv(2, 2, 30_000, 2, false, 3, P4, 15),
+    lv(2, 1, 35_000, 2, false, 3, P6, 15),
+  ],
+  normal: [
+    lv(1, 1, 20_000, 2, false, 3, P4),
+    lv(2, 2, 25_000, 2, false, 3, P6),
+    lv(2, 1, 30_000, 3, true, 3, P6),
+    lv(3, 1, 40_000, 3, true, 4, P6),
+    lv(3, 1, 45_000, 3, true, 4, P6),
+  ],
+  // Hard: three shapes from round 2, heavier weights, bigger answers, and the last two rounds have
+  // no scale that gives a weight straight out: every clue mixes shapes.
+  hard: [
+    lv(2, 1, 25_000, 3, true, 3, P6, 25),
+    lv(3, 1, 35_000, 3, true, 4, P8, 25),
+    lv(3, 1, 40_000, 3, true, 4, P8, 28),
+    lv(3, 0, 45_000, 3, true, 4, P8, 30),
+    lv(3, 0, 50_000, 3, true, 5, P8, 30),
+  ],
+};
 const MAX_ON_PAN = 5;
-const MAX_ANSWER = 20;
 
 export const panWeight = (pan: Pan, w: Record<Shape, number>) =>
   (Object.entries(pan) as [Shape, number][]).reduce((t, [k, n]) => t + n * w[k], 0);
@@ -120,11 +160,10 @@ export function integerSolutions(clues: readonly Clue[], unknowns: readonly Shap
   return out;
 }
 
-function makeRound(rng: Rng, index: number): Round {
-  const level = LEVELS[index]!;
+function makeRound(rng: Rng, index: number, level: Level): Round {
   for (let attempt = 0; attempt < 5000; attempt++) {
     const unknowns = UNKNOWN_SHAPES.slice(0, level.unknowns);
-    const pool = rng.shuffle([2, 3, 4, 5, 6, 7].slice(0, level.unknowns === 1 ? 4 : 6));
+    const pool = rng.shuffle([...level.pool]);
     const weights: Record<Shape, number> = { circle: 1, square: 0, triangle: 0, diamond: 0 };
     unknowns.forEach((k, i) => (weights[k] = pool[i]!));
 
@@ -132,7 +171,7 @@ function makeRound(rng: Rng, index: number): Round {
     let direct = 0;
     for (let tries = 0; clues.length < level.unknowns && tries < 200; tries++) {
       // Left pan: one or two kinds of unknown. Right pan: anything else that balances it.
-      const left = randomPan(rng, rng.shuffle(unknowns).slice(0, rng.int(1, Math.min(2, unknowns.length))), 1, index < 2 ? 2 : 3);
+      const left = randomPan(rng, rng.shuffle(unknowns).slice(0, rng.int(1, Math.min(2, unknowns.length))), 1, level.leftMax);
       const others: Shape[] = (["circle", ...unknowns] as Shape[]).filter((k) => !shapesIn(left).includes(k));
       const options = pansWeighing(panWeight(left, weights), others, weights).filter((p) => panCount(p) <= MAX_ON_PAN);
       if (!options.length) continue;
@@ -146,13 +185,13 @@ function makeRound(rng: Rng, index: number): Round {
     }
     if (clues.length < level.unknowns) continue;
     // Later rounds: at least one clue must use the result of another (no circles at all).
-    if (index >= 2 && clues.every((c) => shapesIn(c.left).includes("circle") || shapesIn(c.right).includes("circle"))) continue;
+    if (level.chain && clues.every((c) => shapesIn(c.left).includes("circle") || shapesIn(c.right).includes("circle"))) continue;
 
     // Question: unknowns only, using the hardest-to-find shape.
-    const question = randomPan(rng, unknowns, index === 0 ? 2 : 2, index < 3 ? 3 : 4);
+    const question = randomPan(rng, unknowns, 2, level.qMax);
     if (shapesIn(question).length < Math.min(2, unknowns.length)) continue;
     const answer = panWeight(question, weights);
-    if (answer > MAX_ANSWER) continue;
+    if (answer > level.maxAnswer) continue;
     // Not just a copy of one side of a clue.
     if (clues.some((c) => JSON.stringify(c.left) === JSON.stringify(question) || JSON.stringify(c.right) === JSON.stringify(question))) continue;
 
@@ -165,9 +204,9 @@ function makeRound(rng: Rng, index: number): Round {
   throw new Error("Counterweight: no puzzle found");
 }
 
-export function createRounds(seed: string): Round[] {
-  const rng = createRng(`counterweight:${seed}`);
-  return Array.from({ length: ROUNDS }, (_, i) => makeRound(rng, i));
+export function createRounds(seed: string, difficulty: DifficultyId = "normal"): Round[] {
+  const rng = createRng(difficulty === "normal" ? `counterweight:${seed}` : `counterweight:${difficulty}:${seed}`);
+  return LEVELS[difficulty].map((level, i) => makeRound(rng, i, level));
 }
 
 /*
