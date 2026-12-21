@@ -67,7 +67,7 @@ test("Find the Flag: a country name, four flags; names show after each answer", 
   await expect(page.getByText(/Free play · Europe/).first()).toBeVisible();
 });
 
-for (const id of ["outline", "shaperush", "capitals"]) {
+for (const id of ["outline", "shaperush", "capitals", "landmass", "duenorth"]) {
   test(`${id} offers continent themes in free play`, async ({ page }) => {
     await page.goto(`/play/${id}?mode=practice`);
     const picker = page.getByTestId("theme-picker");
