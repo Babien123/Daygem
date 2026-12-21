@@ -1,5 +1,6 @@
 import countriesData from "@/games/data/countries.json";
 import { comboMultiplier, type SpeedCurve, speedBonus } from "@/games/kit/scoring";
+import { inShapeTheme, isWorld } from "@/games/kit/shape-themes";
 import { createRng } from "@/platform/rng";
 import type { RoundOutcome } from "@/platform/types";
 
@@ -47,7 +48,8 @@ export const BANDS: [number, number][] = [
   [1.07, 1.2],
 ];
 
-export function createRounds(seed: string): Round[] {
+export function createRounds(seed: string, theme?: string): Round[] {
+  if (!isWorld(theme)) return themedRounds(seed, theme!);
   const rng = createRng(`landmass2:${seed}`);
   const used = new Set<string>();
   const rounds: Round[] = [];
@@ -72,6 +74,47 @@ export function createRounds(seed: string): Round[] {
     rounds.push({ index: i, a, b, answer: bigFirst ? 0 : 1, ratio: big.area / small.area });
   }
   return rounds;
+}
+
+/**
+ * One continent: the same size-gap bands, but within the theme. A small theme may have no unused
+ * pair inside a band; then the pair whose gap is closest to the band is used.
+ */
+function themedRounds(seed: string, theme: string): Round[] {
+  const rng = createRng(`landmass2:${theme}:${seed}`);
+  const pool = COUNTRIES.filter((c) => inShapeTheme(c.name, theme));
+  const miss = (r: number, [lo, hi]: [number, number]) => (r < lo ? Math.log(lo / r) : r > hi ? Math.log(r / hi) : 0);
+  // Greedy with restarts: near ties first (they are the hard ones to find), keep the line-up that
+  // misses the bands least. Big themes hit every band on the first try.
+  let best: Round[] = [];
+  let bestCost = Infinity;
+  for (let attempt = 0; attempt < 200 && bestCost > 0; attempt++) {
+    const used = new Set<string>();
+    const out: Round[] = [];
+    let cost = 0;
+    for (let index = ROUNDS - 1; index >= 0; index--) {
+      const band = BANDS[index]!;
+      const free = pool.filter((c) => !used.has(c.name));
+      const pairs: [Country, Country, number][] = [];
+      for (let i = 0; i < free.length; i++)
+        for (let j = i + 1; j < free.length; j++) pairs.push([free[i]!, free[j]!, Math.max(free[i]!.area, free[j]!.area) / Math.min(free[i]!.area, free[j]!.area)]);
+      const inside = pairs.filter((p) => miss(p[2], band) === 0);
+      const pair = inside.length ? rng.pick(inside) : [...pairs].sort((x, y) => miss(x[2], band) - miss(y[2], band))[0]!;
+      cost += miss(pair[2], band);
+      const [big, small] = pair[0].area >= pair[1].area ? [pair[0], pair[1]] : [pair[1], pair[0]];
+      const bigFirst = rng.next() < 0.5;
+      const a = bigFirst ? big : small;
+      const b = bigFirst ? small : big;
+      used.add(a.name);
+      used.add(b.name);
+      out[index] = { index, a, b, answer: bigFirst ? 0 : 1, ratio: big.area / small.area };
+    }
+    if (cost < bestCost) {
+      best = out;
+      bestCost = cost;
+    }
+  }
+  return best;
 }
 
 /*

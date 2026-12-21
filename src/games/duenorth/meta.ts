@@ -1,4 +1,5 @@
 import type { GameMeta } from "@/platform/types";
+import { SHAPE_THEMES } from "@/games/kit/shape-theme-list";
 
 export const dueNorthMeta: GameMeta = {
   id: "duenorth",
@@ -11,4 +12,5 @@ export const dueNorthMeta: GameMeta = {
     "They're spread around the globe, so you can't read them off one coastline. Europe sits further north than most people think.",
     "50 for every pair in the right order, plus 100 and a speed bonus for a perfect line. Perfect rounds in a row build a combo. Six rounds, closer each time.",
   ],
+  themes: SHAPE_THEMES,
 };

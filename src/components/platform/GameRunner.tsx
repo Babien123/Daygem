@@ -64,6 +64,11 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
   // Only free play picks a theme; dailies and duels use the default (first) one. Saved results leave the default out.
   const effTheme = mode === "practice" && themes ? theme : themes?.[0]?.id;
   const storedTheme = themes && effTheme !== themes[0]!.id ? effTheme : undefined;
+  // Themes this device has already scored in, marked on the picker (and counted by "Flag expert").
+  const playedThemes = useMemo(
+    () => new Set(themes ? results.filter((r) => r.gameId === game.id && r.score > 0 && r.mode !== "ghost").map((r) => r.theme ?? themes[0]!.id) : []),
+    [results, game.id, themes],
+  );
 
   // The game itself is a separate download; start it while the intro is showing.
   useEffect(() => preloadPart(game.View), [game.View]);
@@ -319,8 +324,9 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
               </span>
               <div className={s.themeGrid}>
                 {themes.map((t) => (
-                  <button key={t.id} type="button" role="radio" aria-checked={t.id === theme} title={t.blurb} className={s.themeBtn} data-on={t.id === theme || undefined} data-theme={t.id} onClick={() => chooseTheme(t.id)}>
+                  <button key={t.id} type="button" role="radio" aria-checked={t.id === theme} title={t.blurb} className={s.themeBtn} data-on={t.id === theme || undefined} data-played={playedThemes.has(t.id) || undefined} data-theme={t.id} onClick={() => chooseTheme(t.id)}>
                     {t.label}
+                    {playedThemes.has(t.id) && <span className={s.themeTick} aria-label="played"> ✓</span>}
                   </button>
                 ))}
               </div>

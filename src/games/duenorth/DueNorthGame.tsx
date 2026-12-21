@@ -15,8 +15,8 @@ type Phase = "order" | "reveal";
 const VIEW: [number, number, number, number] = [0, 18, WORLD.width, WORLD.height - 30];
 const TONES = ["#8b7cf6", "#6fa8dc", "#d9a35b", "#e08fb0"];
 
-export function DueNorthGame({ seed, onFinish }: GameViewProps) {
-  const rounds = useMemo(() => createRounds(seed), [seed]);
+export function DueNorthGame({ seed, theme, onFinish }: GameViewProps) {
+  const rounds = useMemo(() => createRounds(seed, theme), [seed, theme]);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("order");
   const [guess, setGuess] = useState<number[]>([]);

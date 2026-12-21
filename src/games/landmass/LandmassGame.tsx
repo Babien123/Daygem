@@ -13,8 +13,8 @@ type Phase = "guess" | "verdict" | "reveal";
 /** How long the right/wrong flash stays on the cards before the true-scale reveal. */
 const VERDICT_MS = 950;
 
-export function LandmassGame({ seed, onFinish }: GameViewProps) {
-  const rounds = useMemo(() => createRounds(seed), [seed]);
+export function LandmassGame({ seed, theme, onFinish }: GameViewProps) {
+  const rounds = useMemo(() => createRounds(seed, theme), [seed, theme]);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("guess");
   const [answers, setAnswers] = useState<Answer[]>([]);
