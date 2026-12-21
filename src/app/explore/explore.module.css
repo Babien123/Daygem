@@ -89,3 +89,8 @@
   .grid { grid-template-columns: 1fr; gap: 10px; }
   .groupTitle { font-size: 15px; margin-bottom: 10px; }
 }
+.rowHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.rowHead .groupTitle { margin-bottom: var(--space-4); }
+@media (max-width: 760px) {
+  .top .shelfHead span + .shelfMore { margin-left: 8px; }
+}

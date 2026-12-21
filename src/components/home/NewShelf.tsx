@@ -14,6 +14,8 @@ import { dateKeyOf } from "@/platform/daily";
 import { useHydrated, useResults } from "@/platform/hooks";
 import { useDaily } from "@/platform/useDaily";
 import { newProgress, newShelf, type ShelfGame } from "@/platform/new-games";
+import { sortByPlays } from "@/platform/popularity";
+import { usePlayStats } from "@/platform/popularity-store";
 import type { CatalogGame } from "@/platform/types";
 import s from "./NewShelf.module.css";
 
@@ -31,6 +33,7 @@ function useShelf() {
   const hydrated = useHydrated();
   const results = useResults();
   const daily = useDaily();
+  const { counts } = usePlayStats();
   // Today's set is already on screen above.
   const skipKey = daily ? daily.slots.flatMap((x) => (x.game ? [x.game.id] : [])).join(",") : "";
   return useMemo(() => {
@@ -39,8 +42,9 @@ function useShelf() {
     const dateKey = dateKeyOf(new Date());
     const shelf = newShelf(dateKey, liveGame, played, new Set(skipKey ? skipKey.split(",") : []));
     const { key } = newProgress(dateKey, (id) => !!liveGame(id), played);
-    return shelf.total ? { ...shelf, key } : null;
-  }, [hydrated, results, skipKey]);
+    // Most played new games first; unplayed ones keep the daily shuffle.
+    return shelf.total ? { ...shelf, untried: sortByPlays(shelf.untried, counts), tried: sortByPlays(shelf.tried, counts), key } : null;
+  }, [hydrated, results, skipKey, counts]);
 }
 
 /**
