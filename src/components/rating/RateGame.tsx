@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { STAR_WORDS, ratingPrompt, ratingsStore, withRating, type Stars } from "@/platform/ratings";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { REASONS, STAR_WORDS, asksWhy, ratingPrompt, ratingsStore, withRating, withReasonToggled, type Reason, type Stars } from "@/platform/ratings";
 import { syncRating } from "@/platform/server-sync";
 import { sfx } from "@/platform/sfx";
 import s from "./RateGame.module.css";
@@ -23,11 +23,41 @@ export function RateGame({ gameId, title, plays }: { gameId: string; title: stri
   const shown = hover ?? (mode === "ask-again" && !justRated ? null : current);
 
   function rate(stars: Stars) {
-    ratingsStore.set(withRating(ratingsStore.get(), gameId, stars, plays));
-    syncRating(gameId, stars, plays);
+    const next = withRating(ratingsStore.get(), gameId, stars, plays);
+    ratingsStore.set(next);
+    syncRating(gameId, stars, plays, next[gameId]?.reasons);
     setJustRated(true);
     sfx.select(stars - 1);
   }
+
+  // "What was wrong?" picks: saved here at once, sent to the server once the player stops tapping.
+  const sendTimer = useRef(0);
+  const sendLater = () => {
+    window.clearTimeout(sendTimer.current);
+    sendTimer.current = window.setTimeout(() => {
+      sendTimer.current = 0;
+      const r = ratingsStore.get()[gameId];
+      if (r) syncRating(gameId, r.stars, r.plays, r.reasons);
+    }, 700);
+  };
+  useEffect(
+    () => () => {
+      // Leaving the screen: send what's pending right away.
+      if (!sendTimer.current) return;
+      window.clearTimeout(sendTimer.current);
+      const r = ratingsStore.get()[gameId];
+      if (r) syncRating(gameId, r.stars, r.plays, r.reasons);
+    },
+    [gameId],
+  );
+  function toggle(reason: Reason) {
+    ratingsStore.set(withReasonToggled(ratingsStore.get(), gameId, reason));
+    sfx.tap();
+    sendLater();
+  }
+  // Asked right after a low rating given on this screen (not for an old low rating shown small).
+  const why = justRated && current !== null && asksWhy(current);
+  const picked = existing?.reasons ?? [];
 
   const compact = mode === "rated";
   const question = mode === "ask-again" ? `Still feel the same about ${title}?` : `What did you think of ${title}?`;
@@ -62,6 +92,19 @@ export function RateGame({ gameId, title, plays }: { gameId: string; title: stri
           </button>
         ))}
       </div>
+      {why && (
+        <div className={s.why} role="group" aria-label="What was wrong?" data-testid="rate-why">
+          <b>What was wrong?</b>
+          <div className={s.reasons}>
+            {REASONS.map((r) => (
+              <button key={r.id} type="button" className={s.reason} aria-pressed={picked.includes(r.id)} onClick={() => toggle(r.id)} data-testid={`why-${r.id}`}>
+                {r.label}
+              </button>
+            ))}
+          </div>
+          {picked.length > 0 && <small className={s.whyThanks}>Thanks, that helps us fix it.</small>}
+        </div>
+      )}
     </section>
   );
 }

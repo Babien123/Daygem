@@ -8,6 +8,7 @@ import { namedPlayers } from "@/server/accounts";
 import { toReview } from "@/server/attempts";
 import { leagueOverview } from "@/server/leagues";
 import { ratingsOverview } from "@/server/ratings";
+import { REASONS } from "@/platform/ratings";
 import { ADMIN_COOKIE, adminData, adminToken, isAdminToken } from "@/server/admin";
 import { guestName } from "@/server/leaderboard";
 import { getDb } from "@/server/db/client";
@@ -219,7 +220,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
       <section id="ratings">
         <h2 className={s.h2}>Player ratings</h2>
-        <p className={s.muted}>Stars that players give a game on its results screen (1 to 5, one per player and game, the latest counts). Best average first. Trust an average only once a game has about 10 ratings.</p>
+        <p className={s.muted}>Stars that players give a game on its results screen (1 to 5, one per player and game, the latest counts). Best average first. Trust an average only once a game has about 10 ratings. Cards show the average from 5 ratings, and ratings nudge Trending (up to ±25%).</p>
         {ratings.length === 0 ? (
           <p className={s.muted}>No ratings yet.</p>
         ) : (
@@ -233,6 +234,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <th className={s.num}>Ratings</th>
                   <th className={s.barCell}>1 to 5 stars</th>
                   <th className={s.num} title="Given or changed in the last 30 days">Last 30 days</th>
+                  <th title="Picked under 'What was wrong?' after 1 or 2 stars">What was wrong</th>
                 </tr>
               </thead>
               <tbody>
@@ -253,6 +255,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                         </div>
                       </td>
                       <td className={s.num}>{r.recent}</td>
+                      <td>{r.reasons.length ? r.reasons.map((w) => `${REASONS.find((x) => x.id === w.id)?.label ?? w.id} ${w.n}`).join(" · ") : "–"}</td>
                     </tr>
                   );
                 })}

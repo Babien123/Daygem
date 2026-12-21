@@ -3,6 +3,7 @@
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
 import { GameArt } from "@/components/platform/GameArt";
 import { GameCard } from "@/components/platform/GameCard";
+import { StarPill } from "@/components/rating/StarPill";
 import { NewBadge } from "@/components/platform/NewBadge";
 import { CATALOG, HOME_PICKS } from "@/games/registry";
 import Link from "next/link";
@@ -29,7 +30,7 @@ const ROW = 4;
  */
 export function ExploreView({ category }: { category?: string }) {
   const active = CATEGORIES.find((c) => c.id === category)?.id as CategoryId | undefined;
-  const { counts, trend } = usePlayStats();
+  const { counts, trend, ratings } = usePlayStats();
   const favIds = useFavorites();
   const results = useResults();
   const remoteRecent = useRemoteRecent();
@@ -39,7 +40,7 @@ export function ExploreView({ category }: { category?: string }) {
   const liveAll = CATALOG.filter((g) => g.status === "live");
   const byId = new Map(liveAll.map((g) => [g.id, g]));
   const pick = (ids: readonly string[]) => ids.map((id) => byId.get(id)).filter((g): g is PlayableGame => !!g);
-  const trending = trendingGames(liveAll, trend, HOME_PICKS);
+  const trending = trendingGames(liveAll, trend, HOME_PICKS, undefined, ratings);
   const favorites = pick(favIds);
   // This device's results plus what the account played on other devices.
   const recent = pick(recentlyPlayed([...results, ...remoteRecent.map((r) => ({ gameId: r.gameId, finishedAt: r.at }))]));
@@ -204,7 +205,10 @@ function Tile({ game: g, label = false, badge = false }: { game: CatalogGame; la
         <GameArt id={g.id} category={g.category} Cover={g.status === "live" ? g.Cover : undefined} bare />
         {label && <span className={s.tileCat}>{categoryById(g.category).label}</span>}
       </span>
-      <b>{g.title}</b>
+      <b className={s.tileName}>
+        <span>{g.title}</span>
+        {g.status === "live" && <StarPill gameId={g.id} />}
+      </b>
       <small>{g.tagline}</small>
     </Link>
   );

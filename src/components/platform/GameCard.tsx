@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StarPill } from "@/components/rating/StarPill";
 import { Badge } from "@/components/ui/Badge";
 import { categoryById } from "@/platform/categories";
 import type { CatalogGame } from "@/platform/types";
@@ -17,7 +18,10 @@ export function GameCard({ game, showBest = false }: { game: CatalogGame; showBe
       {live && <NewBadge gameId={game.id} />}
       <div className={s.meta}>
         <div className={s.top}>
-          <h3 className={s.title}>{game.title}</h3>
+          <h3 className={s.title}>
+            {game.title}
+            {live && <StarPill gameId={game.id} className={s.stars} />}
+          </h3>
           {live ? <Badge tone="success">Play</Badge> : <Badge tone="muted">In development</Badge>}
         </div>
         <p className={s.tagline}>{game.tagline}</p>
