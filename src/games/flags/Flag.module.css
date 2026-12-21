@@ -1,0 +1,8 @@
+/* The parent box sets the size; the flag keeps its own aspect ratio inside it (container query units). */
+.fit { container-type: size; position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.flag {
+  display: block; aspect-ratio: var(--r);
+  width: min(100cqw, calc(100cqh * var(--r))); height: auto;
+  border-radius: 4px; object-fit: fill; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 14px 34px -12px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.4);
+}

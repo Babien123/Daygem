@@ -229,3 +229,19 @@ a.compareVal:hover { color: var(--text-1); }
 .gemEarned > span { display: flex; flex-direction: column; line-height: 1.25; }
 .gemEarned b { color: var(--glow); }
 .gemEarned .unlockEyebrow { color: var(--glow); }
+
+/* Theme picker (free play, games with themes such as Flags) */
+.themes { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
+.themesTitle { margin: 0; text-align: left; }
+.themeBlurb { text-transform: none; letter-spacing: 0; color: var(--text-3); font-family: var(--font-sans, inherit); }
+.themeGrid { display: flex; flex-wrap: wrap; gap: 6px; }
+.themeBtn {
+  height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface-1); color: var(--text-2);
+  font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; touch-action: manipulation;
+  transition: border-color var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out), color var(--dur-2), transform 100ms;
+}
+.themeBtn:hover { border-color: var(--line-3); color: var(--text-1); }
+.themeBtn:active { transform: scale(0.96); }
+.themeBtn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.themeBtn[data-on] { border-color: var(--accent-line); background: var(--accent-dim); color: var(--text-1); box-shadow: var(--accent-glow); }
+@media (max-width: 480px) { .themeBtn { height: 34px; padding: 0 12px; } }

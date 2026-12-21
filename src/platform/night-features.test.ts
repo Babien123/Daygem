@@ -15,7 +15,7 @@ describe("new games", () => {
     expect(isNewGame("pairs", "2026-12-18")).toBe(false);
     expect(isNewGame("pairs", "2027-02-01")).toBe(false);
     expect(isNewGame("echo", "2026-12-20")).toBe(false);
-    expect(newGameIds("2026-12-25").size).toBe(120);
+    expect(newGameIds("2026-12-25").size).toBe(122); // 50 + 13 strategy/arcade + 57 (PR 30) + 2 flag games
   });
 });
 

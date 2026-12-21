@@ -18,7 +18,10 @@ import { TIERS } from "@/platform/league";
 import { NAME_NOT_ALLOWED, setName } from "@/platform/player";
 import { bestScore, resultsStore } from "@/platform/results-store";
 import { daysLeft, seasonByNumber } from "@/platform/seasons";
+import { CATEGORIES, categoryColor } from "@/platform/categories";
+import { shareLink } from "@/platform/config";
 import { gemCollection, todaysGem } from "@/platform/gems";
+import { playerCardBlob } from "@/platform/player-card-image";
 import { ordinal } from "@/platform/rank";
 import { fmt } from "@/platform/share";
 import { useAchievements, useLeague, useStreak } from "@/platform/useSocial";
@@ -27,7 +30,8 @@ import { AccountCard } from "./AccountCard";
 import { GemCollection } from "./GemCollection";
 import { PlayCalendar } from "./PlayCalendar";
 import { StreakCard } from "./StreakCard";
-import { StrengthRadar } from "./StrengthRadar";
+import { ShareSheet } from "./ShareSheet";
+import { StrengthRadar, strengths } from "./StrengthRadar";
 import s from "./ProfileView.module.css";
 
 export function ProfileView() {
@@ -42,6 +46,7 @@ export function ProfileView() {
   const [nameErr, setNameErr] = useState(false);
   const [allRecords, setAllRecords] = useState(false);
   const phone = usePhone();
+  const [sharing, setSharing] = useState(false);
 
   if (!today || !ach || !streak) return <div className={`skeleton ${s.sk}`} />;
 
@@ -107,8 +112,43 @@ export function ProfileView() {
                 <Sparkle /> Perfect <span className="num">× {perfect.length}</span>
               </a>
             )}
+            <button type="button" className={`${s.tierLink} ${s.shareChip}`} onClick={() => setSharing(true)} data-testid="share-player-card">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+              </svg>
+              Share card
+            </button>
     </>
   );
+
+  const leagueLine = league ? `${TIERS[league.tier]} league${league.you.daysPlayed ? ` · ${ordinal(league.you.rank)}` : ""}` : null;
+  const link = shareLink("/");
+  const drawCard = () => {
+    const st = strengths(results);
+    return playerCardBlob({
+      name: player.name,
+      league: leagueLine,
+      gem: heroGem,
+      hasGem: !!latest,
+      stats: [
+        { label: puzzles.size === 1 ? "Day played" : "Days played", value: String(puzzles.size) },
+        { label: "Best day", value: bestDaily.toLocaleString("en-US") },
+        { label: "Games", value: String(results.length) },
+        { label: "Badges", value: `${achDone}/${all.length}` },
+      ],
+      streak: streak.current,
+      shelf: gems.counts.map(({ gem, count }) => ({ gem, count })),
+      strengths: CATEGORIES.filter((c) => st.has(c.id))
+        .map((c) => ({ label: c.label, value: st.get(c.id)!.value, color: categoryColor(c.id) }))
+        .sort((a, b) => b.value - a.value),
+      link,
+    });
+  };
+  const cardText = [
+    `${player.name || "My"}${player.name ? "'s" : ""} Daygem player card`,
+    [streak.current > 0 ? `${streak.current} day streak` : null, `${gems.total} ${gems.total === 1 ? "Daygem" : "Daygems"}`, bestDaily > 0 ? `best day ${bestDaily.toLocaleString("en-US")}` : null].filter(Boolean).join(" · "),
+    link ? `Can you beat me? ${link}` : "Can you beat me?",
+  ].join("\n");
 
   return (
     <div className={s.wrap} data-phone={phone || undefined} data-testid="profile">
@@ -352,6 +392,8 @@ export function ProfileView() {
           </div>
         )}
       </section>
+
+      {sharing && <ShareSheet text={cardText} draw={drawCard} fileName="daygem-player-card" heading="Share your player card" alt="Your player card" hint="The picture shows your name, league, gems and numbers." onClose={() => setSharing(false)} />}
 
       {results.length > 0 && (
         <div className={s.danger}>

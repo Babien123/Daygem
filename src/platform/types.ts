@@ -20,6 +20,14 @@ export type PlayMode = "daily" | "practice" | "ghost";
 
 export type DifficultyId = "easy" | "normal" | "hard";
 
+/** A content pack a game can be played with in free play, e.g. "Flags of Europe". */
+export interface GameTheme {
+  id: string;
+  label: string;
+  /** A few words under the label. */
+  blurb?: string;
+}
+
 export interface Difficulty {
   id: DifficultyId;
   label: string;
@@ -51,6 +59,8 @@ export interface GameResult {
   finishedAt: string;
   /** Free-play difficulty. Missing means "normal" (dailies are always normal). */
   difficulty?: DifficultyId;
+  /** Free-play theme, for games with `themes`. Missing means the first (default) theme. */
+  theme?: string;
   /** Ghost duels: who was raced, their score and how their run went (for the replay). */
   ghost?: { name: string; score: number; puzzle: number; timeline?: [number, number][] };
   /** Score over time, [ms, score], compacted. Missing for games that don't report a live score. */
@@ -64,6 +74,8 @@ export interface GameViewProps {
   mode: PlayMode;
   /** Only for games with `difficulties`; always "normal" in a daily. */
   difficulty?: DifficultyId;
+  /** Only for games with `themes`; always the first theme in a daily or ghost duel. */
+  theme?: string;
   /** Called once with the final outcome. The platform shows results. */
   /** `perfect`: the game says this run had no misses at all; the platform then shows a short "Perfect round!" moment before the results. */
   onFinish: (outcome: { score: number; rounds: RoundOutcome[]; durationMs: number; perfect?: boolean }) => void;
@@ -79,6 +91,8 @@ export interface GameMeta {
   howToPlay: string[];
   /** Free-play difficulty levels, easiest first. Dailies always use "normal". */
   difficulties?: readonly Difficulty[];
+  /** Free-play themes (which content to draw from), default first. Dailies always use the first. */
+  themes?: readonly GameTheme[];
 }
 
 export interface PlayableGame extends GameMeta {

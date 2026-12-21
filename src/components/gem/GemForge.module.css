@@ -28,3 +28,5 @@
   .still[data-arrived] { animation: fadeIn 200ms linear both; }
   @keyframes fadeIn { from { opacity: 0; } }
 }
+.stage[data-grab] { cursor: grab; touch-action: pan-y; }
+.stage[data-grab]:active { cursor: grabbing; }
