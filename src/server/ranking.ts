@@ -1,7 +1,7 @@
 /**
  * Pure ranking maths for the real leaderboards (stage 2). No database here, so it is easy to test.
  *
- * - One game on one day: ranked by raw score, ties share a rank (1, 2, 2, 4).
+ * - One game (today, this week, this month or all time): each player's best raw score, ties share a rank (1, 2, 2, 4).
  * - Daily Set: raw scores aren't comparable between games, so each game gives placement points
  *   instead: 1000 * (players you beat) / (players - 1). Beat everyone = 1000, last = 0, alone = 1000,
  *   a tie counts as half a win.
@@ -104,7 +104,7 @@ export function pageOf<T extends Ranked>(ranked: readonly T[], me: string | null
 }
 
 /** Your row with up to `around` rows on each side, best first. Empty when you're not on the board. */
-export function neighbours<T extends Ranked>(ranked: readonly T[], me: string | null, around = 2): T[] {
+export function neighbours<T extends Ranked>(ranked: readonly T[], me: string | null, around = 5): T[] {
   const i = me ? ranked.findIndex((r) => r.userId === me) : -1;
   return i < 0 ? [] : ranked.slice(Math.max(0, i - around), i + around + 1);
 }

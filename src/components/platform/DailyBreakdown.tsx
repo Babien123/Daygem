@@ -23,7 +23,7 @@ export function DailyBreakdown() {
             {slot.result && slot.game ? (
               <>
                 <span aria-hidden>{sharePattern(slot.result.rounds)}</span>
-                <Link href={`/play/${slot.game.id}?mode=practice`} className={s.again}>
+                <Link href={`/play/${slot.game.id}?mode=daily`} className={s.again}>
                   Play again
                 </Link>
               </>

@@ -2,6 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { gameById } from "@/games/registry";
 import { dailySeed } from "@/platform/daily";
 import { isInSet } from "@/platform/schedule";
+import { variantOf } from "@/platform/variant";
 import { loadPicks } from "./daily-picks";
 import type { Db } from "./db/client";
 import { attempt, profile } from "./db/schema";
@@ -52,6 +53,40 @@ export async function startDaily(
   return { attempt: existing[0]!, created: false };
 }
 
+/** Ranked runs a player may start in 24 hours: far above any human day, low enough to stop a script. */
+export const MAX_RUNS_PER_DAY = 1000;
+
+/**
+ * Starts any other run: free play, or another go at a daily after the shared puzzle. It counts for
+ * the player's current day; the boards show the best one. Runs left unfinished are cleared away.
+ */
+export async function startRun(
+  db: Db,
+  userId: string,
+  input: { gameId?: unknown; tzOffset?: unknown; difficulty?: unknown; theme?: unknown },
+  now = new Date(),
+): Promise<{ attempt: AttemptRow } | Failure> {
+  const { gameId, tzOffset, difficulty, theme } = input;
+  const game = typeof gameId === "string" ? gameById(gameId) : undefined;
+  if (!game) return fail("unknown-game");
+  if (!isValidTzOffset(tzOffset)) return fail("bad-tz");
+  const variant = variantOf(game, { difficulty, theme });
+  if (variant === null) return fail("bad-variant");
+  const dayAgo = new Date(now.getTime() - 86_400_000);
+  const [{ n } = { n: 0 }] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(attempt)
+    .where(and(eq(attempt.userId, userId), sql`${attempt.startedAt} > ${dayAgo}`));
+  if (n >= MAX_RUNS_PER_DAY) return fail("too-many", 429);
+  await ensureProfile(db, userId, tzOffset);
+  await db.delete(attempt).where(and(eq(attempt.userId, userId), eq(attempt.mode, "practice"), eq(attempt.status, "started"), sql`${attempt.startedAt} < ${dayAgo}`));
+  const [row] = await db
+    .insert(attempt)
+    .values({ id: newId(), userId, gameId: game.id, mode: "practice", puzzle: puzzleForOffset(now, tzOffset), variant, seed: "practice", status: "started", startedAt: now })
+    .returning();
+  return { attempt: row! };
+}
+
 /** Finishes a started attempt. The result is stored either way; implausible ones are flagged. */
 export async function finishAttempt(
   db: Db,
@@ -69,7 +104,7 @@ export async function finishAttempt(
 
   let verdict: Verdict = judge(claim, now.getTime() - row.startedAt.getTime());
   if (verdict.status === "counted") {
-    const reason = outlierReason(claim.score, claim.durationMs, await gameStats(db, row.gameId, now));
+    const reason = outlierReason(claim.score, claim.durationMs, await gameStats(db, row.gameId, now, row.variant));
     if (reason) verdict = { status: "review", reason };
   }
   const timeline = Array.isArray(body.timeline) && body.timeline.length <= 400 ? body.timeline : null;
@@ -151,7 +186,7 @@ export async function myDailies(db: Db, userId: string, limit = 200) {
     .limit(limit);
 }
 
-/** Practice and ghost runs: recorded only so the admin page can see what people play. Never ranked. */
+/** Ghost runs, and free play the server didn't see start: recorded for the admin page only. Never ranked. */
 export const MAX_PLAYS_PER_DAY = 300;
 
 export async function recordPlay(
@@ -168,7 +203,7 @@ export async function recordPlay(
   const [{ n } = { n: 0 }] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(attempt)
-    .where(and(eq(attempt.userId, userId), sql`${attempt.mode} <> 'daily'`, sql`${attempt.startedAt} > ${new Date(now.getTime() - 86_400_000)}`));
+    .where(and(eq(attempt.userId, userId), eq(attempt.status, "practice"), sql`${attempt.startedAt} > ${new Date(now.getTime() - 86_400_000)}`));
   if (n >= MAX_PLAYS_PER_DAY) return fail("too-many", 429);
   await ensureProfile(db, userId);
   const id = newId();
@@ -190,15 +225,15 @@ export async function recordPlay(
   return { id };
 }
 
-/** A game's counted dailies over the last 60 days, for the outlier check. */
-export async function gameStats(db: Db, gameId: string, now = new Date()): Promise<GameStats | null> {
+/** A game's counted runs over the last 60 days (one variant), for the outlier check. */
+export async function gameStats(db: Db, gameId: string, now = new Date(), variant = ""): Promise<GameStats | null> {
   const r = await db.execute(sql`
     select count(*)::int as n,
            coalesce(percentile_cont(0.5) within group (order by score), 0)::float as median,
            coalesce(percentile_cont(0.99) within group (order by score), 0)::float as p99,
            coalesce(percentile_cont(0.01) within group (order by duration_ms), 0)::float as "fastMs"
     from attempt
-    where game_id = ${gameId} and mode = 'daily' and status = 'counted' and finished_at > ${new Date(now.getTime() - 60 * 86_400_000)}`);
+    where game_id = ${gameId} and variant = ${variant} and status = 'counted' and finished_at > ${new Date(now.getTime() - 60 * 86_400_000)}`);
   return (r.rows[0] as unknown as GameStats) ?? null;
 }
 

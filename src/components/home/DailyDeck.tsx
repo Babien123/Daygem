@@ -318,7 +318,7 @@ export function DailyDeck({
                       {rank.players >= MIN_CROWD && topPercent(rank.rank, rank.players) <= 50 && <em className="num">Top {topPercent(rank.rank, rank.players)}%</em>}
                     </div>
                   ) : (
-                    <div className={s.place}>Locked in</div>
+                    <div className={s.place}>Best today</div>
                   )}
                   {slot.result && slot.result.rounds.length > 0 && slot.result.rounds.length <= 24 && (
                     <div className={s.pattern} role="img" aria-label={`${slot.result.rounds.filter((r) => r.points > 0).length} of ${slot.result.rounds.length} rounds correct`}>
@@ -327,8 +327,8 @@ export function DailyDeck({
                       ))}
                     </div>
                   )}
-                  <Link href={`/play/${g.id}?mode=practice`} className={s.again} data-primary>
-                    Play again<span className="sr-only"> as practice: {g.title}</span>
+                  <Link href={`/play/${g.id}?mode=daily`} className={s.again} data-primary>
+                    Play again<span className="sr-only">: {g.title}</span>
                   </Link>
                   <span className={s.shard} data-shard-from={g.id} aria-hidden>
                     <i />

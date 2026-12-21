@@ -1,12 +1,15 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { gameById } from "@/games/registry";
+import { type BoardRange, isRange, rangeDays } from "@/platform/board-range";
+import { isVariant } from "@/platform/variant";
+import { dayBests, gameBests } from "./bests";
 import { gamesForPuzzle } from "@/platform/schedule";
 import { loadPicks } from "./daily-picks";
 import { dateKeyForPuzzle, puzzlesOfWeek } from "@/platform/theme";
 import { cleanName, isBlockedName } from "@/platform/names";
 import type { Db } from "./db/client";
 import { attempt, profile } from "./db/schema";
-import { dayTotals, histogram, median, neighbours, pageOf, rank, weekTotals, type GameRow, type Histogram } from "./ranking";
+import { dayTotals, histogram, median, neighbours, pageOf, rank, weekTotals, type Histogram } from "./ranking";
 import { livePuzzles } from "./rules";
 
 export type Board = "daily" | "game" | "weekly";
@@ -24,7 +27,12 @@ export interface BoardResponse {
   board: Board;
   puzzle: number;
   gameId: string | null;
-  /** The games that count on this board (the Daily Set for daily/game). */
+  /** Game boards: which stretch of time, and which difficulty/theme ("" = standard). */
+  range?: BoardRange;
+  variant?: string;
+  /** Game boards, when asked about a run you just finished: did it count, and where you stood without it. */
+  run?: { status: string; score: number; previousBest: number | null; previousRank: number | null } | null;
+  /** The games that count on this board (the Daily Set for daily/weekly). */
   games: string[];
   players: number;
   average: number | null;
@@ -87,29 +95,38 @@ export function guestName(userId: string): string {
   return `Player ${((h >>> 0) % 0xffff).toString(16).toUpperCase().padStart(4, "0")}`;
 }
 
-/** Counted daily attempts for these puzzles (and optionally one game), earliest finish first. */
-async function countedRows(db: Db, puzzles: number[], gameId?: string) {
-  return db
-    .select({ userId: attempt.userId, gameId: attempt.gameId, puzzle: attempt.puzzle, score: attempt.score })
+/** What a run just finished did to your place: your best and rank on this board without it. */
+async function runEffect(db: Db, userId: string, id: string, q: { gameId: string; variant: string; days: { from: number; to: number } | null }, entries: readonly { userId: string; score: number }[]) {
+  const [row] = await db.select().from(attempt).where(and(eq(attempt.id, id), eq(attempt.userId, userId)));
+  if (!row || row.score === null || row.gameId !== q.gameId || row.variant !== q.variant) return null;
+  const [{ best } = { best: null }] = await db
+    .select({ best: sql<number | null>`max(${attempt.score})::int` })
     .from(attempt)
     .where(
       and(
-        eq(attempt.mode, "daily"),
+        eq(attempt.userId, userId),
+        eq(attempt.gameId, q.gameId),
+        eq(attempt.variant, q.variant),
         eq(attempt.status, "counted"),
-        inArray(attempt.puzzle, puzzles),
-        gameId ? eq(attempt.gameId, gameId) : undefined,
+        sql`${attempt.id} <> ${id}`,
+        q.days ? sql`${attempt.puzzle} between ${q.days.from} and ${q.days.to}` : undefined,
       ),
-    )
-    .orderBy(sql`${attempt.finishedAt} asc`);
+    );
+  return {
+    status: row.status,
+    score: row.score,
+    previousBest: best,
+    previousRank: best === null ? null : 1 + entries.filter((e) => e.userId !== userId && e.score > best).length,
+  };
 }
 
 /**
- * One board. Only "counted" attempts take part: flagged, unfinished, imported and practice runs
- * never do. Daily-set games only, so a game that slipped into the table outside its day can't count.
+ * One board. Only "counted" runs take part: flagged, held, unfinished, imported and ghost runs never
+ * do. Every game has a board per range (and variant); Daily Set boards use that day's games only.
  */
 export async function leaderboard(
   db: Db,
-  q: { board?: unknown; puzzle?: unknown; gameId?: unknown },
+  q: { board?: unknown; puzzle?: unknown; gameId?: unknown; range?: unknown; variant?: unknown; run?: unknown },
   userId: string | null,
   now = new Date(),
 ): Promise<BoardResponse | Failure> {
@@ -123,19 +140,29 @@ export async function leaderboard(
   await loadPicks(db, { now });
   let games = gamesForPuzzle(puzzle);
 
+  let range: BoardRange = "day";
+  let variant = "";
+  let run: BoardResponse["run"] = null;
   if (board === "game") {
-    if (typeof q.gameId !== "string" || !gameById(q.gameId) || !games.includes(q.gameId)) return { error: "bad-game", status: 400 };
-    gameId = q.gameId;
-    entries = (await countedRows(db, [puzzle], gameId)).map((r) => ({ userId: r.userId, score: r.score ?? 0 }));
+    const game = typeof q.gameId === "string" ? gameById(q.gameId) : undefined;
+    if (!game) return { error: "bad-game", status: 400 };
+    if (q.range != null && !isRange(q.range)) return { error: "bad-range", status: 400 };
+    if (q.variant != null && !isVariant(game, q.variant)) return { error: "bad-variant", status: 400 };
+    gameId = game.id;
+    range = q.range ?? "day";
+    variant = q.variant ?? "";
+    const which = { gameId, variant, days: rangeDays(range, puzzle) };
+    entries = await gameBests(db, which);
+    if (userId && typeof q.run === "string") run = await runEffect(db, userId, q.run, which, entries);
   } else if (board === "daily") {
-    const rows = await countedRows(db, [puzzle]);
-    entries = dayTotals(rows.filter((r) => games.includes(r.gameId)).map((r) => ({ ...r, score: r.score ?? 0 }) as GameRow));
+    const rows = await dayBests(db, { puzzles: [puzzle] });
+    entries = dayTotals(rows.filter((r) => games.includes(r.gameId)));
   } else {
     const week = puzzlesOfWeek(puzzle).filter((p) => p >= 1 && p <= puzzle);
-    const rows = await countedRows(db, week);
+    const rows = await dayBests(db, { puzzles: week });
     const days = week.map((p) => {
       const set = gamesForPuzzle(p);
-      return dayTotals(rows.filter((r) => r.puzzle === p && set.includes(r.gameId)).map((r) => ({ ...r, score: r.score ?? 0 }) as GameRow));
+      return dayTotals(rows.filter((r) => r.puzzle === p && set.includes(r.gameId)));
     });
     entries = weekTotals(days);
     games = [];
@@ -163,7 +190,7 @@ export async function leaderboard(
   const scores = ranked.map((r) => r.score);
   const crowd =
     board === "game" && gameId
-      ? { near: near.map(out), dist: histogram(scores, DIST_BUCKETS), median: median(scores), best: scores.length ? Math.max(...scores) : null, runs: await runsPlayed(db, puzzle, gameId, now) }
+      ? { near: near.map(out), dist: histogram(scores, DIST_BUCKETS), median: median(scores), best: scores.length ? Math.max(...scores) : null, runs: range === "day" ? await runsPlayed(db, puzzle, gameId, now) : null, range, variant, run }
       : null;
 
   return {

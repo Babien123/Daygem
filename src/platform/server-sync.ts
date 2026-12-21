@@ -1,11 +1,12 @@
 import { playerStore } from "./player";
 import { refreshServerLeague } from "./server-league";
 import { resultsStore } from "./results-store";
-import type { Distribution, Placement } from "./rank";
-import type { GameResult } from "./types";
+import type { BoardRange } from "./board-range";
+import type { BoardPlacement, Distribution, RunEffect } from "./rank";
+import type { DifficultyId, GameResult } from "./types";
 
 /**
- * Sends daily attempts to the server (stage 1). The site still runs on the local results store; the
+ * Sends runs to the server. The site still runs on the local results store; the
  * server keeps its own copy so real leaderboards can be built on it. Everything here is
  * fire-and-forget: if the server is off or unreachable, play carries on exactly as before.
  *
@@ -61,87 +62,83 @@ async function importOnce() {
   }
 }
 
+/** Runs of this visit by their seed (every run has its own): the server's id for each, or null when it has none. */
 const started = new Map<string, Promise<string | null>>();
-const key = (gameId: string, puzzle: number) => `${gameId}:${puzzle}`;
+const finished = new Map<string, Promise<string | null>>();
 
-/** Called when the player presses Play on a daily game. */
-export function syncStart(gameId: string, puzzle: number): void {
-  if (!SERVER_SYNC) return;
-  const k = key(gameId, puzzle);
-  if (started.has(k)) return;
+const startRun = async (body: Record<string, unknown>): Promise<{ id: string; status: string } | null> => {
+  const r = await post("/api/attempts", { ...body, tzOffset: -new Date().getTimezoneOffset() });
+  return r.ok ? ((await r.json()) as { id: string; status: string }) : null;
+};
+
+/**
+ * Called when the player presses Play. `daily` is the puzzle number for a first go at today's shared
+ * puzzle; every other run (free play, another go at a daily) counts for today's boards as it is.
+ */
+export function syncStart(seed: string, run: { gameId: string; daily?: number; difficulty?: DifficultyId; theme?: string }): void {
+  if (!SERVER_SYNC || started.has(seed)) return;
   started.set(
-    k,
+    seed,
     (async () => {
       if (!(await ensureReady())) return null;
       void syncName(playerStore.get().name);
-      const r = await post("/api/attempts", { gameId, puzzle, tzOffset: -new Date().getTimezoneOffset() });
-      if (!r.ok) return null;
-      const a = (await r.json()) as { id: string; status: string };
-      return a.status === "started" ? a.id : null;
+      const a = run.daily === undefined ? null : await startRun({ gameId: run.gameId, puzzle: run.daily });
+      if (a?.status === "started") return a.id;
+      // Not a daily, or this daily is already finished (on another device): an ordinary run.
+      const p = await startRun({ mode: "practice", gameId: run.gameId, difficulty: run.difficulty, theme: run.theme });
+      return p?.id ?? null;
     })().catch(() => null),
   );
 }
 
-/** Called once the daily game is over. */
+/** Called once a run is over (not for ghost duels). */
 export function syncFinish(result: GameResult): void {
-  if (!SERVER_SYNC || result.mode !== "daily" || typeof result.puzzle !== "number") return;
-  const k = key(result.gameId, result.puzzle);
-  const pending = started.get(k);
-  if (!pending) return;
-  finished.set(
-    k,
-    pending
-      .then((id) =>
-        id ? post(`/api/attempts/${id}/finish`, { score: result.score, durationMs: result.durationMs, rounds: result.rounds, timeline: result.timeline }) : null,
-      )
-      .then((r) => {
-        if (r?.ok) refreshServerLeague();
-        return Boolean(r?.ok);
-      })
-      .catch(() => false),
-  );
-}
-
-const finished = new Map<string, Promise<boolean>>();
-
-/**
- * "You're #3 of 12 today" for a daily just played: waits for the finish to reach the server, then
- * reads that game's board. Null when it wasn't recorded (offline, or already played on another day).
- */
-export async function rankAfterFinish(gameId: string, puzzle: number): Promise<{ rank: number; players: number } | null> {
-  const done = finished.get(key(gameId, puzzle));
-  if (!done || !(await done)) return null;
-  const b = await fetchBoard("game", puzzle, gameId);
-  return b?.me ? { rank: b.me.rank, players: b.players } : null;
+  if (!SERVER_SYNC || result.mode === "ghost" || finished.has(result.seed)) return;
+  const run = (async () => {
+    const id = await started.get(result.seed);
+    if (!id) {
+      if (result.mode === "practice") recordPlay(result);
+      return null;
+    }
+    const r = await post(`/api/attempts/${id}/finish`, { score: result.score, durationMs: result.durationMs, rounds: result.rounds, timeline: result.timeline });
+    if (!r.ok) return null;
+    refreshServerLeague();
+    return id;
+  })().catch(() => null);
+  finished.set(result.seed, run);
 }
 
 /** A game's board as a placement for the results screen. Null when you aren't on it. */
-export function placementFromBoard(b: BoardData | null): (Placement & { kind: "today" }) | null {
+export function placementFromBoard(b: BoardData | null): BoardPlacement | null {
   if (!b?.me || b.players <= 0) return null;
+  const row = (r: BoardRow) => ({ rank: r.rank, name: r.name, score: r.score, ...(r.you ? { you: true as const } : {}) });
   return {
     kind: "today",
+    range: b.range ?? "day",
     rank: b.me.rank,
+    score: b.me.score,
     players: b.players,
     runs: typeof b.runs === "number" ? b.runs : null,
     dist: b.dist ?? null,
     median: b.median ?? null,
     best: b.best ?? null,
-    near: (b.near ?? []).map((r) => ({ rank: r.rank, name: r.name, score: r.score, ...(r.you ? { you: true as const } : {}) })),
+    near: (b.near ?? []).map(row),
+    leader: b.top[0] ? row(b.top[0]) : null,
+    run: b.run ?? null,
   };
 }
 
 /**
- * Where a daily you just finished puts you among today's players, with the crowd around it. Waits for
- * the finish to reach the server first. Null when it wasn't recorded (offline, server off).
+ * The board after a run you just finished. Waits for the finish to reach the server first. Null when
+ * the run wasn't recorded (offline, server off).
  */
-export async function placementAfterFinish(gameId: string, puzzle: number): Promise<(Placement & { kind: "today" }) | null> {
-  const done = finished.get(key(gameId, puzzle));
-  if (!done || !(await done)) return null;
-  return placementFromBoard(await fetchBoard("game", puzzle, gameId));
+export async function boardAfterFinish(seed: string, q: { gameId: string; puzzle: number; variant: string; range: BoardRange }): Promise<BoardData | null> {
+  const id = await finished.get(seed);
+  return id ? fetchGameBoard({ ...q, run: id }) : null;
 }
 
-/** Practice and ghost runs, so the admin page can see which games people choose. */
-export function syncPlay(result: GameResult): void {
+/** Ghost duels, and free play the server didn't see start, so the admin page can see what people choose. */
+export function recordPlay(result: GameResult): void {
   if (!SERVER_SYNC || result.mode === "daily") return;
   void ensureReady()
     .then((ok) =>
@@ -188,6 +185,9 @@ export interface BoardData {
   median?: number | null;
   best?: number | null;
   runs?: number | null;
+  range?: BoardRange;
+  variant?: string;
+  run?: RunEffect | null;
 }
 
 const NAME_KEY = "daygem:syncedName";
@@ -211,18 +211,23 @@ export async function syncName(name: string): Promise<void> {
   }
 }
 
-/** One leaderboard. Null when the server can't be reached. */
-export async function fetchBoard(board: BoardKind, puzzle: number, gameId?: string): Promise<BoardData | null> {
+async function getBoard(q: Record<string, string>): Promise<BoardData | null> {
   if (!SERVER_SYNC) return null;
   try {
     await ensureReady();
-    const q = new URLSearchParams({ board, puzzle: String(puzzle), ...(gameId ? { game: gameId } : {}) });
-    const r = await fetch(`/api/leaderboard?${q}`, { credentials: "same-origin" });
+    const r = await fetch(`/api/leaderboard?${new URLSearchParams(q)}`, { credentials: "same-origin" });
     return r.ok ? ((await r.json()) as BoardData) : null;
   } catch {
     return null;
   }
 }
+
+/** The Daily Set or weekly board, or today's board for one game. Null when the server can't be reached. */
+export const fetchBoard = (board: BoardKind, puzzle: number, gameId?: string) => getBoard({ board, puzzle: String(puzzle), ...(gameId ? { game: gameId } : {}) });
+
+/** One game's board for a day, week, month or all time, standard or for one difficulty/theme. */
+export const fetchGameBoard = (q: { gameId: string; puzzle: number; range: BoardRange; variant?: string; run?: string }) =>
+  getBoard({ board: "game", puzzle: String(q.puzzle), game: q.gameId, range: q.range, ...(q.variant ? { variant: q.variant } : {}), ...(q.run ? { run: q.run } : {}) });
 
 /** A star rating from the results screen (the latest one per game wins on the server too). */
 export function syncRating(gameId: string, stars: number, plays: number): void {

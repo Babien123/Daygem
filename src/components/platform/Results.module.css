@@ -49,7 +49,10 @@
 .main, .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 /* Phones: one column, and the round-by-round squares drop below the buttons so the way forward is on screen. */
 @media (max-width: 899px) {
-  .main, .side { display: contents; }
+  /* A flex column, so the main button can stick above the tab bar while the leaderboard scrolls behind it. */
+  .grid { display: flex; flex-direction: column; }
+  .main, .side, .actions { display: contents; }
+  .primary { position: sticky; bottom: calc(var(--tabbar-h, 64px) + env(safe-area-inset-bottom) + 10px); z-index: 5; flex: none; box-shadow: 0 0 0 6px color-mix(in srgb, var(--surface-0) 70%, transparent), 0 14px 30px -8px #000; }
   .pattern { order: 2; }
   .lines:has(> :nth-child(2)) em { display: none; }
 }

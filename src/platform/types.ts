@@ -53,6 +53,8 @@ export interface GameResult {
   seed: string;
   /** Daily puzzle number, when mode is "daily". */
   puzzle?: number;
+  /** Another go at a daily after the first: a fresh puzzle, counted if it beats the day's best. */
+  replay?: true;
   score: number;
   rounds: RoundOutcome[];
   durationMs: number;

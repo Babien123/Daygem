@@ -51,16 +51,15 @@ export const resultsStore = {
   getServerSnapshot: (): GameResult[] => EMPTY,
 
   /**
-   * Saves a result. For daily mode only the first attempt per puzzle counts;
-   * returns false if a ranked result already existed.
+   * Saves a result. A daily can be played any number of times and the best run is the day's result,
+   * so there is always at most one "daily" row per puzzle and game: the other runs become practice.
    */
-  save(result: GameResult): boolean {
+  save(result: GameResult): void {
     const all = read();
-    if (result.mode === "daily" && all.some((r) => r.mode === "daily" && r.puzzle === result.puzzle && r.gameId === result.gameId)) {
-      return false;
-    }
-    write([...all, result]);
-    return true;
+    const best = result.mode === "daily" ? dailyResult(all, result.puzzle!, result.gameId) : undefined;
+    if (!best) write([...all, result]);
+    else if (result.score > best.score) write([...all.map((r) => (r === best ? asPractice(r) : r)), result]);
+    else write([...all, asPractice(result)]);
   },
 
   clear() {
@@ -69,6 +68,8 @@ export const resultsStore = {
 };
 
 const EMPTY: GameResult[] = [];
+
+const asPractice = ({ puzzle: _p, replay: _r, ...r }: GameResult): GameResult => ({ ...r, mode: "practice" });
 
 export function dailyResult(all: readonly GameResult[], puzzle: number, gameId: string) {
   return all.find((r) => r.mode === "daily" && r.puzzle === puzzle && r.gameId === gameId);

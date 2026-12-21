@@ -4,6 +4,7 @@ import { type GroupMember, type GroupScore, groupTable, type Moved, movement } f
 import { type Period, periodFor } from "@/platform/league-period";
 export type { GroupMember, GroupScore, Moved };
 import { gamesForPuzzle } from "@/platform/schedule";
+import { dayBests } from "./bests";
 import type { Db } from "./db/client";
 import { attempt, leagueGroup, leagueMember, profile } from "./db/schema";
 import { guestName } from "./leaderboard";
@@ -33,15 +34,10 @@ async function loadGroup(db: Db, groupId: string, period: Period, viewer: string
     .orderBy(leagueMember.joinedAt);
   const ids = rows.map((r) => r.userId);
   const keys = new Map(ids.map((id) => [id, keyOf(groupId, id)]));
-  const played = ids.length
-    ? await db
-        .select({ userId: attempt.userId, gameId: attempt.gameId, puzzle: attempt.puzzle, score: attempt.score })
-        .from(attempt)
-        .where(and(inArray(attempt.userId, ids), eq(attempt.mode, "daily"), eq(attempt.status, "counted"), inArray(attempt.puzzle, period.puzzles.filter((p) => p >= 1))))
-    : [];
+  const played = await dayBests(db, { puzzles: period.puzzles.filter((p) => p >= 1), userIds: ids });
   const members: GroupMember[] = rows.map((r) => ({ key: keys.get(r.userId)!, name: r.name || guestName(r.userId), ...(r.userId === viewer ? { you: true as const } : {}) }));
   const scores: GroupScore[] = played.flatMap((p) =>
-    p.puzzle !== null && p.score !== null && gamesForPuzzle(p.puzzle).includes(p.gameId) ? [{ key: keys.get(p.userId)!, gameId: p.gameId, puzzle: p.puzzle, score: p.score }] : [],
+    gamesForPuzzle(p.puzzle).includes(p.gameId) ? [{ key: keys.get(p.userId)!, gameId: p.gameId, puzzle: p.puzzle, score: p.score }] : [],
   );
   return { members, scores, keys };
 }

@@ -1,41 +1,84 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { BoardRange } from "@/platform/board-range";
 import { rememberRank } from "@/platform/day-ranks";
-import type { Placement } from "@/platform/rank";
-import { placementAfterFinish, SERVER_SYNC } from "@/platform/server-sync";
+import type { BoardPlacement, Placement } from "@/platform/rank";
+import { boardAfterFinish, placementFromBoard, SERVER_SYNC } from "@/platform/server-sync";
 
 /** How long the screen waits for the server before showing the local place instead. */
 export const SERVER_WAIT_MS = 4000;
 
+/** The finished run whose place we want. `daily`: a game of today's set, whose place the home cards show too. */
+export interface RankedRun {
+  seed: string;
+  gameId: string;
+  variant: string;
+  puzzle: number;
+  daily: boolean;
+}
+
 /**
  * The placement to show for a finished run, from the best source available:
- *   1. today's real board (dailies, once the run has reached the server)
- *   2. `local`: your league on this daily, or this run among your own (free play), or the ghost duel
+ *   1. the game's real board (once the run has reached the server), for the chosen range
+ *   2. `local`: your league on this daily, this run among your own, or the ghost duel
  * The local one shows after at most four seconds; if the server answers later it takes over quietly.
  */
-export function usePlacement(daily: { gameId: string; puzzle: number } | null, local: Placement | null): { placement: Placement | null; waiting: boolean; fromServer: boolean } {
-  const ask = !!daily && SERVER_SYNC;
-  const [server, setServer] = useState<Placement | null>(null);
+export function usePlacement(run: RankedRun | null, local: Placement | null) {
+  const ask = !!run && SERVER_SYNC;
+  const [boards, setBoards] = useState<Partial<Record<BoardRange, BoardPlacement>>>({});
+  const [range, setRange] = useState<BoardRange>("day");
   const [waiting, setWaiting] = useState(ask);
-  const gameId = daily?.gameId;
-  const puzzle = daily?.puzzle;
+  const [loading, setLoading] = useState(false);
+  /** "review" or "flagged" when the server didn't put the run on the board. */
+  const [heldBack, setHeldBack] = useState<string | null>(null);
+  const alive = useRef(true);
   useEffect(() => {
-    if (!ask || !gameId || puzzle === undefined) return;
-    let live = true;
-    const give = window.setTimeout(() => live && setWaiting(false), SERVER_WAIT_MS);
-    void placementAfterFinish(gameId, puzzle).then((p) => {
-      if (!live) return;
-      if (p) {
-        rememberRank(puzzle, gameId, { rank: p.rank, players: p.players });
-        setServer(p);
-      }
-      setWaiting(false);
-    });
+    alive.current = true;
     return () => {
-      live = false;
-      window.clearTimeout(give);
+      alive.current = false;
     };
-  }, [ask, gameId, puzzle]);
-  return { placement: server ?? (waiting ? null : local), waiting: waiting && !server, fromServer: !!server };
+  }, []);
+
+  const load = useCallback(
+    async (r: BoardRange) => {
+      if (!run) return false;
+      const b = await boardAfterFinish(run.seed, { gameId: run.gameId, variant: run.variant, puzzle: run.puzzle, range: r });
+      if (!alive.current || !b) return false;
+      if (b.run && b.run.status !== "counted") setHeldBack(b.run.status);
+      const p = placementFromBoard(b);
+      if (!p) return false;
+      if (r === "day" && run.daily) rememberRank(run.puzzle, run.gameId, { rank: p.rank, players: p.players });
+      setBoards((prev) => ({ ...prev, [r]: p }));
+      return true;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [run?.seed, run?.gameId, run?.variant, run?.puzzle, run?.daily],
+  );
+
+  useEffect(() => {
+    if (!ask) return;
+    setWaiting(true);
+    const give = window.setTimeout(() => setWaiting(false), SERVER_WAIT_MS);
+    void load("day").then(() => alive.current && setWaiting(false));
+    return () => window.clearTimeout(give);
+  }, [ask, load]);
+
+  const choose = useCallback(
+    (r: BoardRange) => {
+      if (boards[r]) return setRange(r);
+      setLoading(true);
+      void load(r).then((ok) => {
+        if (!alive.current) return;
+        setLoading(false);
+        if (ok) setRange(r);
+      });
+    },
+    [boards, load],
+  );
+  /** Reads the shown board again, e.g. after picking a name. */
+  const refresh = useCallback(() => void load(range), [load, range]);
+
+  const day = boards.day ?? null;
+  return { placement: (boards[range] ?? day ?? (waiting ? null : local)) as Placement | null, day, waiting: waiting && !day, loading, range, choose, refresh, heldBack };
 }

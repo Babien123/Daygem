@@ -87,14 +87,15 @@ export const profile = pgTable("profile", {
 });
 
 /**
- * One play. Daily attempts are created by the server when the player presses Play and finished by
- * a second call; status says whether the result counts.
+ * One play. Runs are created by the server when the player presses Play and finished by a second
+ * call; status says whether the result counts. Every counted run of a game can go on its boards, and
+ * a player's best one is what shows (see bests.ts).
  *   started   created, not finished (a reload doesn't start another)
  *   counted   finished and plausible: goes on leaderboards
  *   flagged   finished but implausible (too fast, impossible score): kept, never ranked
  *   review    far outside what everyone else scores: held off the boards until the admin decides
  *   imported  uploaded from the player's local history before the server existed: never ranked
- *   practice  a practice or ghost run (mode says which), recorded for the admin page: never ranked
+ *   practice  a ghost duel, or a run the server didn't see start: for the admin page, never ranked
  */
 export const attempt = pgTable(
   "attempt",
@@ -104,8 +105,12 @@ export const attempt = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     gameId: text("game_id").notNull(),
-    mode: text("mode").notNull(), // "daily" for now
+    /** "daily": the day's shared puzzle (once per game and day). "practice": every other run. "ghost": a duel. */
+    mode: text("mode").notNull(),
+    /** The day a run counts for, as a puzzle number (for a ghost: the puzzle raced). */
     puzzle: integer("puzzle"),
+    /** Difficulty and theme when not the standard ones; each variant has its own boards (platform/variant.ts). */
+    variant: text("variant").notNull().default(""),
     seed: text("seed").notNull(),
     status: text("status").notNull(),
     flagReason: text("flag_reason"),
@@ -119,6 +124,8 @@ export const attempt = pgTable(
   (t) => [
     uniqueIndex("attempt_one_daily").on(t.userId, t.gameId, t.puzzle).where(sql`${t.mode} = 'daily'`),
     index("attempt_board_idx").on(t.puzzle, t.gameId, t.status),
+    index("attempt_best_idx").on(t.gameId, t.variant, t.status, t.puzzle),
+    index("attempt_user_idx").on(t.userId, t.startedAt),
   ],
 );
 

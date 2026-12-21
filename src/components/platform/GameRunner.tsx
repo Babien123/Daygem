@@ -20,14 +20,16 @@ import { isInSet } from "@/platform/schedule";
 import { fmt } from "@/platform/share";
 import { setSfxVoice, sfx } from "@/platform/sfx";
 import { dateKeyForPuzzle } from "@/platform/theme";
+import { variantOf } from "@/platform/variant";
 import { compactTimeline, valueAt } from "@/platform/timeline";
 import type { DifficultyId, GameResult, PlayMode, RoundOutcome } from "@/platform/types";
 import { PbFlash } from "./PbFlash";
 import { PerfectFlash } from "./PerfectFlash";
 import { GameArt } from "./GameArt";
+import { GameBoard } from "./GameBoard";
 import { Results } from "./Results";
 import { SoundToggle } from "./SoundToggle";
-import { syncFinish, syncPlay, syncStart } from "@/platform/server-sync";
+import { recordPlay, syncFinish, syncStart } from "@/platform/server-sync";
 import s from "./GameRunner.module.css";
 
 type Phase = { name: "intro" } | { name: "countdown"; n: number } | { name: "playing"; seed: string; startedAt: number } | { name: "results"; result: GameResult; previousBest: number | null };
@@ -42,7 +44,10 @@ const fmtDay = (puzzle: number) => new Date(`${dateKeyForPuzzle(puzzle)}T12:00:0
  * Everything around a game: intro, countdown, results, saving and sharing.
  * Games only implement the "playing" part. This is what keeps every game consistent.
  *
- * Modes: "daily" (today's set, one counted attempt), "practice" (free play, any difficulty) and
+ * Every run except a ghost duel counts on the game's leaderboards, where a player's best one shows.
+ *
+ * Modes: "daily" (today's set: the shared puzzle first, then fresh ones as often as you like),
+ * "practice" (free play, any difficulty) and
  * "ghost" (an earlier day's puzzle, raced against the best run of that day).
  */
 export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { gameId: string; mode: PlayMode; puzzle?: number }) {
@@ -112,9 +117,10 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
   );
 
   const existing = today && mode === "daily" ? dailyResult(results, today.puzzle, game.id) : undefined;
-  // Practice seeds are made once per attempt; they must never change mid-game.
-  const practiceSeed = useMemo(() => `practice:${game.id}:${attempt}:${Date.now()}`, [game.id, attempt]);
-  const seed = mode === "daily" ? (today ? dailySeed(today.puzzle, game.id) : null) : mode === "ghost" ? dailySeed(ghostPuzzle!, game.id) : practiceSeed;
+  // Seeds of free play and of another go at a daily are made once per attempt; they must never change mid-game.
+  const freshSeed = useMemo(() => `practice:${game.id}:${attempt}:${Date.now()}`, [game.id, attempt]);
+  // The first go at a daily is the puzzle everyone shares. Its answers are known after that, so later goes get new ones.
+  const seed = mode === "daily" ? (today ? (existing ? freshSeed : dailySeed(today.puzzle, game.id)) : null) : mode === "ghost" ? dailySeed(ghostPuzzle!, game.id) : freshSeed;
 
   // The game's own sound character while it plays and on its results.
   useEffect(() => {
@@ -122,15 +128,24 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
   }, [phase.name, game.category]);
   useEffect(() => () => setSfxVoice(null), []);
 
+  // What this run is, fixed when it starts: midnight or a changed Daily Set mid-game must not turn it into something else.
+  const runInfo = useRef<{ mode: PlayMode; puzzle?: number; day?: number; replay: boolean }>({ mode, replay: false });
+
   // 3-2-1 countdown
   useEffect(() => {
     if (phase.name !== "countdown" || !seed) return;
+    if (phase.n === 3) {
+      runInfo.current = { mode, puzzle: mode === "daily" ? today?.puzzle : mode === "ghost" ? ghostPuzzle : undefined, day: today?.puzzle, replay: mode === "daily" && !!existing };
+      if (mode !== "ghost") syncStart(seed, { gameId: game.id, daily: mode === "daily" && !existing ? today?.puzzle : undefined, difficulty: effDifficulty, theme: storedTheme });
+    }
     sfx.countdown(phase.n);
     const id = window.setTimeout(() => {
       if (phase.n <= 1) sfx.countdown(0);
       setPhase(phase.n > 1 ? { name: "countdown", n: phase.n - 1 } : { name: "playing", seed, startedAt: performance.now() });
     }, 600);
     return () => window.clearTimeout(id);
+    // The run is described once, at 3; later changes to today's set don't restart the count.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, seed]);
 
   // The running score over time, for duel replays.
@@ -144,34 +159,35 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
     ({ perfect: flawless, ...outcome }: { score: number; rounds: RoundOutcome[]; durationMs: number; perfect?: boolean }) => {
       if (phase.name !== "playing" || finishing.current === phase.seed) return;
       finishing.current = phase.seed;
+      const run = runInfo.current;
       const timeline = samples.current.length ? compactTimeline(samples.current, outcome.durationMs, outcome.score) : undefined;
       const prior = resultsStore.getSnapshot().filter((r) => r.gameId === game.id && sameDifficulty(r, effDifficulty, storedTheme));
       const previousBest = bestScore(prior, game.id);
       const result: GameResult = {
         gameId: game.id,
-        mode,
+        mode: run.mode,
         seed: phase.seed,
-        puzzle: mode === "daily" ? today?.puzzle : mode === "ghost" ? ghostPuzzle : undefined,
+        puzzle: run.puzzle,
+        ...(run.replay ? { replay: true as const } : {}),
         ...outcome,
         finishedAt: new Date().toISOString(),
-        ...(levels && mode === "practice" ? { difficulty: effDifficulty } : {}),
+        ...(levels && run.mode === "practice" ? { difficulty: effDifficulty } : {}),
         ...(storedTheme ? { theme: storedTheme } : {}),
         ...(timeline ? { timeline } : {}),
-        ...(mode === "ghost" && ghost ? { ghost: { name: ghost.name, score: ghost.score, puzzle: ghostPuzzle!, timeline: ghost.timeline } } : {}),
+        ...(run.mode === "ghost" && ghost ? { ghost: { name: ghost.name, score: ghost.score, puzzle: run.puzzle!, timeline: ghost.timeline } } : {}),
       };
       const isPerfect = !!flawless && outcome.rounds.length >= 3;
       if (isPerfect) result.perfect = true;
-      if (resultsStore.save(result)) {
-        if (result.mode === "daily") syncFinish(result);
-        else syncPlay(result);
-      }
+      resultsStore.save(result);
+      if (result.mode === "ghost") recordPlay(result);
+      else syncFinish(result);
       if (isPerfect) {
         setPerfect(phase.seed);
         sfx.perfect();
         perfectTimer.current = window.setTimeout(() => setPhase({ name: "results", result, previousBest }), 1700);
       } else setPhase({ name: "results", result, previousBest });
     },
-    [phase, game.id, mode, today, ghostPuzzle, ghost, levels, effDifficulty, storedTheme],
+    [phase, game.id, ghost, levels, effDifficulty, storedTheme],
   );
 
   // Running score, for the ghost bar.
@@ -239,10 +255,13 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         game={game}
         result={phase.result}
         previousBest={phase.previousBest}
+        day={runInfo.current.day}
         onAgain={() => {
           setAttempt((a) => a + 1);
           setLive(0);
-          setPhase({ name: "intro" });
+          samples.current = [];
+          // Chasing a score: straight into the next run, unless there is a difficulty, theme or duel to look at first.
+          setPhase(mode === "daily" || (mode === "practice" && !levels && !themes) ? { name: "countdown", n: 3 } : { name: "intro" });
         }}
       />
     );
@@ -251,7 +270,6 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
   const start = () => {
     setLive(0);
     samples.current = [];
-    if (mode === "daily" && today && !existing) syncStart(game.id, today.puzzle);
     setPhase({ name: "countdown", n: 3 });
   };
 
@@ -292,67 +310,54 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         </div>
       )}
 
-      {existing ? (
-        <div className={s.already}>
-          <p>
-            You played today&apos;s {game.title} and scored <strong className="num">{fmt(existing.score)}</strong>. Your first attempt is the one that counts, but you can keep playing for fun with new puzzles.
-          </p>
-          <div className={s.actions}>
-            <Button href={`/play/${game.id}?mode=practice`} variant="accent" size="lg">
-              Play again
-            </Button>
-            <Button href="/daily" variant="ghost" size="lg">
-              Back to today
-            </Button>
+      {existing && (
+        <p className={s.already} data-testid="best-today">
+          Your best today: <strong className="num">{fmt(existing.score)}</strong>
+        </p>
+      )}
+      {mode === "practice" && themes && (
+        <div className={s.themes} role="radiogroup" aria-label="Theme" data-testid="theme-picker">
+          <span className={`eyebrow ${s.themesTitle}`}>
+            Theme<span className={s.themeBlurb}> · {themes.find((t) => t.id === theme)?.blurb ?? ""}</span>
+          </span>
+          <div className={s.themeGrid}>
+            {themes.map((t) => (
+              <button key={t.id} type="button" role="radio" aria-checked={t.id === theme} title={t.blurb} className={s.themeBtn} data-on={t.id === theme || undefined} data-theme={t.id} onClick={() => chooseTheme(t.id)}>
+                {t.label}
+              </button>
+            ))}
           </div>
         </div>
-      ) : (
-        <>
-          {mode === "practice" && themes && (
-            <div className={s.themes} role="radiogroup" aria-label="Theme" data-testid="theme-picker">
-              <span className={`eyebrow ${s.themesTitle}`}>
-                Theme<span className={s.themeBlurb}> · {themes.find((t) => t.id === theme)?.blurb ?? ""}</span>
-              </span>
-              <div className={s.themeGrid}>
-                {themes.map((t) => (
-                  <button key={t.id} type="button" role="radio" aria-checked={t.id === theme} title={t.blurb} className={s.themeBtn} data-on={t.id === theme || undefined} data-theme={t.id} onClick={() => chooseTheme(t.id)}>
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          {mode === "practice" && levels && (
-            <div className={s.levels} role="radiogroup" aria-label="Difficulty" data-testid="difficulty">
-              {levels.map((l) => (
-                <button key={l.id} type="button" role="radio" aria-checked={l.id === difficulty} className={s.level} data-on={l.id === difficulty || undefined} onClick={() => chooseDifficulty(l.id)}>
-                  <span className={s.levelName}>
-                    <DiffPips id={l.id} />
-                    {l.label}
-                  </span>
-                  <span className={s.levelBlurb}>{l.blurb}</span>
-                </button>
-              ))}
-            </div>
-          )}
-          <div className={s.actions}>
-            <Button variant="accent" size="lg" disabled={!seed} onClick={start} autoFocus className={s.startBtn}>
-              <Icon name="play" size={14} /> {mode === "daily" ? "Play daily challenge" : mode === "ghost" ? "Start the duel" : "Play"}
-            </Button>
-            <span className={s.note}>
-              {mode === "daily"
-                ? "One attempt counts. Replays are free play."
-                : mode === "ghost"
-                  ? "Duels never change your daily score. Rematch as often as you like."
-                  : levels
-                    ? "Free play: new puzzles every time. Dailies always use Normal."
-                    : themes
-                      ? `Free play: new puzzles every time. Dailies always use ${themes[0]!.label}.`
-                    : "Free play: new puzzles every time, doesn't affect today's score."}
-            </span>
-          </div>
-        </>
       )}
+      {mode === "practice" && levels && (
+        <div className={s.levels} role="radiogroup" aria-label="Difficulty" data-testid="difficulty">
+          {levels.map((l) => (
+            <button key={l.id} type="button" role="radio" aria-checked={l.id === difficulty} className={s.level} data-on={l.id === difficulty || undefined} onClick={() => chooseDifficulty(l.id)}>
+              <span className={s.levelName}>
+                <DiffPips id={l.id} />
+                {l.label}
+              </span>
+              <span className={s.levelBlurb}>{l.blurb}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className={s.actions}>
+        <Button variant="accent" size="lg" disabled={!seed} onClick={start} autoFocus className={s.startBtn}>
+          <Icon name="play" size={14} /> {mode === "daily" ? (existing ? "Play again" : "Play daily challenge") : mode === "ghost" ? "Start the duel" : "Play"}
+        </Button>
+        <span className={s.note}>
+          {mode === "daily"
+            ? existing
+              ? "New puzzles every time. Only a better score changes your place."
+              : "Play as often as you like. Your best score goes on the leaderboard."
+            : mode === "ghost"
+              ? "Duels never change your daily score. Rematch as often as you like."
+              : `New puzzles every time. Your best score goes on the leaderboard.${levels || themes ? " Each choice above has its own." : ""}`}
+        </span>
+      </div>
+
+      {mode !== "ghost" && today && <GameBoard gameId={game.id} puzzle={today.puzzle} variant={variantOf(game, { difficulty: effDifficulty, theme: storedTheme }) ?? ""} compact />}
 
       <section className={s.howWrap} aria-labelledby="how-title">
         <h2 id="how-title" className={`eyebrow ${s.howTitle}`}>How to play</h2>
