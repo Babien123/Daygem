@@ -51,8 +51,7 @@
 @media (max-width: 899px) {
   /* A flex column, so the main button can stick above the tab bar while the leaderboard scrolls behind it. */
   .grid { display: flex; flex-direction: column; }
-  .main, .side, .actions { display: contents; }
-  .primary { position: sticky; bottom: calc(var(--tabbar-h, 64px) + env(safe-area-inset-bottom) + 10px); z-index: 5; flex: none; box-shadow: 0 0 0 6px color-mix(in srgb, var(--surface-0) 70%, transparent), 0 14px 30px -8px #000; }
+  .main, .side { display: contents; }
   .pattern { order: 2; }
   .lines:has(> :nth-child(2)) em { display: none; }
 }
@@ -203,3 +202,9 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
 /* ---------- Rate this game: after the buttons, so it never pushes the way forward down ---------- */
 .rateWrap { width: 100%; }
 @media (max-width: 899px) { .rateWrap { order: 1; } }
+
+/* Phones: the main button stays in reach at the bottom while the leaderboard scrolls behind it. */
+@media (max-width: 899px) {
+  .actions { display: contents; }
+  .primary { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 5; flex: none; box-shadow: 0 0 0 8px color-mix(in srgb, var(--surface-0) 78%, transparent), 0 14px 30px -8px #000; }
+}
