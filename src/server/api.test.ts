@@ -27,6 +27,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     daily: typeof import("@/platform/daily");
     picks: typeof import("@/server/daily-picks");
     pickApi: typeof import("@/app/api/daily-picks/route");
+    popular: typeof import("@/app/api/popular/route");
   };
   let m: Mod;
   let pool: import("pg").Pool;
@@ -59,6 +60,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       daily: await import("@/platform/daily"),
       picks: await import("@/server/daily-picks"),
       pickApi: await import("@/app/api/daily-picks/route"),
+      popular: await import("@/app/api/popular/route"),
     };
   });
   afterAll(async () => {
@@ -171,6 +173,36 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     const { getDb } = await import("@/server/db/client");
     const echo = (await ratingsOverview(getDb()!)).find((r) => r.gameId === "echo");
     expect(echo).toMatchObject({ ratings: 2, average: 3.5, counts: [0, 1, 0, 0, 1] });
+  });
+
+  it("counts player-days for Trending and category order: replays count once, imported results not at all", async () => {
+    const a = await guest();
+    const b = await guest();
+    for (let i = 0; i < 3; i++) expect((await call(m.plays.POST, "/api/plays", a, { gameId: "pairs", mode: "practice", score: 500, durationMs: 30_000 })).status).toBe(201);
+    expect((await call(m.plays.POST, "/api/plays", b, { gameId: "pairs", mode: "practice", score: 500, durationMs: 30_000 })).status).toBe(201);
+    const r = await m.popular.GET();
+    expect(r.status).toBe(200);
+    expect(r.headers.get("cache-control")).toContain("s-maxage");
+    const body = await r.json();
+    expect(body.days).toBe(30);
+    expect(body.counts.pairs).toBe(2);
+    // The imported echo result above doesn't count; the practice echo run does.
+    expect(body.counts.echo).toBe(1);
+    // Played today, so full weight.
+    expect(body.trend.pairs).toBe(2);
+  });
+
+  it("trending weighs recent days more than old ones", async () => {
+    const { playStats } = await import("@/server/popular");
+    const { getDb } = await import("@/server/db/client");
+    const { rows } = await pool.query("select id from \"user\" limit 1");
+    const day = (n: number) => new Date(Date.now() - n * 86_400_000);
+    for (const [i, n] of [[1, 14], [2, 20], [3, 40]] as const) {
+      await pool.query("insert into attempt (id, user_id, game_id, mode, seed, status, score, started_at, finished_at) values ($1, $2, 'oldhit', 'practice', 'practice', 'practice', 1, $3, $3)", [`old${i}`, rows[0].id, day(n)]);
+    }
+    const s = await playStats(getDb()!);
+    expect(s.counts.oldhit).toBe(2); // the 40-day-old one is outside the window
+    expect(s.trend.oldhit).toBeLessThan(0.5);
   });
 
   it("admin numbers add up", async () => {
