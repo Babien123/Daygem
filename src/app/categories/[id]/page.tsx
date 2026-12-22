@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { LIVE_GAMES } from "@/games/registry";
 import { CATEGORIES } from "@/platform/categories";
+import { categoryMetadata } from "@/platform/seo";
 import { CategoryView } from "@/views/CategoryView";
 
 export function generateStaticParams() {
@@ -9,7 +11,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const c = CATEGORIES.find((x) => x.id === id);
-  return { title: c ? `${c.label} games` : "Category", description: c?.tagline };
+  return c ? categoryMetadata(c.id, LIVE_GAMES.filter((g) => g.category === c.id).length) : { title: "Category" };
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ id: string }> }) {

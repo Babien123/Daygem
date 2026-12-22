@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { canonical } from "@/platform/seo";
 import Link from "next/link";
 import { SITE } from "@/platform/config";
 import s from "./privacy.module.css";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "What Daygem saves about you, why, and how to download or delete it.",
+  ...canonical("/privacy"),
+};
 
 export default function PrivacyPage() {
   return (
