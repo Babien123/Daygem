@@ -106,9 +106,7 @@
   /* Layout */
   --page-max: 1180px;
   --page-gutter: clamp(16px, 4vw, 32px);
-  --header-h: 60px;
-  --sidebar-w: 236px;
-  --tabbar-h: 66px;
+  --header-h: 56px;
 
   --focus-ring: 0 0 0 2px var(--surface-0), 0 0 0 4px var(--accent);
 }
@@ -132,4 +130,26 @@
     --text-3xl: 26px;
     --text-4xl: 30px;
   }
+}
+
+/*
+ * Console look: deep, lit backgrounds that take their colour from the game in focus, with glass on top.
+ * Glass is for the site's own chrome (bars, panels, sheets). Game boards keep the solid surfaces above.
+ */
+:root {
+  --ink: #0b0c10;                       /* text on white buttons and the "you" row */
+  --page: #07080c;                      /* under the ambient light */
+  --glass: rgba(255, 255, 255, 0.08);
+  --glass-2: rgba(255, 255, 255, 0.13);
+  --glass-dark: rgba(14, 15, 22, 0.72);
+  --glass-line: rgba(255, 255, 255, 0.15);
+  --glass-blur: blur(26px) saturate(1.4);
+  --dim: rgba(255, 255, 255, 0.74);     /* secondary text on art */
+  --faint: rgba(255, 255, 255, 0.58);
+  --radius-2xl: 24px;
+  --shadow-tile: 0 22px 50px -14px rgba(0, 0, 0, 0.75);
+  --topbar-h: 56px;
+  --tabbar-h: 66px;
+  /* Space the floating tab bar takes at the bottom of a phone page. */
+  --tabbar-space: calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom));
 }

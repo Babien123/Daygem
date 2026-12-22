@@ -1,5 +1,6 @@
 /**
- * Pre-renders every game's cover to a static SVG file: public/covers/<game id>.svg.
+ * Pre-renders every game's cover to a static SVG file: public/covers/<game id>.svg, and its tall
+ * Console poster to public/posters/<game id>.svg (see scripts/posters/poster.mjs).
  *
  * Covers are pure, deterministic SVG drawings. Shipping them as React code meant every page
  * that showed a game card downloaded, parsed and hydrated that cover's JavaScript (geography
@@ -14,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { posterSvg } from "./posters/poster.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const gamesDir = path.join(root, "src/games");
@@ -50,7 +52,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CATALOG } from "@/games/registry";
 export function render() {
-  return CATALOG.filter((g) => g.Cover).map((g) => ({ id: g.id, markup: renderToStaticMarkup(createElement(g.Cover)) }));
+  return CATALOG.filter((g) => g.Cover).map((g) => ({ id: g.id, category: g.category, markup: renderToStaticMarkup(createElement(g.Cover)) }));
 }
 `;
 
@@ -92,7 +94,17 @@ let bytes = 0;
 const covers = render();
 const bad = covers.filter(({ markup }) => !markup.trim().startsWith("<svg") || !markup.trim().endsWith("</svg>")).map((c) => c.id);
 if (bad.length) throw new Error(`build-covers: these covers must render a single <svg> root: ${bad.join(", ")}`);
-for (const { id, markup } of covers) {
+const posterDir = path.join(root, "public/posters");
+fs.rmSync(posterDir, { recursive: true, force: true });
+fs.mkdirSync(posterDir, { recursive: true });
+const shapes = JSON.parse(fs.readFileSync(path.join(gamesDir, "data/cover-shapes.json"), "utf8"));
+let posterBytes = 0;
+for (const { id, category, markup } of covers) {
+  // The tall Console poster of the same game: the cover floating in its category's lit stage.
+  const poster = posterSvg({ id, category, cover: resolveVars(markup.trim()), shapes });
+  fs.writeFileSync(path.join(posterDir, `${id}.svg`), poster);
+  posterBytes += poster.length;
+
   let svg = markup.trim();
   if (/currentColor/.test(svg)) throw new Error(`build-covers: the ${id} cover uses currentColor, which an <img> can't inherit; use a fixed colour`);
   svg = resolveVars(svg);
@@ -106,4 +118,4 @@ for (const { id, markup } of covers) {
   fs.writeFileSync(path.join(outDir, `${id}.svg`), svg);
   bytes += svg.length;
 }
-console.log(`build-covers: wrote ${covers.length} covers (${(bytes / 1024).toFixed(0)} KB) to public/covers`);
+console.log(`build-covers: wrote ${covers.length} covers (${(bytes / 1024).toFixed(0)} KB) to public/covers and as many posters (${(posterBytes / 1024).toFixed(0)} KB) to public/posters`);

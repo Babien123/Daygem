@@ -1,24 +1,23 @@
-import type { IconName } from "@/components/ui/Icon";
+import type { CIconName } from "@/components/console/icons";
 
 export interface NavItem {
   href: string;
   label: string;
-  short: string;
-  icon: IconName;
-  /** Shown in the mobile tab bar. */
-  mobile: boolean;
+  icon: CIconName;
+  /** Other pages that belong to this section. */
+  also: readonly string[];
 }
 
+/** The whole site in three places. League, leaderboards and the day's details all live under You. */
 export const NAV: readonly NavItem[] = [
-  { href: "/", label: "Home", short: "Home", icon: "home", mobile: true },
-  { href: "/daily", label: "Daily", short: "Daily", icon: "daily", mobile: true },
-  { href: "/explore", label: "Explore", short: "Explore", icon: "explore", mobile: true },
-  { href: "/leaderboards", label: "Leaderboards", short: "Ranks", icon: "ranks", mobile: true },
-  { href: "/leagues", label: "Leagues", short: "Leagues", icon: "leagues", mobile: false },
-  { href: "/profile", label: "Profile", short: "You", icon: "profile", mobile: true },
+  { href: "/", label: "Home", icon: "home", also: [] },
+  { href: "/explore", label: "Games", icon: "games", also: ["/categories"] },
+  { href: "/profile", label: "You", icon: "you", also: ["/leagues", "/leaderboards", "/daily", "/archive", "/report"] },
 ];
 
 export function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+export const inSection = (pathname: string, n: NavItem) => isActive(pathname, n.href) || n.also.some((h) => isActive(pathname, h));

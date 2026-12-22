@@ -1,0 +1,14 @@
+.poster {
+  position: relative; display: block; overflow: hidden;
+  aspect-ratio: 3 / 4; border-radius: var(--poster-radius, 20px);
+  background: #101117; box-shadow: var(--shadow-tile);
+  isolation: isolate;
+}
+.poster[data-fill] { aspect-ratio: auto; width: 100%; height: 100%; }
+.poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* The glass edge: a lit top rim and a soft sheen from the top-left corner. */
+.poster::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.34);
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 32%);
+}
