@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ComponentProps, MouseEvent } from "react";
+import { buzz, sfx } from "@/platform/sfx";
 import { openPoster } from "./open-poster";
 
 /**
@@ -18,6 +19,9 @@ export function PosterLink({ gameId, from, onClick, ...rest }: ComponentProps<ty
     const el = from ? from() : (e.currentTarget.querySelector("[data-poster-from]") ?? e.currentTarget);
     const href = typeof rest.href === "string" ? rest.href : null;
     if (!href) return;
+    // A short sound and a tick in the hand as the poster opens.
+    sfx.whoosh();
+    buzz(12);
     if (openPoster(el, gameId, () => router.push(href))) e.preventDefault();
   };
   return <Link {...rest} onClick={click} />;
