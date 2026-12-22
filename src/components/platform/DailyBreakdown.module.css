@@ -15,8 +15,8 @@
 .name { font-weight: 500; }
 .row[data-state="locked"] .name { color: var(--text-3); }
 .pattern { display: flex; align-items: center; gap: var(--space-4); font-size: 12px; letter-spacing: 1px; }
-.again { font-size: var(--text-sm); letter-spacing: 0; color: var(--accent-strong); white-space: nowrap; }
+.again { font-size: var(--text-sm); letter-spacing: 0; color: #fff; white-space: nowrap; }
 .again:hover { color: var(--text-1); }
 .score { text-align: right; font-size: var(--text-lg); }
 .totalRow { background: var(--surface-inset); }
-.totalRow .score { color: var(--accent-strong); font-size: var(--text-xl); }
+.totalRow .score { color: #fff; font-size: var(--text-xl); }

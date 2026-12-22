@@ -1,5 +1,7 @@
 .stage { width: 100%; max-width: 680px; margin: 0 auto; }
 .stage:has([data-wide]) { max-width: 980px; }
+/* Inside a game, numbers keep the monospaced face the boards were drawn for. */
+.stage :global(.num) { font-family: var(--font-mono); letter-spacing: -0.01em; }
 
 .topbar { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5); }
 .quit {

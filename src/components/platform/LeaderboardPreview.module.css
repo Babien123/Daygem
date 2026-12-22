@@ -10,7 +10,7 @@
 .you :global(.num) { font-size: var(--text-lg); }
 .player { display: flex; align-items: center; gap: var(--space-3); font-weight: 500; }
 .avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--glass-2); border: 1px solid var(--glass-line); }
-.sub { color: var(--text-3); font-size: var(--text-xs); font-family: var(--font-mono); font-weight: 400; }
+.sub { color: var(--text-3); font-size: var(--text-xs); font-family: var(--font-sans); font-weight: 400; }
 .ghost { opacity: 0.5; }
 .ghostBar { height: 8px; border-radius: 4px; background: var(--surface-3); }
 .notice {
@@ -99,9 +99,9 @@
   .summary { gap: 6px 16px; margin-bottom: 10px; padding: 0 2px; font-size: 13.5px; }
   .table { border-radius: 20px; }
   .row { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; height: 52px; padding: 0 16px 0 12px; font-size: 15px; }
-  .row > :first-child { font-family: var(--font-mono); font-size: 13px; color: var(--text-3); text-align: center; }
-  .row > :last-child { font-family: var(--font-mono); font-weight: 600; }
-  .headRow { height: 36px; font-size: 10.5px; }
+  .row > :first-child { font-family: var(--font-sans); font-size: 13px; color: var(--text-3); text-align: center; }
+  .row > :last-child { font-family: var(--font-sans); font-weight: 600; }
+  .headRow { height: 36px; font-size: 12.5px; }
   .headRow > :last-child { font-weight: 500; }
   .player { gap: 10px; min-width: 0; }
   /* The podium: gold, silver, bronze on the rank. */
