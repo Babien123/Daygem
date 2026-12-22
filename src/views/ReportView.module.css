@@ -8,7 +8,7 @@
 .pageLink:hover { color: var(--text-1); }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
 .tile { display: grid; gap: 4px; padding: var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--line-1); background: var(--surface-1); color: var(--text-1); text-decoration: none; }
-a.tile:hover { border-color: var(--accent-line); }
+a.tile:hover { border-color: var(--glass-line); }
 .tile b { display: flex; align-items: center; gap: 6px; font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.1; }
 .tile small { font-size: var(--text-lg); color: var(--text-3); }
 .sub { font-size: var(--text-xs); color: var(--text-3); }

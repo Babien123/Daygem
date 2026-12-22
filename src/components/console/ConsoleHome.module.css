@@ -13,6 +13,7 @@
 
 /* The big covers */
 .stage {
+  position: relative; /* slides measure from here */
   flex: 1 1 0; min-height: 150px;
   display: flex; align-items: stretch; gap: 14px;
   padding: 10px 0 12px;
@@ -31,6 +32,25 @@
   -webkit-tap-highlight-color: transparent;
 }
 .slide[data-focus] { opacity: 1; transform: none; }
+/* The cover in focus is alive: it floats a little and a band of light crosses it now and then. */
+.sheen { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: var(--poster-radius); pointer-events: none; }
+.sheen::before {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 46%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0));
+  transform: skewX(-14deg); opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slide[data-focus] { animation: float 7s ease-in-out infinite; }
+  .slide[data-focus] .sheen::before { animation: sheen 7s var(--ease-in-out) infinite; }
+  /* The art itself drifts slowly, so the cover never sits still. Only the one in focus. */
+  .slide[data-focus] img { animation: drift 16s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: scale(1); } to { transform: scale(1.07) translate(-1%, -1.2%); } }
+  /* A daily game still to play breathes light, so the eye lands there. */
+  .slide[data-focus][data-todo]::after { content: ""; position: absolute; inset: -2px; border-radius: 28px; pointer-events: none; animation: breathe 2.8s ease-in-out infinite; }
+  @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0), 0 0 30px -6px rgba(255, 255, 255, 0.25); } 50% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55), 0 0 60px -4px rgba(255, 255, 255, 0.5); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes sheen { 0%, 55% { left: -60%; opacity: 0; } 60% { opacity: 1; } 85% { opacity: 1; } 90%, 100% { left: 120%; opacity: 0; } }
+}
 .slide:focus-visible { box-shadow: none; outline: 3px solid #fff; outline-offset: 4px; border-radius: 26px; }
 .ghost { border-radius: 26px; background: rgba(255, 255, 255, 0.06); }
 .tag {
@@ -43,6 +63,8 @@
   opacity: 0; transition: opacity var(--dur-3) var(--ease-out);
 }
 .slide[data-focus] .tag { opacity: 1; }
+.slide { container-type: inline-size; }
+@container (max-width: 228px) { .tag { display: none; } }
 
 /* The row of small covers */
 .rail {
@@ -101,6 +123,7 @@
 }
 .gem > span:nth-child(2) { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gem b { color: #fff; font-weight: 600; margin-right: 6px; }
+@media (max-width: 379px) { .gem { font-size: 14px; gap: 6px; } }
 .gem[data-ready] { background: var(--glass-2); border: 1px solid color-mix(in srgb, var(--glow) 60%, transparent); border-radius: 14px; padding: 0 10px 0 4px; height: 48px; }
 .pips { display: flex; gap: 7px; padding-right: 4px; }
 .pips i { width: 12px; height: 12px; border-radius: 3px; transform: rotate(45deg); border: 1.5px solid rgba(255, 255, 255, 0.5); }
@@ -136,12 +159,11 @@
     grid-template-areas: "focus stage" "actions stage" "rail rail";
     min-height: 600px;
   }
-  .stage { grid-area: stage; min-width: 0; gap: 28px; padding: 24px 0 28px; }
-  .stage::before { flex-basis: 26%; }
-  .stage::after { flex-basis: 74%; }
-  .slide { max-width: none; scroll-snap-align: none; --poster-radius: 30px; opacity: 0.55; transform: scale(0.84); transform-origin: left center; }
-  .slide[data-focus] { transform: none; }
-  .stage { scroll-snap-type: none; }
+  .stage {
+    grid-area: stage; min-width: 0; gap: 36px; padding: 28px 0 32px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 100%); mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 100%);
+  }
+  .slide { max-width: none; --poster-radius: 30px; opacity: 0.5; transform: scale(0.86); }
   .tag { left: 16px; top: 16px; }
   .focus { grid-area: focus; align-self: end; padding: 0 24px 0 clamp(32px, 6vw, 96px); }
   .focus h1 { font-size: clamp(64px, 7.2vw, 108px); letter-spacing: -0.035em; line-height: 0.95; }

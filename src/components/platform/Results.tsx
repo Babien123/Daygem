@@ -10,7 +10,8 @@ import { type RankedRun, usePlacement } from "@/components/results/usePlacement"
 import { RateGame } from "@/components/rating/RateGame";
 import { Button } from "@/components/ui/Button";
 import { AchievementBadge, Flame } from "@/components/ui/Glyphs";
-import { Icon } from "@/components/ui/Icon";
+import { CIcon } from "@/components/console/icons";
+import { Poster } from "@/components/console/Poster";
 import { allAchievements } from "@/platform/achievements";
 import { categoryById, categoryColor } from "@/platform/categories";
 import { shareLink } from "@/platform/config";
@@ -43,7 +44,7 @@ const sameDifficulty = (r: GameResult, d: DifficultyId, t?: string) => (r.diffic
 
 const GemMoment = dynamic(() => import("@/components/gem/GemMoment").then((m) => m.GemMoment), { ssr: false });
 
-export function Results({ game, result, previousBest, day, onAgain, onSettings, variant = "crowd" }: { game: PlayableGame; result: GameResult; previousBest: number | null; /** The day the run counts for (a puzzle number). */ day?: number; onAgain: () => void; /** Back to the start screen, for games with a difficulty or theme to pick. */ onSettings?: () => void; /** Which picture sits under the place (see RankView). */ variant?: RankVariant }) {
+export function Results({ game, result, previousBest, day, onAgain, onSettings, variant = "neighbours" }: { game: PlayableGame; result: GameResult; previousBest: number | null; /** The day the run counts for (a puzzle number). */ day?: number; onAgain: () => void; /** Back to the start screen, for games with a difficulty or theme to pick. */ onSettings?: () => void; /** Which picture sits under the place (see RankView). */ variant?: RankVariant }) {
   const [sharing, setSharing] = useState(false);
   const results = useResults();
   const player = usePlayer();
@@ -59,7 +60,11 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
 
   // The Play button is gone by now; move focus here so keyboard and screen reader users land on the result.
   const root = useRef<HTMLDivElement>(null);
-  useEffect(() => root.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    // The game may have left the page scrolled down; the result starts from its top.
+    window.scrollTo(0, 0);
+    root.current?.focus({ preventScroll: true });
+  }, []);
 
   // A tap anywhere (not on a control) jumps every reveal to its end state.
   const [skip, setSkip] = useState(false);
@@ -239,8 +244,6 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
 
   // Finished runs of this game, this one included (for the rating card).
   const plays = results.filter((r) => r.gameId === game.id).length;
-  const many = result.rounds.length > 20;
-  const diff = compare?.usual != null ? result.score - compare.usual : null;
   const hasNext = !!forgeInfo?.next && !gemEarned;
   const shardsLeft = forgeInfo ? 3 - forgeInfo.shards : 0;
 
@@ -258,16 +261,24 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
         if (!(e.target as HTMLElement).closest("a,button,[role=dialog]")) setSkip(true);
       }}
     >
-      <div className={s.aura} aria-hidden />
       <h1 className="sr-only">
         {game.title} finished. {fmt(result.score)} points, {correct} of {result.rounds.length} correct{isBest ? ", a personal best" : ""}.
       </h1>
 
-      <div className={s.meta}>
-        <i aria-hidden />
-        <span>
-          {game.title} · {cat.label} · {result.mode === "daily" ? `Daily No. ${result.puzzle}` : result.mode === "ghost" ? `Ghost duel · No. ${result.puzzle}` : `Free play${result.difficulty ? ` · ${result.difficulty}` : ""}${themeName ? ` · ${themeName}` : ""}`}
+
+      <div className={s.top}>
+        <Link href={result.mode === "practice" ? "/explore" : "/"} className={s.round} aria-label={result.mode === "practice" ? "All games" : "Home"}>
+          <CIcon name="back" size={22} />
+        </Link>
+        <span className={s.topText}>
+          <b>{game.title}</b>
+          <small>
+            {result.mode === "daily" ? `Daily No. ${result.puzzle}` : result.mode === "ghost" ? `Ghost duel · No. ${result.puzzle}` : `Free play${result.difficulty ? ` · ${result.difficulty}` : ""}${themeName ? ` · ${themeName}` : ""}`}
+          </small>
         </span>
+        <button type="button" className={s.round} onClick={() => setSharing(true)} aria-label="Share" data-testid="share-button">
+          <CIcon name="share" size={20} />
+        </button>
       </div>
 
       <div className={s.grid}>
@@ -315,22 +326,6 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
               </b>
               <span>correct</span>
             </div>
-            <div className={s.stat} data-up={(diff ?? 0) > 0 || undefined}>
-              {diff === null ? (
-                <>
-                  <b>{previousBest === null ? "First" : "–"}</b>
-                  <span>{previousBest === null ? "time played" : "vs your avg"}</span>
-                </>
-              ) : (
-                <>
-                  <b className="num">
-                    {diff > 0 ? "+" : diff < 0 ? "−" : ""}
-                    {fmt(Math.abs(diff))}
-                  </b>
-                  <span>vs your avg</span>
-                </>
-              )}
-            </div>
           </section>
           {isBest && <div className="sr-only">Personal best · was {fmt(previousBest!)}</div>}
           {placement?.kind === "runs" && placement.runs >= 4 && (
@@ -367,15 +362,12 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
               )}
             </div>
           )}
-
-          <div className={s.pattern} data-many={many || undefined} role="img" aria-label={`${correct} of ${result.rounds.length} rounds correct`}>
-            {result.rounds.map((r, i) => (
-              <span key={i} className={s.square} data-q={r.quality >= 0.8 ? "high" : r.quality >= 0.4 ? "mid" : r.quality > 0 ? "low" : "miss"} />
-            ))}
-          </div>
         </div>
 
         <div className={s.side}>
+          <div className={s.poster} aria-hidden>
+            <Poster id={game.id} fill eager />
+          </div>
           {forgeInfo && (
             <section className={s.shard} data-forged={forged || undefined} data-big={(forgeInfo.shards === 3 && !phone) || undefined} aria-label="Today's Daygem">
               <div className={s.shardArt}>
@@ -384,7 +376,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
                   shards={forgeInfo.shards}
                   animate={fuseOnPhone ? null : forgeInfo.moment}
                   hold={fuseOnPhone ? 1 : 0}
-                  background="#0e0d13"
+                  background="#0c0d13"
                   delayMs={2000}
                   skip={skip}
                   paused={sharing || celebrate || momentOpen}
@@ -426,28 +418,31 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
 
           <div className={s.actions}>
             {hasNext ? (
-              <Button href={`/play/${forgeInfo!.next!.id}?mode=daily`} variant="accent" size="lg" className={s.primary} data-testid="next-daily" aria-label={`Next: ${forgeInfo!.next!.title}, game ${forgeInfo!.nextNo} of ${forgeInfo!.total}`}>
-                Next: {forgeInfo!.next!.title}
-                <span className={s.of} aria-hidden>
-                  {forgeInfo!.nextNo} of {forgeInfo!.total}
+              <Button href={`/play/${forgeInfo!.next!.id}?mode=daily`} variant="primary" size="lg" className={s.primary} data-testid="next-daily" aria-label={`Next: ${forgeInfo!.next!.title}, game ${forgeInfo!.nextNo} of ${forgeInfo!.total}`}>
+                <span className={s.nextTile} aria-hidden>
+                  <Poster id={forgeInfo!.next!.id} fill eager />
                 </span>
+                <span className={s.nextText}>
+                  Next: {forgeInfo!.next!.title}
+                  <span className={s.of} aria-hidden>
+                    Game {forgeInfo!.nextNo} of {forgeInfo!.total}
+                  </span>
+                </span>
+                <CIcon name="chev" size={22} />
               </Button>
             ) : (
-              <Button variant="accent" size="lg" className={s.primary} onClick={onAgain}>
-                <Icon name="play" size={12} /> {result.mode === "ghost" ? "Rematch" : "Play again"}
+              <Button variant="primary" size="lg" className={s.primary} onClick={onAgain}>
+                <CIcon name="again" size={20} /> {result.mode === "ghost" ? "Rematch" : "Play again"}
               </Button>
             )}
             <div className={s.secondary}>
-              <Button variant="secondary" size="lg" onClick={() => setSharing(true)} data-testid="share-button">
-                <span aria-hidden>↗</span> Share
-              </Button>
               {result.mode === "daily" ? (
                 hasNext ? (
                   <Button onClick={onAgain} variant="secondary" size="lg">
-                    <span aria-hidden>↻</span> Play again
+                    <CIcon name="again" size={18} /> Play {game.title} again
                   </Button>
                 ) : (
-                  <Button href="/daily" variant="secondary" size="lg">
+                  <Button href="/" variant="secondary" size="lg">
                     Back to today
                   </Button>
                 )
@@ -462,7 +457,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
               )}
             </div>
             {result.mode === "daily" && hasNext && (
-              <Link href="/daily" className={s.backLink}>
+              <Link href="/" className={s.backLink}>
                 Back to today
               </Link>
             )}

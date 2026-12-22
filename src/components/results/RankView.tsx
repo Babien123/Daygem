@@ -145,7 +145,7 @@ export function RankView({
       {today && tabs}
       {gap && (
         <p className={s.gap} data-testid="place-gap">
-          <b className="num">{gap.points.toLocaleString("en-US")}</b> {gap.points === 1 ? "pt" : "pts"} behind {ordinal(gap.rank)}
+          <b>{gap.points.toLocaleString("en-US")} {gap.points === 1 ? "point" : "points"}</b> to pass {near.find((r) => r.rank === gap.rank && !r.you)?.name ?? ordinal(gap.rank)}
         </p>
       )}
       {showRows && <NeighbourRows key={today!.range} rows={near} leader={today!.leader} />}

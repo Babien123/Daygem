@@ -5,21 +5,21 @@
  */
 :root {
   /* Surfaces: four steps from page to raised. */
-  --surface-0: #09090b;  /* page */
-  --surface-1: #111114;  /* section / card */
-  --surface-2: #17171b;  /* raised card, input */
-  --surface-3: #1e1e23;  /* hover, popover */
-  --surface-inset: #0c0c0f;
+  --surface-0: #07080c;  /* page */
+  --surface-1: #11131a;  /* section / card */
+  --surface-2: #181b24;  /* raised card, input */
+  --surface-3: #20242f;  /* hover, popover */
+  --surface-inset: #0b0c12;
 
   /* Lines */
-  --line-1: rgba(255, 255, 255, 0.06);
-  --line-2: rgba(255, 255, 255, 0.10);
-  --line-3: rgba(255, 255, 255, 0.16);
+  --line-1: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.13);
+  --line-3: rgba(255, 255, 255, 0.22);
 
   /* Text */
   --text-1: #f4f4f6;   /* primary */
-  --text-2: #a3a3ad;   /* secondary */
-  --text-3: #85858f;   /* tertiary, captions. Lightest grey that still reads at 4.5:1 (WCAG AA) on every surface. */
+  --text-2: #b4b6c2;   /* secondary */
+  --text-3: #8f92a0;   /* tertiary, captions. Lightest grey that still reads at 4.5:1 (WCAG AA) on every surface. */
   --text-inverse: #0b0b0d;
 
   /* Accent: violet. Used for "yours" and "live" only. */
@@ -85,10 +85,10 @@
   --space-20: 80px;
 
   /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
 
   /* Elevation */
@@ -108,7 +108,7 @@
   --page-gutter: clamp(16px, 4vw, 32px);
   --header-h: 56px;
 
-  --focus-ring: 0 0 0 2px var(--surface-0), 0 0 0 4px var(--accent);
+  --focus-ring: 0 0 0 2px var(--surface-0), 0 0 0 4px #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {

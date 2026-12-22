@@ -14,7 +14,7 @@ export function NeighbourRows({ rows, leader }: { rows: readonly Neighbour[]; le
       <em className="num">{ordinal(r.rank)}</em>
       <span>
         {r.name}
-        {r.you && <i> You</i>}
+        {r.you && <i>you</i>}
       </span>
       <b className="num">{r.score.toLocaleString("en-US")}</b>
     </li>
