@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { posterSrc } from "./Poster";
 import { useAmbientGame } from "./ambient";
 import s from "./Ambient.module.css";
@@ -11,22 +11,22 @@ import s from "./Ambient.module.css";
  */
 export function Ambient() {
   const game = useAmbientGame();
-  const [layers, setLayers] = useState<[string | null, string | null]>([null, null]);
-  const top = useRef(0);
+  // Which layer is on top travels with the layers, so a change is one pure state update.
+  const [{ layers, top }, setState] = useState<{ layers: [string | null, string | null]; top: 0 | 1 }>({ layers: [null, null], top: 0 });
   useEffect(() => {
-    setLayers((prev) => {
-      if (prev[top.current] === game) return prev;
-      top.current = top.current === 0 ? 1 : 0;
-      const next: [string | null, string | null] = [prev[0], prev[1]];
-      next[top.current] = game;
-      return next;
+    setState((prev) => {
+      if (prev.layers[prev.top] === game) return prev;
+      const top = prev.top === 0 ? 1 : 0;
+      const layers: [string | null, string | null] = [prev.layers[0], prev.layers[1]];
+      layers[top] = game;
+      return { layers, top };
     });
   }, [game]);
   return (
     <div className={s.ambient} aria-hidden>
       <div className={s.base} />
       {layers.map((id, i) => (
-        <div key={i} className={s.layer} data-on={(i === top.current && !!id) || undefined}>
+        <div key={i} className={s.layer} data-on={(i === top && !!id) || undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG used as a blurred light */}
           {id && <img src={posterSrc(id)} alt="" decoding="async" draggable={false} />}
         </div>
