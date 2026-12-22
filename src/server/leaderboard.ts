@@ -1,6 +1,6 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { gameById } from "@/games/registry";
-import { type BoardRange, isRange, rangeDays } from "@/platform/board-range";
+import { type BoardRange, isRange, MIN_TODAY, rangeDays } from "@/platform/board-range";
 import { isVariant } from "@/platform/variant";
 import { dayBests, gameBests } from "./bests";
 import { gamesForPuzzle } from "@/platform/schedule";
@@ -146,13 +146,19 @@ export async function leaderboard(
   if (board === "game") {
     const game = typeof q.gameId === "string" ? gameById(q.gameId) : undefined;
     if (!game) return { error: "bad-game", status: 400 };
-    if (q.range != null && !isRange(q.range)) return { error: "bad-range", status: 400 };
+    const auto = q.range === "auto";
+    if (q.range != null && !auto && !isRange(q.range)) return { error: "bad-range", status: 400 };
     if (q.variant != null && !isVariant(game, q.variant)) return { error: "bad-variant", status: 400 };
     gameId = game.id;
-    range = q.range ?? "day";
+    range = isRange(q.range) ? q.range : "day";
     variant = q.variant ?? "";
-    const which = { gameId, variant, days: rangeDays(range, puzzle) };
+    let which = { gameId, variant, days: rangeDays(range, puzzle) };
     entries = await gameBests(db, which);
+    if (auto && entries.length < MIN_TODAY) {
+      range = "all";
+      which = { ...which, days: null };
+      entries = await gameBests(db, which);
+    }
     if (userId && typeof q.run === "string") run = await runEffect(db, userId, q.run, which, entries);
   } else if (board === "daily") {
     const rows = await dayBests(db, { puzzles: [puzzle] });

@@ -356,6 +356,46 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       expect((await board(`${q}&run=${better.id}`, null)).body.run).toBeNull();
     });
 
+    it("every game on the site has all four boards, daily or not", { timeout: 120_000 }, async () => {
+      const { LIVE_GAMES } = await import("@/games/registry");
+      const puzzle = todayPuzzle();
+      const c = await guest();
+      const missing: string[] = [];
+      for (const g of LIVE_GAMES) {
+        await pool.query("delete from attempt where game_id = $1", [g.id]);
+        const done = await run(c, g.id, 700);
+        for (const range of ["day", "week", "month", "all"]) {
+          const { body } = await board(`board=game&game=${g.id}&puzzle=${puzzle}&range=${range}&run=${done.id}`, c);
+          if (done.status !== "counted" || body.range !== range || body.me?.score !== 700 || body.me.rank !== 1) missing.push(`${g.id} ${range}`);
+        }
+        await pool.query("delete from attempt where game_id = $1", [g.id]);
+      }
+      expect(missing).toEqual([]);
+    });
+
+    it("a board nobody picked a tab on opens on all time until five have played today", async () => {
+      const { MIN_TODAY } = await import("@/platform/board-range");
+      const puzzle = todayPuzzle();
+      const game = "pinpoint";
+      await pool.query("delete from attempt where game_id = $1", [game]);
+      const q = `board=game&game=${game}&puzzle=${puzzle}&range=auto`;
+      const old = await guest();
+      const { id } = await run(old, game, 900);
+      await pool.query("update attempt set puzzle = puzzle - 40 where id = $1", [id]);
+
+      const first = await guest();
+      const mine = await run(first, game, 500);
+      const quiet = (await board(`${q}&run=${mine.id}`, first)).body;
+      expect(quiet).toMatchObject({ range: "all", players: 2, me: { rank: 2 }, run: { status: "counted", previousBest: null } });
+      for (let i = 2; i < MIN_TODAY; i++) await run(await guest(), game, 100 * i);
+      expect((await board(q, first)).body.range).toBe("all");
+      await run(await guest(), game, 50);
+      expect((await board(q, first)).body).toMatchObject({ range: "day", players: MIN_TODAY, me: { rank: 1 } });
+      // A tab you pick is always the one you get.
+      expect((await board(q.replace("auto", "week"), first)).body.range).toBe("week");
+      await pool.query("delete from attempt where game_id = $1", [game]);
+    });
+
     it("an old run is on the all-time board only", async () => {
       const puzzle = todayPuzzle() + 400;
       const id = "old-run-user";

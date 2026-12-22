@@ -1,7 +1,7 @@
 import { playerStore } from "./player";
 import { refreshServerLeague } from "./server-league";
 import { resultsStore } from "./results-store";
-import type { BoardRange } from "./board-range";
+import type { AskRange, BoardRange } from "./board-range";
 import type { BoardPlacement, Distribution, RunEffect } from "./rank";
 import type { DifficultyId, GameResult } from "./types";
 
@@ -132,7 +132,7 @@ export function placementFromBoard(b: BoardData | null): BoardPlacement | null {
  * The board after a run you just finished. Waits for the finish to reach the server first. Null when
  * the run wasn't recorded (offline, server off).
  */
-export async function boardAfterFinish(seed: string, q: { gameId: string; puzzle: number; variant: string; range: BoardRange }): Promise<BoardData | null> {
+export async function boardAfterFinish(seed: string, q: { gameId: string; puzzle: number; variant: string; range: AskRange }): Promise<BoardData | null> {
   const id = await finished.get(seed);
   return id ? fetchGameBoard({ ...q, run: id }) : null;
 }
@@ -226,7 +226,7 @@ async function getBoard(q: Record<string, string>): Promise<BoardData | null> {
 export const fetchBoard = (board: BoardKind, puzzle: number, gameId?: string) => getBoard({ board, puzzle: String(puzzle), ...(gameId ? { game: gameId } : {}) });
 
 /** One game's board for a day, week, month or all time, standard or for one difficulty/theme. */
-export const fetchGameBoard = (q: { gameId: string; puzzle: number; range: BoardRange; variant?: string; run?: string }) =>
+export const fetchGameBoard = (q: { gameId: string; puzzle: number; range: AskRange; variant?: string; run?: string }) =>
   getBoard({ board: "game", puzzle: String(q.puzzle), game: q.gameId, range: q.range, ...(q.variant ? { variant: q.variant } : {}), ...(q.run ? { run: q.run } : {}) });
 
 /** A star rating from the results screen (the latest one per game wins on the server too). */

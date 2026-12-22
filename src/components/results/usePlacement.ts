@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { BoardRange } from "@/platform/board-range";
+import type { AskRange, BoardRange } from "@/platform/board-range";
 import { rememberRank } from "@/platform/day-ranks";
 import type { BoardPlacement, Placement } from "@/platform/rank";
 import { boardAfterFinish, placementFromBoard, SERVER_SYNC } from "@/platform/server-sync";
@@ -32,8 +32,8 @@ export function usePlacement(run: RankedRun | null, local: Placement | null) {
   const [loading, setLoading] = useState(false);
   /** "review" or "flagged" when the server didn't put the run on the board. */
   const [heldBack, setHeldBack] = useState<string | null>(null);
-  /** The range asked for last: a slower answer to an earlier tap must not take over. */
-  const wanted = useRef<BoardRange>("day");
+  /** The range asked for last: a slower answer to an earlier tap must not take over. "auto" until a tab is tapped. */
+  const wanted = useRef<AskRange>("auto");
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -43,16 +43,17 @@ export function usePlacement(run: RankedRun | null, local: Placement | null) {
   }, []);
 
   const load = useCallback(
-    async (r: BoardRange) => {
-      if (!run) return false;
-      const b = await boardAfterFinish(run.seed, { gameId: run.gameId, variant: run.variant, puzzle: run.puzzle, range: r });
-      if (!alive.current || !b) return false;
+    async (ask: AskRange): Promise<BoardRange | null> => {
+      if (!run) return null;
+      const b = await boardAfterFinish(run.seed, { gameId: run.gameId, variant: run.variant, puzzle: run.puzzle, range: ask });
+      if (!alive.current || !b) return null;
+      const r = b.range ?? "day";
       if (b.run && b.run.status !== "counted") setHeldBack(b.run.status);
       const p = placementFromBoard(b);
-      if (!p) return false;
+      if (!p) return null;
       if (r === "day" && run.daily) rememberRank(run.puzzle, run.gameId, { rank: p.rank, players: p.players });
       setBoards((prev) => ({ ...prev, [r]: p }));
-      return true;
+      return r;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [run?.seed, run?.gameId, run?.variant, run?.puzzle, run?.daily],
@@ -62,7 +63,13 @@ export function usePlacement(run: RankedRun | null, local: Placement | null) {
     if (!ask) return;
     setWaiting(true);
     const give = window.setTimeout(() => setWaiting(false), SERVER_WAIT_MS);
-    void load("day").then(() => alive.current && setWaiting(false));
+    void load("auto").then((r) => {
+      if (!alive.current) return;
+      if (r && wanted.current === "auto") setRange(r);
+      setWaiting(false);
+      // The home cards and the share text use today's place, whichever board opened.
+      if (r && r !== "day") void load("day");
+    });
     return () => window.clearTimeout(give);
   }, [ask, load]);
 
@@ -90,5 +97,5 @@ export function usePlacement(run: RankedRun | null, local: Placement | null) {
   }, [load, range]);
 
   const day = boards.day ?? null;
-  return { placement: (boards[range] ?? day ?? (waiting ? null : local)) as Placement | null, day, waiting: waiting && !day, loading, range, choose, refresh, heldBack };
+  return { placement: (boards[range] ?? day ?? (waiting ? null : local)) as Placement | null, day, waiting: waiting && !boards[range] && !day, loading, range, choose, refresh, heldBack };
 }
