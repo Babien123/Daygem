@@ -27,7 +27,7 @@
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   font-size: 14px; font-weight: 500; color: #fff; white-space: nowrap;
 }
-.chip b { font-weight: 600; }
+.chip strong { font-weight: 600; }
 .atRisk { border-color: rgba(255, 176, 87, 0.7); }
 .frozenMark { color: #9bd4ff; }
 .admin { color: var(--warning); }
@@ -56,3 +56,6 @@
   /* Sound is one tap away while you play; elsewhere the bar is just the logo and your streak. */
   .header:not([data-play]) .round { display: none; }
 }
+
+/* Phones: hidden while a game is being played (GameRunner sets data-playing), so the game has the whole screen. */
+@media (max-width: 760px) { :global(html[data-playing]) .header { display: none; } }

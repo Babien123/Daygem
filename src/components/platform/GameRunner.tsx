@@ -247,6 +247,17 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
   // The game's own light behind its start screen and its result; dark while you play.
   useAmbient(phase.name === "intro" || phase.name === "results" ? game.id : null);
 
+  // Phones: the site's own top bar steps aside while a game is being played, so the board gets the
+  // whole screen (the game's bar has the way out and the sound button).
+  const inGame = phase.name === "playing" || phase.name === "countdown";
+  useEffect(() => {
+    if (!inGame) return;
+    document.documentElement.dataset.playing = "";
+    return () => {
+      delete document.documentElement.dataset.playing;
+    };
+  }, [inGame]);
+
   const View = game.View;
   const cat = categoryById(game.category);
   const back = mode === "daily" || mode === "ghost" ? "/daily" : "/explore";
