@@ -71,3 +71,13 @@
   .ask { text-align: left; font-size: var(--text-md); }
 }
 @media (prefers-reduced-motion: reduce) { .board, .placed, .solution, .trayTurn { animation: none; } .solution { opacity: 0.55; } }
+
+/* Short phones: board, tray and buttons on one screen. */
+@media (max-width: 640px) and (max-height: 760px) {
+  .game, .play, .side { gap: 8px; }
+  .stage { padding: 10px; }
+  .board { width: min(100%, calc(33dvh * var(--cols) / var(--rows))); }
+  .tray { --tc: 18px; min-height: 84px; padding: 4px; gap: 4px; }
+  .piece { min-width: 56px; padding: 9px 10px; }
+  .footer { min-height: 0; }
+}

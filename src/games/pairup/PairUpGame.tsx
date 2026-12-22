@@ -123,7 +123,7 @@ export function PairUpGame({ seed, onFinish }: GameViewProps) {
               silent
             />
           ) : misses ? (
-            <span className={s.warn}>Not a pair · −{MISS_COST * misses}</span>
+            <span className={s.warn}>Not a pair · −{MISS_COST}</span>
           ) : sel !== null ? (
             "Now its twin"
           ) : (

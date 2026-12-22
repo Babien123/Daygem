@@ -66,3 +66,12 @@
   .ask { font-size: var(--text-md); }
 }
 @media (prefers-reduced-motion: reduce) { .board, .order, .route polyline { animation: none; stroke-dashoffset: 0; } .rover[data-moving], .roverSvg { transition: none; } }
+
+/* Short phones: the map and every order on one screen. */
+@media (max-width: 640px) and (max-height: 760px) {
+  .game, .play { gap: 8px; }
+  .stage { padding: 8px; }
+  .board { width: min(100%, 35dvh); }
+  .orders { gap: 5px; }
+  .order { padding: 4px 10px 4px 7px; gap: 6px; }
+}

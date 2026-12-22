@@ -49,3 +49,6 @@
   .next { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .nameTag, .locator, .opt { animation: none; } .shape { transition: none; } }
+
+/* Phones: the outline and the small map stand side by side. */
+@media (max-width: 640px) { .stage[data-phase="reveal"]:has(.locator) .shape { transform: translate(-24%, 9%) scale(0.56); } }

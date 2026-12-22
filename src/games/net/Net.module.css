@@ -50,3 +50,11 @@
   .options { gap: var(--space-3); }
 }
 @media (prefers-reduced-motion: reduce) { .cubeWrap, .opt, .opt :global(.lit) { animation: none !important; } }
+
+/* Short phones: the cube and all four nets on one screen. */
+@media (max-width: 640px) and (max-height: 760px) {
+  .game, .play { gap: 8px; }
+  .stage { padding: 6px var(--space-4) 4px; }
+  .cube { width: 13dvh; }
+  .net { max-height: 14.5dvh; }
+}

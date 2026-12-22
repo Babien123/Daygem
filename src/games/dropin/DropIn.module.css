@@ -17,10 +17,7 @@
 .ghost { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-dasharray: 0.8 0.8; stroke-linejoin: round; vector-effect: none; }
 .name { fill: #fff; font-family: var(--font-sans); font-weight: 650; paint-order: stroke; stroke: rgba(6, 8, 12, 0.9); stroke-linejoin: round; animation: fade 400ms var(--ease-out) 500ms both; pointer-events: none; }
 @keyframes fade { from { opacity: 0; } }
-.hint {
-  position: absolute; left: 50%; bottom: var(--space-3); transform: translateX(-50%); padding: 4px 10px; border-radius: var(--radius-pill);
-  background: rgba(17, 17, 20, 0.8); border: 1px solid var(--line-1); color: var(--text-3); font-size: var(--text-xs); white-space: nowrap; pointer-events: none;
-}
+.hint { color: var(--text-3); font-size: var(--text-sm); }
 .actions { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
 .lock {
   height: 48px; min-width: 200px; padding: 0 var(--space-8); border: 0; border-radius: var(--radius-md); background: var(--text-1); color: var(--text-inverse);

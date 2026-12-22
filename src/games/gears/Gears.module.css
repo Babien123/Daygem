@@ -26,3 +26,8 @@
 @keyframes jam { 25% { transform: translate(0.6px, -0.4px); } 75% { transform: translate(-0.6px, 0.4px); } }
 @media (min-width: 900px) and (min-height: 640px) { .svg { max-height: 62dvh; } }
 @media (prefers-reduced-motion: reduce) { .spin, .gear, .ring, .svg[data-jam] .train { animation: none; } }
+
+/* Short phones: the train and all four answers on one screen. */
+@media (max-width: 640px) and (max-height: 760px) {
+  .svg { max-height: 23dvh; }
+}

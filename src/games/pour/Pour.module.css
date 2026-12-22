@@ -31,3 +31,6 @@
 }
 @keyframes breathe { 50% { box-shadow: 0 0 0 6px rgba(217, 163, 91, 0.12); } }
 @media (prefers-reduced-motion: reduce) { .svg, .bubble, .press, .spill, .goal[data-reveal] { animation: none; } }
+
+/* The bottle leans in from above: keep it inside the frame when the stage stops clipping. */
+@media (max-width: 640px) { .svg { clip-path: inset(-10px 0 0 0); } }
