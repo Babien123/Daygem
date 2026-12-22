@@ -1,6 +1,6 @@
 import { dailySeed } from "./daily";
 import { playerStore } from "./player";
-import { resultsStore } from "./results-store";
+import { dailyResult, resultsStore } from "./results-store";
 import { SERVER_SYNC, warmUp } from "./server-sync";
 import type { GameResult } from "./types";
 
@@ -88,7 +88,7 @@ function forgetSession() {
   }
 }
 
-/** After signing in on a device, copies the account's daily history here (missing days only). */
+/** After signing in on a device, copies the account's daily history here (missing days, and better scores). */
 export async function pullHistory(): Promise<number> {
   try {
     const r = await fetch("/api/me/history", { credentials: "same-origin" });
@@ -107,7 +107,10 @@ export async function pullHistory(): Promise<number> {
         durationMs: x.durationMs ?? 0,
         finishedAt: x.finishedAt ?? new Date().toISOString(),
       };
-      if (resultsStore.save(res)) added++;
+      const here = dailyResult(resultsStore.getSnapshot(), x.puzzle, x.gameId);
+      if (here && here.score >= x.score) continue;
+      resultsStore.save(res);
+      added++;
     }
     return added;
   } catch {

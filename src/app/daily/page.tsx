@@ -21,9 +21,9 @@ export default function DailyPage() {
           <div className={s.rules}>
             <h2 className={s.h2}>How the Daily Set works</h2>
             <ul>
-              <li>Everyone gets the same challenges on the same day, so scores are directly comparable.</li>
+              <li>Everyone gets the same games on the same day, and the same puzzle on their first go.</li>
               <li>Scores have no ceiling: accuracy earns points, speed earns much more.</li>
-              <li>Your first attempt counts. Practice as much as you like afterwards.</li>
+              <li>Play as often as you like. Replays bring new puzzles, and your best score is the one on the leaderboard.</li>
               <li>Every Sunday is a theme day: all three challenges from one category.</li>
               <li>A new set arrives at midnight, your local time.</li>
             </ul>

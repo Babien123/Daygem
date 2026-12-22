@@ -1,8 +1,10 @@
+import { type BoardRange, rangeInfo } from "./board-range";
+
 /**
  * Placement on the results screen: where a run puts you, in words. Pure, so it's easy to test.
  *
  * Sources, best first:
- *   today   the real board for this daily: your place among today's players (one counted run each)
+ *   today   the real board for this game: your best run among everyone's best, for a day, week, month or ever
  *   league  your league's players on this daily (when the server has no place for you)
  *   runs    free play: this run among your own runs of the game
  *   ghost   a ghost duel: you against the run you raced
@@ -38,11 +40,28 @@ export interface Neighbour {
   you?: true;
 }
 
+/** What a run just finished did on a board: whether it counted, and where you stood without it. */
+export interface RunEffect {
+  status: string;
+  score: number;
+  previousBest: number | null;
+  previousRank: number | null;
+}
+
+export type BoardPlacement = Extract<Placement, { kind: "today" }>;
+
 export type Placement =
   | {
       kind: "today";
+      /** Which board. Missing means today's. */
+      range?: BoardRange;
       rank: number;
+      /** Your best score in the range: the one on the board. */
+      score?: number;
       players: number;
+      /** Whoever leads the board. */
+      leader?: Neighbour | null;
+      run?: RunEffect | null;
       /** Every run of this game today, dailies and free play. Extra colour only. */
       runs?: number | null;
       dist?: Distribution | null;
@@ -126,7 +145,9 @@ export function placementText(p: Placement, title: string): PlacementText {
   const crowd = players >= MIN_CROWD;
   const top = topPercent(rank, players);
   const tier: Tier = !crowd ? (rank === 1 && players > 1 ? "gold" : "rest") : rank <= 3 || top <= 1 ? "gold" : top <= 10 ? "top" : top <= 50 ? "upper" : "rest";
-  const where = p.kind === "league" ? "in your league today" : crowd ? `who played ${title} today` : "so far today";
+  const range = rangeInfo((p.kind === "today" && p.range) || "day");
+  const ever = range.id === "all";
+  const where = p.kind === "league" ? "in your league today" : ever ? (crowd ? `who ever played ${title}` : "so far") : crowd ? `who played ${title} ${range.when}` : `so far ${range.when}`;
   const who = `${n(players)} ${players === 1 ? "player" : "players"}`;
   const parts: string[] = [];
   // A share of three players is noise; and in the lower half "Top 69%" would read as a taunt.
@@ -136,16 +157,25 @@ export function placementText(p: Placement, title: string): PlacementText {
   else if (crowd && better >= 5) parts.push(`Better than ${better}%`);
   if (p.kind === "today" && typeof p.runs === "number" && p.runs > 0) parts.push(`${n(p.runs)} ${p.runs === 1 ? "run" : "runs"} played today`);
   return {
-    label: p.kind === "league" ? "Your place in your league" : crowd && top > 75 ? "Tough one today" : "Your place today",
+    label: p.kind === "league" ? "Your place in your league" : crowd && top > 75 && range.id === "day" ? "Tough one today" : `Your place ${range.place}`,
     headline: `${ordinal(rank)} place`,
     rank,
     from: players,
-    sub: players === 1 ? { before: "You're the ", strong: "first player", after: " today" } : { before: "out of ", strong: who, after: ` ${where}` },
+    sub: players === 1 ? { before: "You're the ", strong: "first player", after: ever ? " on this board" : ` ${range.when}` } : { before: "out of ", strong: who, after: ` ${where}` },
     pill: parts.length ? parts.join(" · ") : null,
     tier,
     crowd: crowd && p.kind === "today",
     spoken: `${ordinal(rank)} place out of ${who} ${where}.`,
   };
+}
+
+/** How a run changed your standing, in one line, or null when there is nothing to say. */
+export function effectLine(p: BoardPlacement): { text: string; up: number } | null {
+  const r = p.run;
+  if (!r || r.status !== "counted" || r.previousBest === null) return null;
+  if (r.score <= r.previousBest) return { text: `This run: ${n(r.score)}. Your best, ${n(r.previousBest)}, still holds your place`, up: 0 };
+  const up = Math.max(0, (r.previousRank ?? p.rank) - p.rank);
+  return { text: up > 0 ? `${up === 1 ? "1 place" : `${n(up)} places`} up from your last best` : `New best, ${n(r.score - r.previousBest)} more than before`, up };
 }
 
 /** Where a score sits along the curve, 0 (left) to 1 (right). */

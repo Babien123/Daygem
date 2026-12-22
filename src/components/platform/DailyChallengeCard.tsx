@@ -76,7 +76,7 @@ export function DailyChallengeCard({ slot, compact = false, flag, level = 3 }: {
     );
   }
 
-  // Done: today's counted score, plus an obvious way to keep playing.
+  // Done: today's best score, plus an obvious way to keep playing.
   return (
     <div className={s.card} data-state="done">
       {top}
@@ -85,11 +85,11 @@ export function DailyChallengeCard({ slot, compact = false, flag, level = 3 }: {
           <span className="num">{slot.result?.score.toLocaleString("en-US")}</span>
           <span className={s.of}>pts</span>
         </div>
-        <Link href={`/play/${g.id}?mode=practice`} className={s.again}>
+        <Link href={`/play/${g.id}?mode=daily`} className={s.again}>
           <Icon name="play" size={12} /> Play again
         </Link>
       </div>
-      <p className={s.againNote}>Today&apos;s score is locked in. Replays are practice and don&apos;t change it.</p>
+      <p className={s.againNote}>Play as often as you like. Your best score counts.</p>
     </div>
   );
 }
@@ -134,9 +134,9 @@ function CompactCard({ slot, n, flag, Title }: { slot: DailySlotView; n: string;
     </>
   );
   return done ? (
-    <Link href={`/play/${g.id}?mode=practice`} className={s.compact} data-state="done">
+    <Link href={`/play/${g.id}?mode=daily`} className={s.compact} data-state="done">
       {inner}
-      <span className="sr-only">. Play again as practice</span>
+      <span className="sr-only">. Play again for a better score</span>
     </Link>
   ) : (
     <Link href={`/play/${g.id}?mode=daily`} className={s.compact} data-state="open">

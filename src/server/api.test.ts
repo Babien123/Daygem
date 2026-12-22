@@ -313,6 +313,140 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     expect((await get(`board=daily&puzzle=999999`, null)).status).toBe(400);
     expect((await get(`board=bogus&puzzle=1`, null)).status).toBe(400);
   });
+  describe("best runs on every game's boards", () => {
+    const board = async (q: string, cookie: string | null) => {
+      const r = await m.board.GET(new Request(`${base}/api/leaderboard?${q}`, { headers: cookie ? { cookie } : {} }));
+      return { status: r.status, body: await r.json() };
+    };
+    const finish = async (cookie: string, id: string, score: number) => {
+      await pool.query("update attempt set started_at = now() - interval '1 minute' where id = $1", [id]);
+      const f = await call(m.finish.POST, `/api/attempts/${id}/finish`, cookie, { score, durationMs: 30_000, rounds: [] }, { params: Promise.resolve({ id }) });
+      return (await f.json()) as { id: string; status: string };
+    };
+    /** One free-play run (or another go at a daily) through the routes. */
+    async function run(cookie: string, gameId: string, score: number, extra: Record<string, unknown> = {}) {
+      const a = await call(m.attempts.POST, "/api/attempts", cookie, { mode: "practice", gameId, tzOffset: tz, ...extra });
+      expect(a.status).toBe(201);
+      return finish(cookie, (await a.json()).id, score);
+    }
+
+    it("free play counts today, this week, this month and all time, and the best run wins", async () => {
+      const puzzle = todayPuzzle();
+      const game = "capitals"; // has themes, and isn't in the fixed Daily Set
+      await pool.query("delete from attempt where game_id = $1", [game]);
+      const [a, b] = [await guest(), await guest()];
+      await run(b, game, 600);
+      expect((await run(a, game, 500)).status).toBe("counted");
+      const better = await run(a, game, 800);
+      const worse = await run(a, game, 300);
+      for (const range of ["day", "week", "month", "all"]) {
+        const { status, body } = await board(`board=game&game=${game}&puzzle=${puzzle}&range=${range}`, a);
+        expect(status).toBe(200);
+        expect(body.range).toBe(range);
+        expect(body.top.map((r: { score: number }) => r.score)).toEqual([800, 600]);
+        expect(body.me).toMatchObject({ rank: 1, score: 800 });
+      }
+      // Yesterday's board doesn't have today's runs.
+      expect((await board(`board=game&game=${game}&puzzle=${puzzle - 1}`, a)).body.players).toBe(0);
+
+      const q = `board=game&game=${game}&puzzle=${puzzle}`;
+      expect((await board(`${q}&run=${better.id}`, a)).body.run).toEqual({ status: "counted", score: 800, previousBest: 500, previousRank: 2 });
+      expect((await board(`${q}&run=${worse.id}`, a)).body.run).toEqual({ status: "counted", score: 300, previousBest: 800, previousRank: 1 });
+      expect((await board(`${q}&run=${better.id}`, b)).body.run).toBeNull();
+      expect((await board(`${q}&run=${better.id}`, null)).body.run).toBeNull();
+    });
+
+    it("every game on the site has all four boards, daily or not", { timeout: 120_000 }, async () => {
+      const { LIVE_GAMES } = await import("@/games/registry");
+      const puzzle = todayPuzzle();
+      const c = await guest();
+      const missing: string[] = [];
+      for (const g of LIVE_GAMES) {
+        await pool.query("delete from attempt where game_id = $1", [g.id]);
+        const done = await run(c, g.id, 700);
+        for (const range of ["day", "week", "month", "all"]) {
+          const { body } = await board(`board=game&game=${g.id}&puzzle=${puzzle}&range=${range}&run=${done.id}`, c);
+          if (done.status !== "counted" || body.range !== range || body.me?.score !== 700 || body.me.rank !== 1) missing.push(`${g.id} ${range}`);
+        }
+        await pool.query("delete from attempt where game_id = $1", [g.id]);
+      }
+      expect(missing).toEqual([]);
+    });
+
+    it("a board nobody picked a tab on opens on all time until five have played today", async () => {
+      const { MIN_TODAY } = await import("@/platform/board-range");
+      const puzzle = todayPuzzle();
+      const game = "pinpoint";
+      await pool.query("delete from attempt where game_id = $1", [game]);
+      const q = `board=game&game=${game}&puzzle=${puzzle}&range=auto`;
+      const old = await guest();
+      const { id } = await run(old, game, 900);
+      await pool.query("update attempt set puzzle = puzzle - 40 where id = $1", [id]);
+
+      const first = await guest();
+      const mine = await run(first, game, 500);
+      const quiet = (await board(`${q}&run=${mine.id}`, first)).body;
+      expect(quiet).toMatchObject({ range: "all", players: 2, me: { rank: 2 }, run: { status: "counted", previousBest: null } });
+      for (let i = 2; i < MIN_TODAY; i++) await run(await guest(), game, 100 * i);
+      expect((await board(q, first)).body.range).toBe("all");
+      await run(await guest(), game, 50);
+      expect((await board(q, first)).body).toMatchObject({ range: "day", players: MIN_TODAY, me: { rank: 1 } });
+      // A tab you pick is always the one you get.
+      expect((await board(q.replace("auto", "week"), first)).body.range).toBe("week");
+      await pool.query("delete from attempt where game_id = $1", [game]);
+    });
+
+    it("an old run is on the all-time board only", async () => {
+      const puzzle = todayPuzzle() + 400;
+      const id = "old-run-user";
+      await pool.query(`insert into "user" (id, name, email, email_verified, is_anonymous) values ($1, 'x', $2, false, true)`, [id, `${id}@t.test`]);
+      await pool.query("insert into attempt (id, user_id, game_id, mode, puzzle, seed, status, score, started_at, finished_at) values ('old-run', $1, 'pinpoint', 'practice', 1, 's', 'counted', 77, now(), now())", [id]);
+      const { rangeDays } = await import("@/platform/board-range");
+      const { gameBests } = await import("@/server/bests");
+      const { getDb } = await import("@/server/db/client");
+      const at = (range: "day" | "week" | "month" | "all") => gameBests(getDb()!, { gameId: "pinpoint", variant: "", days: rangeDays(range, puzzle) });
+      expect(await at("month")).toEqual([]);
+      expect(await at("all")).toEqual([{ userId: id, score: 77 }]);
+    });
+
+    it("each theme or difficulty has its own board, and bad ones are refused", async () => {
+      const puzzle = todayPuzzle();
+      const c = await guest();
+      await run(c, "capitals", 40, { theme: "europe" });
+      const europe = await board(`board=game&game=capitals&puzzle=${puzzle}&variant=%40europe`, c);
+      expect(europe.body).toMatchObject({ variant: "@europe", players: 1, me: { score: 40 } });
+      expect((await board(`board=game&game=capitals&puzzle=${puzzle}`, c)).body.me).toBeNull();
+
+      expect((await board(`board=game&game=capitals&puzzle=${puzzle}&variant=%40nowhere`, c)).status).toBe(400);
+      expect((await board(`board=game&game=capitals&puzzle=${puzzle}&range=year`, c)).status).toBe(400);
+      const bad = (body: Record<string, unknown>) => call(m.attempts.POST, "/api/attempts", c, { mode: "practice", tzOffset: tz, ...body });
+      expect((await bad({ gameId: "capitals", theme: "nowhere" })).status).toBe(400);
+      expect((await bad({ gameId: "nope" })).status).toBe(400);
+      expect((await bad({ gameId: "capitals", tzOffset: 9999 })).status).toBe(400);
+    });
+
+    it("a better replay of a daily raises the Daily Set board and the league", async () => {
+      const puzzle = todayPuzzle();
+      const gameId = m.schedule.gamesForPuzzle(puzzle)[2]!;
+      await pool.query("delete from attempt where puzzle = $1", [puzzle]);
+      const [a, b] = [await guest(), await guest()];
+      const daily = async (cookie: string, score: number) => {
+        const s = await call(m.attempts.POST, "/api/attempts", cookie, { gameId, puzzle, tzOffset: tz });
+        return finish(cookie, (await s.json()).id, score);
+      };
+      await daily(a, 400);
+      await daily(b, 500);
+      expect((await board(`board=daily&puzzle=${puzzle}`, a)).body.me.rank).toBe(2);
+      await run(a, gameId, 700);
+      expect((await board(`board=daily&puzzle=${puzzle}`, a)).body.me).toMatchObject({ rank: 1, games: 1 });
+      const league = await (await m.league.GET(new Request(`${base}/api/league?puzzle=${puzzle}`, { headers: { cookie: a } }))).json();
+      const mine = league.group.members.find((x: { you?: boolean }) => x.you).key;
+      expect(league.group.scores.filter((x: { key: string }) => x.key === mine).map((x: { score: number }) => x.score)).toEqual([700]);
+      // Another device gets the best run, once.
+      const hist = await (await m.hist.GET(new Request(`${base}/api/me/history`, { headers: { cookie: a } }))).json();
+      expect(hist.results.map((r: { score: number }) => r.score)).toEqual([700]);
+    });
+  });
   describe("saved accounts", () => {
     const sentLinks: string[] = [];
     const realFetch = globalThis.fetch;
@@ -376,7 +510,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       const { rows } = await pool.query("select user_id from attempt where game_id = $1 and puzzle = 2 and score = 700", [g1]);
       expect(rows.map((x) => x.user_id)).toEqual([accountId]);
 
-      // Second device: a new guest plays the same daily (the account's run wins) and another one.
+      // Second device: a new guest plays the same daily (the better run wins) and another one.
       const b = await guest();
       const bId = await userOf(b);
       await favs(b, ["outline", "echo"]);
@@ -388,7 +522,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       const merged = await (await get(m.lib.GET, "/api/me/library", again)).json();
       expect(merged.favorites).toEqual(["echo", "tint", "outline"]);
       const hist = await (await get(m.hist.GET, "/api/me/history", again)).json();
-      expect(hist.results.map((r: { score: number }) => r.score).sort()).toEqual([50, 700]);
+      expect(hist.results.map((r: { score: number }) => r.score).sort((x: number, y: number) => x - y)).toEqual([50, 999]);
       const { rows: gone } = await pool.query('select 1 from "user" where id = $1', [bId]);
       expect(gone).toHaveLength(0);
 
@@ -396,7 +530,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
       expect(ex.headers.get("content-disposition")).toContain("attachment");
       const data = await ex.json();
       expect(data.account.email).toBe("ann@example.com");
-      expect(data.plays).toHaveLength(2);
+      expect(data.plays).toHaveLength(3); // both runs of the shared daily are kept
       expect(JSON.stringify(data.plays)).not.toContain("userId");
 
       expect((await call(m.del.POST, "/api/me/delete", again, {})).status).toBe(400);
@@ -523,7 +657,7 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     const before = m.schedule.gamesForPuzzle(puzzle);
     const trio = ["borders", "hue", "tint"].map((g, i) => (before.includes(g) ? ["continental", "lastorders", "clash"][i]! : g));
     expect(await m.picks.savePick(db, "2020-01-01", trio)).toEqual({ error: "past-date" });
-    expect(await m.picks.savePick(db, dateKey, [trio[0], trio[0], trio[1]])).toEqual({ error: "bad-games" });
+    expect(await m.picks.savePick(db, m.picks.stockholmToday(), [trio[0], trio[0], trio[1]])).toEqual({ error: "bad-games" });
     expect(await m.picks.savePick(db, m.picks.stockholmToday(), trio)).toEqual({ ok: true });
     const api = await (await m.pickApi.GET()).json();
     expect(api.picks[m.picks.stockholmToday()]).toEqual(trio);

@@ -5,7 +5,7 @@ import { gameById, LIVE_GAMES } from "@/games/registry";
 import { categoryById } from "@/platform/categories";
 import type { CategoryId } from "@/platform/types";
 import { namedPlayers } from "@/server/accounts";
-import { toReview } from "@/server/attempts";
+import { boardLeaders, toReview } from "@/server/attempts";
 import { leagueOverview } from "@/server/leagues";
 import { ratingsOverview } from "@/server/ratings";
 import { REASONS } from "@/platform/ratings";
@@ -56,6 +56,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const dailyMessage = (await searchParams).daily;
   const names = await namedPlayers(db);
   const review = await toReview(db);
+  const leaders = await boardLeaders(db);
   const leagues = await leagueOverview(db);
   const ratings = await ratingsOverview(db);
   const title = (id: string) => gameById(id)?.title ?? id;
@@ -308,10 +309,55 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </div>
       </section>
 
+      <section id="leaders">
+        <h2 className={s.h2}>Top scores</h2>
+        <p className={s.muted}>Who leads each game&apos;s all-time board, newest first. Remove a score that looks cheated: it leaves every board.</p>
+        {leaders.length === 0 ? (
+          <p className={s.muted}>No scores yet.</p>
+        ) : (
+          <div className={s.tableWrap}>
+            <table className={s.table}>
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>Player</th>
+                  <th>Game</th>
+                  <th className={s.num}>Score</th>
+                  <th className={s.num}>Time</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {leaders.map((a) => (
+                  <tr key={a.id}>
+                    <td>{a.finishedAt ? when(a.finishedAt) : "–"}</td>
+                    <td title={a.userId}>{guestName(a.userId)}</td>
+                    <td>
+                      {title(a.gameId)}
+                      {a.variant && ` · ${a.variant}`}
+                    </td>
+                    <td className={s.num}>{a.score?.toLocaleString("en-US")}</td>
+                    <td className={s.num}>{a.durationMs != null ? `${(a.durationMs / 1000).toFixed(1)} s` : "–"}</td>
+                    <td>
+                      <form method="post" action="/api/admin/review" className={s.inline}>
+                        <input type="hidden" name="id" value={a.id} />
+                        <button type="submit" name="action" value="reject">
+                          Remove
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       <section id="review">
         <h2 className={s.h2}>Held for review {review.length > 0 && <span className={s.badge}>{review.length}</span>}</h2>
         <p className={s.muted}>
-          Daily results far above what everyone else gets (or far faster) are kept off leaderboards and leagues until you decide. &quot;Count it&quot; puts it on the boards,
+          Results far above what everyone else gets (or far faster) are kept off leaderboards and leagues until you decide. &quot;Count it&quot; puts it on the boards,
           &quot;Reject&quot; keeps it off for good. The player isn&apos;t told either way.
         </p>
         {review.length === 0 ? (
@@ -451,7 +497,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <td>{when(a.startedAt)}</td>
                   <td title={a.userId}>{a.userId.slice(0, 8)}</td>
                   <td>{title(a.gameId)}</td>
-                  <td>{a.mode === "daily" && a.puzzle ? `Daily No. ${a.puzzle}` : a.mode}</td>
+                  <td>{a.mode === "daily" && a.puzzle ? `Daily No. ${a.puzzle}` : a.mode}{a.variant && ` · ${a.variant}`}</td>
                   <td className={s[a.status]}>{a.status}</td>
                   <td className={s.num}>{a.score ?? "–"}</td>
                   <td className={s.num}>{a.durationMs != null ? `${(a.durationMs / 1000).toFixed(1)} s` : "–"}</td>

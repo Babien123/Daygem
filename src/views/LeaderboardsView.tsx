@@ -4,11 +4,11 @@ import s from "@/app/leaderboards/leaderboards.module.css";
 
 const BOARDS = [
   { id: "daily", label: "Daily", blurb: "Everyone who played today's Daily Set, ranked by how many players they beat in each game." },
-  { id: "games", label: "By game", blurb: "Today's puzzle in each Daily Set game, ranked by score." },
+  { id: "games", label: "By game", blurb: "Every game's best scores today, this week, this month and of all time." },
   { id: "weekly", label: "Weekly", blurb: "The best five Daily Set days from Monday to today." },
 ] as const;
 
-export function LeaderboardsView({ board, game }: { board?: string; game?: string }) {
+export function LeaderboardsView({ board, game, variant }: { board?: string; game?: string; variant?: string }) {
   const active = BOARDS.find((b) => b.id === board) ?? BOARDS[0];
   return (
     <div className="page">
@@ -29,7 +29,7 @@ export function LeaderboardsView({ board, game }: { board?: string; game?: strin
           Leagues →
         </Link>
       </div>
-      <LeaderboardPreview board={active.id} game={game} />
+      <LeaderboardPreview board={active.id} game={game} variant={variant} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { betterThanPercent, bucketOf, friendMarks, friendsLine, gapAbove, needleAt, ordinal, ordinalSuffix, placementText, topPercent } from "./rank";
+import { effectLine, type RunEffect, betterThanPercent, bucketOf, friendMarks, friendsLine, gapAbove, needleAt, ordinal, ordinalSuffix, placementText, topPercent } from "./rank";
 
 describe("ordinal", () => {
   it("uses the right English ending", () => {
@@ -86,6 +86,31 @@ describe("placementText", () => {
     expect(placementText({ kind: "ghost", name: "You", margin: 120 }, "Outline").spoken).toBe("You beat yesterday's you by 120.");
     expect(placementText({ kind: "ghost", name: "Mira", margin: -40 }, "Outline").spoken).toBe("Mira wins by 40.");
     expect(placementText({ kind: "ghost", name: "Mira", margin: 0 }, "Outline").headline).toBe("Dead heat");
+  });
+});
+
+describe("boards beyond today", () => {
+  const sub = (t: ReturnType<typeof placementText>) => `${t.sub!.before}${t.sub!.strong}${t.sub!.after}`;
+  it("words follow the period", () => {
+    const week = placementText({ kind: "today", range: "week", rank: 200, players: 248 }, "Outline");
+    expect(week.label).toBe("Your place this week");
+    expect(sub(week)).toBe("out of 248 players who played Outline this week");
+    expect(sub(placementText({ kind: "today", range: "month", rank: 2, players: 3 }, "Outline"))).toBe("out of 3 players so far this month");
+    const all = placementText({ kind: "today", range: "all", rank: 12, players: 248 }, "Outline");
+    expect(all.label).toBe("Your place of all time");
+    expect(sub(all)).toBe("out of 248 players who ever played Outline");
+    expect(sub(placementText({ kind: "today", range: "all", rank: 1, players: 1 }, "Outline"))).toBe("You're the first player on this board");
+  });
+  it("says what the run did to your place", () => {
+    const p = (rank: number, run: RunEffect | null) => effectLine({ kind: "today", rank, players: 50, run });
+    const run = { status: "counted", score: 900, previousBest: 800, previousRank: 12 };
+    expect(p(9, run)).toEqual({ text: "3 places up from your last best", up: 3 });
+    expect(p(11, run)!.text).toBe("1 place up from your last best");
+    expect(p(12, run)).toEqual({ text: "New best, 100 more than before", up: 0 });
+    expect(p(12, { ...run, score: 500 })).toEqual({ text: "This run: 500. Your best, 800, still holds your place", up: 0 });
+    expect(p(12, { ...run, previousBest: null, previousRank: null })).toBeNull();
+    expect(p(12, { ...run, status: "review" })).toBeNull();
+    expect(p(12, null)).toBeNull();
   });
 });
 

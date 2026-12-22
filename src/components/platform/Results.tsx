@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { GemForge } from "@/components/gem/GemForge";
 import { usePhone } from "@/components/mobile/usePhone";
 import { RankView, type RankVariant } from "@/components/results/RankView";
-import { usePlacement } from "@/components/results/usePlacement";
+import { type RankedRun, usePlacement } from "@/components/results/usePlacement";
 import { RateGame } from "@/components/rating/RateGame";
 import { Button } from "@/components/ui/Button";
 import { AchievementBadge, Flame } from "@/components/ui/Glyphs";
@@ -20,6 +20,8 @@ import { GROUP_SIZE, leagueState, makeReference, MOVE_ZONE, TIERS } from "@/plat
 import { displayName, markSeen } from "@/platform/player";
 import { fmt, sharePattern, shareText } from "@/platform/share";
 import { sfx } from "@/platform/sfx";
+import { isInSet } from "@/platform/schedule";
+import { variantOf } from "@/platform/variant";
 import { MILESTONES, streakInfo } from "@/platform/streak";
 import { tipFor } from "@/platform/tips";
 import type { DifficultyId, GameResult, PlayableGame } from "@/platform/types";
@@ -29,16 +31,19 @@ import { betterThanPercent, friendMarks, type Placement } from "@/platform/rank"
 import { gemMoment, markSeenOnce, seenList } from "@/platform/seen";
 import { SERVER_SYNC } from "@/platform/server-sync";
 import { DuelReplay, ownTimeline } from "./DuelReplay";
+import { RangeTabs } from "./GameBoard";
+import { NameForm } from "./NameForm";
 import { ScoreCountUp } from "./ScoreCountUp";
 import { ShareSheet } from "./ShareSheet";
 import { StreakCelebration } from "./StreakCelebration";
+import rank from "@/components/results/RankView.module.css";
 import s from "./Results.module.css";
 
 const sameDifficulty = (r: GameResult, d: DifficultyId, t?: string) => (r.difficulty ?? "normal") === d && (r.theme ?? null) === (t ?? null);
 
 const GemMoment = dynamic(() => import("@/components/gem/GemMoment").then((m) => m.GemMoment), { ssr: false });
 
-export function Results({ game, result, previousBest, onAgain, variant = "crowd" }: { game: PlayableGame; result: GameResult; previousBest: number | null; onAgain: () => void; /** Which picture sits under the place (see RankView). */ variant?: RankVariant }) {
+export function Results({ game, result, previousBest, day, onAgain, onSettings, variant = "crowd" }: { game: PlayableGame; result: GameResult; previousBest: number | null; /** The day the run counts for (a puzzle number). */ day?: number; onAgain: () => void; /** Back to the start screen, for games with a difficulty or theme to pick. */ onSettings?: () => void; /** Which picture sits under the place (see RankView). */ variant?: RankVariant }) {
   const [sharing, setSharing] = useState(false);
   const results = useResults();
   const player = usePlayer();
@@ -112,7 +117,13 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [compare, result]);
   const dailyKey = useMemo(() => (result.mode === "daily" && result.puzzle !== undefined ? { gameId: result.gameId, puzzle: result.puzzle } : null), [result]);
-  const { placement, waiting } = usePlacement(dailyKey, localPlacement);
+  const ranked = useMemo<RankedRun | null>(() => {
+    if (result.mode === "ghost" || day === undefined) return null;
+    const v = variantOf(game, { difficulty: result.difficulty, theme: result.theme }) ?? "";
+    return { seed: result.seed, gameId: game.id, variant: v, puzzle: day, daily: v === "" && isInSet(day, game.id) };
+  }, [result, day, game]);
+  const { placement, day: todays, waiting, loading, range, choose, refresh, heldBack } = usePlacement(ranked, localPlacement);
+  const heldNote = heldBack === "review" ? "This score is being checked before it goes on the leaderboard." : heldBack ? "This run couldn't be verified, so it isn't on the leaderboard." : null;
   // Friends who played the same daily, from their friend codes.
   const friends = useMemo(() => (dailyKey ? friendMarks(player.friends, dailyKey.puzzle, dailyKey.gameId, result.score) : []), [dailyKey, player.friends, result.score]);
 
@@ -122,7 +133,7 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
       const d = Math.round(((result.score - compare.usual) / compare.usual) * 100);
       if (d !== 0) parts.push(`${d > 0 ? "+" : ""}${d}% on my usual`);
     }
-    if (placement?.kind === "today" && placement.players >= 20) parts.push(`better than ${betterThanPercent(placement.rank, placement.players)}% of today's players`);
+    if (todays && todays.players >= 20 && todays.score === result.score) parts.push(`better than ${betterThanPercent(todays.rank, todays.players)}% of today's players`);
     else if (compare?.league && compare.league.played >= 3) parts.push(`better than ${Math.round((100 * compare.league.beaten) / compare.league.played)}% of my league`);
     return parts.length ? parts.join(" · ") : null;
   })();
@@ -132,7 +143,7 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
   const tone = won === true || isBest || quality >= 0.9 ? "top" : won === false || quality < 0.25 ? "low" : quality >= 0.5 ? "good" : "ok";
 
   const streak = today && result.mode === "daily" ? streakInfo(results, today.puzzle) : null;
-  const firstToday = !!today && result.mode === "daily" && results.filter((r) => r.mode === "daily" && r.puzzle === today.puzzle).length === 1;
+  const firstToday = !!today && result.mode === "daily" && !result.replay && results.filter((r) => r.mode === "daily" && r.puzzle === today.puzzle).length === 1;
 
   // League effect of this daily: where you stand now, and how far it moved you (local league only:
   // the server's table has no "before").
@@ -152,7 +163,7 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
   // The Daygem: each daily adds a shard; this game finished the set if the gem is now collected.
   const isTodaysDaily = result.mode === "daily" && !!daily && result.puzzle === daily.puzzle;
   const gemEarned = useMemo(() => {
-    if (result.mode !== "daily" || !result.puzzle) return null;
+    if (result.mode !== "daily" || !result.puzzle || result.replay) return null;
     const c = collectedGems(results).find((x) => x.puzzle === result.puzzle);
     const last = results.filter((r) => r.mode === "daily" && r.puzzle === result.puzzle).every((r) => r.finishedAt <= result.finishedAt);
     return c && last ? c : null;
@@ -218,11 +229,12 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
     rows: [{ title: `${correct}/${result.rounds.length} rounds`, color: categoryColor(game.category), rounds: result.rounds, score: result.score }],
     total: result.score,
     streak: streak?.current ?? 0,
-    footer: result.mode === "daily" ? "Same puzzle for everyone today." : undefined,
+    footer: result.mode === "daily" && !result.replay ? "Same puzzle for everyone today." : undefined,
     vs,
     link,
     hook: result.ghost && won ? "Your turn. Beat my ghost." : "Can you beat me?",
-    place: placement && placement.kind !== "ghost" ? { placement, title: game.title, score: result.score } : undefined,
+    // A run below your best has no place of its own.
+    place: placement && placement.kind !== "ghost" && (placement.kind !== "today" || placement.score === result.score) ? { placement, title: game.title, score: result.score } : undefined,
   };
 
   // Finished runs of this game, this one included (for the rating card).
@@ -261,7 +273,19 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
       <div className={s.grid}>
         <div className={s.main}>
           <div className={s.hero} data-testid={result.ghost ? "duel-result" : placement?.kind === "today" ? "live-rank" : "rank-hero"} data-won={won || undefined}>
-            <RankView placement={placement} waiting={waiting} title={game.title} score={result.score} variant={variant} skip={skip} best={isBest} friends={friends} />
+            <RankView placement={placement} waiting={waiting} title={game.title} score={result.score} variant={variant} skip={skip} best={isBest} friends={friends}
+              note={heldNote}
+              tabs={
+                <div className={rank.tabs} data-busy={loading || undefined}>
+                  <RangeTabs value={range} onChange={choose} busy={loading} />
+                </div>
+              }
+              after={
+                <div className={rank.name}>
+                  <NameForm shownAs={placement?.kind === "today" ? placement.near?.find((r) => r.you)?.name : undefined} onSaved={refresh} />
+                </div>
+              }
+            />
           </div>
 
           {result.ghost && (
@@ -408,10 +432,6 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
                   {forgeInfo!.nextNo} of {forgeInfo!.total}
                 </span>
               </Button>
-            ) : result.mode === "daily" ? (
-              <Button href="/daily" variant="accent" size="lg" className={s.primary}>
-                Back to today
-              </Button>
             ) : (
               <Button variant="accent" size="lg" className={s.primary} onClick={onAgain}>
                 <Icon name="play" size={12} /> {result.mode === "ghost" ? "Rematch" : "Play again"}
@@ -422,9 +442,15 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
                 <span aria-hidden>↗</span> Share
               </Button>
               {result.mode === "daily" ? (
-                <Button href={`/play/${game.id}?mode=practice`} variant="secondary" size="lg">
-                  <span aria-hidden>↻</span> Play again
-                </Button>
+                hasNext ? (
+                  <Button onClick={onAgain} variant="secondary" size="lg">
+                    <span aria-hidden>↻</span> Play again
+                  </Button>
+                ) : (
+                  <Button href="/daily" variant="secondary" size="lg">
+                    Back to today
+                  </Button>
+                )
               ) : result.mode === "ghost" ? (
                 <Button href="/daily#ghosts" variant="secondary" size="lg">
                   Other duels
@@ -440,7 +466,12 @@ export function Results({ game, result, previousBest, onAgain, variant = "crowd"
                 Back to today
               </Link>
             )}
-            {result.mode === "daily" && <span className={s.note}>Today&apos;s score is locked in. Replays are practice with new puzzles and don&apos;t change it.</span>}
+            {onSettings && (
+              <button type="button" className={s.backLink} onClick={onSettings}>
+                Change {[game.difficulties && "difficulty", game.themes && "theme"].filter(Boolean).join(" or ")}
+              </button>
+            )}
+            {result.mode === "daily" && <span className={s.note}>Play as often as you like. New puzzles each time, and your best score today counts.</span>}
           </div>
 
           <div className={s.rateWrap}>

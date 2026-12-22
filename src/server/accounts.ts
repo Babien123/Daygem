@@ -19,13 +19,13 @@ export function providers() {
 
 /**
  * Moves a guest's plays and profile to the account they just signed in to. When both played the
- * same daily, the account's own attempt wins (one attempt per game and day).
+ * same daily, the guest's becomes an ordinary run (one daily per game and day); the best still counts.
  */
 export async function mergeGuestInto(db: Db, guestId: string, accountId: string) {
   if (guestId === accountId) return;
   await db.transaction(async (tx) => {
     await tx.execute(sql`
-      delete from attempt g
+      update attempt g set mode = 'practice'
       where g.user_id = ${guestId} and g.mode = 'daily'
         and exists (select 1 from attempt a where a.user_id = ${accountId} and a.mode = 'daily' and a.game_id = g.game_id and a.puzzle = g.puzzle)`);
     await tx.update(attempt).set({ userId: accountId }).where(eq(attempt.userId, guestId));
@@ -103,13 +103,24 @@ export async function deleteAccount(db: Db, userId: string) {
   await db.delete(user).where(eq(user.id, userId));
 }
 
-/** Daily results kept on the server, so a second device can show your history after signing in. */
+/**
+ * Daily results kept on the server, so a second device can show your history after signing in: for
+ * each daily you played, your best run of that game that day.
+ */
 export async function myHistory(db: Db, userId: string) {
   return db
-    .select({ gameId: attempt.gameId, puzzle: attempt.puzzle, score: attempt.score, durationMs: attempt.durationMs, rounds: attempt.rounds, finishedAt: attempt.finishedAt, status: attempt.status })
+    .selectDistinctOn([attempt.puzzle, attempt.gameId], { gameId: attempt.gameId, puzzle: attempt.puzzle, score: attempt.score, durationMs: attempt.durationMs, rounds: attempt.rounds, finishedAt: attempt.finishedAt, status: attempt.status })
     .from(attempt)
-    .where(and(eq(attempt.userId, userId), eq(attempt.mode, "daily"), sql`${attempt.status} in ('counted', 'flagged', 'imported')`))
-    .orderBy(sql`${attempt.puzzle} desc`)
+    .where(
+      and(
+        eq(attempt.userId, userId),
+        sql`${attempt.score} is not null`,
+        sql`((${attempt.mode} = 'daily' and ${attempt.status} in ('counted', 'flagged', 'imported'))
+          or (${attempt.mode} = 'practice' and ${attempt.status} = 'counted' and ${attempt.variant} = ''
+              and exists (select 1 from attempt d where d.user_id = ${userId} and d.mode = 'daily' and d.score is not null and d.game_id = ${attempt.gameId} and d.puzzle = ${attempt.puzzle})))`,
+      ),
+    )
+    .orderBy(sql`${attempt.puzzle} desc`, attempt.gameId, sql`${attempt.score} desc`)
     .limit(1000);
 }
 

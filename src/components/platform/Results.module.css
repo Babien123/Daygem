@@ -49,6 +49,8 @@
 .main, .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 /* Phones: one column, and the round-by-round squares drop below the buttons so the way forward is on screen. */
 @media (max-width: 899px) {
+  /* A flex column, so the main button can stick above the tab bar while the leaderboard scrolls behind it. */
+  .grid { display: flex; flex-direction: column; }
   .main, .side { display: contents; }
   .pattern { order: 2; }
   .lines:has(> :nth-child(2)) em { display: none; }
@@ -147,7 +149,7 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
 .of { margin-left: 4px; font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.6; }
 .secondary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .secondary > * { height: 48px; border-radius: 14px; font-size: 15.5px; }
-.backLink { align-self: center; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-size: 14.5px; color: var(--text-2); }
+.backLink { border: 0; background: none; font-family: inherit; cursor: pointer; align-self: center; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-size: 14.5px; color: var(--text-2); }
 .backLink:hover { color: var(--text-1); }
 .note { font-size: var(--text-xs); color: var(--text-3); text-align: center; text-wrap: balance; }
 
@@ -200,3 +202,9 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
 /* ---------- Rate this game: after the buttons, so it never pushes the way forward down ---------- */
 .rateWrap { width: 100%; }
 @media (max-width: 899px) { .rateWrap { order: 1; } }
+
+/* Phones: the main button stays in reach at the bottom while the leaderboard scrolls behind it. */
+@media (max-width: 899px) {
+  .actions { display: contents; }
+  .primary { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 5; flex: none; box-shadow: 0 0 0 8px color-mix(in srgb, var(--surface-0) 78%, transparent), 0 14px 30px -8px #000; }
+}

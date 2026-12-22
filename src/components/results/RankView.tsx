@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { friendsLine, gapAbove, ordinal, placementText, type FriendMark, type Placement } from "@/platform/rank";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { effectLine, friendsLine, gapAbove, ordinal, placementText, type FriendMark, type Placement } from "@/platform/rank";
 import { buzz, sfx } from "@/platform/sfx";
 import { CrowdCurve } from "./CrowdCurve";
 import { NeighbourRows } from "./NeighbourRows";
@@ -9,17 +9,17 @@ import { RollingRank } from "./RollingRank";
 import s from "./RankView.module.css";
 
 /**
- * Which picture goes under the place. The words on top are shared; only this part is swapped, so a
- * new concept is one more variant here.
- *   crowd       everyone's scores as a curve with your needle (falls back to the rows for a small field)
- *   neighbours  the rows right around you
+ * What goes under the place. The rows right around you always show; this picks what follows them.
+ *   crowd       everyone's scores as a curve with your needle (needs a big enough field)
+ *   neighbours  nothing more
  */
 export type RankVariant = "crowd" | "neighbours";
 
 /**
  * The hero of the results screen: your place, in words anyone understands.
  *   YOUR PLACE TODAY / 12th place / out of 248 players who played Outline today / Top 5% · 3,412 runs played today
- * Built from shared pieces (rolling place, crowd curve, neighbour rows).
+ * then the board itself: five players above you, you, five below. Built from shared pieces (rolling
+ * place, neighbour rows, crowd curve).
  */
 export function RankView({
   placement,
@@ -31,6 +31,9 @@ export function RankView({
   delayMs = 600,
   best = false,
   friends = [],
+  tabs,
+  note,
+  after,
 }: {
   placement: Placement | null;
   /** Still asking the server: hold the space, show nothing made up. */
@@ -44,6 +47,12 @@ export function RankView({
   best?: boolean;
   /** Friends who played the same daily (from their friend codes). */
   friends?: readonly FriendMark[];
+  /** The period control (today, week, month, all time), over the rows. */
+  tabs?: ReactNode;
+  /** A line about this run instead of its effect on the place (e.g. it is being checked). */
+  note?: string | null;
+  /** Under the rows (the name form). */
+  after?: ReactNode;
 }) {
   // The place is revealed a beat after the screen opens (or as soon as a late answer arrives).
   const [go, setGo] = useState(false);
@@ -56,7 +65,7 @@ export function RankView({
     return () => window.clearTimeout(id);
   }, [delayMs, skip]);
   const [landed, setLanded] = useState(false);
-  const key = placement ? `${placement.kind}:${"rank" in placement ? placement.rank : ""}` : "";
+  const key = placement ? `${placement.kind}:${"range" in placement ? placement.range : ""}:${"rank" in placement ? placement.rank : ""}` : "";
   useEffect(() => setLanded(false), [key]);
   const onLand = useCallback(() => {
     setLanded(true);
@@ -75,9 +84,10 @@ export function RankView({
             <div className={`${s.headline} ${s.ghostline}`} aria-hidden>
               <span className="skeleton" />
             </div>
-            <p className={s.sub}>Finding your place among today&apos;s players…</p>
+            <p className={s.sub}>Finding your place on the leaderboard…</p>
           </>
         )}
+        {!waiting && note && <p className={s.effect}>{note}</p>}
         {!waiting && <Friends friends={friends} score={score} />}
       </section>
     );
@@ -86,9 +96,12 @@ export function RankView({
   const text = placementText(placement, title);
   const today = placement.kind === "today" ? placement : null;
   const near = today?.near ?? [];
-  const gap = gapAbove(near, score);
+  // The place belongs to your best score; this run may be a lower one.
+  const mine = today?.score ?? score;
+  const gap = gapAbove(near, mine);
+  const effect = today && !note ? effectLine(today) : null;
   const showCurve = variant === "crowd" && text.crowd && !!today?.dist;
-  const showRows = !showCurve && near.length > 1;
+  const showRows = near.length > 0;
   const rolls = text.rank !== null && text.from !== null;
   const settled = landed || !rolls;
   const shimmer = settled && (text.tier === "gold" || text.tier === "top" || best);
@@ -123,13 +136,21 @@ export function RankView({
           {text.pill}
         </div>
       )}
-      {showCurve && <CrowdCurve dist={today!.dist!} score={score} rank={today!.rank} median={today!.median} best={today!.best} friends={friends} />}
-      {showRows && <NeighbourRows rows={near} />}
+      {(note || effect) && (
+        <p className={s.effect} data-up={(effect && effect.up > 0) || undefined} data-testid="run-effect">
+          {effect && effect.up > 0 && <span aria-hidden>▲ </span>}
+          {note ?? effect!.text}
+        </p>
+      )}
+      {today && tabs}
       {gap && (
         <p className={s.gap} data-testid="place-gap">
           <b className="num">{gap.points.toLocaleString("en-US")}</b> {gap.points === 1 ? "pt" : "pts"} behind {ordinal(gap.rank)}
         </p>
       )}
+      {showRows && <NeighbourRows key={today!.range} rows={near} leader={today!.leader} />}
+      {today && after}
+      {showCurve && <CrowdCurve dist={today!.dist!} score={mine} rank={today!.rank} median={today!.median} best={today!.best} friends={friends} />}
       <Friends friends={friends} score={score} />
     </section>
   );

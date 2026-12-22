@@ -16,10 +16,10 @@ export default function PrivacyPage() {
         <h2>What we store</h2>
         <ul>
           <li>
-            <b>A guest account</b>, made the first time you play: a random id kept in a cookie, so your results count on the leaderboards.
+            <b>A guest account</b>, made the first time you open a game or a leaderboard: a random id kept in a cookie, so your results count on the leaderboards.
           </li>
           <li>
-            <b>Your plays</b>: game, day, score, how long it took, and how each round went. Practice runs are stored too, so we can see which games people enjoy.
+            <b>Your plays</b>: game, day, score, how long it took, and how each round went. Your best score in each game shows on its public leaderboard, under the name you picked or a random &ldquo;Player&rdquo; name.
           </li>
           <li>
             <b>The name you pick</b>, if you pick one. Everyone can see it on the leaderboards.
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
             <b>If you save your progress</b>: your email address, or your Google account&apos;s email and name. We never post anything on your behalf.
           </li>
           <li>
-            <b>On your device</b> (local storage): your results, settings, friends and private leagues. This never leaves your device, except your name and daily results as
+            <b>On your device</b> (local storage): your results, settings, friends and private leagues. This never leaves your device, except your name and your plays as
             described above.
           </li>
         </ul>

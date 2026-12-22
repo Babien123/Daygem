@@ -25,9 +25,9 @@ export async function goToASimpleDailyDay(page: Page): Promise<{ day: Date; game
 }
 
 /** Plays a whole daily run of Landmass or Outline (from the intro) to the results screen. */
-export async function playSimpleDaily(page: Page, game: SimpleDaily) {
+export async function playSimpleDaily(page: Page, game: SimpleDaily, { again = false } = {}) {
   await page.goto(`/play/${game}?mode=daily`);
-  await page.getByRole("button", { name: "Play daily challenge" }).click();
+  await page.getByRole("button", { name: again ? "Play again" : "Play daily challenge" }).click();
   const rounds = game === "landmass" ? 7 : 8;
   for (let r = 1; r <= rounds; r++) {
     await expect(page.getByTestId("round")).toHaveText(new RegExp(`^${r} /`));

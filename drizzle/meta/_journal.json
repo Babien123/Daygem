@@ -50,6 +50,13 @@
       "when": 1797894997151,
       "tag": "0006_favorites",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797896854075,
+      "tag": "0007_best_scores",
+      "breakpoints": true
     }
   ]
 }

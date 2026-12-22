@@ -79,11 +79,11 @@ describe("pageOf", () => {
 });
 
 describe("the crowd on the results screen", () => {
-  it("neighbours: you with two rows on each side, clipped at the ends", () => {
-    const ranked = rank(Array.from({ length: 9 }, (_, i) => ({ userId: `u${i}`, score: 900 - i * 10 })));
-    expect(neighbours(ranked, "u4").map((r) => r.userId)).toEqual(["u2", "u3", "u4", "u5", "u6"]);
-    expect(neighbours(ranked, "u0").map((r) => r.userId)).toEqual(["u0", "u1", "u2"]);
-    expect(neighbours(ranked, "u8").map((r) => r.userId)).toEqual(["u6", "u7", "u8"]);
+  it("neighbours: you with up to five rows on each side, clipped at the ends", () => {
+    const ranked = rank(Array.from({ length: 15 }, (_, i) => ({ userId: `u${i}`, score: 900 - i * 10 })));
+    expect(neighbours(ranked, "u7").map((r) => r.userId)).toEqual(["u2", "u3", "u4", "u5", "u6", "u7", "u8", "u9", "u10", "u11", "u12"]);
+    expect(neighbours(ranked, "u0").map((r) => r.userId)).toEqual(["u0", "u1", "u2", "u3", "u4", "u5"]);
+    expect(neighbours(ranked, "u14").map((r) => r.userId)).toEqual(["u9", "u10", "u11", "u12", "u13", "u14"]);
     expect(neighbours(ranked, "nobody")).toEqual([]);
     expect(neighbours(ranked, null)).toEqual([]);
   });
