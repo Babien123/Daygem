@@ -223,6 +223,7 @@ export function ConsoleHome() {
               }}
             >
               <Poster id={it.game.id} eager fill />
+              <span className={s.sheen} aria-hidden />
               {it.group === "today" && (
                 <span className={s.tag}>
                   {it.done ? (

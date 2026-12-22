@@ -1,12 +1,12 @@
 .badge {
   display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px;
   font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1;
-  color: #f4f0ff;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 92%, #fff), var(--accent));
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16) inset, 0 6px 16px -6px color-mix(in oklab, var(--accent) 80%, transparent);
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 6px 16px -6px rgba(255, 255, 255, 0.6);
   pointer-events: none;
 }
 /* Over the top-left corner of a game card's art. */
-.badge[data-placement="card"] { position: absolute; z-index: 2; top: calc(var(--space-2) + 8px); left: calc(var(--space-2) + 8px); }
+.badge[data-placement="card"] { position: absolute; z-index: 2; top: 12px; left: 12px; }
 /* On a phone shelf tile in Explore (the tile is position: relative). */
 .badge[data-placement="tile"] { position: absolute; z-index: 2; top: 6px; left: 6px; height: 18px; padding: 0 7px; font-size: 10px; }
