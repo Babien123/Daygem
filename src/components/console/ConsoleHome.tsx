@@ -20,7 +20,9 @@ import { bestScore } from "@/platform/results-store";
 import { hasSeen } from "@/platform/seen";
 import type { PlayableGame } from "@/platform/types";
 import { useDaily } from "@/platform/useDaily";
+import { PlaceBadge } from "./PlaceBadge";
 import { Poster } from "./Poster";
+import { PosterLink } from "./PosterLink";
 import { useAmbient } from "./ambient";
 import { CIcon } from "./icons";
 import s from "./ConsoleHome.module.css";
@@ -206,12 +208,14 @@ export function ConsoleHome() {
         {items.map((it) => {
           const on = it === focus;
           return (
-            <Link
+            <PosterLink
               key={it.game.id}
+              gameId={it.game.id}
               href={hrefOf(it)}
               className={s.slide}
               data-game={it.game.id}
               data-focus={on || undefined}
+              data-todo={(it.group === "today" && !it.done) || undefined}
               aria-label={on ? `Play ${it.game.title}` : it.game.title}
               tabIndex={on ? 0 : -1}
               onClick={(e) => {
@@ -224,6 +228,7 @@ export function ConsoleHome() {
             >
               <Poster id={it.game.id} eager fill />
               <span className={s.sheen} aria-hidden />
+              {it.group !== "today" && <PlaceBadge gameId={it.game.id} />}
               {it.group === "today" && (
                 <span className={s.tag}>
                   {it.done ? (
@@ -235,7 +240,7 @@ export function ConsoleHome() {
                   )}
                 </span>
               )}
-            </Link>
+            </PosterLink>
           );
         })}
       </div>
@@ -248,6 +253,7 @@ export function ConsoleHome() {
               {list.map((it) => (
                 <button key={it.game.id} type="button" className={s.tile} data-sel={it === focus || undefined} onClick={() => pick(it.game.id)} aria-label={it.game.title} aria-pressed={it === focus}>
                   <Poster id={it.game.id} fill />
+                  {!it.slot && <PlaceBadge gameId={it.game.id} small />}
                   {it.slot && <span className={s.num}>{it.slot}</span>}
                   {it.done && (
                     <span className={s.done}>
@@ -290,10 +296,10 @@ export function ConsoleHome() {
       </div>
 
       <div className={s.actions}>
-        <Link href={hrefOf(focus)} className={s.play} data-testid="home-play">
+        <PosterLink gameId={g.id} from={() => stage.current?.querySelector("[data-focus]") ?? null} href={hrefOf(focus)} className={s.play} data-testid="home-play">
           <CIcon name={focus.done ? "again" : "play"} size={22} />
           {focus.done ? "Play again" : "Play"}
-        </Link>
+        </PosterLink>
         {ready ? (
           <button type="button" className={s.gem} data-testid="home-gem" data-ready data-gem={gem.id} data-collected onClick={() => setMoment(true)} style={{ ["--glow" as string]: gem.glow }}>
             <GemImage gem={gem} shards={3} size={40} />

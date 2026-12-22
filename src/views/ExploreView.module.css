@@ -30,12 +30,10 @@
 .shelfHead a:hover { color: #fff; }
 .row {
   display: grid; grid-auto-flow: column; grid-auto-columns: 168px; gap: 14px;
-  overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+  overflow-x: auto; scrollbar-width: none;
   margin: 0 calc(clamp(16px, 4vw, 56px) * -1); padding: 8px clamp(16px, 4vw, 56px) 14px;
-  scroll-padding: 0 clamp(16px, 4vw, 56px);
 }
 .row::-webkit-scrollbar { display: none; }
-.row > * { scroll-snap-align: start; }
 
 /* The wall: every game as a poster. */
 .wallHead { margin: 8px 0 14px; }

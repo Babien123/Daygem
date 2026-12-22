@@ -1,5 +1,7 @@
-import Link from "next/link";
+import { InView } from "@/components/console/InView";
+import { PlaceBadge } from "@/components/console/PlaceBadge";
 import { Poster } from "@/components/console/Poster";
+import { PosterLink } from "@/components/console/PosterLink";
 import { StarPill } from "@/components/rating/StarPill";
 import { categoryById } from "@/platform/categories";
 import type { CatalogGame } from "@/platform/types";
@@ -17,7 +19,9 @@ export function GameCard({ game, showBest = false, eager = false }: { game: Cata
   const body = (
     <>
       <Poster id={game.id} fill eager={eager} />
+      <span className={s.sheen} aria-hidden />
       {live && <NewBadge gameId={game.id} />}
+      {live && <PlaceBadge gameId={game.id} />}
       <span className={s.label}>
         <b className={s.title}>
           <span>{game.title}</span>
@@ -32,12 +36,12 @@ export function GameCard({ game, showBest = false, eager = false }: { game: Cata
   );
   // The heart is a sibling of the link: a button can't sit inside one.
   return live ? (
-    <div className={s.wrap}>
-      <Link href={`/play/${game.id}?mode=practice`} className={s.card} data-live title={game.tagline}>
+    <InView className={s.wrap}>
+      <PosterLink gameId={game.id} href={`/play/${game.id}?mode=practice`} className={s.card} data-live title={game.tagline}>
         {body}
-      </Link>
+      </PosterLink>
       <FavoriteButton gameId={game.id} title={game.title} />
-    </div>
+    </InView>
   ) : (
     <div className={s.wrap}>
       <div className={s.card} aria-disabled>

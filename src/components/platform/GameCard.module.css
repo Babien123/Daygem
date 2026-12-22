@@ -28,15 +28,27 @@
 .best b { color: #fff; font-weight: 600; }
 .best[data-empty], .best:empty { display: none; }
 
-/* A pointer makes the poster lean towards you and a band of light cross it. Only the one under the pointer moves. */
+/*
+ * Motion, only for covers on screen (data-in comes from InView): a cover rises in as it enters, and a
+ * band of light crosses it once. With a pointer, the one under it also leans towards you.
+ */
+.sheen { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: 20px; pointer-events: none; }
+.sheen::before {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: -70%; width: 50%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0));
+  transform: skewX(-14deg); opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wrap[data-in] { animation: enter 520ms var(--ease-out) both; }
+  .wrap[data-in] .sheen::before { animation: sweep 1100ms var(--ease-out) 180ms both; }
+  @keyframes enter { from { opacity: 0.25; transform: translateY(16px) scale(0.96); } }
+  @keyframes sweep { 0% { left: -70%; opacity: 1; } 99% { left: 130%; opacity: 1; } 100% { left: 130%; opacity: 0; } }
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .card[data-live]:hover { transform: translateY(-6px) scale(1.025); }
-  .card[data-live]::after {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
-    background: linear-gradient(105deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0) 62%);
-    background-size: 260% 100%; background-position: 130% 0; opacity: 0;
-  }
-  .card[data-live]:hover::after { opacity: 1; background-position: -40% 0; transition: background-position 900ms var(--ease-out), opacity 200ms; }
+  .card[data-live]:hover { transform: translateY(-6px) scale(1.03); }
+  .card[data-live] :global(img) { transition: transform 600ms var(--ease-out); }
+  .card[data-live]:hover :global(img) { transform: scale(1.07); }
+  .card[data-live]:hover .sheen::before { animation: sweep 900ms var(--ease-out) both; }
 }
 
 @media (max-width: 760px) {
