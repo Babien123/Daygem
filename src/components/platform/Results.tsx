@@ -439,7 +439,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
               {result.mode === "daily" ? (
                 hasNext ? (
                   <Button onClick={onAgain} variant="secondary" size="lg">
-                    <CIcon name="again" size={18} /> Play {game.title} again
+                    <CIcon name="again" size={18} /> Play again
                   </Button>
                 ) : (
                   <Button href="/" variant="secondary" size="lg">

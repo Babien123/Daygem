@@ -1,20 +1,30 @@
 import { expect, test } from "@playwright/test";
 
-/** The Games, League, Ranks and You tabs on a phone: everything fits the screen's width. */
+/** Games and the pages under You (Profile, League, Ranks): everything fits the screen's width. */
 
 const fits = (page: import("@playwright/test").Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test("phone: Games starts with Trending on big cards (the best picks until there are plays)", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "phone layout");
+test("Games starts with a Trending shelf of posters (the best picks until there are plays)", async ({ page }) => {
   await page.goto("/explore");
   const picks = page.getByTestId("explore-trending");
   await expect(picks).toBeVisible();
-  await expect(picks.locator("a[href^='/play/']")).toHaveCount(8);
-  await expect(picks.getByRole("link", { name: /Trending/ })).toHaveAttribute("href", "/explore?category=trending");
+  await expect(picks.locator("a[href^='/play/']")).toHaveCount(12);
+  await expect(picks.getByRole("link", { name: "See all" })).toHaveAttribute("href", "/explore?category=trending");
   // With no play counts yet: the four strongest categories, plus Freehand.
-  await expect(picks.getByRole("link", { name: /Outline/ })).toHaveAttribute("href", "/play/outline?mode=practice");
-  await expect(picks.getByRole("link", { name: /Freehand/ })).toBeVisible();
+  await expect(picks.locator('a[href="/play/outline?mode=practice"]')).toBeVisible();
+  await expect(picks.locator('a[href="/play/freehand?mode=practice"]')).toHaveCount(1);
   expect(await fits(page)).toBe(true);
+});
+
+test("You has a switch between Profile, League and Ranks", async ({ page }) => {
+  await page.goto("/profile");
+  const tabs = page.getByTestId("you-tabs");
+  await expect(tabs.getByRole("link", { name: "Profile" })).toHaveAttribute("aria-current", "page");
+  await tabs.getByRole("link", { name: "League" }).click();
+  await expect(page).toHaveURL(/\/leagues$/);
+  await expect(page.getByTestId("you-tabs").getByRole("link", { name: "League" })).toHaveAttribute("aria-current", "page");
+  await page.getByTestId("you-tabs").getByRole("link", { name: "Ranks" }).click();
+  await expect(page).toHaveURL(/\/leaderboards$/);
 });
 
 test("phone: the league table fits without sideways scrolling and shows today and the total", async ({ page, isMobile }) => {
@@ -40,14 +50,6 @@ test("phone: Ranks and You fit the screen", async ({ page, isMobile }) => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await fits(page), path).toBe(true);
   }
-});
-
-test("the home library row shows the eight chosen games", async ({ page, isMobile }) => {
-  test.skip(isMobile, "the library row is the wide layout");
-  await page.goto("/");
-  const row = page.locator("section", { has: page.getByRole("heading", { name: "Play anything, any time" }) });
-  for (const title of ["Outline", "Pop", "Afterimage", "Tint", "Shape Rush", "Freehand", "Odd Tile", "Warmer"]) await expect(row.getByRole("heading", { name: title, exact: true })).toBeVisible();
-  for (const title of ["Thread", "Quartets", "Crowns", "Stack"]) await expect(row.getByRole("heading", { name: title, exact: true })).toHaveCount(0);
 });
 
 test("phone: You opens on a player card, with shelves to swipe instead of a long column", async ({ page, isMobile }) => {

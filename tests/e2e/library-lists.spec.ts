@@ -34,7 +34,7 @@ test("Trending lists the games played most lately, then the picks", async ({ pag
   await expect(cards.nth(2)).toHaveAttribute("href", "/play/outline?mode=practice");
 });
 
-test("hearting a game puts it in Favorites, and un-hearting takes it out", async ({ page, isMobile }) => {
+test("hearting a game puts it in Favorites, and un-hearting takes it out", async ({ page }) => {
   await page.goto("/explore?category=geography");
   await expect(page.getByTestId("chip-favorites")).toHaveCount(0);
   const heart = page.getByTestId("fav-outline").first();
@@ -46,7 +46,7 @@ test("hearting a game puts it in Favorites, and un-hearting takes it out", async
   await expect(page.locator("a[href^='/play/'][data-live]")).toHaveCount(1);
   // It shows on the library's front page too.
   await page.goto("/explore");
-  await expect(page.getByTestId(isMobile ? "explore-favorites" : "explore-favorites-row")).toContainText("Outline");
+  await expect(page.getByTestId("explore-favorites")).toContainText("Outline");
   // The intro has the heart too, and it's the same favourite.
   await page.goto("/play/outline?mode=practice");
   const intro = page.getByTestId("fav-outline");
@@ -56,11 +56,11 @@ test("hearting a game puts it in Favorites, and un-hearting takes it out", async
   await expect(page.getByText("No favorites yet")).toBeVisible();
 });
 
-test("Continue playing shows the games played on this device, latest first", async ({ page, isMobile }) => {
+test("Continue playing shows the games played on this device, latest first", async ({ page }) => {
   const t = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
   await seed(page, { results: [{ gameId: "echo", finishedAt: t(5) }, { gameId: "flags", finishedAt: t(1) }, { gameId: "echo", finishedAt: t(9) }] });
   await page.goto("/explore");
-  const shelf = page.getByTestId(isMobile ? "explore-recent" : "explore-recent-row");
+  const shelf = page.getByTestId("explore-recent");
   await expect(shelf).toBeVisible();
   const links = shelf.locator("a[href^='/play/']");
   await expect(links).toHaveCount(2);

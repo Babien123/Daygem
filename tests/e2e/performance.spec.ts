@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Covers are pre-rendered images (scripts/build-covers.mjs), so pages showing many games
+// Posters are pre-rendered images (scripts/build-covers.mjs), so pages showing many games
 // don't download a JavaScript file per cover.
 test("explore shows every cover as an image, without loading cover code", async ({ page }) => {
   const scripts: string[] = [];
@@ -8,8 +8,7 @@ test("explore shows every cover as an image, without loading cover code", async 
     if (r.resourceType() === "script") scripts.push(r.url());
   });
   await page.goto("/explore");
-  // Phones get shelves and wider screens a grid; only one of them is shown.
-  const covers = page.locator('img[src^="/covers/"]:visible');
+  const covers = page.locator('img[src^="/posters/"]:visible');
   await expect(covers.first()).toBeVisible();
   expect(await covers.count()).toBeGreaterThan(40);
   // The first cover really loads and is an SVG drawing.

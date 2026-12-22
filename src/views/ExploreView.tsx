@@ -45,7 +45,8 @@ export function ExploreView({ category }: { category?: string }) {
   const q = query.trim().toLowerCase();
   const matches = (g: CatalogGame) => g.title.toLowerCase().includes(q) || categoryById(g.category).label.toLowerCase().includes(q) || g.tagline.toLowerCase().includes(q);
   const games = q
-    ? sortByPlays(CATALOG.filter(matches), counts)
+    ? // A name that matches comes before a category or description that does.
+      [...sortByPlays(CATALOG.filter((g) => g.title.toLowerCase().includes(q)), counts), ...sortByPlays(CATALOG.filter((g) => matches(g) && !g.title.toLowerCase().includes(q)), counts)]
     : list === "trending"
       ? trending
       : list === "favorites"

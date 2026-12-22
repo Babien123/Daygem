@@ -2,27 +2,26 @@ import { expect, test } from "@playwright/test";
 
 const SHOTS = process.env.SHOTS ? "scratch/shots" : null;
 
-test("desktop sidebar lists every category with its game count", async ({ page, isMobile }) => {
-  test.skip(isMobile, "The sidebar is desktop only; phones get chips.");
-  await page.goto("/");
-  const side = page.getByRole("navigation", { name: "Browse by category" });
-  await expect(side.locator("a")).toHaveCount(13);
-  await side.getByRole("link", { name: /Strategy/ }).click();
-  await expect(page).toHaveURL(/\/categories\/strategy$/);
-  await expect(side.getByRole("link", { name: /Strategy/ })).toHaveAttribute("aria-current", "page");
+test("Games lists every category as a chip, and a chip filters the wall", async ({ page }) => {
+  await page.goto("/explore");
+  const nav = page.getByRole("navigation", { name: "Categories" });
+  await expect(nav.locator('a[href^="/explore?category="]:not([data-testid])')).toHaveCount(13);
+  await nav.getByRole("link", { name: /Strategy/ }).click();
+  await expect(page).toHaveURL(/category=strategy$/);
+  await expect(page.getByTestId("games-wall").locator("a[data-live]").first()).toBeVisible();
+  // No sideways scrolling: the chips scroll inside their own row.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test("phone home has a Free play grid with every category", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "Phones only; desktop has the sidebar.");
-  await page.goto("/");
-  const grid = page.getByTestId("free-play");
-  await grid.scrollIntoViewIfNeeded();
-  await expect(grid.locator('a[href^="/categories/"]')).toHaveCount(13);
-  await expect(grid.getByRole("button", { name: /Surprise me/ })).toBeVisible();
-  if (SHOTS) await grid.screenshot({ path: `${SHOTS}/home-free-play-mobile.png` });
-  await grid.getByRole("link", { name: /Strategy/ }).click();
-  await expect(page).toHaveURL(/\/categories\/strategy$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Strategy" })).toBeVisible();
+test("Games search narrows the wall by name", async ({ page }) => {
+  await page.goto("/explore");
+  await page.getByTestId("games-search").fill("outl");
+  const cards = page.getByTestId("games-wall").locator("a[data-live]");
+  // A name that matches comes first; descriptions that mention it follow.
+  await expect(cards.first()).toHaveAttribute("href", "/play/outline?mode=practice");
+  expect(await cards.count()).toBeLessThan(10);
+  await page.getByTestId("games-search").fill("zzzz");
+  await expect(page.getByText('No game matches "zzzz".')).toBeVisible();
 });
 
 test("Explore puts the chosen category first and makes it glow", async ({ page }) => {
@@ -31,7 +30,7 @@ test("Explore puts the chosen category first and makes it glow", async ({ page }
   const first = nav.locator("a").first();
   await expect(first).toContainText("Strategy");
   await expect(first).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("link", { name: /Open the Strategy page/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "About Strategy" })).toBeVisible();
 });
 
 test("a category page has a hero, its games and the other categories", async ({ page, isMobile }) => {
