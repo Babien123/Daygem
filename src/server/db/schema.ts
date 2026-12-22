@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigserial, boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 /*
  * Daygem's database. The first four tables are Better Auth's (names and columns as it expects);
@@ -200,3 +200,33 @@ export const gameRating = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.gameId] }), index("game_rating_game").on(t.gameId)],
 );
+
+/**
+ * Visitor counting for /admin/visitors: one row per page opened, game started or game finished.
+ * Never linked to a player. `visitor` is a hash of address + browser with a random salt that is thrown
+ * away after the day, so it can't be traced back or followed from one day to the next (server/visits.ts).
+ */
+export const visitEvent = pgTable(
+  "visit_event",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    visitor: text("visitor").notNull(),
+    /** "phone", "tablet" or "computer". */
+    device: text("device").notNull(),
+    /** "view", "start" (pressed Play) or "finish". */
+    kind: text("kind").notNull(),
+    /** First part of the path: "home", "daily", "explore", "play"... */
+    page: text("page").notNull(),
+    gameId: text("game_id"),
+    /** Where the visit came from, on its first page only: "TikTok", "google.com"... */
+    source: text("source"),
+  },
+  (t) => [index("visit_event_at").on(t.at), index("visit_event_visitor").on(t.visitor, t.at)],
+);
+
+/** Today's salt for the hash above. Yesterday's is deleted when a new day starts. */
+export const visitSalt = pgTable("visit_salt", {
+  day: text("day").primaryKey(),
+  salt: text("salt").notNull(),
+});
