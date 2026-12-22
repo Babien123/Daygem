@@ -205,7 +205,7 @@ export function ConsoleHome() {
       <LeagueMoveNotice />
 
       <div className={s.stage} ref={stage} aria-label="Games" role="group">
-        {items.map((it) => {
+        {items.map((it, i) => {
           const on = it === focus;
           return (
             <PosterLink
@@ -226,7 +226,8 @@ export function ConsoleHome() {
                 }
               }}
             >
-              <Poster id={it.game.id} eager fill />
+              {/* The cover in focus loads first; its neighbours right after; the rest when they come near. */}
+              <Poster id={it.game.id} priority={on} eager={Math.abs(i - focusIndex) <= 1} fill />
               <span className={s.sheen} aria-hidden />
               {it.group !== "today" && <PlaceBadge gameId={it.game.id} />}
               {it.group === "today" && (

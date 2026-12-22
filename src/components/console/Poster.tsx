@@ -10,11 +10,11 @@ export const posterSrc = (gameId: string) => `/posters/${gameId}.svg${VERSION ? 
  * The tall art tile of a game: the poster with a glass edge. Fills its parent's width at 3:4 unless
  * `fill` is set, in which case it takes the parent's box. Decorative: the name sits beside or on it.
  */
-export function Poster({ id, eager, fill, className }: { id: string; eager?: boolean; fill?: boolean; className?: string }) {
+export function Poster({ id, eager, fill, className, priority }: { id: string; eager?: boolean; fill?: boolean; className?: string; /** The page's main picture: fetched before the others. */ priority?: boolean }) {
   return (
     <span className={`${s.poster}${className ? ` ${className}` : ""}`} data-fill={fill || undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element -- static SVG, nothing to optimise */}
-      <img src={posterSrc(id)} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} />
+      <img src={posterSrc(id)} alt="" loading={eager || priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding="async" draggable={false} />
     </span>
   );
 }
