@@ -11,12 +11,11 @@ test("explore shows every cover as an image, without loading cover code", async 
   const covers = page.locator('img[src^="/posters/"]:visible');
   await expect(covers.first()).toBeVisible();
   expect(await covers.count()).toBeGreaterThan(40);
-  // The first cover really loads and is an SVG drawing.
+  // The first cover really loads and is a picture rendered at build (a phone draws it far faster than an SVG).
   const src = await covers.first().getAttribute("src");
   const res = await page.request.get(src!);
   expect(res.status()).toBe(200);
-  expect(res.headers()["content-type"]).toContain("image/svg+xml");
-  expect((await res.text()).startsWith("<svg")).toBe(true);
+  expect(res.headers()["content-type"]).toContain("image/webp");
   await covers.first().evaluate((img: HTMLImageElement) => img.decode());
   expect(await covers.first().evaluate((img: HTMLImageElement) => img.naturalWidth > 0)).toBe(true);
   // Well under one script per game (it used to be ~90 on this page).

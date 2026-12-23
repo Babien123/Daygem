@@ -51,7 +51,7 @@ const minutes = (g: PlayableGame) => {
  * row of every game worth picking right now: today's three first, then what you played, then what's
  * popular. Swipe the big cover or tap a small one to change the game in focus.
  */
-export function ConsoleHome() {
+export function ConsoleHome({ guess }: { /** The server's guess at the game in focus: its cover is shown before the scripts have run. */ guess?: string }) {
   const router = useRouter();
   const daily = useDaily();
   const results = useResults();
@@ -213,7 +213,9 @@ export function ConsoleHome() {
     return (
       <div className={s.home} aria-busy>
         <div className={s.stage}>
-          <div className={`${s.slide} ${s.ghost}`} data-focus />
+          <div className={`${s.slide} ${s.ghost}`} data-focus>
+            {guess && <Poster id={guess} priority fill large />}
+          </div>
         </div>
         <div className={s.rail} />
         <div className={s.focus}>
@@ -263,7 +265,7 @@ export function ConsoleHome() {
               }}
             >
               {/* The cover in focus loads first; its neighbours right after; the rest when they come near. */}
-              <Poster id={it.game.id} priority={on} eager={Math.abs(i - focusIndex) <= 1} fill />
+              <Poster id={it.game.id} priority={on} eager={Math.abs(i - focusIndex) <= 1} fill large />
               <span className={s.sheen} aria-hidden />
               {it.group !== "today" && <PlaceBadge gameId={it.game.id} />}
               {it.group === "today" && (

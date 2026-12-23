@@ -3,8 +3,11 @@ import s from "./Poster.module.css";
 /** Changes with every deployment, so posters can be cached for good. */
 const VERSION = process.env.NEXT_PUBLIC_COVER_VERSION ?? "";
 
-/** A game's tall poster, pre-rendered by scripts/build-covers.mjs to public/posters. */
-export const posterSrc = (gameId: string) => `/posters/${gameId}.svg${VERSION ? `?v=${VERSION}` : ""}`;
+/**
+ * A game's tall poster as a picture. scripts/build-covers.mjs draws each one as SVG and renders it to
+ * public/posters in two sizes: 720 px wide ("large": the home screen, a game's own page) and 360 px.
+ */
+export const posterSrc = (gameId: string, large = false) => `/posters/${gameId}${large ? "" : ".s"}.webp${VERSION ? `?v=${VERSION}` : ""}`;
 
 /** The same poster as a tiny picture, for the blurred light behind the pages. */
 export const glowSrc = (gameId: string) => `/posters/${gameId}.glow.webp${VERSION ? `?v=${VERSION}` : ""}`;
@@ -13,11 +16,11 @@ export const glowSrc = (gameId: string) => `/posters/${gameId}.glow.webp${VERSIO
  * The tall art tile of a game: the poster with a glass edge. Fills its parent's width at 3:4 unless
  * `fill` is set, in which case it takes the parent's box. Decorative: the name sits beside or on it.
  */
-export function Poster({ id, eager, fill, className, priority }: { id: string; eager?: boolean; fill?: boolean; className?: string; /** The page's main picture: fetched before the others. */ priority?: boolean }) {
+export function Poster({ id, eager, fill, className, priority, large }: { id: string; eager?: boolean; fill?: boolean; className?: string; /** The page's main picture: fetched before the others. */ priority?: boolean; /** Shown big: the 720 px picture. */ large?: boolean }) {
   return (
     <span className={`${s.poster}${className ? ` ${className}` : ""}`} data-fill={fill || undefined}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- static SVG, nothing to optimise */}
-      <img src={posterSrc(id)} alt="" loading={eager || priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding="async" draggable={false} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered at build, nothing left to optimise */}
+      <img src={posterSrc(id, large)} alt="" width={large ? 720 : 360} height={large ? 960 : 480} loading={eager || priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding="async" draggable={false} />
     </span>
   );
 }

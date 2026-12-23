@@ -182,3 +182,10 @@
   .home { --rail-h: 98px; --rail-w: 74px; }
   .focus h1 { font-size: clamp(52px, 6vw, 84px); }
 }
+/* Before the scripts have run, the empty parts hold the room the real ones will take, so the cover that is
+   already showing (the server's guess) stays where it is when the rest comes in. */
+.home[aria-busy] .rail { box-sizing: border-box; min-height: calc(var(--rail-h) + 36px); }
+.home[aria-busy] .focus { min-height: 83px; }
+.home[aria-busy] .actions { min-height: 124px; }
+@media (max-height: 700px) and (max-width: 760px) { .home[aria-busy] .rail { min-height: calc(var(--rail-h) + 34px); } .home[aria-busy] .focus { min-height: 67px; } .home[aria-busy] .actions { min-height: 106px; } }
+@media (min-width: 761px) { .home[aria-busy] .rail { min-height: calc(var(--rail-h) + 32px); } .home[aria-busy] .focus { min-height: 0; } .home[aria-busy] .actions { min-height: 144px; } }

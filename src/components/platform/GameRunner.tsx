@@ -325,7 +325,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         <CIcon name="back" size={22} />
       </Link>
       <div className={s.introPoster} aria-hidden>
-        <Poster id={game.id} fill eager />
+        <Poster id={game.id} fill eager large />
       </div>
       <div className={s.introMain}>
         <div className={s.introHead}>

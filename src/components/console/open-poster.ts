@@ -18,7 +18,8 @@ export function openPoster(from: Element | null, gameId: string, go: () => void)
   cover.setAttribute("aria-hidden", "true");
   cover.style.cssText = `position:fixed;z-index:1000;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:22px;overflow:hidden;pointer-events:none;will-change:transform,opacity;transform-origin:0 0;background:#101117;box-shadow:0 40px 90px -20px rgba(0,0,0,.8)`;
   const img = document.createElement("img");
-  img.src = posterSrc(gameId);
+  // The picture the tapped cover already shows is in memory; the large one sharpens it as it grows.
+  img.src = posterSrc(gameId, true);
   img.alt = "";
   img.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover";
   cover.appendChild(img);

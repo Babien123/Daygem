@@ -15,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import crypto from "node:crypto";
 import { posterSvg } from "./posters/poster.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -118,16 +119,51 @@ for (const { id, category, markup } of covers) {
   fs.writeFileSync(path.join(outDir, `${id}.svg`), svg);
   bytes += svg.length;
 }
-// The light behind the pages is a blurred poster. Blurring a whole SVG costs a phone seconds per change of
-// game, so each poster also gets a tiny picture (a few hundred bytes) that is cheap to scale up and blur.
-try {
-  const sharp = (await import("sharp")).default;
-  await Promise.all(
-    covers.map(({ id }) =>
-      sharp(path.join(posterDir, `${id}.svg`)).resize(36, 48, { fit: "fill" }).webp({ quality: 70 }).toFile(path.join(posterDir, `${id}.glow.webp`)),
-    ),
-  );
-} catch (e) {
-  console.warn(`build-covers: no glow pictures (${e.message}); the pages keep their plain light`);
-}
+// Pages show the posters as pictures, not as SVG: a phone needs about a second to draw one big SVG poster
+// with its glows, and a few milliseconds for a picture. Three per poster: large (the home screen, a game's
+// own page), small (walls and shelves) and "glow", a tiny one that is blurred into the light behind the pages.
+// Rendered pictures are kept in node_modules/.cache by the SVG's hash, so only changed posters are redrawn.
+const fontDir = path.join(root, "scripts/posters/fonts");
+const cacheDir = path.join(root, "node_modules/.cache/daygem-posters");
+fs.mkdirSync(cacheDir, { recursive: true });
+// The posters' lettering is set in Arial; the build machine may have no fonts at all, so ours come along.
+const fontConf = path.join(cacheDir, "fonts.conf");
+fs.writeFileSync(
+  fontConf,
+  `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>${fontDir}</dir><cachedir>${path.join(cacheDir, "fc")}</cachedir>` +
+    ["Arial", "Helvetica", "sans-serif"].map((f) => `<alias binding="same"><family>${f}</family><prefer><family>Liberation Sans</family></prefer></alias>`).join("") +
+    `</fontconfig>`,
+);
+process.env.FONTCONFIG_FILE = fontConf;
+const sharp = (await import("sharp")).default;
+const SIZES = [
+  ["", 720, 82],
+  [".s", 360, 80],
+  [".glow", 36, 70],
+];
+const RENDER = "v1"; // bump to redraw every picture
+let drawn = 0;
+let pictureBytes = 0;
+const queue = covers.map((c) => c.id);
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    for (let id = queue.pop(); id; id = queue.pop()) {
+      const svg = fs.readFileSync(path.join(posterDir, `${id}.svg`));
+      const key = crypto.createHash("sha1").update(RENDER).update(svg).digest("hex");
+      for (const [suffix, width, quality] of SIZES) {
+        const cached = path.join(cacheDir, `${key}${suffix}.webp`);
+        if (!fs.existsSync(cached)) {
+          const tmp = `${cached}.${process.pid}.tmp`;
+          await sharp(svg, { density: (72 * Math.max(width, 360)) / 300 }).resize(width, (width * 4) / 3, { fit: "fill" }).webp({ quality }).toFile(tmp);
+          fs.renameSync(tmp, cached);
+          drawn++;
+        }
+        const out = path.join(posterDir, `${id}${suffix}.webp`);
+        fs.copyFileSync(cached, out);
+        if (suffix !== ".glow") pictureBytes += fs.statSync(out).size;
+      }
+    }
+  }),
+);
+console.log(`build-covers: ${covers.length} posters as pictures (${(pictureBytes / 1024).toFixed(0)} KB, ${drawn} drawn now, the rest from cache)`);
 console.log(`build-covers: wrote ${covers.length} covers (${(bytes / 1024).toFixed(0)} KB) to public/covers and as many posters (${(posterBytes / 1024).toFixed(0)} KB) to public/posters`);
