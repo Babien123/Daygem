@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { gameById, LIVE_GAMES } from "@/games/registry";
 import { categoryById } from "@/platform/categories";
@@ -88,6 +89,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <h1 className={s.title}>Admin</h1>
         <p className={s.muted}>
           What players do on Daygem, from the server. Days and times are Stockholm time. Practice plays are recorded from 18 Dec 2026, dailies from 17 Dec.
+        </p>
+        <p>
+          <Link href="/admin/visitors" className={s.toVisitors}>
+            Visitors: phone or computer, games opened, where people leave →
+          </Link>
         </p>
       </div>
 
