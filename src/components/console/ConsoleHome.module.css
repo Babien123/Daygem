@@ -43,7 +43,8 @@
   .slide[data-focus] { animation: float 7s ease-in-out infinite; }
   .slide[data-focus] .sheen::before { animation: sheen 7s var(--ease-in-out) infinite; }
   /* The art itself drifts slowly, so the cover never sits still. Only the one in focus. */
-  .slide[data-focus] img { animation: drift 16s ease-in-out infinite alternate; }
+  /* will-change keeps the art as one painted layer that is only moved: redrawing an SVG every frame is costly. */
+  .slide[data-focus] img { animation: drift 16s ease-in-out infinite alternate; will-change: transform; }
   @keyframes drift { from { transform: scale(1); } to { transform: scale(1.07) translate(-1%, -1.2%); } }
   /* A daily game still to play breathes light, so the eye lands there. */
   .slide[data-focus][data-todo]::after { content: ""; position: absolute; inset: -2px; border-radius: 28px; pointer-events: none; animation: breathe 2.8s ease-in-out infinite; }

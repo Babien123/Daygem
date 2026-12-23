@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
 import { GemImage } from "@/components/gem/GemImage";
 import { Countdown } from "@/components/platform/Countdown";
 import { LeagueMoveNotice } from "@/components/platform/LeagueNews";
@@ -101,12 +101,41 @@ export function ConsoleHome() {
   // The big covers are a sideways scroller that snaps; the one in the middle is the game in focus.
   const stage = useRef<HTMLDivElement>(null);
   const settled = useRef(false);
+  const travel = useRef(0);
+  const wanted = useRef<string | null>(null);
   const centre = useCallback((id: string, smooth: boolean) => {
-    const el = stage.current?.querySelector<HTMLElement>(`[data-game="${id}"]`);
     const box = stage.current;
+    const el = box?.querySelector<HTMLElement>(`[data-game="${id}"]`);
     if (!el || !box) return;
-    box.scrollTo({ left: el.offsetLeft + el.offsetWidth / 2 - box.clientWidth / 2, behavior: smooth ? "smooth" : "instant" });
+    const target = () => el.offsetLeft + el.offsetWidth / 2 - box.clientWidth / 2;
+    cancelAnimationFrame(travel.current);
+    if (!smooth || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      box.scrollLeft = target();
+      return;
+    }
+    // The row is moved by hand, frame by frame, with snapping off: the browser's own smooth scroll is
+    // dropped whenever the layout changes on the way (a longer title makes the covers a little smaller).
+    box.style.scrollSnapType = "none";
+    // A far trip starts one cover away from the goal, so the covers in between are never drawn in passing.
+    const gap = target() - box.scrollLeft;
+    const hop = el.offsetWidth * 1.1;
+    if (Math.abs(gap) > hop * 1.5) box.scrollLeft = target() - Math.sign(gap) * hop;
+    const from = box.scrollLeft;
+    const t0 = performance.now();
+    const ms = 480;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms);
+      const e = 1 - Math.pow(1 - k, 3);
+      box.scrollLeft = from + (target() - from) * e;
+      if (k < 1) travel.current = requestAnimationFrame(step);
+      else {
+        box.style.scrollSnapType = "";
+        wanted.current = null;
+      }
+    };
+    travel.current = requestAnimationFrame(step);
   }, []);
+  useEffect(() => () => cancelAnimationFrame(travel.current), []);
   useEffect(() => {
     if (settled.current || !startId) return;
     centre(startId, false);
@@ -128,7 +157,8 @@ export function ConsoleHome() {
           best = el.dataset.game ?? null;
         }
       }
-      if (best && settled.current) setFocusId(best);
+      // While the row is travelling to a game that was picked, the ones it passes don't take the focus.
+      if (best && settled.current && !wanted.current) setFocusId(best);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(read);
@@ -140,10 +170,16 @@ export function ConsoleHome() {
     };
   }, [items.length]);
 
+  // A picked game takes the focus at once; the row then travels to it, once the layout has the new focus.
   const pick = (id: string) => {
-    setFocusId(id);
-    centre(id, true);
+    wanted.current = id;
+    // Already in focus (the row was dragged a little off it): just glide back.
+    if (id === focusId) centre(id, true);
+    else setFocusId(id);
   };
+  useLayoutEffect(() => {
+    if (focusId && wanted.current === focusId) centre(focusId, true);
+  }, [focusId, centre]);
   const hrefOf = (it: Item) => (it.group === "today" ? `/play/${it.game.id}?mode=daily` : `/play/${it.game.id}`);
 
   // Keyboard on wide screens: arrows change the game, Enter plays it.

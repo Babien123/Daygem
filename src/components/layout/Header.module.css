@@ -59,3 +59,6 @@
 
 /* Phones: hidden while a game is being played (GameRunner sets data-playing), so the game has the whole screen. */
 @media (max-width: 760px) { :global(html[data-playing]) .header { display: none; } }
+
+/* Narrow desktop windows and tablets: the pill sits beside the logo instead of in the middle, so it can't run into the chips. */
+@media (min-width: 761px) and (max-width: 1020px) { .nav { position: static; transform: none; margin-left: 8px; } }

@@ -260,7 +260,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
 
   const View = game.View;
   const cat = categoryById(game.category);
-  const back = mode === "daily" || mode === "ghost" ? "/daily" : "/explore";
+  const back = mode === "daily" ? "/" : mode === "ghost" ? "/daily" : "/explore";
 
   if (phase.name === "playing") {
     const { run } = phase;

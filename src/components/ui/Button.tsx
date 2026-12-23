@@ -15,14 +15,14 @@ interface Common {
 }
 
 type AsButton = Common & ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined };
-type AsLink = Common & { href: string; "aria-label"?: string };
+type AsLink = Common & { href: string; "aria-label"?: string; "data-testid"?: string };
 
 export function Button(props: AsButton | AsLink) {
   const { variant = "secondary", size = "md", block, className, children } = props;
   const cls = [s.btn, s[variant], s[size], block && s.block, className].filter(Boolean).join(" ");
   if (props.href !== undefined) {
     return (
-      <Link href={props.href} className={cls} aria-label={props["aria-label"]}>
+      <Link href={props.href} className={cls} aria-label={props["aria-label"]} data-testid={props["data-testid"]}>
         {children}
       </Link>
     );
