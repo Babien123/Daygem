@@ -73,7 +73,7 @@ test("results lead with the place, in words", async ({ page }) => {
   // Without a server board the league stands in; either way it's an ordinal place with who it is out of.
   await expect(place).toContainText(/\d+(st|nd|rd|th) place/, { timeout: 8000 });
   await expect(page.getByTestId("place-sub")).toContainText(/out of \d+ players|first player/);
-  await expect(page.getByTestId("next-daily").or(page.getByRole("link", { name: "Back to today" }).first())).toBeVisible();
+  await expect(page.getByTestId("next-daily").or(page.getByRole("link", { name: "Back to today" })).first()).toBeVisible();
 });
 
 test("a friend's score for the same daily shows on the results", async ({ page }) => {

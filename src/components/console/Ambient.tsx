@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { posterSrc } from "./Poster";
+import { glowSrc } from "./Poster";
 import { useAmbientGame } from "./ambient";
 import s from "./Ambient.module.css";
 
 /**
- * The fixed backdrop. Two layers so a change of game cross-fades. The poster is drawn tiny and
- * scaled up before it is blurred: the same soft wash for a fraction of the phone's work.
+ * The fixed backdrop. Two layers so a change of game cross-fades. Each shows the poster's tiny "glow"
+ * picture, scaled up and blurred: a soft wash that costs the phone next to nothing.
  */
 export function Ambient() {
   const game = useAmbientGame();
@@ -27,8 +27,8 @@ export function Ambient() {
       <div className={s.base} />
       {layers.map((id, i) => (
         <div key={i} className={s.layer} data-on={(i === top && !!id) || undefined}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG used as a blurred light */}
-          {id && <img src={posterSrc(id)} alt="" decoding="async" draggable={false} />}
+          {/* eslint-disable-next-line @next/next/no-img-element -- a tiny static picture used as a blurred light */}
+          {id && <img src={glowSrc(id)} alt="" decoding="async" draggable={false} onError={(e) => (e.currentTarget.style.display = "none")} />}
         </div>
       ))}
       <div className={s.shade} />

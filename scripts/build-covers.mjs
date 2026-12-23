@@ -118,4 +118,16 @@ for (const { id, category, markup } of covers) {
   fs.writeFileSync(path.join(outDir, `${id}.svg`), svg);
   bytes += svg.length;
 }
+// The light behind the pages is a blurred poster. Blurring a whole SVG costs a phone seconds per change of
+// game, so each poster also gets a tiny picture (a few hundred bytes) that is cheap to scale up and blur.
+try {
+  const sharp = (await import("sharp")).default;
+  await Promise.all(
+    covers.map(({ id }) =>
+      sharp(path.join(posterDir, `${id}.svg`)).resize(36, 48, { fit: "fill" }).webp({ quality: 70 }).toFile(path.join(posterDir, `${id}.glow.webp`)),
+    ),
+  );
+} catch (e) {
+  console.warn(`build-covers: no glow pictures (${e.message}); the pages keep their plain light`);
+}
 console.log(`build-covers: wrote ${covers.length} covers (${(bytes / 1024).toFixed(0)} KB) to public/covers and as many posters (${(posterBytes / 1024).toFixed(0)} KB) to public/posters`);
