@@ -34,6 +34,11 @@ export default function PrivacyPage() {
             <b>If you save your progress</b>: your email address, or your Google account&apos;s email and name. We never post anything on your behalf.
           </li>
           <li>
+            <b>Visitor counts</b>: which pages and games are opened, on a phone or a computer, and which site or app the visit came from. This isn&apos;t linked to your
+            account and sets no cookie. To count you once, we turn your IP address and browser type into a random-looking code that changes every day; the address itself is
+            not saved. Counts are deleted after a year.
+          </li>
+          <li>
             <b>On your device</b> (local storage): your results, settings, friends and private leagues. This never leaves your device, except your name and your plays as
             described above.
           </li>
