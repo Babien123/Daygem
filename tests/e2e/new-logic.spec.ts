@@ -12,7 +12,7 @@ async function results(page: Page) {
   await expect(page.getByTestId("final-score")).toBeVisible({ timeout: 10_000 });
 }
 async function finalScore(page: Page) {
-  return Number((await page.getByTestId("final-score").textContent())!.replace(/\D/g, ""));
+  return Number(await page.getByTestId("final-score").getAttribute("data-score"));
 }
 
 test("Sixes: fill three grids, one wrong digit bounces off", async ({ page, isMobile }) => {

@@ -16,7 +16,7 @@ async function start(page: Page, id: string) {
 }
 async function finalScore(page: Page, timeout = 15_000) {
   await expect(page.getByTestId("final-score")).toBeVisible({ timeout });
-  return Number((await page.getByTestId("final-score").textContent())!.replace(/\D/g, ""));
+  return Number(await page.getByTestId("final-score").getAttribute("data-score"));
 }
 /** Run `body` (a function source taking no arguments) every animation frame until the page navigates or the game ends. */
 async function bot(page: Page, body: string) {

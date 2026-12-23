@@ -20,3 +20,5 @@
 .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 7, 11, 0.42) 0%, rgba(6, 7, 11, 0.52) 45%, rgba(6, 7, 11, 0.9) 100%); }
 @media (min-width: 761px) { .layer img { --amb-scale: 30; } }
 @media (prefers-reduced-motion: reduce) { .layer { transition: none; } }
+/* While a game is being played the poster light rests, so the game gets every frame (GameRunner sets data-playing). */
+:global(html[data-playing]) .layer { display: none; }
