@@ -6,7 +6,7 @@
 .home {
   --rail-h: 98px; --rail-w: 74px;
   display: flex; flex-direction: column;
-  height: calc(100dvh - var(--header-h) - var(--tabbar-space) - 40px);
+  height: calc(100dvh - var(--header-h) - var(--tabbar-space) - 64px);
   min-height: 460px;
   color: #fff;
 }

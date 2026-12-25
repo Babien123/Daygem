@@ -3,22 +3,22 @@
 .base {
   position: absolute; inset: 0;
   background:
-    radial-gradient(70% 55% at 18% 0%, rgba(98, 62, 214, 0.5), transparent 70%),
-    radial-gradient(60% 50% at 100% 22%, rgba(20, 108, 138, 0.36), transparent 70%),
-    radial-gradient(80% 60% at 50% 110%, rgba(160, 44, 110, 0.26), transparent 70%);
+    radial-gradient(80% 60% at 16% 0%, rgba(124, 84, 255, 0.72), transparent 72%),
+    radial-gradient(70% 55% at 100% 18%, rgba(28, 150, 190, 0.5), transparent 72%),
+    radial-gradient(90% 60% at 50% 105%, rgba(214, 64, 150, 0.36), transparent 72%),
+    linear-gradient(180deg, #1b1440, #120f2a 60%, #0c0b1a);
 }
 .layer { position: absolute; inset: 0; opacity: 0; transition: opacity 700ms var(--ease-out); }
 .layer[data-on] { opacity: 1; }
+/* A tiny picture stretched over the screen and softened. (Scaling a blurred thumbnail up with a transform
+   left a lighter band behind sideways-scrolling rows.) */
 .layer img {
-  position: absolute; left: 50%; top: 50%;
-  width: 72px; height: 96px; /* tiny on purpose, see Ambient.tsx */
+  position: absolute; left: -12%; top: -12%; width: 124%; height: 124%;
   object-fit: cover;
-  filter: blur(7px) saturate(1.35);
-  transform: translate(-50%, -50%) scale(var(--amb-scale, 20));
-  transform-origin: center;
+  filter: blur(42px) saturate(1.35);
 }
 .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 7, 11, 0.08) 0%, rgba(6, 7, 11, 0.2) 45%, rgba(6, 7, 11, 0.66) 100%); }
-@media (min-width: 761px) { .layer img { --amb-scale: 30; } }
 @media (prefers-reduced-motion: reduce) { .layer { transition: none; } }
 /* While a game is being played the poster light rests, so the game gets every frame (GameRunner sets data-playing). */
 :global(html[data-playing]) .layer { display: none; }
+@media (min-width: 761px) { .layer img { filter: blur(110px) saturate(1.3); } }
