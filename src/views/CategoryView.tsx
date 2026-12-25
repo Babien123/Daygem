@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { CategoryChips } from "@/components/platform/CategoryChips";
-import { GameArt } from "@/components/platform/GameArt";
+import { Poster } from "@/components/console/Poster";
+import { useAmbient } from "@/components/console/ambient";
 import { CategoryProgress } from "@/components/platform/CategoryProgress";
 import { GameCard } from "@/components/platform/GameCard";
 import { Button } from "@/components/ui/Button";
@@ -19,6 +20,8 @@ import s from "./CategoryView.module.css";
 export function CategoryView({ id }: { id: string }) {
   const { counts } = usePlayStats();
   const cat = CATEGORIES.find((c) => c.id === id);
+  const lead = cat ? sortByPlays(LIVE_GAMES.filter((g) => g.category === cat.id), counts)[0] : undefined;
+  useAmbient(lead?.id ?? null);
   if (!cat) {
     return (
       <div className="page">
@@ -42,7 +45,7 @@ export function CategoryView({ id }: { id: string }) {
       <section className={s.hero} data-testid="category-hero">
         <div className={s.copy}>
           <Link href="/explore" className={s.back}>
-            ← All games
+            All games
           </Link>
           <span className={s.eyebrow}>
             <CategoryGlyph category={cat.id as CategoryId} size={16} /> Category
@@ -57,11 +60,11 @@ export function CategoryView({ id }: { id: string }) {
           </ul>
           <div className={s.actions}>
             {first && (
-              <Button href={`/play/${first.id}?mode=practice`} variant="accent" size="lg">
+              <Button href={`/play/${first.id}?mode=practice`} variant="primary" size="lg">
                 Start with {first.title}
               </Button>
             )}
-            <span className={`${s.facts} num`}>
+            <span className={s.facts}>
               {games.length} games · about {minutes} min to play them all
             </span>
           </div>
@@ -73,9 +76,9 @@ export function CategoryView({ id }: { id: string }) {
               <div
                 key={g.id}
                 className={s.fanCard}
-                style={{ ["--x" as string]: `${off * 22}%`, ["--r" as string]: `${off * 7}deg`, ["--y" as string]: `${Math.abs(off) * 6}%`, zIndex: 10 - Math.round(Math.abs(off) * 2), animationDelay: `${120 + i * 70}ms` }}
+                style={{ ["--x" as string]: `${off * 30}%`, ["--r" as string]: `${off * 7}deg`, ["--y" as string]: `${Math.abs(off) * 6}%`, zIndex: 10 - Math.round(Math.abs(off) * 2), animationDelay: `${120 + i * 70}ms` }}
               >
-                <GameArt id={g.id} category={g.category} Cover={g.Cover} />
+                <Poster id={g.id} fill eager />
               </div>
             );
           })}
@@ -96,7 +99,7 @@ export function CategoryView({ id }: { id: string }) {
 
       <section className={s.others}>
         <h2 className={s.h2}>Other categories</h2>
-        <CategoryChips showAll={false} linkTo="page" active={cat.id as CategoryId} />
+        <CategoryChips linkTo="page" active={cat.id as CategoryId} />
       </section>
     </div>
   );

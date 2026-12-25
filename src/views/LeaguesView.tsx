@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { YouTabs } from "@/components/console/YouTabs";
 import { useEffect, useMemo, useState } from "react";
 import { LeagueTable } from "@/components/platform/LeagueTable";
 import { LeagueMoveNotice, RivalOfWeek } from "@/components/platform/LeagueNews";
@@ -56,9 +57,9 @@ function useWeekEnds() {
 export function LeaguesView({ tab: initial }: { tab?: string }) {
   const [tab, setTab] = useState<Tab>(initial === "friends" ? "friends" : "group");
   return (
-    <div className="page">
+    <div className="page you">
+      <YouTabs />
       <header className={s.head}>
-        <div className="eyebrow">Competition</div>
         <h1 className={s.title}>Leagues</h1>
         <p className={s.lead}>Each {SERVER_SYNC && SITE.leaguePeriod === "month" ? "month" : "week"} you play in a group of {GROUP_SIZE}. Your Daily results earn points, the top {MOVE_ZONE} move up a tier and the bottom {MOVE_ZONE} move down. Or start a private league with friends.</p>
         <div className={s.tabs} role="tablist" aria-label="League view">

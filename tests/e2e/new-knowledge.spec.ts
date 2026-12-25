@@ -9,7 +9,7 @@ async function start(page: Page, id: string) {
 async function results(page: Page) {
   await expect(page.getByTestId("final-score")).toBeVisible({ timeout: 15_000 });
 }
-const score = async (page: Page) => Number((await page.getByTestId("final-score").textContent())!.replace(/\D/g, ""));
+const score = async (page: Page) => Number(await page.getByTestId("final-score").getAttribute("data-score"));
 
 test("Currency: twelve notes, one deliberate miss", async ({ page }) => {
   test.setTimeout(120_000);

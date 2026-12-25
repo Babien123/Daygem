@@ -1,125 +1,66 @@
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  height: var(--header-h);
-  background: rgba(9, 9, 11, 0.72);
-  backdrop-filter: saturate(140%) blur(14px);
-  -webkit-backdrop-filter: saturate(140%) blur(14px);
-  border-bottom: 1px solid var(--line-1);
+.header { position: sticky; top: 0; z-index: 40; height: var(--header-h); }
+.inner { height: 100%; padding: 0 var(--page-gutter); display: flex; align-items: center; gap: var(--space-4); }
+.brand { display: inline-flex; padding: 6px 4px; margin-left: -4px; color: #fff; }
+
+/* Wide screens: the three places as one glass pill in the middle of the bar. */
+.nav {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: flex; gap: 2px; padding: 4px;
+  border-radius: 999px;
+  background: var(--glass-dark); border: 1px solid var(--glass-line);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
 }
-.inner {
-  height: 100%;
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 0 var(--page-gutter);
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-}
-.brand { display: inline-flex; padding: 6px 4px; margin-left: -4px; }
-.nav { display: flex; gap: 2px; }
 .link {
-  position: relative;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--text-2);
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 16px 0 13px; border-radius: 999px;
+  font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.66);
   transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
 }
-.link:hover { color: var(--text-1); background: var(--surface-2); }
-.link[data-active] { color: var(--text-1); }
-.link[data-active]::after {
-  content: "";
-  position: absolute;
-  left: 12px; right: 12px; bottom: -11px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
-}
+.link:hover { color: #fff; }
+.link[data-active] { color: #fff; background: rgba(255, 255, 255, 0.16); }
+
 .right { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
 .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--line-2);
-  font-size: var(--text-xs);
-  color: var(--text-2);
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 36px; padding: 0 13px 0 10px; border-radius: 18px;
+  background: var(--glass-2); border: 1px solid var(--glass-line);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  font-size: 14px; font-weight: 500; color: #fff; white-space: nowrap;
 }
-.chip span[aria-hidden] { font-size: 8px; color: var(--text-3); }
-.streakOn span[aria-hidden] { color: var(--accent); }
-.chipSkel { display: inline-block; width: 34px; height: 10px; }
-.avatar {
-  cursor: pointer; padding: 0; font: inherit;
-  display: grid;
-  place-items: center;
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  background: var(--surface-2);
-  border: 1px solid var(--line-2);
-  color: var(--text-2);
-  transition: border-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+.chip strong { font-weight: 600; }
+.atRisk { border-color: rgba(255, 176, 87, 0.7); }
+.frozenMark { color: #9bd4ff; }
+.admin { color: var(--warning); }
+.round {
+  cursor: pointer; padding: 0; font: inherit; color: #fff;
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 18px;
+  background: var(--glass-2); border: 1px solid var(--glass-line);
 }
-.avatar:hover, .avatar[data-active] { color: var(--text-1); border-color: var(--accent-line); }
+.me { padding-left: 4px; }
+.me i {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 14px;
+  background: linear-gradient(140deg, #ffb057, #ff6f61); color: #1a0d05;
+  font-style: normal; font-weight: 700; font-size: 13px;
+}
+.me[data-active] { background: rgba(255, 255, 255, 0.2); }
+
+/* Scrolled pages: the bar stays readable over whatever passes under it. */
+.header::before {
+  content: ""; position: absolute; inset: 0 0 -18px 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(7, 8, 12, 0.82), rgba(7, 8, 12, 0.5) 60%, rgba(7, 8, 12, 0));
+}
 
 @media (max-width: 760px) {
-  .nav { display: none; }
-  .avatar:not(.sound) { display: none; }
+  .nav, .me { display: none; }
+  .inner { padding: 0 16px 0 20px; }
+  /* Sound is one tap away while you play; elsewhere the bar is just the logo and your streak. */
+  .header:not([data-play]) .round { display: none; }
 }
-a.chip { text-decoration: none; gap: 5px; transition: border-color var(--dur-2) var(--ease-out), color var(--dur-2); }
-a.chip:hover { border-color: var(--line-3); color: var(--text-1); }
-a.chip svg { color: var(--text-3); }
-.streakOn svg:first-child { color: #ffa45c; filter: drop-shadow(0 0 6px rgba(255, 140, 60, 0.45)); }
-.atRisk svg:first-child { animation: risk 1.6s ease-in-out infinite; }
-@keyframes risk { 50% { opacity: 0.45; } }
-.frozenMark { color: #9fd3ff !important; margin-left: -2px; }
 
-.gems { padding-left: 6px; gap: 4px; }
-.league { display: none; }
+/* Phones: hidden while a game is being played (GameRunner sets data-playing), so the game has the whole screen. */
+@media (max-width: 760px) { :global(html[data-playing]) .header { display: none; } }
 
-/* With the sidebar, the header is a slim top bar: no brand or links, just your chips. */
-@media (min-width: 1100px) {
-  .header { background: rgba(9, 9, 11, 0.6); border-bottom-color: transparent; }
-  .inner { max-width: none; padding: 0 var(--space-8); }
-  .brand, .nav { display: none; }
-}
-.admin { color: var(--accent); border-color: var(--accent-line); font-weight: 600; }
-
-/*
- * Phones: a game-style status bar. No borders, chunky coloured numbers, every stat one tap from its page.
- * The puzzle number moves into the Today banner.
- */
-@media (max-width: 760px) {
-  .header {
-    height: calc(56px + env(safe-area-inset-top));
-    padding-top: env(safe-area-inset-top);
-    background: rgba(11, 10, 14, 0.92);
-    border-bottom: 2px solid #1d1b24;
-  }
-  .inner { padding: 0 10px 0 14px; gap: 6px; }
-  .right { gap: 2px; }
-  .chip {
-    height: 38px;
-    padding: 0 7px;
-    border: 0;
-    border-radius: 12px;
-    font-family: var(--font-display);
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--text-2);
-  }
-  a.chip:active { background: var(--surface-2); }
-  .puzzle { display: none !important; }
-  .streakOn { color: #ffa45c; }
-  .gems { color: #c9bdff; }
-  .league { display: inline-flex; color: #f0c866; gap: 4px; }
-  .sound { width: 38px; height: 38px; border: 0; background: transparent; }
-}
-@media (max-width: 359px) {
-  .chip { padding: 0 4px; font-size: 15px; }
-}
+/* Narrow desktop windows and tablets: the pill sits beside the logo instead of in the middle, so it can't run into the chips. */
+@media (min-width: 761px) and (max-width: 1020px) { .nav { position: static; transform: none; margin-left: 8px; } }
+/* The bar follows the page down; a soft shade keeps its buttons readable over whatever scrolls under it. */
+.header::before { content: ""; position: absolute; inset: 0 0 -14px; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(8, 8, 18, 0.62), rgba(8, 8, 18, 0.34) 60%, rgba(8, 8, 18, 0)); }

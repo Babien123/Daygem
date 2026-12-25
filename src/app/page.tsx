@@ -1,42 +1,18 @@
-import Link from "next/link";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { CategoryChips } from "@/components/platform/CategoryChips";
-import { GameCard } from "@/components/platform/GameCard";
-import { HomeBento } from "@/components/home/HomeBento";
-import { NewShelf } from "@/components/home/NewShelf";
-import { LeagueMoveNotice } from "@/components/platform/LeagueNews";
-import { CATALOG, HOME_PICKS, LIVE_GAMES } from "@/games/registry";
-import s from "./home.module.css";
+import { preload } from "react-dom";
+import { ConsoleHome } from "@/components/console/ConsoleHome";
+import { posterSrc } from "@/components/console/Poster";
+import { dateKeyOf, puzzleNumberFor } from "@/platform/daily";
+import { gamesForPuzzle } from "@/platform/schedule";
+
+/** Rebuilt every hour, so the hint below follows the day. */
+export const revalidate = 3600;
 
 export default function HomePage() {
-  const picks = HOME_PICKS.map((id) => CATALOG.find((g) => g.id === id)).filter((g) => g !== undefined);
-
-  return (
-    <div className={`page ${s.home}`}>
-      {/* Without the sidebar (tablet, phone) the categories sit on top as chips. */}
-      <div className={s.chips}>
-        <CategoryChips showAll={false} limit={6} linkTo="page" />
-      </div>
-
-      <LeagueMoveNotice />
-      <HomeBento />
-
-      <section className={s.section}>
-        <SectionHeader eyebrow={`Library · ${LIVE_GAMES.length} games`} title="Play anything, any time" link={{ href: "/explore", label: "All games" }} />
-        <div className={s.games}>
-          {picks.map((g) => (
-            <GameCard key={g.id} game={g} />
-          ))}
-        </div>
-        <Link href="/explore" className={s.more}>
-          See all {LIVE_GAMES.length} games <span aria-hidden>→</span>
-        </Link>
-      </section>
-
-      {/* Desktop only (phones get the shelf inside Today): a quiet row of the newest games. */}
-      <div className={s.section}>
-        <NewShelf variant="desk" />
-      </div>
-    </div>
-  );
+  // The home screen is drawn in the browser (the day and what you played live there), so the browser would
+  // only learn which cover to show once the scripts have run. Today's first game is nearly always the one
+  // in focus: its cover is fetched and shown at once. A wrong guess (played already, or a visitor on the
+  // other side of midnight) costs one small picture, replaced when the real screen comes in.
+  const first = gamesForPuzzle(puzzleNumberFor(dateKeyOf(new Date())))[0];
+  if (first) preload(posterSrc(first, true), { as: "image", fetchPriority: "high" });
+  return <ConsoleHome guess={first} />;
 }

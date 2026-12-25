@@ -17,7 +17,7 @@ async function start(page: Page, id: string) {
     await expect(page.getByTestId(id)).toBeVisible({ timeout: 5000 });
   }).toPass({ timeout: 90_000 });
 }
-const finalScore = async (page: Page) => Number((await page.getByTestId("final-score").textContent())!.replace(/\D/g, ""));
+const finalScore = async (page: Page) => Number(await page.getByTestId("final-score").getAttribute("data-score"));
 const done = (page: Page) => page.getByTestId("final-score").isVisible();
 
 test("Dropout: name the missing instrument, one slip on the way", async ({ page, isMobile }) => {

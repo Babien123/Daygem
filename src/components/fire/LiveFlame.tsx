@@ -18,7 +18,7 @@ const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matche
  * A burning streak flame. Cold and grey until `lit`, then it leaps up, sinks back and keeps burning.
  * The canvas is larger than its box and takes no part in the layout or in taps.
  */
-export function LiveFlame({ days, big = false, lit = true }: { days: number; big?: boolean; lit?: boolean }) {
+export function LiveFlame({ days, big = false, lit = true, paused = false }: { days: number; big?: boolean; lit?: boolean; paused?: boolean }) {
   const o = big ? SIZES.big : SIZES.small;
   const level = flameLevel(Math.max(1, days)) as FlameLevel;
   // The longer the streak, the taller and wider it burns.
@@ -27,6 +27,8 @@ export function LiveFlame({ days, big = false, lit = true }: { days: number; big
   const [plain, setPlain] = useState(false);
   const on = useRef(lit);
   on.current = lit;
+  const held = useRef(paused);
+  held.current = paused;
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
@@ -48,8 +50,9 @@ export function LiveFlame({ days, big = false, lit = true }: { days: number; big
       raf = window.requestAnimationFrame(paint);
       const dt = last ? Math.min(0.05, Math.max(0, (now - last) / 1000)) : 0;
       const burning = on.current;
-      // Nothing moves while it is cold, out of sight, or when motion is turned down: one picture is enough.
-      if (drawn && (!seen || (!burning && since < 0) || (calm && since >= 0))) {
+      // Nothing moves while it is cold, covered, out of sight, or when motion is turned down: one picture is
+      // enough. A machine that struggled with the leap gets a still flame after it.
+      if (drawn && (!seen || held.current || (slow > 6 && since > 3) || (!burning && since < 0) || (calm && since >= 0))) {
         last = now;
         return;
       }

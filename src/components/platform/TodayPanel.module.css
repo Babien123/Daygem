@@ -4,7 +4,7 @@
 .title { font-size: var(--text-4xl); }
 .summary { text-align: right; }
 .total { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; font-size: var(--text-3xl); line-height: 1; }
-.of { font-family: var(--font-mono); font-size: var(--text-md); color: var(--text-3); }
+.of { font-family: var(--font-sans); font-size: var(--text-md); color: var(--text-3); }
 .next { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--text-3); }
 .next :global(.num) { color: var(--text-2); }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-top: var(--space-2); }
@@ -43,7 +43,7 @@
 /* Home: one big "Today's three" block with streak, league and today's score. */
 .hero {
   position: relative; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); border-radius: var(--radius-xl);
-  border: 1px solid var(--accent-line); overflow: hidden;
+  border: 1px solid var(--glass-line); overflow: hidden;
   background: radial-gradient(120% 140% at 0% 0%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 55%), radial-gradient(80% 120% at 100% 100%, rgba(255, 140, 60, 0.07), transparent 60%), var(--surface-1);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
@@ -53,7 +53,7 @@
 .heroLead { margin: 0; color: var(--text-2); max-width: 52ch; }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(110px, 1fr)); gap: var(--space-3); }
 .tile { display: grid; gap: 4px; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: color-mix(in oklab, var(--surface-2) 85%, transparent); border: 1px solid var(--line-1); color: var(--text-1); text-decoration: none; transition: border-color 160ms, transform 160ms; }
-a.tile:hover { border-color: var(--accent-line); transform: translateY(-1px); }
+a.tile:hover { border-color: var(--glass-line); transform: translateY(-1px); }
 .tileBig { display: flex; align-items: center; gap: 6px; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; line-height: 1.1; }
 .tileSub { display: flex; align-items: center; gap: 4px; font-size: var(--text-xs); color: var(--text-3); white-space: nowrap; }
 .heroGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }

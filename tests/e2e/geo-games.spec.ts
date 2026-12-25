@@ -37,7 +37,7 @@ test("Borders: tap a country's neighbours on the map, wrong taps cost a life", a
   for (let r = 1; r <= 6; r++) {
     await expect(page.getByTestId("round")).toHaveText(new RegExp(`^${r} /`));
     await page.waitForTimeout(800); // camera move
-    const label = (await page.locator("b").filter({ hasNotText: /^$/ }).first().textContent())!;
+    const label = (await page.locator("main b").filter({ hasNotText: /^$/ }).first().textContent())!;
     const c = byLabel.get(label.trim())!;
     const need = c.nb.map((n) => ATLAS.find((x) => x.name === n)!).filter((n) => n.area >= 9000);
     if (r === 1) {

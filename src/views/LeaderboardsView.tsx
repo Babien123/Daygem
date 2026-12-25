@@ -1,3 +1,4 @@
+import { YouTabs } from "@/components/console/YouTabs";
 import Link from "next/link";
 import { LeaderboardPreview } from "@/components/platform/LeaderboardPreview";
 import s from "@/app/leaderboards/leaderboards.module.css";
@@ -11,9 +12,9 @@ const BOARDS = [
 export function LeaderboardsView({ board, game, variant }: { board?: string; game?: string; variant?: string }) {
   const active = BOARDS.find((b) => b.id === board) ?? BOARDS[0];
   return (
-    <div className="page">
+    <div className="page you">
+      <YouTabs />
       <header className={s.head}>
-        <div className="eyebrow">Competition</div>
         <h1 className={s.title}>Leaderboards</h1>
         <p className={s.lead}>{active.blurb}</p>
       </header>

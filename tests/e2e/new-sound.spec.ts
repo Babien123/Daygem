@@ -16,7 +16,7 @@ async function start(page: Page, id: string) {
 async function results(page: Page) {
   await expect(page.getByTestId("final-score")).toBeVisible({ timeout: 15_000 });
 }
-const finalScore = async (page: Page) => Number((await page.getByTestId("final-score").textContent())!.replace(/\D/g, ""));
+const finalScore = async (page: Page) => Number(await page.getByTestId("final-score").getAttribute("data-score"));
 
 test("Lanes: play the whole song on the beat", async ({ page, isMobile }) => {
   test.setTimeout(150_000);

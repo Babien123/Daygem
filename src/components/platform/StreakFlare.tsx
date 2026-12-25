@@ -24,7 +24,7 @@ function catchFire(bar: Element | null, first: boolean) {
  * The streak catching fire on the results screen. A new day gives a short flare around a small flame, a
  * rescued streak a tall blaze. Sparks then fly to the flame in the top bar: `onLand` is when the first arrives.
  */
-export function StreakFlare({ days, big = false, delayMs, skip = false, onLit, onLand }: { days: number; big?: boolean; delayMs: number; skip?: boolean; onLit?: () => void; onLand?: () => void }) {
+export function StreakFlare({ days, big = false, delayMs, skip = false, paused = false, onLit, onLand }: { days: number; big?: boolean; delayMs: number; skip?: boolean; paused?: boolean; onLit?: () => void; onLand?: () => void }) {
   const [lit, setLit] = useState(false);
   const root = useRef<HTMLElement>(null);
   const latest = useRef({ days, onLit, onLand });
@@ -61,7 +61,7 @@ export function StreakFlare({ days, big = false, delayMs, skip = false, onLit, o
   return (
     <i ref={root} className={s.flare} data-big={big || undefined} data-lit={lit || undefined} data-testid="streak-flare" aria-hidden>
       {big && <i className={s.ring} />}
-      <LiveFlame days={days} big={big} lit={lit} />
+      <LiveFlame days={days} big={big} lit={lit} paused={paused} />
     </i>
   );
 }

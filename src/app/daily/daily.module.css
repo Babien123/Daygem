@@ -15,5 +15,5 @@
 @media (max-width: 860px) { .ghosts { margin-top: var(--space-12); } }
 
 /* A faint underline so the link is not told apart by colour alone. */
-.archiveLink { color: var(--accent-strong); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; white-space: nowrap; }
+.archiveLink { color: #fff; text-decoration: underline; text-decoration-color: var(--glass-line); text-underline-offset: 3px; white-space: nowrap; }
 .archiveLink:hover { text-decoration-color: currentColor; }
