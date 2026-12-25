@@ -202,6 +202,29 @@ export const gameRating = pgTable(
 );
 
 /**
+ * Browsers that asked for the daily reminder (Web Push). One row per browser: the address its push
+ * service gave us, the keys messages are encrypted with, and when the next reminder is due.
+ */
+export const pushReminder = pgTable(
+  "push_reminder",
+  {
+    endpoint: text("endpoint").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    /** IANA time zone, e.g. "Europe/Stockholm", so the hour stays right when clocks change. */
+    timeZone: text("time_zone").notNull(),
+    /** Local hour the player wants it, 0 to 23. */
+    hour: integer("hour").notNull(),
+    nextAt: timestamp("next_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("push_reminder_next").on(t.nextAt), index("push_reminder_user").on(t.userId)],
+);
+
+/**
  * Visitor counting for /admin/visitors: one row per page opened, game started or game finished.
  * Never linked to a player. `visitor` is a hash of address + browser with a random salt that is thrown
  * away after the day, so it can't be traced back or followed from one day to the next (server/visits.ts).
