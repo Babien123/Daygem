@@ -49,3 +49,9 @@
   .next { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .nameTag, .opt { animation: none; } }
+
+/* Phones: the name goes to the corner, away from the country in the middle. */
+@media (max-width: 640px) {
+  .nameTag { left: auto; right: 8px; top: auto; bottom: 8px; transform: none; padding: 4px 11px 4px 5px; font-size: var(--text-md); animation-name: tagInCorner; }
+}
+@keyframes tagInCorner { from { transform: translateY(8px) scale(0.9); opacity: 0; } }

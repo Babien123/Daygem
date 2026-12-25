@@ -79,3 +79,14 @@
   .tile { padding: 0 12px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .grid, .placed, .cross, .tile, .tileText, .next { animation: none; } }
+
+/* Short phones: the grid and the names to place on one screen. */
+@media (max-width: 640px) and (max-height: 760px) {
+  .game { gap: 10px; }
+  .grid { grid-template-columns: 70px repeat(3, minmax(0, 1fr)); }
+  .colHead { padding: 3px 2px; }
+  .rowHead { padding: 0 4px; font-size: 10.5px; overflow-wrap: normal; }
+  .cell { min-height: 50px; padding: 2px; }
+  .pname { font-size: 11px; line-height: 1.1; }
+  .tile { min-height: 40px; padding: 0 11px; }
+}

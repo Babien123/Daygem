@@ -35,3 +35,9 @@
 .compareNum[data-you] { color: var(--text-1); }
 .compareNum[data-real] { color: var(--cat-estimation); }
 @media (prefers-reduced-motion: reduce) { .stage[data-tier="perfect"]::after, .go, .compare { animation: none; } }
+
+/* Phones: room under the stage for the reveal badge, so it never covers the answer. */
+@media (max-width: 640px) {
+  .stage:has(> [data-testid="estimation-verdict"]) { overflow: visible; margin-bottom: 38px; }
+  .stage > svg { border-radius: inherit; }
+}

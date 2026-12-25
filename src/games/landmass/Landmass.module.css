@@ -192,7 +192,23 @@
 .barPct { text-align: right; color: var(--text-2); }
 
 @media (max-width: 640px) {
-  .stamp { width: 64px; height: 64px; margin: -32px 0 0 -32px; font-size: 34px; }
+  /* In the corner, so the country it judges stays in view. */
+  .stamp { left: auto; right: 8px; top: 8px; width: 34px; height: 34px; margin: 0; font-size: 18px; }
   .bannerTitle { font-size: var(--text-xl); }
   .compareHead { font-size: var(--text-lg); }
+}
+
+/* Short phones: the verdict and Next fit under the overlay. */
+@media (max-width: 640px) and (max-height: 760px) {
+  .reveal { gap: 10px; }
+  .stage { aspect-ratio: auto; height: 32dvh; }
+  .overlay { padding: 8px 12px 34px; }
+  .legend { bottom: 8px; font-size: 10.5px; }
+  .result { gap: 10px; }
+  .banner { padding: 6px 10px; gap: 10px; border-radius: var(--radius-md); }
+  .banner > span:last-child { flex-direction: row; align-items: baseline; gap: 8px; }
+  .bannerIcon { width: 24px; height: 24px; font-size: 14px; }
+  .bannerTitle { font-size: var(--text-md); }
+  .compare { gap: 6px; }
+  .compareHead { font-size: var(--text-md); }
 }

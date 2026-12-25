@@ -140,6 +140,9 @@ export function AntipodeGame({ seed, onFinish }: GameViewProps) {
 
   const last = phase === "reveal" ? answers[index] : undefined;
   const k = (view[2] / px) * 1.25; // map units per screen pixel, a little larger than 1:1
+  // Near the edge of the view the name leans inwards, so it is never cut off.
+  const cityAt = (cityXY[0] - view[0]) / view[2];
+  const labelSide = cityAt > 0.86 ? "end" : cityAt < 0.14 ? "start" : "middle";
   const streak = onTargetStreak(answers);
   const missLine = last?.pin ? pathGen({ type: "LineString", coordinates: [last.pin, antipodeOf(round.city)] }) ?? "" : "";
 
@@ -163,7 +166,7 @@ export function AntipodeGame({ seed, onFinish }: GameViewProps) {
           <g transform={`translate(${cityXY[0]} ${cityXY[1]}) scale(${k})`} className={s.city} key={`c${index}`}>
             <circle r={14} className={s.cityPulse} />
             <circle r={5.5} className={s.cityDot} />
-            <text y={-12} className={s.label}>{round.city.name}</text>
+            <text y={-12} className={s.label} style={{ textAnchor: labelSide }}>{round.city.name}</text>
           </g>
 
           {phase === "reveal" && missLine && <path d={missLine} className={s.miss} vectorEffect="non-scaling-stroke" />}

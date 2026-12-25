@@ -241,7 +241,7 @@ export function HiddenGame({ seed, onFinish }: GameViewProps) {
 
       <div className={s.status}>
         <span className={s.pick} data-testid="hidden-pick">
-          {phase === "play" ? (sel && sel.to > sel.from ? sel.text : anchor !== null ? "Now the last letter" : "Mark the first letter, then the last") : "\u00a0"}
+          {phase === "play" ? (sel && sel.to > sel.from ? sel.text : anchor !== null ? "Now the last letter" : "Tap the first letter, then the last") : "\u00a0"}
         </span>
         <span className={s.lives} aria-label={`${MAX_MISSES - misses} guesses left`}>
           {Array.from({ length: MAX_MISSES }, (_, i) => (
