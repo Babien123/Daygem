@@ -13,7 +13,7 @@ import s from "./CategoryChips.module.css";
 /**
  * Category chips. Hovering (or focusing) a chip shows what the category is about and which games
  * are in it.
- * - `linkTo="filter"` (Explore) filters the library; the active chip moves to the front and glows.
+ * - `linkTo="filter"` (Explore) filters the library; the active chip lights up where it is (nothing moves).
  * - `linkTo="page"` (home) opens the category's own page.
  * - `limit` shows only the most popular few plus a "More" chip that unfolds the rest.
  * - In Explore (`linkTo="filter"`) a "New" chip filters to recently launched games while there are any; `newActive` marks it chosen.
@@ -30,7 +30,6 @@ export function CategoryChips({ active, showAll = true, limit, linkTo = "filter"
 
   let cats = CATEGORIES.filter((c) => byCat.has(c.id));
   if (limit) cats = [...cats].sort((a, b) => POPULAR.indexOf(a.id) - POPULAR.indexOf(b.id));
-  if (active) cats = [...cats.filter((c) => c.id === active), ...cats.filter((c) => c.id !== active)];
   const hidden = limit && !open ? cats.length - limit : 0;
   const shown = hidden > 0 ? cats.slice(0, limit) : cats;
   const href = (id: CategoryId) => (linkTo === "page" ? categoryHref(id) : `/explore?category=${id}`);

@@ -1,0 +1,19 @@
+.shelves { grid-column: 1 / -1; padding: 8px 0 calc(var(--tabbar-space) + 28px); color: #fff; }
+.shelf { margin-top: 26px; }
+.head { display: flex; align-items: center; gap: 10px; padding: 0 16px; margin-bottom: 10px; }
+.head h2 { font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+.head span { font-size: 14px; color: var(--dim); align-self: flex-end; padding-bottom: 2px; }
+.head a { margin-left: auto; height: 34px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 17px; font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.86); background: var(--glass); border: 1px solid var(--glass-line); }
+.head a:hover { color: #fff; background: var(--glass-2); }
+.row { display: grid; grid-auto-flow: column; grid-auto-columns: 112px; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 6px 16px 10px; }
+.row::-webkit-scrollbar { display: none; }
+.allGames { display: flex; align-items: center; justify-content: center; height: 56px; margin: 34px 16px 0; border-radius: 18px; font-size: 17px; font-weight: 600; background: var(--glass-2); border: 1px solid var(--glass-line); }
+.allGames:hover { background: rgba(255, 255, 255, 0.16); }
+@media (min-width: 761px) {
+  .shelves { padding: 8px 0 80px; }
+  .shelf { margin-top: 36px; }
+  .head { padding: 0 clamp(32px, 6vw, 96px); margin-bottom: 12px; }
+  .head h2 { font-size: 26px; }
+  .row { grid-auto-columns: 168px; gap: 16px; padding: 10px clamp(32px, 6vw, 96px) 16px; }
+  .allGames { width: 320px; margin: 48px auto 0; }
+}

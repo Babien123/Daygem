@@ -14,9 +14,8 @@
 .search input::placeholder { color: var(--faint); }
 .search input::-webkit-search-cancel-button { filter: invert(1); opacity: 0.6; }
 
-.filters { margin: 0 calc(clamp(16px, 4vw, 56px) * -1) 24px; }
-.filters > nav { flex-wrap: nowrap; overflow-x: auto; padding: 4px clamp(16px, 4vw, 56px) 6px; scrollbar-width: none; }
-.filters > nav::-webkit-scrollbar { display: none; }
+/* Wide screens show every category at once, on as many rows as it takes. Phones get one row to swipe. */
+.filters { margin: 0 0 24px; }
 .lead { margin: -8px 0 22px; color: var(--dim); font-size: 15px; max-width: 70ch; }
 .lead a { color: #fff; font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
 .empty { color: var(--dim); padding: 24px 0; }
@@ -45,8 +44,11 @@
   .head { flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px; }
   .title { font-size: 34px; }
   .search { order: 3; width: 100%; margin: 8px 0 0; }
-  .filters { margin-bottom: 16px; }
-  .row { grid-auto-columns: 132px; gap: 10px; }
+  .filters { margin: 0 -16px 16px; }
+  .filters > nav { flex-wrap: nowrap; overflow-x: auto; padding: 4px 16px 6px; scrollbar-width: none; }
+  .filters > nav::-webkit-scrollbar { display: none; }
+  .row { grid-auto-columns: 112px; gap: 10px; }
   .shelfHead b, .wallHead { font-size: 20px; }
-  .wall { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .wall { grid-template-columns: repeat(4, 1fr); gap: 10px; }
 }
+@media (max-width: 520px) { .wall { grid-template-columns: repeat(3, 1fr); gap: 9px; } }

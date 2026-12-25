@@ -29,24 +29,24 @@
 .best[data-empty], .best:empty { display: none; }
 
 /*
- * Motion, only for covers on screen (data-in comes from InView): a cover rises in as it enters, and a
- * band of light crosses it once. With a pointer, the one under it also leans towards you.
+ * Motion. Covers stand still while the page scrolls (rising in as they entered read as flicker). With a
+ * pointer, the one under it leans towards you and a band of light crosses it; a finger gets the same
+ * for as long as it presses.
  */
-.sheen { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: 20px; pointer-events: none; }
+.sheen { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .sheen::before {
   content: ""; position: absolute; top: -20%; bottom: -20%; left: -70%; width: 50%;
   background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0));
   transform: skewX(-14deg); opacity: 0;
 }
+@keyframes sweep { 0% { left: -70%; opacity: 1; } 99% { left: 130%; opacity: 1; } 100% { left: 130%; opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  .wrap[data-in] { animation: enter 520ms var(--ease-out) both; }
-  .wrap[data-in] .sheen::before { animation: sweep 1100ms var(--ease-out) 180ms both; }
-  @keyframes enter { from { opacity: 0.25; transform: translateY(16px) scale(0.96); } }
-  @keyframes sweep { 0% { left: -70%; opacity: 1; } 99% { left: 130%; opacity: 1; } 100% { left: 130%; opacity: 0; } }
+  .card[data-live] :global(img) { transition: transform 600ms var(--ease-out); }
+  .card[data-live]:active :global(img) { transform: scale(1.07); }
+  .card[data-live]:active .sheen::before { animation: sweep 900ms var(--ease-out) both; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .card[data-live]:hover { transform: translateY(-6px) scale(1.03); }
-  .card[data-live] :global(img) { transition: transform 600ms var(--ease-out); }
   .card[data-live]:hover :global(img) { transform: scale(1.07); }
   .card[data-live]:hover .sheen::before { animation: sweep 900ms var(--ease-out) both; }
 }
@@ -54,4 +54,16 @@
 @media (max-width: 760px) {
   .title { font-size: 17px; }
   .label { padding: 36px 12px 10px; }
+}
+
+/* Small tiles (three or four to a row on a phone, the shelves): just the name, on up to two lines. */
+.wrap { container-type: inline-size; }
+@container (max-width: 150px) {
+  .card { border-radius: 14px; --poster-radius: 14px; }
+  .label { padding: 26px 8px 7px; border-radius: 0 0 14px 14px; }
+  .title { font-size: 13px; line-height: 1.15; letter-spacing: 0; }
+  .title > span:first-child { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .stars, .foot { display: none; }
+  .wrap > :global(button) { top: 4px; right: 4px; width: 28px; height: 28px; }
+  .wrap > :global(button svg) { width: 15px; height: 15px; }
 }

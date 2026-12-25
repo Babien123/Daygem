@@ -24,8 +24,19 @@ import { PlaceBadge } from "./PlaceBadge";
 import { Poster } from "./Poster";
 import { PosterLink } from "./PosterLink";
 import { useAmbient } from "./ambient";
+import { HomeShelves } from "./HomeShelves";
 import { CIcon } from "./icons";
 import s from "./ConsoleHome.module.css";
+
+/**
+ * Where the row of big covers rests for a cover: on phones the cover sits in the middle, on wide screens
+ * at the row's left edge (the name and Play are to its left, the next covers to its right).
+ */
+const WIDE = "(min-width: 761px)";
+function restOf(box: HTMLElement, el: HTMLElement): number {
+  if (window.matchMedia(WIDE).matches) return el.offsetLeft - parseFloat(getComputedStyle(box).scrollPaddingLeft || "0");
+  return el.offsetLeft + el.offsetWidth / 2 - box.clientWidth / 2;
+}
 
 const GemMoment = dynamic(() => import("@/components/gem/GemMoment").then((m) => m.GemMoment), { ssr: false });
 
@@ -107,7 +118,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
     const box = stage.current;
     const el = box?.querySelector<HTMLElement>(`[data-game="${id}"]`);
     if (!el || !box) return;
-    const target = () => el.offsetLeft + el.offsetWidth / 2 - box.clientWidth / 2;
+    const target = () => restOf(box, el);
     cancelAnimationFrame(travel.current);
     if (!smooth || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       box.scrollLeft = target();
@@ -147,11 +158,10 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
     let raf = 0;
     const read = () => {
       raf = 0;
-      const mid = box.scrollLeft + box.clientWidth / 2;
       let best: string | null = null;
       let dist = Infinity;
       for (const el of box.querySelectorAll<HTMLElement>("[data-game]")) {
-        const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid);
+        const d = Math.abs(restOf(box, el) - box.scrollLeft);
         if (d < dist) {
           dist = d;
           best = el.dataset.game ?? null;
@@ -239,6 +249,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
   const groups = (["today", "recent", "popular"] as const).map((k) => ({ k, list: items.filter((x) => x.group === k) })).filter((x) => x.list.length > 0);
 
   return (
+    <>
     <div className={s.home} data-testid="today-hero">
       <LeagueMoveNotice />
 
@@ -311,6 +322,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
       </div>
 
       <div className={s.focus} key={g.id}>
+        {focus.group === "today" && <p className={s.kicker}>{focus.done ? "Today's three · done" : `Today's three · game ${focus.slot} of 3`}</p>}
         <h1>{g.title}</h1>
         <p className={s.tagline}>{g.tagline}</p>
         <p className={s.meta}>
@@ -380,5 +392,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
         />
       )}
     </div>
+    <HomeShelves />
+    </>
   );
 }

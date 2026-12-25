@@ -1,13 +1,13 @@
 /*
- * Phone: one screen, no scrolling. The big cover takes whatever height is left once the row of small
- * covers, the game's name, the Play button and today's gem have theirs.
+ * Phone: the first screen is the game in focus. The big cover takes whatever height is left once the row
+ * of small covers, the game's name, the Play button and today's gem have theirs. It stops a little short
+ * of the tab bar, so the first shelf's heading shows and says there is more below.
  */
 .home {
   --rail-h: 98px; --rail-w: 74px;
   display: flex; flex-direction: column;
-  height: calc(100dvh - var(--header-h));
-  min-height: 520px;
-  padding-bottom: var(--tabbar-space);
+  height: calc(100dvh - var(--header-h) - var(--tabbar-space) - 40px);
+  min-height: 460px;
   color: #fff;
 }
 
@@ -15,6 +15,7 @@
 .stage {
   position: relative; /* slides measure from here */
   flex: 1 1 0; min-height: 150px;
+  container-type: size; /* the covers size themselves from the row's height */
   display: flex; align-items: stretch; gap: 14px;
   padding: 10px 0 12px;
   overflow-x: auto; overflow-y: hidden;
@@ -24,7 +25,9 @@
 .stage::-webkit-scrollbar { display: none; }
 .stage::before, .stage::after { content: ""; flex: 0 0 50%; }
 .slide {
-  position: relative; flex: none; height: 100%; aspect-ratio: 3 / 4; max-width: 80vw;
+  /* Wide and nearly square, as much of the screen as the art allows: never narrower than the art's own
+     3:4, never wider than a little past square. */
+  position: relative; flex: none; height: 100%; width: max(75cqh, min(80vw, 104cqh));
   scroll-snap-align: center; scroll-snap-stop: always;
   --poster-radius: 26px;
   opacity: 0.5; transform: scale(0.88);
@@ -64,8 +67,7 @@
   opacity: 0; transition: opacity var(--dur-3) var(--ease-out);
 }
 .slide[data-focus] .tag { opacity: 1; }
-.slide { container-type: inline-size; }
-@container (max-width: 228px) { .tag { display: none; } }
+.kicker { display: none; }
 
 /* The row of small covers */
 .rail {
@@ -154,28 +156,38 @@
 @media (min-width: 761px) {
   .home {
     --rail-h: 122px; --rail-w: 92px;
-    display: grid; padding: 0 0 28px;
-    grid-template-columns: minmax(300px, 34%) 1fr;
+    display: grid; padding: 0 0 20px;
+    grid-template-columns: minmax(320px, 40%) 1fr;
     grid-template-rows: 1fr auto auto;
     grid-template-areas: "focus stage" "actions stage" "rail rail";
-    min-height: 600px;
+    height: calc(100dvh - var(--header-h) - 56px); min-height: 600px;
   }
+  /* The cover in focus rests at the row's left edge, next to the name; what comes next shows to its right. */
   .stage {
-    grid-area: stage; min-width: 0; gap: 36px; padding: 28px 0 32px;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 100%); mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 100%);
+    grid-area: stage; min-width: 0; gap: 40px; padding: 20px 0 36px 12px; scroll-padding-left: 12px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 100%); mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 100%);
   }
-  .slide { max-width: none; --poster-radius: 30px; opacity: 0.5; transform: scale(0.86); }
+  .stage::before { content: none; }
+  .stage::after { flex: 0 0 100%; }
+  .slide { width: 75cqh; scroll-snap-align: start; --poster-radius: 30px; opacity: 0.62; transform: scale(0.84); transform-origin: left center; }
+  .slide[data-focus] ~ .slide { opacity: 0.62; }
+  .slide .tag { display: none; }
+  .kicker {
+    display: inline-flex; align-items: center; height: 36px; padding: 0 15px; margin-bottom: 26px; border-radius: 18px;
+    font-size: 15px; font-weight: 500; white-space: nowrap;
+    background: rgba(8, 6, 20, 0.5); border: 1px solid rgba(255, 255, 255, 0.2);
+  }
   .tag { left: 16px; top: 16px; }
-  .focus { grid-area: focus; align-self: end; padding: 0 24px 0 clamp(32px, 6vw, 96px); }
+  .focus { grid-area: focus; align-self: end; padding: 0 24px 0 clamp(32px, 6.7vw, 128px); }
   .focus h1 { font-size: clamp(64px, 7.2vw, 108px); letter-spacing: -0.035em; line-height: 0.95; }
   .tagline { display: block; margin-top: 20px; font-size: 18px; line-height: 1.4; color: rgba(255, 255, 255, 0.9); max-width: 30ch; }
   .meta { margin-top: 12px; white-space: normal; }
-  .actions { grid-area: actions; align-self: start; padding: 28px 24px 0 clamp(32px, 6vw, 96px); gap: 14px; max-width: 420px; }
+  .actions { grid-area: actions; align-self: start; padding: 28px 24px 0 clamp(32px, 6.7vw, 128px); gap: 14px; max-width: 460px; }
   .play { width: 220px; height: 58px; }
   .play:hover { transform: translateY(-1px); }
   .gem { width: auto; align-self: flex-start; gap: 10px; }
   .pips { margin-left: 8px; }
-  .rail { grid-area: rail; padding: 0 clamp(32px, 6vw, 96px) 4px; gap: 40px; }
+  .rail { grid-area: rail; padding: 0 clamp(32px, 6.7vw, 128px) 4px; gap: 40px; }
   .tile:hover { transform: translateY(-3px); }
 }
 @media (min-width: 761px) and (max-height: 760px) {
