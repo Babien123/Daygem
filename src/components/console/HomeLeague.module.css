@@ -1,0 +1,26 @@
+.panel { display: none; }
+@media (min-width: 2000px) {
+  .panel {
+    display: flex; flex-direction: column; gap: 18px; align-self: start; margin-top: 10px;
+    padding: 26px 24px 22px; border-radius: 30px; color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06)), rgba(20, 16, 50, 0.3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  }
+  .panel[data-empty] { visibility: hidden; min-height: 300px; }
+  .head { display: flex; align-items: center; gap: 14px; }
+  .head div { display: flex; flex-direction: column; min-width: 0; }
+  .head span { font-size: 15px; color: var(--dim); }
+  .head b { font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  .place { display: flex; align-items: baseline; gap: 10px; color: var(--dim); font-size: 18px; }
+  .place b { font-family: var(--font-display); font-size: 84px; font-weight: 700; letter-spacing: -0.04em; line-height: 0.9; color: #fff; }
+  .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .rows li { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; height: 44px; padding: 0 14px; border-radius: 14px; font-size: 17px; color: rgba(255, 255, 255, 0.86); }
+  .rows li > span:first-child { color: var(--faint); }
+  .rows li > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rows li[data-you] { background: #fff; color: var(--ink); font-weight: 650; }
+  .rows li[data-you] > span:first-child { color: rgba(11, 12, 16, 0.6); }
+  .more { align-self: stretch; display: grid; place-items: center; height: 50px; border-radius: 25px; font-size: 17px; font-weight: 600; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.26); transition: background-color var(--dur-2) var(--ease-out); }
+  .more:hover { background: rgba(255, 255, 255, 0.24); }
+}

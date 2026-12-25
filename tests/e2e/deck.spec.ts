@@ -1,88 +1,71 @@
 import { expect, test } from "@playwright/test";
-import { GAME_TITLE, goToASimpleDailyDay, playSimpleDaily } from "./simple-daily";
+import { goToASimpleDailyDay, playSimpleDaily } from "./simple-daily";
 
-/** Today's games as a deck of cards on the home page: a pile on phones, a fan on wider screens. */
+/** Today's games as tall posters on the home page: a row to swipe, the one in the middle is in focus. */
 
-test("the deck shows today's games, and the top card plays the next one", async ({ page }) => {
+test("home shows today's three as posters, and the one in focus plays", async ({ page, isMobile }) => {
   await page.goto("/");
-  const deck = page.getByTestId("daily-deck");
-  await expect(deck).toBeVisible();
-  await expect(deck).toHaveAttribute("aria-roledescription", "card stack");
-  const cards = deck.locator('[data-testid^="daily-card-"]');
-  await expect(cards).toHaveCount(3);
-  // Every card says what it is, its state and its place in the set.
-  await expect(cards.first()).toHaveAttribute("aria-label", /, not played, 1 of 3$/);
-  const play = deck.locator('a[href*="?mode=daily"]').first();
-  await expect(play).toHaveAccessibleName(/^Play /);
-  const box = await play.boundingBox();
-  expect(box!.height).toBeGreaterThanOrEqual(44);
+  const home = page.getByTestId("today-hero");
+  const stage = home.getByRole("group", { name: "Games" });
+  await expect(stage.locator('a[href*="?mode=daily"]')).toHaveCount(3);
+  const focus = stage.locator("a[data-focus]");
+  await expect(focus).toHaveAccessibleName(/^Play /);
+  await expect(focus).toHaveAttribute("href", /\?mode=daily$/);
+  const play = page.getByTestId("home-play");
+  await expect(play).toHaveAttribute("href", (await focus.getAttribute("href"))!);
+  const box = (await play.boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  if (isMobile) {
+    // The way in sits above the tab bar without scrolling.
+    const tabBar = (await page.getByRole("navigation").last().boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(tabBar.y);
+  }
   // The page says it is dark itself, so phone browsers don't darken it a second time.
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
   // No sideways scrolling, whatever the width.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test("phone: arrow keys, a tap on a card behind and a swipe all browse the pile", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "the pile is the phone layout");
+test("arrow keys and a tap on another cover move the focus, and only the poster in focus starts a game", async ({ page, isMobile }) => {
   await page.goto("/");
-  const deck = page.getByTestId("daily-deck");
-  await expect(deck).toHaveAttribute("data-layout", "stack");
-  const top = () => deck.locator('[data-pos="0"]').getAttribute("data-testid");
-  const first = await top();
-
-  // The important things sit above the tab bar without scrolling.
-  const playBox = (await deck.locator('[data-pos="0"] a[href*="?mode=daily"]').boundingBox())!;
-  const tabBar = (await page.getByRole("navigation").last().boundingBox())!;
-  expect(playBox.y + playBox.height).toBeLessThanOrEqual(tabBar.y);
-
-  await deck.locator('[data-pos="0"] a[href*="?mode=daily"]').focus();
+  const stage = page.getByTestId("today-hero").getByRole("group", { name: "Games" });
+  const focused = () => stage.locator("a[data-focus]").getAttribute("data-game");
+  const first = await focused();
+  await stage.locator("a[data-focus]").focus();
   await page.keyboard.press("ArrowRight");
-  const second = await top();
-  expect(second).not.toBe(first);
+  await expect.poll(focused).not.toBe(first);
+  const second = await focused();
   await page.keyboard.press("ArrowLeft");
-  expect(await top()).toBe(first);
+  await expect.poll(focused).toBe(first);
 
-  // A card behind is one button: tapping it brings that card up.
-  // Only its bottom edge sticks out from under the pile, so that is where the tap lands.
-  const behind = (await deck.locator('[data-pos="2"]').boundingBox())!;
-  await page.mouse.click(behind.x + behind.width / 2, behind.y + behind.height - 12);
-  await expect.poll(top).not.toBe(first);
-
-  // Swipe the top card away: the next one comes up.
-  const before = await top();
-  const card = (await deck.locator('[data-pos="0"]').boundingBox())!;
-  await page.mouse.move(card.x + card.width / 2, card.y + 80);
-  await page.mouse.down();
-  await page.mouse.move(card.x + card.width / 2 - 60, card.y + 84, { steps: 4 });
-  await page.mouse.move(card.x + card.width / 2 - 220, card.y + 90, { steps: 6 });
-  await page.mouse.up();
-  await expect.poll(top).not.toBe(before);
-  // The swipe didn't start the game.
+  // Today's three stand side by side on every screen; a tap on another one chooses it, and Play names it.
+  const other = stage.locator(`a[data-today][data-game="${second}"]`);
+  await other.click();
+  await expect.poll(focused).toBe(second);
+  const name = (await other.locator("b").first().textContent())!;
+  await expect(page.getByTestId("home-play")).toContainText(name);
+  // Wide screens also say the name big, beside the covers.
+  if (!isMobile) await expect(page.getByTestId("today-hero").getByRole("heading", { level: 1 })).toHaveText(name);
+  // None of that started a game.
   await expect(page).toHaveURL(/\/$/);
+  await page.getByTestId("home-play").click();
+  await expect(page).toHaveURL(new RegExp(`/play/${second}\\?mode=daily$`));
 });
 
-test("coming back from a game turns its card over once and drops a shard in the socket", async ({ page }) => {
+test("coming back from a daily: it is marked done, a shard is in, and the next game is in focus", async ({ page }) => {
   const { game } = await goToASimpleDailyDay(page);
   await playSimpleDaily(page, game);
   await expect(page.getByTestId("rank-view")).toBeVisible();
 
   await page.goto("/");
-  const deck = page.getByTestId("daily-deck");
-  const card = deck.getByTestId(`daily-card-${game}`);
-  // The welcome-back moment holds the card on top, then lets go.
-  await expect(deck).not.toHaveAttribute("data-holding", "true", { timeout: 6000 });
-  await expect(card).toHaveAttribute("data-state", "done");
-  await expect(card).toHaveAttribute("data-down", "true");
-  await expect(card).toHaveAttribute("aria-label", new RegExp(`^${GAME_TITLE[game]}, .*done, [\\d,]+ points`));
-  await expect(page.getByTestId("home-gem")).toContainText("1 of 3 shards");
-  // The next unplayed game is the one offered now.
-  await expect(deck.locator('a[href*="?mode=daily"]').filter({ hasNotText: "Play again" }).first()).not.toHaveAttribute("href", new RegExp(`/${game}\\?`));
-
-  // It doesn't play again on the next visit.
-  await page.reload();
-  await expect(page.getByTestId("daily-deck")).toBeVisible();
-  await page.waitForTimeout(400);
-  await expect(page.getByTestId("daily-deck")).not.toHaveAttribute("data-holding", "true");
+  const stage = page.getByTestId("today-hero").getByRole("group", { name: "Games" });
+  await expect(stage.locator(`a[data-game="${game}"]`)).toContainText("Done");
+  await expect(page.getByTestId("home-gem")).toContainText("1 of 3 pieces");
+  // The next unplayed daily is the one offered now.
+  const focus = stage.locator("a[data-focus]");
+  await expect(focus).toHaveAttribute("href", /\?mode=daily$/);
+  await expect(focus).not.toHaveAttribute("data-game", game);
+  await expect(page.getByTestId("home-play")).toHaveText(/^Play (?!again)/);
 });
 
 test("results lead with the place, in words", async ({ page }) => {
@@ -92,7 +75,7 @@ test("results lead with the place, in words", async ({ page }) => {
   // Without a server board the league stands in; either way it's an ordinal place with who it is out of.
   await expect(place).toContainText(/\d+(st|nd|rd|th) place/, { timeout: 8000 });
   await expect(page.getByTestId("place-sub")).toContainText(/out of \d+ players|first player/);
-  await expect(page.getByTestId("next-daily").or(page.getByRole("link", { name: "Back to today" }).first())).toBeVisible();
+  await expect(page.getByTestId("next-daily").or(page.getByRole("link", { name: "Back to today" })).first()).toBeVisible();
 });
 
 test("a friend's score for the same daily shows on the results", async ({ page }) => {
@@ -107,38 +90,4 @@ test("a friend's score for the same daily shows on the results", async ({ page }
   await expect(friends).toBeVisible({ timeout: 10_000 });
   await expect(friends).toContainText("Mira is ahead of you");
   await expect(friends.getByRole("listitem")).toHaveCount(1);
-});
-
-test("the home shows this week's gems, and yesterday's set as the last card of the pile", async ({ page, isMobile }) => {
-  const { day, game } = await goToASimpleDailyDay(page);
-  await playSimpleDaily(page, game);
-  const score = Number(await page.getByTestId("final-score").getAttribute("data-score"));
-
-  await page.goto("/");
-  const week = page.getByTestId("week-gems");
-  await expect(week).toBeVisible();
-  await expect(week).toHaveAccessibleName(/This week: \d of 7 gems collected/);
-  // Nothing of yesterday's on the day itself (nothing was played the day before).
-  await expect(page.getByTestId("deck-yesterday")).toHaveCount(0);
-
-  // The next day, that set is yesterday's.
-  const next = new Date(day);
-  next.setDate(next.getDate() + 1);
-  await page.clock.setFixedTime(next);
-  await page.goto("/");
-  await expect(page.getByTestId("daily-deck")).toBeVisible();
-  if (!isMobile) return; // the pile is the phone layout
-  const yesterday = page.getByTestId("deck-yesterday");
-  await expect(yesterday).toHaveAttribute("aria-label", /^Yesterday, Daily Set number \d+: [\d,]+ points in 1 of 3 games$/);
-  // It lies at the bottom; a tap on its edge brings it up.
-  await expect(yesterday).toHaveAttribute("data-pos", "3");
-  const box = (await yesterday.boundingBox())!;
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height - 10);
-  await expect(yesterday).toHaveAttribute("data-pos", "0");
-  const card = page.getByTestId("yesterday-card");
-  await expect(card).toContainText(GAME_TITLE[game]);
-  await expect(card).toContainText(score.toLocaleString("en-US"));
-  await expect(card).toContainText("Not played");
-  // Today's three are still three.
-  await expect(page.getByTestId("daily-deck").locator('[data-testid^="daily-card-"]')).toHaveCount(3);
 });

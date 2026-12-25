@@ -29,20 +29,17 @@ async function loseEcho(page: Page) {
   await page.getByRole("button", { name: other, exact: true }).dispatchEvent("pointerdown");
 }
 
-test("home leads with one big block: today's three, streak and league", async ({ page, isMobile }) => {
+test("home leads with today's three, and the streak is in the top bar", async ({ page, isMobile }) => {
   await page.goto("/");
   const hero = page.getByTestId("today-hero");
   await expect(hero).toBeVisible();
-  if (isMobile) {
-    // Phones: streak and league live in the top bar, today's three are a pile of cards.
-    await expect(page.getByTestId("header-streak")).toBeVisible();
-    await expect(page.getByTestId("header-league")).toContainText("#");
-  } else {
-    await expect(hero.getByTestId("hero-streak")).toBeVisible();
-    await expect(hero.getByTestId("hero-league")).toContainText("#");
-  }
-  await expect(hero.getByTestId("toughest")).toHaveCount(1);
-  await expect(hero.locator('a[href*="?mode=daily"]')).toHaveCount(3);
+  await expect(page.getByTestId("header-streak")).toBeVisible();
+  await expect(hero.locator('a[href*="?mode=daily"]')).toHaveCount(4); // three posters and the Play button
+  // Under the first screen: the most popular games (twelve on a phone, two full rows on a wide screen), then the way to all of them.
+  const popular = page.getByTestId("home-popular").locator("a[data-live]:visible");
+  if (isMobile) await expect(popular).toHaveCount(12);
+  else expect(await popular.count()).toBeGreaterThanOrEqual(8);
+  await expect(page.getByTestId("home-all-games")).toHaveAttribute("href", "/explore");
 });
 
 test("an alive streak warns in the evening, and the flame grows", async ({ page }) => {
@@ -143,9 +140,7 @@ test("weekly report and archive", async ({ page }) => {
     { gameId: "echo", mode: "daily", puzzle: 3, score: 900, finishedAt: "2026-12-17T10:00:00Z" },
     { gameId: "tint", mode: "daily", puzzle: 4, score: 300, finishedAt: "2026-12-18T10:00:00Z" },
   ]);
-  await page.goto("/");
-  await expect(page.getByTestId("report-teaser")).toBeVisible();
-  await page.getByTestId("report-teaser").click();
+  await page.goto("/report");
   await expect(page.getByTestId("report")).toContainText("2 days played");
   await page.goto("/archive");
   await expect(page.getByTestId("archive-5")).toBeVisible();

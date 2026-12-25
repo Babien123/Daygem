@@ -9,7 +9,7 @@ async function results(page: Page) {
 }
 const phaseIs = (page: Page, testId: string, phase: string, timeout = 8000) =>
   page.waitForFunction(([id, p]) => (document.querySelector(`[data-testid="${id}"]`) as HTMLElement | null)?.dataset.phase === p, [testId, phase] as const, { timeout, polling: 10 });
-const finalScore = async (page: Page) => Number((await page.getByTestId("final-score").textContent())!.replace(/\D/g, ""));
+const finalScore = async (page: Page) => Number(await page.getByTestId("final-score").getAttribute("data-score"));
 
 test("Pour: fill eight glasses by holding to pour", async ({ page }) => {
   test.setTimeout(120_000);

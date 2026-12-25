@@ -3,12 +3,14 @@ import { goToASimpleDailyDay, playSimpleDaily } from "./simple-daily";
 
 test("home shows today's Daily Set with a playable challenge", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: /^(Today's three|\w+ day|Today's set is done\.)$/ })).toBeVisible();
-  await expect(page.getByText(/Daily Set No\. \d+/)).toBeVisible();
-  // Whatever today's games are, the first one is a playable daily link.
-  const first = page.locator('a[href*="?mode=daily"]').first();
+  const home = page.getByTestId("today-hero");
+  await expect(home.getByRole("heading", { level: 1 })).toBeVisible();
+  // Today's three are the first posters, and the one in focus is a playable daily link.
+  await expect(home.getByRole("group", { name: "Games" }).locator('a[href*="?mode=daily"]')).toHaveCount(3);
+  const first = home.locator('a[data-focus][href*="?mode=daily"]');
   await expect(first).toBeVisible();
-  await expect(first).toHaveAccessibleName(/Play/);
+  await expect(first).toHaveAccessibleName(/^Play /);
+  await expect(page.getByTestId("home-play")).toHaveAttribute("href", (await first.getAttribute("href"))!);
 });
 
 test("a game that isn't in today's set can't be played as a daily", async ({ page }) => {
@@ -31,8 +33,10 @@ test("a full daily run is scored and saved, and can be played again for a better
   await expect(score.locator(".num")).toHaveText(value.toLocaleString("en-US"), { timeout: 10_000 });
   expect(Number.isFinite(value)).toBe(true);
 
-  // Daily page reflects the result.
+  // Home reflects the result: one shard of today's gem. So does the daily page.
   await page.getByRole("link", { name: "Back to today" }).first().click();
+  await expect(page.getByTestId("home-gem")).toContainText("1 of 3 pieces");
+  await page.goto("/daily");
   await expect(page.getByText("Done").first()).toBeVisible();
   await expect(page.getByRole("table", { name: "Today's results" })).toContainText(value.toLocaleString("en-US"));
 

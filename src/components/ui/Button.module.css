@@ -5,7 +5,7 @@
   justify-content: center;
   gap: var(--space-2);
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   font-weight: 550;
   letter-spacing: -0.005em;
   white-space: nowrap;
@@ -19,50 +19,26 @@
     box-shadow var(--dur-2) var(--ease-out);
 }
 .btn:active { transform: scale(0.98); }
-.btn:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent-strong) 70%, transparent); outline-offset: 3px; }
+.btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
-.sm { height: 32px; padding: 0 var(--space-3); font-size: var(--text-sm); border-radius: var(--radius-sm); }
-.md { height: 40px; padding: 0 var(--space-4); font-size: var(--text-md); }
-.lg { height: 48px; padding: 0 var(--space-6); font-size: var(--text-lg); }
+.sm { height: 34px; padding: 0 var(--space-4); font-size: var(--text-sm); }
+.md { height: 44px; padding: 0 var(--space-5); font-size: var(--text-md); }
+.lg { height: 54px; padding: 0 var(--space-8); font-size: var(--text-lg); }
 .block { width: 100%; }
 
-.primary {
-  background: linear-gradient(180deg, #ffffff, #dedde6);
-  color: var(--text-inverse);
-  box-shadow: 0 3px 0 #8f8d9c, 0 10px 22px -12px rgba(255, 255, 255, 0.5);
-}
-.primary:hover { background: #ffffff; }
-.primary:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #8f8d9c; }
-
-/* Tactile accent: a soft top light, a darker lip underneath and a pressed state that sinks into it. */
-.accent {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%),
-    linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 78%, #2a1a6e));
-  color: #0d0a1f;
+/* Console buttons: the main action is always the white one. "accent" is kept as a name for the same look. */
+.primary, .accent {
+  background: #fff;
+  color: var(--ink);
   font-weight: 650;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 3px 0 color-mix(in srgb, var(--accent) 45%, #120c2e),
-    0 10px 26px -12px rgba(139, 124, 246, 0.85);
+  box-shadow: 0 12px 30px -12px rgba(255, 255, 255, 0.45);
 }
-.accent:hover {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 55%),
-    linear-gradient(180deg, var(--accent-strong), color-mix(in srgb, var(--accent-strong) 78%, #2a1a6e));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 3px 0 color-mix(in srgb, var(--accent) 45%, #120c2e),
-    0 12px 30px -10px rgba(139, 124, 246, 0.95);
-}
-.accent:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 0 color-mix(in srgb, var(--accent) 45%, #120c2e);
-}
+.primary:hover, .accent:hover { background: #fff; box-shadow: 0 14px 36px -10px rgba(255, 255, 255, 0.6); }
+.primary:active:not(:disabled), .accent:active:not(:disabled) { transform: scale(0.97); }
 
-.secondary { background: var(--surface-2); color: var(--text-1); border-color: var(--line-2); }
-.secondary:hover { background: var(--surface-3); border-color: var(--line-3); }
+.secondary { background: var(--glass-2); color: #fff; border-color: var(--glass-line); }
+.secondary:hover { background: rgba(255, 255, 255, 0.2); }
 
 .ghost { background: transparent; color: var(--text-2); }
-.ghost:hover { color: var(--text-1); background: var(--surface-2); }
+.ghost:hover { color: var(--text-1); background: var(--glass); }

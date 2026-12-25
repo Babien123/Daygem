@@ -1,50 +1,54 @@
-import Link from "next/link";
+import { InView } from "@/components/console/InView";
+import { PlaceBadge } from "@/components/console/PlaceBadge";
+import { Poster } from "@/components/console/Poster";
+import { PosterLink } from "@/components/console/PosterLink";
 import { StarPill } from "@/components/rating/StarPill";
-import { Badge } from "@/components/ui/Badge";
 import { categoryById } from "@/platform/categories";
 import type { CatalogGame } from "@/platform/types";
 import { BestScore } from "./BestScore";
 import { FavoriteButton } from "./FavoriteButton";
-import { GameArt } from "./GameArt";
 import { NewBadge } from "./NewBadge";
 import s from "./GameCard.module.css";
 
-/** A live game's card has a heart (Favorites) in its top-right corner. `showBest` adds the player's best score (from this device) to the card footer. */
-export function GameCard({ game, showBest = false }: { game: CatalogGame; showBest?: boolean }) {
+/**
+ * A game as a tall poster with its name on it. A live game has a heart (Favorites) in the top-right
+ * corner. `showBest` adds the player's best score (from this device) under the category.
+ */
+export function GameCard({ game, showBest = false, eager = false, bare = false }: { game: CatalogGame; showBest?: boolean; eager?: boolean; /** Just the cover: whoever shows it writes the name beside it. */ bare?: boolean }) {
   const live = game.status === "live";
   const body = (
     <>
-      <GameArt id={game.id} category={game.category} dim={!live} Cover={game.status === "live" ? game.Cover : undefined} />
+      <Poster id={game.id} fill eager={eager} />
+      <span className={s.sheen} aria-hidden />
       {live && <NewBadge gameId={game.id} />}
-      <div className={s.meta}>
-        <div className={s.top}>
-          <h3 className={s.title}>
-            {game.title}
-            {live && <StarPill gameId={game.id} className={s.stars} />}
-          </h3>
-          {live ? <Badge tone="success">Play</Badge> : <Badge tone="muted">In development</Badge>}
-        </div>
-        <p className={s.tagline}>{game.tagline}</p>
-        <div className={s.foot}>
-          <span>{categoryById(game.category).label}</span>
-          <span aria-hidden>·</span>
-          <span className="num">~{Math.round(game.durationSec / 60) || 1} min</span>
+      {live && <PlaceBadge gameId={game.id} />}
+      {!bare && (
+      <span className={s.label}>
+        <b className={s.title}>
+          <span>{game.title}</span>
+          {live && <StarPill gameId={game.id} className={s.stars} />}
+        </b>
+        <span className={s.foot}>
+          <span>{live ? categoryById(game.category).label : "In development"}</span>
           {showBest && live && <BestScore gameId={game.id} />}
-        </div>
-      </div>
+        </span>
+      </span>
+      )}
     </>
   );
   // The heart is a sibling of the link: a button can't sit inside one.
   return live ? (
-    <div className={s.wrap}>
-      <Link href={`/play/${game.id}?mode=practice`} className={s.card} data-live>
+    <InView className={s.wrap}>
+      <PosterLink gameId={game.id} href={`/play/${game.id}?mode=practice`} className={s.card} data-live title={game.tagline} aria-label={bare ? game.title : undefined}>
         {body}
-      </Link>
+      </PosterLink>
       <FavoriteButton gameId={game.id} title={game.title} />
-    </div>
+    </InView>
   ) : (
-    <div className={s.card} aria-disabled>
-      {body}
+    <div className={s.wrap}>
+      <div className={s.card} aria-disabled>
+        {body}
+      </div>
     </div>
   );
 }

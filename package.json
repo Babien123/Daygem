@@ -43,6 +43,7 @@
     "@types/web-push": "^3.6.4",
     "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.2",
+    "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "world-atlas": "^2.0.2"

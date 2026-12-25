@@ -11,7 +11,7 @@ async function start(page: Page, id: string) {
 async function results(page: Page, timeout = 10_000) {
   await expect(page.getByTestId("final-score")).toBeVisible({ timeout });
 }
-const finalScore = async (page: Page) => Number((await page.getByTestId("final-score").textContent())!.replace(/\D/g, ""));
+const finalScore = async (page: Page) => Number(await page.getByTestId("final-score").getAttribute("data-score"));
 const over = (page: Page) => page.getByTestId("final-score").isVisible();
 
 test("Factor: crack numbers into primes until time runs out, one wrong tap", async ({ page, isMobile }) => {
