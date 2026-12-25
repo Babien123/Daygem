@@ -49,6 +49,7 @@ test("a lost streak can be saved the day after, once", async ({ page }) => {
   // The big flame catches, and stays lit.
   await expect(page.getByTestId("streak-flare")).toHaveAttribute("data-big", "true");
   await expect(page.getByTestId("streak-flare")).toHaveAttribute("data-lit", "true");
+  await expect(page.getByTestId("header-streak")).toContainText(String(streak + 1));
   await expect(page.getByTestId("rank-view")).toContainText(`${streak + 1} days in a row`);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await page.goto("/daily");
@@ -73,6 +74,9 @@ test("the streak flame flares up when a new day counts, once a day", async ({ pa
   await expect(flare).not.toHaveAttribute("data-big", "true");
   await expect(flare).toHaveAttribute("data-lit", "true");
   await expect(page.getByTestId("streak-note")).toContainText("5-day streak");
+  // The sparks land in the top bar, which then counts up too, and nothing is left lying over the page.
+  await expect(page.getByTestId("header-streak")).toContainText("5");
+  await expect(page.getByTestId("streak-sparks")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   // Another go the same day doesn't grow the streak, so nothing flares.
   await page.getByRole("button", { name: "Play again" }).click();

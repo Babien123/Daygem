@@ -1,0 +1,2 @@
+.box { position: relative; display: inline-grid; place-items: center; flex: none; font-style: normal; pointer-events: none; }
+.fire { position: absolute; left: 50%; max-width: none; pointer-events: none; }

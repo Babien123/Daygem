@@ -8,7 +8,7 @@ import s from "./StreakFlame.module.css";
  */
 export function StreakFlame({ streak, size = 28, risk = false }: { streak: number; size?: number; risk?: boolean }) {
   const lvl = flameLevel(streak);
-  const scale = [0.8, 0.86, 0.94, 1, 1.08, 1.16][lvl]!;
+  const scale = [0.8, 0.86, 0.96, 1.08, 1.2, 1.3][lvl]!;
   return (
     <span className={s.wrap} data-level={lvl} data-risk={risk || undefined} style={{ width: size, height: size }} data-testid="streak-flame">
       <span className={s.glow} aria-hidden />

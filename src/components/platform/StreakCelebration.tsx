@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useFocusTrap } from "@/components/ui/useFocusTrap";
-import { StreakFlame } from "@/components/ui/StreakFlame";
+import { LiveFlame } from "@/components/fire/LiveFlame";
 import { sfx } from "@/platform/sfx";
 import s from "./StreakCelebration.module.css";
 
@@ -47,7 +47,7 @@ export function StreakCelebration({ days, onClose }: { days: number; onClose: ()
       </div>
       <div className={s.card} onClick={(e) => e.stopPropagation()}>
         <div className={s.flame}>
-          <StreakFlame streak={days} size={96} />
+          <LiveFlame big days={days} />
         </div>
         <div className={`${s.n} num`}>{days}</div>
         <div className={s.label}>day streak</div>

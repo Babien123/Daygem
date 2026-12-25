@@ -372,6 +372,11 @@ export const sfx = {
     [0, 2, 4, 7].forEach((k, i) => note({ f: lad(k), at: 0.16 + i * 0.07, dur: 0.7, gain: 0.08, type: "triangle" }));
     buzz([30, 40, 90]);
   },
+  /** The sparks reaching the flame in the top bar: a small bright chime. */
+  flareCaught() {
+    [5, 7, 9].forEach((k, i) => note({ f: lad(k), at: i * 0.045, dur: 0.24, gain: 0.07, type: "triangle" }));
+    buzz(12);
+  },
   /** A slider moving; t is its position 0..1. */
   slide(t: number) {
     note({ f: 500 + 700 * t, dur: 0.025, gain: 0.04, type: "triangle", attack: 0.002 });

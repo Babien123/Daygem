@@ -13,6 +13,7 @@ import { GEMS, gemCollection, gemOfDay } from "@/platform/gems";
 import { useResults, useToday } from "@/platform/hooks";
 import { TIERS } from "@/platform/league";
 import { useLeague, useStreak } from "@/platform/useSocial";
+import { useShownStreak } from "@/platform/streak-moment";
 import { AdminChip } from "./AdminChip";
 import { Logo } from "./LiveLogo";
 import { isActive, NAV } from "./nav";
@@ -22,7 +23,7 @@ export function Header() {
   const pathname = usePathname();
   const today = useToday();
   const st = useStreak();
-  const streak = st?.current ?? 0;
+  const streak = useShownStreak(st?.current ?? 0);
   const results = useResults();
   const gems = useMemo(() => gemCollection(results).total, [results]);
   const league = useLeague();
