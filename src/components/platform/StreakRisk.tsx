@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import { StreakFlame } from "@/components/ui/StreakFlame";
 import { untilMidnight } from "@/platform/streak";
 import { useStreak } from "@/platform/useSocial";
+import { StreakRescue } from "./StreakRescue";
 import s from "./StreakRisk.module.css";
 
 /**
  * "Your streak is in danger": shown when a streak is alive but today isn't played yet.
  * It gets louder in the evening (from 18:00) and says whether the weekly freeze would save it.
  */
-export function StreakRisk({ action }: { action?: React.ReactNode }) {
+export function StreakRisk({ action, rescue = true }: { action?: React.ReactNode; /** false where the page shows StreakRescue in a place of its own. */ rescue?: boolean }) {
   const st = useStreak();
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
@@ -18,6 +19,7 @@ export function StreakRisk({ action }: { action?: React.ReactNode }) {
     const id = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(id);
   }, []);
+  if (rescue && st?.rescue?.kind === "lost") return <StreakRescue />;
   if (!st || !now || !st.atRisk) return null;
   const left = untilMidnight(now);
   const evening = now.getHours() >= 18;
@@ -32,7 +34,9 @@ export function StreakRisk({ action }: { action?: React.ReactNode }) {
         <span>
           {st.freezeReady
             ? "Miss today and this week's freeze is used up. Play one challenge to keep it for later."
-            : "Your freeze is already used this week, so missing today ends the streak."}
+            : st.rescueReady
+              ? "Your freeze is used this week. Miss today and you can only save the streak by catching up tomorrow."
+              : "Your freeze and your catch-up are used this week, so missing today ends the streak."}
         </span>
       </div>
       {action}

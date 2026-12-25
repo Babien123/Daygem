@@ -34,6 +34,39 @@ describe("streaks with a weekly freeze", () => {
     expect(s.best).toBe(5);
     expect(s.dayState(8)).toBe("missed");
   });
+  const caughtUp = (puzzle: number): GameResult => ({ ...day(puzzle), mode: "ghost", rescue: true });
+  it("offers to catch up yesterday when the freeze is already spent, and saves the streak", () => {
+    // Freeze spent on 9, then 11 missed (same week).
+    const rs = days(7, 8, 10);
+    expect(streakInfo(rs, 12)).toMatchObject({ current: 0, rescue: { puzzle: 11, kind: "lost", streak: 3, after: 4 } });
+    const s = streakInfo([...rs, caughtUp(11)], 12);
+    expect(s).toMatchObject({ current: 4, atRisk: true, rescue: null, rescueReady: false, freezeUsedOn: 9 });
+    expect(s.dayState(11)).toBe("played");
+    // Having played today already doesn't stop it.
+    expect(streakInfo([...rs, day(12)], 12)).toMatchObject({ current: 1, rescue: { after: 5 } });
+    expect(streakInfo([...rs, day(12), caughtUp(11)], 12).current).toBe(5);
+  });
+  it("only the day after: the offer is gone two days later", () => {
+    expect(streakInfo(days(7, 8, 10), 13).rescue).toBeNull();
+    expect(streakInfo(days(7, 8, 10, 12), 13).rescue).toBeNull();
+  });
+  it("catching up a frozen day gives the freeze back", () => {
+    expect(streakInfo(days(7, 8), 10)).toMatchObject({ current: 2, freezeReady: false, rescue: { puzzle: 9, kind: "frozen", streak: 2, after: 3 } });
+    expect(streakInfo([...days(7, 8), caughtUp(9)], 10)).toMatchObject({ current: 3, freezeReady: true, rescue: null });
+  });
+  it("one catch-up per week, counted by the missed day", () => {
+    const rs = [...days(7, 9, 11), caughtUp(8)]; // 10 is then frozen, 12 missed
+    expect(streakInfo(rs, 11)).toMatchObject({ current: 4, freezeUsedOn: 10, rescue: null });
+    expect(streakInfo(rs, 13)).toMatchObject({ current: 0, rescue: null });
+    expect(streakInfo([...rs, caughtUp(12)], 13).current).toBe(0);
+    // Sunday (13) caught up on Monday uses last week's; the new week has its own.
+    expect(streakInfo([...days(7, 8, 9, 10, 11, 12), caughtUp(13)], 14)).toMatchObject({ current: 7, rescueReady: true, freezeReady: true });
+  });
+  it("has nothing to offer without a streak, and an ordinary duel never counts", () => {
+    expect(streakInfo([], 5).rescue).toBeNull();
+    expect(streakInfo(days(7, 8, 9), 10).rescue).toBeNull();
+    expect(streakInfo([...days(7, 8, 10), { ...day(11), mode: "ghost" }], 12).current).toBe(0);
+  });
   it("practice games don't count", () => {
     expect(streakInfo([{ ...day(2), mode: "practice" }], 2).current).toBe(0);
   });

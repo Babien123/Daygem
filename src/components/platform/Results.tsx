@@ -110,12 +110,16 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
 
   // The place, from the best source there is: today's real board, else the league, else your own runs.
   const localPlacement: Placement | null = useMemo(() => {
+    if (result.rescue && today) {
+      const without = streakInfo(results.filter((r) => r !== result), today.puzzle);
+      return { kind: "streak", saved: without.rescue?.kind === "frozen" ? "freeze" : "streak", days: streakInfo(results, today.puzzle).current };
+    }
     if (result.ghost) return { kind: "ghost", name: result.ghost.name, margin: result.score - result.ghost.score };
     if (compare?.league && compare.league.played > 0) return { kind: "league", rank: compare.league.played - compare.league.beaten + 1, players: compare.league.played + 1 };
     if (compare?.runs) return { kind: "runs", rank: compare.runs.rank, runs: compare.runs.of };
     return null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [compare, result]);
+  }, [compare, result, today?.puzzle]);
   const dailyKey = useMemo(() => (result.mode === "daily" && result.puzzle !== undefined ? { gameId: result.gameId, puzzle: result.puzzle } : null), [result]);
   const ranked = useMemo<RankedRun | null>(() => {
     if (result.mode === "ghost" || day === undefined) return null;
@@ -142,7 +146,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
   const tip = useMemo(() => tipFor(game.id, game.category, result.score + result.rounds.length), [game.id, game.category, result]);
   const tone = won === true || isBest || quality >= 0.9 ? "top" : won === false || quality < 0.25 ? "low" : quality >= 0.5 ? "good" : "ok";
 
-  const streak = today && result.mode === "daily" ? streakInfo(results, today.puzzle) : null;
+  const streak = today && (result.mode === "daily" || result.rescue) ? streakInfo(results, today.puzzle) : null;
   const firstToday = !!today && result.mode === "daily" && !result.replay && results.filter((r) => r.mode === "daily" && r.puzzle === today.puzzle).length === 1;
 
   // League effect of this daily: where you stand now, and how far it moved you (local league only:
@@ -207,7 +211,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [forgeInfo, phone]);
 
-  const milestone = streak && firstToday && (MILESTONES as readonly number[]).includes(streak.current) ? streak.current : null;
+  const milestone = streak && (firstToday || result.rescue) && (MILESTONES as readonly number[]).includes(streak.current) ? streak.current : null;
   const [celebrate, setCelebrate] = useState(false);
   const celebrated = useRef(false);
   useEffect(() => {
@@ -234,7 +238,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
     link,
     hook: result.ghost && won ? "Your turn. Beat my ghost." : "Can you beat me?",
     // A run below your best has no place of its own.
-    place: placement && placement.kind !== "ghost" && (placement.kind !== "today" || placement.score === result.score) ? { placement, title: game.title, score: result.score } : undefined,
+    place: placement && placement.kind !== "ghost" && placement.kind !== "streak" && (placement.kind !== "today" || placement.score === result.score) ? { placement, title: game.title, score: result.score } : undefined,
   };
 
   // Finished runs of this game, this one included (for the rating card).
@@ -266,7 +270,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
       <div className={s.meta}>
         <i aria-hidden />
         <span>
-          {game.title} · {cat.label} · {result.mode === "daily" ? `Daily No. ${result.puzzle}` : result.mode === "ghost" ? `Ghost duel · No. ${result.puzzle}` : `Free play${result.difficulty ? ` · ${result.difficulty}` : ""}${themeName ? ` · ${themeName}` : ""}`}
+          {game.title} · {cat.label} · {result.mode === "daily" ? `Daily No. ${result.puzzle}` : result.rescue ? `Catch-up · No. ${result.puzzle}` : result.mode === "ghost" ? `Ghost duel · No. ${result.puzzle}` : `Free play${result.difficulty ? ` · ${result.difficulty}` : ""}${themeName ? ` · ${themeName}` : ""}`}
         </span>
       </div>
 
@@ -432,6 +436,10 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
                   {forgeInfo!.nextNo} of {forgeInfo!.total}
                 </span>
               </Button>
+            ) : result.rescue ? (
+              <Button href="/daily" variant="accent" size="lg" className={s.primary}>
+                {streak?.playedToday ? "Back to today" : "Play today's three"}
+              </Button>
             ) : (
               <Button variant="accent" size="lg" className={s.primary} onClick={onAgain}>
                 <Icon name="play" size={12} /> {result.mode === "ghost" ? "Rematch" : "Play again"}
@@ -451,6 +459,10 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
                     Back to today
                   </Button>
                 )
+              ) : result.rescue ? (
+                <Button href="/" variant="secondary" size="lg">
+                  Home
+                </Button>
               ) : result.mode === "ghost" ? (
                 <Button href="/daily#ghosts" variant="secondary" size="lg">
                   Other duels

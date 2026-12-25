@@ -40,7 +40,7 @@
   color: transparent;
 }
 .rank[data-go] .headline { opacity: 1; transform: none; }
-.rank[data-kind="runs"] .headline, .rank[data-kind="ghost"] .headline { font-size: clamp(40px, 11.6vw, 68px); }
+.rank[data-kind="runs"] .headline, .rank[data-kind="ghost"] .headline, .rank[data-kind="streak"] .headline { font-size: clamp(40px, 11.6vw, 68px); }
 .rank[data-tier="gold"] .headline > span:first-child { background-image: linear-gradient(180deg, #fff6d8 25%, #f0c866 100%); }
 /* Landing: one ring of light around the number. */
 .ring {

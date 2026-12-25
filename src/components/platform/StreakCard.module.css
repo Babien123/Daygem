@@ -31,3 +31,4 @@
 .goalText b { color: var(--text-2); font-weight: 600; }
 .goalTrack { height: 6px; border-radius: 999px; background: var(--surface-inset); overflow: hidden; }
 .goalTrack span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff8a3d, #ffc05c); transition: width 600ms var(--ease-out); }
+.freeze[data-kind="catchup"][data-ready] svg { color: #ffb47a; }
