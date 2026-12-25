@@ -1,0 +1,37 @@
+.scene { --tx: 0; --ty: 0; position: absolute; inset: 0; perspective: 900px; }
+/* The cover's own colours glow out from behind it, and drift against the tilt. */
+.halo {
+  position: absolute; inset: -14%; z-index: -1; border-radius: 50%; background-size: cover; background-position: center;
+  filter: blur(34px) saturate(1.6); opacity: 0.85; pointer-events: none;
+  transform: translate(calc(var(--tx) * -14px), calc(var(--ty) * -14px));
+}
+.card {
+  position: absolute; inset: 0; border-radius: var(--poster-radius, 28px); overflow: hidden;
+  transform: rotateY(calc(var(--tx) * 13deg)) rotateX(calc(var(--ty) * -11deg));
+  transform-style: flat; will-change: transform;
+  box-shadow: calc(var(--tx) * -18px) calc(26px + var(--ty) * -14px) 60px -18px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 0 #3b3566, 0 8px 0 #231f45;
+}
+/* The art is a little bigger than its frame and slides inside it: the frame is near, the picture deeper. */
+.art { position: absolute; inset: -5%; transform: translate(calc(var(--tx) * 3.4%), calc(var(--ty) * 3.4%)); will-change: transform; }
+/* Foil: a soft rainbow that only shows where the light falls, and moves as the card turns. */
+.foil {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: 0.26;
+  background: linear-gradient(115deg, transparent 30%, #ff5ea8 40%, #ffd76a 45%, #6dffc4 50%, #6aa8ff 55%, #c27bff 60%, transparent 70%);
+  background-size: 300% 300%;
+  background-position: calc(50% + var(--tx) * 42%) calc(50% + var(--ty) * 42%);
+}
+.glare {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(60% 50% at calc(50% - var(--tx) * 46%) calc(34% - var(--ty) * 40%), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.5);
+  border-radius: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Until a pointer or a tilt takes over, the card turns slowly by itself, so the foil is seen to move. */
+  .scene:not([data-live]) { animation: idle 7s ease-in-out infinite; }
+  @keyframes idle { 0%, 100% { --tx: -0.5; --ty: 0.25; } 50% { --tx: 0.5; --ty: -0.25; } }
+  .halo { animation: breathe 5s ease-in-out infinite; }
+  @keyframes breathe { 0%, 100% { opacity: 0.7; scale: 0.96; } 50% { opacity: 1; scale: 1.06; } }
+}
+@property --tx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --ty { syntax: "<number>"; inherits: true; initial-value: 0; }

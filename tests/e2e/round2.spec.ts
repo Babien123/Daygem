@@ -29,14 +29,16 @@ async function loseEcho(page: Page) {
   await page.getByRole("button", { name: other, exact: true }).dispatchEvent("pointerdown");
 }
 
-test("home leads with today's three, and the streak is in the top bar", async ({ page }) => {
+test("home leads with today's three, and the streak is in the top bar", async ({ page, isMobile }) => {
   await page.goto("/");
   const hero = page.getByTestId("today-hero");
   await expect(hero).toBeVisible();
   await expect(page.getByTestId("header-streak")).toBeVisible();
   await expect(hero.locator('a[href*="?mode=daily"]')).toHaveCount(4); // three posters and the Play button
-  // Under the first screen: the twelve most popular games, then the way to all of them.
-  await expect(page.getByTestId("home-popular").locator("a[data-live]")).toHaveCount(12);
+  // Under the first screen: the most popular games (twelve on a phone, two full rows on a wide screen), then the way to all of them.
+  const popular = page.getByTestId("home-popular").locator("a[data-live]:visible");
+  if (isMobile) await expect(popular).toHaveCount(12);
+  else expect(await popular.count()).toBeGreaterThanOrEqual(8);
   await expect(page.getByTestId("home-all-games")).toHaveAttribute("href", "/explore");
 });
 

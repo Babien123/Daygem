@@ -14,7 +14,9 @@ import { HOME_PICKS, LIVE_GAMES } from "@/games/registry";
 import { categoryById } from "@/platform/categories";
 import { useDayRanks, type KnownRank } from "@/platform/day-ranks";
 import { todaysGem } from "@/platform/gems";
+import { usePhone } from "@/components/mobile/usePhone";
 import { useResults } from "@/platform/hooks";
+import { useStreak } from "@/platform/useSocial";
 import { usePlayStats } from "@/platform/popularity-store";
 import { trendingGames } from "@/platform/popularity";
 import { ordinal } from "@/platform/rank";
@@ -24,6 +26,7 @@ import { hasSeen } from "@/platform/seen";
 import type { PlayableGame } from "@/platform/types";
 import { useDaily } from "@/platform/useDaily";
 import { PlaceBadge } from "./PlaceBadge";
+import { HomeLeague } from "./HomeLeague";
 import { Poster } from "./Poster";
 import { PosterLink } from "./PosterLink";
 import { useAmbient } from "./ambient";
@@ -35,6 +38,9 @@ import s from "./ConsoleHome.module.css";
  * at the row's left edge (the name and Play are to its left, the next covers to its right).
  */
 const WIDE = "(min-width: 761px)";
+/** The popular wall: 12 on a phone (4 rows of 3); wide screens show two full rows of however many fit. */
+const POPULAR_MAX = 40;
+
 function restOf(box: HTMLElement, el: HTMLElement): number {
   if (window.matchMedia(WIDE).matches) return el.offsetLeft - parseFloat(getComputedStyle(box).scrollPaddingLeft || "0");
   return el.offsetLeft + el.offsetWidth / 2 - box.clientWidth / 2;
@@ -99,7 +105,11 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
   }, [daily, results, stats]);
 
   // Under the first screen: the twelve most played, as a wall.
-  const popular = useMemo(() => trendingGames(LIVE_GAMES, stats.trend, HOME_PICKS, 12, stats.ratings), [stats]);
+  const phone = usePhone();
+  // A streak that today's play keeps alive (or yesterday's catch-up saves): the Play button beats harder.
+  const streak = useStreak();
+  const streakAtStake = !!streak && (streak.atRisk || !!streak.rescue);
+  const popular = useMemo(() => trendingGames(LIVE_GAMES, stats.trend, HOME_PICKS, POPULAR_MAX, stats.ratings), [stats]);
 
   const doneIds = useMemo(() => items.filter((x) => x.group === "today" && x.done).map((x) => x.game.id), [items]);
   const ranks = useDayRanks(puzzle, doneIds);
@@ -204,7 +214,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
       if (t && (t.closest("input, textarea, select, [role=dialog]") || t.isContentEditable)) return;
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         const next = items[focusIndex + (e.key === "ArrowRight" ? 1 : -1)];
-        if (next) {
+        if (next && next.group === "today") {
           e.preventDefault();
           pick(next.game.id);
         }
@@ -393,7 +403,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
       </div>
 
       <div className={s.actions}>
-        <PosterLink gameId={g.id} from={() => stage.current?.querySelector("[data-focus] [data-poster-from]") ?? null} href={hrefOf(focus)} className={s.play} data-testid="home-play">
+        <PosterLink gameId={g.id} from={() => stage.current?.querySelector("[data-focus] [data-poster-from]") ?? null} href={hrefOf(focus)} className={s.play} data-testid="home-play" data-urgent={streakAtStake || undefined}>
           <span className={s.playArt} aria-hidden>
             <Poster id={g.id} fill />
           </span>
@@ -445,6 +455,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
           }}
         />
       )}
+      <HomeLeague />
     </div>
     {allDone && (
       <div className={s.stay}>
@@ -459,7 +470,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
       <div className={s.popGrid}>
         {popular.map((p) => (
           <div key={p.id} className={s.popTile}>
-            <GameCard game={p} bare />
+            <GameCard game={p} bare={phone} />
             <b>{p.title}</b>
             <i>{categoryById(p.category).label}</i>
           </div>

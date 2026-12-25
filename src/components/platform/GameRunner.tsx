@@ -5,7 +5,8 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { CIcon } from "@/components/console/icons";
-import { Poster } from "@/components/console/Poster";
+import { TiltPoster } from "@/components/console/TiltPoster";
+import { useDayRanks } from "@/platform/day-ranks";
 import { useAmbient } from "@/components/console/ambient";
 import { GhostIcon } from "@/components/ui/Glyphs";
 import { Icon } from "@/components/ui/Icon";
@@ -148,6 +149,8 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
   );
 
   const existing = today && mode === "daily" ? dailyResult(results, today.puzzle, game.id) : undefined;
+  // Your place on today's board, once you have a score there: said instead of the bare score.
+  const placeToday = useDayRanks(today?.puzzle, existing ? [game.id] : [])[game.id];
   const ready = !!today;
   // Running score for the ghost bar, and over time for duel replays.
   const [live, setLive] = useState(0);
@@ -334,7 +337,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
         <CIcon name="back" size={22} />
       </Link>
       <div className={s.introPoster} aria-hidden>
-        <Poster id={game.id} fill eager large />
+        <TiltPoster id={game.id} />
       </div>
       <div className={s.introMain}>
         <div className={s.introHead}>
@@ -370,7 +373,15 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
 
         {existing && (
           <p className={s.already} data-testid="best-today">
-            Your best today: <strong className="num">{fmt(existing.score)}</strong>
+            {placeToday ? (
+              <>
+                <b className={s.placeNo} data-lead={placeToday.rank === 1 || undefined}>#{placeToday.rank}</b> today <i>·</i> <strong className="num">{fmt(existing.score)}</strong>
+              </>
+            ) : (
+              <>
+                Your best today: <strong className="num">{fmt(existing.score)}</strong>
+              </>
+            )}
           </p>
         )}
         {mode === "practice" && themes && (
@@ -403,7 +414,10 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
         )}
         <div className={s.actions}>
           <Button variant="primary" size="lg" disabled={!ready} onClick={begin} autoFocus className={s.startBtn}>
-            <CIcon name="play" size={20} /> {mode === "daily" ? (existing ? "Play again" : "Play daily challenge") : rescue ? (rescue.kind === "lost" ? "Save my streak" : "Get my freeze back") : mode === "ghost" ? "Start the duel" : "Play"}
+            <span className={s.startText}>{mode === "daily" ? (existing ? "Play again" : "Play daily challenge") : rescue ? (rescue.kind === "lost" ? "Save my streak" : "Get my freeze back") : mode === "ghost" ? "Start the duel" : "Play"}</span>
+            <span className={s.startGo} aria-hidden>
+              <CIcon name="play" size={20} />
+            </span>
           </Button>
           <span className={s.note}>
             {mode === "daily"

@@ -38,20 +38,14 @@ test("arrow keys and a tap on another cover move the focus, and only the poster 
   await page.keyboard.press("ArrowLeft");
   await expect.poll(focused).toBe(first);
 
-  if (isMobile) {
-    // Phones: today's three stand side by side; a tap on another one chooses it, and Play names it.
-    const other = stage.locator(`a[data-today][data-game="${second}"]`);
-    await other.click();
-    await expect.poll(focused).toBe(second);
-    await expect(page.getByTestId("home-play")).toContainText((await other.locator("b").first().textContent())!);
-  } else {
-    // A small tile brings its game next to the name; the title follows.
-    const tile = page.getByTestId("home-rail").getByRole("button").nth(1);
-    await tile.click();
-    await expect.poll(focused).toBe(second);
-    await expect(tile).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("today-hero").getByRole("heading", { level: 1 })).toHaveText((await tile.getAttribute("aria-label"))!);
-  }
+  // Today's three stand side by side on every screen; a tap on another one chooses it, and Play names it.
+  const other = stage.locator(`a[data-today][data-game="${second}"]`);
+  await other.click();
+  await expect.poll(focused).toBe(second);
+  const name = (await other.locator("b").first().textContent())!;
+  await expect(page.getByTestId("home-play")).toContainText(name);
+  // Wide screens also say the name big, beside the covers.
+  if (!isMobile) await expect(page.getByTestId("today-hero").getByRole("heading", { level: 1 })).toHaveText(name);
   // None of that started a game.
   await expect(page).toHaveURL(/\/$/);
   await page.getByTestId("home-play").click();

@@ -44,17 +44,16 @@
 }
 .introBack {
   position: absolute; left: 0; top: 0; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-  background: var(--glass-dark); border: 1px solid var(--glass-line); color: #fff;
+  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff;
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }
 .introPoster {
   position: relative; aspect-ratio: 3 / 4; --poster-radius: 28px; margin-top: 8px;
   animation: artIn 700ms var(--ease-out) both;
-  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.9);
   border-radius: 28px;
 }
 .introPoster::after {
-  content: ""; position: absolute; inset: 0; border-radius: 28px; pointer-events: none;
+  display: none; content: ""; position: absolute; inset: 0; border-radius: 28px; pointer-events: none;
   background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.2) 45%, transparent 60%);
   background-size: 260% 100%;
   animation: artShine 2.6s 0.5s var(--ease-out) both;
@@ -68,39 +67,91 @@
 .introMore { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 12px; }
 .introMore > :only-child { grid-column: 1 / -1; }
 .introPanel {
-  padding: 20px 22px; border-radius: 24px; background: var(--glass-dark); border: 1px solid var(--glass-line);
+  padding: 20px 22px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06)), rgba(20, 16, 50, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 24px 50px -30px rgba(0, 0, 0, 0.7);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
 }
+/* A panel with nothing in it (the leaderboard, where there is no server) takes no room. */
+.introPanel:empty { display: none; }
+/* The parts arrive one after the other. */
+.introHead > *, .introMain > *, .introMore > * { animation: rise 520ms var(--ease-out) both; }
+.introHead > :nth-child(2) { animation-delay: 60ms; }
+.introHead > :nth-child(3) { animation-delay: 110ms; }
+.introHead > :nth-child(4) { animation-delay: 160ms; }
+.introMain > :nth-child(n + 2) { animation-delay: 200ms; }
+.introMain > :last-child { animation-delay: 260ms; }
+.introMore > * { animation-delay: 340ms; }
+.introMore > :nth-child(2) { animation-delay: 420ms; }
 @media (min-width: 1200px) { .introBack { left: -64px; top: 8px; } }
 @keyframes artIn { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
 @keyframes artShine { from { background-position: 120% 0; } to { background-position: -40% 0; } }
-.startBtn { min-width: 260px; height: 62px; font-size: 20px; }
+/* Play: the same white pill as on Home, the arrow in a dark disc, light crossing it now and then. */
+.startBtn {
+  position: relative; overflow: hidden; min-width: 300px; height: 68px; padding: 0 8px 0 30px; gap: 14px; border-radius: 34px; font-size: 21px; font-weight: 650; letter-spacing: -0.02em;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #fff, #ecebff);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 0 6px rgba(255, 255, 255, 0.1), 0 18px 40px -10px rgba(120, 90, 255, 0.75), 0 8px 18px -8px rgba(0, 0, 0, 0.6);
+}
+.startBtn.startBtn:disabled { background: linear-gradient(180deg, #fff, #ecebff); color: var(--ink); opacity: 0.8; }
+.startText { flex: 1; text-align: left; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.startGo { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--ink); color: #fff; }
+.startGo svg { translate: 1px 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .startBtn::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 34%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(150, 120, 255, 0.28) 45%, rgba(90, 210, 255, 0.3) 55%, transparent);
+    transform: skewX(-18deg); animation: startSheen 4.2s var(--ease-out) 1.4s infinite;
+  }
+  @keyframes startSheen { 0% { left: -40%; } 38%, 100% { left: 120%; } }
+}
 .howWrap { display: flex; flex-direction: column; gap: var(--space-3); }
 .howTitle { margin: 0; text-align: left; font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
 .how { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: left; }
 .how li { display: flex; gap: 14px; color: var(--dim); font-size: 16px; line-height: 1.45; }
-.how li :global(.num) { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--glass-2); color: #fff; font-size: 13px; }
+.how li { color: rgba(255, 255, 255, 0.88); }
+.how li :global(.num) { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--ink); font-size: 15px; font-weight: 700; background: linear-gradient(140deg, #fff, #cfc6ff); box-shadow: 0 6px 14px -6px rgba(140, 110, 255, 0.9); }
+.how li:nth-child(2) :global(.num) { background: linear-gradient(140deg, #fff, #b5ecff); }
+.how li:nth-child(3) :global(.num) { background: linear-gradient(140deg, #fff, #ffd0e6); }
+.how li:nth-child(n + 4) :global(.num) { background: linear-gradient(140deg, #fff, #ffe3b0); }
 
+/*
+ * Phones: the first screen is exactly the cover, the name and Play. The cover takes the height that is
+ * left (never so much that Play falls off the screen), Play sits at the bottom of the screen, and the
+ * leaderboard and the rules start below it, so nothing half-shows at the bottom edge.
+ */
 @media (max-width: 860px) {
-  .intro { grid-template-columns: 1fr; gap: 18px; justify-items: center; }
-  .introPoster { width: min(58%, 250px); margin-top: 0; }
+  .intro {
+    --pw: min(56vw, 240px, max(96px, calc((100dvh - var(--header-h) - 400px) * 0.75)));
+    grid-template-columns: 1fr; gap: 14px; justify-items: center;
+  }
+  .introPoster { width: var(--pw); margin-top: 0; --poster-radius: 22px; border-radius: 22px; }
+  .introPoster::after { border-radius: 22px; }
   .introMain, .introHead { align-items: center; text-align: center; width: 100%; }
+  .introMain { gap: 14px; min-height: calc(100dvh - var(--header-h) - var(--pw) * 1.3334 - 14px - var(--intro-pad, 40px)); }
+  .introHead { gap: 4px; }
+  /* Play stays on screen even when the choices above it (themes, levels) make the block taller than the screen. */
+  .actions { margin-top: auto; padding-bottom: 2px; position: sticky; bottom: 12px; z-index: 3; }
+  .note { display: none; }
+  .introMore { margin-top: 26px; }
   .introBadges { justify-content: center; }
-  .introTitle { font-size: clamp(2.4rem, 11vw, 3.2rem); }
-  .introTag { font-size: 17px; }
+  .introTitle { font-size: clamp(2.2rem, 10.5vw, 3rem); }
+  .introTag { font-size: 16.5px; line-height: 1.35; }
+  .introKicker { font-size: 14px; }
   .introMore { grid-template-columns: 1fr; width: 100%; }
   .introPanel { padding: 16px; border-radius: 22px; }
   .startBtn { width: 100%; }
   .levels { gap: 6px; }
 }
-/* Short phones: a smaller poster keeps Play on the first screen. */
-@media (max-width: 860px) and (max-height: 700px) { .introPoster { width: min(40%, 170px); } }
 @media (prefers-reduced-motion: reduce) { .introPoster, .introPoster::after { animation: none; } }
 
 .actions { display: flex; flex-direction: column; align-items: inherit; gap: var(--space-3); width: 100%; }
 .note { width: 100%; color: var(--faint); font-size: 14px; }
 .already { color: var(--dim); font-size: 16px; }
 .already strong { color: #fff; }
+.already i { font-style: normal; opacity: 0.6; margin: 0 2px; }
+.placeNo { display: inline-grid; place-items: center; height: 30px; padding: 0 12px; margin-right: 4px; border-radius: 15px; font-weight: 700; color: var(--ink); background: #fff; }
+.placeNo[data-lead] { background: linear-gradient(140deg, #ffe9a8, #ffb84d); box-shadow: 0 0 22px -4px rgba(255, 190, 80, 0.9); }
 
 .bigScore { display: flex; align-items: baseline; gap: var(--space-2); font-size: clamp(4rem, 12vw, 6.5rem); line-height: 1; letter-spacing: -0.04em; }
 .of { font-family: var(--font-mono); font-size: var(--text-lg); color: var(--text-3); letter-spacing: 0; }

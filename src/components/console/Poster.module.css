@@ -1,7 +1,9 @@
 .poster {
   position: relative; display: block; overflow: hidden;
   aspect-ratio: 3 / 4; border-radius: var(--poster-radius, 20px);
-  background: #101117; box-shadow: var(--shadow-tile);
+  background: #101117;
+  /* A slab with thickness: a lit lip, a darker side under it, then the shadow it throws. */
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.28), 0 3px 0 #3b3566, 0 6px 0 #231f45, 0 7px 0 rgba(0, 0, 0, 0.55), var(--shadow-tile);
   isolation: isolate;
 }
 .poster[data-fill] { aspect-ratio: auto; width: 100%; height: 100%; }
@@ -9,6 +11,6 @@
 /* The glass edge: a lit top rim and a soft sheen from the top-left corner. */
 .poster::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.34);
-  background: linear-gradient(140deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 32%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.5), inset 2px 0 0 rgba(255, 255, 255, 0.12), inset -2px 0 0 rgba(0, 0, 0, 0.18), inset 0 -4px 6px -2px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 30%), linear-gradient(320deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0) 30%);
 }

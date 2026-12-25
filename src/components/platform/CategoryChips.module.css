@@ -31,6 +31,8 @@
 @media (hover: hover) { .wrap:hover .tip, .chip:focus-visible + .tip { display: flex; animation: tipIn 170ms var(--ease-out) 220ms both; } }
 @keyframes tipIn { from { opacity: 0; transform: translate(-50%, -4px); } to { opacity: 1; transform: translateX(-50%); } }
 .wrap:nth-child(-n+2) .tip { left: 0; transform: none; animation-name: tipInLeft; }
+/* The last chips sit at the right edge: their tip hangs from the right, so it never widens the page. */
+.wrap:nth-last-child(-n+3) .tip { left: auto; right: 0; transform: none; animation-name: tipInLeft; }
 @keyframes tipInLeft { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .tipTitle { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text-1); }
 .tipText { color: var(--text-2); font-size: var(--text-sm); line-height: var(--leading-snug); }

@@ -32,10 +32,10 @@
    right up: colour fills the whole screen, top to bottom, and drifts. */
 :global(html:has(.you)) .base {
   background:
-    radial-gradient(75% 48% at 8% 4%, rgba(150, 96, 255, 0.95), transparent 70%),
-    radial-gradient(70% 44% at 100% 22%, rgba(40, 180, 235, 0.78), transparent 70%),
-    radial-gradient(80% 46% at 0% 62%, rgba(236, 72, 170, 0.62), transparent 70%),
-    radial-gradient(85% 50% at 100% 100%, rgba(255, 150, 70, 0.5), transparent 70%),
+    radial-gradient(75% 48% at 8% 4%, rgba(var(--you-a, 150, 96, 255), 0.95), transparent 70%),
+    radial-gradient(70% 44% at 100% 22%, rgba(var(--you-b, 40, 180, 235), 0.78), transparent 70%),
+    radial-gradient(80% 46% at 0% 62%, rgba(var(--you-b, 236, 72, 170), 0.55), transparent 70%),
+    radial-gradient(85% 50% at 100% 100%, rgba(var(--you-a, 255, 150, 70), 0.5), transparent 70%),
     linear-gradient(180deg, #2a1c6b, #1d1856 50%, #251450);
 }
 :global(html:has(.you)) .shade { background: linear-gradient(180deg, rgba(10, 8, 40, 0.06), rgba(10, 8, 40, 0.22)); }
