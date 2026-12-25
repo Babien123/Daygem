@@ -169,7 +169,9 @@ export function LobGame({ seed, onFinish }: GameViewProps) {
   // Ground polygon and distance ticks (every 20 m from the tower).
   const gl = groundAt(r, 0);
   const gr = groundAt(r, VIEW_W);
-  const ground = `M${X(0)} ${gl} L${X(VIEW_W)} ${gr} L${X(VIEW_W)} ${VIEW_H + 2} L${X(0)} ${VIEW_H + 2}Z`;
+  // A slope can run below the usual frame: make the frame taller so the landing and the scale stay in it.
+  const viewH = Math.max(VIEW_H, Math.ceil(Math.max(gl, gr) + 9));
+  const ground = `M${X(0)} ${gl} L${X(VIEW_W)} ${gr} L${X(VIEW_W)} ${viewH + 2} L${X(0)} ${viewH + 2}Z`;
   const ticks: number[] = [];
   for (let d = 20; r.x0 + d < VIEW_W - 4; d += 20) ticks.push(r.x0 + d);
   const towerBase = groundAt(r, r.x0) + 4;
@@ -198,10 +200,10 @@ export function LobGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={ui.game} data-testid="lob">
       <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={flow.score} timer={phase === "aim" ? { key: `t${index}`, ms: AIM_MS } : null} />
-      <div className={`${ui.stage} ${s.stage}`} data-tier={res && landed ? res.tier : undefined} data-testid="lob-stage" data-phase={phase} data-land={X(r.landX)} data-landed={landed ? "" : undefined}>
+      <div className={`${ui.stage} ${s.stage}`} style={{ aspectRatio: `${VIEW_W} / ${viewH}` }} data-tier={res && landed ? res.tier : undefined} data-testid="lob-stage" data-phase={phase} data-land={X(r.landX)} data-landed={landed ? "" : undefined}>
         <svg
           ref={svgRef}
-          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+          viewBox={`0 0 ${VIEW_W} ${viewH}`}
           className={s.svg}
           key={index}
           onPointerDown={onDown}
@@ -237,7 +239,7 @@ export function LobGame({ seed, onFinish }: GameViewProps) {
           {ticks.map((x, k) => (
             <g key={k} className={s.tick}>
               <line x1={X(x)} x2={X(x)} y1={groundAt(r, x)} y2={groundAt(r, x) + 2.2} />
-              <text x={X(x)} y={groundAt(r, x) + 6.4} textAnchor="middle">
+              <text x={X(x)} y={groundAt(r, x) + 7.2} textAnchor="middle">
                 {(k + 1) * 20}
               </text>
             </g>

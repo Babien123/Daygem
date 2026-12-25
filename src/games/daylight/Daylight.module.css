@@ -70,3 +70,10 @@
 .opt[data-state="picked"] { opacity: 0.45; }
 @media (hover: none) { .key { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pin, .pin .pinRing, .card, .clock, .combo { animation: none; } }
+
+/* Phones: the clock sits under the map instead of on top of it. */
+@media (max-width: 640px) {
+  .stage { overflow: visible; margin-bottom: 26px; }
+  .map { border-radius: inherit; }
+  .clock { left: 0; bottom: auto; top: calc(100% + 5px); }
+}

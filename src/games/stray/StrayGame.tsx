@@ -164,7 +164,7 @@ export function StrayGame({ seed, onFinish }: GameViewProps) {
         {fx && (
           <>
             {answer?.right && <Burst x={fx.x} y={fx.y} color="#a597ff" />}
-            <FloatGain x={Math.min(82, Math.max(18, fx.x))} y={Math.max(12, fx.y)} text={fx.text} tone={answer?.right ? "good" : "bad"} />
+            <FloatGain x={Math.min(76, Math.max(24, fx.x))} y={Math.max(12, fx.y)} text={fx.text} tone={answer?.right ? "good" : "bad"} />
           </>
         )}
       </div>

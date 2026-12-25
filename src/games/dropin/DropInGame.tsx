@@ -180,7 +180,6 @@ export function DropInGame({ seed, onFinish }: GameViewProps) {
             </text>
           )}
         </svg>
-        {phase === "drag" && !dragging && answers.length === 0 && <span className={s.hint}>Drag anywhere to move the piece</span>}
       </div>
 
       {phase === "drag" ? (
@@ -188,6 +187,7 @@ export function DropInGame({ seed, onFinish }: GameViewProps) {
           <button type="button" className={s.lock} onClick={drop}>
             Drop
           </button>
+          {answers.length === 0 && <span className={s.hint}>Drag anywhere to move the piece</span>}
           {streak >= 2 && <span className={s.combo}>Combo × {comboMultiplier(streak).toFixed(1)}</span>}
         </div>
       ) : (

@@ -2,6 +2,7 @@
 
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
+import { useShortPhone } from "../kit/useShortPhone";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import { type KeyState, WordsKeyboard } from "@/games/kit/words-Keyboard";
@@ -180,6 +181,8 @@ export function LadderGame({ seed, onFinish }: GameViewProps) {
   }, [phase, next, undo, typeLetter, word.length]);
 
   const c = phase !== "play" ? climbs[index] : undefined;
+  // On a short phone only the last rung shows, so the keyboard never slides off the screen.
+  const short = useShortPhone();
   const solution = phase === "lost" ? solutionFrom(l.from, l.to) : null;
 
   let prompt: ReactNode = (
@@ -205,7 +208,7 @@ export function LadderGame({ seed, onFinish }: GameViewProps) {
 
   const keyStates: Partial<Record<string, KeyState>> = hint ? { [hint.ch]: "hint" } : {};
   const older = chain.slice(0, -1).map((w, k) => ({ w, k })).reverse();
-  const shownRungs = phase === "play" ? older.slice(0, 4) : older;
+  const shownRungs = phase === "play" ? older.slice(0, short ? 1 : 4) : older;
   const hidden = older.length - shownRungs.length;
   const reached = phase === "won";
 
