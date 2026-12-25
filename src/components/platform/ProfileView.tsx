@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { GemImage } from "@/components/gem/GemImage";
 import { StrengthBars } from "@/components/mobile/StrengthBars";
+import { StayCard } from "@/components/app/StayCard";
 import { usePhone } from "@/components/mobile/usePhone";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -229,6 +230,7 @@ export function ProfileView() {
       )}
 
       {SERVER_SYNC && <AccountCard />}
+      <StayCard />
 
       <section className={s.section} id="gems">
         <h2 className={s.h2}>Your Daygems</h2>

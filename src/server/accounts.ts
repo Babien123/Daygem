@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "./db/client";
-import { attempt, gameRating, profile, user } from "./db/schema";
+import { attempt, gameRating, profile, pushReminder, user } from "./db/schema";
 import { mergeFavorites } from "./library";
 
 /**
@@ -43,6 +43,8 @@ export async function mergeGuestInto(db: Db, guestId: string, accountId: string)
       delete from game_rating g using game_rating a
       where g.user_id = ${guestId} and a.user_id = ${accountId} and a.game_id = g.game_id`);
     await tx.execute(sql`update game_rating set user_id = ${accountId} where user_id = ${guestId}`);
+    // This browser's daily reminder belongs to the account now.
+    await tx.update(pushReminder).set({ userId: accountId }).where(eq(pushReminder.userId, guestId));
 
     const [g] = await tx.select().from(profile).where(eq(profile.userId, guestId));
     if (!g) return;
@@ -89,12 +91,17 @@ export async function exportData(db: Db, userId: string) {
   const [p] = await db.select().from(profile).where(eq(profile.userId, userId));
   const plays = await db.select().from(attempt).where(eq(attempt.userId, userId)).orderBy(attempt.startedAt);
   const ratings = await db.select().from(gameRating).where(eq(gameRating.userId, userId)).orderBy(gameRating.gameId);
+  const reminders = await db
+    .select({ endpoint: pushReminder.endpoint, timeZone: pushReminder.timeZone, hour: pushReminder.hour, createdAt: pushReminder.createdAt })
+    .from(pushReminder)
+    .where(eq(pushReminder.userId, userId));
   return {
     exportedAt: new Date().toISOString(),
     account: u ? { id: u.id, email: u.isAnonymous ? null : u.email, name: u.name, guest: Boolean(u.isAnonymous), createdAt: u.createdAt } : null,
     profile: p ?? null,
     plays: plays.map(({ userId: _u, ...rest }) => rest),
     ratings: ratings.map(({ userId: _u, ...rest }) => rest),
+    reminders,
   };
 }
 

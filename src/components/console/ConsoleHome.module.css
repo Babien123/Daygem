@@ -201,3 +201,7 @@
 .home[aria-busy] .actions { min-height: 124px; }
 @media (max-height: 700px) and (max-width: 760px) { .home[aria-busy] .rail { min-height: calc(var(--rail-h) + 34px); } .home[aria-busy] .focus { min-height: 67px; } .home[aria-busy] .actions { min-height: 106px; } }
 @media (min-width: 761px) { .home[aria-busy] .rail { min-height: calc(var(--rail-h) + 32px); } .home[aria-busy] .focus { min-height: 0; } .home[aria-busy] .actions { min-height: 144px; } }
+/* The "keep Daygem close" card, once today's three are done: between the first screen and the shelves. */
+.stay { padding: 12px 16px 0; max-width: 560px; }
+.stay:empty { display: none; }
+@media (min-width: 761px) { .stay { padding: 12px clamp(32px, 6.7vw, 128px) 0; } }

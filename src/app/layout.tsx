@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { Ambient } from "@/components/console/Ambient";
+import { AppSetup } from "@/components/app/AppSetup";
 import { AchievementToaster } from "@/components/platform/AchievementToaster";
 import { SITE } from "@/platform/config";
 import "@/design/globals.css";
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <MobileTabBar />
         <AchievementToaster />
+        <AppSetup />
       </body>
     </html>
   );

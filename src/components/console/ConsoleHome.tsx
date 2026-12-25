@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
+import { StayCard } from "@/components/app/StayCard";
 import { GemImage } from "@/components/gem/GemImage";
 import { Countdown } from "@/components/platform/Countdown";
 import { LeagueMoveNotice } from "@/components/platform/LeagueNews";
@@ -392,6 +393,11 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
         />
       )}
     </div>
+    {allDone && (
+      <div className={s.stay}>
+        <StayCard nudge />
+      </div>
+    )}
     <HomeShelves />
     </>
   );

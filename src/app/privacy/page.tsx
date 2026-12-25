@@ -28,6 +28,9 @@ export default function PrivacyPage() {
             <b>Your time zone offset</b>, so &quot;today&quot; matches your clock.
           </li>
           <li>
+            <b>If you turn on the daily reminder</b>: the address your browser gives us for sending it, your time zone and the time you picked. Turning it off deletes them.
+          </li>
+          <li>
             <b>If you save your progress</b>: your email address, or your Google account&apos;s email and name. We never post anything on your behalf.
           </li>
           <li>
@@ -49,7 +52,7 @@ export default function PrivacyPage() {
 
         <h2>Who handles it</h2>
         <p>
-          The site runs on Vercel, the database on Neon (both in the EU or US), and sign-in emails are sent with Resend. They process data only to run the service.
+          The site runs on Vercel, the database on Neon (both in the EU or US), and sign-in emails are sent with Resend. Daily reminders travel, encrypted, through your browser maker&apos;s own push service (Google, Apple, Mozilla or Microsoft). They process data only to run the service.
         </p>
 
         <h2>How long</h2>
