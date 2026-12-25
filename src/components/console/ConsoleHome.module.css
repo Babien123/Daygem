@@ -50,13 +50,16 @@
   .slide[data-focus] img { animation: drift 16s ease-in-out infinite alternate; will-change: transform; }
   @keyframes drift { from { transform: scale(1); } to { transform: scale(1.07) translate(-1%, -1.2%); } }
   /* A daily game still to play breathes light, so the eye lands there. */
-  .slide[data-focus][data-todo]::after { content: ""; position: absolute; inset: -2px; border-radius: 28px; pointer-events: none; animation: breathe 2.8s ease-in-out infinite; }
+  .slide[data-focus][data-todo] .art::after { content: ""; position: absolute; z-index: 2; inset: -2px; border-radius: calc(var(--poster-radius) + 2px); pointer-events: none; animation: breathe 2.8s ease-in-out infinite; }
   @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0), 0 0 30px -6px rgba(255, 255, 255, 0.25); } 50% { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55), 0 0 60px -4px rgba(255, 255, 255, 0.5); } }
   @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
   @keyframes sheen { 0%, 55% { left: -60%; opacity: 0; } 60% { opacity: 1; } 85% { opacity: 1; } 90%, 100% { left: 120%; opacity: 0; } }
 }
 .slide:focus-visible { box-shadow: none; outline: 3px solid #fff; outline-offset: 4px; border-radius: 26px; }
-.ghost { border-radius: 26px; background: rgba(255, 255, 255, 0.06); }
+.ghost { border-radius: var(--poster-radius); background: rgba(255, 255, 255, 0.08); }
+/* The cover itself. On phones the game's name sits under it (.cap); wide screens show the name big, beside it. */
+.art { position: relative; display: block; height: 100%; border-radius: var(--poster-radius); }
+.cap, .todayHead, .playName, .spare, .slide .num, .slide .done { display: none; }
 .tag {
   position: absolute; z-index: 2; left: 12px; top: 12px;
   display: inline-flex; align-items: center; gap: 6px;
@@ -135,19 +138,48 @@
 .skelTitle { width: 160px; height: 40px; border-radius: 10px; }
 .skelBtn { height: 60px; border-radius: 18px; }
 
-/* Short phones (a browser bar eats the height): smaller small covers, tighter type. */
-@media (max-width: 760px) and (max-height: 700px) {
-  .home { --rail-h: 76px; --rail-w: 57px; }
-  .focus { padding-top: 8px; }
-  .focus h1 { font-size: 32px; }
-  .meta { margin-top: 5px; font-size: 14px; }
-  .actions { padding-top: 10px; gap: 2px; }
-  .play { height: 54px; font-size: 19px; }
-  .gem { height: 40px; }
-  .group p { margin-bottom: 6px; }
-  .num, .done { width: 20px; height: 20px; font-size: 12px; left: 4px; top: 4px; }
-  .done { left: auto; top: auto; right: 4px; bottom: 4px; }
+/*
+ * Phones: today's three stand side by side at the top, all in view, names under them. Tap one to choose it
+ * (it lifts and lights up), then Play. Under them a row of popular games to swipe, ending in "All games".
+ * The page scrolls on into the library.
+ */
+@media (max-width: 760px) {
+  .home { height: auto; min-height: 0; }
+  .todayHead { display: flex; align-items: baseline; gap: 10px; padding: 10px 16px 6px; }
+  .todayHead b { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+  .todayHead span { margin-left: auto; font-size: 14px; color: var(--dim); white-space: nowrap; }
+  .stage {
+    flex: none; min-height: 0; container-type: normal;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+    padding: 10px 16px 2px; overflow: visible; scroll-snap-type: none;
+  }
+  .stage::before, .stage::after { content: none; }
+  .slide { display: none; width: auto; height: auto; min-width: 0; opacity: 1; transform: none; --poster-radius: 18px; }
+  .slide[data-today] { display: flex; flex-direction: column; gap: 10px; }
+  .art { height: auto; aspect-ratio: 3 / 4; transition: transform var(--dur-3) var(--ease-out), box-shadow var(--dur-3) var(--ease-out), filter var(--dur-3) var(--ease-out); }
+  .slide:not([data-focus]) .art { filter: brightness(0.86) saturate(0.9); }
+  .slide[data-focus] .art { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 0 2.5px #fff, 0 18px 44px -10px rgba(255, 255, 255, 0.4); }
+  .slide .tag { display: none; }
+  .slide .num, .slide .done { display: grid; }
+  .cap { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 0 2px; }
+  .cap b { font-size: 15px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cap i { font-style: normal; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slide[data-focus] .cap b { color: #fff; }
+  .spare { display: flex; }
+  /* No sideways row on phones: the popular games are a wall right below. */
+  .rail { display: none; }
+  /* The name is under the cover and on the button; the big title is for wide screens (kept for screen readers). */
+  .focus { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
+  .playName { display: inline; }
+  .play > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .play { padding: 0 18px; }
+  .actions { padding-top: 14px; gap: 8px; }
+  /* Today's gem on two short lines, so nothing is cut off. */
+  .gem { height: auto; min-height: 52px; gap: 10px; }
+  .gem > span:nth-child(2) { display: flex; flex-direction: column; gap: 1px; white-space: normal; line-height: 1.25; }
+  .gem b { margin: 0; }
 }
+@media (max-width: 379px) { .todayHead b { font-size: 22px; } .stage { gap: 9px; } .cap b { font-size: 14px; } }
 
 /*
  * Wide screens: the name and Play on the left, the big covers in the middle and right, the row of
@@ -196,12 +228,38 @@
 }
 /* Before the scripts have run, the empty parts hold the room the real ones will take, so the cover that is
    already showing (the server's guess) stays where it is when the rest comes in. */
-.home[aria-busy] .rail { box-sizing: border-box; min-height: calc(var(--rail-h) + 36px); }
-.home[aria-busy] .focus { min-height: 83px; }
-.home[aria-busy] .actions { min-height: 124px; }
-@media (max-height: 700px) and (max-width: 760px) { .home[aria-busy] .rail { min-height: calc(var(--rail-h) + 34px); } .home[aria-busy] .focus { min-height: 67px; } .home[aria-busy] .actions { min-height: 106px; } }
-@media (min-width: 761px) { .home[aria-busy] .rail { min-height: calc(var(--rail-h) + 32px); } .home[aria-busy] .focus { min-height: 0; } .home[aria-busy] .actions { min-height: 144px; } }
+.home[aria-busy] .cap { min-height: 37px; }
+.home[aria-busy] .actions { min-height: 122px; }
+@media (min-width: 761px) { .home[aria-busy] .rail { box-sizing: border-box; min-height: calc(var(--rail-h) + 32px); } .home[aria-busy] .actions { min-height: 144px; } }
 /* The "keep Daygem close" card, once today's three are done: between the first screen and the shelves. */
 .stay { padding: 12px 16px 0; max-width: 560px; }
 .stay:empty { display: none; }
 @media (min-width: 761px) { .stay { padding: 12px clamp(32px, 6.7vw, 128px) 0; } }
+
+/* Under the first screen: the most popular games as a wall, then the way into the whole library. */
+.popular { padding: 30px 16px calc(var(--tabbar-space) + 28px); color: #fff; }
+.popHead { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.popHead h2 { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.popHead span { font-size: 14px; color: var(--dim); }
+.popGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.allGames {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  height: 58px; margin-top: 18px; border-radius: 18px;
+  font-size: 18px; font-weight: 600;
+  background: var(--glass-2); border: 1px solid rgba(255, 255, 255, 0.28);
+  -webkit-tap-highlight-color: transparent; transition: transform var(--dur-1) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+.allGames:hover { background: rgba(255, 255, 255, 0.2); }
+.allGames:active { transform: scale(0.98); }
+
+@media (min-width: 761px) {
+  .popular { padding: 44px clamp(32px, 6.7vw, 128px) 90px; }
+  .popHead h2 { font-size: 30px; }
+  .popGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+  .allGames { width: 340px; margin: 36px auto 0; }
+}
+.popGrid { row-gap: 18px; }
+.popTile { display: flex; flex-direction: column; min-width: 0; }
+.popTile b { margin-top: 9px; padding: 0 2px; font-size: 15px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.popTile i { padding: 0 2px; font-style: normal; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 761px) { .popGrid { row-gap: 28px; } .popTile b { font-size: 17px; margin-top: 12px; } .popTile i { font-size: 14px; } }

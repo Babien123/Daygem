@@ -14,7 +14,7 @@ import s from "./GameCard.module.css";
  * A game as a tall poster with its name on it. A live game has a heart (Favorites) in the top-right
  * corner. `showBest` adds the player's best score (from this device) under the category.
  */
-export function GameCard({ game, showBest = false, eager = false }: { game: CatalogGame; showBest?: boolean; eager?: boolean }) {
+export function GameCard({ game, showBest = false, eager = false, bare = false }: { game: CatalogGame; showBest?: boolean; eager?: boolean; /** Just the cover: whoever shows it writes the name beside it. */ bare?: boolean }) {
   const live = game.status === "live";
   const body = (
     <>
@@ -22,6 +22,7 @@ export function GameCard({ game, showBest = false, eager = false }: { game: Cata
       <span className={s.sheen} aria-hidden />
       {live && <NewBadge gameId={game.id} />}
       {live && <PlaceBadge gameId={game.id} />}
+      {!bare && (
       <span className={s.label}>
         <b className={s.title}>
           <span>{game.title}</span>
@@ -32,12 +33,13 @@ export function GameCard({ game, showBest = false, eager = false }: { game: Cata
           {showBest && live && <BestScore gameId={game.id} />}
         </span>
       </span>
+      )}
     </>
   );
   // The heart is a sibling of the link: a button can't sit inside one.
   return live ? (
     <InView className={s.wrap}>
-      <PosterLink gameId={game.id} href={`/play/${game.id}?mode=practice`} className={s.card} data-live title={game.tagline}>
+      <PosterLink gameId={game.id} href={`/play/${game.id}?mode=practice`} className={s.card} data-live title={game.tagline} aria-label={bare ? game.title : undefined}>
         {body}
       </PosterLink>
       <FavoriteButton gameId={game.id} title={game.title} />

@@ -24,12 +24,19 @@ test("Games search narrows the wall by name", async ({ page }) => {
   await expect(page.getByText('No game matches "zzzz".')).toBeVisible();
 });
 
-test("Explore puts the chosen category first and makes it glow", async ({ page }) => {
-  await page.goto("/explore?category=strategy");
+test("Explore lights the chosen category up where it stands: nothing in the row moves", async ({ page }) => {
+  await page.goto("/explore");
   const nav = page.getByRole("navigation", { name: "Categories" });
-  const first = nav.locator("a").first();
-  await expect(first).toContainText("Strategy");
-  await expect(first).toHaveAttribute("aria-current", "page");
+  const order = await nav.locator("a").allTextContents();
+  const at = order.findIndex((t) => t.startsWith("Strategy"));
+  expect(at).toBeGreaterThan(2);
+  await nav.getByRole("link", { name: /^Strategy/ }).click();
+  await expect(page).toHaveURL(/category=strategy/);
+  const chosen = nav.locator("a").nth(at);
+  await expect(chosen).toContainText("Strategy");
+  await expect(chosen).toHaveAttribute("aria-current", "page");
+  // No "New" chip in the row.
+  await expect(nav.getByRole("link", { name: /^New/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "About Strategy" })).toBeVisible();
 });
 

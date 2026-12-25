@@ -22,3 +22,8 @@
 /* While a game is being played the poster light rests, so the game gets every frame (GameRunner sets data-playing). */
 :global(html[data-playing]) .layer { display: none; }
 @media (min-width: 761px) { .layer img { filter: blur(110px) saturate(1.3); } }
+/* The light is never still: it drifts slowly, like something lit from behind. */
+@media (prefers-reduced-motion: no-preference) {
+  .layer img { animation: wander 28s ease-in-out infinite alternate; will-change: transform; }
+  @keyframes wander { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.14) translate(3%, -3%) rotate(4deg); } }
+}

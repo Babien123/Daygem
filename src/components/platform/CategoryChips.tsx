@@ -34,7 +34,6 @@ export function CategoryChips({ active, showAll = true, limit, linkTo = "filter"
   const shown = hidden > 0 ? cats.slice(0, limit) : cats;
   const href = (id: CategoryId) => (linkTo === "page" ? categoryHref(id) : `/explore?category=${id}`);
 
-  const activeChip = active ? shown.find((c) => c.id === active) : undefined;
   const chip = (c: (typeof cats)[number]) => {
     const games = byCat.get(c.id) ?? [];
     return (
@@ -57,7 +56,6 @@ export function CategoryChips({ active, showAll = true, limit, linkTo = "filter"
 
   return (
     <nav className={s.chips} aria-label="Categories">
-      {activeChip && chip(activeChip)}
       {showAll && (
         <Link href="/explore" className={s.chip} data-active={(!active && !newActive && !listActive) || undefined}>
           All <span className="num">{live.length}</span>
@@ -79,13 +77,14 @@ export function CategoryChips({ active, showAll = true, limit, linkTo = "filter"
           Favorites <span className="num">{favoriteCount}</span>
         </Link>
       )}
-      {newCount > 0 && (
+      {/* No New chip in the row (Gustav, Dec 2026: it earned no place). It shows only while that list is open. */}
+      {newActive && newCount > 0 && (
         <Link href="/explore?category=new" className={`${s.chip} ${s.newChip}`} data-active={newActive || undefined} aria-current={newActive ? "page" : undefined} data-testid="chip-new">
           <span className={s.newDot} aria-hidden />
           New <span className="num">{newCount}</span>
         </Link>
       )}
-      {shown.filter((c) => c !== activeChip).map(chip)}
+      {shown.map(chip)}
       {limit && cats.length > limit && (
         <button type="button" className={`${s.chip} ${s.more}`} onClick={() => setOpen(!open)} aria-expanded={open}>
           {open ? "Less" : `More`}

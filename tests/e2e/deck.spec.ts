@@ -26,7 +26,7 @@ test("home shows today's three as posters, and the one in focus plays", async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test("arrow keys and the small tiles move the focus, and only the poster in focus starts a game", async ({ page }) => {
+test("arrow keys and a tap on another cover move the focus, and only the poster in focus starts a game", async ({ page, isMobile }) => {
   await page.goto("/");
   const stage = page.getByTestId("today-hero").getByRole("group", { name: "Games" });
   const focused = () => stage.locator("a[data-focus]").getAttribute("data-game");
@@ -38,12 +38,20 @@ test("arrow keys and the small tiles move the focus, and only the poster in focu
   await page.keyboard.press("ArrowLeft");
   await expect.poll(focused).toBe(first);
 
-  // A small tile brings its game to the middle; the title follows.
-  const tile = page.getByTestId("home-rail").getByRole("button").nth(1);
-  await tile.click();
-  await expect.poll(focused).toBe(second);
-  await expect(tile).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByTestId("today-hero").getByRole("heading", { level: 1 })).toHaveText((await tile.getAttribute("aria-label"))!);
+  if (isMobile) {
+    // Phones: today's three stand side by side; a tap on another one chooses it, and Play names it.
+    const other = stage.locator(`a[data-today][data-game="${second}"]`);
+    await other.click();
+    await expect.poll(focused).toBe(second);
+    await expect(page.getByTestId("home-play")).toContainText((await other.locator("b").first().textContent())!);
+  } else {
+    // A small tile brings its game next to the name; the title follows.
+    const tile = page.getByTestId("home-rail").getByRole("button").nth(1);
+    await tile.click();
+    await expect.poll(focused).toBe(second);
+    await expect(tile).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("today-hero").getByRole("heading", { level: 1 })).toHaveText((await tile.getAttribute("aria-label"))!);
+  }
   // None of that started a game.
   await expect(page).toHaveURL(/\/$/);
   await page.getByTestId("home-play").click();
@@ -58,12 +66,12 @@ test("coming back from a daily: it is marked done, a shard is in, and the next g
   await page.goto("/");
   const stage = page.getByTestId("today-hero").getByRole("group", { name: "Games" });
   await expect(stage.locator(`a[data-game="${game}"]`)).toContainText("Done");
-  await expect(page.getByTestId("home-gem")).toContainText("1 of 3 shards");
+  await expect(page.getByTestId("home-gem")).toContainText("1 of 3 pieces");
   // The next unplayed daily is the one offered now.
   const focus = stage.locator("a[data-focus]");
   await expect(focus).toHaveAttribute("href", /\?mode=daily$/);
   await expect(focus).not.toHaveAttribute("data-game", game);
-  await expect(page.getByTestId("home-play")).toHaveText("Play");
+  await expect(page.getByTestId("home-play")).toHaveText(/^Play (?!again)/);
 });
 
 test("results lead with the place, in words", async ({ page }) => {

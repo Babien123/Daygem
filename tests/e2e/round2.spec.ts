@@ -35,7 +35,9 @@ test("home leads with today's three, and the streak is in the top bar", async ({
   await expect(hero).toBeVisible();
   await expect(page.getByTestId("header-streak")).toBeVisible();
   await expect(hero.locator('a[href*="?mode=daily"]')).toHaveCount(4); // three posters and the Play button
-  await expect(page.getByTestId("home-rail").getByRole("button")).not.toHaveCount(0);
+  // Under the first screen: the twelve most popular games, then the way to all of them.
+  await expect(page.getByTestId("home-popular").locator("a[data-live]")).toHaveCount(12);
+  await expect(page.getByTestId("home-all-games")).toHaveAttribute("href", "/explore");
 });
 
 test("an alive streak warns in the evening, and the flame grows", async ({ page }) => {

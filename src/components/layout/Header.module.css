@@ -62,3 +62,5 @@
 
 /* Narrow desktop windows and tablets: the pill sits beside the logo instead of in the middle, so it can't run into the chips. */
 @media (min-width: 761px) and (max-width: 1020px) { .nav { position: static; transform: none; margin-left: 8px; } }
+/* The bar follows the page down; a soft shade keeps its buttons readable over whatever scrolls under it. */
+.header::before { content: ""; position: absolute; inset: 0 0 -14px; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(8, 8, 18, 0.62), rgba(8, 8, 18, 0.34) 60%, rgba(8, 8, 18, 0)); }

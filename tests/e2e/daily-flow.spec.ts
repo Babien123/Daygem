@@ -35,7 +35,7 @@ test("a full daily run is scored and saved, and can be played again for a better
 
   // Home reflects the result: one shard of today's gem. So does the daily page.
   await page.getByRole("link", { name: "Back to today" }).first().click();
-  await expect(page.getByTestId("home-gem")).toContainText("1 of 3 shards");
+  await expect(page.getByTestId("home-gem")).toContainText("1 of 3 pieces");
   await page.goto("/daily");
   await expect(page.getByText("Done").first()).toBeVisible();
   await expect(page.getByRole("table", { name: "Today's results" })).toContainText(value.toLocaleString("en-US"));

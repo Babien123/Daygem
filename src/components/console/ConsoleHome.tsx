@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } fr
 import { StayCard } from "@/components/app/StayCard";
 import { GemImage } from "@/components/gem/GemImage";
 import { Countdown } from "@/components/platform/Countdown";
+import { GameCard } from "@/components/platform/GameCard";
 import { LeagueMoveNotice } from "@/components/platform/LeagueNews";
 import { HOME_PICKS, LIVE_GAMES } from "@/games/registry";
 import { categoryById } from "@/platform/categories";
@@ -25,7 +26,6 @@ import { PlaceBadge } from "./PlaceBadge";
 import { Poster } from "./Poster";
 import { PosterLink } from "./PosterLink";
 import { useAmbient } from "./ambient";
-import { HomeShelves } from "./HomeShelves";
 import { CIcon } from "./icons";
 import s from "./ConsoleHome.module.css";
 
@@ -92,10 +92,13 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
       if (used.has(g.id)) continue;
       out.push({ game: g, group: "popular" });
       used.add(g.id);
-      if (out.filter((x) => x.group === "popular").length >= 6) break;
+      if (out.filter((x) => x.group !== "today").length >= 9) break;
     }
     return out;
   }, [daily, results, stats]);
+
+  // Under the first screen: the twelve most played, as a wall.
+  const popular = useMemo(() => trendingGames(LIVE_GAMES, stats.trend, HOME_PICKS, 12, stats.ratings), [stats]);
 
   const doneIds = useMemo(() => items.filter((x) => x.group === "today" && x.done).map((x) => x.game.id), [items]);
   const ranks = useDayRanks(puzzle, doneIds);
@@ -223,10 +226,20 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
   if (!daily || !gemInfo || !focus) {
     return (
       <div className={s.home} aria-busy>
+        <div className={s.todayHead}>
+          <b>Today&apos;s three</b>
+        </div>
         <div className={s.stage}>
-          <div className={`${s.slide} ${s.ghost}`} data-focus>
-            {guess && <Poster id={guess} priority fill large />}
+          <div className={s.slide} data-today data-focus>
+            <span className={`${s.art} ${s.ghost}`}>{guess && <Poster id={guess} priority fill large />}</span>
+            <span className={s.cap} />
           </div>
+          {[1, 2].map((i) => (
+            <div key={i} className={`${s.slide} ${s.spare}`} data-today>
+              <span className={`${s.art} ${s.ghost}`} />
+              <span className={s.cap} />
+            </div>
+          ))}
         </div>
         <div className={s.rail} />
         <div className={s.focus}>
@@ -254,6 +267,19 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
     <div className={s.home} data-testid="today-hero">
       <LeagueMoveNotice />
 
+      <div className={s.todayHead}>
+        <b>Today&apos;s three</b>
+        {allDone ? (
+          <span data-testid="day-summary">
+            All done · new three in <Countdown />
+          </span>
+        ) : (
+          <span>
+            {daily.completed} of {daily.playableCount} played
+          </span>
+        )}
+      </div>
+
       <div className={s.stage} ref={stage} aria-label="Games" role="group">
         {items.map((it, i) => {
           const on = it === focus;
@@ -264,6 +290,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
               href={hrefOf(it)}
               className={s.slide}
               data-game={it.game.id}
+              data-today={it.group === "today" || undefined}
               data-focus={on || undefined}
               data-todo={(it.group === "today" && !it.done) || undefined}
               aria-label={on ? `Play ${it.game.title}` : it.game.title}
@@ -276,21 +303,34 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
                 }
               }}
             >
-              {/* The cover in focus loads first; its neighbours right after; the rest when they come near. */}
-              <Poster id={it.game.id} priority={on} eager={Math.abs(i - focusIndex) <= 1} fill large />
-              <span className={s.sheen} aria-hidden />
-              {it.group !== "today" && <PlaceBadge gameId={it.game.id} />}
-              {it.group === "today" && (
-                <span className={s.tag}>
-                  {it.done ? (
-                    <>
-                      <CIcon name="check" size={15} /> Done{ranks[it.game.id] ? ` · ${ordinal(ranks[it.game.id]!.rank)} of ${ranks[it.game.id]!.players.toLocaleString("en-US")}` : ""}
-                    </>
-                  ) : (
-                    <>Today&apos;s three · game {it.slot} of 3</>
-                  )}
-                </span>
-              )}
+              <span className={s.art} data-poster-from>
+                {/* The cover in focus loads first; its neighbours right after; the rest when they come near. */}
+                <Poster id={it.game.id} priority={on} eager={it.group === "today" || Math.abs(i - focusIndex) <= 1} fill large />
+                <span className={s.sheen} aria-hidden />
+                {it.group !== "today" && <PlaceBadge gameId={it.game.id} />}
+                {it.group === "today" && (
+                  <span className={s.tag}>
+                    {it.done ? (
+                      <>
+                        <CIcon name="check" size={15} /> Done{ranks[it.game.id] ? ` · ${ordinal(ranks[it.game.id]!.rank)} of ${ranks[it.game.id]!.players.toLocaleString("en-US")}` : ""}
+                      </>
+                    ) : (
+                      <>Game {it.slot} of 3</>
+                    )}
+                  </span>
+                )}
+                {it.slot && <span className={s.num}>{it.slot}</span>}
+                {it.done && (
+                  <span className={s.done}>
+                    <CIcon name="check" size={15} />
+                  </span>
+                )}
+              </span>
+              {/* Phones: the name under the cover. */}
+              <span className={s.cap}>
+                <b>{it.game.title}</b>
+                <i>{it.done && ranks[it.game.id] ? `${ordinal(ranks[it.game.id]!.rank)} of ${ranks[it.game.id]!.players.toLocaleString("en-US")}` : it.done && it.score !== undefined ? `${it.score.toLocaleString("en-US")} points` : categoryById(it.game.category).label}</i>
+              </span>
             </PosterLink>
           );
         })}
@@ -298,7 +338,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
 
       <div className={s.rail} data-testid="home-rail">
         {groups.map(({ k, list }) => (
-          <div key={k} className={s.group}>
+          <div key={k} className={s.group} data-k={k}>
             <p>{GROUP_LABEL[k]}</p>
             <div>
               {list.map((it) => (
@@ -348,28 +388,31 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
       </div>
 
       <div className={s.actions}>
-        <PosterLink gameId={g.id} from={() => stage.current?.querySelector("[data-focus]") ?? null} href={hrefOf(focus)} className={s.play} data-testid="home-play">
+        <PosterLink gameId={g.id} from={() => stage.current?.querySelector("[data-focus] [data-poster-from]") ?? null} href={hrefOf(focus)} className={s.play} data-testid="home-play">
           <CIcon name={focus.done ? "again" : "play"} size={22} />
-          {focus.done ? "Play again" : "Play"}
+          <span>
+            {focus.done ? "Play again" : "Play"}
+            <span className={s.playName}> {g.title}</span>
+          </span>
         </PosterLink>
         {ready ? (
           <button type="button" className={s.gem} data-testid="home-gem" data-ready data-gem={gem.id} data-collected onClick={() => setMoment(true)} style={{ ["--glow" as string]: gem.glow }}>
             <GemImage gem={gem} shards={3} size={40} />
             <span>
-              <b>Collect today&apos;s {gem.name}</b> All three shards are in
+              <b>Collect today&apos;s {gem.name}</b> All three pieces are in
             </span>
             <CIcon name="chev" size={18} />
           </button>
         ) : (
           <Link href="/profile#gems" className={s.gem} data-testid="home-gem" data-gem={gem.id} data-collected={collected ? true : undefined} style={{ ["--glow" as string]: gem.glow }}>
-            <GemImage gem={gem} shards={shards} size={40} alt={`${gem.name}, ${shards} of 3 shards`} />
+            <GemImage gem={gem} shards={shards} size={40} alt={`${gem.name}, ${shards} of 3 pieces`} />
             {collected ? (
               <span>
                 <b>{gem.name} collected</b> New three in <Countdown />
               </span>
             ) : (
               <span>
-                <b>Today&apos;s {gem.name}</b> {shards} of 3 shards{left > 0 && shards > 0 ? `, ${left} to go` : ""}
+                <b>Today&apos;s gem: {gem.name}</b> {shards === 0 ? "Play today's three to win it" : `${shards} of 3 pieces, ${left} to go`}
               </span>
             )}
             <span className={s.pips} aria-hidden>
@@ -398,7 +441,26 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
         <StayCard nudge />
       </div>
     )}
-    <HomeShelves />
+    <section className={s.popular} aria-label="Most popular" data-testid="home-popular">
+      <div className={s.popHead}>
+        <h2>Most popular</h2>
+        <span>This month</span>
+      </div>
+      <div className={s.popGrid}>
+        {popular.map((p) => (
+          <div key={p.id} className={s.popTile}>
+            <GameCard game={p} bare />
+            <b>{p.title}</b>
+            <i>{categoryById(p.category).label}</i>
+          </div>
+        ))}
+      </div>
+      <Link href="/explore" className={s.allGames} data-testid="home-all-games">
+        <CIcon name="games" size={20} />
+        All {LIVE_GAMES.length} games
+        <CIcon name="chev" size={18} />
+      </Link>
+    </section>
     </>
   );
 }
