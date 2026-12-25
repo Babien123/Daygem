@@ -9,6 +9,8 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
 ];
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -21,6 +23,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Personal pages: nothing there for a stranger coming from Google.
+      { source: "/:page(profile|report|admin)", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+      // The home page's one true address (the other pages say theirs in their metadata, see src/platform/seo.ts).
+      ...(siteUrl ? [{ source: "/", headers: [{ key: "Link", value: `<${siteUrl}/>; rel="canonical"` }] }] : []),
       // Cover URLs carry ?v=<deployment>, so browsers may keep them for good.
       { source: "/covers/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       // Gem stills rarely change: reuse for a day, refresh quietly for a week after that.

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { canonical } from "@/platform/seo";
 import { DailyBreakdown } from "@/components/platform/DailyBreakdown";
 import { GhostDuels } from "@/components/platform/GhostDuels";
 import Link from "next/link";
@@ -8,7 +9,11 @@ import { StreakCard } from "@/components/platform/StreakCard";
 import { TodayPanel } from "@/components/platform/TodayPanel";
 import s from "./daily.module.css";
 
-export const metadata: Metadata = { title: "Daily challenges" };
+export const metadata: Metadata = {
+  title: "Daily Challenges: Three New Games Every Day",
+  description: "Three quick games, new every day and the same for everyone. Play today's set, keep your streak and see how your score compares.",
+  ...canonical("/daily"),
+};
 
 export default function DailyPage() {
   return (

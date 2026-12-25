@@ -14,8 +14,8 @@ const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swa
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: `${SITE.name} · Daily games and challenges`, template: `%s · ${SITE.name}` },
-  description: SITE.tagline,
+  title: { default: `${SITE.name}: Free Daily Games and Brain Teasers`, template: `%s · ${SITE.name}` },
+  description: SITE.searchDescription,
   ...(SITE.publicUrl ? { metadataBase: new URL(SITE.publicUrl) } : {}),
   openGraph: { siteName: SITE.name, type: "website" },
 };
