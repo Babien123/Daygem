@@ -1,0 +1,6 @@
+.card { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: var(--radius-lg); border: 1px solid rgba(255, 164, 92, 0.4); background: linear-gradient(120deg, rgba(255, 132, 60, 0.2), rgba(255, 132, 60, 0.05)), var(--glass-dark, var(--surface-1)); text-align: left; }
+.card > :first-child { flex: none; }
+.title { font-size: var(--text-lg); font-weight: 600; color: var(--text-1); }
+.card p { margin: 4px 0 0; font-size: var(--text-sm); line-height: 1.45; color: var(--text-2); }
+.card p b { color: var(--text-1); font-weight: 600; }
+.others a { display: inline-block; padding: 6px 0; color: var(--text-1); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

@@ -63,6 +63,8 @@ export interface GameResult {
   difficulty?: DifficultyId;
   /** Free-play theme, for games with `themes`. Missing means the first (default) theme. */
   theme?: string;
+  /** Yesterday's puzzle, played today to save the streak (see streak.ts). Counts for the streak only. */
+  rescue?: true;
   /** Ghost duels: who was raced, their score and how their run went (for the replay). */
   ghost?: { name: string; score: number; puzzle: number; timeline?: [number, number][] };
   /** Score over time, [ms, score], compacted. Missing for games that don't report a live score. */

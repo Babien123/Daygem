@@ -9,6 +9,7 @@ import { GemImage } from "@/components/gem/GemImage";
 import { Countdown } from "@/components/platform/Countdown";
 import { GameCard } from "@/components/platform/GameCard";
 import { LeagueMoveNotice } from "@/components/platform/LeagueNews";
+import { StreakRescue } from "@/components/platform/StreakRescue";
 import { HOME_PICKS, LIVE_GAMES } from "@/games/registry";
 import { categoryById } from "@/platform/categories";
 import { useDayRanks, type KnownRank } from "@/platform/day-ranks";
@@ -264,6 +265,10 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
 
   return (
     <>
+    {/* Yesterday was missed and can still be caught up: said first. */}
+    <div className={s.stay}>
+      <StreakRescue lostOnly />
+    </div>
     <div className={s.home} data-testid="today-hero">
       <LeagueMoveNotice />
 

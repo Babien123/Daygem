@@ -22,12 +22,14 @@ import { isInSet } from "@/platform/schedule";
 import { fmt } from "@/platform/share";
 import { setSfxVoice, sfx } from "@/platform/sfx";
 import { dateKeyForPuzzle } from "@/platform/theme";
+import { useStreak } from "@/platform/useSocial";
 import { variantOf } from "@/platform/variant";
 import { compactTimeline, valueAt } from "@/platform/timeline";
 import type { DifficultyId, GameResult, PlayMode, RoundOutcome } from "@/platform/types";
 import { PbFlash } from "./PbFlash";
 import { PerfectFlash } from "./PerfectFlash";
 import { FavoriteButton } from "./FavoriteButton";
+import { CatchUpCard } from "./CatchUpCard";
 import { GameBoard } from "./GameBoard";
 import { Results } from "./Results";
 import { SoundToggle } from "./SoundToggle";
@@ -49,6 +51,8 @@ interface Run {
   /** The theme the game is played with, and the same left out when it is the standard one. */
   theme?: string;
   storedTheme?: string;
+  /** Yesterday's puzzle, played to save the streak: no ghost to race. */
+  rescue?: boolean;
 }
 
 type Phase = { name: "intro" } | { name: "countdown"; n: number; run: Run } | { name: "playing"; run: Run; seed: string; startedAt: number } | { name: "results"; result: GameResult; previousBest: number | null; day?: number };
@@ -69,7 +73,7 @@ const fmtDay = (puzzle: number) => new Date(`${dateKeyForPuzzle(puzzle)}T12:00:0
  * "practice" (free play, any difficulty) and
  * "ghost" (an earlier day's puzzle, raced against the best run of that day).
  */
-export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { gameId: string; mode: PlayMode; puzzle?: number }) {
+export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catchUp = false }: { gameId: string; mode: PlayMode; puzzle?: number; /** Opened to catch up a missed day (see streak.ts). */ catchUp?: boolean }) {
   const game = LIVE_GAMES.find((g) => g.id === gameId)!;
   const today = useToday();
   const results = useResults();
@@ -77,6 +81,9 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
   const inToday = today ? isInSet(today.puzzle, gameId) : true;
   const ghostOk = !!today && requested === "ghost" && !!ghostPuzzle && ghostPuzzle >= 1 && ghostPuzzle < today.puzzle && isInSet(ghostPuzzle, gameId);
   const mode: PlayMode = requested === "daily" && inToday ? "daily" : ghostOk ? "ghost" : "practice";
+  // A lost streak is worth more than a duel: any run of yesterday's puzzle saves it while it can be saved.
+  const offer = useStreak()?.rescue ?? null;
+  const rescue = mode === "ghost" && offer && offer.puzzle === ghostPuzzle && (offer.kind === "lost" || catchUp) ? offer : null;
   const [phase, setPhase] = useState<Phase>({ name: "intro" });
   const [attempt, setAttempt] = useState(0);
   const [difficulty, setDifficulty] = useState<DifficultyId>("normal");
@@ -164,6 +171,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
       difficulty: effDifficulty,
       theme: effTheme,
       storedTheme,
+      rescue: !!rescue,
     };
     if (runMode !== "ghost") syncStart(seed, { gameId: game.id, daily: runMode === "daily" && !best ? today.puzzle : undefined, difficulty: effDifficulty, theme: storedTheme });
     setLive(0);
@@ -212,7 +220,8 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         ...(levels && run.mode === "practice" ? { difficulty: run.difficulty } : {}),
         ...(run.storedTheme ? { theme: run.storedTheme } : {}),
         ...(timeline ? { timeline } : {}),
-        ...(run.mode === "ghost" && ghost ? { ghost: { name: ghost.name, score: ghost.score, puzzle: run.puzzle!, timeline: ghost.timeline } } : {}),
+        ...(run.rescue ? { rescue: true as const } : {}),
+        ...(run.mode === "ghost" && ghost && !run.rescue ? { ghost: { name: ghost.name, score: ghost.score, puzzle: run.puzzle!, timeline: ghost.timeline } } : {}),
       };
       const isPerfect = !!flawless && outcome.rounds.length >= 3;
       if (isPerfect) result.perfect = true;
@@ -273,12 +282,12 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
           <span className={s.topTitle} role="heading" aria-level={1}>
             {game.title}
           </span>
-          <ModeBadge mode={run.mode} puzzle={run.puzzle} difficulty={levels && run.mode === "practice" ? run.difficulty : undefined} theme={run.storedTheme ? themes?.find((t) => t.id === run.storedTheme)?.label : undefined} />
+          <ModeBadge mode={run.mode} rescue={run.rescue} puzzle={run.puzzle} difficulty={levels && run.mode === "practice" ? run.difficulty : undefined} theme={run.storedTheme ? themes?.find((t) => t.id === run.storedTheme)?.label : undefined} />
           <SoundToggle className={s.quit} testId="game-sound-toggle" />
         </div>
         <PbFlash key={phase.seed} best={bestBefore} live={live} />
         {perfect === phase.seed && <PerfectFlash />}
-        {run.mode === "ghost" && ghost && <GhostBar ghost={ghost} you={live} startedAt={phase.startedAt} />}
+        {run.mode === "ghost" && ghost && !run.rescue && <GhostBar ghost={ghost} you={live} startedAt={phase.startedAt} />}
         <LiveScoreContext.Provider value={report}>
           <Suspense fallback={<p className={s.loadingGame} role="status">Loading {game.title}…</p>}>
             <View seed={run.seed} mode={run.mode} difficulty={run.difficulty} theme={run.theme} onFinish={onFinish} />
@@ -335,12 +344,12 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
           <h1 className={s.introTitle}>{game.title}</h1>
           <p className={s.introTag}>{game.tagline}</p>
           <div className={s.introBadges}>
-            <ModeBadge mode={mode} puzzle={mode === "ghost" ? ghostPuzzle : today?.puzzle} />
+            <ModeBadge mode={mode} rescue={!!rescue} puzzle={mode === "ghost" ? ghostPuzzle : today?.puzzle} />
             <FavoriteButton gameId={game.id} title={game.title} placement="intro" />
           </div>
         </div>
 
-        {mode === "ghost" && (
+        {mode === "ghost" && !rescue && (
           <div className={s.ghostCard} data-testid="ghost-intro">
             <span className={s.ghostIcon}>
               <GhostIcon size={22} />
@@ -394,19 +403,22 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle }: { g
         )}
         <div className={s.actions}>
           <Button variant="primary" size="lg" disabled={!ready} onClick={begin} autoFocus className={s.startBtn}>
-            <CIcon name="play" size={20} /> {mode === "daily" ? (existing ? "Play again" : "Play daily challenge") : mode === "ghost" ? "Start the duel" : "Play"}
+            <CIcon name="play" size={20} /> {mode === "daily" ? (existing ? "Play again" : "Play daily challenge") : rescue ? (rescue.kind === "lost" ? "Save my streak" : "Get my freeze back") : mode === "ghost" ? "Start the duel" : "Play"}
           </Button>
           <span className={s.note}>
             {mode === "daily"
               ? existing
                 ? "New puzzles every time. Only a better score changes your place."
                 : "Play as often as you like. Your best score goes on the leaderboard."
-              : mode === "ghost"
+              : rescue
+                ? "Any score counts. It doesn't change any leaderboard."
+                : mode === "ghost"
                 ? "Duels never change your daily score. Rematch as often as you like."
                 : `New puzzles every time. Your best score goes on the leaderboard.${levels || themes ? " Each choice above has its own." : ""}`}
           </span>
         </div>
       </div>
+      {rescue && <CatchUpCard rescue={rescue} gameId={game.id} />}
 
       <div className={s.introMore}>
         {mode !== "ghost" && today && (
@@ -441,9 +453,10 @@ function DiffPips({ id }: { id: DifficultyId }) {
   );
 }
 
-function ModeBadge({ mode, puzzle, difficulty, theme }: { mode: PlayMode; puzzle?: number; difficulty?: DifficultyId; theme?: string }) {
+function ModeBadge({ mode, puzzle, difficulty, theme, rescue }: { mode: PlayMode; rescue?: boolean; puzzle?: number; difficulty?: DifficultyId; theme?: string }) {
   // The part after the dot drops on narrow phones so the title and sound button keep their room.
   if (mode === "daily") return <Badge tone="accent">Daily{puzzle ? <span className={s.badgeExtra}> · No. {puzzle}</span> : null}</Badge>;
+  if (rescue) return <Badge tone="accent">Catch-up{puzzle ? <span className={s.badgeExtra}> · No. {puzzle}</span> : null}</Badge>;
   if (mode === "ghost") return <Badge tone="accent">Ghost duel{puzzle ? <span className={s.badgeExtra}> · No. {puzzle}</span> : null}</Badge>;
   return (
     <Badge tone="neutral">

@@ -6,6 +6,7 @@ import { nextMilestone } from "@/platform/streak";
 import { useToday } from "@/platform/hooks";
 import { dateKeyForPuzzle, puzzlesOfWeek } from "@/platform/theme";
 import { useStreak } from "@/platform/useSocial";
+import { StreakRescue } from "./StreakRescue";
 import s from "./StreakCard.module.css";
 
 const DAY = ["M", "T", "W", "T", "F", "S", "S"];
@@ -17,6 +18,9 @@ export function StreakCard({ compact = false }: { compact?: boolean }) {
   if (!today || !st) return <div className={`skeleton ${s.sk}`} />;
   const week = puzzlesOfWeek(today.puzzle);
   const usedDay = st.freezeUsedOn ? new Date(`${dateKeyForPuzzle(st.freezeUsedOn)}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" }) : null;
+
+  const caughtUp = week.find((p) => st.rescued.has(p));
+  const caughtUpDay = caughtUp ? new Date(`${dateKeyForPuzzle(caughtUp)}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" }) : null;
 
   return (
     <div className={s.card} data-compact={compact || undefined} data-testid="streak-card" data-streak={st.current}>
@@ -50,7 +54,7 @@ export function StreakCard({ compact = false }: { compact?: boolean }) {
         {week.map((p, i) => {
           const state = st.dayState(p);
           return (
-            <li key={p} className={s.day} data-state={state} title={p >= 1 ? `${dateKeyForPuzzle(p)}: ${state}` : "before launch"}>
+            <li key={p} className={s.day} data-state={state} title={p >= 1 ? `${dateKeyForPuzzle(p)}: ${st.rescued.has(p) ? "caught up" : state}` : "before launch"}>
               <span className={s.dot}>{state === "played" ? <Flame size={13} /> : state === "frozen" ? <Snowflake size={13} /> : null}</span>
               <span className={s.dl}>{DAY[i]}</span>
             </li>
@@ -71,6 +75,21 @@ export function StreakCard({ compact = false }: { compact?: boolean }) {
           )}
         </span>
       </div>
+      <div className={s.freeze} data-ready={st.rescueReady || undefined} data-kind="catchup" data-testid="catchup-status">
+        <Flame size={15} />
+        <span>
+          {st.rescueReady ? (
+            <>
+              <b>Catch-up ready.</b> Miss a day and you can play it the day after, once a week.
+            </>
+          ) : (
+            <>
+              <b>{caughtUpDay} caught up.</b> You can do it again next week.
+            </>
+          )}
+        </span>
+      </div>
+      {st.rescue && <StreakRescue />}
       {!compact && (
         <p className={s.msg}>
           {st.playedToday

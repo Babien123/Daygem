@@ -14,6 +14,7 @@ import { Countdown } from "@/components/platform/Countdown";
 import { ReportTeaser } from "@/components/platform/ReportTeaser";
 import { StayCard } from "@/components/app/StayCard";
 import { ShareDay } from "@/components/platform/ShareDay";
+import { StreakRescue } from "@/components/platform/StreakRescue";
 import { StreakRisk } from "@/components/platform/StreakRisk";
 import { Button } from "@/components/ui/Button";
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
@@ -95,6 +96,7 @@ export function TodayPhone() {
 
   return (
     <div className={s.wrap} data-testid="today-hero" style={{ ["--glow" as string]: gem.glow }}>
+      <StreakRescue lostOnly />
       <section className={s.head} aria-labelledby="today-heading">
         <div>
           <div className={s.eyebrow}>
@@ -165,7 +167,7 @@ export function TodayPhone() {
       {settled && <StayCard nudge />}
 
       <div className={s.notes}>
-        <StreakRisk />
+        <StreakRisk rescue={false} />
         <ReportTeaser />
       </div>
 

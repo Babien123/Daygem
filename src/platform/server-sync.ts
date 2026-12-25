@@ -147,7 +147,7 @@ export function recordPlay(result: GameResult): void {
   void ensureReady()
     .then((ok) =>
       ok
-        ? post("/api/plays", { gameId: result.gameId, mode: result.mode, score: result.score, durationMs: result.durationMs, difficulty: result.difficulty, puzzle: result.ghost?.puzzle })
+        ? post("/api/plays", { gameId: result.gameId, mode: result.mode, score: result.score, durationMs: result.durationMs, difficulty: result.difficulty, puzzle: result.mode === "ghost" ? result.puzzle : undefined })
         : null,
     )
     .catch(() => null);
