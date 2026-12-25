@@ -9,7 +9,7 @@ import { RankView, type RankVariant } from "@/components/results/RankView";
 import { type RankedRun, usePlacement } from "@/components/results/usePlacement";
 import { RateGame } from "@/components/rating/RateGame";
 import { Button } from "@/components/ui/Button";
-import { AchievementBadge, Flame } from "@/components/ui/Glyphs";
+import { AchievementBadge } from "@/components/ui/Glyphs";
 import { Icon } from "@/components/ui/Icon";
 import { allAchievements } from "@/platform/achievements";
 import { categoryById, categoryColor } from "@/platform/categories";
@@ -36,6 +36,7 @@ import { NameForm } from "./NameForm";
 import { ScoreCountUp } from "./ScoreCountUp";
 import { ShareSheet } from "./ShareSheet";
 import { StreakCelebration } from "./StreakCelebration";
+import { StreakFlare } from "./StreakFlare";
 import rank from "@/components/results/RankView.module.css";
 import s from "./Results.module.css";
 
@@ -211,6 +212,8 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [forgeInfo, phone]);
 
+  // The streak line counts up from yesterday's number when its flame catches.
+  const [grown, setGrown] = useState(false);
   const milestone = streak && (firstToday || result.rescue) && (MILESTONES as readonly number[]).includes(streak.current) ? streak.current : null;
   const [celebrate, setCelebrate] = useState(false);
   const celebrated = useRef(false);
@@ -221,9 +224,9 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
     const id = window.setTimeout(() => {
       celebrated.current = true;
       setCelebrate(true);
-    }, forgeInfo?.moment === "fuse" ? 6200 : 2600);
+    }, forgeInfo?.moment === "fuse" ? 6200 : result.rescue ? 3800 : 3300);
     return () => window.clearTimeout(id);
-  }, [milestone, forgeInfo, momentOpen]);
+  }, [milestone, forgeInfo, momentOpen, result.rescue]);
 
   const themeName = result.theme ? (game.themes?.find((t) => t.id === result.theme)?.label ?? result.theme) : undefined;
   const card = {
@@ -277,6 +280,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
       <div className={s.grid}>
         <div className={s.main}>
           <div className={s.hero} data-testid={result.ghost ? "duel-result" : placement?.kind === "today" ? "live-rank" : "rank-hero"} data-won={won || undefined}>
+            {result.rescue && <StreakFlare big days={streak?.current ?? 1} delayMs={1100} skip={skip} />}
             <RankView placement={placement} waiting={waiting} title={game.title} score={result.score} variant={variant} skip={skip} best={isBest} friends={friends}
               note={heldNote}
               tabs={
@@ -363,9 +367,9 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
               )}
               {streak && firstToday && streak.current > 0 && (
                 <div className={`${s.line} ${s.streakNote}`} data-testid="streak-note">
-                  <Flame size={15} />
+                  <StreakFlare days={streak.current} delayMs={2050} skip={skip} onLit={() => setGrown(true)} />
                   <span>
-                    <b className="num">{streak.current}</b>-day streak{streak.current === streak.best && streak.current > 1 ? ", your longest yet" : ""}
+                    <b className="num" data-grown={grown || undefined}>{grown ? streak.current : streak.current - 1}</b>-day streak{streak.current === streak.best && streak.current > 1 && <i className={s.longest}>, your longest yet</i>}
                   </span>
                 </div>
               )}

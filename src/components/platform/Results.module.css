@@ -104,7 +104,11 @@
 a.line:hover { border-color: var(--line-3); }
 .up { display: inline-flex; align-items: center; gap: 3px; color: var(--success) !important; font-family: var(--font-mono); }
 .up span:first-child { font-size: 10px; }
-.streakNote svg { color: #ffa45c; flex: none; }
+.longest { font-style: normal; }
+@media (max-width: 899px) { .lines:has(> :nth-child(2)) .longest { display: none; } }
+.streakNote b { display: inline-block; }
+.streakNote b[data-grown] { animation: grown 520ms cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes grown { from { transform: translateY(70%) scale(0.7); opacity: 0; } }
 
 /* ---------- Round by round ---------- */
 .pattern { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 6px 4px 2px; animation: rise 420ms var(--ease) 1820ms both; }
