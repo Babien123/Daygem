@@ -12,7 +12,7 @@ const BOARDS = [
 export function LeaderboardsView({ board, game, variant }: { board?: string; game?: string; variant?: string }) {
   const active = BOARDS.find((b) => b.id === board) ?? BOARDS[0];
   return (
-    <div className="page">
+    <div className="page you">
       <YouTabs />
       <header className={s.head}>
         <h1 className={s.title}>Leaderboards</h1>

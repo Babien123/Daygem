@@ -57,7 +57,7 @@ function useWeekEnds() {
 export function LeaguesView({ tab: initial }: { tab?: string }) {
   const [tab, setTab] = useState<Tab>(initial === "friends" ? "friends" : "group");
   return (
-    <div className="page">
+    <div className="page you">
       <YouTabs />
       <header className={s.head}>
         <h1 className={s.title}>Leagues</h1>

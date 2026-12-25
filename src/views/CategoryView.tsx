@@ -99,7 +99,7 @@ export function CategoryView({ id }: { id: string }) {
 
       <section className={s.others}>
         <h2 className={s.h2}>Other categories</h2>
-        <CategoryChips showAll={false} linkTo="page" active={cat.id as CategoryId} />
+        <CategoryChips linkTo="page" active={cat.id as CategoryId} />
       </section>
     </div>
   );

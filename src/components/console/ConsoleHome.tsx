@@ -394,10 +394,15 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
 
       <div className={s.actions}>
         <PosterLink gameId={g.id} from={() => stage.current?.querySelector("[data-focus] [data-poster-from]") ?? null} href={hrefOf(focus)} className={s.play} data-testid="home-play">
-          <CIcon name={focus.done ? "again" : "play"} size={22} />
-          <span>
+          <span className={s.playArt} aria-hidden>
+            <Poster id={g.id} fill />
+          </span>
+          <span className={s.playText}>
             {focus.done ? "Play again" : "Play"}
             <span className={s.playName}> {g.title}</span>
+          </span>
+          <span className={s.playGo} aria-hidden>
+            <CIcon name={focus.done ? "again" : "play"} size={20} />
           </span>
         </PosterLink>
         {ready ? (

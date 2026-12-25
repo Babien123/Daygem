@@ -29,7 +29,7 @@
 .seasonBadge[data-earned] svg { filter: drop-shadow(0 0 16px color-mix(in oklab, var(--season) 60%, transparent)); }
 .achGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
 .ach { display: grid; grid-template-columns: 44px 1fr auto; gap: var(--space-3); align-items: center; padding: var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--line-1); background: var(--surface-1); }
-.season .ach { background: rgba(10, 10, 13, 0.55); }
+.season .ach { background: rgba(20, 12, 60, 0.32); }
 .ach[data-done] { border-color: var(--line-3); }
 .achText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .achTitle { font-weight: 600; color: var(--text-2); }
@@ -97,11 +97,11 @@
   background:
     radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--glow) 26%, transparent), transparent 62%),
     radial-gradient(70% 60% at 0% 100%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
-    linear-gradient(180deg, #1b1a23, #121117);
-  box-shadow: 0 5px 0 #0a090d, 0 24px 40px -28px color-mix(in srgb, var(--glow) 60%, transparent);
+    linear-gradient(140deg, rgba(150, 110, 255, 0.34), rgba(60, 190, 255, 0.2) 60%, rgba(255, 130, 200, 0.22)), var(--surface-1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 24px 40px -24px color-mix(in srgb, var(--glow) 70%, rgba(20, 10, 80, 0.8));
 }
 .heroTop { display: flex; align-items: center; gap: 12px; }
-.hero .avatar { width: 58px; height: 58px; background: #0f0e14; border: 2px solid color-mix(in srgb, var(--glow) 65%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--glow) 14%, transparent); }
+.hero .avatar { width: 58px; height: 58px; background: rgba(20, 12, 60, 0.45); border: 2px solid color-mix(in srgb, var(--glow) 65%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--glow) 14%, transparent); }
 .hero .initial { font-size: 26px; color: #fff; }
 .hero .nameInput { font-size: 27px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; padding: 0 6px; margin-left: -6px; }
 .heroLine { display: block; text-decoration: none; margin-top: 2px; font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -110,7 +110,7 @@
 @keyframes heroGem { from { opacity: 0; transform: translateY(8px) scale(0.86) rotate(-8deg); } }
 .hero .sub { margin-top: 12px; gap: 6px; }
 .hero .sub:empty { display: none; }
-.hero .tierLink { background: rgba(10, 10, 13, 0.45); border-color: rgba(255, 255, 255, 0.1); font-size: 12px; padding: 5px 11px; color: var(--text-1); }
+.hero .tierLink { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.1); font-size: 12px; padding: 5px 11px; color: var(--text-1); }
 .hero .perfectBadge { padding: 5px 11px 5px 9px; font-size: 12px; }
 .heroStats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 14px 0 0; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 .heroStats > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, 0.08); }
@@ -138,9 +138,9 @@
   .ach {
     grid-template-columns: 44px 1fr; grid-template-rows: auto 1fr; gap: 10px 8px; align-items: start; scroll-snap-align: start;
     min-height: 148px; padding: 14px 12px 12px; border-radius: 18px;
-    background: linear-gradient(180deg, #1a1921, #131218); box-shadow: 0 4px 0 #0a090d;
+    background: linear-gradient(165deg, rgba(255, 196, 90, 0.2), rgba(255, 255, 255, 0.05) 60%), var(--surface-1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
-  .ach[data-done] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-2)); background: radial-gradient(90% 60% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), linear-gradient(180deg, #1c1b25, #131218); }
+  .ach[data-done] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line-2)); background: radial-gradient(90% 60% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), linear-gradient(165deg, rgba(255, 196, 90, 0.34), rgba(255, 255, 255, 0.08) 60%), var(--surface-2); }
   .ach > svg { grid-column: 1; grid-row: 1; }
   .achCount { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; font-family: var(--font-sans); font-size: 12px; }
   .ach[data-done] .achCount { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 13px; color: #0d0d10; background: var(--success); }
@@ -158,7 +158,7 @@
   .seasonBadge { flex: none; }
   .seasonBadge svg { width: 52px; height: 52px; }
   .season .achGrid { margin: 0 -16px; padding: 0 16px 6px; scroll-padding: 0 16px; }
-  .season .ach { background: rgba(10, 10, 13, 0.6); box-shadow: none; }
+  .season .ach { background: rgba(20, 12, 60, 0.32); box-shadow: none; }
   .pastSeasons { margin-top: 12px; }
 
   .records, .history { border-radius: 20px; }

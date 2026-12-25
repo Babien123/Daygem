@@ -122,6 +122,19 @@
   -webkit-tap-highlight-color: transparent;
 }
 .play:active { transform: scale(0.98); }
+.play { position: relative; overflow: hidden; }
+.playArt { display: none; }
+/* The arrow sits in a dark disc; on wide screens it leads the label. */
+.playGo { order: -1; display: grid; place-items: center; }
+/* A slow band of light crosses the button now and then, so it reads as the thing to press. */
+@media (prefers-reduced-motion: no-preference) {
+  .play::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 34%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(150, 120, 255, 0.28) 45%, rgba(90, 210, 255, 0.3) 55%, transparent);
+    transform: skewX(-18deg); animation: playSheen 4.2s var(--ease-out) 1.2s infinite;
+  }
+  @keyframes playSheen { 0% { left: -40%; } 38%, 100% { left: 120%; } }
+}
 .gem {
   display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 4px;
   border: 0; background: none; cursor: pointer; text-align: left; width: 100%;
@@ -172,7 +185,16 @@
   .focus { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
   .playName { display: inline; }
   .play > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .play { padding: 0 18px; }
+  /* Phones: a pill with the chosen game's cover on the left, its name, and a dark disc with the arrow. */
+  .play {
+    height: 68px; padding: 0 8px; gap: 12px; justify-content: flex-start; border-radius: 34px;
+    background: linear-gradient(180deg, #fff, #ecebff);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 0 6px rgba(255, 255, 255, 0.1), 0 18px 40px -10px rgba(120, 90, 255, 0.75), 0 8px 18px -8px rgba(0, 0, 0, 0.6);
+  }
+  .playArt { display: block; position: relative; flex: none; width: 40px; height: 52px; border-radius: 12px 6px 6px 12px; margin-left: 6px; overflow: hidden; box-shadow: 0 4px 10px -3px rgba(0, 0, 0, 0.55); rotate: -4deg; }
+  .playText { flex: 1; text-align: left; font-size: 21px; font-weight: 650; letter-spacing: -0.02em; }
+  .playGo { order: 0; flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--ink); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+  .playGo svg { translate: 1px 0; }
   .actions { padding-top: 14px; gap: 8px; }
   /* Today's gem on two short lines, so nothing is cut off. */
   .gem { height: auto; min-height: 52px; gap: 10px; }

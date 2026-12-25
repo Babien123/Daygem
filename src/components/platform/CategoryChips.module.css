@@ -27,15 +27,14 @@
   display: none; transform: translateX(-50%); pointer-events: none;
 }
 /* Hidden tips are display:none so they never widen the page; shown ones fade in after a short delay. */
-.wrap:hover .tip, .chip:focus-visible + .tip { display: flex; animation: tipIn 170ms var(--ease-out) 220ms both; }
+/* Only where there is a real pointer: on touch screens a tap leaves a chip "hovered", and the tip then hung under the row. */
+@media (hover: hover) { .wrap:hover .tip, .chip:focus-visible + .tip { display: flex; animation: tipIn 170ms var(--ease-out) 220ms both; } }
 @keyframes tipIn { from { opacity: 0; transform: translate(-50%, -4px); } to { opacity: 1; transform: translateX(-50%); } }
 .wrap:nth-child(-n+2) .tip { left: 0; transform: none; animation-name: tipInLeft; }
 @keyframes tipInLeft { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .tipTitle { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text-1); }
 .tipText { color: var(--text-2); font-size: var(--text-sm); line-height: var(--leading-snug); }
 .tipGames { color: var(--tint); font-size: var(--text-xs); line-height: 1.5; }
-/* Touch screens have no hover: never show the floating tip there. */
-@media (hover: none) { .tip { display: none; } }
 /* Narrow screens: chips wrap onto several rows so every category is visible without sideways scrolling. */
 @media (max-width: 640px) {
   .chips { gap: 8px; }
@@ -46,7 +45,9 @@
 .newChip .newDot { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
 .newChip[data-active] .newDot { background: var(--ink); box-shadow: none; }
 .chipIcon { flex: none; }
+.label i { font-style: normal; }
 .hotChip { --hot: #ffb36b; }
+.recentChip { --hot: #7fd4ff; }
 .favChip { --hot: #ff7d9a; }
-.hotChip .chipIcon, .favChip .chipIcon { color: var(--hot); }
+.hotChip .chipIcon, .favChip .chipIcon, .recentChip .chipIcon { color: var(--hot); }
 .chip[data-active] .chipIcon { color: var(--ink); }

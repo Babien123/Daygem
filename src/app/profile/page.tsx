@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Profile" };
 
 export default function ProfilePage() {
   return (
-    <div className="page">
+    <div className="page you">
       <YouTabs />
       <ProfileView />
       <YouLinks />

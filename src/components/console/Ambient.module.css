@@ -27,3 +27,19 @@
   .layer img { animation: wander 28s ease-in-out infinite alternate; will-change: transform; }
   @keyframes wander { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.14) translate(3%, -3%) rotate(4deg); } }
 }
+
+/* The You pages (profile, league, ranks) have no game in focus, so the light is the site's own, turned
+   right up: colour fills the whole screen, top to bottom, and drifts. */
+:global(html:has(.you)) .base {
+  background:
+    radial-gradient(75% 48% at 8% 4%, rgba(150, 96, 255, 0.95), transparent 70%),
+    radial-gradient(70% 44% at 100% 22%, rgba(40, 180, 235, 0.78), transparent 70%),
+    radial-gradient(80% 46% at 0% 62%, rgba(236, 72, 170, 0.62), transparent 70%),
+    radial-gradient(85% 50% at 100% 100%, rgba(255, 150, 70, 0.5), transparent 70%),
+    linear-gradient(180deg, #2a1c6b, #1d1856 50%, #251450);
+}
+:global(html:has(.you)) .shade { background: linear-gradient(180deg, rgba(10, 8, 40, 0.06), rgba(10, 8, 40, 0.22)); }
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:has(.you)) .base { inset: -12%; animation: youDrift 24s ease-in-out infinite alternate; will-change: transform; }
+  @keyframes youDrift { from { transform: translate(0, 0) rotate(0deg) scale(1); } to { transform: translate(3%, -4%) rotate(5deg) scale(1.08); } }
+}
