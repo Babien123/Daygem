@@ -27,5 +27,5 @@ function FromQuery({ gameId }: { gameId: string }) {
   const playMode: PlayMode = mode === "daily" ? "daily" : mode === "ghost" ? "ghost" : "practice";
   const p = Number(puzzle);
   // key: switching mode starts a fresh run
-  return <GameRunner key={`${playMode}:${puzzle ?? ""}`} gameId={gameId} mode={playMode} puzzle={puzzle !== null && Number.isInteger(p) ? p : undefined} />;
+  return <GameRunner key={`${playMode}:${puzzle ?? ""}`} catchUp={q.get("catchup") === "1"} gameId={gameId} mode={playMode} puzzle={puzzle !== null && Number.isInteger(p) ? p : undefined} />;
 }

@@ -5,10 +5,26 @@ import type { GameResult } from "./types";
  * Streaks: days in a row with at least one Daily challenge played.
  * Every calendar week (Monday to Sunday) comes with one streak freeze. If you miss a day and that
  * week's freeze is unused, it is spent automatically and the streak survives (the frozen day itself
- * doesn't add to the count). Everything is recomputed from results, so nothing can drift.
+ * doesn't add to the count).
+ * A missed day can also be caught up the day after, once per calendar week (the week of the missed
+ * day): play any one of yesterday's games and that day counts as played. That saves a streak the
+ * freeze couldn't, or gives back a freeze that was just spent.
+ * Everything is recomputed from results, so nothing can drift.
  */
 
 export type DayState = "played" | "frozen" | "missed" | "today" | "future" | "before";
+
+/** Yesterday was missed and can still be caught up today. */
+export interface Rescue {
+  /** Yesterday's puzzle number. */
+  puzzle: number;
+  /** "lost": the streak is gone unless you catch up. "frozen": the freeze saved it, and catching up gives the freeze back. */
+  kind: "lost" | "frozen";
+  /** The streak as it was before the missed day. */
+  streak: number;
+  /** The streak once you have caught up. */
+  after: number;
+}
 
 export interface StreakInfo {
   current: number;
@@ -19,6 +35,12 @@ export interface StreakInfo {
   /** Puzzle the freeze was spent on this week, if any. */
   freezeUsedOn: number | null;
   frozen: Set<number>;
+  /** Missed days that were caught up the day after. */
+  rescued: Set<number>;
+  /** This week's catch-up is still unused. */
+  rescueReady: boolean;
+  /** The catch-up on offer today, if any. */
+  rescue: Rescue | null;
   /** Streak is alive but today isn't played yet. */
   atRisk: boolean;
   dayState: (puzzle: number) => DayState;
@@ -30,18 +52,30 @@ export function playedPuzzles(results: readonly GameResult[]): Set<number> {
 
 export function streakInfo(results: readonly GameResult[], today: number): StreakInfo {
   const played = playedPuzzles(results);
+  const caughtUp = new Set(results.filter((r) => r.rescue && r.puzzle !== undefined).map((r) => r.puzzle!));
   const frozen = new Set<number>();
+  const rescued = new Set<number>();
   const usedWeeks = new Set<number>();
+  const rescueWeeks = new Set<number>();
+  let rescue: Rescue | null = null;
   let streak = 0;
   let best = 0;
   for (let p = 1; p < today; p++) {
+    const before = streak;
     if (played.has(p)) {
+      streak++;
+    } else if (caughtUp.has(p) && !rescueWeeks.has(weekOf(p))) {
+      rescueWeeks.add(weekOf(p));
+      rescued.add(p);
       streak++;
     } else if (streak > 0 && !usedWeeks.has(weekOf(p))) {
       usedWeeks.add(weekOf(p));
       frozen.add(p);
     } else {
       streak = 0;
+    }
+    if (p === today - 1 && before > 0 && !played.has(p) && !rescueWeeks.has(weekOf(p))) {
+      rescue = { puzzle: p, kind: frozen.has(p) ? "frozen" : "lost", streak: before, after: before + 1 + (played.has(today) ? 1 : 0) };
     }
     best = Math.max(best, streak);
   }
@@ -57,8 +91,11 @@ export function streakInfo(results: readonly GameResult[], today: number): Strea
     freezeReady: freezeUsedOn === null,
     freezeUsedOn,
     frozen,
+    rescued,
+    rescueReady: !rescueWeeks.has(week),
+    rescue,
     atRisk: streak > 0 && !playedToday,
-    dayState: (p) => (p < 1 ? "before" : p > today ? "future" : played.has(p) ? "played" : p === today ? "today" : frozen.has(p) ? "frozen" : "missed"),
+    dayState: (p) => (p < 1 ? "before" : p > today ? "future" : played.has(p) || rescued.has(p) ? "played" : p === today ? "today" : frozen.has(p) ? "frozen" : "missed"),
   };
 }
 

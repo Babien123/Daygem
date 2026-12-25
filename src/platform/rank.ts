@@ -71,7 +71,9 @@ export type Placement =
     }
   | { kind: "league"; rank: number; players: number }
   | { kind: "runs"; rank: number; runs: number }
-  | { kind: "ghost"; name: string; margin: number };
+  | { kind: "ghost"; name: string; margin: number }
+  /** A missed day caught up: the streak it saved, or the freeze it gave back. */
+  | { kind: "streak"; saved: "streak" | "freeze"; days: number };
 
 /** "Top 5%": the share of players at your place or better, never 0%. */
 export function topPercent(rank: number, players: number): number {
@@ -125,6 +127,21 @@ export function placementText(p: Placement, title: string): PlacementText {
       tier: won ? "top" : "rest",
       crowd: false,
       spoken: tie ? `Level with ${who}.` : won ? `You beat ${who} by ${n(p.margin)}.` : `${who} wins by ${n(-p.margin)}.`,
+    };
+  }
+  if (p.kind === "streak") {
+    const headline = p.saved === "streak" ? "Streak saved" : "Freeze is back";
+    const days = `${n(p.days)} ${p.days === 1 ? "day" : "days"}`;
+    return {
+      label: "Yesterday caught up",
+      headline,
+      rank: null,
+      from: null,
+      sub: { before: "", strong: days, after: " in a row" },
+      pill: null,
+      tier: "top",
+      crowd: false,
+      spoken: `${headline}. ${days} in a row.`,
     };
   }
   if (p.kind === "runs") {

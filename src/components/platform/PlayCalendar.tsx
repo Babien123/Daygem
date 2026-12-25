@@ -60,10 +60,11 @@ function Row({ label, cells, count, today, streak }: { label: string; cells: num
         if (p < 1 || p > today) return <span key={p} className={s.cell} data-off />;
         const n = count.get(p) ?? 0;
         const total = gamesForPuzzle(p).length || 3;
-        const level = n === 0 ? 0 : n >= total ? 3 : n >= 2 ? 2 : 1;
+        const rescued = streak.rescued.has(p);
+        const level = n === 0 ? (rescued ? 1 : 0) : n >= total ? 3 : n >= 2 ? 2 : 1;
         const frozen = streak.dayState(p) === "frozen";
         return (
-          <span key={p} className={s.cell} data-n={level} data-today={p === today || undefined} data-frozen={frozen || undefined} title={`${dateKeyForPuzzle(p)}: ${n ? `${n} of ${total} played` : frozen ? "freeze used" : "not played"}`}>
+          <span key={p} className={s.cell} data-n={level} data-today={p === today || undefined} data-frozen={frozen || undefined} title={`${dateKeyForPuzzle(p)}: ${n ? `${n} of ${total} played` : rescued ? "caught up the day after" : frozen ? "freeze used" : "not played"}`}>
             {frozen && <Snowflake size={9} />}
           </span>
         );
