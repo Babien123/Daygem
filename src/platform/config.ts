@@ -3,6 +3,8 @@ import "./migrate-storage";
 export const SITE = {
   name: "Daygem",
   tagline: "A few minutes of play, every day. Compare with everyone.",
+  /** Shown under the home page on Google. */
+  searchDescription: "New daily challenges and 200+ quick games: geography, memory, reaction, logic, words and more. Free in your browser, no sign-up.",
   /** Puzzle No. 1 is this local calendar date. */
   launchDate: "2026-12-15",
   /** Number of challenges in the Daily Set. Recommended: 3 at launch, 5 later. */

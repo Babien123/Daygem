@@ -41,3 +41,10 @@
 .big { font-family: var(--font-display); font-weight: 700; font-size: var(--text-3xl); line-height: 1; }
 .reveal[data-tone="good"] .compare > div:first-child .big { color: var(--success); }
 .reveal[data-tone="off"] .compare > div:first-child .big { color: var(--danger); }
+
+/* Phones: the lights move up a little at the reveal and the count gets the strip below them. */
+@media (max-width: 640px) {
+  .field[data-phase="reveal"] .svg { height: calc(100% - 42px); }
+  .truth { top: auto; bottom: 6px; flex-direction: row; align-items: baseline; gap: 8px; padding: 3px 14px; white-space: nowrap; }
+  .truthNum { font-size: 1.5rem; }
+}

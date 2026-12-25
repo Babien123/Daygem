@@ -1,6 +1,7 @@
 import { dailySeed } from "./daily";
 import { playerStore } from "./player";
 import { dailyResult, resultsStore } from "./results-store";
+import { turnOffReminder } from "./reminders";
 import { SERVER_SYNC, warmUp } from "./server-sync";
 import type { GameResult } from "./types";
 
@@ -65,6 +66,7 @@ export async function signOut(): Promise<void> {
 
 /** Deletes the account and everything on the server, then this device's copy. */
 export async function deleteEverything(): Promise<boolean> {
+  await turnOffReminder();
   const r = await post("/api/me/delete", { confirm: "delete" }).catch(() => null);
   if (!r?.ok) return false;
   resultsStore.clear();

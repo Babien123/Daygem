@@ -90,6 +90,8 @@ export function BordersGame({ seed, onFinish }: GameViewProps) {
       const a = scoreRound(r, f.length, w.length, performance.now() - askedAt.current, streakOf(answersRef.current, (x) => x.cleared));
       answersRef.current = [...answersRef.current, a];
       setAnswers(answersRef.current);
+      // Zoom back out, so every neighbour that was missed is in view.
+      setZoom({ k: 1, fx: 0.5, fy: 0.5 });
       setPhase("reveal");
     },
     [r],

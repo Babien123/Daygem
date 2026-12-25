@@ -49,3 +49,10 @@
 .hint { margin: 0; color: var(--text-3); font-size: var(--text-sm); }
 @media (hover: none) { .key { display: none; } }
 @media (max-width: 640px) { .pad { min-height: 58px; } .padName { font-size: var(--text-sm); } }
+
+/* Phones: the country name has its own strip under the map. */
+@media (max-width: 640px) {
+  .stage { aspect-ratio: 1.4; }
+  .map { height: calc(100% - 50px); }
+  .card { bottom: 6px; padding: 5px 16px; }
+}

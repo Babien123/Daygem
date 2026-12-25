@@ -12,6 +12,7 @@ import { useYesterdayCard } from "@/components/home/YesterdayCard";
 import { useDeckReveal } from "@/components/home/useDeckReveal";
 import { Countdown } from "@/components/platform/Countdown";
 import { ReportTeaser } from "@/components/platform/ReportTeaser";
+import { StayCard } from "@/components/app/StayCard";
 import { ShareDay } from "@/components/platform/ShareDay";
 import { StreakRescue } from "@/components/platform/StreakRescue";
 import { StreakRisk } from "@/components/platform/StreakRisk";
@@ -162,6 +163,8 @@ export function TodayPhone() {
           </div>
         </div>
       )}
+
+      {settled && <StayCard nudge />}
 
       <div className={s.notes}>
         <StreakRisk rescue={false} />

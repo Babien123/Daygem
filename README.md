@@ -29,6 +29,8 @@ Live at https://daygem.vercel.app. The site deploys to Vercel straight from `mai
    Never import a game's view or cover straight into `registry.ts` (or anything a page imports): that ships every game on every page. `parts.ts` is a client boundary that keeps each game in its own download.
 3. Covers should not import the game's full data. Geography covers read small pre-built subsets (`node scripts/build-cover-geo.mjs`).
    Covers are pre-rendered to `public/covers/<id>.svg` before every build and dev start (`scripts/build-covers.mjs`) and shown as images, so they ship no JavaScript. A cover must be a pure drawing with a single `<svg>` root and fixed colours (no hooks, no `currentColor`; `var(--cat-*)` tokens are resolved). The script fails the build otherwise.
+4. Give it a search title and description in `src/games/search-text.ts` (what Google shows). `search-text.test.ts` fails until every live game has its own.
+
 The platform supplies intro, countdown, results, saving and sharing.
 
 ## Server (stage 1)

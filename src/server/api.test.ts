@@ -671,4 +671,59 @@ describe.skipIf(!URL_)("server API (real database)", () => {
     expect(await m.picks.savePick(db, m.picks.stockholmToday(), null)).toEqual({ ok: true });
     expect(m.schedule.gamesForPuzzle(m.daily.puzzleNumberFor(m.picks.stockholmToday()))).not.toEqual(trio);
   });
+
+  it("sends the daily reminder once a day, to players who haven't finished the set", async () => {
+    const api = await import("@/app/api/reminders/route");
+    const { sendDueReminders } = await import("@/server/reminders");
+    const { getDb } = await import("@/server/db/client");
+    const { dateKeyIn } = await import("@/platform/reminder-time");
+    const db = getDb()!;
+    await pool.query("truncate push_reminder");
+    const p256dh = Buffer.alloc(65, 4).toString("base64url");
+    const auth = Buffer.alloc(16, 1).toString("base64url");
+    const sub = (id: string, more = {}) => ({ endpoint: `https://fcm.googleapis.com/fcm/send/${id}`, p256dh, auth, timeZone: "Europe/Stockholm", hour: 8, ...more });
+
+    expect((await (await api.GET()).json()).key).toHaveLength(87);
+    expect((await call(api.POST, "/api/reminders", null, sub("a"))).status).toBe(401);
+    const [a, b, c] = [await guest(), await guest(), await guest()];
+    expect((await call(api.POST, "/api/reminders", a, sub("a", { endpoint: "https://localhost/x" }))).status).toBe(400);
+    expect((await call(api.POST, "/api/reminders", a, sub("a", { hour: 3 }))).status).toBe(400);
+    expect((await call(api.POST, "/api/reminders", a, sub("a", { timeZone: "Mars/Base" }))).status).toBe(400);
+    expect((await call(api.POST, "/api/reminders", a, sub("a", { p256dh: "short" }))).status).toBe(400);
+    expect((await call(api.POST, "/api/reminders", a, sub("a", { hour: 18 }))).status).toBe(200);
+    expect((await call(api.POST, "/api/reminders", a, sub("a"))).status).toBe(200); // moves the time, no second row
+    expect((await call(api.POST, "/api/reminders", b, sub("b"))).status).toBe(200);
+    expect((await call(api.POST, "/api/reminders", c, sub("c"))).status).toBe(200);
+    expect((await pool.query("select hour from push_reminder")).rows).toEqual([{ hour: 8 }, { hour: 8 }, { hour: 8 }]);
+
+    // Tomorrow or today, 08:20 in Stockholm. B has finished all of that day's games already.
+    const due = (await pool.query("select next_at, user_id from push_reminder where endpoint like '%/b'")).rows[0];
+    const at = new Date(due.next_at.getTime() + 20 * 60_000);
+    const puzzle = m.daily.puzzleNumberFor(dateKeyIn(at, "Europe/Stockholm"));
+    for (const g of m.schedule.gamesForPuzzle(puzzle))
+      await pool.query("insert into attempt (id, user_id, game_id, mode, puzzle, seed, status, score, finished_at) values (gen_random_uuid()::text, $1, $2, 'daily', $3, 's', 'counted', 1, now())", [due.user_id, g, puzzle]);
+
+    const got: string[] = [];
+    const send = async (to: { endpoint: string }, msg: { body: string }) => {
+      got.push(`${to.endpoint.slice(-1)} ${msg.body}`);
+      return to.endpoint.endsWith("c") ? ("gone" as const) : ("sent" as const);
+    };
+    expect(await sendDueReminders(db, { now: new Date(due.next_at.getTime() - 60_000), send })).toEqual({ sent: 0, skipped: 0, gone: 0, failed: 0 });
+    // Two calls at the same moment still send one message each.
+    const two = await Promise.all([sendDueReminders(db, { now: at, send }), sendDueReminders(db, { now: at, send })]);
+    expect(two[0].sent + two[1].sent).toBe(1);
+    expect(two[0].skipped + two[1].skipped).toBe(1);
+    expect(two[0].gone + two[1].gone).toBe(1);
+    const { gameById } = await import("@/games/registry");
+    const first = gameById(m.schedule.gamesForPuzzle(puzzle)[0]!)!.title;
+    expect(got.sort().map((x) => x[0])).toEqual(["a", "c"]);
+    expect(got[0]).toMatch(new RegExp(`^a ${first}, .+ and .+\\. New until midnight\\.$`));
+    // C's browser is gone, so its row is too. The next day A is due again; five hours late is not sent.
+    expect((await pool.query("select count(*)::int as n from push_reminder")).rows[0].n).toBe(2);
+    const late = await sendDueReminders(db, { now: new Date(at.getTime() + 29 * 3_600_000), send });
+    expect(late).toEqual({ sent: 0, skipped: 2, gone: 0, failed: 0 });
+
+    expect((await call(api.DELETE, "/api/reminders", a, { endpoint: sub("a").endpoint })).status).toBe(200);
+    expect((await pool.query("select count(*)::int as n from push_reminder")).rows[0].n).toBe(1);
+  });
 });

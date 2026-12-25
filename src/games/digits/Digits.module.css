@@ -16,7 +16,7 @@
 @keyframes drop { from { transform: translateY(-18px); opacity: 0; filter: blur(4px); } }
 .form { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: var(--space-3); animation: rise var(--dur-3) var(--ease-out) both; }
 .input {
-  height: 72px; border-radius: var(--radius-md); border: 1px solid var(--accent-line); background: var(--surface-2);
+  width: 100%; min-width: 0; height: 72px; border-radius: var(--radius-md); border: 1px solid var(--accent-line); background: var(--surface-2);
   color: var(--text-1); text-align: center; font-family: var(--font-display); font-weight: 650; font-size: clamp(1.8rem, 1rem + 3vw, 2.6rem); letter-spacing: 0.08em; outline: none;
 }
 .input::placeholder { color: var(--text-3); letter-spacing: 0.2em; }

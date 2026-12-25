@@ -42,3 +42,11 @@
   .pill, .wrap[data-tier="perfect"] .pill, .wrap[data-tier="perfect"] .tier { animation: none; }
   .burst { display: none; }
 }
+
+/* On phones the badge sits under the stage, where it hides nothing. EstimationUi.module.css makes the room. */
+@media (max-width: 640px) {
+  .wrap[data-place] { top: calc(100% + 8px); bottom: auto; transform: translateX(-50%); }
+  .pill { padding: 5px 14px 6px; gap: 8px; max-width: calc(100vw - 24px); box-shadow: none; }
+  .tier { font-size: var(--text-md); }
+  .detail { font-size: var(--text-xs); }
+}

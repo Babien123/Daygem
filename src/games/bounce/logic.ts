@@ -326,16 +326,20 @@ export function pilot(s: BounceSim): -1 | 0 | 1 | null {
     c.keyPad(dir);
     let v = 0;
     let bounced = false;
-    for (let i = 0; i < 70 && !c.over; i++) {
+    let near = W;
+    // Two seconds: long enough to see the ball come down again, so a pad that only delays a drop loses.
+    for (let i = 0; i < 100 && !c.over; i++) {
       for (const e of c.step(1 / 50)) {
         if (e.kind === "gem") v += e.points;
         else if (e.kind === "thorn" || e.kind === "drop") v -= 1000;
         else if (e.kind === "bounce") bounced = true;
       }
       if (c.wait > 0 || c.lives < s.lives) break;
+      for (const g of s.gems) near = Math.min(near, Math.hypot(g.x - c.x, g.y - c.y));
     }
     if (!bounced) v -= 500;
-    v -= Math.abs(c.x - 50) * 0.05;
+    // No gem on any path: take the one that passes closest, or the ball can bounce on one spot all run.
+    v -= Math.abs(c.x - 50) * 0.05 + near;
     if (v > bestV) {
       bestV = v;
       best = dir;

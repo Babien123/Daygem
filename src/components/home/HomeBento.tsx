@@ -6,6 +6,7 @@ import { GemImage } from "@/components/gem/GemImage";
 import { GameArt } from "@/components/platform/GameArt";
 import { Countdown } from "@/components/platform/Countdown";
 import { ReportTeaser } from "@/components/platform/ReportTeaser";
+import { StayCard } from "@/components/app/StayCard";
 import { ShareDay } from "@/components/platform/ShareDay";
 import { StreakRisk } from "@/components/platform/StreakRisk";
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
@@ -135,6 +136,7 @@ function Bento() {
           <StreakRisk />
           <ReportTeaser />
           {allDone && <ShareDay daily={daily} size="sm" />}
+          {allDone && <StayCard nudge />}
         </div>
       </section>
 

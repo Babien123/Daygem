@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { LIVE_GAMES } from "@/games/registry";
+import { AppSetup } from "@/components/app/AppSetup";
 import { AchievementToaster } from "@/components/platform/AchievementToaster";
 import { SITE } from "@/platform/config";
 import "@/design/globals.css";
@@ -14,8 +15,8 @@ const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swa
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: `${SITE.name} · Daily games and challenges`, template: `%s · ${SITE.name}` },
-  description: SITE.tagline,
+  title: { default: `${SITE.name}: Free Daily Games and Brain Teasers`, template: `%s · ${SITE.name}` },
+  description: SITE.searchDescription,
   ...(SITE.publicUrl ? { metadataBase: new URL(SITE.publicUrl) } : {}),
   openGraph: { siteName: SITE.name, type: "website" },
 };
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <MobileTabBar />
         <AchievementToaster />
+        <AppSetup />
       </body>
     </html>
   );

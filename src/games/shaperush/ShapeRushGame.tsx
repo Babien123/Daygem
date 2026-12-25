@@ -57,7 +57,7 @@ export function ShapeRushGame({ seed, theme, onFinish }: GameViewProps) {
         setPos((p) => p + 1);
       } else {
         sfx.wrong();
-        if (streakOf(answersRef.current.slice(0, -1), (x) => x.correct) >= 2) burst({ x: 50, y: 14, tone: "bad", label: "Combo lost", sparks: 0 });
+        if (streakOf(answersRef.current.slice(0, -1), (x) => x.correct) >= 2) burst({ x: 50, y: 30, tone: "bad", label: "Combo lost", sparks: 0 });
         frozenRef.current = true;
         setFrozen(true);
         // Show the right answer for a beat, then move on.

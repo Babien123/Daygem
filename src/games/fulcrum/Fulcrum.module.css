@@ -52,3 +52,5 @@
   .bar[data-swing] { animation: none; transform: rotate(calc(var(--deg) * 1deg)); }
   .shapeWrap[data-swing] { animation: none; transform: translate(calc(var(--tx) * 1px), calc(var(--ty) * 1px)) rotate(calc(var(--deg) * 1deg)) scale(var(--s)); }
 }
+
+@media (max-width: 640px) and (max-height: 760px) { .stage { height: 47dvh; } }

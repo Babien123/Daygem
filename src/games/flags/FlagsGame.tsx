@@ -113,7 +113,7 @@ export function FlagsGame({ seed, theme, onFinish }: GameViewProps) {
 
       <p className={s.note} aria-live="polite">
         {phase === "reveal" && a?.right && <>{r.country.name} it is.</>}
-        {phase === "reveal" && picked && (
+        {phase === "reveal" && picked && !a?.right && (
           <>
             <img className={s.mini} src={flagSrc(picked.c)} alt="" style={{ aspectRatio: flagRatio(picked.c) }} />
             That one is {picked.name}{r.lookalike.includes(picked.c) ? ", easy to mix up." : "."}
