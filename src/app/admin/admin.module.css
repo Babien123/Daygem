@@ -1,4 +1,6 @@
 .page { max-width: 1150px; margin: 0 auto; padding: 32px 20px 80px; display: grid; gap: 32px; }
+/* Wide tables scroll inside their own box instead of stretching the page on a phone. */
+.page { grid-template-columns: minmax(0, 1fr); }
 .title { font-size: 28px; margin: 0 0 4px; }
 .h2 { font-size: 18px; margin: 0 0 4px; }
 .muted { color: var(--text-3, #8a8a93); font-size: 13px; margin: 0 0 12px; }
@@ -55,3 +57,4 @@
 @media (max-width: 640px) { .fillHead { flex-direction: column; } .fillHead button { width: 100%; } }
 .starBars { display: flex; align-items: flex-end; gap: 3px; height: 22px; width: 90px; }
 .starBars i { flex: 1; border-radius: 2px 2px 0 0; background: #f0c866; }
+.toVisitors { color: var(--accent-strong, #a597ff); font-size: 14px; }

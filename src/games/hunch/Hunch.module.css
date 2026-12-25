@@ -80,3 +80,14 @@
 }
 @media (hover: none) { .key, .hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .card, .dossier, .text, .next { animation: none; } }
+
+/* Short phones: the clues and all the cards on one screen. */
+@media (max-width: 640px) and (max-height: 760px) {
+  .game { gap: 9px; }
+  .dossier { padding: 9px 12px 8px; }
+  .head { margin-bottom: 5px; }
+  .clues { gap: 3px; }
+  .clue { min-height: 19px; }
+  .card { min-height: 42px; }
+  .more, .next { min-height: 44px; height: auto; }
+}

@@ -42,3 +42,10 @@
 .answerMap { position: absolute; right: 10px; bottom: 10px; width: clamp(140px, 34%, 240px); z-index: 3; animation-duration: 260ms; }
 @media (max-width: 640px) { .answerMap { width: 46%; right: 6px; bottom: 6px; padding: 5px; } }
 @media (prefers-reduced-motion: reduce) { .shape, .shapeOut, .opt, .stage[data-frozen] { animation: none; } .shapeOut { display: none; } }
+
+/* Phones: after a miss the outline steps aside for the small map. */
+@media (max-width: 640px) {
+  .shape { transition: transform 260ms var(--ease-out); }
+  .stage[data-frozen] .shape { transform: translate(-25%, -8%) scale(0.6); }
+  .answerMap { width: 44%; }
+}

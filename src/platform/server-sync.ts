@@ -4,6 +4,7 @@ import { resultsStore } from "./results-store";
 import type { AskRange, BoardRange } from "./board-range";
 import type { BoardPlacement, Distribution, RunEffect } from "./rank";
 import type { DifficultyId, GameResult } from "./types";
+import { trackGame } from "./visits";
 
 /**
  * Sends runs to the server. The site still runs on the local results store; the
@@ -77,6 +78,7 @@ const startRun = async (body: Record<string, unknown>): Promise<{ id: string; st
  */
 export function syncStart(seed: string, run: { gameId: string; daily?: number; difficulty?: DifficultyId; theme?: string }): void {
   if (!SERVER_SYNC || started.has(seed)) return;
+  trackGame("start", run.gameId);
   started.set(
     seed,
     (async () => {
@@ -94,6 +96,7 @@ export function syncStart(seed: string, run: { gameId: string; daily?: number; d
 /** Called once a run is over (not for ghost duels). */
 export function syncFinish(result: GameResult): void {
   if (!SERVER_SYNC || result.mode === "ghost" || finished.has(result.seed)) return;
+  trackGame("finish", result.gameId);
   const run = (async () => {
     const id = await started.get(result.seed);
     if (!id) {
@@ -140,6 +143,7 @@ export async function boardAfterFinish(seed: string, q: { gameId: string; puzzle
 /** Ghost duels, and free play the server didn't see start, so the admin page can see what people choose. */
 export function recordPlay(result: GameResult): void {
   if (!SERVER_SYNC || result.mode === "daily") return;
+  if (result.mode === "ghost") trackGame("finish", result.gameId); // others are counted in syncFinish
   void ensureReady()
     .then((ok) =>
       ok

@@ -16,6 +16,7 @@ async function start(page: Page, id: string) {
 }
 async function finalScore(page: Page, timeout = 15_000) {
   await expect(page.getByTestId("final-score")).toBeVisible({ timeout });
+  // Not the text: that counts up from 0 for 700 ms, so reading it once can catch it halfway.
   return Number(await page.getByTestId("final-score").getAttribute("data-score"));
 }
 /** Run `body` (a function source taking no arguments) every animation frame until the page navigates or the game ends. */

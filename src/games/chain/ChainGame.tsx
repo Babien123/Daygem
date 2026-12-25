@@ -170,7 +170,7 @@ export function ChainGame({ seed, onFinish }: GameViewProps) {
       </div>
 
       <div className={s.entryWrap}>
-        <div className={s.entry} data-kind={flash?.kind} key={flash?.kind === "bad" ? flash.n : "entry"}>
+        <div className={s.entry} data-kind={flash?.kind} key={flash?.kind === "bad" ? `entry-${flash.n}` : "entry"}>
           {[0, 1, 2, 3, 4].map((i) => {
             const ch = i < 2 ? pair[i] : typed[i - 2];
             return (
@@ -180,7 +180,7 @@ export function ChainGame({ seed, onFinish }: GameViewProps) {
             );
           })}
         </div>
-        <div className={s.say} key={flash?.n ?? 0} data-kind={flash?.kind}>
+        <div className={s.say} key={`say-${flash?.n ?? 0}`} data-kind={flash?.kind}>
           {flash && !over ? flash.text : "\u00a0"}
         </div>
         <Bursts bursts={bursts} />

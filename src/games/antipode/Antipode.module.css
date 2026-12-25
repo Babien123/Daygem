@@ -60,3 +60,8 @@
   .result > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
   .where b { font-size: var(--text-md); }
 }
+
+/* Phones: the place name sits under the map instead of over it. */
+@media (max-width: 640px) {
+  .where { position: static; padding: 8px 12px; border-width: 1px 0 0; border-radius: 0; backdrop-filter: none; }
+}

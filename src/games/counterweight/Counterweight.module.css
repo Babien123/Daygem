@@ -1,4 +1,6 @@
 .game {
+  /* Here and not on .scale: the answer buttons draw the shapes too. */
+  --ivory: #e9e6df; --amber: #d9a35b; --teal: #6cc2c9;
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
@@ -8,7 +10,7 @@
 }
 
 /* Scale drawing */
-.scale { display: block; width: 100%; height: auto; overflow: visible; --ivory: #e9e6df; --amber: #d9a35b; --teal: #6cc2c9; }
+.scale { display: block; width: 100%; height: auto; overflow: visible; }
 .base { fill: var(--surface-3); }
 .post { stroke: var(--line-3); stroke-width: 2.2; stroke-linecap: round; }
 .beam { transform-box: view-box; transform-origin: 110px 80px; transition: transform 900ms cubic-bezier(0.34, 1.4, 0.64, 1); }
