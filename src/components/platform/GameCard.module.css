@@ -63,7 +63,10 @@
   .label { padding: 26px 8px 7px; border-radius: 0 0 14px 14px; }
   .title { font-size: 13px; line-height: 1.15; letter-spacing: 0; }
   .title > span:first-child { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .stars, .foot { display: none; }
+  /* Players' stars stay, small, on their own line under the name. */
+  .title { flex-wrap: wrap; gap: 3px 6px; }
+  .stars { transform: scale(0.86); transform-origin: left center; }
+  .foot { display: none; }
   .wrap > :global(button) { top: 4px; right: 4px; width: 28px; height: 28px; }
   .wrap > :global(button svg) { width: 15px; height: 15px; }
 }
