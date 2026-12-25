@@ -13,7 +13,7 @@ import { GEMS, gemCollection, gemOfDay } from "@/platform/gems";
 import { useResults, useToday } from "@/platform/hooks";
 import { TIERS } from "@/platform/league";
 import { useLeague, useStreak } from "@/platform/useSocial";
-import { useShownStreak } from "@/platform/streak-moment";
+import { useShownStreak, useStreakBurning } from "@/platform/streak-moment";
 import { AdminChip } from "./AdminChip";
 import { Logo } from "./LiveLogo";
 import { isActive, NAV } from "./nav";
@@ -24,6 +24,7 @@ export function Header() {
   const today = useToday();
   const st = useStreak();
   const streak = useShownStreak(st?.current ?? 0);
+  const burning = useStreakBurning();
   const results = useResults();
   const gems = useMemo(() => gemCollection(results).total, [results]);
   const league = useLeague();
@@ -55,7 +56,7 @@ export function Header() {
             title={st ? `${streak}-day streak${st.atRisk ? ", play today to keep it" : ""} · freeze ${st.freezeReady ? "ready" : "used this week"}` : "Daily streak"}
             data-testid="header-streak"
           >
-            <StreakFlame streak={streak} size={15} risk={!!st?.atRisk} /> {streak}
+            <StreakFlame streak={streak} size={15} risk={!!st?.atRisk && !burning} /> {streak}
             {st && !st.freezeReady && <Snowflake size={11} className={s.frozenMark} />}
             <span className="sr-only"> day streak</span>
           </Link>

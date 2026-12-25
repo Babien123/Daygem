@@ -23,7 +23,7 @@ import { sfx } from "@/platform/sfx";
 import { isInSet } from "@/platform/schedule";
 import { variantOf } from "@/platform/variant";
 import { MILESTONES, streakInfo } from "@/platform/streak";
-import { holdStreak } from "@/platform/streak-moment";
+import { streakMoment } from "@/platform/streak-moment";
 import { tipFor } from "@/platform/tips";
 import type { DifficultyId, GameResult, PlayableGame } from "@/platform/types";
 import { useDaily } from "@/platform/useDaily";
@@ -223,8 +223,8 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
   // The top bar waits for the sparks before it counts up.
   useLayoutEffect(() => {
     if (before === null) return;
-    holdStreak(before);
-    return () => holdStreak(null);
+    streakMoment.hold(before);
+    return () => streakMoment.end();
   }, [before]);
   const milestone = streak && (firstToday || result.rescue) && (MILESTONES as readonly number[]).includes(streak.current) ? streak.current : null;
   const [celebrate, setCelebrate] = useState(false);
@@ -292,7 +292,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
       <div className={s.grid}>
         <div className={s.main}>
           <div className={s.hero} data-testid={result.ghost ? "duel-result" : placement?.kind === "today" ? "live-rank" : "rank-hero"} data-won={won || undefined}>
-            {result.rescue && <StreakFlare big days={streak?.current ?? 1} delayMs={1100} skip={skip} onLand={() => holdStreak(null)} />}
+            {result.rescue && <StreakFlare big days={streak?.current ?? 1} delayMs={1100} skip={skip} onLand={streakMoment.land} />}
             <RankView placement={placement} waiting={waiting} title={game.title} score={result.score} variant={variant} skip={skip} best={isBest} friends={friends}
               note={heldNote}
               tabs={
@@ -379,7 +379,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
               )}
               {streak && firstToday && streak.current > 0 && (
                 <div className={`${s.line} ${s.streakNote}`} data-testid="streak-note">
-                  <StreakFlare days={streak.current} delayMs={2050} skip={skip} onLit={() => setGrown(true)} onLand={() => holdStreak(null)} />
+                  <StreakFlare days={streak.current} delayMs={2050} skip={skip} onLit={() => setGrown(true)} onLand={streakMoment.land} />
                   <span>
                     <b className="num" data-grown={grown || undefined}>{grown ? streak.current : (before ?? streak.current - 1)}</b>-day streak{streak.current === streak.best && streak.current > 1 && <i className={s.longest}>, your longest yet</i>}
                   </span>
