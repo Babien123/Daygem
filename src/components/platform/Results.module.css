@@ -60,7 +60,11 @@
 a.line:hover { background: var(--glass-2); }
 .up { display: inline-flex; align-items: center; gap: 3px; color: #7fe0b0 !important; }
 .up span:first-child { font-size: 10px; }
-.streakNote svg { color: #ffa45c; flex: none; }
+.longest { font-style: normal; }
+@media (max-width: 899px) { .lines:has(> :nth-child(2)) .longest { display: none; } }
+.streakNote b { display: inline-block; }
+.streakNote b[data-grown] { animation: grown 520ms cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes grown { from { transform: translateY(70%) scale(0.7); opacity: 0; } }
 
 /* ---------- The shard card ---------- */
 .shard {

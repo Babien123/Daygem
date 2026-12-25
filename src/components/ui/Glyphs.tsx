@@ -4,9 +4,9 @@ import type { Glyph } from "@/platform/achievements";
 /** Small filled icons used for streaks, freezes, ghosts and achievement badges. */
 export function Flame({ size = 16, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden>
-      <path d="M12.6 2.2c.4 3-1.4 4.6-2.9 6.2C8.2 10 7 11.6 7 14.2a5 5 0 0 0 10 0c0-2-.8-3.4-1.6-4.4-.2 1.4-.9 2.4-2 2.8.6-3.3-.2-7.4-.8-10.4Z" fill="currentColor" />
-      <path d="M12 21.5a3.2 3.2 0 0 1-3.2-3.2c0-1.6 1-2.6 2-3.6.3 1.2 1 1.8 1.8 2 .2-.9.1-1.9-.2-2.7 1.7 1 2.8 2.4 2.8 4.3a3.2 3.2 0 0 1-3.2 3.2Z" fill="rgba(255,255,255,0.55)" />
+    <svg width={size} height={size} viewBox="-10 0 120 120" className={className} aria-hidden>
+      <path d="M52 2C58 25 85 40 87 72 88 99 71 118 50 118 29 118 12 100 13 75 14 58 26 50 30 33 37 39 41 46 42 54 50 42 55 23 52 2Z" fill="currentColor" />
+      <path d="M52 52C54 66 70 73 70 91 70 105 61 112 50 112 39 112 31 104 31 92 31 82 38 76 40 67 45 71 47 75 48 80 52 72 54 63 52 52Z" fill="rgba(255,255,255,0.6)" />
     </svg>
   );
 }

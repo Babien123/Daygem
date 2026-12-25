@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { streakInfo } from "./streak";
+import { flameStrength, streakInfo } from "./streak";
 import type { GameResult } from "./types";
 
 const day = (puzzle: number): GameResult => ({ gameId: "echo", mode: "daily", seed: "x", puzzle, score: 1, rounds: [], durationMs: 1, finishedAt: "2026-12-16T10:00:00Z" });
@@ -69,5 +69,14 @@ describe("streaks with a weekly freeze", () => {
   });
   it("practice games don't count", () => {
     expect(streakInfo([{ ...day(2), mode: "practice" }], 2).current).toBe(0);
+  });
+});
+
+describe("flameStrength", () => {
+  it("grows with the streak and levels out", () => {
+    const at = [1, 3, 7, 14, 30, 100].map(flameStrength);
+    at.slice(1).forEach((v, i) => expect(v).toBeGreaterThan(at[i]!));
+    expect(flameStrength(0)).toBe(flameStrength(1));
+    expect(flameStrength(5000)).toBe(1.35);
   });
 });

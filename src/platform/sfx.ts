@@ -358,6 +358,25 @@ export const sfx = {
     [0, 2, 4, 7].forEach((d, i) => note({ f: lad(Math.min(9, root + d)) * (i === 3 ? 1 : 1), at: 0.05 + i * 0.045, dur: 1.1, gain: 0.07, type: "triangle" }));
     for (let i = 0; i < 7; i++) note({ f: lad(4 + ((i * 3) % 6)) * 2, at: 0.2 + i * 0.07, dur: 0.2, gain: 0.035, type: "sine" });
   },
+  /** The streak flame catching: a soft whoosh. Big (a rescued streak) is deeper, longer and rings out. */
+  flare(big = false) {
+    if (!big) {
+      noise({ dur: 0.38, gain: 0.11, from: 260, to: 1500, q: 0.8 });
+      note({ f: lad(4), at: 0.07, dur: 0.3, gain: 0.07, type: "triangle" });
+      buzz(20);
+      return;
+    }
+    noise({ dur: 0.9, gain: 0.2, from: 160, to: 1900, q: 0.6 });
+    noise({ at: 0.35, dur: 1, gain: 0.07, from: 1400, to: 380, q: 0.7 });
+    note({ f: lad(0) / 4, to: lad(0) / 2, dur: 0.7, gain: 0.16, type: "sine", attack: 0.03 });
+    [0, 2, 4, 7].forEach((k, i) => note({ f: lad(k), at: 0.16 + i * 0.07, dur: 0.7, gain: 0.08, type: "triangle" }));
+    buzz([30, 40, 90]);
+  },
+  /** The sparks reaching the flame in the top bar: a small bright chime. */
+  flareCaught() {
+    [5, 7, 9].forEach((k, i) => note({ f: lad(k), at: i * 0.045, dur: 0.24, gain: 0.07, type: "triangle" }));
+    buzz(12);
+  },
   /** A slider moving; t is its position 0..1. */
   slide(t: number) {
     note({ f: 500 + 700 * t, dur: 0.025, gain: 0.04, type: "triangle", attack: 0.002 });

@@ -10,6 +10,7 @@ import { StreakFlame } from "@/components/ui/StreakFlame";
 import { usePlayer } from "@/platform/hooks";
 import { displayName } from "@/platform/player";
 import { useStreak } from "@/platform/useSocial";
+import { useShownStreak, useStreakBurning } from "@/platform/streak-moment";
 import { AdminChip } from "./AdminChip";
 import { Logo } from "./LiveLogo";
 import { inSection, NAV } from "./nav";
@@ -19,7 +20,8 @@ import s from "./Header.module.css";
 export function Header() {
   const pathname = usePathname();
   const st = useStreak();
-  const streak = st?.current ?? 0;
+  const streak = useShownStreak(st?.current ?? 0);
+  const burning = useStreakBurning();
   const player = usePlayer();
   const name = displayName(player);
   const youActive = inSection(pathname, NAV[2]!);
@@ -52,7 +54,7 @@ export function Header() {
             title={st ? `${streak} day streak${st.atRisk ? ", play today to keep it" : ""}. Freeze ${st.freezeReady ? "ready" : "used this week"}` : "Day streak"}
             data-testid="header-streak"
           >
-            <StreakFlame streak={streak} size={17} risk={!!st?.atRisk} />
+            <StreakFlame streak={streak} size={17} risk={!!st?.atRisk && !burning} />
             <span>
               <strong className="num">{streak}</strong> day streak
             </span>
