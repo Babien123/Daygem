@@ -212,7 +212,7 @@
   .home {
     --side: clamp(28px, 4vw, 96px); --gap: clamp(16px, 2vw, 40px);
     /* One cover: a third of the room beside the text, but never taller than about half the screen. */
-    --cover-h: clamp(240px, 46dvh, 900px); --text-min: clamp(340px, 25vw, 540px);
+    --cover-h: clamp(240px, 52dvh, 900px); --text-min: clamp(340px, 25vw, 540px);
     display: grid; height: auto; min-height: 0; padding: clamp(8px, 2dvh, 28px) var(--side) 0;
     /* The text keeps its own column; the covers take ALL the rest and spread out over it. */
     grid-template-columns: var(--text-min) minmax(0, 1fr);
@@ -222,10 +222,10 @@
   }
   .stage {
     grid-area: stage; align-self: start; min-width: 0; min-height: 0; flex: none; container-type: normal;
-    /* Each cover is as wide as its height limit allows; the room left over becomes air between them, so the
-       first cover stands right beside the text and the last one at the page's edge. */
-    display: grid; grid-template-columns: repeat(3, minmax(0, calc(var(--cover-h) * 0.75))); column-gap: var(--gap);
-    justify-content: space-between;
+    /* Each cover is as wide as its height limit allows; the first cover stands right beside the text. */
+    display: grid; grid-template-columns: repeat(3, minmax(0, calc(var(--cover-h) * 0.75)));
+    /* The air between the covers grows with the room, but only so far: the three stay one group. */
+    column-gap: clamp(var(--gap), calc((100% - var(--cover-h) * 2.25) / 2), 4.2vw); justify-content: start;
     padding: 10px 0 0; overflow: visible; scroll-snap-type: none;
   }
   .stage::before, .stage::after { content: none; }
