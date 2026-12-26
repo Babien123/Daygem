@@ -212,16 +212,20 @@
   .home {
     --side: clamp(28px, 4vw, 96px); --gap: clamp(16px, 2vw, 40px);
     /* One cover: a third of the room beside the text, but never taller than about half the screen. */
-    --cover-h: clamp(240px, 52dvh, 900px); --text-min: clamp(380px, 30vw, 560px);
+    --cover-h: clamp(240px, 52dvh, 900px); --text-min: clamp(340px, 25vw, 540px);
     display: grid; height: auto; min-height: 0; padding: clamp(8px, 2dvh, 28px) var(--side) 0;
-    grid-template-columns: minmax(var(--text-min), 1fr) minmax(0, calc(var(--cover-h) * 2.25 + var(--gap) * 2));
+    /* The text keeps its own column; the covers take ALL the rest and spread out over it. */
+    grid-template-columns: var(--text-min) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     grid-template-areas: "focus stage" "actions stage";
     column-gap: clamp(24px, 3vw, 72px);
   }
   .stage {
     grid-area: stage; align-self: start; min-width: 0; min-height: 0; flex: none; container-type: normal;
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap);
+    /* Each cover is as wide as its height limit allows; the first cover stands right beside the text. */
+    display: grid; grid-template-columns: repeat(3, minmax(0, calc(var(--cover-h) * 0.75)));
+    /* The air between the covers grows with the room, but only so far: the three stay one group. */
+    column-gap: clamp(var(--gap), calc((100% - var(--cover-h) * 2.25) / 2), 4.2vw); justify-content: start;
     padding: 10px 0 0; overflow: visible; scroll-snap-type: none;
   }
   .stage::before, .stage::after { content: none; }
@@ -322,7 +326,7 @@
 /* Very wide screens: the text and button grow with the room, and your league stands at the far edge. */
 @media (min-width: 2000px) {
   .home {
-    grid-template-columns: minmax(var(--text-min), 1fr) minmax(0, calc(var(--cover-h) * 2.25 + var(--gap) * 2)) clamp(340px, 13vw, 460px);
+    grid-template-columns: var(--text-min) minmax(0, 1fr) clamp(340px, 13vw, 460px);
     grid-template-areas: "focus stage league" "actions stage league";
   }
   .home > aside { grid-area: league; }

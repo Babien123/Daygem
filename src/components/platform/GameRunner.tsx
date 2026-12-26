@@ -414,10 +414,10 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
         )}
         <div className={s.actions}>
           <Button variant="primary" size="lg" disabled={!ready} onClick={begin} autoFocus className={s.startBtn}>
-            <span className={s.startText}>{mode === "daily" ? (existing ? "Play again" : "Play daily challenge") : rescue ? (rescue.kind === "lost" ? "Save my streak" : "Get my freeze back") : mode === "ghost" ? "Start the duel" : "Play"}</span>
             <span className={s.startGo} aria-hidden>
-              <CIcon name="play" size={20} />
+              <CIcon name="play" size={18} />
             </span>
+            <span className={s.startText}>{mode === "daily" ? (existing ? "Play again" : "Play daily challenge") : rescue ? (rescue.kind === "lost" ? "Save my streak" : "Get my freeze back") : mode === "ghost" ? "Start the duel" : "Play"}</span>
           </Button>
           <span className={s.note}>
             {mode === "daily"

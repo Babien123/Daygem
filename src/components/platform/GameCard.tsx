@@ -39,7 +39,7 @@ export function GameCard({ game, showBest = false, eager = false, bare = false }
   // The heart is a sibling of the link: a button can't sit inside one.
   return live ? (
     <InView className={s.wrap}>
-      <PosterLink gameId={game.id} href={`/play/${game.id}?mode=practice`} className={s.card} data-live title={game.tagline} aria-label={bare ? game.title : undefined}>
+      <PosterLink gameId={game.id} href={`/play/${game.id}?mode=practice`} className={s.card} data-live aria-label={bare ? game.title : undefined}>
         {body}
       </PosterLink>
       <FavoriteButton gameId={game.id} title={game.title} />
