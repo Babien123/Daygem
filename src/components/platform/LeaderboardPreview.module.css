@@ -119,3 +119,5 @@
   .input { height: 44px; max-width: none; font-size: 16px; }
   .notice { border-radius: 18px; }
 }
+
+.seg { white-space: nowrap; }
