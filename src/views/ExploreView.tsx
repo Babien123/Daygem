@@ -85,7 +85,7 @@ export function ExploreView({ category }: { category?: string }) {
 
       {!q && fresh && (
         <p className={s.lead} data-testid="explore-new-lead">
-          Recently added games, most played first. The New badge goes away once you&apos;ve played one.
+          Recently added games, most played first.
         </p>
       )}
       {!q && list === "favorites" && favorites.length > 0 && (

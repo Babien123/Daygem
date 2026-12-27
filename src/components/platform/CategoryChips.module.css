@@ -1,18 +1,44 @@
-.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chips { --tint: #b9b2ff; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .wrap { position: relative; display: inline-flex; flex: none; }
+/* A chip is a dark tile lit from above in its own colour (--tint), with a two-tone icon (CategoryIcon).
+   The chosen one is switched on: it fills with that colour and glows. Never white: phones that darken pages
+   by themselves (Samsung, in-app browsers) turn white tiles grey, which made the chosen one look switched off. */
 .chip {
-  display: inline-flex; align-items: center; gap: 8px; flex: none;
-  height: 42px; padding: 0 16px;
-  border-radius: 21px;
-  background: var(--glass); border: 1px solid var(--glass-line);
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 15px; font-weight: 500;
-  transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+  --i1: color-mix(in srgb, var(--tint) 72%, #fff); --i2: color-mix(in srgb, var(--tint) 82%, #1a1440); --i3: #141128;
+  --vivid: color-mix(in oklch, var(--tint) 88%, #7a00ff); /* what it lights up in */
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center; gap: 9px; flex: none;
+  height: 44px; padding: 0 16px;
+  border-radius: 15px;
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--tint) 44%, transparent), transparent 85%), linear-gradient(180deg, color-mix(in srgb, var(--tint) 18%, rgba(48, 42, 104, 0.8)), color-mix(in srgb, var(--tint) 10%, rgba(24, 21, 62, 0.8)));
+  border: 1px solid color-mix(in srgb, var(--tint) 46%, rgba(255, 255, 255, 0.1));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 14px -8px rgba(0, 0, 0, 0.7);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 15px; font-weight: 550;
+  transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-3) var(--ease-out), transform var(--dur-2) var(--ease-out);
 }
-.chip:hover { color: #fff; background: var(--glass-2); }
-/* The chosen filter is the white one. */
-.chip[data-active] { color: var(--ink); background: #fff; border-color: #fff; font-weight: 600; }
-.chip[data-active] :global(.num) { color: rgba(11, 12, 16, 0.6); }
+/* The light that switches on. A layer of its own, so it can fade in (gradients can't). */
+.chip::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; opacity: 0;
+  background:
+    radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--vivid) 62%, #fff) 0%, transparent 100%),
+    linear-gradient(180deg, var(--vivid) 30%, color-mix(in srgb, var(--vivid) 58%, #1b0f4a) 88%);
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+.icon { flex: none; width: 20px; height: 20px; transition: transform var(--dur-3) var(--ease-out); }
+.chip[data-active] {
+  --i1: #fff; --i2: rgba(255, 255, 255, 0.62); --i3: color-mix(in srgb, var(--vivid) 60%, #1b0f4a);
+  color: #fff; font-weight: 700; text-shadow: 0 1px 3px rgba(10, 4, 40, 0.55);
+  border-color: color-mix(in srgb, var(--vivid) 45%, #fff);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vivid) 45%, transparent), 0 0 24px 1px color-mix(in srgb, var(--vivid) 75%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.chip[data-active]::before { opacity: 1; }
+.chip[data-active] .icon { transform: scale(1.1); filter: drop-shadow(0 1px 2px rgba(10, 4, 40, 0.45)); }
+@media (hover: hover) {
+  .chip:not([data-active]):hover { color: #fff; border-color: color-mix(in srgb, var(--tint) 75%, transparent); transform: translateY(-1px); }
+}
+.chip:active { transform: scale(0.95); }
+.chip[data-active] :global(.num) { color: rgba(255, 255, 255, 0.85); }
 .more { cursor: pointer; background: transparent; font: inherit; font-size: var(--text-sm); border-style: dashed; }
 .more:hover { border-style: solid; }
 .chip :global(.num) { color: var(--faint); font-size: 13px; }
@@ -41,16 +67,12 @@
 /* Narrow screens: chips wrap onto several rows so every category is visible without sideways scrolling. */
 @media (max-width: 640px) {
   .chips { gap: 8px; }
-  .chip { height: 40px; padding: 0 14px; gap: 6px; font-size: 14px; }
-  .wrap .chip:not([data-active]) :global(.num) { display: none; }
+  .chip { height: 42px; padding: 0 13px; gap: 7px; font-size: 14px; }
+  .wrap .chip :global(.num) { display: none; }
 }
 
 .newChip .newDot { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
-.newChip[data-active] .newDot { background: var(--ink); box-shadow: none; }
-.chipIcon { flex: none; }
 .label i { font-style: normal; }
-.hotChip { --hot: #ffb36b; }
-.recentChip { --hot: #7fd4ff; }
-.favChip { --hot: #ff7d9a; }
-.hotChip .chipIcon, .favChip .chipIcon, .recentChip .chipIcon { color: var(--hot); }
-.chip[data-active] .chipIcon { color: var(--ink); }
+.hotChip { --tint: #ff9a4d; }
+.recentChip { --tint: #6ccbff; }
+.favChip { --tint: #ff7d9a; }
