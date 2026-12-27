@@ -54,7 +54,8 @@ export function Header() {
           >
             <StreakFlame streak={streak} size={17} risk={!!st?.atRisk} />
             <span>
-              <strong className="num">{streak}</strong> day streak
+              <strong className="num">{streak}</strong>
+              <span className={s.streakWords}> day streak</span>
             </span>
             {st && !st.freezeReady && <Snowflake size={11} className={s.frozenMark} />}
           </Link>

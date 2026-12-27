@@ -28,7 +28,11 @@
 .headline > span:first-child {
   display: inline-block;
   padding: 0 0.06em 0.08em;
-  background: linear-gradient(180deg, #ffffff 30%, #ffffff 100%);
+}
+/* Only gold and the sheen are painted through the letters. Plain white stays real text, because phone
+   browsers that force dark pages darken a painted background and made the place unreadable. */
+.rank[data-tier="gold"] .headline > span:first-child,
+.rank[data-shimmer] .headline > span:first-child {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
