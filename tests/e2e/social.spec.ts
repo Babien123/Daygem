@@ -166,7 +166,7 @@ test("your group has 25 players and places you after you play", async ({ page, r
   await expect(page.getByTestId("rival-of-week")).toContainText("Rival of the week");
 });
 
-test("a promotion last week shows a one-time 'You moved up' notice", async ({ page, request }) => {
+test("a promotion last week gets its moment, once", async ({ page, request }) => {
   const health = await request.get("/api/health").catch(() => null);
   test.skip(Boolean(health?.ok() && (await health.json()).server), "live leagues come from the server");
   // Tuesday of the second week: last week (puzzles 1-6) is over and you won it.
@@ -175,16 +175,25 @@ test("a promotion last week shows a one-time 'You moved up' notice", async ({ pa
   for (let p = 1; p <= 6; p++) for (const g of gamesForPuzzle(p)) rs.push({ gameId: g, mode: "daily", puzzle: p, score: 999999 });
   await seed(page, rs);
   await page.goto("/");
-  const notice = page.getByTestId("league-move-notice");
-  await expect(notice).toContainText("You moved up to Topaz!");
-  await expect(notice).toContainText("#1 in Quartz");
+  const rise = page.getByTestId("league-rise");
+  await expect(rise).toContainText("Topaz league");
+  await expect(rise).toContainText("#1 in Quartz");
+  // Not closed yet: it is there on the League page too, with only one way on.
   await page.goto("/leagues");
-  await expect(page.getByTestId("league-move-notice")).toBeVisible();
-  await page.getByTestId("league-move-close").click();
-  await expect(page.getByTestId("league-move-notice")).toHaveCount(0);
+  await expect(rise).toBeVisible();
+  await expect(page.getByTestId("league-rise-close")).toHaveCount(0);
+  await page.goto("/");
+  await expect(rise).toBeVisible();
+  // A tap skips to the end, and the button leads to your new group.
+  await rise.click({ position: { x: 20, y: 20 } });
+  await page.getByTestId("league-rise-group").click();
+  await expect(page).toHaveURL(/\/leagues$/);
+  await expect(rise).toHaveCount(0);
+  await expect(page.getByTestId("league-summary")).toContainText("Topaz league");
   await page.goto("/");
   await expect(page.getByTestId("today-hero")).toBeVisible();
-  await expect(page.getByTestId("league-move-notice")).toHaveCount(0);
+  await page.waitForTimeout(1500);
+  await expect(rise).toHaveCount(0);
 });
 
 test("profile shows the season, achievements and a won duel", async ({ page }) => {
