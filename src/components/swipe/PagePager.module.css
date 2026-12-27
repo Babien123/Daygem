@@ -1,0 +1,15 @@
+/* The page being pulled in lies over the real one, under the top bar and the tabs. */
+.stage { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.pane { position: absolute; inset: 0; padding-top: var(--header-h); overflow: hidden; will-change: transform; transform: translate3d(110%, 0, 0); }
+.still { position: absolute; left: 0; right: 0; }
+
+@media (max-width: 760px) {
+  /* Sideways moves belong to the page turn, so the browser neither pans nor goes back in history. */
+  :global(html[data-swipe]), :global(html[data-swipe] body) { overscroll-behavior-x: none; }
+  :global(html[data-swipe] #main) { touch-action: pan-y pinch-zoom; }
+  /* A page on its way in must not make the site wider. */
+  :global(html[data-swipe] .shell) { overflow-x: clip; }
+  /* The real page is ready behind the one that was pulled in: there to be tapped, not seen twice. */
+  :global(html[data-swipe-hold] #main) { opacity: 0; }
+  :global(html[data-swipe-hold="wait"] #main) { pointer-events: none; }
+}

@@ -25,6 +25,7 @@ import { bestScore } from "@/platform/results-store";
 import { hasSeen } from "@/platform/seen";
 import type { PlayableGame } from "@/platform/types";
 import { useDaily } from "@/platform/useDaily";
+import { useInPane } from "@/components/swipe/pager-store";
 import { PlaceBadge } from "./PlaceBadge";
 import { HomeLeague } from "./HomeLeague";
 import { Poster } from "./Poster";
@@ -106,6 +107,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
 
   // Under the first screen: the twelve most played, as a wall.
   const phone = usePhone();
+  const inPane = useInPane();
   // A streak that today's play keeps alive (or yesterday's catch-up saves): the Play button beats harder.
   const streak = useStreak();
   const streakAtStake = !!streak && (streak.atRisk || !!streak.rescue);
@@ -468,7 +470,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
         <span>This month</span>
       </div>
       <div className={s.popGrid}>
-        {popular.map((p) => (
+        {(inPane ? popular.slice(0, 6) : popular).map((p) => (
           <div key={p.id} className={s.popTile}>
             <GameCard game={p} bare={phone} />
             <b>{p.title}</b>
