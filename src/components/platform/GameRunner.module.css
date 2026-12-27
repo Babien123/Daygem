@@ -152,12 +152,13 @@
   .levels { gap: 6px; }
 }
 /* Short phones with choices to make: everything draws in a little, so the leaderboard line still fits under Play. */
-@media (max-width: 860px) and (max-height: 739px) {
+@media (max-width: 860px) and (max-height: 779px) {
   .introTop[data-choices] { gap: 12px; }
   .introTop[data-choices] .introStage { flex-basis: 100px; min-height: 100px; }
   .introTop[data-choices] .introMain { gap: 12px; }
   .introTop[data-choices] .themeBtn { height: 34px; }
   /* The heart moves up beside the cover, across from the back button; the choices say it is free play. */
+  .introTop[data-choices] .introHead { animation: none; } /* an animated parent would hold the heart in place */
   .introTop[data-choices] .introBadges { position: absolute; top: 0; right: 0; margin: 0; }
   .introTop[data-choices] .introBadges > :not(button), .introTop[data-choices] .introBadges > button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .introTop[data-choices] .introBadges > button { width: 44px; height: 44px; padding: 0; justify-content: center; }

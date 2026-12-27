@@ -6,7 +6,7 @@ import s from "./BoardPeek.module.css";
 
 /**
  * Phones: the game's leaderboard in one card right under Play, so the start screen says there is one
- * without a scroll. Three places on a tall screen, just the line on a short one. Opens the full board.
+ * without a scroll. Its line is something to go for (board-goal.ts). The top three show on a tall screen. Opens the full board.
  */
 export function BoardPeek({ data, showYou, onOpen }: { data: BoardData | null | "loading"; /** Off when your place is already said above Play. */ showYou: boolean; onOpen: () => void }) {
   if (data === null) return null;
@@ -28,11 +28,6 @@ export function BoardPeek({ data, showYou, onOpen }: { data: BoardData | null | 
           <span className={s.sub} data-testid="board-goal">
             {goal?.line ?? "Loading scores"}
           </span>
-        </span>
-        <span className={s.faces} aria-hidden>
-          {top.map((r) => (
-            <Avatar key={r.rank + r.name} name={r.name} kind={r.you ? "you" : "player"} size={28} />
-          ))}
         </span>
         <CIcon name="chev" size={18} className={s.chev} />
       </span>

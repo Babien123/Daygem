@@ -27,17 +27,12 @@
   }
   .peek[data-lead] .cup { color: #2a1a00; background: #f2b632; }
   .peek[data-lead] .tag { color: #2a1a00; background: #f2b632; }
-  .faces { display: flex; flex: none; }
-  /* Your own goal needs the width the faces would take. */
-  .peek[data-you] .faces { display: none; }
-  .faces > * + * { margin-left: -8px; }
   .chev { flex: none; opacity: 0.7; }
   .podium { display: none; }
 }
 
 /* Room for the three best: a tall screen and no choices above Play. */
 @media (max-width: 860px) and (min-height: 740px) {
-  :not([data-choices]) > * > .peek:not([data-empty]) .faces { display: none; }
   :not([data-choices]) > * > .peek:not([data-empty]) .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 10px 8px 14px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
   .place { --medal: #f2b632; display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; }
   .place[data-place="2"] { --medal: #aab2c8; }
