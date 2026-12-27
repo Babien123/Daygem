@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
+import { useLit } from "@/components/console/ambient";
 import { Wordmark } from "./Logo";
 import s from "./Footer.module.css";
 
 export function Footer() {
+  const lit = useLit();
   return (
-    <footer className={s.footer}>
+    <footer className={s.footer} data-lit={lit}>
       <div className={s.inner}>
         <span className={s.brand}>
           <Wordmark height={15} />

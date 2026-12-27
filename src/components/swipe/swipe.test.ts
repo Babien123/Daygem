@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { direction, intent, neighbour, rubber, settleMs, tabOf, turns } from "./swipe";
+import { direction, intent, neighbour, nextToDraw, rubber, settleMs, tabOf, turns } from "./swipe";
 
 describe("page swipe", () => {
   it("walks Home, Games, You, League, Ranks and back", () => {
@@ -16,6 +16,15 @@ describe("page swipe", () => {
     expect(direction("/", "/")).toBeNull();
     expect(direction("/archive", "/")).toBeNull();
     expect((["/", "/explore", "/profile", "/leagues", "/leaderboards"] as const).map(tabOf)).toEqual([0, 1, 2, 2, 2]);
+  });
+  it("draws the pages beside first, and the open one last", () => {
+    const order = (from: string) => {
+      const out: string[] = [];
+      for (let p = nextToDraw(from, out); p; p = nextToDraw(from, out)) out.push(p);
+      return out;
+    };
+    expect(order("/explore")).toEqual(["/profile", "/", "/leagues", "/leaderboards", "/explore"]);
+    expect(order("/play/outline")).toEqual([]);
   });
   it("tells a sideways swipe from a scroll", () => {
     expect(intent(3, 2)).toBeNull();

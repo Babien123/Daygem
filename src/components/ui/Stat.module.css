@@ -1,8 +1,8 @@
 .stat {
   padding: var(--space-4) var(--space-5);
-  background: var(--surface-1);
+  background: var(--panel, var(--surface-1)); box-shadow: var(--panel-shadow);
   border: 1px solid var(--line-1);
   border-radius: var(--radius-lg);
 }
-.value { font-size: var(--text-2xl); margin-top: var(--space-2); line-height: 1; }
+.value { font-size: var(--text-2xl); margin-top: var(--space-2); line-height: 1; font-weight: 700; }
 .hint { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--text-3); }

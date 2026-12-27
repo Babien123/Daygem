@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import type { Glyph } from "@/platform/achievements";
 
 /** Small filled icons used for streaks, freezes, ghosts and achievement badges. */
@@ -49,17 +49,19 @@ const PATHS: Record<Glyph, ReactNode> = {
 
 /** An achievement badge: a hexagon in the season's colour (or neutral when locked) with a glyph. */
 export function AchievementBadge({ glyph, color, done, size = 44 }: { glyph: Glyph; color: string; done: boolean; size?: number }) {
+  // Unique per badge: the same badge can show in two sections of different colours.
+  const id = `g${useId().replace(/:/g, "")}`;
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden data-done={done || undefined}>
       <defs>
-        <linearGradient id={`g-${glyph}-${done}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={done ? color : "#2a2a31"} stopOpacity={done ? 0.95 : 1} />
-          <stop offset="1" stopColor={done ? color : "#1a1a1f"} stopOpacity={done ? 0.55 : 1} />
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={done ? color : "var(--p-hi, #2a2a31)"} stopOpacity={done ? 0.95 : 1} />
+          <stop offset="1" stopColor={done ? color : "var(--p-lo, #1a1a1f)"} stopOpacity={done ? 0.55 : 1} />
         </linearGradient>
       </defs>
-      <path d="M24 2.5 43 13.2v21.6L24 45.5 5 34.8V13.2Z" fill={`url(#g-${glyph}-${done})`} stroke={done ? color : "rgba(255,255,255,0.12)"} strokeWidth="1.5" />
+      <path d="M24 2.5 43 13.2v21.6L24 45.5 5 34.8V13.2Z" fill={`url(#${id})`} stroke={done ? color : "rgba(var(--p-tint, 255, 255, 255), 0.45)"} strokeWidth="1.5" />
       <path d="M24 7 39 15.5v17L24 41 9 32.5v-17Z" fill="none" stroke={done ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.05)"} strokeWidth="1" />
-      <g transform="translate(12 12)" fill={done ? "#0d0d10" : "rgba(255,255,255,0.28)"}>{PATHS[glyph]}</g>
+      <g transform="translate(12 12)" fill={done ? "#0d0d10" : "rgba(var(--p-tint, 255, 255, 255), 0.8)"}>{PATHS[glyph]}</g>
     </svg>
   );
 }

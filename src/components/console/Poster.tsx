@@ -9,7 +9,10 @@ const VERSION = process.env.NEXT_PUBLIC_COVER_VERSION ?? "";
  */
 export const posterSrc = (gameId: string, large = false) => `/posters/${gameId}${large ? "" : ".s"}.webp${VERSION ? `?v=${VERSION}` : ""}`;
 
-/** The same poster as a tiny picture, for the blurred light behind the pages. */
+/** The poster as a tiny, already blurred picture: the light behind the pages. */
+export const washSrc = (gameId: string) => `/posters/${gameId}.wash.webp${VERSION ? `?v=${VERSION}` : ""}`;
+
+/** The same poster as a tiny sharp picture, for the light of a card being turned. */
 export const glowSrc = (gameId: string) => `/posters/${gameId}.glow.webp${VERSION ? `?v=${VERSION}` : ""}`;
 
 /**

@@ -1,47 +1,48 @@
-.chips { --tint: #b9b2ff; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chips { --tint: #b9b2ff; --ca: #7d6bff; --cb: #4326c4; display: flex; flex-wrap: wrap; gap: 14px 11px;
+  /* Room for the chosen chip's ring, so it never counts as something to scroll to. */
+  padding: 5px; margin: -5px;
+}
 .wrap { position: relative; display: inline-flex; flex: none; }
-/* A chip is a dark tile lit from above in its own colour (--tint), with a two-tone icon (CategoryIcon).
-   The chosen one is switched on: it fills with that colour and glows. Never white: phones that darken pages
-   by themselves (Samsung, in-app browsers) turn white tiles grey, which made the chosen one look switched off. */
+/* A chip is a small cover: its category's bright colours (--ca, --cb), a full-colour picture and a lit, thick edge.
+   Every chip is bright all the time. The chosen one keeps its colours and picture, and gets a gold ring, a glow
+   and a little lift. No white or grey surfaces: phones that darken pages by themselves turn those grey. */
 .chip {
-  --i1: color-mix(in srgb, var(--tint) 72%, #fff); --i2: color-mix(in srgb, var(--tint) 82%, #1a1440); --i3: #141128;
-  --vivid: color-mix(in oklch, var(--tint) 88%, #7a00ff); /* what it lights up in */
   position: relative; isolation: isolate;
   display: inline-flex; align-items: center; gap: 9px; flex: none;
-  height: 44px; padding: 0 16px;
-  border-radius: 15px;
-  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--tint) 44%, transparent), transparent 85%), linear-gradient(180deg, color-mix(in srgb, var(--tint) 18%, rgba(48, 42, 104, 0.8)), color-mix(in srgb, var(--tint) 10%, rgba(24, 21, 62, 0.8)));
-  border: 1px solid color-mix(in srgb, var(--tint) 46%, rgba(255, 255, 255, 0.1));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 14px -8px rgba(0, 0, 0, 0.7);
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 15px; font-weight: 550;
-  transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-3) var(--ease-out), transform var(--dur-2) var(--ease-out);
-}
-/* The light that switches on. A layer of its own, so it can fade in (gradients can't). */
-.chip::before {
-  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; opacity: 0;
+  height: 48px; padding: 0 16px 0 11px;
+  border-radius: 16px;
   background:
-    radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--vivid) 62%, #fff) 0%, transparent 100%),
-    linear-gradient(180deg, var(--vivid) 30%, color-mix(in srgb, var(--vivid) 58%, #1b0f4a) 88%);
+    radial-gradient(90% 80% at 50% 0%, color-mix(in srgb, var(--ca) 70%, #fff6c9), transparent 75%),
+    linear-gradient(180deg, var(--ca), var(--cb) 92%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 -3px 5px -2px rgba(20, 0, 60, 0.35),
+    0 3px 0 color-mix(in srgb, var(--cb) 62%, #0b0430), 0 9px 16px -6px color-mix(in srgb, var(--cb) 65%, transparent);
+  color: #fff; font-size: 15px; font-weight: 650; text-shadow: 0 1px 2px rgba(20, 0, 60, 0.55);
+  /* A tap must not draw the browser's own blue box, nor a long press select the name. */
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation;
+  transition: transform var(--dur-3) var(--ease-out), box-shadow var(--dur-3) var(--ease-out), filter var(--dur-2) var(--ease-out);
+}
+/* The gold ring and glow, a layer of their own so they can fade in. */
+.chip::before {
+  content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: 21px; opacity: 0; pointer-events: none;
+  padding: 3px; background: linear-gradient(160deg, #ffd84a, #ffc21f 45%, #ff9a1a);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   transition: opacity var(--dur-3) var(--ease-out);
 }
-.icon { flex: none; width: 20px; height: 20px; transition: transform var(--dur-3) var(--ease-out); }
+.icon { flex: none; width: 32px; height: 32px; pointer-events: none; transition: transform var(--dur-3) var(--ease-out); }
 .chip[data-active] {
-  --i1: #fff; --i2: rgba(255, 255, 255, 0.62); --i3: color-mix(in srgb, var(--vivid) 60%, #1b0f4a);
-  color: #fff; font-weight: 700; text-shadow: 0 1px 3px rgba(10, 4, 40, 0.55);
-  border-color: color-mix(in srgb, var(--vivid) 45%, #fff);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vivid) 45%, transparent), 0 0 24px 1px color-mix(in srgb, var(--vivid) 75%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  z-index: 1; transform: translateY(-2px); font-weight: 750;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 3px 0 color-mix(in srgb, var(--cb) 62%, #0b0430), 0 0 26px 4px var(--ca);
 }
 .chip[data-active]::before { opacity: 1; }
-.chip[data-active] .icon { transform: scale(1.1); filter: drop-shadow(0 1px 2px rgba(10, 4, 40, 0.45)); }
-@media (hover: hover) {
-  .chip:not([data-active]):hover { color: #fff; border-color: color-mix(in srgb, var(--tint) 75%, transparent); transform: translateY(-1px); }
-}
+.chip[data-active] .icon { transform: scale(1.14) rotate(-4deg); }
+@media (hover: hover) { .chip:not([data-active]):hover { filter: brightness(1.1); transform: translateY(-2px); } }
 .chip:active { transform: scale(0.95); }
-.chip[data-active] :global(.num) { color: rgba(255, 255, 255, 0.85); }
-.more { cursor: pointer; background: transparent; font: inherit; font-size: var(--text-sm); border-style: dashed; }
-.more:hover { border-style: solid; }
-.chip :global(.num) { color: var(--faint); font-size: 13px; }
+.chip:focus-visible { outline: 3px solid #ffe27a; outline-offset: 5px; }
+.more { cursor: pointer; border: 0; font: inherit; font-size: var(--text-sm); }
+.chip :global(.num) { color: rgba(255, 255, 255, 0.86); font-size: 13px; }
 .tip {
   position: absolute; left: 50%; top: calc(100% + 8px); z-index: 30;
   width: min(280px, calc(100vw - 32px)); padding: var(--space-3) var(--space-4);
@@ -66,13 +67,10 @@
 .tipGames { color: var(--tint); font-size: var(--text-xs); line-height: 1.5; }
 /* Narrow screens: chips wrap onto several rows so every category is visible without sideways scrolling. */
 @media (max-width: 640px) {
-  .chips { gap: 8px; }
-  .chip { height: 42px; padding: 0 13px; gap: 7px; font-size: 14px; }
+  .chips { gap: 12px 8px; }
+  .chip { height: 46px; padding: 0 13px 0 9px; gap: 7px; font-size: 14px; }
   .wrap .chip :global(.num) { display: none; }
 }
 
 .newChip .newDot { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
 .label i { font-style: normal; }
-.hotChip { --tint: #ff9a4d; }
-.recentChip { --tint: #6ccbff; }
-.favChip { --tint: #ff7d9a; }
