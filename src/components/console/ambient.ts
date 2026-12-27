@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+import { usePane } from "@/components/swipe/pager-store";
 import type { CategoryId } from "@/platform/types";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
@@ -10,16 +12,29 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
  */
 let current: string | null = null;
 /**
- * Every view on screen that has a say, latest last; the latest decides. During a page swipe two pages
- * are up at once, and one leaving must not put out the other's light.
+ * Every view that has a say, latest last; the latest decides. On phones the other main pages lie ready
+ * beside the real one (`pane`), and only have a say while they are the one on screen.
  */
-let owners: { game: string | null }[] = [];
+interface Owner {
+  game: string | null;
+  pane: string | null;
+}
+let owners: Owner[] = [];
+let onScreen: string | null = null;
 const listeners = new Set<() => void>();
 
 function light() {
-  const gameId = owners.at(-1)?.game ?? null;
+  const gameId = owners.findLast((o) => o.pane === onScreen)?.game ?? null;
   if (current === gameId) return;
   current = gameId;
+  for (const l of listeners) l();
+}
+
+/** A page is swiped in (its path), or the real page is back (null). */
+export function setLitPane(path: string | null) {
+  if (onScreen === path) return;
+  onScreen = path;
+  light();
   for (const l of listeners) l();
 }
 
@@ -32,22 +47,56 @@ export function useAmbientGame(): string | null {
   return useSyncExternalStore(subscribe, () => current, () => null);
 }
 
+/** The page being swiped in, while it is the one on screen. */
+export function useLitPane(): string | null {
+  return useSyncExternalStore(subscribe, () => onScreen, () => null);
+}
+
+/** The pages lit in your league's colours: You, and the pages behind it. */
+const YOU_PAGES = ["/profile", "/leagues", "/leaderboards", "/archive", "/report", "/daily", "/privacy"];
+
+/** How many views on screen ask for the cover's light all the way down (a category's page, a start screen). */
+let bright = 0;
+export function useBright(on: boolean) {
+  useEffect(() => {
+    if (!on) return;
+    bright++;
+    for (const l of listeners) l();
+    return () => {
+      bright--;
+      for (const l of listeners) l();
+    };
+  }, [on]);
+}
+
+/**
+ * How the page on screen is lit: the one being swiped in, or else the one in the address bar. Asked for here and
+ * not with html:has(...): the pages lying ready beside the real one would match, and it costs the phone at every change.
+ */
+export function useLit(): "you" | "bright" | undefined {
+  const pane = useLitPane();
+  const path = usePathname();
+  const isBright = useSyncExternalStore(subscribe, () => bright > 0, () => false);
+  return YOU_PAGES.includes(pane ?? path) ? "you" : isBright ? "bright" : undefined;
+}
+
 /** Lights the site with this game's poster while the calling view is on screen. */
 export function useAmbient(gameId: string | null | undefined) {
-  const me = useRef<{ game: string | null }>(null);
+  const pane = usePane()?.path ?? null;
+  const me = useRef<Owner>(null);
   useEffect(() => {
-    const mine = { game: null };
+    const mine: Owner = { game: null, pane };
     me.current = mine;
     owners.push(mine);
     return () => {
       owners = owners.filter((o) => o !== mine);
       light();
     };
-  }, []);
+  }, [pane]);
   useEffect(() => {
     if (me.current) me.current.game = gameId ?? null;
     light();
-  }, [gameId]);
+  }, [gameId, pane]);
 }
 
 /**

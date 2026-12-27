@@ -19,4 +19,4 @@
 .links a:hover { color: var(--text-1); }
 
 /* On the lit pages the greys would drown in the colour. */
-:global(html:has(.you)) .inner, :global(html:has(.you)) .links a, :global(html:has(.you)) .brand { color: rgba(255, 255, 255, 0.95); }
+.footer[data-lit="you"] :is(.inner, .links a, .brand) { color: rgba(255, 255, 255, 0.95); }

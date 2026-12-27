@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
     // Cache-buster for the pre-rendered cover images (public/covers): new value every deployment.
     NEXT_PUBLIC_COVER_VERSION: (process.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toString(36)).slice(0, 8),
   },
+  // The main pages are static files; the router may reuse the copies it fetched for half an hour, so
+  // changing page does not wait for the network.
+  experimental: { staleTimes: { static: 1800 } },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

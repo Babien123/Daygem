@@ -68,4 +68,4 @@
 /* The bar follows the page down; a soft shade keeps its buttons readable over whatever scrolls under it. */
 .header::before { content: ""; position: absolute; inset: 0 0 -14px; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(8, 8, 18, 0.62), rgba(8, 8, 18, 0.34) 60%, rgba(8, 8, 18, 0)); }
 /* On the lit pages the shade is the page's own colour instead of black. */
-:global(html:has(.you)) .header::before { background: linear-gradient(180deg, var(--you-floor, #4a2cb4), color-mix(in srgb, var(--you-floor, #4a2cb4) 62%, transparent) 62%, transparent); }
+.header[data-lit="you"]::before { background: linear-gradient(180deg, var(--you-floor, #4a2cb4), color-mix(in srgb, var(--you-floor, #4a2cb4) 62%, transparent) 62%, transparent); }

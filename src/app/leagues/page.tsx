@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { canonical } from "@/platform/seo";
-import { LeaguesView } from "@/views/LeaguesView";
+import { LeaguesPageView } from "@/views/LeaguesPageView";
 
 export const metadata: Metadata = {
   title: "Weekly Leagues",
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   ...canonical("/leagues"),
 };
 
-export default async function LeaguesPage({ searchParams }: { searchParams?: Promise<{ tab?: string }> }) {
-  const { tab } = (await searchParams) ?? {};
-  return <LeaguesView tab={tab} />;
+/** Static: the address is read in the browser, so the page is there at once (see fromQuery). */
+export default function LeaguesPage() {
+  return <LeaguesPageView />;
 }

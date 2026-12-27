@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { CIcon } from "@/components/console/icons";
 import { TiltPoster } from "@/components/console/TiltPoster";
 import { useDayRanks } from "@/platform/day-ranks";
-import { useAmbient } from "@/components/console/ambient";
+import { useAmbient, useBright } from "@/components/console/ambient";
 import { GhostIcon } from "@/components/ui/Glyphs";
 import { Icon } from "@/components/ui/Icon";
 import { LiveScoreContext } from "@/games/kit/live";
@@ -262,6 +262,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
 
   // The game's own light behind its start screen and its result; dark while you play.
   useAmbient(phase.name === "intro" || phase.name === "results" ? game.id : null);
+  useBright(phase.name === "intro");
 
   // Phones: the site's own top bar steps aside while a game is being played, so the board gets the
   // whole screen (the game's bar has the way out and the sound button).
@@ -337,7 +338,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
   // Intro
   const hasChoices = mode === "ghost" || !!(levels || themes) && mode === "practice";
   return (
-    <div className={`${s.intro} bright`}>
+    <div className={s.intro}>
       <Link href={back} className={s.introBack} aria-label={mode === "practice" ? "All games" : "Back to today"}>
         <CIcon name="back" size={22} />
       </Link>

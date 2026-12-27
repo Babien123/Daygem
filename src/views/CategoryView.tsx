@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { CategoryChips } from "@/components/platform/CategoryChips";
 import { Poster } from "@/components/console/Poster";
-import { useAmbient } from "@/components/console/ambient";
+import { useAmbient, useBright } from "@/components/console/ambient";
 import { CategoryProgress } from "@/components/platform/CategoryProgress";
 import { GameCard } from "@/components/platform/GameCard";
 import { Button } from "@/components/ui/Button";
@@ -22,6 +22,7 @@ export function CategoryView({ id }: { id: string }) {
   const cat = CATEGORIES.find((c) => c.id === id);
   const lead = cat ? sortByPlays(LIVE_GAMES.filter((g) => g.category === cat.id), counts)[0] : undefined;
   useAmbient(lead?.id ?? null);
+  useBright(true);
   if (!cat) {
     return (
       <div className="page">
@@ -41,7 +42,7 @@ export function CategoryView({ id }: { id: string }) {
   const mid = (fan.length - 1) / 2;
 
   return (
-    <div className="page bright" style={{ ["--tint" as string]: `var(--cat-${cat.id})` }}>
+    <div className="page" style={{ ["--tint" as string]: `var(--cat-${cat.id})` }}>
       <section className={s.hero} data-testid="category-hero">
         <div className={s.copy}>
           <Link href="/explore" className={s.back}>
