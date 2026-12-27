@@ -15,17 +15,24 @@
   .head { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 14px 0 12px; }
   .cup { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 13px; color: #ffc94d; background: rgba(255, 190, 70, 0.2); }
   .words { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
-  .title { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+  .title { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
   .sub { font-size: 13.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .faces { display: flex; flex: none; }
-  .faces > * + * { margin-left: -8px; }
+  .tag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 600; letter-spacing: 0; background: rgba(255, 255, 255, 0.16); }
+  .peek[data-you] .sub { color: #ffd479; }
+  /* First place: the card itself turns gold. Mid gold on dark, since browsers that force dark pages blacken light gold. */
+  .peek[data-lead] {
+    border-color: #d9a233;
+    background: linear-gradient(160deg, rgba(242, 182, 50, 0.42), rgba(200, 120, 20, 0.16) 70%), rgba(20, 16, 50, 0.4);
+    box-shadow: 0 0 26px -6px rgba(242, 182, 50, 0.75), inset 0 1px 0 rgba(255, 225, 150, 0.4);
+  }
+  .peek[data-lead] .cup { color: #2a1a00; background: #f2b632; }
+  .peek[data-lead] .tag { color: #2a1a00; background: #f2b632; }
   .chev { flex: none; opacity: 0.7; }
   .podium { display: none; }
 }
 
 /* Room for the three best: a tall screen and no choices above Play. */
 @media (max-width: 860px) and (min-height: 740px) {
-  :not([data-choices]) > * > .peek:not([data-empty]) .faces { display: none; }
   :not([data-choices]) > * > .peek:not([data-empty]) .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 10px 8px 14px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
   .place { --medal: #f2b632; display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; }
   .place[data-place="2"] { --medal: #aab2c8; }
