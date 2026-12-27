@@ -26,6 +26,7 @@ export function Ambient() {
   return (
     <div className={s.ambient} aria-hidden>
       <div className={s.base} />
+      <div className={s.you} />
       {layers.map((id, i) => {
         const light = id ? lightOf(id) : null;
         return (

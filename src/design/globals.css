@@ -7,6 +7,9 @@
 }
 
 html {
+  /* On html as well as body: a lone overflow on body is handed over to the browser window, and phones
+     then still let you slide or zoom out to whatever sticks out. With both, body really cuts it off. */
+  overflow-x: clip;
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   background: var(--page);

@@ -55,7 +55,10 @@
   .inner { padding: 0 16px 0 20px; }
   /* Sound is one tap away while you play; elsewhere the bar is just the logo and your streak. */
   .header:not([data-play]) .round { display: none; }
+  /* With the admin link in the bar there is no room for the words too: flame and number only. */
+  .right:has(.admin) .streakWords { display: none; }
 }
+@media (max-width: 359px) { .streakWords { display: none; } }
 
 /* Phones: hidden while a game is being played (GameRunner sets data-playing), so the game has the whole screen. */
 @media (max-width: 760px) { :global(html[data-playing]) .header { display: none; } }
