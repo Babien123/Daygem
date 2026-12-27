@@ -29,6 +29,7 @@ const nextConfig: NextConfig = {
       ...(siteUrl ? [{ source: "/", headers: [{ key: "Link", value: `<${siteUrl}/>; rel="canonical"` }] }] : []),
       // Cover URLs carry ?v=<deployment>, so browsers may keep them for good.
       { source: "/covers/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/category-art/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       // Gem stills rarely change: reuse for a day, refresh quietly for a week after that.
       { source: "/gems/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
     ];
