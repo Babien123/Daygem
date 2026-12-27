@@ -21,18 +21,40 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 
-/** Set inside the page that is being pulled in: its own path. Null on the real page. */
-export const PanePath = createContext<string | null>(null);
+/** Where you were on a page: what it was showing ("?category=words") and how far down. */
+export interface Spot {
+  search: string;
+  y: number;
+}
+export const TOP: Spot = { search: "", y: 0 };
 
-/** True inside the page being pulled in, which only ever shows its first screen. */
-export const useInPane = () => useContext(PanePath) !== null;
+/** Set inside the pages that lie ready beside the real one: which page, and the spot it opens at. Null on the real page. */
+export const PaneContext = createContext<{ path: string; spot: Spot } | null>(null);
+export const usePane = () => useContext(PaneContext);
+
+/** The spot a page being swiped to is about to open at, so a long page can draw that far at once. */
+let arriving: { path: string; spot: Spot } | null = null;
+export const setArriving = (a: typeof arriving) => void (arriving = a);
+export const arrivingAt = (path: string) => (arriving?.path === path ? arriving.spot.y : 0);
+
+/**
+ * "plain" in localStorage (the browser tests): one page in the document at a time, whole. No pages in
+ * advance, no hint, and no long page drawn piece by piece.
+ */
+export function plainPages(): boolean {
+  try {
+    return window.localStorage.getItem("daygem:page-swipe") === "plain";
+  } catch {
+    return false;
+  }
+}
 
 /** The path of the page this component is shown on. */
 export function useShownPath(): string {
   const path = usePathname();
-  const pane = useContext(PanePath);
+  const pane = useContext(PaneContext);
   const turned = useSyncExternalStore(subscribe, () => shown, () => null);
-  return pane ?? turned ?? path;
+  return pane?.path ?? turned ?? path;
 }
 
 /** The bottom bar's light slides with the finger. `tabs` is how far, in tabs; null when the finger lets go. */

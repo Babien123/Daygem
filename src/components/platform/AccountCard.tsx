@@ -1,5 +1,6 @@
 "use client";
 
+import { usePane } from "@/components/swipe/pager-store";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -23,6 +24,7 @@ export function AccountCard() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [reload, setReload] = useState(0);
 
+  const inPane = usePane() !== null;
   useEffect(() => {
     let live = true;
     void (async () => {
@@ -30,7 +32,7 @@ export function AccountCard() {
       if (!live) return;
       setMe(m);
       if (m?.ageOk) setAge("over");
-      const q = new URLSearchParams(window.location.search);
+      const q = new URLSearchParams(inPane ? "" : window.location.search);
       if (q.has("saved") && m?.saved) {
         const added = await pullHistory();
         if (live) setBanner(added > 0 ? `Saved. ${added} earlier ${added === 1 ? "result was" : "results were"} copied to this device.` : "Saved. Your progress now follows you to any device you sign in on.");
@@ -41,7 +43,7 @@ export function AccountCard() {
     return () => {
       live = false;
     };
-  }, [reload]);
+  }, [reload, inPane]);
 
   if (me === "loading") return <div className={`skeleton ${s.sk}`} />;
   if (!me) return null;

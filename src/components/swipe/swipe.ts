@@ -20,6 +20,15 @@ export function direction(from: string, to: string): Dir | null {
   return PAGE_ORDER.indexOf(to) > PAGE_ORDER.indexOf(from) ? 1 : -1;
 }
 
+/** The page to draw in advance next: the nearest not drawn yet, the one to the right before the one to the left. */
+export function nextToDraw(path: string, drawn: readonly string[]): SwipePage | null {
+  if (!isSwipePage(path)) return null;
+  const at = PAGE_ORDER.indexOf(path);
+  // The open page itself comes last: it is needed once you have left it.
+  const far = (p: SwipePage) => Math.abs(PAGE_ORDER.indexOf(p) - at) || 9;
+  return PAGE_ORDER.filter((p) => !drawn.includes(p)).sort((a, b) => far(a) - far(b) || PAGE_ORDER.indexOf(b) - PAGE_ORDER.indexOf(a))[0] ?? null;
+}
+
 /** The place of a page's tab in the bottom bar: Home, Games, and You for its three pages. */
 export const tabOf = (path: SwipePage) => Math.min(2, PAGE_ORDER.indexOf(path));
 
