@@ -8,7 +8,7 @@ import { CategoryPicture, categoryPaint } from "@/components/ui/CategoryPicture"
 import { CIcon } from "@/components/console/icons";
 import { TiltPoster } from "@/components/console/TiltPoster";
 import { useDayRanks } from "@/platform/day-ranks";
-import { useAmbient } from "@/components/console/ambient";
+import { useAmbient, useBright } from "@/components/console/ambient";
 import { GhostIcon } from "@/components/ui/Glyphs";
 import { Icon } from "@/components/ui/Icon";
 import { LiveScoreContext } from "@/games/kit/live";
@@ -263,6 +263,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
 
   // The game's own light behind its start screen and its result; dark while you play.
   useAmbient(phase.name === "intro" || phase.name === "results" ? game.id : null);
+  useBright(phase.name === "intro");
 
   // Phones: the site's own top bar steps aside while a game is being played, so the board gets the
   // whole screen (the game's bar has the way out and the sound button).

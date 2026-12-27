@@ -32,7 +32,7 @@ export function LeagueMoveNotice() {
   const up = news.moved === "up";
   const close = () => seen.update((k) => [...k.filter((x) => x !== news.key), news.key].slice(-12));
   return (
-    <section className={s.notice} data-moved={news.moved} role="status" data-testid="league-move-notice">
+    <section className={s.notice} data-hue={up ? "green" : "ruby"} data-moved={news.moved} role="status" data-testid="league-move-notice">
       <span className={s.gem}>
         <GemIcon gem={GEMS[news.toTier]!} size={44} />
       </span>
@@ -70,7 +70,7 @@ export function RivalOfWeek({ compact = false }: { compact?: boolean }) {
   const real = m.kind === "player" || m.kind === "friend";
   const gap = rival.gap === 0 ? "level on points" : `${rival.gap} ${rival.gap === 1 ? "point" : "points"} ${rival.ahead ? "ahead of you" : "behind you"}`;
   return (
-    <section className={s.rival} data-compact={compact || undefined} data-testid="rival-of-week">
+    <section className={s.rival} data-hue="blue" data-compact={compact || undefined} data-testid="rival-of-week">
       <Avatar name={m.name} persona={m.persona} kind={m.kind} size={compact ? 32 : 40} />
       <div className={s.text}>
         <span className="eyebrow">Rival of the week</span>
