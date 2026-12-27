@@ -120,8 +120,8 @@ for (const { id, category, markup } of covers) {
   bytes += svg.length;
 }
 // Pages show the posters as pictures, not as SVG: a phone needs about a second to draw one big SVG poster
-// with its glows, and a few milliseconds for a picture. Three per poster: large (the home screen, a game's
-// own page), small (walls and shelves) and "glow", a tiny one that is blurred into the light behind the pages.
+// with its glows, and a few milliseconds for a picture. Four per poster: large (the home screen, a game's
+// own page), small (walls and shelves), "glow", a tiny one, and "wash", the soft light behind the pages.
 // Rendered pictures are kept in node_modules/.cache by the SVG's hash, so only changed posters are redrawn.
 const fontDir = path.join(root, "scripts/posters/fonts");
 const cacheDir = path.join(root, "node_modules/.cache/daygem-posters");
@@ -140,6 +140,8 @@ const SIZES = [
   ["", 720, 82],
   [".s", 360, 80],
   [".glow", 36, 70],
+  // The page light. Blurred here, once, instead of by every phone for every frame.
+  [".wash", 72, 92],
 ];
 const RENDER = "v1"; // bump to redraw every picture
 let drawn = 0;
@@ -154,13 +156,15 @@ await Promise.all(
         const cached = path.join(cacheDir, `${key}${suffix}.webp`);
         if (!fs.existsSync(cached)) {
           const tmp = `${cached}.${process.pid}.tmp`;
-          await sharp(svg, { density: (72 * Math.max(width, 360)) / 300 }).resize(width, (width * 4) / 3, { fit: "fill" }).webp({ quality }).toFile(tmp);
+          const picture = sharp(svg, { density: (72 * Math.max(width, 360)) / 300 }).resize(width, (width * 4) / 3, { fit: "fill" });
+          if (suffix === ".wash") picture.blur(6.2).modulate({ saturation: 1.35 });
+          await picture.webp({ quality }).toFile(tmp);
           fs.renameSync(tmp, cached);
           drawn++;
         }
         const out = path.join(posterDir, `${id}${suffix}.webp`);
         fs.copyFileSync(cached, out);
-        if (suffix !== ".glow") pictureBytes += fs.statSync(out).size;
+        if (suffix !== ".glow" && suffix !== ".wash") pictureBytes += fs.statSync(out).size;
       }
     }
   }),

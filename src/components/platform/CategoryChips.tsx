@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
-import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { CategoryPicture, categoryPaint } from "@/components/ui/CategoryPicture";
 import { CATALOG } from "@/games/registry";
 import { CATEGORIES, categoryHref, POPULAR } from "@/platform/categories";
 import { dateKeyOf } from "@/platform/daily";
@@ -14,7 +14,7 @@ import s from "./CategoryChips.module.css";
 /**
  * Category chips. Hovering (or focusing) a chip shows what the category is about and which games
  * are in it.
- * - `linkTo="filter"` (Explore) filters the library; the active chip fills with its own colour where it is (nothing moves).
+ * - `linkTo="filter"` (Explore) filters the library; the active chip lifts, glows and gets a gold ring where it is (nothing moves).
  * - `linkTo="page"` (home) opens the category's own page.
  * - `limit` shows only the most popular few plus a "More" chip that unfolds the rest.
  * - In Explore (`linkTo="filter"`) a "New" chip filters to recently launched games while there are any; `newActive` marks it chosen.
@@ -39,9 +39,9 @@ export function CategoryChips({ active, limit, linkTo = "filter", newActive = fa
   const chip = (c: (typeof cats)[number]) => {
     const games = byCat.get(c.id) ?? [];
     return (
-      <span key={c.id} className={s.wrap} style={{ ["--tint" as string]: `var(--cat-${c.id})` }}>
+      <span key={c.id} className={s.wrap} style={{ ...categoryPaint(c.id), ["--tint" as string]: `var(--cat-${c.id})` }}>
         <Link href={href(c.id)} className={s.chip} data-active={active === c.id || undefined} aria-current={active === c.id ? "page" : undefined} aria-describedby={`cat-tip-${c.id}`}>
-          <CategoryIcon id={c.id} className={s.icon} />
+          <CategoryPicture id={c.id} className={s.icon} />
           <span className={s.label}>{c.id === "sound" ? <>Sound<i> &amp; Rhythm</i></> : c.label}</span>
           <span className="num">{games.length}</span>
         </Link>
@@ -59,20 +59,20 @@ export function CategoryChips({ active, limit, linkTo = "filter", newActive = fa
   return (
     <nav className={s.chips} aria-label="Categories">
       {linkTo === "filter" && (recentCount > 0 || listActive === "recent") && (
-        <Link href="/explore?category=recent" className={`${s.chip} ${s.recentChip}`} data-active={listActive === "recent" || undefined} aria-current={listActive === "recent" ? "page" : undefined} data-testid="chip-recent">
-          <CategoryIcon id="recent" className={s.icon} />
+        <Link href="/explore?category=recent" className={s.chip} style={categoryPaint("recent")} data-active={listActive === "recent" || undefined} aria-current={listActive === "recent" ? "page" : undefined} data-testid="chip-recent">
+          <CategoryPicture id="recent" className={s.icon} />
           <span className={s.label}>Recent<i>ly played</i></span>
         </Link>
       )}
       {linkTo === "filter" && (
-        <Link href="/explore" className={`${s.chip} ${s.hotChip}`} data-active={listActive === "trending" || undefined} aria-current={listActive === "trending" ? "page" : undefined} data-testid="chip-trending">
-          <CategoryIcon id="trending" className={s.icon} />
+        <Link href="/explore" className={s.chip} style={categoryPaint("trending")} data-active={listActive === "trending" || undefined} aria-current={listActive === "trending" ? "page" : undefined} data-testid="chip-trending">
+          <CategoryPicture id="trending" className={s.icon} />
           <span className={s.label}>Trending</span>
         </Link>
       )}
       {linkTo === "filter" && (favoriteCount > 0 || listActive === "favorites") && (
-        <Link href="/explore?category=favorites" className={`${s.chip} ${s.favChip}`} data-active={listActive === "favorites" || undefined} aria-current={listActive === "favorites" ? "page" : undefined} data-testid="chip-favorites">
-          <CategoryIcon id="favorites" className={s.icon} />
+        <Link href="/explore?category=favorites" className={s.chip} style={categoryPaint("favorites")} data-active={listActive === "favorites" || undefined} aria-current={listActive === "favorites" ? "page" : undefined} data-testid="chip-favorites">
+          <CategoryPicture id="favorites" className={s.icon} />
           <span className={s.label}>Favorites</span> <span className="num">{favoriteCount}</span>
         </Link>
       )}

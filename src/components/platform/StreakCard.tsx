@@ -23,7 +23,7 @@ export function StreakCard({ compact = false }: { compact?: boolean }) {
   const caughtUpDay = caughtUp ? new Date(`${dateKeyForPuzzle(caughtUp)}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" }) : null;
 
   return (
-    <div className={s.card} data-compact={compact || undefined} data-testid="streak-card" data-streak={st.current}>
+    <div className={s.card} data-hue="ember" data-compact={compact || undefined} data-testid="streak-card" data-streak={st.current}>
       <div className={s.top}>
         <span className={s.flame} data-on={st.current > 0 || undefined} data-risk={st.atRisk || undefined}>
           <StreakFlame streak={st.current} size={compact ? 24 : 30} risk={st.atRisk} />

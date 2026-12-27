@@ -1,22 +1,38 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { lazy, Suspense, useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
+import { lazy, memo, startTransition, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import { flushSync } from "react-dom";
-import { useAmbient } from "@/components/console/ambient";
+import { setLitPane } from "@/components/console/ambient";
 import { usePhone } from "@/components/mobile/usePhone";
-import { PanePath, setShownPage, tellPageDrag } from "./pager-store";
-import { type Dir, direction, intent, isSwipePage, neighbour, rubber, settleMs, type SwipePage, tabOf, turns } from "./swipe";
+import { PaneContext, plainPages, setArriving, setShownPage, type Spot, tellPageDrag, TOP } from "./pager-store";
+import { type Dir, direction, intent, isSwipePage, neighbour, nextToDraw, PAGE_ORDER, rubber, settleMs, type SwipePage, tabOf, turns } from "./swipe";
 import s from "./PagePager.module.css";
 
 const LOAD: Record<SwipePage, () => Promise<{ default: ComponentType }>> = {
   "/": () => import("@/components/console/ConsoleHome").then((m) => ({ default: () => <m.ConsoleHome /> })),
-  "/explore": () => import("@/views/ExploreView").then((m) => ({ default: () => <m.ExploreView /> })),
+  "/explore": () => import("@/views/ExplorePageView").then((m) => ({ default: m.ExplorePageView })),
   "/profile": () => import("@/views/ProfilePageView").then((m) => ({ default: m.ProfilePageView })),
-  "/leagues": () => import("@/views/LeaguesView").then((m) => ({ default: () => <m.LeaguesView /> })),
-  "/leaderboards": () => import("@/views/LeaderboardsView").then((m) => ({ default: () => <m.LeaderboardsView /> })),
+  "/leagues": () => import("@/views/LeaguesPageView").then((m) => ({ default: m.LeaguesPageView })),
+  "/leaderboards": () => import("@/views/LeaderboardsPageView").then((m) => ({ default: m.LeaderboardsPageView })),
 };
 const VIEW = Object.fromEntries(Object.entries(LOAD).map(([path, load]) => [path, lazy(load)])) as unknown as Record<SwipePage, ComponentType>;
+
+const HINT_KEY = "daygem:swiped";
+const recall = (key: string) => {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return "1";
+  }
+};
+const knowsSwipe = () => {
+  try {
+    window.localStorage.setItem(HINT_KEY, "1");
+  } catch {
+    /* private mode: they may see the hint again */
+  }
+};
 
 const EASE = "cubic-bezier(0.22, 0.9, 0.28, 1)";
 /** The dark gap between two pages while they move. */
@@ -24,26 +40,36 @@ const GAP = 20;
 /** The pages lie a little further back while they move, like cards being pushed along. */
 const BACK = 0.07;
 
-/** The page being pulled in. Drawn a moment after the finger starts, so the first movement is never late. */
-function Pane({ path }: { path: SwipePage }) {
-  const ready = useDeferredValue(true, false);
+/** One of the pages lying ready, scrolled to where you left it. */
+const Pane = memo(function Pane({ path, spot }: { path: SwipePage; spot: Spot }) {
   const View = VIEW[path];
   return (
-    <PanePath value={path}>
-      {path !== "/" && <NoGameLight />}
-      {ready && (
-        <Suspense fallback={null}>
+    <PaneContext value={{ path, spot }}>
+      <Suspense
+        fallback={
+          <div className={s.ghost}>
+            <i />
+            <i />
+            <i />
+          </div>
+        }
+      >
+        <div style={spot.y ? { transform: `translateY(${-spot.y}px)` } : undefined}>
           <View />
-        </Suspense>
-      )}
-    </PanePath>
+          <Pictures />
+        </div>
+      </Suspense>
+    </PaneContext>
   );
-}
+});
 
-/** Only Home is lit by a game; the light starts to change as soon as another page comes in. */
-function NoGameLight() {
-  useAmbient(null);
-  return null;
+/** Browsers don't fetch lazy pictures that are out of sight, but these should be there when the page comes in. */
+function Pictures() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    for (const img of ref.current?.closest("[data-pane]")?.querySelectorAll<HTMLImageElement>('img[loading="lazy"]') ?? []) img.loading = "eager";
+  });
+  return <i ref={ref} hidden />;
 }
 
 /** Can something under the finger scroll that way itself (a shelf of gems, a row of chips)? Then it does. */
@@ -73,77 +99,138 @@ function put(el: HTMLElement | null | undefined, x: number, ms = 0) {
 function lift(el: HTMLElement | null) {
   if (!el) return;
   el.style.transformOrigin = `50% ${Math.round(window.innerHeight / 2 - el.getBoundingClientRect().top)}px`;
-  el.style.willChange = "transform";
 }
 function settle(el: HTMLElement | null) {
   if (!el) return;
-  for (const p of ["transition", "transform", "transform-origin", "will-change"]) el.style.removeProperty(p);
+  for (const p of ["transition", "transform", "transform-origin"]) el.style.removeProperty(p);
 }
 
 /**
- * Phones: the main pages lie side by side, and a sideways swipe turns to the next. The page beside is
- * the real thing, drawn as the finger starts and pulled in with it. When it has landed it stays on top
- * ("held") while the router loads the same page underneath, and then steps aside without a flicker. So a
- * turn never waits for the network, and quick swipes can follow on each other. A tapped tab slides the
- * same way, with a still picture of the old page going out.
+ * Phones: the main pages lie side by side, and a sideways swipe turns to the next. The other pages are
+ * drawn in advance, one at a time while the phone is idle, so a swipe only has to move them. The one that
+ * has landed stays on top ("held") while the router puts the same page underneath, and then steps aside
+ * without a flicker. So a turn never waits for the network, and quick swipes can follow on each other.
+ * Each page comes back where you left it. A tapped tab slides the same way, with a still picture of the
+ * old page going out, and opens its page from the top.
+ *
+ * Everything that happens during a swipe is done straight on the elements: no React work while a finger moves.
  */
 export function PagePager() {
   const pathname = usePathname();
   const router = useRouter();
   const phone = usePhone();
   const on = phone && isSwipePage(pathname);
-  const [held, setHeld] = useState<SwipePage | null>(null);
-  const [next, setNext] = useState<SwipePage | null>(null);
+  const [drawn, setDrawn] = useState<readonly SwipePage[]>([]);
+  const [spots, setSpots] = useState<Partial<Record<SwipePage, Spot>>>({});
   const panes = useRef(new Map<string, HTMLDivElement>());
   const stage = useRef<HTMLDivElement>(null);
+  const block = useRef<HTMLDivElement>(null);
 
   // The gesture's handlers live as long as the page; they read the latest values here.
-  const now = useRef({ pathname, held, router });
+  const now = useRef({ pathname, router, spots, drawn });
   useLayoutEffect(() => {
-    now.current = { pathname, held, router };
+    now.current = { pathname, router, spots, drawn };
   });
+  /** The page that has been swiped to and covers the real one until that has caught up. */
+  const held = useRef<SwipePage | null>(null);
   /** True while a finger drags or a page is still moving. */
   const busy = useRef(false);
   /** The old page's picture, taken when a tab is tapped. */
   const still = useRef<{ el: HTMLElement; to: string; dir: Dir } | null>(null);
   const endSlide = useRef<(() => void) | null>(null);
+  /** Stops the nudge that shows a new player the page can be swiped. */
+  const endHint = useRef<(() => void) | null>(null);
+  const waiting = useRef<{ raf: number; timer: number }>({ raf: 0, timer: 0 });
 
+  const paneOf = (path: SwipePage | null) => (path ? panes.current.get(path) : undefined);
+  /** Shows a page that lies ready, drawing it now if it isn't yet. */
+  const show = (path: SwipePage) => {
+    if (!now.current.drawn.includes(path)) flushSync(() => setDrawn((d) => (d.includes(path) ? d : [...d, path])));
+    const el = paneOf(path);
+    if (el) el.dataset.live = "";
+    return el;
+  };
+  const hide = (path: SwipePage | null) => {
+    const el = paneOf(path);
+    if (!el) return;
+    delete el.dataset.live;
+    settle(el);
+  };
+  /** The real page under a held one: there to be tapped, not seen twice; or not to be touched yet. */
+  const cover = (how: "wait" | "ready" | null) => {
+    // Set on these two elements and nowhere above them: a mark on <html> makes the phone go through every
+    // element of the page again, in the middle of a swipe.
+    main()?.style.setProperty("opacity", how ? "0" : "");
+    if (block.current) block.current.style.display = how === "wait" ? "block" : "";
+  };
+  /** Remembers what the page we are leaving shows, and how far down it is. */
+  const remember = (y: number) => {
+    const { pathname: path } = now.current;
+    if (!isSwipePage(path) || held.current) return;
+    const spot = { search: window.location.search.slice(1), y: Math.round(y) };
+    const old = now.current.spots[path] ?? TOP;
+    if (old.search !== spot.search || old.y !== spot.y) startTransition(() => setSpots((all) => ({ ...all, [path]: spot })));
+  };
   const release = () => {
-    delete document.documentElement.dataset.swipeHold;
+    window.clearTimeout(waiting.current.timer);
+    cancelAnimationFrame(waiting.current.raf);
+    const path = held.current;
+    held.current = null;
+    setArriving(null);
+    cover(null);
+    hide(path);
+    setLitPane(null);
     setShownPage(null);
-    flushSync(() => setHeld(null));
+  };
+  /** The router has put the held page underneath: step aside once that has its content (or is scrolled). */
+  const arrive = () => {
+    const path = held.current;
+    if (!path || now.current.pathname !== path) return;
+    window.clearTimeout(waiting.current.timer);
+    cancelAnimationFrame(waiting.current.raf);
+    cover("ready");
+    const { y } = now.current.spots[path] ?? TOP;
+    const t0 = performance.now();
+    window.scrollTo(0, y);
+    let at = window.scrollY;
+    // Something still loading on both is no reason to wait.
+    const loading = (el: Element | null | undefined) => !!el?.querySelector(".skeleton, [aria-busy=true]");
+    const look = () => {
+      const touched = Math.abs(window.scrollY - at) > 2;
+      if (!touched && Math.abs(at - y) > 2) {
+        // The page was still too short to go that far down.
+        window.scrollTo(0, y);
+        at = window.scrollY;
+      }
+      const more = !touched && performance.now() - t0 < 1500 && ((loading(main()) && !loading(paneOf(path))) || Math.abs(at - y) > 2);
+      if (!busy.current && !more) return release();
+      waiting.current.raf = requestAnimationFrame(look);
+    };
+    waiting.current.raf = requestAnimationFrame(look);
   };
 
   useEffect(() => {
     if (!phone) return;
-    const root = document.documentElement;
     let start: { x: number; y: number; target: Element | null } | null = null;
     let drag: { dir: Dir; from: string; to: SwipePage | null; x0: number; dx: number; cur: HTMLElement | null } | null = null;
     let trail: { x: number; t: number }[] = [];
     let landing: (() => void) | null = null;
     let timer = 0;
 
-    const reset = () => {
-      tellPageDrag(null);
-      settle(main());
-      flushSync(() => setNext(null));
-      busy.current = false;
-    };
-
     const begin = (dir: Dir, x: number) => {
       landing?.();
       endSlide.current?.();
       // The real page is in place under the held one: use that.
-      if (now.current.held && now.current.held === now.current.pathname) release();
-      const from = now.current.held ?? now.current.pathname;
+      if (held.current && held.current === now.current.pathname) release();
+      const from = held.current ?? now.current.pathname;
       const to = neighbour(from, dir);
       busy.current = true;
-      if (to) {
-        flushSync(() => setNext(to));
-        now.current.router.prefetch(to);
-      }
-      const cur = now.current.held ? (panes.current.get(now.current.held) ?? null) : main();
+      const cur = paneOf(held.current) ?? main();
       if (cur === main()) lift(cur);
+      if (to) {
+        show(to);
+        setLitPane(to);
+      }
       drag = { dir, from, to, x0: x, dx: 0, cur };
       move(x);
     };
@@ -157,7 +244,7 @@ export function PagePager() {
       drag.dx = drag.to ? Math.max(-w, Math.min(w, own)) : rubber(own, w);
       put(drag.cur, drag.dx);
       if (drag.to) {
-        put(panes.current.get(drag.to), drag.dx + drag.dir * (w + GAP));
+        put(paneOf(drag.to), drag.dx + drag.dir * (w + GAP));
         tellPageDrag((-drag.dx / w) * Math.abs(tabOf(drag.to) - tabOf(drag.from as SwipePage)));
       }
     };
@@ -173,24 +260,35 @@ export function PagePager() {
       const turn = !!to && !cancelled && dx !== 0 && turns(dx, v, w);
       const ms = calm() ? 0 : settleMs(turn ? w - Math.abs(dx) : Math.abs(dx), v);
       put(cur, turn ? -dir * (w + GAP) : 0, ms);
-      if (to) put(panes.current.get(to), turn ? 0 : dir * (w + GAP), ms);
+      if (to) put(paneOf(to), turn ? 0 : dir * (w + GAP), ms);
       // The bar's light goes the rest of the way by itself.
       if (turn) setShownPage(to);
+      else setLitPane(held.current);
       tellPageDrag(null);
       landing = () => {
         landing = null;
         window.clearTimeout(timer);
-        if (!turn) return reset();
-        root.dataset.swipeHold = "wait";
-        flushSync(() => {
-          setHeld(to);
-          setNext(null);
-        });
-        put(panes.current.get(to), 0);
-        settle(main());
-        window.scrollTo(0, 0);
         busy.current = false;
-        now.current.router.push(to, { scroll: false });
+        settle(main());
+        if (!turn) {
+          hide(to);
+          return;
+        }
+        const old = held.current;
+        remember(window.scrollY);
+        held.current = to;
+        hide(old);
+        put(paneOf(to), 0);
+        cover("wait");
+        knowsSwipe();
+        const spot = now.current.spots[to] ?? TOP;
+        setArriving({ path: to, spot });
+        // The router never gets there (no network at all?): show the page we really are on.
+        window.clearTimeout(waiting.current.timer);
+        waiting.current.timer = window.setTimeout(() => !busy.current && release(), 8000);
+        now.current.router.push(spot.search ? `${to}?${spot.search}` : to, { scroll: false });
+        // Swiped back before the router had even left: already there.
+        arrive();
       };
       timer = window.setTimeout(landing, ms + 20);
     };
@@ -211,6 +309,7 @@ export function PagePager() {
     const mayTurn = () => {};
 
     const onStart = (e: TouchEvent) => {
+      endHint.current?.();
       const t = e.touches[0];
       if (e.touches.length !== 1 || !t) {
         start = null;
@@ -218,7 +317,7 @@ export function PagePager() {
       }
       // The outermost edges belong to the phone's own back gesture.
       if (t.clientX < 18 || t.clientX > window.innerWidth - 18) return;
-      if (!isSwipePage(now.current.held ?? now.current.pathname)) return;
+      if (!isSwipePage(held.current ?? now.current.pathname)) return;
       start = { x: t.clientX, y: t.clientY, target: e.target as Element | null };
       follow(e.target);
       trail = [];
@@ -231,10 +330,11 @@ export function PagePager() {
         const what = intent(dx, t.clientY - start.y);
         if (!what) return;
         const dir: Dir = dx < 0 ? 1 : -1;
-        const ours = what === "turn" && e.cancelable && !ownsSwipe(start.target, dir);
+        const ours = what === "turn" && !ownsSwipe(start.target, dir);
         start = null;
         if (!ours) return;
-        e.preventDefault();
+        // (Not cancelable while the page still glides from a scroll; sideways it stands still either way.)
+        if (e.cancelable) e.preventDefault();
         begin(dir, t.clientX);
       } else if (drag) {
         if (e.cancelable) e.preventDefault();
@@ -262,7 +362,9 @@ export function PagePager() {
       endSlide.current?.();
       still.current?.el.remove();
       still.current = null;
-      if (now.current.held) release();
+      if (held.current) release();
+      endHint.current?.();
+      remember(window.scrollY);
       const dir = direction(now.current.pathname, a.pathname);
       const page = main();
       if (!dir || !page || !stage.current || calm()) return;
@@ -285,7 +387,7 @@ export function PagePager() {
     };
     const onBack = () => {
       landing?.();
-      if (now.current.held) release();
+      if (held.current) release();
     };
 
     document.addEventListener("touchstart", onStart, { passive: true });
@@ -302,11 +404,8 @@ export function PagePager() {
       drag = null;
       busy.current = false;
       tellPageDrag(null);
-      setShownPage(null);
       settle(main());
-      delete root.dataset.swipeHold;
-      setNext(null);
-      setHeld(null);
+      release();
     };
   }, [phone]);
 
@@ -316,40 +415,80 @@ export function PagePager() {
     return () => void delete document.documentElement.dataset.swipe;
   }, [on]);
 
-  // The pages beside this one, fetched while nothing else is going on.
+  // The other pages, drawn one at a time while nothing else is going on: the ones beside this first.
+  useEffect(() => {
+    if (!on || plainPages()) return;
+    const path = nextToDraw(pathname, drawn);
+    if (!path) return;
+    let idle = 0;
+    const draw = () => {
+      if (busy.current) return void (id = window.setTimeout(draw, 300));
+      startTransition(() => setDrawn((d) => (d.includes(path) ? d : [...d, path])));
+    };
+    const whenIdle = () => {
+      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(draw, { timeout: 1500 });
+      else draw();
+    };
+    let id = window.setTimeout(whenIdle, drawn.length ? 120 : 350);
+    return () => {
+      window.clearTimeout(id);
+      if (idle) window.cancelIdleCallback(idle);
+    };
+  }, [on, pathname, drawn]);
+
+  // The router's own copy of each main page, so that landing on it needs no network either.
   useEffect(() => {
     if (!on) return;
     const id = window.setTimeout(() => {
-      for (const d of [1, -1] as const) {
-        const p = neighbour(pathname, d);
-        if (p) void LOAD[p]().catch(() => null);
-      }
-    }, 1200);
+      for (const p of PAGE_ORDER) router.prefetch(p);
+    }, 500);
     return () => window.clearTimeout(id);
-  }, [on, pathname]);
+  }, [on, router]);
 
-  // Held: step aside once the real page is underneath and has its content (or when it is scrolled).
+  // The first time on Home the page gives a little nudge to the side: there is more over there.
+  const hintReady = on && pathname === "/" && drawn.includes("/explore");
   useEffect(() => {
-    if (!held) return;
-    if (pathname !== held) {
-      // The router never got there (no network?): show the page we really are on.
-      const id = window.setTimeout(() => !busy.current && release(), 8000);
-      return () => window.clearTimeout(id);
-    }
-    document.documentElement.dataset.swipeHold = "ready";
-    const t0 = performance.now();
-    const y0 = window.scrollY;
-    let raf = 0;
-    const look = () => {
-      // Something still loading on both is no reason to wait.
-      const loading = (el: Element | null | undefined) => !!el?.querySelector(".skeleton, [aria-busy=true]");
-      const waiting = loading(main()) && !loading(panes.current.get(held)) && performance.now() - t0 < 1500 && Math.abs(window.scrollY - y0) < 3;
-      if (!busy.current && !waiting) return release();
-      raf = requestAnimationFrame(look);
+    if (!hintReady || recall(HINT_KEY) || plainPages() || calm()) return;
+    const timers: number[] = [];
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    const stop = () => {
+      endHint.current = null;
+      timers.forEach((t) => window.clearTimeout(t));
     };
-    raf = requestAnimationFrame(look);
-    return () => cancelAnimationFrame(raf);
-  }, [held, pathname]);
+    at(1600, () => {
+      if (busy.current || held.current || still.current || window.scrollY > 40 || document.querySelector("[role=dialog]")) return;
+      const page = main();
+      const beside = show("/explore");
+      const w = window.innerWidth;
+      const go = (x: number, ms: number) => {
+        put(page, -x, ms);
+        put(beside, w + GAP - x, ms);
+      };
+      lift(page);
+      go(0, 0);
+      knowsSwipe();
+      at(40, () => go(84, 460));
+      at(560, () => go(0, 380));
+      at(960, () => go(34, 260));
+      at(1240, () => go(0, 320));
+      const done = () => {
+        stop();
+        settle(page);
+        hide("/explore");
+      };
+      at(1600, done);
+      endHint.current = done;
+    });
+    return () => (endHint.current ? endHint.current() : stop());
+    // `show` and the others only touch refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hintReady]);
+
+  // The router has changed page.
+  useLayoutEffect(() => {
+    if (held.current === pathname) arrive();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   // A tapped tab has arrived: the old page's picture goes out, the new page comes in.
   const before = useRef(pathname);
@@ -390,10 +529,11 @@ export function PagePager() {
   }, [pathname]);
 
   if (!phone) return null;
-  const shown = [...new Set([held, next])].filter((p) => p !== null);
   return (
+    <>
+    <div className={s.block} ref={block} aria-hidden />
     <div className={s.stage} ref={stage} aria-hidden inert>
-      {shown.map((p) => (
+      {drawn.map((p) => (
         <div
           key={p}
           className={s.pane}
@@ -403,9 +543,10 @@ export function PagePager() {
             else panes.current.delete(p);
           }}
         >
-          <Pane path={p} />
+          <Pane path={p} spot={spots[p] ?? TOP} />
         </div>
       ))}
     </div>
+    </>
   );
 }

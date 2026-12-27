@@ -29,12 +29,12 @@
 
 /* Console buttons: the main action is always the white one. "accent" is kept as a name for the same look. */
 .primary, .accent {
-  background: #fff;
-  color: var(--ink);
+  background: var(--btn-bg, #fff);
+  color: var(--btn-ink, var(--ink));
   font-weight: 650;
-  box-shadow: 0 12px 30px -12px rgba(255, 255, 255, 0.45);
+  box-shadow: var(--btn-shadow, 0 12px 30px -12px rgba(255, 255, 255, 0.45));
 }
-.primary:hover, .accent:hover { background: #fff; box-shadow: 0 14px 36px -10px rgba(255, 255, 255, 0.6); }
+.primary:hover, .accent:hover { background: var(--btn-bg, #fff); box-shadow: var(--btn-shadow, 0 14px 36px -10px rgba(255, 255, 255, 0.6)); }
 .primary:active:not(:disabled), .accent:active:not(:disabled) { transform: scale(0.97); }
 
 .secondary { background: var(--glass-2); color: #fff; border-color: var(--glass-line); }

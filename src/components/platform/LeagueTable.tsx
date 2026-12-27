@@ -40,7 +40,7 @@ export function LeagueTable({ rows, zones = false, todayIndex, testId }: { rows:
           const bestDay = played.length ? Math.max(...(played as number[])) : null;
           return (
             <div key={r.member.id} className={s.group} role="rowgroup">
-            <div className={s.row} role="row" data-you={r.member.kind === "you" || undefined} data-zone={zone} data-testid={r.member.kind === "you" ? "league-you" : undefined}>
+            <div className={s.row} role="row" data-rank={zones && r.rank <= 3 ? r.rank : undefined} data-you={r.member.kind === "you" || undefined} data-zone={zone} data-testid={r.member.kind === "you" ? "league-you" : undefined}>
               <span className={`${s.rank} num`} role="cell">
                 {r.rank}
               </span>

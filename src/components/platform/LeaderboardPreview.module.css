@@ -1,12 +1,12 @@
 .sk { height: 360px; border-radius: var(--radius-lg); }
 .wrap { position: relative; }
-.table { border: 1px solid var(--glass-line); border-radius: 20px; overflow: hidden; background: var(--glass); }
+.table { border: 1px solid var(--glass-line); border-radius: 20px; overflow: hidden; background: var(--panel, var(--glass)); box-shadow: var(--panel-shadow); }
 .row { display: grid; grid-template-columns: 64px 1fr 120px; align-items: center; gap: var(--space-3); padding: 0 var(--space-5); height: 56px; }
 .row + .row { border-top: 1px solid var(--line-1); }
-.headRow { height: 40px; font-size: 13px; color: var(--faint); background: rgba(0, 0, 0, 0.25); }
+.headRow { height: 40px; font-size: 13px; color: var(--faint); background: var(--p-lo, rgba(0, 0, 0, 0.25)); }
 .right { text-align: right; }
-.you { background: #fff; color: var(--ink); font-weight: 600; }
-.you .sub, .you .youTag { color: rgba(11, 12, 16, 0.6); }
+.you { background: var(--hot, #fff); color: var(--btn-ink, var(--ink)); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--hot-line, transparent); }
+.you .sub, .you .youTag { color: var(--btn-ink, rgba(11, 12, 16, 0.6)); }
 .you :global(.num) { font-size: var(--text-lg); }
 .player { display: flex; align-items: center; gap: var(--space-3); font-weight: 500; }
 .avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--glass-2); border: 1px solid var(--glass-line); }
@@ -22,14 +22,19 @@
   font-size: var(--text-sm);
 }
 .notice strong { color: var(--text-1); font-weight: 550; }
+/* The podium: a medal behind the first three ranks. Mid tones with a bright rim, so browsers that force dark pages keep them. */
+.row[data-rank] > :first-child { justify-self: start; margin-left: -8px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 13px; font-weight: 700; color: #fff; background: var(--medal); box-shadow: 0 0 0 2px var(--rim); }
+.row[data-rank="1"] { --medal: #9a6400; --rim: #ffc53a; }
+.row[data-rank="2"] { --medal: #5d6580; --rim: #b9c2dc; }
+.row[data-rank="3"] { --medal: #944a1c; --rim: #f09a5c; }
 @media (max-width: 640px) { .row { grid-template-columns: 44px 1fr 72px; padding: 0 var(--space-4); } .subWide { display: none; } }
 
 /* live boards */
 .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-4); }
-.segment, .gamePicks { display: inline-flex; flex-wrap: wrap; padding: 4px; gap: 2px; background: var(--glass); border: 1px solid var(--glass-line); border-radius: 22px; }
+.segment, .gamePicks { display: inline-flex; flex-wrap: wrap; padding: 4px; gap: 2px; background: var(--p-lo, var(--glass)); border: 1px solid var(--glass-line); border-radius: 22px; }
 .seg { height: 34px; padding: 0 14px; border-radius: 17px; font-size: 14px; color: var(--dim); background: none; border: 0; cursor: pointer; }
 .seg:hover { color: var(--text-1); }
-.seg[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; }
+.seg[aria-pressed="true"] { background: var(--p-hi, #fff); color: var(--btn-ink, var(--ink)); font-weight: 600; box-shadow: inset 0 0 0 1px var(--panel-line, transparent); }
 .seg:disabled { opacity: 0.4; cursor: default; }
 .summary { display: flex; flex-wrap: wrap; gap: var(--space-5); margin-bottom: var(--space-3); color: var(--text-2); font-size: var(--text-sm); }
 .summary strong { color: var(--text-1); font-weight: 600; }
@@ -37,12 +42,12 @@
 .youTag { font-size: 13px; color: var(--dim); }
 .empty { color: var(--text-3); font-size: var(--text-sm); }
 .gap { height: 28px; color: var(--text-3); }
-.cta { margin-top: var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-5); border: 1px solid var(--glass-line); border-radius: 20px; background: var(--glass); font-size: var(--text-sm); }
+.cta { margin-top: var(--space-4); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-5); border: 1px solid var(--glass-line); border-radius: 20px; background: var(--panel, var(--glass)); box-shadow: var(--panel-shadow); font-size: var(--text-sm); }
 .how { margin-top: var(--space-4); color: var(--text-3); font-size: var(--text-sm); max-width: 62ch; }
 .linkBtn { background: none; border: 0; padding: 0; color: #fff; cursor: pointer; font: inherit; text-decoration: underline; }
-.nameForm { margin-top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-5); border: 1px solid var(--glass-line); border-radius: 20px; background: var(--glass); font-size: var(--text-sm); color: var(--dim); }
+.nameForm { margin-top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-5); border: 1px solid var(--glass-line); border-radius: 20px; background: var(--panel, var(--glass)); box-shadow: var(--panel-shadow); font-size: var(--text-sm); color: var(--dim); }
 .nameRow { display: flex; gap: var(--space-2); }
-.input { flex: 1; max-width: 260px; height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--glass-line); background: rgba(0, 0, 0, 0.3); color: #fff; font: inherit; font-size: 16px; }
+.input { flex: 1; max-width: 260px; height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--glass-line); background: var(--p-lo, rgba(0, 0, 0, 0.3)); color: #fff; font: inherit; font-size: 16px; }
 .small { color: var(--text-3); font-size: var(--text-xs); }
 .small a { color: var(--text-2); text-decoration: underline; }
 .err { color: #ff8b8f; font-size: var(--text-xs); }
@@ -52,7 +57,7 @@
 .nameSaved a { color: #fff; text-decoration: underline; }
 
 /* one game's boards */
-.select { height: 42px; max-width: 100%; padding: 0 14px; border-radius: 21px; border: 1px solid var(--glass-line); background: #171922; color: var(--text-1); font: inherit; font-size: var(--text-sm); }
+.select { height: 42px; max-width: 100%; padding: 0 14px; border-radius: 21px; border: 1px solid var(--glass-line); background: var(--p-lo, #171922); color: var(--text-1); font: inherit; font-size: var(--text-sm); }
 .boardBody { transition: opacity var(--dur-2) var(--ease-out); }
 .boardBody[data-stale] { opacity: 0.45; }
 .skSmall { height: 260px; border-radius: var(--radius-lg); }
@@ -81,7 +86,8 @@
     padding: 16px 14px 17px;
     border-radius: 22px;
     border: 1px solid var(--glass-line);
-    background: var(--glass-dark);
+    background: var(--panel, var(--glass-dark));
+    box-shadow: var(--panel-shadow);
     text-align: center;
   }
   .heroLabel { font-size: 14px; color: var(--dim); }
@@ -99,18 +105,15 @@
   .summary { gap: 6px 16px; margin-bottom: 10px; padding: 0 2px; font-size: 13.5px; }
   .table { border-radius: 20px; }
   .row { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; height: 52px; padding: 0 16px 0 12px; font-size: 15px; }
-  .row > :first-child { font-family: var(--font-sans); font-size: 13px; color: var(--text-3); text-align: center; }
+  .row > :first-child { font-family: var(--font-sans); font-size: 13px; text-align: center; }
+  .row[data-rank] > :first-child { justify-self: center; margin-left: 0; }
+  .row:not([data-rank], .you) > :first-child { color: var(--text-3); }
   .row > :last-child { font-family: var(--font-sans); font-weight: 600; }
   .headRow { height: 36px; font-size: 12.5px; }
   .headRow > :last-child { font-weight: 500; }
   .player { gap: 10px; min-width: 0; }
-  /* The podium: gold, silver, bronze on the rank. */
-  .row[data-rank="1"] > :first-child { color: #f0c866; font-weight: 700; }
-  .row[data-rank="2"] > :first-child { color: #c9ccd6; font-weight: 700; }
-  .row[data-rank="3"] > :first-child { color: #d49a6a; font-weight: 700; }
-  .row[data-rank="1"] { background: linear-gradient(90deg, rgba(240, 200, 102, 0.1), transparent 60%); }
-  .row.you { background: #fff; }
-  .row.you > :first-child { color: rgba(11, 12, 16, 0.6); }
+  .row.you { background: var(--hot, #fff); }
+  .row.you:not([data-rank]) > :first-child { color: var(--btn-ink, rgba(11, 12, 16, 0.6)); }
   .cta { flex-direction: column; align-items: stretch; text-align: center; border-radius: 18px; }
   .how { font-size: 13px; }
   .nameForm { border-radius: 18px; }

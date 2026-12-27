@@ -10,10 +10,11 @@
   display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-2);
   border-radius: 22px;
   border: 1px solid var(--line-1);
-  background:
+  background: var(--panel,
     linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 30%),
     linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0, rgba(255, 255, 255, 0.05) 1px, transparent 1px) bottom / 100% 34% no-repeat,
-    linear-gradient(150deg, rgba(60, 200, 255, 0.2), rgba(170, 110, 255, 0.16) 55%, rgba(255, 120, 190, 0.16)), var(--surface-1);
+    linear-gradient(150deg, rgba(60, 200, 255, 0.2), rgba(170, 110, 255, 0.16) 55%, rgba(255, 120, 190, 0.16)), var(--surface-1));
+    box-shadow: var(--panel-shadow);
 }
 .tile { position: relative; min-width: 0; animation: shelfIn 700ms var(--ease-out) both; }
 .tileBtn { appearance: none; position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 140ms var(--ease-out); }
@@ -21,9 +22,9 @@
 .tileBtn:active { transform: scale(0.96); }
 .tileBtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 12px; }
 @keyframes shelfIn { from { opacity: 0; transform: translateY(10px); } }
-.spot { position: absolute; top: -20px; left: 50%; width: 90px; height: 110px; transform: translateX(-50%); background: radial-gradient(50% 60% at 50% 30%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 70%); opacity: 0; pointer-events: none; }
+.spot { position: absolute; top: -20px; left: 50%; width: 90px; height: 110px; transform: translateX(-50%); background: radial-gradient(50% 60% at 50% 30%, color-mix(in srgb, var(--glow) 62%, transparent), transparent 70%); opacity: 0; pointer-events: none; }
 .tile[data-have] .spot { opacity: 1; }
-.tile:not([data-have]) img { opacity: 0.55; }
+.tile:not([data-have]) img { opacity: 0.7; }
 .name { font-family: var(--font-display); font-weight: 600; font-size: var(--text-sm); color: var(--text-1); margin-top: 2px; }
 .tile:not([data-have]) .name { color: var(--text-3); }
 .meta { font-size: var(--text-xs); color: var(--text-3); }
@@ -31,7 +32,7 @@
 /* The month case + the odds card. */
 .lower { display: grid; grid-template-columns: minmax(0, 620px) minmax(220px, 280px); gap: var(--space-4); align-items: start; }
 
-.odds { border-radius: 22px; border: 1px solid var(--line-1); background: linear-gradient(160deg, rgba(120, 140, 255, 0.16), rgba(255, 255, 255, 0.04)), var(--surface-1); padding: var(--space-4) var(--space-5); }
+.odds { border-radius: 22px; border: 1px solid var(--line-1); background: var(--panel, linear-gradient(160deg, rgba(120, 140, 255, 0.16), rgba(255, 255, 255, 0.04)), var(--surface-1)); box-shadow: var(--panel-shadow); padding: var(--space-4) var(--space-5); }
 .odds ul { list-style: none; margin: var(--space-3) 0; padding: 0; display: grid; gap: 4px; }
 .odds li { display: flex; align-items: center; gap: 10px; font-size: var(--text-sm); color: var(--text-2); }
 .oddsName { color: var(--text-1); }
@@ -39,7 +40,7 @@
 .odds p { margin: 0; font-size: var(--text-xs); color: var(--text-3); }
 @media (max-width: 900px) { .lower { grid-template-columns: 1fr; } }
 
-.case { border-radius: 22px; border: 1px solid var(--line-1); background: linear-gradient(160deg, rgba(120, 140, 255, 0.16), rgba(255, 255, 255, 0.04)), var(--surface-1); padding: var(--space-4) var(--space-5) var(--space-5); }
+.case { border-radius: 22px; border: 1px solid var(--line-1); background: var(--panel, linear-gradient(160deg, rgba(120, 140, 255, 0.16), rgba(255, 255, 255, 0.04)), var(--surface-1)); box-shadow: var(--panel-shadow); padding: var(--space-4) var(--space-5) var(--space-5); }
 .caseHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3); gap: var(--space-3); }
 .legend { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--text-3); }
 .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-left: 6px; }
@@ -57,28 +58,29 @@
   box-shadow: inset 0 6px 14px -8px rgba(10, 6, 50, 0.7);
 }
 .cell em { position: absolute; top: 4px; left: 6px; font-style: normal; font-family: var(--font-sans); font-size: 12.5px; color: var(--text-3); }
-.cell[data-k="got"] { background: radial-gradient(60% 60% at 50% 55%, color-mix(in srgb, var(--glow) 18%, transparent), transparent 75%), var(--surface-inset); border-color: var(--line-2); }
+.cell[data-k="got"] { background: radial-gradient(60% 60% at 50% 55%, color-mix(in srgb, var(--glow) 55%, transparent), transparent 78%), var(--surface-inset); border-color: var(--line-2); }
 .cell[data-k="today"] { border-color: var(--glass-line); box-shadow: 0 0 0 1px var(--glass-2), inset 0 6px 14px -8px rgba(0, 0, 0, 0.9); }
 .cell[data-k="miss"] { background: transparent; border-style: dashed; border-color: var(--line-2); box-shadow: none; }
-.cell[data-k="future"], .cell[data-k="before"] { opacity: 0.4; }
+.cell[data-k="future"], .cell[data-k="before"] { opacity: 0.6; }
 .cell > span { width: 74% !important; height: 74% !important; }
 .note { color: var(--text-3); font-size: var(--text-sm); margin: 0; max-width: 70ch; }
 
 @media (max-width: 640px) {
   .wrap { gap: 12px; }
   .summary { gap: 8px; }
-  .stat { flex-direction: row; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-1); background: var(--surface-1); }
+  .stat { flex-direction: row; align-items: baseline; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--panel-line, var(--line-1)); background: var(--p, var(--surface-1)); }
   .stat b { font-size: 16px; }
-  .stat span { font-size: 9.5px; }
+  .stat span { font-size: 12.5px; }
   /* One lit shelf you swipe along: the stones stay big instead of shrinking to fit four across. */
   .shelf {
     display: grid; grid-auto-flow: column; grid-auto-columns: 96px; grid-template-columns: none; gap: 4px;
     overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
     padding: 22px 10px 14px; scroll-padding: 0 10px;
-    background:
+    background: var(--panel,
       linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 30%),
       linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0, rgba(255, 255, 255, 0.05) 1px, transparent 1px) bottom / 100% 40% no-repeat local,
-      linear-gradient(150deg, rgba(60, 200, 255, 0.2), rgba(170, 110, 255, 0.16) 55%, rgba(255, 120, 190, 0.16)), var(--surface-1);
+      linear-gradient(150deg, rgba(60, 200, 255, 0.2), rgba(170, 110, 255, 0.16) 55%, rgba(255, 120, 190, 0.16)), var(--surface-1));
+    box-shadow: var(--panel-shadow);
   }
   .shelf::-webkit-scrollbar { display: none; }
   .tile { min-width: 0; scroll-snap-align: start; }
@@ -88,7 +90,7 @@
   .case { padding: 14px 12px 12px; }
   .cal { gap: 4px; }
   .cell { border-radius: 9px; }
-  .cell em { font-size: 8px; top: 2px; left: 4px; }
+  .cell em { font-size: 10px; top: 2px; left: 5px; }
   .legend { display: none; }
   .odds { padding: 0 16px 14px; }
   .odds[data-closed] { padding-bottom: 0; }
