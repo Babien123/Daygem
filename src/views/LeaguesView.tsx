@@ -56,6 +56,10 @@ function useWeekEnds() {
 
 export function LeaguesView({ tab: initial }: { tab?: string }) {
   const [tab, setTab] = useState<Tab>(initial === "friends" ? "friends" : "group");
+  // The address is known a moment after the page starts, and can change while it is open.
+  useEffect(() => {
+    if (initial) setTab(initial === "friends" ? "friends" : "group");
+  }, [initial]);
   return (
     <div className="page you">
       <YouTabs />

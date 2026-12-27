@@ -20,15 +20,21 @@ async function swipe(page: Page, dx: number, { y = 420, dy = 0, steps = 10, gap 
 
 const settled = async (page: Page, path: string) => {
   await expect(page).toHaveURL(new RegExp(`${path === "/" ? ":\\d+/" : path}$`));
-  await expect(page.locator("[data-pane]")).toHaveCount(0);
-  await expect(page.locator("html[data-swipe-hold]")).toHaveCount(0);
+  await expect(page.locator("[data-pane][data-live]")).toHaveCount(0);
+  await expect(page.locator("#main")).not.toHaveAttribute("style", /opacity/);
   await expect(page.locator("#main")).not.toHaveAttribute("style", /transform/);
 };
 
-test.beforeEach(async ({ page, isMobile }) => {
+// The config turns the pages in advance off for the other tests. Here they are what is tested.
+test.use({ storageState: { cookies: [], origins: [] } });
+/** Knows about swiping already, so no nudge comes in between. */
+const swiper = (page: Page) => page.addInitScript(() => localStorage.setItem("daygem:swiped", "1"));
+
+test.beforeEach(async ({ page, isMobile }, info) => {
   test.skip(!isMobile, "phones only");
+  if (!info.title.includes("nudge at first")) await swiper(page);
   await page.goto("/");
-  await expect(page.getByTestId("today-hero")).toBeVisible();
+  await expect(page.locator("#main").getByTestId("today-hero")).toBeVisible();
 });
 
 test("swiping walks through all five pages and back again", async ({ page }) => {
@@ -45,7 +51,7 @@ test("swiping walks through all five pages and back again", async ({ page }) => 
   }
   await swipe(page, 260);
   await settled(page, "/");
-  await expect(page.getByTestId("today-hero")).toBeVisible();
+  await expect(page.locator("#main").getByTestId("today-hero")).toBeVisible();
 });
 
 test("the next page comes in under the finger, and a small nudge falls back", async ({ page }) => {
@@ -58,7 +64,7 @@ test("the next page comes in under the finger, and a small nudge falls back", as
   await page.waitForTimeout(150);
   await touch("touchEnd");
   await settled(page, "/");
-  await expect(page.getByTestId("today-hero")).toBeVisible();
+  await expect(page.locator("#main").getByTestId("today-hero")).toBeVisible();
 });
 
 test("quick swipes follow on each other without waiting", async ({ page }) => {
@@ -66,7 +72,7 @@ test("quick swipes follow on each other without waiting", async ({ page }) => {
   await swipe(page, -260, { steps: 5, gap: 8 });
   await swipe(page, -260, { steps: 5, gap: 8 });
   await settled(page, "/leagues");
-  await expect(page.getByTestId("league-summary")).toBeVisible();
+  await expect(page.locator("#main").getByTestId("league-summary")).toBeVisible();
 });
 
 test("scrolling down does not turn the page, and a turned page starts at its top", async ({ page }) => {
@@ -100,8 +106,8 @@ test("a page is ready to use straight after a turn, and tabs still work", async 
   await settled(page, "/explore");
   const bar = page.getByRole("navigation", { name: "Main" }).last();
   await expect(bar.getByRole("link", { name: "Games" })).toHaveAttribute("aria-current", "page");
-  await page.getByTestId("games-search").fill("outline");
-  await expect(page.getByTestId("games-wall")).toBeVisible();
+  await page.locator("#main").getByTestId("games-search").fill("outline");
+  await expect(page.locator("#main").getByTestId("games-wall")).toBeVisible();
   await bar.getByRole("link", { name: "You" }).click();
   await settled(page, "/profile");
   await page.goBack();
@@ -120,9 +126,59 @@ test("a chosen category's light gives way to the You light, and comes back after
   await expect(lit).toHaveCount(0);
   await page.waitForTimeout(150);
   await touch("touchEnd");
-  await expect(page.locator("[data-pane]")).toHaveCount(0);
+  await expect(page.locator("[data-pane][data-live]")).toHaveCount(0);
   await expect(lit).toHaveCount(1);
   await swipe(page, -260);
   await settled(page, "/profile");
   await expect(page.locator("[data-light][data-on]")).toHaveCount(0);
+});
+
+test("once the pages lie ready, swiping needs no network", async ({ page, context }) => {
+  await expect(page.locator("[data-pane] h1")).toHaveCount(5, { timeout: 15_000 });
+  await page.waitForLoadState("networkidle");
+  await context.setOffline(true);
+  for (const path of ["/explore", "/profile", "/leagues", "/leaderboards"]) {
+    await swipe(page, -260);
+    await settled(page, path);
+  }
+  await expect(page.locator("#main h1")).toHaveText("Leaderboards");
+});
+
+test("a page comes back where you left it, category and all", async ({ page }) => {
+  await swipe(page, -260);
+  await settled(page, "/explore");
+  await page.locator('#main a[href="/explore?category=words"]').click();
+  await expect(page).toHaveURL(/category=words$/);
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await swipe(page, -260);
+  await settled(page, "/profile");
+  await swipe(page, 260);
+  await settled(page, "/explore?category=words".replace("?", "\\?"));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
+  await expect(page.locator("#main").getByRole("heading", { level: 2 }).first()).toBeVisible();
+  // A tapped tab starts afresh.
+  await page.getByRole("navigation", { name: "Main" }).last().getByRole("link", { name: "Home" }).click();
+  await settled(page, "/");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("a nudge at first, once: the page beside peeks in", async ({ page }) => {
+  const peek = () => page.locator('[data-pane="/explore"]').evaluate((el) => el.getBoundingClientRect().left < window.innerWidth - 20);
+  await expect(page.locator('[data-pane="/explore"]')).toHaveCount(1, { timeout: 15_000 });
+  await expect.poll(peek, { intervals: [50] }).toBe(true);
+  await settled(page, "/");
+  await page.reload();
+  await expect(page.locator('[data-pane="/explore"]')).toHaveCount(1, { timeout: 15_000 });
+  await page.waitForTimeout(2500);
+  await expect(page.locator("[data-pane][data-live]")).toHaveCount(0);
+});
+
+test("Games draws more covers as you scroll, down to the last one", async ({ page }) => {
+  await page.goto("/explore");
+  const cards = page.locator("#main a[data-live]");
+  await expect.poll(() => cards.count()).toBeLessThan(120);
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    expect(await cards.count()).toBeGreaterThan(200);
+  }).toPass({ timeout: 10_000 });
 });
