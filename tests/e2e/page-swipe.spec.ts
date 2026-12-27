@@ -107,3 +107,22 @@ test("a page is ready to use straight after a turn, and tabs still work", async 
   await page.goBack();
   await settled(page, "/explore");
 });
+
+test("a chosen category's light gives way to the You light, and comes back after a nudge", async ({ page }) => {
+  await page.goto("/explore?category=geography");
+  const lit = page.locator("[data-light=geography][data-on]");
+  await expect(lit).toHaveCount(1);
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", x?: number) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: x === undefined ? [] : [{ x, y: 420 }] });
+  await touch("touchStart", 350);
+  for (let x = 340; x >= 290; x -= 10) await touch("touchMove", x);
+  await expect(page.locator('[data-pane="/profile"]')).toHaveCount(1);
+  await expect(lit).toHaveCount(0);
+  await page.waitForTimeout(150);
+  await touch("touchEnd");
+  await expect(page.locator("[data-pane]")).toHaveCount(0);
+  await expect(lit).toHaveCount(1);
+  await swipe(page, -260);
+  await settled(page, "/profile");
+  await expect(page.locator("[data-light][data-on]")).toHaveCount(0);
+});

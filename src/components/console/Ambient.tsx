@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { glowSrc } from "./Poster";
-import { useAmbientGame } from "./ambient";
+import { lightOf, useAmbientGame } from "./ambient";
 import s from "./Ambient.module.css";
 
 /**
  * The fixed backdrop. Two layers so a change of game cross-fades. Each shows the poster's tiny "glow"
  * picture, scaled up and blurred: a soft wash that costs the phone next to nothing.
+ * On Games the layer is instead the chosen category's own light (useAmbientLight).
  */
 export function Ambient() {
   const game = useAmbientGame();
@@ -26,12 +27,19 @@ export function Ambient() {
     <div className={s.ambient} aria-hidden>
       <div className={s.base} />
       <div className={s.you} />
-      {layers.map((id, i) => (
-        <div key={i} className={s.layer} data-on={(i === top && !!id) || undefined}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- a tiny static picture used as a blurred light */}
-          {id && <img src={glowSrc(id)} alt="" decoding="async" draggable={false} onError={(e) => (e.currentTarget.style.display = "none")} />}
-        </div>
-      ))}
+      {layers.map((id, i) => {
+        const light = id ? lightOf(id) : null;
+        return (
+          <div key={i} className={s.layer} data-on={(i === top && !!id) || undefined} data-light={light ? id!.slice(6) : undefined}>
+            {light ? (
+              <div className={s.light} style={{ ["--la" as string]: light[0], ["--lb" as string]: light[1] }} />
+            ) : (
+              /* eslint-disable-next-line @next/next/no-img-element -- a tiny static picture used as a blurred light */
+              id && <img src={glowSrc(id)} alt="" decoding="async" draggable={false} onError={(e) => (e.currentTarget.style.display = "none")} />
+            )}
+          </div>
+        );
+      })}
       <div className={s.shade} />
     </div>
   );

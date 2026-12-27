@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { useShownPath } from "@/components/swipe/pager-store";
 import { useLeague } from "@/platform/useSocial";
+import { useAmbient } from "./ambient";
 import s from "./YouTabs.module.css";
 
 const TABS = [
@@ -29,6 +30,8 @@ const LEAGUE_LIGHT: readonly (readonly [string, string])[] = [
 
 export function YouTabs() {
   const path = useShownPath();
+  // No game or category in focus here: swiped in from Games, the You light takes over from the category's.
+  useAmbient(null);
   const tier = useLeague()?.tier;
   useEffect(() => {
     if (tier === undefined) return;
