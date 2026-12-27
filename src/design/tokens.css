@@ -141,6 +141,8 @@
   --page: #07080c;                      /* under the ambient light */
   --glass: rgba(255, 255, 255, 0.08);
   --glass-2: rgba(255, 255, 255, 0.13);
+  /* White glass as a one-pixel picture: browsers that force dark pages blacken a see-through white colour, but leave pictures alone. */
+  --film: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4//+/CgAJIAMiotIfFQAAAABJRU5ErkJggg==");
   --glass-dark: rgba(14, 15, 22, 0.72);
   --glass-line: rgba(255, 255, 255, 0.15);
   --glass-blur: blur(26px) saturate(1.4);

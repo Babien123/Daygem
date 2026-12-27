@@ -25,6 +25,8 @@ import s from "@/app/leagues/leagues.module.css";
 
 type Tab = "group" | "friends";
 
+const places = (n: number) => `${n} ${n === 1 ? "place" : "places"}`;
+
 function useEndsIn(end: (now: Date) => Date) {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
@@ -93,7 +95,7 @@ function Group() {
   return (
     <>
       <LeagueMoveNotice />
-      <section className={s.summary} data-zone={zone} data-testid="league-summary">
+      <section className={`${s.summary} glint`} data-zone={zone} data-testid="league-summary">
         <div className={s.tierBadge}>
           <GemIcon gem={GEMS[league.tier]!} size={52} />
           <div>
@@ -126,8 +128,8 @@ function Group() {
               : zone === "down"
                 ? league.tier === 0
                   ? "Bottom of the group. Quartz is the first tier, so you can't drop lower."
-                  : `Relegation zone: climb ${you.rank - (GROUP_SIZE - MOVE_ZONE)} places to stay in ${TIERS[league.tier]}.`
-                : `Safe. ${you.rank - MOVE_ZONE} places from promotion.`}
+                  : `Relegation zone: climb ${places(you.rank - (GROUP_SIZE - MOVE_ZONE))} to stay in ${TIERS[league.tier]}.`
+                : `Safe. ${places(you.rank - MOVE_ZONE)} from promotion.`}
           {last && last.moved !== "idle" && (
             <span className={s.lastWeek}>
               {" "}

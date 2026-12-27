@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LeagueLight } from "@/components/console/YouTabs";
 import { canonical } from "@/platform/seo";
 import Link from "next/link";
 import { SITE } from "@/platform/config";
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="page">
+    <div className="page you">
+      <LeagueLight />
       <article className={s.doc}>
         <div className="eyebrow">Your data</div>
         <h1 className={s.title}>Privacy</h1>

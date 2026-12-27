@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LeagueLight } from "@/components/console/YouTabs";
 import { canonical } from "@/platform/seo";
 import { ArchiveView } from "@/views/ArchiveView";
 
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
 
 export default function ArchivePage() {
   return (
-    <div className="page">
+    <div className="page you">
+      <LeagueLight />
       <ArchiveView />
     </div>
   );

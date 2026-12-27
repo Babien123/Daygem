@@ -13,6 +13,9 @@ import { fmt } from "@/platform/share";
 import { dateKeyForPuzzle, themeFor } from "@/platform/theme";
 import s from "./ArchiveView.module.css";
 
+/** The days take turns through the colours, so a long list is easy to find your way in. */
+const HUES = ["violet", "blue", "teal", "pink"] as const;
+
 /**
  * Every earlier Daily Set. Each puzzle can be replayed as a ghost duel against that day's best
  * run; replays never change the score you got on the day.
@@ -36,12 +39,12 @@ export function ArchiveView() {
         <EmptyState title="The archive starts tomorrow" body="Today's set is the first one. From tomorrow, every earlier Daily Set shows up here." action={<Button href="/daily">Play today&apos;s set</Button>} />
       ) : (
         <ol className={s.days} data-testid="archive">
-          {days.map(({ puzzle, games }) => {
+          {days.map(({ puzzle, games }, n) => {
             const theme = themeFor(puzzle);
             const mine = games.map((g) => dailyResult(results, puzzle, g));
             const played = mine.filter(Boolean).length;
             return (
-              <li key={puzzle} className={s.day} data-testid={`archive-${puzzle}`}>
+              <li key={puzzle} className={s.day} data-hue={HUES[n % HUES.length]} data-testid={`archive-${puzzle}`}>
                 <div className={s.dayHead}>
                   <span className={`${s.no} num`}>No. {puzzle}</span>
                   <span className={s.date}>{new Date(`${dateKeyForPuzzle(puzzle)}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" })}</span>

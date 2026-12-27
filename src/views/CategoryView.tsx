@@ -41,7 +41,7 @@ export function CategoryView({ id }: { id: string }) {
   const mid = (fan.length - 1) / 2;
 
   return (
-    <div className="page" style={{ ["--tint" as string]: `var(--cat-${cat.id})` }}>
+    <div className="page bright" style={{ ["--tint" as string]: `var(--cat-${cat.id})` }}>
       <section className={s.hero} data-testid="category-hero">
         <div className={s.copy}>
           <Link href="/explore" className={s.back}>

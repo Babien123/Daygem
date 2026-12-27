@@ -17,3 +17,6 @@
 .links { display: flex; gap: var(--space-4); margin-left: auto; }
 .links a { color: var(--text-3); text-decoration: none; font-size: var(--text-sm); }
 .links a:hover { color: var(--text-1); }
+
+/* On the lit pages the greys would drown in the colour. */
+:global(html:has(.you)) .inner, :global(html:has(.you)) .links a, :global(html:has(.you)) .brand { color: rgba(255, 255, 255, 0.95); }

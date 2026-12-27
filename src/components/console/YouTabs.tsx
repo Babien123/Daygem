@@ -13,35 +13,47 @@ const TABS = [
   { href: "/leaderboards", label: "Ranks" },
 ] as const;
 
-/** Everything about you lives under the You tab: your profile, your league and the leaderboards. */
 /**
  * The light behind the You pages takes its colours from your league (Quartz first, Diamond last), so
- * moving up a tier changes the whole room. Two colours per tier; the Ambient backdrop reads them.
+ * moving up a tier changes the whole room. Two colours per tier and the mid tone under them; the Ambient backdrop
+ * reads them, and the panels' hues (globals.css) follow html[data-league].
  */
-const LEAGUE_LIGHT: readonly (readonly [string, string])[] = [
-  ["150, 96, 255", "40, 180, 235"], // Quartz: violet and ice
-  ["255, 150, 40", "255, 80, 130"], // Topaz: amber and rose
-  ["190, 70, 255", "255, 70, 190"], // Amethyst: purple and magenta
-  ["20, 200, 130", "40, 170, 235"], // Emerald: green and teal
-  ["50, 110, 255", "70, 220, 255"], // Sapphire: deep blue and cyan
-  ["255, 50, 90", "255, 140, 60"], // Ruby: red and ember
-  ["120, 230, 255", "200, 170, 255"], // Diamond: ice and lilac
+const LEAGUE_LIGHT: readonly (readonly [string, string, string])[] = [
+  ["150, 96, 255", "40, 160, 235", "#4a2cb4"], // Quartz: violet and ice
+  ["245, 140, 40", "235, 70, 120", "#a83a3c"], // Topaz: amber and rose
+  ["180, 70, 245", "240, 70, 180", "#7a2ab0"], // Amethyst: purple and magenta
+  ["20, 180, 120", "36, 150, 215", "#0f6f74"], // Emerald: green and teal
+  ["50, 110, 255", "50, 190, 235", "#2350c4"], // Sapphire: deep blue and cyan
+  ["240, 50, 90", "245, 130, 60", "#a82850"], // Ruby: red and ember
+  ["70, 185, 235", "160, 130, 250", "#3a68c0"], // Diamond: ice and lilac
 ];
 
-export function YouTabs() {
-  const path = useShownPath();
+export function useLeagueLight() {
   // No game or category in focus here: swiped in from Games, the You light takes over from the category's.
   useAmbient(null);
   const tier = useLeague()?.tier;
   useEffect(() => {
     if (tier === undefined) return;
-    const [a, b] = LEAGUE_LIGHT[tier] ?? LEAGUE_LIGHT[0]!;
+    const [a, b, floor] = LEAGUE_LIGHT[tier] ?? LEAGUE_LIGHT[0]!;
     const root = document.documentElement;
     root.style.setProperty("--you-a", a);
     root.style.setProperty("--you-b", b);
+    root.style.setProperty("--you-floor", floor);
     root.dataset.league = String(tier);
     // Left in place when the page goes: only the You light uses them, and it is still fading out then.
   }, [tier]);
+}
+
+/** The league light for a page without the You tabs (archive, weekly report, daily, privacy). */
+export function LeagueLight() {
+  useLeagueLight();
+  return null;
+}
+
+/** Everything about you lives under the You tab: your profile, your league and the leaderboards. */
+export function YouTabs() {
+  const path = useShownPath();
+  useLeagueLight();
   return (
     <nav className={s.tabs} aria-label="You" data-testid="you-tabs">
       {TABS.map((t) => (

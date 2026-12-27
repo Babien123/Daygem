@@ -59,7 +59,7 @@ export function StayCard({ nudge = false }: { nudge?: boolean }) {
   const phone = isIos(device) || isAndroid(device);
 
   return (
-    <section className={s.card} aria-labelledby="stay-title" data-testid="stay-card">
+    <section className={s.card} data-hue="pink" aria-labelledby="stay-title" data-testid="stay-card">
       <div className={s.head}>
         <h2 id="stay-title" className={s.title}>
           Never miss a day

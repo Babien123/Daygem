@@ -332,7 +332,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
 
   // Intro
   return (
-    <div className={s.intro}>
+    <div className={`${s.intro} bright`}>
       <Link href={back} className={s.introBack} aria-label={mode === "practice" ? "All games" : "Back to today"}>
         <CIcon name="back" size={22} />
       </Link>
