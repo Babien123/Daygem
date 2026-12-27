@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { useShownPath } from "@/components/swipe/pager-store";
 import { useLeague } from "@/platform/useSocial";
+import { useAmbient } from "./ambient";
 import s from "./YouTabs.module.css";
 
 const TABS = [
@@ -28,7 +29,9 @@ const LEAGUE_LIGHT: readonly (readonly [string, string])[] = [
 ];
 
 export function YouTabs() {
-  const path = usePathname();
+  const path = useShownPath();
+  // No game or category in focus here: swiped in from Games, the You light takes over from the category's.
+  useAmbient(null);
   const tier = useLeague()?.tier;
   useEffect(() => {
     if (tier === undefined) return;
@@ -37,11 +40,7 @@ export function YouTabs() {
     root.style.setProperty("--you-a", a);
     root.style.setProperty("--you-b", b);
     root.dataset.league = String(tier);
-    return () => {
-      root.style.removeProperty("--you-a");
-      root.style.removeProperty("--you-b");
-      delete root.dataset.league;
-    };
+    // Left in place when the page goes: only the You light uses them, and it is still fading out then.
   }, [tier]);
   return (
     <nav className={s.tabs} aria-label="You" data-testid="you-tabs">
