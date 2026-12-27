@@ -31,10 +31,11 @@ import { PbFlash } from "./PbFlash";
 import { PerfectFlash } from "./PerfectFlash";
 import { FavoriteButton } from "./FavoriteButton";
 import { CatchUpCard } from "./CatchUpCard";
+import { BoardPeek } from "./BoardPeek";
 import { GameBoard } from "./GameBoard";
 import { Results } from "./Results";
 import { SoundToggle } from "./SoundToggle";
-import { recordPlay, syncFinish, syncStart } from "@/platform/server-sync";
+import { type BoardData, recordPlay, SERVER_SYNC, syncFinish, syncStart } from "@/platform/server-sync";
 import s from "./GameRunner.module.css";
 
 /**
@@ -152,6 +153,9 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
   // Your place on today's board, once you have a score there: said instead of the bare score.
   const placeToday = useDayRanks(today?.puzzle, existing ? [game.id] : [])[game.id];
   const ready = !!today;
+  // The leaderboard further down the start screen, summed up under Play on phones.
+  const [board, setBoard] = useState<BoardData | null | "loading">("loading");
+  const boardPanel = useRef<HTMLDivElement>(null);
   // Running score for the ghost bar, and over time for duel replays.
   const [live, setLive] = useState(0);
   const samples = useRef<[number, number][]>([]);
@@ -331,113 +335,122 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
   }
 
   // Intro
+  const hasChoices = mode === "ghost" || !!(levels || themes) && mode === "practice";
   return (
     <div className={`${s.intro} bright`}>
       <Link href={back} className={s.introBack} aria-label={mode === "practice" ? "All games" : "Back to today"}>
         <CIcon name="back" size={22} />
       </Link>
-      <div className={s.introPoster} aria-hidden>
-        <TiltPoster id={game.id} />
-      </div>
-      <div className={s.introMain}>
-        <div className={s.introHead}>
-          <div className={s.introKicker}>
-            {cat.label} · ~{Math.max(1, Math.round(game.durationSec / 60))} min
-          </div>
-          <h1 className={s.introTitle}>{game.title}</h1>
-          <p className={s.introTag}>{game.tagline}</p>
-          <div className={s.introBadges}>
-            <ModeBadge mode={mode} rescue={!!rescue} puzzle={mode === "ghost" ? ghostPuzzle : today?.puzzle} />
-            <FavoriteButton gameId={game.id} title={game.title} placement="intro" />
+      <div className={s.introTop} data-choices={hasChoices || undefined}>
+        <div className={s.introStage}>
+          <div className={s.introPoster} aria-hidden>
+            <TiltPoster id={game.id} />
           </div>
         </div>
-
-        {mode === "ghost" && !rescue && (
-          <div className={s.ghostCard} data-testid="ghost-intro">
-            <span className={s.ghostIcon}>
-              <GhostIcon size={22} />
-            </span>
-            <div>
-              <div className={s.ghostTitle}>Ghost duel · {fmtDay(ghostPuzzle!)}&apos;s puzzle</div>
-              {ghost ? (
-                <p>
-                  You race <b>{ghost.kind === "you" ? "your own run" : ghost.name}</b>
-                  {ghost.kind === "rival" ? " (practice rival)" : ghost.kind === "friend" ? " (friend)" : ""}, the best score on this puzzle: <b className="num">{fmt(ghost.score)}</b>. Their pace shows above the game.
-                </p>
-              ) : (
-                <p>Nobody played this puzzle, so there is no ghost to race. It still plays as practice.</p>
-              )}
+        <div className={s.introMain}>
+          <div className={s.introHead}>
+            <div className={s.introKicker}>
+              {cat.label} · ~{Math.max(1, Math.round(game.durationSec / 60))} min
+            </div>
+            <h1 className={s.introTitle}>{game.title}</h1>
+            <p className={s.introTag}>{game.tagline}</p>
+            <div className={s.introBadges}>
+              <ModeBadge mode={mode} rescue={!!rescue} puzzle={mode === "ghost" ? ghostPuzzle : today?.puzzle} />
+              <FavoriteButton gameId={game.id} title={game.title} placement="intro" />
             </div>
           </div>
-        )}
 
-        {existing && (
-          <p className={s.already} data-testid="best-today">
-            {placeToday ? (
-              <>
-                <b className={s.placeNo} data-lead={placeToday.rank === 1 || undefined}>#{placeToday.rank}</b> today <i>·</i> <strong className="num">{fmt(existing.score)}</strong>
-              </>
-            ) : (
-              <>
-                Your best today: <strong className="num">{fmt(existing.score)}</strong>
-              </>
-            )}
-          </p>
-        )}
-        {mode === "practice" && themes && (
-          <div className={s.themes} role="radiogroup" aria-label="Theme" data-testid="theme-picker">
-            <span className={s.themesTitle}>
-              Theme<span className={s.themeBlurb}> · {themes.find((t) => t.id === theme)?.blurb ?? ""}</span>
-            </span>
-            <div className={s.themeGrid}>
-              {themes.map((t) => (
-                <button key={t.id} type="button" role="radio" aria-checked={t.id === theme} title={t.blurb} className={s.themeBtn} data-on={t.id === theme || undefined} data-played={playedThemes.has(t.id) || undefined} data-theme={t.id} onClick={() => chooseTheme(t.id)}>
-                  {t.label}
-                  {playedThemes.has(t.id) && <span className={s.themeTick} aria-label="played"> ✓</span>}
+          {mode === "ghost" && !rescue && (
+            <div className={s.ghostCard} data-testid="ghost-intro">
+              <span className={s.ghostIcon}>
+                <GhostIcon size={22} />
+              </span>
+              <div>
+                <div className={s.ghostTitle}>Ghost duel · {fmtDay(ghostPuzzle!)}&apos;s puzzle</div>
+                {ghost ? (
+                  <p>
+                    You race <b>{ghost.kind === "you" ? "your own run" : ghost.name}</b>
+                    {ghost.kind === "rival" ? " (practice rival)" : ghost.kind === "friend" ? " (friend)" : ""}, the best score on this puzzle: <b className="num">{fmt(ghost.score)}</b>. Their pace shows above the game.
+                  </p>
+                ) : (
+                  <p>Nobody played this puzzle, so there is no ghost to race. It still plays as practice.</p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {existing && (
+            <p className={s.already} data-testid="best-today">
+              {placeToday ? (
+                <>
+                  <b className={s.placeNo} data-lead={placeToday.rank === 1 || undefined}>#{placeToday.rank}</b> today <i>·</i> <strong className="num">{fmt(existing.score)}</strong>
+                </>
+              ) : (
+                <>
+                  Your best today: <strong className="num">{fmt(existing.score)}</strong>
+                </>
+              )}
+            </p>
+          )}
+          {mode === "practice" && themes && (
+            <div className={s.themes} role="radiogroup" aria-label="Theme" data-testid="theme-picker">
+              <span className={s.themesTitle}>
+                Theme<span className={s.themeBlurb}> · {themes.find((t) => t.id === theme)?.blurb ?? ""}</span>
+              </span>
+              <div className={s.themeGrid}>
+                {themes.map((t) => (
+                  <button key={t.id} type="button" role="radio" aria-checked={t.id === theme} title={t.blurb} className={s.themeBtn} data-on={t.id === theme || undefined} data-played={playedThemes.has(t.id) || undefined} data-theme={t.id} onClick={() => chooseTheme(t.id)}>
+                    {t.label}
+                    {playedThemes.has(t.id) && <span className={s.themeTick} aria-label="played"> ✓</span>}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {mode === "practice" && levels && (
+            <div className={s.levels} role="radiogroup" aria-label="Difficulty" data-testid="difficulty">
+              {levels.map((l) => (
+                <button key={l.id} type="button" role="radio" aria-checked={l.id === difficulty} className={s.level} data-on={l.id === difficulty || undefined} onClick={() => chooseDifficulty(l.id)}>
+                  <span className={s.levelName}>
+                    <DiffPips id={l.id} />
+                    {l.label}
+                  </span>
+                  <span className={s.levelBlurb}>{l.blurb}</span>
                 </button>
               ))}
+              <p className={s.levelNote} aria-hidden>
+                {levels.find((l) => l.id === difficulty)?.blurb}
+              </p>
             </div>
-          </div>
-        )}
-        {mode === "practice" && levels && (
-          <div className={s.levels} role="radiogroup" aria-label="Difficulty" data-testid="difficulty">
-            {levels.map((l) => (
-              <button key={l.id} type="button" role="radio" aria-checked={l.id === difficulty} className={s.level} data-on={l.id === difficulty || undefined} onClick={() => chooseDifficulty(l.id)}>
-                <span className={s.levelName}>
-                  <DiffPips id={l.id} />
-                  {l.label}
-                </span>
-                <span className={s.levelBlurb}>{l.blurb}</span>
-              </button>
-            ))}
-          </div>
-        )}
-        <div className={s.actions}>
-          <Button variant="primary" size="lg" disabled={!ready} onClick={begin} autoFocus className={s.startBtn}>
-            <span className={s.startGo} aria-hidden>
-              <CIcon name="play" size={18} />
+          )}
+          <div className={s.actions}>
+            <Button variant="primary" size="lg" disabled={!ready} onClick={begin} autoFocus className={s.startBtn}>
+              <span className={s.startGo} aria-hidden>
+                <CIcon name="play" size={18} />
+              </span>
+              <span className={s.startText}>{mode === "daily" ? (existing ? "Play again" : "Play daily challenge") : rescue ? (rescue.kind === "lost" ? "Save my streak" : "Get my freeze back") : mode === "ghost" ? "Start the duel" : "Play"}</span>
+            </Button>
+            <span className={s.note}>
+              {mode === "daily"
+                ? existing
+                  ? "New puzzles every time. Only a better score changes your place."
+                  : "Play as often as you like. Your best score goes on the leaderboard."
+                : rescue
+                  ? "Any score counts. It doesn't change any leaderboard."
+                  : mode === "ghost"
+                  ? "Duels never change your daily score. Rematch as often as you like."
+                  : `New puzzles every time. Your best score goes on the leaderboard.${levels || themes ? " Each choice above has its own." : ""}`}
             </span>
-            <span className={s.startText}>{mode === "daily" ? (existing ? "Play again" : "Play daily challenge") : rescue ? (rescue.kind === "lost" ? "Save my streak" : "Get my freeze back") : mode === "ghost" ? "Start the duel" : "Play"}</span>
-          </Button>
-          <span className={s.note}>
-            {mode === "daily"
-              ? existing
-                ? "New puzzles every time. Only a better score changes your place."
-                : "Play as often as you like. Your best score goes on the leaderboard."
-              : rescue
-                ? "Any score counts. It doesn't change any leaderboard."
-                : mode === "ghost"
-                ? "Duels never change your daily score. Rematch as often as you like."
-                : `New puzzles every time. Your best score goes on the leaderboard.${levels || themes ? " Each choice above has its own." : ""}`}
-          </span>
+          </div>
+          {mode !== "ghost" && SERVER_SYNC && <BoardPeek data={board} showYou={!existing} onOpen={() => boardPanel.current?.scrollIntoView({ behavior: "smooth", block: "start" })} />}
         </div>
       </div>
       {rescue && <CatchUpCard rescue={rescue} gameId={game.id} />}
 
       <div className={s.introMore}>
         {mode !== "ghost" && today && (
-          <div className={s.introPanel}>
-            <GameBoard gameId={game.id} puzzle={today.puzzle} variant={variantOf(game, { difficulty: effDifficulty, theme: storedTheme }) ?? ""} compact />
+          <div ref={boardPanel} className={`${s.introPanel} ${s.boardPanel}`}>
+            <GameBoard gameId={game.id} puzzle={today.puzzle} variant={variantOf(game, { difficulty: effDifficulty, theme: storedTheme }) ?? ""} compact onData={setBoard} />
           </div>
         )}
         <section className={`${s.howWrap} ${s.introPanel}`} aria-labelledby="how-title">

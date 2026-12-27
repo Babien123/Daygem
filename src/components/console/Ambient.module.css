@@ -59,7 +59,7 @@
 
 /* A category's page and a game's start screen: the cover's colours reach all the way down. (Home keeps its own shade.) */
 :global(html:has(.bright)) .shade { background: linear-gradient(180deg, rgba(6, 7, 11, 0.06), rgba(6, 7, 11, 0.3)); }
-:global(html:has(.bright)) .layer img { filter: blur(42px) saturate(1.35) brightness(1.3); }
-@media (min-width: 761px) { :global(html:has(.bright)) .layer img { filter: blur(110px) saturate(1.3) brightness(1.3); } }
+:global(html:has(.bright)) .layer img { filter: blur(42px) saturate(1.35) brightness(1.12); }
+@media (min-width: 761px) { :global(html:has(.bright)) .layer img { filter: blur(110px) saturate(1.3) brightness(1.12); } }
 /* While you play, the room is dim: games are drawn for a dark ground. */
 :global(html[data-playing]) .base { background: radial-gradient(80% 60% at 16% 0%, rgba(124, 84, 255, 0.72), transparent 72%), radial-gradient(70% 55% at 100% 18%, rgba(28, 150, 190, 0.5), transparent 72%), radial-gradient(90% 60% at 50% 105%, rgba(214, 64, 150, 0.36), transparent 72%), linear-gradient(180deg, #1b1440, #120f2a 60%, #0c0b1a); }
