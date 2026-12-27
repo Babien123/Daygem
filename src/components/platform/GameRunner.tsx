@@ -5,10 +5,11 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { LightFace, lightHost, PlayMark } from "@/components/console/LightFace";
+import { CategoryPicture, categoryPaint } from "@/components/ui/CategoryPicture";
 import { CIcon } from "@/components/console/icons";
 import { TiltPoster } from "@/components/console/TiltPoster";
 import { useDayRanks } from "@/platform/day-ranks";
-import { useAmbient } from "@/components/console/ambient";
+import { useAmbient, useBright } from "@/components/console/ambient";
 import { GhostIcon } from "@/components/ui/Glyphs";
 import { Icon } from "@/components/ui/Icon";
 import { LiveScoreContext } from "@/games/kit/live";
@@ -263,6 +264,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
 
   // The game's own light behind its start screen and its result; dark while you play.
   useAmbient(phase.name === "intro" || phase.name === "results" ? game.id : null);
+  useBright(phase.name === "intro");
 
   // Phones: the site's own top bar steps aside while a game is being played, so the board gets the
   // whole screen (the game's bar has the way out and the sound button).
@@ -338,7 +340,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
   // Intro
   const hasChoices = mode === "ghost" || !!(levels || themes) && mode === "practice";
   return (
-    <div className={s.intro}>
+    <div className={s.intro} style={categoryPaint(game.category)}>
       <Link href={back} className={s.introBack} aria-label={mode === "practice" ? "All games" : "Back to today"}>
         <CIcon name="back" size={22} />
       </Link>
@@ -350,7 +352,8 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
         </div>
         <div className={s.introMain}>
           <div className={s.introHead}>
-            <div className={s.introKicker}>
+            <div className={s.introKicker} data-testid="intro-category">
+              <CategoryPicture id={game.category} size={26} />
               {cat.label} · ~{Math.max(1, Math.round(game.durationSec / 60))} min
             </div>
             <h1 className={s.introTitle}>{game.title}</h1>

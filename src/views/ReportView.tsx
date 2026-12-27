@@ -60,7 +60,7 @@ export function ReportView({ week }: { week?: number }) {
       </header>
 
       <div className={s.tiles}>
-        <div className={s.tile}>
+        <div className={s.tile} data-hue="violet">
           <span className="eyebrow">Days played</span>
           <b className="num">
             {r.daysPlayed}
@@ -68,19 +68,19 @@ export function ReportView({ week }: { week?: number }) {
           </b>
           <span className={s.sub}>{r.gamesPlayed} daily games</span>
         </div>
-        <div className={s.tile}>
+        <div className={s.tile} data-hue="blue">
           <span className="eyebrow">Week total</span>
           <b className="num">{fmt(r.total)}</b>
           <span className={s.sub}>{r.personalBests ? `${r.personalBests} personal ${r.personalBests === 1 ? "best" : "bests"}` : "no new personal bests"}</span>
         </div>
-        <div className={s.tile}>
+        <div className={s.tile} data-hue="ember">
           <span className="eyebrow">Streak</span>
           <b className="num">
             <StreakFlame streak={r.streak} size={24} /> {r.streak}
           </b>
           <span className={s.sub}>at the end of the week</span>
         </div>
-        <Link href="/leagues" className={s.tile} data-testid="report-league">
+        <Link href="/leagues" className={s.tile} data-hue="pink" data-testid="report-league">
           <span className="eyebrow">League</span>
           <b className="num">{r.league ? `#${r.league.rank}` : "–"}</b>
           <span className={s.sub}>
@@ -92,7 +92,7 @@ export function ReportView({ week }: { week?: number }) {
       </div>
 
       <div className={s.cols}>
-        <section className={s.card}>
+        <section className={s.card} data-hue="violet">
           <h2 className={s.h2}>Highlights</h2>
           <ul className={s.list}>
             {r.bestDay ? (
@@ -126,7 +126,7 @@ export function ReportView({ week }: { week?: number }) {
             )}
           </ul>
         </section>
-        <section className={s.card}>
+        <section className={s.card} data-hue="teal">
           <h2 className={s.h2}>Your categories this week</h2>
           {r.categories.length ? (
             <ul className={s.bars}>

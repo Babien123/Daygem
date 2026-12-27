@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LeagueLight } from "@/components/console/YouTabs";
 import { canonical } from "@/platform/seo";
 import { DailyBreakdown } from "@/components/platform/DailyBreakdown";
 import { GhostDuels } from "@/components/platform/GhostDuels";
@@ -17,7 +18,8 @@ export const metadata: Metadata = {
 
 export default function DailyPage() {
   return (
-    <div className="page">
+    <div className="page you">
+      <LeagueLight />
       <TodayPanel />
       <div className={s.lower}>
         <section>

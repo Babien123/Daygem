@@ -35,10 +35,15 @@ test("Explore lights the chosen category up where it stands: nothing in the row 
   const chosen = nav.locator("a").nth(at);
   await expect(chosen).toContainText("Strategy");
   await expect(chosen).toHaveAttribute("aria-current", "page");
-  // Lit in its own colour, never white or grey: the light layer is on, and only on the chosen one.
+  // The gold ring is on, and only on the chosen one.
   const light = (i: number) => nav.locator("a").nth(i).evaluate((el) => getComputedStyle(el, "::before").opacity);
   await expect.poll(() => light(at)).toBe("1");
   expect(await light(at - 1)).toBe("0");
+  // Every tile has its picture, and a tap draws no blue box over it.
+  const pics = nav.locator("a img");
+  expect(await pics.count()).toBe(await nav.locator("a").count());
+  expect(await pics.evaluateAll((els) => els.every((e) => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  expect(await chosen.evaluate((el) => getComputedStyle(el).getPropertyValue("-webkit-tap-highlight-color"))).toBe("rgba(0, 0, 0, 0)");
   // The backdrop takes the category's light, and lets go of it on Trending.
   await expect(page.locator("[data-light=strategy][data-on]")).toHaveCount(1);
   await page.getByTestId("chip-trending").click();
@@ -79,4 +84,12 @@ test("volume menu remembers its level and shows in games", async ({ page }) => {
   await page.reload();
   await expect(page.getByTestId("sound-toggle")).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByTestId("sound-toggle")).toHaveAttribute("data-level", "off");
+});
+
+test("a game's start screen wears its category's tag and picture", async ({ page }) => {
+  await page.goto("/play/echo?mode=practice");
+  const tag = page.getByTestId("intro-category");
+  await expect(tag).toContainText("Memory");
+  await expect(tag.locator("img")).toHaveJSProperty("complete", true);
+  await expect(page.getByRole("button", { name: "Play", exact: true })).toBeInViewport({ ratio: 1 });
 });

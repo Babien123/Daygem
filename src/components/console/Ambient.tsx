@@ -2,12 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { washSrc } from "./Poster";
-import { usePathname } from "next/navigation";
-import { lightOf, useAmbientGame, useLitPane } from "./ambient";
+import { lightOf, useAmbientGame, useLit } from "./ambient";
 import s from "./Ambient.module.css";
-
-/** The pages lit in your league's colours. */
-const YOU_PAGES = ["/profile", "/leagues", "/leaderboards"];
 
 /**
  * The fixed backdrop. Two layers so a change of game cross-fades. Each shows the poster's tiny "wash"
@@ -16,10 +12,7 @@ const YOU_PAGES = ["/profile", "/leagues", "/leaderboards"];
  */
 export function Ambient() {
   const game = useAmbientGame();
-  // The page on screen: the one being swiped in, or the one in the address bar.
-  const page = useLitPane();
-  const path = usePathname();
-  const you = YOU_PAGES.includes(page ?? path) || undefined;
+  const lit = useLit();
   // Which layer is on top travels with the layers, so a change is one pure state update.
   const [{ layers, top }, setState] = useState<{ layers: [string | null, string | null]; top: 0 | 1 }>({ layers: [null, null], top: 0 });
   useEffect(() => {
@@ -34,7 +27,7 @@ export function Ambient() {
   return (
     <div className={s.ambient} aria-hidden>
       <div className={s.base} />
-      <div className={s.you} data-on={you} />
+      <div className={s.you} data-on={lit === "you" || undefined} />
       {layers.map((id, i) => {
         const light = id ? lightOf(id) : null;
         return (
@@ -48,7 +41,7 @@ export function Ambient() {
           </div>
         );
       })}
-      <div className={s.shade} data-you={you} />
+      <div className={s.shade} data-lit={lit} />
     </div>
   );
 }

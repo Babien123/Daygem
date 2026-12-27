@@ -1,8 +1,8 @@
-.wrap { display: grid; grid-template-columns: minmax(240px, 360px) 1fr; gap: var(--space-5); align-items: center; padding: var(--space-5); border-radius: var(--radius-lg); border: 1px solid var(--line-1); background: var(--surface-1); }
+.wrap { display: grid; grid-template-columns: minmax(240px, 360px) 1fr; gap: var(--space-5); align-items: center; padding: var(--space-5); border-radius: var(--radius-lg); border: 1px solid var(--line-1); background: var(--panel, var(--surface-1)); box-shadow: var(--panel-shadow); }
 .chart { width: 100%; height: auto; overflow: visible; }
 .ring { fill: none; stroke: var(--line-1); stroke-width: 1; }
 .spoke { stroke: var(--line-1); stroke-width: 1; }
-.shape { fill: color-mix(in oklab, var(--accent) 22%, transparent); stroke: var(--accent-strong); stroke-width: 2; stroke-linejoin: round; animation: grow 800ms var(--ease-out) both; transform-origin: 160px 160px; }
+.shape { fill: var(--radar-fill, color-mix(in oklab, var(--accent) 22%, transparent)); stroke: var(--radar-line, var(--accent-strong)); stroke-width: 2; stroke-linejoin: round; animation: grow 800ms var(--ease-out) both; transform-origin: 160px 160px; }
 .dot { stroke: var(--surface-1); stroke-width: 1.5; }
 .label { fill: var(--text-2); font-size: 11px; font-family: var(--font-sans, sans-serif); }
 .label[data-off] { fill: var(--text-3); opacity: 0.6; }

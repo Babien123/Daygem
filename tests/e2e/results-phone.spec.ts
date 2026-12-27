@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { goToASimpleDailyDay, playSimpleDaily } from "./simple-daily";
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -55,3 +56,19 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 640 }, { 
     expect(box.y + box.height).toBeLessThanOrEqual(size.height - 20);
   });
 }
+
+test("phone results after a daily: the next daily stays in reach from the top of the page to the bottom", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  await page.setViewportSize({ width: 360, height: 640 });
+  const { game } = await goToASimpleDailyDay(page);
+  await playSimpleDaily(page, game);
+  const next = page.getByTestId("next-daily");
+  await expect(next).toContainText("Next daily · 2 of 3");
+  for (const at of [0, 0.5, 1]) {
+    await page.evaluate((f) => window.scrollTo({ top: f * document.documentElement.scrollHeight, behavior: "instant" }), at);
+    await expect(next).toBeInViewport({ ratio: 1 });
+  }
+  await next.click();
+  await expect(page).toHaveURL(/\/play\/[a-z-]+\?mode=daily/);
+  await expect(page).not.toHaveURL(new RegExp(`/play/${game}\\?`));
+});
