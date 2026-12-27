@@ -5,6 +5,9 @@
 .row[data-zone]::before { content: ""; position: absolute; left: 0; top: 5px; bottom: 5px; width: 4px; border-radius: 0 2px 2px 0; }
 .row[data-zone="up"]::before { background: var(--success); }
 .row[data-zone="down"]::before { background: var(--danger); }
+/* Who moves up is green, who moves down is red. */
+.row[data-zone="up"]:not(.head, [data-you]) { background: linear-gradient(90deg, #0d8259, transparent 66%); }
+.row[data-zone="down"]:not(.head, [data-you]) { background: linear-gradient(90deg, #c02a4c, transparent 66%); }
 .row[data-you] { background: var(--hot, linear-gradient(90deg, var(--glass-2), transparent 80%)); box-shadow: inset 0 0 0 1.5px var(--hot-line, transparent); }
 .row[data-you] .name { color: var(--text-1); font-weight: 700; }
 .rank { color: var(--text-3); text-align: center; }
@@ -36,7 +39,7 @@
 .style[data-style="rising"] { color: var(--success); }
 .style[data-style="specialist"] { color: #a6cbff; }
 .style[data-style="nightowl"] { color: #d0c0ff; }
-@media (max-width: 640px) { .row .style { display: none; } }
+@media (max-width: 640px), (min-width: 861px) and (max-width: 1199px) { .row .style { display: none; } }
 .card { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line-1); background: var(--surface-2); animation: cardIn 180ms ease-out; position: sticky; left: 0; max-width: min(100vw - 32px, 640px); }
 .cardText { display: grid; gap: 4px; justify-items: start; font-size: var(--text-sm); color: var(--text-2); }
 .cardText b { color: var(--text-1); font-size: var(--text-md, 15px); }
@@ -58,11 +61,16 @@
   .day { font-size: 13px; }
   .total { font-family: var(--font-sans); font-size: 15.5px; }
   .rank { font-family: var(--font-sans); font-size: 13px; }
-  .row[data-zone="up"]:not(.head, [data-you]) { background: linear-gradient(90deg, #0d8259, transparent 66%); }
-  .row[data-zone="down"]:not(.head, [data-you]) { background: linear-gradient(90deg, #c02a4c, transparent 66%); }
   .row[data-you] { background: var(--hot, linear-gradient(90deg, rgba(139, 124, 246, 0.26), rgba(139, 124, 246, 0.06))); }
   .card { max-width: none; }
 }
 @media (max-width: 640px) {
   .head .total { font-family: inherit; font-size: 12.5px; font-weight: 500; color: var(--text-3); }
+}
+@media (min-width: 1000px) {
+  .wrap { border-radius: 26px; }
+  .row { grid-template-columns: 48px minmax(150px, 1fr) repeat(7, clamp(38px, 3.6vw, 76px)) 76px; height: 50px; padding: 0 20px 0 14px; font-size: 16px; }
+  .head { height: 42px; font-size: 14px; }
+  .day { font-size: 14.5px; }
+  .total { font-size: 17px; }
 }

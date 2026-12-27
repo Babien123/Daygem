@@ -289,3 +289,11 @@
 @media (max-width: 380px) {
   .pill { padding: 6px 10px; font-size: 12px; }
 }
+
+/* Computers: the board fills its panel. */
+@media (min-width: 1200px) {
+  .headline { font-size: clamp(76px, 6.4vw, 128px); }
+  .near, .tabs, .name, .friends { max-width: 680px; }
+  .near li { height: 46px; font-size: 17px; grid-template-columns: 64px 1fr auto; }
+  .near li[data-you] { height: 54px; font-size: 19px; }
+}

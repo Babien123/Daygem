@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ArchivePage() {
   return (
-    <div className="page you">
+    <div className="page you wide">
       <LeagueLight />
       <ArchiveView />
     </div>

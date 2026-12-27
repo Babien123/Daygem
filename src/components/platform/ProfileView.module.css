@@ -1,6 +1,5 @@
 .sk { height: 480px; border-radius: var(--radius-lg); }
 .wrap { display: flex; flex-direction: column; gap: var(--space-10); }
-.head { display: flex; align-items: center; gap: var(--space-5); }
 .avatar { display: grid; place-items: center; flex: none; width: 72px; height: 72px; border-radius: 50%; background: var(--hot); border: 2px solid var(--hot-line); color: #fff; }
 .initial { font-family: var(--font-display); font-weight: 800; font-size: 30px; color: #fff; }
 .who { min-width: 0; flex: 1; }
@@ -15,8 +14,6 @@
 .tierLink { font-size: var(--text-xs); color: var(--text-2); text-decoration: none; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line-2); }
 .shareChip { appearance: none; display: inline-flex; align-items: center; gap: 6px; background: transparent; font-family: inherit; cursor: pointer; }
 .tierLink:hover { color: var(--text-1); border-color: var(--glass-line); }
-.top { display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--space-4); align-items: stretch; }
-.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
 .h2 { font-size: var(--text-xl); margin-bottom: var(--space-4); }
 .section { min-width: 0; }
 
@@ -58,7 +55,7 @@
 .muted { color: var(--text-3); font-size: var(--text-sm); margin-top: var(--space-3); }
 .muted a { color: #fff; }
 .danger { border-top: 1px solid var(--line-1); padding-top: var(--space-5); }
-@media (max-width: 960px) { .achGrid { grid-template-columns: repeat(2, 1fr); } .top { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .achGrid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) {
   .achGrid { grid-template-columns: 1fr; }
   .seasonHead { flex-direction: column-reverse; align-items: flex-start; }
@@ -90,7 +87,7 @@
 .hPerfect { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: #fff; padding: 1px 7px; border-radius: 999px; background: var(--p-lo); }
 .ach { scroll-margin-top: 90px; }
 
-/* ---------- You on a phone: a player card, then swipeable shelves instead of one long column ---------- */
+/* ---------- The player card that opens the page (on phones, swipeable shelves follow instead of one long column) ---------- */
 .hero {
   position: relative; overflow: hidden; padding: 18px 16px 14px; border-radius: 26px;
   border: 1px solid var(--panel-line);
@@ -171,4 +168,50 @@
   .hscore { font-family: var(--font-display); font-weight: 700; }
   .more { display: block; width: 100%; height: 46px; margin-top: 10px; border-radius: 14px; border: 1px solid var(--panel-line); background: var(--p-hi); color: #fff; box-shadow: 0 4px 0 var(--p-lo); }
   .danger { border-top: 0; padding-top: 0; text-align: center; }
+}
+
+/* Sections that stand side by side where there is room for it. */
+.pair, .lists { display: flex; flex-direction: column; gap: inherit; }
+/* ---------- Computers: the player card, the streak and the rest over the whole window ---------- */
+.lead { display: grid; gap: var(--space-5); }
+.leadSide { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-5); align-items: start; }
+.leadSide:empty { display: none; }
+@media (min-width: 761px) {
+  .hero { display: flex; flex-direction: column; padding: 30px 32px 28px; border-radius: 32px; }
+  .heroTop { gap: 22px; flex: 1; }
+  .hero .avatar { width: 88px; height: 88px; }
+  .hero .initial { font-size: 40px; }
+  .hero .nameInput { font-size: clamp(36px, 3.4vw, 64px); }
+  .heroLine { margin-top: 6px; font-size: 17px; }
+  .heroGem { margin: -14px -6px -14px 0; }
+  .hero .sub { margin-top: 18px; gap: 8px; }
+  .hero .tierLink, .hero .perfectBadge { font-size: 14px; padding: 8px 15px; }
+  .heroStats { margin-top: 22px; padding-top: 20px; }
+  .heroStats > div { gap: 5px; padding-left: 22px; }
+  .heroStats dd { font-size: clamp(30px, 2.5vw, 48px); }
+  .heroStats dd small { font-size: 0.5em; }
+  .heroStats dt { font-size: 15px; }
+  .h2 { font-weight: 800; font-size: 26px; letter-spacing: -0.03em; }
+}
+@media (min-width: 761px) and (max-width: 1199px) { .heroGem { zoom: 0.6; } .heroTop { gap: 16px; } .hero .avatar { width: 72px; height: 72px; } }
+@media (min-width: 1000px) {
+  .lead { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  .leadSide { grid-column: 1 / -1; }
+  .lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); align-items: start; }
+  .achGrid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .ach { padding: 16px 18px; border-radius: 20px; box-shadow: inset 0 1px 0 rgba(var(--p-tint), 0.7), 0 4px 0 var(--p-lo); }
+  .season .ach { box-shadow: none; }
+  .achTitle { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+  .achDesc { font-size: 14px; }
+  .achBar { height: 6px; }
+  .season { padding: 30px 32px 32px; border-radius: 32px; }
+  .seasonSub { font-size: 15px; }
+  .records, .history { border-radius: 26px; }
+  .record, .hrow { min-height: 56px; }
+}
+@media (min-width: 1900px) {
+  .lead { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.9fr); }
+  .leadSide { grid-column: auto; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+  .pair > .duo { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
 }

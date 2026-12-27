@@ -33,7 +33,7 @@ export function LiveBoard({ board, puzzle }: { board: "daily" | "weekly"; puzzle
   }, [board, target, player.name, reload]);
 
   return (
-    <div className={s.wrap} data-testid="live-board">
+    <div className={`${s.wrap} ${s.board}`} data-testid="live-board">
       {board === "daily" && (
         <div className={s.controls}>
           <div className={s.segment} role="group" aria-label="Day">

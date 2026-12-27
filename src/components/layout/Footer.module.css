@@ -20,3 +20,4 @@
 
 /* On the lit pages the greys would drown in the colour. */
 .footer[data-lit="you"] :is(.inner, .links a, .brand) { color: rgba(255, 255, 255, 0.95); }
+@media (min-width: 1000px) { .inner { max-width: none; padding-inline: var(--wide-gutter); } }

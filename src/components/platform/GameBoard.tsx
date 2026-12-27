@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CIcon } from "@/components/console/icons";
+import { boardGoal } from "@/platform/board-goal";
 import { type BoardRange, RANGES } from "@/platform/board-range";
 import { usePlayer } from "@/platform/hooks";
 import { type BoardData, fetchGameBoard, SERVER_SYNC, syncName } from "@/platform/server-sync";
@@ -47,6 +49,7 @@ export function GameBoard({ gameId, puzzle, variant = "", compact = false, onDat
 
   // The last board stays, dimmed, while the next one loads, so the page doesn't jump.
   const stale = data && data !== "loading" && (data.gameId !== gameId || (picked && data.range !== picked) || data.variant !== variant);
+  const goal = compact && data && data !== "loading" ? boardGoal(data) : null;
   const body = data === "loading" ? <div className={`skeleton ${compact ? s.skSmall : s.sk}`} /> : data === null ? <Unreachable onRetry={() => setReload((n) => n + 1)} /> : <BoardTable data={data} compact={compact} />;
   return (
     <section className={`${s.wrap} ${compact ? s.compact : ""}`} aria-label="Leaderboard" data-testid="game-board">
@@ -54,6 +57,15 @@ export function GameBoard({ gameId, puzzle, variant = "", compact = false, onDat
         <div className={s.compactHead}>
           <h2 className="eyebrow">Leaderboard</h2>
           <Link href={`/leaderboards?board=games&game=${gameId}${variant ? `&variant=${encodeURIComponent(variant)}` : ""}`}>See all</Link>
+        </div>
+      )}
+      {goal && (
+        <div className={s.goal} data-lead={goal.lead || undefined} data-testid="board-goal-wide">
+          <span className={s.goalCup} aria-hidden>
+            <CIcon name="trophy" size={19} />
+          </span>
+          <span className={s.goalText}>{goal.line}</span>
+          {goal.tag && <span className={s.goalTag}>{goal.tag}</span>}
         </div>
       )}
       <div className={s.controls}>
