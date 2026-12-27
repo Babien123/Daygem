@@ -35,7 +35,12 @@ test("Explore lights the chosen category up where it stands: nothing in the row 
   const chosen = nav.locator("a").nth(at);
   await expect(chosen).toContainText("Strategy");
   await expect(chosen).toHaveAttribute("aria-current", "page");
-  // No "New" chip in the row.
+  // Lit in its own colour, never white or grey: the light layer is on, and only on the chosen one.
+  const light = (i: number) => nav.locator("a").nth(i).evaluate((el) => getComputedStyle(el, "::before").opacity);
+  await expect.poll(() => light(at)).toBe("1");
+  expect(await light(at - 1)).toBe("0");
+  // No "New" chip in the row, and no "New" label on any cover.
+  await expect(page.getByTestId("games-wall").getByText("New", { exact: true })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: /^New/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "About Strategy" })).toBeVisible();
 });

@@ -29,6 +29,8 @@ export const viewport: Viewport = {
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
+  // Never zoom out past the page's own width. Zooming in stays free (no maximumScale).
+  minimumScale: 1,
   viewportFit: "cover",
 };
 
