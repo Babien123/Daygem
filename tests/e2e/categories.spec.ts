@@ -39,6 +39,12 @@ test("Explore lights the chosen category up where it stands: nothing in the row 
   const light = (i: number) => nav.locator("a").nth(i).evaluate((el) => getComputedStyle(el, "::before").opacity);
   await expect.poll(() => light(at)).toBe("1");
   expect(await light(at - 1)).toBe("0");
+  // The backdrop takes the category's light, and lets go of it on Trending.
+  await expect(page.locator("[data-light=strategy][data-on]")).toHaveCount(1);
+  await page.getByTestId("chip-trending").click();
+  await expect(page.locator("[data-light][data-on]")).toHaveCount(0);
+  await nav.getByRole("link", { name: /^Strategy/ }).click();
+  await expect(page.locator("[data-light=strategy][data-on]")).toHaveCount(1);
   // No "New" chip in the row, and no "New" label on any cover.
   await expect(page.getByTestId("games-wall").getByText("New", { exact: true })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: /^New/ })).toHaveCount(0);

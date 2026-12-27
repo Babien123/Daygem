@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useAmbientLight } from "@/components/console/ambient";
 import { CIcon } from "@/components/console/icons";
 import { CategoryChips } from "@/components/platform/CategoryChips";
 import { GameCard } from "@/components/platform/GameCard";
@@ -44,6 +45,8 @@ export function ExploreView({ category }: { category?: string }) {
   const recent = pick(recentlyPlayed([...results, ...remoteRecent.map((r) => ({ gameId: r.gameId, finishedAt: r.at }))], 60));
 
   const q = query.trim().toLowerCase();
+  // The room takes the chosen category's colour. Trending and search keep the site's own light.
+  useAmbientLight(q ? null : (active ?? (list === "trending" ? null : list)));
   const matches = (g: CatalogGame) => g.title.toLowerCase().includes(q) || categoryById(g.category).label.toLowerCase().includes(q) || g.tagline.toLowerCase().includes(q);
   const games = q
     ? // A name that matches comes before a category or description that does.

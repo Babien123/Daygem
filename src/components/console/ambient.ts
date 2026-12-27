@@ -1,5 +1,6 @@
 "use client";
 
+import type { CategoryId } from "@/platform/types";
 import { useEffect, useSyncExternalStore } from "react";
 
 /**
@@ -31,4 +32,36 @@ export function useAmbient(gameId: string | null | undefined) {
     setAmbient(gameId ?? null);
   }, [gameId]);
   useEffect(() => () => setAmbient(null), []);
+}
+
+/**
+ * The backdrop can also be a category's own light (Games, when a category is chosen): two colours, "r, g, b".
+ * It travels through the same store as a game id, as "light:<category>", so changes cross-fade the same way.
+ */
+const CATEGORY_LIGHT: Record<CategoryId | "recent" | "favorites", readonly [string, string]> = {
+  geography: ["40, 120, 255", "30, 190, 215"],
+  memory: ["176, 70, 240", "240, 80, 190"],
+  reaction: ["240, 62, 62", "255, 130, 50"],
+  logic: ["20, 175, 120", "30, 160, 200"],
+  spatial: ["14, 170, 195", "60, 100, 245"],
+  observation: ["112, 78, 255", "190, 80, 250"],
+  estimation: ["235, 125, 30", "225, 70, 80"],
+  knowledge: ["200, 158, 30", "215, 100, 40"],
+  words: ["96, 185, 40", "15, 165, 130"],
+  numbers: ["240, 165, 20", "240, 95, 50"],
+  sound: ["236, 50, 200", "130, 70, 255"],
+  arcade: ["242, 70, 135", "255, 120, 80"],
+  strategy: ["88, 116, 205", "120, 90, 225"],
+  recent: ["30, 150, 245", "110, 90, 250"],
+  favorites: ["245, 62, 110", "190, 70, 240"],
+};
+
+/** The two colours of a "light:<category>" backdrop, or null when `focus` is a game. */
+export function lightOf(focus: string): readonly [string, string] | null {
+  return focus.startsWith("light:") ? (CATEGORY_LIGHT[focus.slice(6) as keyof typeof CATEGORY_LIGHT] ?? null) : null;
+}
+
+/** Light the backdrop in a category's colours while the caller is on screen. */
+export function useAmbientLight(category: keyof typeof CATEGORY_LIGHT | null) {
+  useAmbient(category && `light:${category}`);
 }
