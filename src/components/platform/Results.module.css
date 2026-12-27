@@ -88,6 +88,8 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
 .nextText { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; min-width: 0; margin-right: auto; }
 .primary > svg:last-child { margin-right: -8px; }
 .of { font-size: 13px; font-weight: 500; opacity: 0.6; }
+.againText { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.againText small { font-size: 13px; font-weight: 500; opacity: 0.65; animation: fade 320ms linear both; }
 .secondary { display: grid; gap: 10px; }
 .secondary > * { height: 52px; font-size: 16px; min-width: 0; }
 .backLink { border: 0; background: none; font-family: inherit; cursor: pointer; align-self: center; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-size: 15px; color: var(--dim); }

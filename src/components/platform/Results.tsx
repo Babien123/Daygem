@@ -28,7 +28,7 @@ import { tipFor } from "@/platform/tips";
 import type { DifficultyId, GameResult, PlayableGame } from "@/platform/types";
 import { useDaily } from "@/platform/useDaily";
 import { useLeague } from "@/platform/useSocial";
-import { betterThanPercent, friendMarks, type Placement } from "@/platform/rank";
+import { betterThanPercent, friendMarks, nextPlaceLine, type Placement } from "@/platform/rank";
 import { gemMoment, markSeenOnce, seenList } from "@/platform/seen";
 import { SERVER_SYNC } from "@/platform/server-sync";
 import { DuelReplay, ownTimeline } from "./DuelReplay";
@@ -43,6 +43,18 @@ import s from "./Results.module.css";
 const sameDifficulty = (r: GameResult, d: DifficultyId, t?: string) => (r.difficulty ?? "normal") === d && (r.theme ?? null) === (t ?? null);
 
 const GemMoment = dynamic(() => import("@/components/gem/GemMoment").then((m) => m.GemMoment), { ssr: false });
+
+/** "Play again", with the next place under it when it is within reach. The button keeps its height either way. */
+function AgainText({ label, dare }: { label: string; dare: string | null }) {
+  if (!dare) return <>{label}</>;
+  return (
+    <span className={s.againText}>
+      {label}
+      <span className="sr-only">, </span>
+      <small className="num" data-testid="again-dare">{dare}</small>
+    </span>
+  );
+}
 
 export function Results({ game, result, previousBest, day, onAgain, onSettings, variant = "neighbours" }: { game: PlayableGame; result: GameResult; previousBest: number | null; /** The day the run counts for (a puzzle number). */ day?: number; onAgain: () => void; /** Back to the start screen, for games with a difficulty or theme to pick. */ onSettings?: () => void; /** Which picture sits under the place (see RankView). */ variant?: RankVariant }) {
   const [sharing, setSharing] = useState(false);
@@ -249,6 +261,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
   // Finished runs of this game, this one included (for the rating card).
   const plays = results.filter((r) => r.gameId === game.id).length;
   const hasNext = !!forgeInfo?.next && !gemEarned;
+  const dare = result.mode === "ghost" ? null : nextPlaceLine(placement, result.score);
   const shardsLeft = forgeInfo ? 3 - forgeInfo.shards : 0;
 
   return (
@@ -440,14 +453,14 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
               </Button>
             ) : (
               <Button variant="primary" size="lg" className={s.primary} onClick={onAgain}>
-                <CIcon name="again" size={20} /> {result.mode === "ghost" ? "Rematch" : "Play again"}
+                <CIcon name="again" size={20} /> <AgainText label={result.mode === "ghost" ? "Rematch" : "Play again"} dare={dare} />
               </Button>
             )}
             <div className={s.secondary}>
               {result.mode === "daily" ? (
                 hasNext ? (
                   <Button onClick={onAgain} variant="secondary" size="lg">
-                    <CIcon name="again" size={18} /> Play again
+                    <CIcon name="again" size={18} /> <AgainText label="Play again" dare={dare} />
                   </Button>
                 ) : (
                   <Button href="/" variant="secondary" size="lg">
