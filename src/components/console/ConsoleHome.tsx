@@ -29,6 +29,7 @@ import { useInPane } from "@/components/swipe/pager-store";
 import { PlaceBadge } from "./PlaceBadge";
 import { HomeLeague } from "./HomeLeague";
 import { Poster } from "./Poster";
+import { LightFace, lightHost, PlayMark } from "./LightFace";
 import { PosterLink } from "./PosterLink";
 import { useAmbient } from "./ambient";
 import { CIcon } from "./icons";
@@ -405,17 +406,14 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
       </div>
 
       <div className={s.actions}>
-        <PosterLink gameId={g.id} from={() => stage.current?.querySelector("[data-focus] [data-poster-from]") ?? null} href={hrefOf(focus)} className={s.play} data-testid="home-play" data-urgent={streakAtStake || undefined}>
-          <span className={s.playArt} aria-hidden>
-            <Poster id={g.id} fill />
-          </span>
-          <span className={s.playText}>
-            {focus.done ? "Play again" : "Play"}
-            <span className={s.playName}> {g.title}</span>
-          </span>
-          <span className={s.playGo} aria-hidden>
-            <CIcon name={focus.done ? "again" : "play"} size={20} />
-          </span>
+        <PosterLink gameId={g.id} from={() => stage.current?.querySelector("[data-focus] [data-poster-from]") ?? null} href={hrefOf(focus)} className={`${s.play} ${lightHost}`} data-testid="home-play">
+          <LightFace urgent={streakAtStake}>
+            <span className={s.playText}>
+              {focus.done ? "Play again" : "Play"}
+              <span className={s.playName}> {g.title}</span>
+            </span>
+            {focus.done ? <CIcon name="again" size={24} /> : <PlayMark />}
+          </LightFace>
         </PosterLink>
         {ready ? (
           <button type="button" className={s.gem} data-testid="home-gem" data-ready data-gem={gem.id} data-collected onClick={() => setMoment(true)} style={{ ["--glow" as string]: gem.glow }}>

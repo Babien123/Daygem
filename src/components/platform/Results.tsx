@@ -10,6 +10,7 @@ import { type RankedRun, usePlacement } from "@/components/results/usePlacement"
 import { RateGame } from "@/components/rating/RateGame";
 import { Button } from "@/components/ui/Button";
 import { AchievementBadge, Flame } from "@/components/ui/Glyphs";
+import { LightFace, lightHost } from "@/components/console/LightFace";
 import { CIcon } from "@/components/console/icons";
 import { Poster } from "@/components/console/Poster";
 import { allAchievements } from "@/platform/achievements";
@@ -422,32 +423,40 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
 
           <div className={s.actions}>
             {hasNext ? (
-              <Button href={`/play/${forgeInfo!.next!.id}?mode=daily`} variant="primary" size="lg" className={s.primary} data-testid="next-daily" aria-label={`Next: ${forgeInfo!.next!.title}, game ${forgeInfo!.nextNo} of ${forgeInfo!.total}`}>
-                <span className={s.nextTile} aria-hidden>
-                  <Poster id={forgeInfo!.next!.id} fill eager />
-                </span>
-                <span className={s.nextText}>
-                  Next: {forgeInfo!.next!.title}
-                  <span className={s.of} aria-hidden>
-                    Game {forgeInfo!.nextNo} of {forgeInfo!.total}
+              <Button href={`/play/${forgeInfo!.next!.id}?mode=daily`} variant="primary" size="lg" className={`${s.primary} ${lightHost}`} data-testid="next-daily" aria-label={`Next: ${forgeInfo!.next!.title}, game ${forgeInfo!.nextNo} of ${forgeInfo!.total}`}>
+                <LightFace>
+                  <span className={s.nextTile} aria-hidden>
+                    <Poster id={forgeInfo!.next!.id} fill eager />
                   </span>
-                </span>
-                <CIcon name="chev" size={22} />
+                  <span className={s.nextText}>
+                    Next: {forgeInfo!.next!.title}
+                    <span className={s.of} aria-hidden>
+                      Game {forgeInfo!.nextNo} of {forgeInfo!.total}
+                    </span>
+                  </span>
+                  <CIcon name="chev" size={22} />
+                </LightFace>
               </Button>
             ) : result.rescue ? (
-              <Button href="/" variant="primary" size="lg" className={s.primary}>
-                {streak?.playedToday ? "Back to today" : "Play today's three"}
+              <Button href="/" variant="primary" size="lg" className={`${s.primary} ${lightHost}`}>
+                <LightFace>
+                  {streak?.playedToday ? "Back to today" : "Play today's three"}
+                </LightFace>
               </Button>
             ) : (
-              <Button variant="primary" size="lg" className={s.primary} onClick={onAgain}>
-                <CIcon name="again" size={20} /> {result.mode === "ghost" ? "Rematch" : "Play again"}
+              <Button variant="primary" size="lg" className={`${s.primary} ${lightHost}`} onClick={onAgain}>
+                <LightFace>
+                  {result.mode === "ghost" ? "Rematch" : "Play again"} <CIcon name="again" size={24} />
+                </LightFace>
               </Button>
             )}
             <div className={s.secondary}>
               {result.mode === "daily" ? (
                 hasNext ? (
-                  <Button onClick={onAgain} variant="secondary" size="lg">
-                    <CIcon name="again" size={18} /> Play again
+                  <Button onClick={onAgain} variant="secondary" size="lg" className={lightHost}>
+                    <LightFace quiet>
+                      Play again <CIcon name="again" size={20} />
+                    </LightFace>
                   </Button>
                 ) : (
                   <Button href="/" variant="secondary" size="lg">
