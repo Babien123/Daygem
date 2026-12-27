@@ -7,7 +7,7 @@ const box = async (l: import("@playwright/test").Locator) => (await l.boundingBo
  * edge on its own. The leaderboard line under it needs a server, so that part skips without one.
  */
 for (const size of [{ width: 360, height: 640 }, { width: 390, height: 844 }, { width: 430, height: 932 }]) {
-  for (const [kind, id] of [["no choices", "pop"], ["themes", "outline"], ["levels", "counterweight"]] as const) {
+  for (const [kind, id] of [["no choices", "pop"], ["themes", "outline"], ["levels", "counterweight"], ["nine themes", "flags"]] as const) {
     test(`start screen at ${size.width}x${size.height}, ${kind}: Play sits right under the rest`, async ({ page, request, isMobile }) => {
       test.skip(!isMobile, "phone layout");
       await page.setViewportSize(size);
@@ -15,7 +15,7 @@ for (const size of [{ width: 360, height: 640 }, { width: 390, height: 844 }, { 
       await page.goto(`/play/${id}?mode=practice`);
       const play = page.getByRole("button", { name: "Play", exact: true });
       await expect(play).toBeEnabled();
-      const above = kind === "no choices" ? page.getByTestId(`fav-${id}`) : page.getByTestId(kind === "themes" ? "theme-picker" : "difficulty");
+      const above = kind === "no choices" ? page.getByTestId(`fav-${id}`) : page.getByTestId(kind === "levels" ? "difficulty" : "theme-picker");
       const a = await box(above);
       const p = await box(play);
       expect(p.y - (a.y + a.height)).toBeGreaterThanOrEqual(8);
