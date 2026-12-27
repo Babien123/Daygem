@@ -1,11 +1,11 @@
 /**
- * Games that show a "New" badge in the library until a player has tried them, and only for a few
- * weeks after they launch. Add a batch here when new games go live; old batches drop off by date.
+ * Games that count as recently launched, for a few weeks after they go live (the /explore?category=new
+ * list, the "all tried" toast, the admin daily picker). Covers carry no "New" label. Add a batch here when new games go live; old batches drop off by date.
  */
 export interface NewBatch {
   /** First day the batch was live (YYYY-MM-DD). */
   since: string;
-  /** Last day the badge shows (YYYY-MM-DD). About four weeks is enough to be noticed. */
+  /** Last day the batch counts as new (YYYY-MM-DD). About four weeks. */
   until: string;
   ids: readonly string[];
 }
@@ -64,7 +64,7 @@ export const NEW_BATCHES: readonly NewBatch[] = [
   },
 ];
 
-/** Is this game in a batch whose badge window includes `dateKey`? (Whether the player has tried it is checked separately.) */
+/** Is this game in a batch whose window includes `dateKey`? (Whether the player has tried it is checked separately.) */
 export function isNewGame(id: string, dateKey: string, batches: readonly NewBatch[] = NEW_BATCHES): boolean {
   return batches.some((b) => dateKey >= b.since && dateKey <= b.until && b.ids.includes(id));
 }
