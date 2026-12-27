@@ -423,19 +423,17 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
 
           <div className={s.actions}>
             {hasNext ? (
-              <Button href={`/play/${forgeInfo!.next!.id}?mode=daily`} variant="primary" size="lg" className={`${s.primary} ${lightHost}`} data-testid="next-daily" aria-label={`Next: ${forgeInfo!.next!.title}, game ${forgeInfo!.nextNo} of ${forgeInfo!.total}`}>
-                <LightFace>
-                  <span className={s.nextTile} aria-hidden>
-                    <Poster id={forgeInfo!.next!.id} fill eager />
+              <Button href={`/play/${forgeInfo!.next!.id}?mode=daily`} variant="primary" size="lg" className={s.primary} data-testid="next-daily" aria-label={`Next: ${forgeInfo!.next!.title}, game ${forgeInfo!.nextNo} of ${forgeInfo!.total}`}>
+                <span className={s.nextTile} aria-hidden>
+                  <Poster id={forgeInfo!.next!.id} fill eager />
+                </span>
+                <span className={s.nextText}>
+                  Next: {forgeInfo!.next!.title}
+                  <span className={s.of} aria-hidden>
+                    Game {forgeInfo!.nextNo} of {forgeInfo!.total}
                   </span>
-                  <span className={s.nextText}>
-                    Next: {forgeInfo!.next!.title}
-                    <span className={s.of} aria-hidden>
-                      Game {forgeInfo!.nextNo} of {forgeInfo!.total}
-                    </span>
-                  </span>
-                  <CIcon name="chev" size={22} />
-                </LightFace>
+                </span>
+                <CIcon name="chev" size={22} />
               </Button>
             ) : result.rescue ? (
               <Button href="/" variant="primary" size="lg" className={`${s.primary} ${lightHost}`}>
