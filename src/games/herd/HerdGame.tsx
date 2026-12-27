@@ -9,7 +9,7 @@ import { FEAR, H, HerdSim, pilot, ROUND_T, ROUNDS, SR, W, WR } from "./logic";
 import { sfx } from "@/platform/sfx";
 import a from "@/games/kit/ArcadeField.module.css";
 
-const WISP_COLS = GEM_COLORS.filter((c) => c !== "#ef8a6b");
+const WISP_COLS = GEM_COLORS.filter((c) => c !== "#ff8a4e");
 
 export function HerdGame({ seed, onFinish }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);

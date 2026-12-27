@@ -102,7 +102,6 @@ export function QuartetsGame({ seed, onFinish }: GameViewProps) {
         label="Groups"
         prompt={over === "won" ? (mistakes === 0 ? "Flawless!" : "All four found") : over === "lost" ? "Out of mistakes" : "Find four groups of four"}
         score={found * 100 + (over === "won" ? Math.max(0, 200 - 50 * mistakes) : 0)}
-        timer={null}
       />
       <div className={s.board}>
         {solved.map((x) => (

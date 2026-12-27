@@ -88,7 +88,7 @@ export function QuickfireGame({ seed, difficulty = "normal", onFinish }: GameVie
 
   return (
     <div className={s.game}>
-      <GameHud round={right} label="Correct" prompt={over ? "Time!" : "Right or wrong?"} score={sumPoints(calls)} timer={null} />
+      <GameHud round={right} label="Correct" prompt={over ? "Time!" : "Right or wrong?"} score={sumPoints(calls)} />
       <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
       <div className={s.clock} data-low={secs <= 8 || undefined}>
         <span className={s.bar} style={{ transform: `scaleX(${left / TIME_MS})` }} />

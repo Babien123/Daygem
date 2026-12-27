@@ -159,7 +159,7 @@ export function SowGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={d.game}>
       {tips && <FirstTimeTips tips={SOW_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={done} result={outcome.result} turn={st.turn} />} score={done ? outcome.points : 0} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={done} result={outcome.result} turn={st.turn} />} score={done ? outcome.points : 0} />
       <DuelTally you={pits[YOUR_STORE]} ai={pits[AI_STORE]} turn={turn} bar={pits[YOUR_STORE]! + pits[AI_STORE]! ? pits[YOUR_STORE]! / (pits[YOUR_STORE]! + pits[AI_STORE]!) : 0.5} />
       <div className={d.boardWrap}>
         <div className={s.board} data-testid="sow-board" data-turn={busy ? "busy" : turn}>

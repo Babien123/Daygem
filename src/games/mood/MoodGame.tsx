@@ -118,7 +118,6 @@ export function MoodGame({ seed, onFinish }: GameViewProps) {
         label="Chord"
         prompt={res ? <PointsLine points={res.points} parts={["100 right", `${res.speed} speed`]} silent multiplier={res.mult} missText={`It was ${chord.quality === "major" ? "bright (major)" : "dark (minor)"}`} /> : phase === "ready" ? "Sound on" : "Bright or dark?"}
         score={sumPoints(results)}
-        timer={null}
       />
       <div className={s.lives} role="img" aria-label={`${lives} lives`}>
         {Array.from({ length: LIVES }, (_, i) => (

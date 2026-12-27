@@ -1,3 +1,5 @@
+/* The same map colours as every geography game (--sea, --land ... in components/play/PlayShell.module.css).
+   The sea is the board's own background: set `background: var(--sea)` on it. */
 .map { display: block; width: 100%; height: 100%; }
-.land path { fill: #23262e; stroke: #0b0d11; stroke-width: 0.35; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.land path[data-hit] { fill: color-mix(in oklab, var(--cat-geography) 55%, #23262e); }
+.land path { fill: var(--land); stroke: var(--land-line); stroke-width: 0.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.land path[data-hit] { fill: var(--land-hit); stroke: #a14a00; }

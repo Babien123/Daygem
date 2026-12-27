@@ -123,7 +123,6 @@ export function SameSameGame({ seed, onFinish }: GameViewProps) {
           over ? "Time!" : shown && !shown.ok ? <span className={s.bad}>{card.same ? "They were the same" : CHANGE_TEXT[card.change!]}</span> : streak >= 2 ? <ComboChip streak={streak} mult={Math.min(1.5, 1 + streak * 0.1)} /> : "Same, or different?"
         }
         score={sumPoints(calls)}
-        timer={null}
       />
       <SprintClock left={clock.left} total={GAME_MS} flash={flash} />
       <div key={k} className={s.pair} data-testid="samesame-pair" data-same={String(card.same)} data-state={shown ? (shown.ok ? "ok" : "bad") : undefined}>

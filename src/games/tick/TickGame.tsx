@@ -86,7 +86,7 @@ export function TickGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game}>
-      <GameHud round={index + 1} rounds={ROUNDS} prompt={res ? <PointsLine points={res.points} parts={[verdict(res.err)]} multiplier={1} missText={verdict(res.err)} /> : "Stop exactly on time"} score={sumPoints(results)} timer={null} />
+      <GameHud round={index + 1} rounds={ROUNDS} prompt={res ? <PointsLine points={res.points} parts={[verdict(res.err)]} multiplier={1} missText={verdict(res.err)} /> : "Stop exactly on time"} score={sumPoints(results)} />
       <div className={s.target}>
         <span className="eyebrow">Target</span>
         <span className={`${s.targetNum} num`} data-testid="tick-target" data-ms={target}>

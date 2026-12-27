@@ -1,46 +1,50 @@
-.clock { position: relative; height: 26px; border-radius: 13px; background: var(--surface-2); overflow: hidden; flex: none; }
-.bar { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, var(--cat-observation), var(--accent-strong)); opacity: 0.6; }
-.clock[data-low] .bar { background: var(--danger); animation: blink 0.5s ease-in-out infinite alternate; }
-@keyframes blink { to { opacity: 0.3; } }
-.secs { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: var(--text-sm); font-weight: 600; }
-.flash { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #fff; font-weight: 700; font-size: var(--text-sm); animation: pen 800ms var(--ease-out) forwards; }
-.flash[data-good] { color: #c9ffe3; }
-@keyframes pen { from { opacity: 1; transform: translate(-50%, -50%) scale(1.35); } to { opacity: 0; transform: translate(-50%, -150%) scale(1); } }
+/* The clock of a sprint: a tube of light that runs out, with the seconds on it. */
+.clock { position: relative; height: 32px; border-radius: 13px; background: var(--well); box-shadow: var(--well-shadow); overflow: hidden; flex: none; }
+.bar { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--hero-b), var(--hero-a) 80%, rgb(var(--hero-tint))); box-shadow: inset 0 2px 0 rgba(var(--hero-tint), 0.85), inset 0 -3px 5px -2px rgba(60, 0, 40, 0.35); }
+.clock[data-low] { animation: hurry 500ms ease-in-out infinite alternate; }
+.clock[data-low] .bar { background: linear-gradient(90deg, #d31c40, #ff5f3c 80%, #ffb45a); box-shadow: inset 0 2px 0 #ffb59a; }
+@keyframes hurry { to { transform: scale(1.012, 1.12); } }
+.secs { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); font-size: 17px; font-weight: 850; color: #fff; text-shadow: 0 1px 2px var(--room-lo), 0 0 8px var(--room-lo); }
+.flash { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 1px 12px; border-radius: 9px; background: linear-gradient(180deg, #ee3e5c, #c4183a); color: #fff; font-family: var(--font-display); font-weight: 850; font-size: 16px; animation: pen 900ms var(--ease-out) forwards; }
+.flash[data-good] { background: linear-gradient(180deg, #12a066, #08794a); }
+@keyframes pen { from { opacity: 0; transform: translate(-50%, -50%) scale(1.9); } 14%, 70% { opacity: 1; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(-50%, -60%) scale(0.9); } }
 
 .gain {
   position: absolute; z-index: 5; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap;
-  font-family: var(--font-mono); font-weight: 700; font-size: var(--text-lg); color: #fff;
-  text-shadow: 0 0 14px rgba(165, 151, 255, 0.9), 0 2px 0 rgba(0, 0, 0, 0.5);
-  animation: rise 900ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  font-family: var(--font-display); font-weight: 850; font-size: 25px; letter-spacing: -0.03em; color: #6dffc2;
+  text-shadow: 0 2px 0 var(--good-lo), 0 3px 14px var(--good-lo);
+  animation: rise 950ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
 }
-.gain[data-tone="bad"] { color: #ffd2cf; text-shadow: 0 0 14px rgba(229, 103, 95, 0.9), 0 2px 0 rgba(0, 0, 0, 0.5); }
-.gain[data-tone="big"] { font-size: var(--text-2xl); color: #fff7d6; text-shadow: 0 0 22px rgba(245, 197, 66, 0.95), 0 2px 0 rgba(0, 0, 0, 0.5); }
+.gain[data-tone="bad"] { color: #ffd3da; text-shadow: 0 2px 0 var(--bad-lo), 0 3px 14px var(--bad-lo); }
+.gain[data-tone="big"] { font-size: 36px; color: #ffdc5e; text-shadow: 0 2px 0 #a34a00, 0 3px 18px #a34a00; }
 @keyframes rise {
-  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.5); }
-  18% { opacity: 1; transform: translate(-50%, -70%) scale(1.25); }
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.4) rotate(-8deg); }
+  18% { opacity: 1; transform: translate(-50%, -70%) scale(1.3) rotate(3deg); }
   70% { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -190%) scale(1); }
 }
 
 .burst { position: absolute; z-index: 4; width: 0; height: 0; pointer-events: none; }
 .ring {
-  position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border-radius: 50%;
-  border: 3px solid var(--c); box-shadow: 0 0 18px var(--c), inset 0 0 12px var(--c);
-  animation: ring 560ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+  position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; border-radius: 50%;
+  border: 6px solid var(--c);
+  animation: ring 600ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
 }
-@keyframes ring { from { transform: scale(calc(0.2 * var(--k))); opacity: 1; } to { transform: scale(calc(1.5 * var(--k))); opacity: 0; } }
+@keyframes ring { from { transform: scale(calc(0.2 * var(--k))); opacity: 1; } to { transform: scale(calc(1.6 * var(--k))); opacity: 0; } }
 .spark {
-  position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c);
-  animation: spark 620ms cubic-bezier(0.15, 0.8, 0.3, 1) forwards;
+  position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 3px; background: var(--c);
+  animation: spark 720ms cubic-bezier(0.15, 0.8, 0.3, 1) forwards;
 }
-@keyframes spark { from { transform: translate(0, 0) scale(1.3); opacity: 1; } to { transform: translate(calc(var(--dx) * var(--k)), calc(var(--dy) * var(--k))) scale(0.2); opacity: 0; } }
+.spark:nth-child(3n) { background: #fff; }
+@keyframes spark { from { transform: translate(0, 0) scale(1.4); opacity: 1; } 60% { opacity: 1; } to { transform: translate(calc(var(--dx) * var(--k) * 1.4), calc(var(--dy) * var(--k) * 1.4)) rotate(180deg) scale(0.15); opacity: 0; } }
 
-.combo { display: inline-block; color: var(--accent-strong); font-weight: 650; animation: bump 300ms cubic-bezier(0.34, 1.6, 0.64, 1); }
-.combo[data-hot] { color: #f5d06a; text-shadow: 0 0 14px rgba(245, 197, 66, 0.55); }
-@keyframes bump { from { transform: scale(0.8); } }
+.combo { display: inline-block; padding: 4px 14px; border-radius: 99px; background: linear-gradient(180deg, #ffa21f, #dd5208); box-shadow: inset 0 1px 0 #ffc659, 0 2px 0 #96300a; color: #fff; font-weight: 750; font-size: 14px; text-shadow: 0 1px 2px rgba(96, 24, 0, 0.7); animation: bump 380ms cubic-bezier(0.34, 1.8, 0.64, 1); }
+.combo[data-hot] { background: linear-gradient(180deg, #ff7f5c, #e01f58); box-shadow: inset 0 1px 0 #ffb59a, 0 2px 0 #7c0a24, 0 0 18px 1px rgba(255, 80, 100, 0.85); text-shadow: 0 1px 2px rgba(90, 0, 20, 0.7); }
+@keyframes bump { from { transform: scale(0.6); } }
 
 @media (prefers-reduced-motion: reduce) {
   .spark, .ring { animation-duration: 1ms; }
+  .clock[data-low] { animation: none; }
   .gain { animation: fadeout 900ms linear forwards; }
   @keyframes fadeout { 70% { opacity: 1; } 100% { opacity: 0; } }
 }

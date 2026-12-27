@@ -212,7 +212,6 @@ function Board({ p, round, rounds, total, result, last, onDone, onNext }: { p: P
           )
         }
         score={total}
-        timer={null}
       />
       <div className={k.stats}>
         <span>

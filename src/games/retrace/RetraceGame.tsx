@@ -208,7 +208,7 @@ export function RetraceGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game} data-testid="retrace" data-phase={phase} data-path={path.join(",")} data-size={size}>
-      <GameHud round={li + 1} label="Level" prompt={prompt} score={score} timer={null} />
+      <GameHud round={li + 1} label="Level" prompt={prompt} score={score} />
       <div className={s.lives} aria-label={`${lives} of ${LIVES} lives left`}>
         {Array.from({ length: LIVES }, (_, k) => (
           <span key={k} data-on={k < lives || undefined} />

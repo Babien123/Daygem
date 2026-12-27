@@ -233,7 +233,7 @@ export function LanesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
 
   return (
     <div className={s.game} data-nofx>
-      <GameHud round={Math.max(1, Math.min(chart.bars, bar))} rounds={chart.bars} label="Bar" prompt={prompt} score={score.current} timer={null} />
+      <GameHud round={Math.max(1, Math.min(chart.bars, bar))} rounds={chart.bars} label="Bar" prompt={prompt} score={score.current} />
       <div className={s.progress} aria-hidden>
         <span ref={progress} />
       </div>

@@ -132,7 +132,6 @@ export function PitchGame({ seed, onFinish }: GameViewProps) {
           )
         }
         score={sumPoints(answers)}
-        timer={null}
       />
       <div className={s.lives} role="img" aria-label={`${lives} lives left`}>
         {Array.from({ length: LIVES }, (_, k) => (

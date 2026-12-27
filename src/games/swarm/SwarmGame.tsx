@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
+import { Scene } from "@/games/kit/Scene";
 import { sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createRounds, type Guess, guessAt, posOf, ROUNDS, scoreGuess, SHOW_MS } from "./logic";
 import s from "./Swarm.module.css";
@@ -66,9 +68,9 @@ export function SwarmGame({ seed, onFinish }: GameViewProps) {
     onFinish({ score: sumPoints(all), rounds: all.map(({ quality, points }): RoundOutcome => ({ quality, points })), durationMs: Math.round(performance.now() - gameStart.current) });
   }, [index, onFinish]);
 
-  const nudge = (k: number) => {
+  const nudge = (by: number) => {
     setTouched(true);
-    setV((x) => Math.max(0, Math.min(1, posOf(Math.max(5, guessAt(x) + k)))));
+    setV((x) => Math.max(0, Math.min(1, posOf(Math.max(5, guessAt(x) + by)))));
   };
 
   useEffect(() => {
@@ -93,76 +95,82 @@ export function SwarmGame({ seed, onFinish }: GameViewProps) {
         timer={phase === "show" ? { key: `t${index}`, ms: SHOW_MS, tone: "accent" } : null}
       />
 
-      <div className={s.field} data-phase={phase} data-tone={tone} data-testid="swarm-field" data-count={r.count}>
-        <svg viewBox="0 0 160 100" className={s.svg} key={`f${index}`} aria-hidden>
-          {r.dots.map((d, k) => (
-            <circle key={k} cx={d.x * 1.6} cy={d.y} r={d.r} style={{ ["--dx" as string]: `${d.dx}px`, ["--dy" as string]: `${d.dy}px`, animationDelay: `${d.delay}ms` }} />
-          ))}
-        </svg>
-        {phase === "guess" && <span className={s.gone}>Gone. Your estimate?</span>}
-        {phase === "reveal" && (
-          <div className={s.truth}>
-            <span className="eyebrow">There were</span>
-            <span className={`${s.truthNum} num`}>{shown}</span>
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.field}`} data-phase={phase} data-tone={tone} data-testid="swarm-field" data-count={r.count}>
+          <Scene kind="pines" />
+          <svg viewBox="0 0 160 100" className={s.svg} key={`f${index}`} aria-hidden>
+            {r.dots.map((d, i) => (
+              <circle key={i} cx={d.x * 1.6} cy={d.y} r={d.r * 1.15} style={{ ["--dx" as string]: `${d.dx}px`, ["--dy" as string]: `${d.dy}px`, animationDelay: `${d.delay}ms` }} />
+            ))}
+          </svg>
+          {phase === "guess" && <span className={s.gone}>Gone. Your estimate?</span>}
+          {phase === "reveal" && (
+            <div className={s.truth}>
+              There were
+              <span className={`${s.truthNum} num`}>{shown}</span>
+            </div>
+          )}
+        </div>
+
+        {!res ? (
+          <div className={s.controls} data-disabled={phase !== "guess" || undefined}>
+            <div className={s.readout}>
+              <button type="button" className={k.step} onClick={() => nudge(-step)} disabled={phase !== "guess"} aria-label="Fewer">
+                −
+              </button>
+              <span className={`${k.read} ${s.value} num`} data-touched={touched}>
+                {guess}
+              </span>
+              <button type="button" className={k.step} onClick={() => nudge(step)} disabled={phase !== "guess"} aria-label="More">
+                +
+              </button>
+            </div>
+            <div>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.001}
+                value={v}
+                onChange={(e) => {
+                  setTouched(true);
+                  setV(Number(e.target.value));
+                }}
+                className={k.range}
+                style={{ ["--v" as string]: v }}
+                disabled={phase !== "guess"}
+                aria-label="Your estimate"
+              />
+              <div className={s.scale} aria-hidden>
+                {[10, 50, 100, 250, 500, 1000].map((n) => (
+                  <span key={n} style={{ left: `${posOf(n) * 100}%` }}>
+                    {n}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <button type="button" className={`${k.next} ${s.go}`} onClick={lockIn} disabled={phase !== "guess" || !touched}>
+              Lock in
+            </button>
+          </div>
+        ) : (
+          <div className={s.reveal} data-tone={tone}>
+            <div className={s.compare}>
+              <div>
+                You said
+                <span className={`${s.big} num`}>{res.guess}</span>
+              </div>
+              <div>
+                There were
+                <span className={`${s.big} num`}>{r.count}</span>
+              </div>
+            </div>
+            <button type="button" className={`${k.next} ${s.go}`} onClick={next} ref={focusNoScroll}>
+              {index + 1 < ROUNDS ? "Next swarm" : "See results"} →
+            </button>
           </div>
         )}
       </div>
-
-      {!res ? (
-        <div className={s.controls} data-disabled={phase !== "guess" || undefined}>
-          <div className={s.readout}>
-            <button type="button" className={s.nudge} onClick={() => nudge(-step)} disabled={phase !== "guess"} aria-label="Fewer">
-              −
-            </button>
-            <span className={`${s.value} num`} data-touched={touched}>
-              {guess}
-            </span>
-            <button type="button" className={s.nudge} onClick={() => nudge(step)} disabled={phase !== "guess"} aria-label="More">
-              +
-            </button>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.001}
-            value={v}
-            onChange={(e) => {
-              setTouched(true);
-              setV(Number(e.target.value));
-            }}
-            className={s.slider}
-            disabled={phase !== "guess"}
-            aria-label="Your estimate"
-          />
-          <div className={s.scale} aria-hidden>
-            {[10, 50, 100, 250, 500, 1000].map((k) => (
-              <span key={k} style={{ left: `${posOf(k) * 100}%` }}>
-                {k}
-              </span>
-            ))}
-          </div>
-          <button type="button" className={s.go} onClick={lockIn} disabled={phase !== "guess" || !touched}>
-            Lock in
-          </button>
-        </div>
-      ) : (
-        <div className={s.reveal} data-tone={tone}>
-          <div className={s.compare}>
-            <div>
-              <span className="eyebrow">You said</span>
-              <span className={`${s.big} num`}>{res.guess}</span>
-            </div>
-            <div>
-              <span className="eyebrow">Real</span>
-              <span className={`${s.big} num`}>{r.count}</span>
-            </div>
-          </div>
-          <button type="button" className={s.go} onClick={next} ref={focusNoScroll}>
-            {index + 1 < ROUNDS ? "Next swarm" : "See results"} →
-          </button>
-        </div>
-      )}
     </div>
   );
 }

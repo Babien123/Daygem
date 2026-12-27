@@ -1,20 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { type HueId, paint } from "@/components/play/palette";
+import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
-import { logicKit as k, SolveBurst, SpeedMeter, useClock, usePuzzleRun } from "@/games/kit/logic-kit";
+import { SolveBurst, SpeedMeter, useClock, usePuzzleRun } from "@/games/kit/logic-kit";
+import k from "@/games/kit/Stage.module.css";
 import { formatTime, type PuzzleScore, scoreParts } from "@/games/kit/logic-score";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { allCodes, candidates, type Config, createPuzzle, type Feedback, feedback, scoreCode } from "./logic";
 import s from "./Codebreak.module.css";
 
-export const PEG_COLORS = ["#ef6b6b", "#f2a25c", "#f0d264", "#6fd08c", "#6aa6f5", "#b48cf2"];
-export const PEG_NAMES = ["Red", "Orange", "Yellow", "Green", "Blue", "Purple"];
+const PEG_HUES: HueId[] = ["ruby", "orange", "gold", "green", "blue", "violet"];
+const PEG_NAMES = ["Red", "Orange", "Yellow", "Green", "Blue", "Purple"];
 
-/** A small dark shape in every peg so colours never have to be told apart by hue alone. */
-export function PegMark({ c }: { c: number }) {
+/** A small shape in every peg so colours never have to be told apart by hue alone. */
+function PegMark({ c }: { c: number }) {
   const d = [
     <circle key="0" cx="12" cy="12" r="4" />,
     <path key="1" d="M12 7l5 9H7z" />,
@@ -25,7 +27,7 @@ export function PegMark({ c }: { c: number }) {
   ][c];
   return (
     <svg viewBox="0 0 24 24" className={s.mark} aria-hidden>
-      <g fill="rgba(0,0,0,0.32)">{d}</g>
+      {d}
     </svg>
   );
 }
@@ -168,127 +170,116 @@ function Code({ config, secret, pool, round, rounds, total, result, last, onDone
           )
         }
         score={total}
-        timer={null}
       />
-      <div className={k.stats}>
-        <span>
-          Time <b className="num">{formatTime(result ? result.ms : clock.shownMs)}</b>
-        </span>
-        <span data-warn={config.maxGuesses - rows.length <= 2 || undefined}>
-          Guesses left <b>{config.maxGuesses - rows.length}</b>
-        </span>
-        <span data-good={leftNow === 1 || undefined}>
-          Possible <b data-testid="codebreak-left">{leftNow}</b>
-        </span>
-      </div>
-      <SpeedMeter ms={120_000} frozen={done} />
-      <div className={s.wrap}>
-        <div className={s.secret} data-open={done || undefined} data-cracked={cracked || undefined} data-testid="codebreak" data-secret={secret.join(",")} data-repeats={config.repeats || undefined}>
-          <span className={s.secretLabel}>{done ? (cracked ? "Cracked" : "The code was") : "Secret"}</span>
-          <div className={s.pegs}>
-            {secret.map((c, i) => (
-              <span key={i} className={s.secretPeg} style={{ animationDelay: `${i * 110}ms`, ["--c" as string]: PEG_COLORS[c] }}>
-                <span className={s.back}>?</span>
-                <span className={s.front}>
-                  <PegMark c={c} />
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.board}`} style={{ ["--rows" as string]: config.maxGuesses }}>
+          <div className={s.secret} data-open={done || undefined} data-cracked={cracked || undefined} data-testid="codebreak" data-secret={secret.join(",")} data-repeats={config.repeats || undefined}>
+            <span className={s.num} aria-hidden />
+            <div className={s.pegs}>
+              {secret.map((c, i) => (
+                <span key={i} className={s.secretPeg} style={{ ...paint(PEG_HUES[c]!), ["--i" as string]: i }}>
+                  <span className={s.lid}>?</span>
+                  <span className={`${s.peg} ${s.under}`} data-filled>
+                    <PegMark c={c} />
+                  </span>
                 </span>
-              </span>
-            ))}
+              ))}
+            </div>
+            <span className={s.possible} data-one={leftNow === 1 || undefined}>
+              <b data-testid="codebreak-left">{leftNow}</b> possible
+            </span>
           </div>
+          <div className={s.rows} ref={listRef}>
+            {Array.from({ length: config.maxGuesses }, (_, r) => {
+              const row = rows[r];
+              const current = !done && r === rows.length;
+              const pegs = row ? [...Array(row.fb.exact).fill(2), ...Array(row.fb.near).fill(1), ...Array(config.slots - row.fb.exact - row.fb.near).fill(0)] : [];
+              return (
+                <div key={r} className={s.row} data-current={current || undefined} data-past={!!row || undefined} data-win={(row && row.fb.exact === config.slots) || undefined}>
+                  <span className={s.num}>{r + 1}</span>
+                  <div className={s.pegs} key={current ? `s${shake}` : undefined} data-shake={(current && shake > 0) || undefined}>
+                    {Array.from({ length: config.slots }, (_, i) => {
+                      const c = row ? row.guess[i]! : current ? cur[i] : null;
+                      const filled = c !== null && c !== undefined;
+                      const look = filled ? paint(PEG_HUES[c]!) : undefined;
+                      return current ? (
+                        <button
+                          key={i}
+                          type="button"
+                          className={s.peg}
+                          data-filled={filled || undefined}
+                          data-cursor={cursor === i || undefined}
+                          style={look}
+                          onClick={() => clearSlot(i)}
+                          aria-label={`Slot ${i + 1}${filled ? `, ${PEG_NAMES[c]}` : ", empty"}`}
+                        >
+                          {filled && <PegMark c={c} />}
+                        </button>
+                      ) : (
+                        <span key={i} className={s.peg} data-filled={filled || undefined} style={look}>
+                          {filled && <PegMark c={c} />}
+                        </span>
+                      );
+                    })}
+                  </div>
+                  <div className={s.fb} aria-label={row ? `${row.fb.exact} exact, ${row.fb.near} near` : undefined} role={row ? "img" : undefined}>
+                    {(row ? pegs : Array(config.slots).fill(-1)).map((v, j) => (
+                      <span key={j} className={s.dot} data-v={v} style={{ animationDelay: `${140 + j * 120}ms` }} />
+                    ))}
+                  </div>
+                  <span className={s.left} data-wasted={row?.wasted || undefined}>
+                    {row ? (row.fb.exact === config.slots ? "✓" : row.wasted ? "not possible" : `${row.left} left`) : ""}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          {tone && <SolveBurst tone={tone} word={tone === "miss" ? "Locked" : result!.guesses <= 3 ? "Genius" : "Cracked"} />}
         </div>
-        <div className={s.rows} ref={listRef}>
-          {Array.from({ length: config.maxGuesses }, (_, r) => {
-            const row = rows[r];
-            const current = !done && r === rows.length;
-            const pegs = row ? [...Array(row.fb.exact).fill(2), ...Array(row.fb.near).fill(1), ...Array(config.slots - row.fb.exact - row.fb.near).fill(0)] : [];
-            return (
-              <div key={r} className={s.row} data-current={current || undefined} data-past={!!row || undefined} data-win={(row && row.fb.exact === config.slots) || undefined}>
-                <span className={s.num}>{r + 1}</span>
-                <div className={s.pegs} key={current ? `s${shake}` : undefined} data-shake={(current && shake > 0) || undefined}>
-                  {Array.from({ length: config.slots }, (_, i) => {
-                    const c = row ? row.guess[i]! : current ? cur[i] : null;
-                    const color = c !== null && c !== undefined ? PEG_COLORS[c] : undefined;
-                    return current ? (
-                      <button
-                        key={i}
-                        type="button"
-                        className={s.peg}
-                        data-filled={color ? true : undefined}
-                        data-cursor={cursor === i || undefined}
-                        style={color ? { ["--c" as string]: color } : undefined}
-                        onClick={() => clearSlot(i)}
-                        aria-label={`Slot ${i + 1}${c !== null && c !== undefined ? `, ${PEG_NAMES[c]}` : ", empty"}`}
-                      >
-                        {c !== null && c !== undefined && <PegMark c={c} />}
-                      </button>
-                    ) : (
-                      <span key={i} className={s.peg} data-filled={color ? true : undefined} style={color ? { ["--c" as string]: color } : undefined}>
-                        {c !== null && c !== undefined && <PegMark c={c} />}
-                      </span>
-                    );
-                  })}
-                </div>
-                <div className={s.fb} aria-label={row ? `${row.fb.exact} exact, ${row.fb.near} near` : undefined} role={row ? "img" : undefined}>
-                  {(row ? pegs : Array(config.slots).fill(-1)).map((v, j) => (
-                    <span key={j} className={s.dot} data-v={v} style={{ animationDelay: `${140 + j * 120}ms` }} />
-                  ))}
-                </div>
-                <span className={s.left} data-wasted={row?.wasted || undefined}>
-                  {row ? (row.fb.exact === config.slots ? "✓" : row.wasted ? "✕ not possible" : `${row.left} left`) : ""}
-                </span>
+
+        <div className={s.side}>
+          <SpeedMeter ms={120_000} frozen={done} label={`Speed bonus ${formatTime(result ? result.ms : clock.shownMs)}`} />
+          {!done ? (
+            <>
+              <div className={s.palette} style={{ ["--n" as string]: config.colors }}>
+                {Array.from({ length: config.colors }, (_, c) => (
+                  <button key={c} type="button" className={`${k.tile} ${s.swatch}`} style={paint(PEG_HUES[c]!)} onClick={() => place(c)} data-dim={(!config.repeats && cur.includes(c)) || undefined} aria-label={PEG_NAMES[c]}>
+                    <PegMark c={c} />
+                    <span className={`${s.key} ${k.keys}`}>{c + 1}</span>
+                  </button>
+                ))}
               </div>
-            );
-          })}
-        </div>
-        {tone && <SolveBurst tone={tone} word={tone === "miss" ? "Locked" : result!.guesses <= 3 ? "Genius" : "Cracked"} />}
-      </div>
-      {!done ? (
-        <>
-          <div className={s.palette} style={{ gridTemplateColumns: `repeat(${config.colors}, 1fr)` }}>
-            {Array.from({ length: config.colors }, (_, c) => (
-              <button
-                key={c}
-                type="button"
-                className={s.swatch}
-                style={{ ["--c" as string]: PEG_COLORS[c] }}
-                onClick={() => place(c)}
-                data-used={(!config.repeats && cur.includes(c)) || undefined}
-                aria-label={PEG_NAMES[c]}
-              >
-                <PegMark c={c} />
-                <span className={`${s.key} ${k.keys}`}>{c + 1}</span>
+              <div className={s.actions}>
+                <button type="button" className={`${k.quiet} ${s.tall}`} onClick={backspace} disabled={cur.every((c) => c === null)}>
+                  Delete
+                </button>
+                <button type="button" className={k.next} onClick={check} disabled={!full}>
+                  {full ? "Check" : `Pick ${cur.filter((c) => c === null).length} more`}
+                </button>
+              </div>
+              <p className={k.hint}>
+                <span className={s.dot} data-v={2} data-key /> right place &nbsp; <span className={s.dot} data-v={1} data-key /> right colour, wrong place
+                {config.repeats && " · colours can repeat"}
+              </p>
+            </>
+          ) : (
+            <div className={s.after}>
+              <p className={s.note}>
+                {cracked ? (
+                  <>
+                    Cracked in <b>{result!.guesses}</b> guess{result!.guesses === 1 ? "" : "es"}.
+                  </>
+                ) : (
+                  "Out of guesses. Logic left " + (leftNow === 1 ? "just one code." : `${leftNow} codes.`)
+                )}
+              </p>
+              <button type="button" className={k.next} onClick={onNext} ref={focusNoScroll}>
+                {last ? "See results" : "Next code"} →
               </button>
-            ))}
-          </div>
-          <div className={s.actions}>
-            <button type="button" className={k.ghostBtn} onClick={backspace} disabled={cur.every((c) => c === null)}>
-              Delete
-            </button>
-            <button type="button" className={s.check} onClick={check} disabled={!full}>
-              {full ? "Check" : `Pick ${cur.filter((c) => c === null).length} more`}
-            </button>
-          </div>
-          <p className={k.hint}>
-            <span className={s.legendExact} /> right colour, right place · <span className={s.legendNear} /> right colour, wrong place
-            {config.repeats ? " · colours can repeat" : " · no repeats"}
-          </p>
-        </>
-      ) : (
-        <div className={k.footer}>
-          <span className={k.note}>
-            {cracked ? (
-              <>
-                Cracked in <b>{result!.guesses}</b> guess{result!.guesses === 1 ? "" : "es"}.
-              </>
-            ) : (
-              "Out of guesses. Logic left " + (leftNow === 1 ? "just one code." : `${leftNow} codes.`)
-            )}
-          </span>
-          <button type="button" className={k.next} onClick={onNext} autoFocus>
-            {last ? "See results" : "Next code"} →
-          </button>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { sfx } from "@/platform/sfx";
 import a from "@/games/kit/ArcadeField.module.css";
 
 /** Gems skip amber so they never look like an oil flask. */
-const PLAIN = GEM_COLORS.filter((c) => c !== "#f3cf6a" && c !== "#ef8a6b");
+const PLAIN = GEM_COLORS.filter((c) => c !== "#ffcf3e" && c !== "#ff8a4e");
 
 /** Pixel layout of the maze inside the canvas (cells are square, the maze is centred, a strip at the bottom for the oil bar). */
 function layout(w: number, h: number) {
@@ -311,7 +311,6 @@ export function LanternGame({ seed, onFinish }: GameViewProps) {
         label="Floor"
         prompt={over ? <span className={a.bad}>The light is out</span> : low ? <span className={a.bad}>Oil low, find a flask</span> : started ? "Follow the flame" : "Find the stairs down"}
         score={score}
-        timer={null}
       />
       <div
         className={a.field}

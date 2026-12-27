@@ -65,7 +65,7 @@ export function NestedGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={d.game}>
       {tips && <FirstTimeTips tips={NESTED_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={st.turn === YOU ? "you" : "ai"} text={!over && st.turn === YOU && st.forced < 0 ? "Play in any board" : undefined} />} score={over ? outcome.points : 0} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={st.turn === YOU ? "you" : "ai"} text={!over && st.turn === YOU && st.forced < 0 ? "Play in any board" : undefined} />} score={over ? outcome.points : 0} />
       <DuelTally
         you={outcome.you}
         ai={outcome.ai}

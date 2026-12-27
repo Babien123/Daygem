@@ -157,7 +157,6 @@ function Field({ p, round, rounds, total, result, last, onDone, onNext }: { p: C
         label="Field"
         prompt={result ? <PointsLine points={result.points} parts={namedParts(result, ["hint", "hints"])} multiplier={1} silent={result.solved} missText="Gave up · here's the camp" /> : "One tent beside every tree"}
         score={total}
-        timer={null}
       />
       <div className={k.stats}>
         <span>

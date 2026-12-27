@@ -126,7 +126,6 @@ export function SeekGame({ seed, onFinish }: GameViewProps) {
         label="Found"
         prompt={over === "won" ? <span className={s.good}>All six! +{timeBonus(leftAtWin.current)} time bonus</span> : over === "time" ? "Time!" : puzzle.theme.name}
         score={score}
-        timer={null}
       />
       <div className={s.clock} data-low={secs <= 15 || undefined}>
         <span className={s.bar} style={{ transform: `scaleX(${left / TIME_MS})` }} />

@@ -144,7 +144,7 @@ export function CountUpGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game} ref={rootRef}>
-      <GameHud round={bi + 1} rounds={SPECS.length} label="Board" prompt={prompt} score={sumPoints(rounds)} timer={null} />
+      <GameHud round={bi + 1} rounds={SPECS.length} label="Board" prompt={prompt} score={sumPoints(rounds)} />
       <div className={s.status}>
         <span className={s.progress} aria-hidden>
           <span className={s.bar} style={{ width: `${(found / board.count) * 100}%` }} />

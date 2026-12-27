@@ -149,7 +149,7 @@ export function SplitGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game}>
-      <GameHud round={Math.min(done + 1, SIGNALS)} rounds={SIGNALS} label="Signal" prompt={prompt} score={sumPoints(hits)} timer={null} />
+      <GameHud round={Math.min(done + 1, SIGNALS)} rounds={SIGNALS} label="Signal" prompt={prompt} score={sumPoints(hits)} />
       <div className={s.rule} data-mirror={sig.mirror || undefined} aria-live="polite">
         <span className={s.ruleDot} />
         {sig.mirror ? "MIRROR · hit the opposite lane" : "NORMAL · hit the same lane"}

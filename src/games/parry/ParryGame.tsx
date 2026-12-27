@@ -186,7 +186,7 @@ export function ParryGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game} ref={rootRef} data-testid="parry">
-      <GameHud round={Math.min(REAL_STRIKES, done + 1)} rounds={REAL_STRIKES} label="Blade" prompt={<ComboChip streak={st} multiplier={comboMultiplier(st)} />} score={sumPoints(results)} timer={null} />
+      <GameHud round={Math.min(REAL_STRIKES, done + 1)} rounds={REAL_STRIKES} label="Blade" prompt={<ComboChip streak={st} multiplier={comboMultiplier(st)} />} score={sumPoints(results)} />
       <div className={s.arena} ref={arenaRef} data-testid="parry-arena" data-over={over || undefined} data-last={last?.grade}>
         <svg className={s.floor} viewBox="0 0 100 100" aria-hidden>
           <circle cx="50" cy="50" r={EDGE} className={s.edge} />

@@ -89,7 +89,7 @@ export function SalvoGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={d.game}>
       {tips && <FirstTimeTips tips={SALVO_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={mine.length} label="Shots" prompt={<DuelPrompt over={over} result={outcome.result} turn={turn} text={over ? undefined : "Fire on the enemy waters"} />} score={over ? outcome.points : 0} timer={null} />
+      <GameHud round={mine.length} label="Shots" prompt={<DuelPrompt over={over} result={outcome.result} turn={turn} text={over ? undefined : "Fire on the enemy waters"} />} score={over ? outcome.points : 0} />
       <DuelTally you={`${hits}/${FLEET_CELLS}`} ai={`${aiHits}/${FLEET_CELLS}`} youLabel="Your hits" aiLabel="Its hits" turn={over ? "over" : turn} bar={hits + aiHits ? hits / (hits + aiHits) : 0.5} />
       <div className={s.roster} aria-label="Enemy fleet">
         {setup.aiFleet.map((sh, k) => (

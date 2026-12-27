@@ -344,7 +344,6 @@ export function TiltGame({ seed, onFinish }: GameViewProps) {
         label="Board"
         prompt={over ? <span className={a.good}>Time!</span> : started ? <span className={secs <= 10 ? a.bad : undefined}>{secs} s left</span> : "Tilt to roll"}
         score={score}
-        timer={null}
       />
       <div
         ref={fieldRef}

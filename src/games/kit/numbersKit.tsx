@@ -53,7 +53,7 @@ export function SprintClock({ left, total, flash }: { left: number; total: numbe
   const secs = Math.ceil(left / 1000);
   return (
     <div className={s.clock} data-low={secs <= 8 || undefined} aria-hidden>
-      <span className={s.bar} style={{ transform: `scaleX(${Math.max(0, Math.min(1, left / total))})` }} />
+      <span className={s.bar} style={{ transform: `translateX(${(Math.max(0, Math.min(1, left / total)) - 1) * 100}%)` }} />
       <span className={`${s.secs} num`}>{secs}s</span>
       {flash && (
         <span key={flash.key} className={s.clockFlash} data-good={flash.good || undefined}>
@@ -66,13 +66,13 @@ export function SprintClock({ left, total, flash }: { left: number; total: numbe
 
 const SPARKS = 12;
 /** Sparks bursting from the middle of its (relative) parent. Change `k` to fire again. */
-export function Burst({ k, big = false, color = "#f0c866" }: { k: number; big?: boolean; color?: string }) {
+export function Burst({ k, big = false, color = "#ffc845" }: { k: number; big?: boolean; color?: string }) {
   if (k <= 0) return null;
   return (
     <span key={k} className={s.burst} data-big={big || undefined} aria-hidden>
       <span className={s.ring} style={{ borderColor: color }} />
       {Array.from({ length: SPARKS }, (_, i) => (
-        <span key={i} className={s.spark} style={{ ["--a" as string]: `${(360 / SPARKS) * i + (k % 3) * 9}deg`, ["--d" as string]: `${big ? 110 : 70 + ((i * 37) % 30)}px`, background: i % 3 === 0 ? "#fff6d8" : color }} />
+        <span key={i} className={s.spark} style={{ ["--a" as string]: `${(360 / SPARKS) * i + (k % 3) * 9}deg`, ["--d" as string]: `${big ? 110 : 70 + ((i * 37) % 30)}px`, background: i % 3 === 0 ? "#fff" : color }} />
       ))}
     </span>
   );

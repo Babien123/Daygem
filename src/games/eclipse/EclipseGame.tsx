@@ -145,7 +145,7 @@ export function EclipseGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={ui.game}>
-      <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={sumPoints(taps)} timer={null} />
+      <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={sumPoints(taps)} />
       <button
         type="button"
         className={`${ui.stage} ${s.stage}`}

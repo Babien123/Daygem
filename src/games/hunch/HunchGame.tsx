@@ -118,7 +118,7 @@ export function HunchGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game} data-testid="hunch" data-phase={phase} data-answer={r.answer} data-clues={shown} data-round={index}>
-      <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={sumPoints(answers)} timer={null} />
+      <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={sumPoints(answers)} />
       <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
       <section className={s.dossier} key={`d${index}`} aria-label="Clues">
         <header className={s.head}>

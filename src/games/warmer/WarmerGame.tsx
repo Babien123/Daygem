@@ -105,7 +105,6 @@ export function WarmerGame({ seed, onFinish }: GameViewProps) {
         label="Guesses"
         prompt={phase === "found" ? `Found it: ${target.label}` : phase === "gaveup" ? `It was ${target.label}` : "Find the hidden country"}
         score={phase === "found" ? scoreFor(guesses.length, true) : 0}
-        timer={null}
       />
 
       <div className={s.mapWrap}>

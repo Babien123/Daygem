@@ -109,7 +109,7 @@ export function SnareGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={d.game}>
       {tips && <FirstTimeTips tips={SNARE_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome?.result} turn={st.turn === YOU ? "you" : "ai"} text={promptText} />} score={outcome?.points ?? 0} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome?.result} turn={st.turn === YOU ? "you" : "ai"} text={promptText} />} score={outcome?.points ?? 0} />
       <DuelTally
         you={youMin}
         ai={aiMin}

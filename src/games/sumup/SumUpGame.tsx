@@ -1,14 +1,18 @@
 "use client";
 
-import { Spark } from "@/games/kit/Juice";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
+import { Bursts, Spark, useBursts } from "@/games/kit/Juice";
+import { SprintClock } from "@/games/kit/numbersKit";
 import { sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Clear, scoreClear, SIZE, SumGame, TIME_MS } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./SumUp.module.css";
+
+/** Middle of a place on the board, in %. */
+const middle = (i: number): [number, number] => [((i % SIZE) + 0.5) * (100 / SIZE), (Math.floor(i / SIZE) + 0.5) * (100 / SIZE)];
 
 export function SumUpGame({ seed, onFinish }: GameViewProps) {
   const game = useRef<SumGame | null>(null);
@@ -21,6 +25,7 @@ export function SumUpGame({ seed, onFinish }: GameViewProps) {
   const [over, setOver] = useState(false);
   const [bust, setBust] = useState(0);
   const [pop, setPop] = useState<{ n: number; pts: number } | null>(null);
+  const [bursts, burst] = useBursts(12);
   const clearsRef = useRef<Clear[]>([]);
   const gameStart = useRef(0);
   const finished = useRef(false);
@@ -74,6 +79,10 @@ export function SumUpGame({ seed, onFinish }: GameViewProps) {
         setClears(clearsRef.current);
         setPop({ n: clearsRef.current.length, pts: c.points });
         sfx.correct(Math.min(5, next.length - 2));
+        next.forEach((x) => {
+          const [cx, cy] = middle(g.board.findIndex((b) => b.id === x));
+          burst({ x: cx, y: cy, tone: "great", sparks: 8, spread: 62 });
+        });
         g.clear(next);
         setSel([]);
         force((n) => n + 1);
@@ -86,58 +95,66 @@ export function SumUpGame({ seed, onFinish }: GameViewProps) {
         setSel(next);
       }
     },
-    [sel, over, g],
+    [sel, over, g, burst],
   );
 
-  const secs = Math.ceil(left / 1000);
+  const chosen = sel.map((id) => g.board.findIndex((x) => x.id === id));
 
   return (
     <div className={s.game}>
-      <GameHud round={clears.length} label="Sums" prompt={over ? "Time!" : "Tap numbers that add up to the target"} score={sumPoints(clears)} timer={null} />
-      <div className={s.clock} data-low={secs <= 10 || undefined}>
-        <span className={s.bar} style={{ transform: `scaleX(${left / TIME_MS})` }} />
-        <span className={`${s.secs} num`}>{secs}s</span>
-      </div>
-      <div className={s.targetRow}>
-        <div className={s.target} key={`t${clears.length}`} data-testid="sumup-target">
-          <span className="eyebrow">Target</span>
-          <span className={`${s.targetNum} num`}>{g.target}</span>
-          {clears.length > 0 && <Spark tone="good" sparks={12} spread={70} />}
+      <GameHud round={clears.length} label="Sums" prompt={over ? "Time!" : "Tap numbers that add up to the target"} score={sumPoints(clears)} />
+      <SprintClock left={left} total={TIME_MS} />
+      <div className={`${k.duo} ${s.play}`}>
+        <div className={k.fit}>
+          <div className={`${k.stage} ${s.board}`}>
+            <div className={s.grid} data-over={over || undefined} data-testid="sumup-grid">
+              <svg className={s.wire} viewBox="0 0 100 100" aria-hidden>
+                <polyline points={chosen.map((i) => middle(i).join(",")).join(" ")} />
+              </svg>
+              {g.board.map((t, i) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={`${k.tile} ${s.tile}`}
+                  style={{ ["--col" as string]: i % SIZE }}
+                  data-tone={sel.includes(t.id) ? "hero" : undefined}
+                  data-on={sel.includes(t.id) || undefined}
+                  data-selected={sel.includes(t.id) || undefined}
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    tap(t.id);
+                  }}
+                  data-value={t.value}
+                  aria-label={`${t.value}`}
+                >
+                  <span className="num">{t.value}</span>
+                </button>
+              ))}
+              <Bursts bursts={bursts} />
+            </div>
+          </div>
         </div>
-        <div className={s.sum} key={`b${bust}`} data-bust={bust > 0 || undefined}>
-          <span className="eyebrow">Your sum</span>
-          <span className={`${s.sumNum} num`} data-close={sum > 0 && g.target - sum <= 3 || undefined}>
-            {sum}
-          </span>
-          <span className={s.meter}>
-            <span style={{ transform: `scaleX(${Math.min(1, sum / g.target)})` }} />
-          </span>
+        <div className={s.info}>
+          <div className={s.target} key={`t${clears.length}`} data-testid="sumup-target">
+            <span className={s.label}>Target</span>
+            <span className={`${s.big} num`}>{g.target}</span>
+            {clears.length > 0 && <Spark tone="great" sparks={12} spread={90} />}
+            {pop && (
+              <span key={pop.n} className={s.pop}>
+                +{pop.pts}
+              </span>
+            )}
+          </div>
+          <div className={s.sum} key={`b${bust}`} data-bust={bust > 0 || undefined}>
+            <span className={s.label}>{sel.length ? chosen.map((i) => g.board[i]!.value).join(" + ") : "Your sum"}</span>
+            <span className={`${s.big} num`}>{sum}</span>
+            <span className={s.meter}>
+              <span style={{ transform: `translateX(${(Math.min(1, sum / g.target) - 1) * 100}%)` }} />
+            </span>
+          </div>
         </div>
-        {pop && (
-          <span key={pop.n} className={s.pop}>
-            +{pop.pts}
-          </span>
-        )}
       </div>
-      <div className={s.grid} style={{ gridTemplateColumns: `repeat(${SIZE}, 1fr)` }} data-over={over || undefined} data-testid="sumup-grid">
-        {g.board.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className={s.tile}
-            data-selected={sel.includes(t.id) || undefined}
-            onPointerDown={(e) => {
-              e.preventDefault();
-              tap(t.id);
-            }}
-            data-value={t.value}
-            aria-label={`${t.value}`}
-          >
-            <span className="num">{t.value}</span>
-          </button>
-        ))}
-      </div>
-      <p className={s.hint}>Any number of tiles. 25 points per tile used, so longer sums pay more. Go over and your selection resets.</p>
+      <p className={k.hint}>25 points per tile, so longer sums pay more. Go over and you start again.</p>
     </div>
   );
 }

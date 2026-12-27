@@ -391,7 +391,7 @@ export function HopperGame({ seed, onFinish }: GameViewProps) {
   const crashText = over === "spike" ? "Spiked" : over === "saw" ? "Sawn" : over === "wall" ? "Bonk!" : "Fell";
   return (
     <div className={s.game}>
-      <GameHud round={meters} label="Metres" prompt={over ? <span className={s.bad}>{crashText}</span> : meters < 8 ? "Tap to jump, hold to go higher" : "Faster now…"} score={score} timer={null} />
+      <GameHud round={meters} label="Metres" prompt={over ? <span className={s.bad}>{crashText}</span> : meters < 8 ? "Tap to jump, hold to go higher" : "Faster now…"} score={score} />
       <div className={s.field} data-over={over || undefined}>
         <canvas
           ref={canvasRef}

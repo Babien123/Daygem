@@ -188,7 +188,7 @@ export function RewindGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game} data-testid="rewind" data-phase={phase} data-answer={answer.join(",")} data-level={li}>
-      <GameHud round={li + 1} label="Level" prompt={prompt} score={score} timer={null} />
+      <GameHud round={li + 1} label="Level" prompt={prompt} score={score} />
       <div className={s.lives} aria-label={`${lives} of ${LIVES} lives left`}>
         {Array.from({ length: LIVES }, (_, k) => (
           <span key={k} data-on={k < lives || undefined} />

@@ -76,7 +76,7 @@ export function FourUpGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={d.game}>
       {tips && <FirstTimeTips tips={FOURUP_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={turn === YOU ? "you" : "ai"} />} score={over ? outcome.points : 0} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={turn === YOU ? "you" : "ai"} />} score={over ? outcome.points : 0} />
       <DuelTally you={youN} ai={aiN} turn={over ? "over" : turn === YOU ? "you" : "ai"} youMark={<span className={`${d.mark} ${d.markYou}`} />} aiMark={<span className={`${d.mark} ${d.markAi}`} />} bar={false} />
 
       <div className={d.boardWrap}>
@@ -84,7 +84,7 @@ export function FourUpGame({ seed, onFinish }: GameViewProps) {
           <div className={s.heads} aria-hidden>
             {Array.from({ length: COLS }, (_, c) => (
               <span key={c} className={s.head}>
-                {hover === c && ghostRow >= 0 && <span className={s.hoverDisc} />}
+                {hover === c && ghostRow >= 0 && <span className={s.disc} data-side="you" />}
               </span>
             ))}
           </div>
@@ -102,14 +102,14 @@ export function FourUpGame({ seed, onFinish }: GameViewProps) {
                 onClick={() => pick(c)}
                 aria-label={`Column ${c + 1}${cols.includes(c) ? "" : ", full"}`}
               >
-                {Array.from({ length: ROWS }, (_, k) => {
-                  const r = ROWS - 1 - k;
+                {Array.from({ length: ROWS }, (_, n) => {
+                  const r = ROWS - 1 - n;
                   const i = r * COLS + c;
                   const v = board[i];
                   return (
                     <span key={r} className={s.slot} data-cell={i} data-owner={v === YOU ? "you" : v === AI ? "ai" : v === STONE ? "stone" : undefined} data-win={win.includes(i) || undefined}>
                       {(v === YOU || v === AI) && (
-                        <span className={s.disc} data-side={v === YOU ? "you" : "ai"} data-anim={last?.at === i ? "drop" : undefined} style={last?.at === i ? ({ "--fall": k + 1 } as React.CSSProperties) : undefined} />
+                        <span className={s.disc} data-side={v === YOU ? "you" : "ai"} data-anim={last?.at === i ? "drop" : undefined} style={last?.at === i ? ({ "--fall": n + 1 } as React.CSSProperties) : undefined} />
                       )}
                       {v === STONE && <span className={s.stone} />}
                       {ghostRow === r && hover === c && <span className={s.ghost} />}
@@ -117,6 +117,10 @@ export function FourUpGame({ seed, onFinish }: GameViewProps) {
                   );
                 })}
               </button>
+            ))}
+            <span className={s.plate} aria-hidden />
+            {win.map((i) => (
+              <span key={`w${i}`} className={s.win} data-side={board[i] === YOU ? "you" : "ai"} style={{ gridColumn: (i % COLS) + 1, gridRow: ROWS - Math.floor(i / COLS) }} aria-hidden />
             ))}
           </div>
         </div>

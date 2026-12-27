@@ -390,7 +390,7 @@ export function PuttGame({ seed, onFinish }: GameViewProps) {
   const cur = sim?.course[hole];
   return (
     <div className={a.game}>
-      <GameHud round={Math.min(6, hole + 1)} rounds={6} label="Hole" prompt={over ? "Course done" : cur ? `${cur.name} · par ${cur.par}` : "Putt"} score={score} timer={null} />
+      <GameHud round={Math.min(6, hole + 1)} rounds={6} label="Hole" prompt={over ? "Course done" : cur ? `${cur.name} · par ${cur.par}` : "Putt"} score={score} />
       <div className={s.dots} aria-label="Scorecard">
         {Array.from({ length: 6 }, (_, i) => {
           const r = results[i];

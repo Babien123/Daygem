@@ -1,0 +1,16 @@
+.scene { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: min(100%, 78cqw, 420px); min-height: 60%; z-index: -1; pointer-events: none; border-radius: inherit; overflow: hidden; }
+.layer { fill: var(--room); opacity: 0.55; }
+.layer[data-depth="1"] { fill: color-mix(in srgb, var(--room) 60%, var(--room-lo)); opacity: 0.8; }
+.layer[data-depth="2"] { fill: var(--room-lo); opacity: 0.85; }
+.window { fill: var(--hero-a); opacity: 0.8; }
+@media (prefers-reduced-motion: no-preference) {
+  .layer { animation: drift 19s ease-in-out infinite alternate; }
+  .layer[data-depth="1"] { animation-duration: 14s; animation-direction: alternate-reverse; }
+  .layer[data-depth="2"] { animation: none; }
+  .layer[data-water] { animation: swell 5.5s ease-in-out infinite alternate; }
+  .layer[data-water][data-depth="1"] { animation-duration: 4.3s; animation-direction: alternate-reverse; }
+  .layer[data-water][data-depth="2"] { animation: swell 6.5s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: translateX(-7px); } to { transform: translateX(7px); } }
+  @keyframes swell { from { transform: translate(-14px, 2px); } to { transform: translate(14px, -3px); } }
+}
+:global(html[data-still]) .layer { animation: none; }

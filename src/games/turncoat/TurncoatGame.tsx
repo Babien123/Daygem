@@ -122,7 +122,7 @@ export function TurncoatGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={s.game}>
       {tips && <FirstTimeTips tips={TURNCOAT_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={prompt} score={scoreGame(board).points} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={prompt} score={scoreGame(board).points} />
 
       <div className={s.tally} aria-label={`You ${c.you}, computer ${c.ai}`}>
         <span className={s.side} data-active={(turn === YOU && !over) || undefined}>

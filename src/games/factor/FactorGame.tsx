@@ -117,7 +117,6 @@ export function FactorGame({ seed, difficulty = "normal", onFinish }: GameViewPr
           )
         }
         score={sumPoints(cracks)}
-        timer={null}
       />
       <SprintClock left={sprint.left} total={TOTAL} flash={flash} />
       <div className={s.stage} data-testid="factor-stage" data-n={t.n} data-left={left} data-factors={t.factors.join(",")} data-solved={solved || undefined}>

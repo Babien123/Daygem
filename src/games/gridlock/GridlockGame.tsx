@@ -180,7 +180,6 @@ function Lot({ p, round, rounds, total, result, last, onDone, onNext }: { p: Puz
           )
         }
         score={total}
-        timer={null}
       />
       <div className={k.stats}>
         <span>

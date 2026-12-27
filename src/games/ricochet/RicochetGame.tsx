@@ -312,7 +312,6 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
         label="Level"
         prompt={over ? <span className={s.bad}>Game over</span> : mult >= 2 ? <span className={s.streak}>Combo ×{mult}</span> : "Break every gem brick"}
         score={score}
-        timer={null}
       />
       <div className={s.lives} role="img" aria-label={`${lives} balls left`}>
         {Array.from({ length: Math.max(LIVES, lives) }, (_, k) => (

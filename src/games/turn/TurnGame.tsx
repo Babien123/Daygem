@@ -86,7 +86,7 @@ export function TurnGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game}>
-      <GameHud round={right} label="Correct" prompt={over ? "Time!" : "Same shape turned, or a mirror image?"} score={sumPoints(picks)} timer={null} />
+      <GameHud round={right} label="Correct" prompt={over ? "Time!" : "Same shape turned, or a mirror image?"} score={sumPoints(picks)} />
       <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
       <div className={s.clock} data-low={secs <= 8 || undefined}>
         <span className={s.bar} style={{ transform: `scaleX(${left / TIME_MS})` }} />

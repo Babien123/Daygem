@@ -102,7 +102,7 @@ export function SpillGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={d.game}>
       {tips && <FirstTimeTips tips={SPILL_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome?.result} turn={st.turn === YOU ? "you" : "ai"} text={over ? (w === YOU ? `You win ${st.you}–${st.ai}` : w === AI ? `Computer wins ${st.ai}–${st.you}` : "Draw") : "Pick a colour"} />} score={outcome?.points ?? 0} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome?.result} turn={st.turn === YOU ? "you" : "ai"} text={over ? (w === YOU ? `You win ${st.you}–${st.ai}` : w === AI ? `Computer wins ${st.ai}–${st.you}` : "Draw") : "Pick a colour"} />} score={outcome?.points ?? 0} />
       <DuelTally you={st.you} ai={st.ai} turn={over ? "over" : st.turn === YOU ? "you" : "ai"} youMark={<span className={s.mark} style={{ background: SPILL_COLOURS[yourK] }} data-side="you" />} aiMark={<span className={s.mark} style={{ background: SPILL_COLOURS[aiK] }} data-side="ai" />} bar={st.you / (st.you + st.ai)} />
       <div className={d.boardWrap}>
         <div className={s.board} data-testid="spill" data-turn={over ? "over" : st.turn === YOU ? "you" : "ai"} data-you={st.you} data-ai={st.ai} style={{ "--n": N } as React.CSSProperties}>

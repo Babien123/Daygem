@@ -100,7 +100,7 @@ export function BreachGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={d.game}>
       {tips && <FirstTimeTips tips={BREACH_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={turn === YOU ? "you" : "ai"} text={!over && turn === YOU ? (sel === null ? "Pick a pawn" : "Pick a square") : undefined} />} score={over ? outcome.points : 0} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={turn === YOU ? "you" : "ai"} text={!over && turn === YOU ? (sel === null ? "Pick a pawn" : "Pick a square") : undefined} />} score={over ? outcome.points : 0} />
       <DuelTally you={outcome.you} ai={outcome.ai} turn={over ? "over" : turn === YOU ? "you" : "ai"} youMark={<span className={`${d.mark} ${d.markYou}`} />} aiMark={<span className={`${d.mark} ${d.markAi}`} />} bar={outcome.you / (outcome.you + outcome.ai || 1)} />
       <div className={d.boardWrap}>
         <div className={s.board} data-testid="breach-board" data-turn={over ? "over" : turn === YOU ? "you" : "ai"}>

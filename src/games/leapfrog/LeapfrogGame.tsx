@@ -99,7 +99,6 @@ export function LeapfrogGame({ seed, onFinish }: GameViewProps) {
         label="Moves"
         prompt={<DuelPrompt over={over} result={outcome?.result} turn={st.turn === YOU ? "you" : "ai"} text={over ? (winner === YOU ? "The computer is stuck" : "You have no jump left") : sel !== null ? "Tap a ringed square" : "Pick a stone to hop"} />}
         score={outcome?.points ?? 0}
-        timer={null}
       />
       <DuelTally
         you={yourJumps}

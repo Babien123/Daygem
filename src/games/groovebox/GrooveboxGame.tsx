@@ -181,7 +181,7 @@ export function GrooveboxGame({ seed, difficulty = "normal", onFinish }: GameVie
 
   return (
     <div className={s.game} data-nofx data-testid="groovebox">
-      <GameHud round={index + 1} rounds={ROUNDS} label="Loop" prompt={prompt} score={sumPoints(results)} timer={null} />
+      <GameHud round={index + 1} rounds={ROUNDS} label="Loop" prompt={prompt} score={sumPoints(results)} />
 
       <div
         className={s.stage}

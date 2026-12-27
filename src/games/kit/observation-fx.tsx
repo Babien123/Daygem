@@ -56,7 +56,7 @@ export function SprintClock({ left, total, flash }: { left: number; total: numbe
   const secs = Math.ceil(left / 1000);
   return (
     <div className={s.clock} data-low={(secs <= 10 && left > 0) || undefined} data-testid="sprint-clock">
-      <span className={s.bar} style={{ transform: `scaleX(${Math.max(0, Math.min(1, left / total))})` }} />
+      <span className={s.bar} style={{ transform: `translateX(${(Math.max(0, Math.min(1, left / total)) - 1) * 100}%)` }} />
       <span className={`${s.secs} num`}>{secs}s</span>
       {flash && (
         <span key={flash.n} className={s.flash} data-good={flash.good || undefined}>
@@ -79,7 +79,7 @@ export function FloatGain({ x, y, text, tone = "good" }: { x: number; y: number;
 const SPARKS = Array.from({ length: 10 }, (_, i) => (i / 10) * Math.PI * 2);
 
 /** A ring and a few sparks flying out from a point (in % of the parent). */
-export function Burst({ x, y, color = "#a597ff", size = 1 }: { x: number; y: number; color?: string; size?: number }) {
+export function Burst({ x, y, color = "#ffc845", size = 1 }: { x: number; y: number; color?: string; size?: number }) {
   return (
     <span className={s.burst} style={{ left: `${x}%`, top: `${y}%`, ["--c" as string]: color, ["--k" as string]: size }} aria-hidden>
       <span className={s.ring} />

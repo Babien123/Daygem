@@ -171,7 +171,7 @@ export function MillGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={d.game}>
       {tips && <FirstTimeTips tips={MILL_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome?.result} turn={st.turn === YOU ? "you" : "ai"} text={prompt} />} score={outcome?.points ?? 0} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome?.result} turn={st.turn === YOU ? "you" : "ai"} text={prompt} />} score={outcome?.points ?? 0} />
       <DuelTally you={youN} ai={aiN} youLabel="Your pieces" aiLabel="Its pieces" turn={over ? "over" : st.turn === YOU ? "you" : "ai"} youMark={<span className={`${d.mark} ${d.markYou}`} />} aiMark={<span className={`${d.mark} ${d.markAi}`} />} bar={youN / (youN + aiN)} />
       <div className={d.boardWrap} ref={wrap}>
         <div className={s.board} data-testid="mill" data-turn={over ? "over" : st.turn === YOU ? "you" : "ai"} data-phase={pending ? "take" : placing ? "place" : "move"}>

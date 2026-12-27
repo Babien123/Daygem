@@ -123,7 +123,6 @@ export function FlinchGame({ seed, onFinish }: GameViewProps) {
         label="Try"
         prompt={phase === "green" ? "Now!" : phase === "result" ? (last?.kind === "hit" ? "Nice" : last?.kind === "early" ? "Too soon" : "Missed it") : "Wait for green"}
         score={sumPoints(results)}
-        timer={null}
       />
 
       <button

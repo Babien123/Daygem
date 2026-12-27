@@ -133,7 +133,6 @@ export function TempoGame({ seed, onFinish }: GameViewProps) {
           )
         }
         score={sumPoints(results)}
-        timer={null}
       />
 
       <button

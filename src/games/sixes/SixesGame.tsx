@@ -137,7 +137,6 @@ function Grid({ p, round, rounds, total, result, last, onDone, onNext }: { p: Pu
           )
         }
         score={total}
-        timer={null}
       />
       <div className={k.stats}>
         <span>

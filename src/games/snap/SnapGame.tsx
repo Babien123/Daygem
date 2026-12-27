@@ -109,7 +109,6 @@ export function SnapGame({ seed, onFinish }: GameViewProps) {
         label="Target"
         prompt={last ? <PointsLine points={last.points} parts={[`50 hit`, `${last.speed} speed`]} multiplier={last.mult} missText="Gone!" /> : "Hit each one fast"}
         score={sumPoints(results)}
-        timer={null}
       />
       <div
         ref={fieldRef}

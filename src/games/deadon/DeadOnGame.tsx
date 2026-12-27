@@ -117,7 +117,6 @@ export function DeadOnGame({ seed, onFinish }: GameViewProps) {
           )
         }
         score={sumPoints(stops)}
-        timer={null}
       />
 
       <button

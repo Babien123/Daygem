@@ -10,7 +10,7 @@ import { sfx } from "@/platform/sfx";
 import a from "@/games/kit/ArcadeField.module.css";
 
 /** Plain gems never use gold, so a gold gem always stands out. */
-const PLAIN = GEM_COLORS.filter((c) => c !== "#f3cf6a");
+const PLAIN = GEM_COLORS.filter((c) => c !== "#ffcf3e");
 
 const ANCHOR_COL = { plain: "#a497ff", brittle: "#ef8a6b", drift: "#5fd0b0" } as const;
 
@@ -347,7 +347,7 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={a.game} data-testid="grapple">
-      <GameHud round={height} label="Metres" prompt={over ? <span className={a.bad}>Out of lives</span> : height < 60 ? "Hold to grab, let go to fly" : "Keep climbing"} score={score} timer={null} />
+      <GameHud round={height} label="Metres" prompt={over ? <span className={a.bad}>Out of lives</span> : height < 60 ? "Hold to grab, let go to fly" : "Keep climbing"} score={score} />
       <div className={a.lives} aria-label={`${lives} lives left`}>
         {Array.from({ length: LIVES }, (_, i) => (
           <span key={i} className={a.life} data-on={i < lives} />

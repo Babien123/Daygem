@@ -179,7 +179,7 @@ export function DropoutGame({ seed, difficulty = "normal", onFinish }: GameViewP
 
   return (
     <div className={s.game} data-nofx data-testid="dropout">
-      <GameHud round={index + 1} rounds={ROUNDS} label="Groove" prompt={prompt} score={sumPoints(results)} timer={null} />
+      <GameHud round={index + 1} rounds={ROUNDS} label="Groove" prompt={prompt} score={sumPoints(results)} />
       <div className={s.bar}>
         <span className={s.lives} role="img" aria-label={`${lives} lives`}>
           {Array.from({ length: LIVES }, (_, i) => (

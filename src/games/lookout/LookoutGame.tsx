@@ -84,7 +84,6 @@ export function LookoutGame({ seed, onFinish }: GameViewProps) {
         label="Found"
         prompt={over ? (k >= rounds.length - 1 ? "Eagle eyes!" : "Time!") : streak >= 2 ? <ComboChip streak={streak} mult={Math.min(1.5, 1 + streak * 0.1)} /> : "Find the match"}
         score={sumPoints(finds)}
-        timer={null}
       />
       <SprintClock left={clock.left} total={GAME_MS} flash={flash} />
       <div className={s.wanted}>

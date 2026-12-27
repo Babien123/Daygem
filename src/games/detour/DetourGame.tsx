@@ -113,7 +113,7 @@ export function DetourGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={d.game}>
       {tips && <FirstTimeTips tips={DETOUR_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={st.turn} text={over ? undefined : mode === "wall" ? "Place a wall" : "Step or place a wall"} />} score={over ? outcome.points : 0} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={st.turn} text={over ? undefined : mode === "wall" ? "Place a wall" : "Step or place a wall"} />} score={over ? outcome.points : 0} />
       <DuelTally you={yourPath.length} ai={aiPath.length} youLabel="Your route" aiLabel="Its route" turn={over ? "over" : st.turn} youMark={<span className={`${d.mark} ${d.markYou}`} />} aiMark={<span className={`${d.mark} ${d.markAi}`} />} bar={aiPath.length + yourPath.length ? aiPath.length / (aiPath.length + yourPath.length) : 0.5} />
       <div className={d.boardWrap}>
         <svg className={s.board} viewBox={`-10 -10 ${N * C + 20} ${N * C + 20}`} data-testid="detour-board" data-turn={over ? "over" : st.turn} data-mode={mode} onPointerLeave={() => mode === "wall" && setGhost((g) => g)}>

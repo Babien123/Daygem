@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type HueId, paint } from "@/components/play/palette";
 import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
 import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
@@ -10,6 +11,8 @@ import { createTargets, type Hit, scoreHit, TARGETS } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./Pop.module.css";
 
+/** Bubbles take turns in these. */
+const HUES: HueId[] = ["pink", "ice", "orchid", "orange", "violet"];
 const LEAD_IN_MS = 700;
 const GAP_MS = 140;
 
@@ -106,7 +109,6 @@ export function PopGame({ seed, onFinish }: GameViewProps) {
         label="Target"
         prompt={index === -1 && done === 0 ? "Get ready…" : done >= TARGETS ? "Done" : "Hit it before it's gone"}
         score={sumPoints(hits)}
-        timer={null}
       />
       <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
       <div
@@ -118,8 +120,7 @@ export function PopGame({ seed, onFinish }: GameViewProps) {
           strayClick(e);
         }}
       >
-        <div className={s.grid} aria-hidden />
-        {misclicks > 0 && <span key={`m${misclicks}`} className={s.strayFlash} aria-hidden />}
+        {misclicks > 0 && <span key={`m${misclicks}`} className={s.stray} aria-hidden />}
         {target && (
           <button
             key={target.index}
@@ -129,6 +130,7 @@ export function PopGame({ seed, onFinish }: GameViewProps) {
             aria-label={`Target ${target.index + 1}`}
             onPointerDown={hitTarget}
             style={{
+              ...paint(HUES[target.index % HUES.length]!),
               left: `${target.x}%`,
               top: `${target.y}%`,
               ["--size" as string]: target.r * 2,
@@ -136,25 +138,27 @@ export function PopGame({ seed, onFinish }: GameViewProps) {
             }}
           >
             <span className={s.halo} />
-            <span className={s.ring} />
-            <span className={s.timer} style={{ animationDuration: `${target.lifeMs}ms` }} />
-            <span className={s.core} />
+            <svg className={s.timer} viewBox="0 0 100 100" aria-hidden>
+              <circle cx="50" cy="50" r="46" pathLength="100" style={{ animationDuration: `${target.lifeMs}ms` }} />
+            </svg>
+            <span className={s.bubble} />
           </button>
         )}
         <Bursts bursts={bursts} />
       </div>
       <div className={s.stats}>
-        <span>
-          <b className="num">{landed.length}</b> / {done} hit
+        <span className={k.chip}>
+          <b>{landed.length}</b> of {done} hit
         </span>
-        <span>
-          avg <b className="num">{avg === null ? "–" : `${avg} ms`}</b>
+        <span className={k.chip}>
+          <b>{avg === null ? "–" : avg}</b> ms on average
         </span>
-        <span>
-          stray clicks <b className="num">{misclicks}</b>
-        </span>
+        {misclicks > 0 && (
+          <span className={k.chip}>
+            <b>{misclicks}</b> stray
+          </span>
+        )}
       </div>
-      <p className={s.hint}>Targets shrink from the moment they appear. Earlier hits score more; hits in a row build a combo. Clicking empty space breaks it.</p>
     </div>
   );
 }

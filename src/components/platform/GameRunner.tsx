@@ -9,8 +9,8 @@ import { CIcon } from "@/components/console/icons";
 import { TiltPoster } from "@/components/console/TiltPoster";
 import { useDayRanks } from "@/platform/day-ranks";
 import { useAmbient, useBright } from "@/components/console/ambient";
+import { GhostBar, PlayFloor, PlayLoading, PlayShell } from "@/components/play/PlayShell";
 import { GhostIcon } from "@/components/ui/Glyphs";
-import { Icon } from "@/components/ui/Icon";
 import { LiveScoreContext } from "@/games/kit/live";
 import { preloadPart } from "@/games/lazy";
 import { LIVE_GAMES } from "@/games/registry";
@@ -26,7 +26,7 @@ import { setSfxVoice, sfx } from "@/platform/sfx";
 import { dateKeyForPuzzle } from "@/platform/theme";
 import { useStreak } from "@/platform/useSocial";
 import { variantOf } from "@/platform/variant";
-import { compactTimeline, valueAt } from "@/platform/timeline";
+import { compactTimeline } from "@/platform/timeline";
 import type { DifficultyId, GameResult, PlayMode, RoundOutcome } from "@/platform/types";
 import { PbFlash } from "./PbFlash";
 import { PerfectFlash } from "./PerfectFlash";
@@ -35,7 +35,6 @@ import { CatchUpCard } from "./CatchUpCard";
 import { BoardPeek } from "./BoardPeek";
 import { GameBoard } from "./GameBoard";
 import { Results } from "./Results";
-import { SoundToggle } from "./SoundToggle";
 import { type BoardData, recordPlay, SERVER_SYNC, syncFinish, syncStart } from "@/platform/server-sync";
 import s from "./GameRunner.module.css";
 
@@ -261,9 +260,9 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
     [phase.name === "playing" ? phase.seed : null, game.id],
   );
 
-  // The game's own light behind its start screen and its result; dark while you play.
-  useAmbient(phase.name === "intro" || phase.name === "results" ? game.id : null);
-  useBright(phase.name === "intro");
+  // The game's own light behind its start screen and its result. While you play, PlayShell brings its own.
+  useAmbient(game.id);
+  useBright(phase.name !== "results");
 
   // Phones: the site's own top bar steps aside while a game is being played, so the board gets the
   // whole screen (the game's bar has the way out and the sound button).
@@ -283,40 +282,26 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
   if (phase.name === "playing") {
     const { run } = phase;
     return (
-      <div className={s.stage}>
-        <div className={s.topbar}>
-          <Link href={back} className={s.quit} aria-label="Quit game">
-            <Icon name="close" size={18} />
-          </Link>
-          <span className={s.topTitle} role="heading" aria-level={1}>
-            {game.title}
-          </span>
-          <ModeBadge mode={run.mode} rescue={run.rescue} puzzle={run.puzzle} difficulty={levels && run.mode === "practice" ? run.difficulty : undefined} theme={run.storedTheme ? themes?.find((t) => t.id === run.storedTheme)?.label : undefined} />
-          <SoundToggle className={s.quit} testId="game-sound-toggle" />
-        </div>
+      <PlayShell
+        game={game}
+        back={back}
+        badge={<ModeBadge mode={run.mode} rescue={run.rescue} puzzle={run.puzzle} difficulty={levels && run.mode === "practice" ? run.difficulty : undefined} theme={run.storedTheme ? themes?.find((t) => t.id === run.storedTheme)?.label : undefined} />}
+      >
         <PbFlash key={phase.seed} best={bestBefore} live={live} />
         {perfect === phase.seed && <PerfectFlash />}
         {run.mode === "ghost" && ghost && !run.rescue && <GhostBar ghost={ghost} you={live} startedAt={phase.startedAt} />}
         <LiveScoreContext.Provider value={report}>
-          <Suspense fallback={<p className={s.loadingGame} role="status">Loading {game.title}…</p>}>
-            <View seed={run.seed} mode={run.mode} difficulty={run.difficulty} theme={run.theme} onFinish={onFinish} />
-          </Suspense>
+          <PlayFloor>
+            <Suspense fallback={<PlayLoading title={game.title} />}>
+              <View seed={run.seed} mode={run.mode} difficulty={run.difficulty} theme={run.theme} onFinish={onFinish} />
+            </Suspense>
+          </PlayFloor>
         </LiveScoreContext.Provider>
-      </div>
+      </PlayShell>
     );
   }
 
-  if (phase.name === "countdown") {
-    return (
-      <div className={s.stage}>
-        <div className={s.countdown} aria-live="assertive">
-          <span key={phase.n} className={`${s.count} num`}>
-            {phase.n}
-          </span>
-        </div>
-      </div>
-    );
-  }
+  if (phase.name === "countdown") return <PlayShell game={game} back={back} badge={null} count={phase.n} />;
 
   if (phase.name === "results") {
     return (
@@ -493,36 +478,5 @@ function ModeBadge({ mode, puzzle, difficulty, theme, rescue }: { mode: PlayMode
       Free play{difficulty ? <span className={s.badgeExtra}> · {difficulty[0]!.toUpperCase()}{difficulty.slice(1)}</span> : null}
       {theme ? <span className={s.badgeExtra}> · {theme}</span> : null}
     </Badge>
-  );
-}
-
-/** You vs the ghost, live: the ghost's score grows at the pace of their run. */
-function GhostBar({ ghost, you, startedAt }: { ghost: Ghost; you: number; startedAt: number }) {
-  const [now, setNow] = useState(() => performance.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(performance.now()), 200);
-    return () => window.clearInterval(id);
-  }, []);
-  // The ghost replays their run: points land when they landed for them.
-  const g = valueAt(ghost.timeline, now - startedAt);
-  const lead = you - g;
-  const max = Math.max(1, ghost.score, you);
-  return (
-    <div className={s.ghostBar} data-testid="ghost-bar" data-lead={lead >= 0 ? "you" : "ghost"}>
-      <div className={s.gbRow}>
-        <span className={s.gbYou}>
-          You <b className="num">{fmt(you)}</b>
-        </span>
-        <span className={s.gbLead}>{lead === 0 ? "Level" : lead > 0 ? `+${fmt(lead)} ahead` : `${fmt(-lead)} behind`}</span>
-        <span className={s.gbGhost}>
-          <GhostIcon size={14} /> {ghost.kind === "you" ? "Your run" : ghost.name} <b className="num">{fmt(g)}</b>
-        </span>
-      </div>
-      <div className={s.gbTrack} aria-hidden>
-        <span className={s.gbFillYou} style={{ width: `${(you / max) * 100}%` }} />
-        <span className={s.gbFillGhost} style={{ width: `${(g / max) * 100}%` }} />
-        <span className={s.gbTarget} style={{ left: `${(ghost.score / max) * 100}%` }} />
-      </div>
-    </div>
   );
 }

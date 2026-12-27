@@ -93,7 +93,6 @@ function Hearing({ c, round, rounds, total, result, last, onDone, onNext }: { c:
         label="Case"
         prompt={result ? <PointsLine points={result.points} parts={namedParts(result, ["wrong verdict", "wrong verdicts"])} multiplier={1} silent={result.solved} missText="Gave up · here's the truth" /> : "Who is lying?"}
         score={total}
-        timer={null}
       />
       <div className={k.stats}>
         <span>

@@ -120,7 +120,6 @@ export function ContourGame({ seed, onFinish }: GameViewProps) {
         label="Tune"
         prompt={res ? <PointsLine points={res.points} parts={["100 right", `${res.speed} speed`]} multiplier={res.mult} missText="Not that one" /> : phase === "ready" ? "Sound on" : "Which shape is it?"}
         score={sumPoints(results)}
-        timer={null}
       />
       <div className={s.bar}>
         <span className={s.lives} role="img" aria-label={`${lives} lives`}>

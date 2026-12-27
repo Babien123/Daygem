@@ -215,7 +215,7 @@ export function PourGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={ui.game}>
-      <GameHud round={index + 1} rounds={ROUNDS} label="Glass" prompt={prompt} score={sumPoints(pours)} timer={null} />
+      <GameHud round={index + 1} rounds={ROUNDS} label="Glass" prompt={prompt} score={sumPoints(pours)} />
       <button
         type="button"
         className={`${ui.stage} ${s.stage}`}

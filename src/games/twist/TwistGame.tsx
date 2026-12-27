@@ -117,7 +117,7 @@ export function TwistGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={d.game}>
       {tips && <FirstTimeTips tips={TWIST_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={turn === YOU ? "you" : "ai"} text={prompt} />} score={over ? outcome.points : 0} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={turn === YOU ? "you" : "ai"} text={prompt} />} score={over ? outcome.points : 0} />
       <DuelTally you={board.filter((v) => v === YOU).length} ai={board.filter((v) => v === AI).length} youLabel="You" aiLabel="Computer" turn={over ? "over" : turn === YOU ? "you" : "ai"} youMark={<span className={`${d.mark} ${d.markYou}`} />} aiMark={<span className={`${d.mark} ${d.markAi}`} />} bar={false} />
       <div className={`${d.boardWrap} ${s.wrap}`}>
         <div className={s.board} data-testid="twist-board" data-turn={over ? "over" : spin || aiPending ? "busy" : turn === YOU ? (placed === null ? "place" : "twist") : "ai"}>

@@ -160,7 +160,7 @@ export function JunctionGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game} ref={rootRef} data-testid="junction">
-      <GameHud round={Math.min(GEMS, results.length + 1)} rounds={GEMS} label="Gem" prompt={<ComboChip streak={st} multiplier={comboMultiplier(st)} />} score={sumPoints(results)} timer={null} />
+      <GameHud round={Math.min(GEMS, results.length + 1)} rounds={GEMS} label="Gem" prompt={<ComboChip streak={st} multiplier={comboMultiplier(st)} />} score={sumPoints(results)} />
       <div className={s.board} ref={boardRef} data-testid="junction-board" data-switch-a={sw.a} data-switch-b={sw.b} data-over={over || undefined}>
         <svg className={s.rails} viewBox={`0 0 ${W} ${H}`} aria-hidden>
           {BIN_X.map((x, i) => (

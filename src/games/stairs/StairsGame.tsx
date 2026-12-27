@@ -190,7 +190,7 @@ export function StairsGame({ seed, difficulty = "normal", onFinish }: GameViewPr
 
   return (
     <div className={s.game} data-nofx data-testid="stairs">
-      <GameHud round={index + 1} rounds={ROUNDS} label="Stair" prompt={prompt} score={sumPoints(results)} timer={null} />
+      <GameHud round={index + 1} rounds={ROUNDS} label="Stair" prompt={prompt} score={sumPoints(results)} />
       <div className={s.bar}>
         <span className={s.level}>
           {n} notes{r.mixed ? " · mixed instruments" : ""}

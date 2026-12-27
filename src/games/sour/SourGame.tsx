@@ -159,7 +159,7 @@ export function SourGame({ seed, difficulty = "normal", onFinish }: GameViewProp
 
   return (
     <div className={s.game} data-nofx data-testid="sour">
-      <GameHud round={index + 1} rounds={ROUNDS} label="Tune" prompt={prompt} score={sumPoints(results)} timer={null} />
+      <GameHud round={index + 1} rounds={ROUNDS} label="Tune" prompt={prompt} score={sumPoints(results)} />
       <div className={s.bar}>
         <span className={s.lives} role="img" aria-label={`${lives} lives`}>
           {Array.from({ length: LIVES }, (_, i) => (

@@ -273,7 +273,7 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={a.game}>
-      <GameHud round={sliced} label="Gems" prompt={over ? <span className={a.bad}>Out of lives</span> : "Swipe through the gems"} score={score} timer={null} />
+      <GameHud round={sliced} label="Gems" prompt={over ? <span className={a.bad}>Out of lives</span> : "Swipe through the gems"} score={score} />
       <div className={a.lives} aria-label={`${lives} lives left`}>
         {Array.from({ length: LIVES }, (_, i) => (
           <span key={i} className={a.life} data-on={i < lives} />

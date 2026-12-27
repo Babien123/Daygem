@@ -141,7 +141,6 @@ export function FreehandGame({ seed: _seed, onFinish }: GameViewProps) {
           )
         }
         score={sumPoints(attempts)}
-        timer={null}
       />
       <div className={s.boardWrap}>
         <svg

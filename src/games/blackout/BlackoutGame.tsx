@@ -133,7 +133,6 @@ export function BlackoutGame({ seed, difficulty = "normal", onFinish }: GameView
           )
         }
         score={sumPoints(results)}
-        timer={null}
       />
       <div className={s.stats}>
         <span>

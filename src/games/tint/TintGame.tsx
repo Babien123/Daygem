@@ -78,7 +78,7 @@ export function TintGame({ seed, difficulty = "normal", onFinish }: GameViewProp
 
   return (
     <div className={s.game}>
-      <GameHud round={lv.level} label="Level" prompt={over ? (finds.length >= levels.length ? "You found them all" : "Time!") : "Find the odd shade"} score={sumPoints(finds)} timer={null} />
+      <GameHud round={lv.level} label="Level" prompt={over ? (finds.length >= levels.length ? "You found them all" : "Time!") : "Find the odd shade"} score={sumPoints(finds)} />
       <div className={s.clock} data-low={secs <= 10 || undefined}>
         <span className={s.bar} style={{ transform: `scaleX(${left / TIME_MS})` }} />
         <span className={`${s.secs} num`}>{secs}s</span>

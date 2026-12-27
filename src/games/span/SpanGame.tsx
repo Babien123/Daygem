@@ -84,7 +84,7 @@ export function SpanGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={d.game}>
       {tips && <FirstTimeTips tips={SPAN_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome?.result} turn={turn === YOU ? "you" : "ai"} text={over ? (won === YOU ? "Your road is through" : "The computer got across") : youNeed === 1 ? "One more hex links you" : aiNeed === 1 ? "Block it now" : undefined} />} score={outcome?.points ?? 0} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome?.result} turn={turn === YOU ? "you" : "ai"} text={over ? (won === YOU ? "Your road is through" : "The computer got across") : youNeed === 1 ? "One more hex links you" : aiNeed === 1 ? "Block it now" : undefined} />} score={outcome?.points ?? 0} />
       <DuelTally
         you={youNeed === Infinity ? "–" : youNeed}
         ai={aiNeed === Infinity ? "–" : aiNeed}

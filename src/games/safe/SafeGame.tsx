@@ -284,7 +284,7 @@ export function SafeGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game} ref={rootRef} data-testid="safe" data-phase={phase} data-safe={vi} data-target={phase === "input" ? safe.stops[si] : undefined} data-value={value}>
-      <GameHud round={vi + 1} rounds={safes.length} label="Safe" prompt={prompt} score={score} timer={null} />
+      <GameHud round={vi + 1} rounds={safes.length} label="Safe" prompt={prompt} score={score} />
       <div className={`${k.stage} ${s.stage}`}>
         {phase === "intro" ? (
           <div className={s.card} key={`i${vi}`}>

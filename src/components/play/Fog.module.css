@@ -1,0 +1,48 @@
+/*
+ * The colours come from PlayShell (--room-a, --room-b, --hero-a, --room ...): the game's own, read off its cover.
+ *
+ * Every layer here covers the screen, and on a computer without much of a graphics chip that is what a frame costs.
+ * So: one still picture of the room, two clouds that move over it, and nothing else that is large. The clouds move
+ * twelve times a second. They are too soft for anyone to see the steps, and in all the frames between them the browser
+ * only has to redraw what the game itself changed.
+ */
+.fog {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; animation: lightUp 500ms var(--ease-out) both;
+  /* The room itself: the game's hue, lit from above by its lighter self and from the sides by the hues next to it. */
+  background:
+    radial-gradient(76% 52% at 14% 2%, color-mix(in srgb, var(--room-a) 78%, transparent), transparent 74%),
+    radial-gradient(72% 52% at 104% 22%, color-mix(in srgb, var(--side-a) 78%, transparent), transparent 76%),
+    radial-gradient(88% 56% at -8% 82%, color-mix(in srgb, var(--side-b) 80%, transparent), transparent 76%),
+    radial-gradient(100% 60% at 98% 104%, color-mix(in srgb, var(--far-a) 58%, transparent), transparent 76%),
+    linear-gradient(180deg, var(--room-hi), var(--room) 60%);
+}
+@keyframes lightUp { from { opacity: 0; } }
+.fog > span { position: absolute; }
+
+/* Two clouds that wander across it on their own paths, so the light is never the same twice. */
+.cloudA, .cloudB { width: 84vmax; height: 84vmax; border-radius: 50%; }
+.cloudA { left: -28vmax; top: -34vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--room-a) 74%, transparent), transparent); }
+.cloudB { right: -36vmax; bottom: -36vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--side-a) 72%, transparent), transparent); }
+/* Specks in the light, drifting up, each in its own time. Tiny, so they cost nothing. */
+.speck { left: var(--x); bottom: -2vh; width: var(--w); height: var(--w); border-radius: 50%; background: rgb(var(--room-tint)); opacity: 0; }
+.speck:nth-child(3n) { background: rgb(var(--hero-tint)); }
+/* A streak warms the room from below. */
+.heat { inset: 30% -20% -20%; opacity: 0; transition: opacity 700ms var(--ease-out); background: radial-gradient(60% 70% at 50% 100%, #ff9a2c, rgba(255, 106, 60, 0.5) 45%, transparent 74%); }
+/* What just happened, as light. */
+.bloom { left: 50%; top: 46%; width: 130vmax; height: 130vmax; margin: -65vmax 0 0 -65vmax; border-radius: 50%; opacity: 0; --b: var(--room-a); background: radial-gradient(closest-side, color-mix(in srgb, var(--b) 92%, transparent), color-mix(in srgb, var(--b) 40%, transparent) 42%, transparent 82%); }
+.bloom[data-tone="good"] { --b: #34e39a; }
+.bloom[data-tone="near"] { --b: #ffb52e; }
+.bloom[data-tone="hit"] { --b: var(--hero-a); }
+.bloom[data-tone="win"] { background: radial-gradient(closest-side, #ffd05a, rgba(255, 150, 60, 0.7) 34%, rgba(255, 92, 160, 0.4) 60%, transparent 84%); }
+.rim { inset: 0; opacity: 0; background: radial-gradient(75% 72% at 50% 50%, transparent 42%, rgba(255, 40, 70, 0.55) 82%, #ff2f52 110%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cloudA { animation: wanderA 21s steps(252) infinite alternate; will-change: transform; }
+  .cloudB { animation: wanderB 17s steps(204) infinite alternate; will-change: transform; }
+  .speck { animation: rise var(--t) linear var(--d) infinite; }
+  @keyframes wanderA { to { transform: translate(46vw, 34vh) scale(1.15); } }
+  @keyframes wanderB { to { transform: translate(-42vw, -38vh) scale(0.9); } }
+  @keyframes rise { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 0.85; } 50% { transform: translate(var(--sway), -52vh); } 82% { opacity: 0.7; } 100% { transform: translate(0, -106vh); opacity: 0; } }
+}
+/* "Moving covers" off in the settings: the light rests, but still answers what you do. */
+:global(html[data-still]) :is(.cloudA, .cloudB, .speck) { animation: none; }

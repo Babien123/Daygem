@@ -166,7 +166,6 @@ export function SignsGame({ seed, difficulty = "normal", onFinish }: GameViewPro
           )
         }
         score={sumPoints(done)}
-        timer={null}
       />
       <SprintClock left={sprint.left} total={TOTAL} />
       <div className={s.stage} data-testid="signs-stage" data-phase={phase} data-answer={p.ops.join("")} data-shake={phase === "wrong" ? tries % 2 ? "a" : "b" : undefined}>

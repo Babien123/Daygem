@@ -166,7 +166,6 @@ export function OddBeatGame({ seed, onFinish }: GameViewProps) {
           )
         }
         score={sumPoints(results)}
-        timer={null}
       />
       <div className={s.bar}>
         <span className={s.lives} role="img" aria-label={`${lives} lives`}>

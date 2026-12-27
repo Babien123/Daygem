@@ -212,7 +212,7 @@ export function CoilGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={a.game}>
-      <GameHud round={eaten} label="Gems" prompt={over ? <span className={a.bad}>Crashed</span> : streak >= 2 ? <span className={a.good}>Streak ×{streak}</span> : "Swipe to steer"} score={score} timer={null} />
+      <GameHud round={eaten} label="Gems" prompt={over ? <span className={a.bad}>Crashed</span> : streak >= 2 ? <span className={a.good}>Streak ×{streak}</span> : "Swipe to steer"} score={score} />
       <div
         className={`${a.field} ${a.square}`}
         onPointerDown={(e) => {

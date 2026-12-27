@@ -129,7 +129,7 @@ export function StackGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game}>
-      <GameHud round={height} label="Height" prompt={over ? "Missed!" : perfectRun >= 2 ? `Perfect ×${perfectRun}` : "Tap to drop the block"} score={sumPoints(placed)} timer={null} />
+      <GameHud round={height} label="Height" prompt={over ? "Missed!" : perfectRun >= 2 ? `Perfect ×${perfectRun}` : "Tap to drop the block"} score={sumPoints(placed)} />
       <div
         className={s.board}
         data-over={over || undefined}

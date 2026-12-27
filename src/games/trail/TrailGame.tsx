@@ -103,7 +103,6 @@ export function TrailGame({ seed, onFinish }: GameViewProps) {
         label="Numbers"
         prompt={phase === "look" ? "Start with 1" : phase === "hidden" ? `Next: ${next}` : phase === "cleared" ? "Perfect" : phase === "miss" ? "Wrong one, try again" : "Out of lives"}
         score={sumPoints(levels)}
-        timer={null}
       />
       <div className={s.lives} role="img" aria-label={`${lives} lives left`}>
         {Array.from({ length: LIVES }, (_, i) => (

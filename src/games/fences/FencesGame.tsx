@@ -94,7 +94,7 @@ export function FencesGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={s.game}>
       {tips && <FirstTimeTips tips={FENCES_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={outcome.you} rounds={BOXES} label="Your plots" prompt={prompt} score={outcome.points} timer={null} />
+      <GameHud round={outcome.you} rounds={BOXES} label="Your plots" prompt={prompt} score={outcome.points} />
 
       <div className={s.tally}>
         <span className={s.side} data-who="you" data-active={(turn === YOU && !over) || undefined}>

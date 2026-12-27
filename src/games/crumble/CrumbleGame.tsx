@@ -62,7 +62,7 @@ export function CrumbleGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={d.game}>
       {tips && <FirstTimeTips tips={CRUMBLE_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={st.turn} text={over ? (lost === "ai" ? "Computer is stranded" : "You're stranded") : undefined} />} score={over ? outcome.points : 0} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={st.turn} text={over ? (lost === "ai" ? "Computer is stranded" : "You're stranded") : undefined} />} score={over ? outcome.points : 0} />
       <DuelTally you={movesFrom(st, "you").length} ai={movesFrom(st, "ai").length} youLabel="Your moves" aiLabel="Its moves" turn={over ? "over" : st.turn} youMark={<span className={`${d.mark} ${d.markYou}`} />} aiMark={<span className={`${d.mark} ${d.markAi}`} />} bar={yourRoom + aiRoom ? yourRoom / (yourRoom + aiRoom) : 0.5} />
       <div className={d.boardWrap}>
         <div className={s.board} data-testid="crumble-board" data-turn={over ? "over" : st.turn} onPointerLeave={() => setHover(null)}>

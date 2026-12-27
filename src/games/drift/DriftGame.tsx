@@ -269,7 +269,7 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game}>
-      <GameHud round={passed} label="Gates" prompt={over ? <span className={s.bad}>Crashed</span> : passed === 0 ? "Steer through the gaps" : "Faster now…"} score={score} timer={null} />
+      <GameHud round={passed} label="Gates" prompt={over ? <span className={s.bad}>Crashed</span> : passed === 0 ? "Steer through the gaps" : "Faster now…"} score={score} />
       <div className={s.field} data-over={over || undefined}>
         <canvas
           ref={canvasRef}

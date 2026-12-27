@@ -120,7 +120,6 @@ export function SolveGame({ seed, difficulty = "normal", onFinish }: GameViewPro
           )
         }
         score={sumPoints(answers)}
-        timer={null}
       />
       <SprintClock left={sprint.left} total={TOTAL} />
       <div className={s.stage} data-testid="solve-stage" data-x={e.x} data-phase={phase} data-tier={e.tier} aria-label={asText(e)} role="img">

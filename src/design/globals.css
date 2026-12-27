@@ -10,7 +10,10 @@ html {
   /* On html as well as body: a lone overflow on body is handed over to the browser window, and phones
      then still let you slide or zoom out to whatever sticks out. With both, body really cuts it off. */
   overflow-x: clip;
+  /* "only" is what keeps browsers that force dark pages from repainting ours: with plain "dark" Chromium still
+     turns every light colour black when the phone itself is in light mode. */
   color-scheme: dark;
+  color-scheme: only dark;
   -webkit-text-size-adjust: 100%;
   background: var(--page);
 }
@@ -34,6 +37,7 @@ body {
 @media (prefers-color-scheme: dark) {
   html {
     color-scheme: dark;
+    color-scheme: only dark;
     background: var(--page);
   }
 }
@@ -98,6 +102,10 @@ img, svg { display: block; }
 @media (max-width: 760px) {
   .page { padding-top: var(--space-6); padding-bottom: calc(var(--tabbar-space) + var(--space-6)); }
 }
+/* While a game is being played (GameRunner sets data-playing) the page is that game and nothing else: no site bar,
+   tab bar or footer, and the game fills the screen (--play-h, read by PlayShell). */
+html[data-playing] .page { --pad: 14px; max-width: none; padding: calc(var(--pad) + env(safe-area-inset-top)) var(--page-gutter) calc(var(--pad) + env(safe-area-inset-bottom)); }
+html[data-playing] { --play-h: calc(100svh - 2 * 14px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 
 /* Skeleton shimmer for loading states */
 .skeleton {

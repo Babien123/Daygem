@@ -130,7 +130,7 @@ export function JumbleGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game}>
-      <GameHud round={solves.length} label="Solved" prompt={over ? "Time!" : <span className={s.clue}>Clue: <b>{r.clue}</b></span>} score={sumPoints(solves)} timer={null} />
+      <GameHud round={solves.length} label="Solved" prompt={over ? "Time!" : <span className={s.clue}>Clue: <b>{r.clue}</b></span>} score={sumPoints(solves)} />
       <div className={s.clock} data-low={secs <= 10 || undefined}>
         <span className={s.bar} style={{ transform: `scaleX(${left / TIME_MS})` }} />
         <span className={`${s.secs} num`}>{secs}s</span>

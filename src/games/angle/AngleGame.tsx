@@ -95,7 +95,6 @@ export function AngleGame({ seed, onFinish }: GameViewProps) {
         rounds={ROUNDS}
         prompt={res ? <PointsLine points={res.points} parts={[verdict(res.off)]} multiplier={1} missText={`${res.off}° off`} /> : index === 4 ? "Now the big ones" : "How many degrees?"}
         score={sumPoints(results)}
-        timer={null}
       />
       <div className={s.stage} data-testid="angle-stage" data-answer={r.deg}>
         <svg viewBox="0 0 100 100" className={s.svg} key={index}>

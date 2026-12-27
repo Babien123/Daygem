@@ -187,7 +187,7 @@ export function OdometerGame({ seed, difficulty = "normal", onFinish }: GameView
       data-match={match ? "1" : "0"}
       data-marked={mark ?? undefined}
     >
-      <GameHud round={pos.leg + 1} rounds={legs.length} label="Leg" prompt={pos.done ? "That's the end of the road" : leg.label} score={score} timer={null} />
+      <GameHud round={pos.leg + 1} rounds={legs.length} label="Leg" prompt={pos.done ? "That's the end of the road" : leg.label} score={score} />
       <div className={s.stage} data-mark={mark ?? undefined}>
         <Bursts bursts={bursts} />
         <div className={s.progress} aria-hidden>

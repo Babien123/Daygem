@@ -8,7 +8,7 @@ import { CX, CY, ENTRY, FLIGHT, H, LIVES, PIN_LEN, R, StickSim, THROW_Y, W } fro
 import { sfx } from "@/platform/sfx";
 import a from "@/games/kit/ArcadeField.module.css";
 
-const WHEELS = GEM_COLORS.filter((c) => c !== "#f3cf6a");
+const WHEELS = GEM_COLORS.filter((c) => c !== "#ffcf3e");
 
 interface Loose {
   x: number;
@@ -334,7 +334,7 @@ export function StickGame({ seed, onFinish }: GameViewProps) {
   const boss = stage % 5 === 0;
   return (
     <div className={a.game}>
-      <GameHud round={stage} label="Wheel" prompt={over ? <span className={a.bad}>Out of lives</span> : boss ? <span className={a.good}>Boss wheel</span> : "Tap to throw"} score={score} timer={null} />
+      <GameHud round={stage} label="Wheel" prompt={over ? <span className={a.bad}>Out of lives</span> : boss ? <span className={a.good}>Boss wheel</span> : "Tap to throw"} score={score} />
       <div className={a.lives} aria-label={`${lives} lives left`}>
         {Array.from({ length: LIVES }, (_, i) => (
           <span key={i} className={a.life} data-on={i < lives} />

@@ -199,7 +199,6 @@ function Archipelago({ p, round, rounds, total, result, last, onDone, onNext }: 
           )
         }
         score={total}
-        timer={null}
       />
       <div className={k.stats}>
         <span>

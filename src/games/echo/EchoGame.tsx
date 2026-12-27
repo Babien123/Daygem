@@ -1,13 +1,22 @@
 "use client";
 
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { paint } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { createSequence, ECHO_COLORS, failedLevel, type Level, playbackTiming, scoreLevel, SETTINGS, TILES } from "./logic";
+import { createSequence, failedLevel, type Level, playbackTiming, scoreLevel, SETTINGS, TILES } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./Echo.module.css";
+
+/** The nine jewels. Neighbours never share a hue family. The last one is a pearl, which the palette has no hue for. */
+const JEWELS: CSSProperties[] = [
+  paint("violet"), paint("orange"), paint("teal"),
+  paint("ruby"), paint("green"), paint("blue"),
+  paint("gold"), paint("pink"), { "--c-a": "#b4c1ff", "--c-b": "#7583e2", "--c-lo": "#333c86", "--c-t": "186, 198, 255" } as CSSProperties,
+];
 
 type Phase = "watch" | "repeat" | "cleared" | "over" | "retry";
 const LEAD_IN_MS = 850;
@@ -176,6 +185,13 @@ export function EchoGame({ seed, difficulty = "normal", onFinish }: GameViewProp
   const last = levels[levels.length - 1];
   const answerTile = phase === "over" || phase === "retry" ? sequence[progress] : undefined;
 
+  // The board takes the light of the jewel that shines, and keeps its colour while that light fades.
+  const now = lit ?? pressed?.tile;
+  const shining = now !== undefined && now !== null;
+  const lastShone = useRef(0);
+  if (shining) lastShone.current = now;
+  const glow = lastShone.current;
+
   const prompt =
     phase === "watch" ? "Watch" : phase === "repeat" ? "Your turn" : phase === "cleared" ? "Perfect" : phase === "retry" ? "One more chance" : wrong === null ? "Too slow" : "Wrong tile";
 
@@ -189,43 +205,43 @@ export function EchoGame({ seed, difficulty = "normal", onFinish }: GameViewProp
         timer={phase === "repeat" ? { key: `${level}-${progress}`, ms: TAP_TIMEOUT_MS, tone: "accent" } : null}
       />
 
-      <div className={s.gridWrap} style={{ "--glow": lit !== null ? ECHO_COLORS[lit] : pressed ? ECHO_COLORS[pressed.tile] : "transparent" } as CSSProperties} data-phase={phase}>
-        <div className={s.grid} data-phase={phase} key={`g${level}`} role="group" aria-label="Tiles">
-          {Array.from({ length: TILES }, (_, i) => {
-            const on = lit === i || pressed?.tile === i;
-            const row = Math.floor(i / 3);
-            const col = i % 3;
-            const state = phase === "over" || phase === "retry" ? (i === wrong ? "wrong" : i === answerTile ? "answer" : undefined) : undefined;
-            return (
-              <button
-                key={i}
-                type="button"
-                className={s.tile}
-                style={{ "--c": ECHO_COLORS[i], "--i": i, "--d": row + col } as CSSProperties}
-                data-lit={on}
-                data-state={state}
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  tap(i);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
+      <div className={k.fit}>
+        <div className={`${k.stage} ${s.board}`} style={{ ...JEWELS[glow], "--x": `${(glow % 3) * 33 + 17}%`, "--y": `${Math.floor(glow / 3) * 33 + 17}%` } as CSSProperties} data-glow={shining || undefined} data-phase={phase}>
+          <div className={s.grid} data-phase={phase} data-shining={shining || undefined} key={`g${level}`} role="group" aria-label="Tiles">
+            {Array.from({ length: TILES }, (_, i) => {
+              const on = lit === i || pressed?.tile === i;
+              const state = phase === "over" || phase === "retry" ? (i === wrong ? "wrong" : i === answerTile ? "answer" : undefined) : undefined;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={s.tile}
+                  style={{ ...JEWELS[i], "--d": Math.floor(i / 3) + (i % 3) } as CSSProperties}
+                  data-lit={on}
+                  data-state={state}
+                  onPointerDown={(e) => {
                     e.preventDefault();
                     tap(i);
-                  }
-                }}
-                disabled={phase !== "repeat"}
-                aria-label={`Tile ${i + 1}`}
-              >
-                <span className={s.face} aria-hidden />
-                {on && <span key={flash} className={s.ripple} aria-hidden />}
-              </button>
-            );
-          })}
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      tap(i);
+                    }
+                  }}
+                  disabled={phase !== "repeat"}
+                  aria-label={`Tile ${i + 1}`}
+                >
+                  <span className={s.face} aria-hidden />
+                  {on && <span key={flash} className={s.flash} aria-hidden />}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      <div className={s.footer} aria-live="polite">
+      <div className={k.foot} aria-live="polite">
         <div className={s.pips} aria-hidden>
           {Array.from({ length: level }, (_, i) => (
             <span key={i} className={s.pip} data-done={i < progress || phase === "cleared"} />
@@ -234,20 +250,16 @@ export function EchoGame({ seed, difficulty = "normal", onFinish }: GameViewProp
         {phase === "cleared" && last ? (
           <PointsLine points={last.points} parts={[`${last.base} level ${last.level}`, `${last.bonus} tempo`]} multiplier={1} />
         ) : phase === "retry" ? (
-          <span className={s.over} data-testid="echo-retry">
-            <MissSound />
-            {wrong === null ? "Too slow." : "Wrong tile."} Watch the sequence again, this was your spare life.
-          </span>
+          <Miss testId="echo-retry">{wrong === null ? "Too slow." : "Wrong tile."} Watch it again, that was your spare life.</Miss>
         ) : phase === "over" ? (
-          <span className={s.over}>
-            <MissSound />
-            You reached level {level}. {wrong === null ? `Keep tapping: each tap has ${TAP_TIMEOUT_MS / 1000} seconds.` : "The glowing tile was next."}
-          </span>
+          <Miss>
+            You reached level {level}. {wrong === null ? `Each tap has ${TAP_TIMEOUT_MS / 1000} seconds.` : "The gold one was next."}
+          </Miss>
         ) : (
-          <span className={s.hint}>
+          <p className={k.hint}>
             {phase === "watch" ? `Sequence of ${level}` : `${progress} of ${level}`}
             {LIVES > 1 && ` · ${lives > 1 ? "spare life ready" : "no spare life"}`}
-          </span>
+          </p>
         )}
       </div>
     </div>

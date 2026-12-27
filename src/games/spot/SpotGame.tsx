@@ -200,7 +200,6 @@ export function SpotGame({ seed, onFinish }: GameViewProps) {
           )
         }
         score={total}
-        timer={null}
       />
       <div className={s.status}>
         <div className={s.dots} aria-label={`${found.length} of ${sc.diffs.length} found`} role="img">

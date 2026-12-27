@@ -153,7 +153,7 @@ export function ClapbackGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game} data-nofx>
-      <GameHud round={index + 1} rounds={ROUNDS} label="Rhythm" prompt={prompt} score={sumPoints(results)} timer={null} />
+      <GameHud round={index + 1} rounds={ROUNDS} label="Rhythm" prompt={prompt} score={sumPoints(results)} />
 
       <div className={s.grid} style={{ gridTemplateColumns: `repeat(${p.steps}, minmax(0, 1fr))` }} data-phase={phase} data-testid="clapback-grid" data-hits={p.hits.join(",")} data-step={step.toFixed(1)} data-sub={p.sub}>
         {Array.from({ length: p.steps }, (_, k) => (

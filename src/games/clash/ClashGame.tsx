@@ -89,7 +89,7 @@ export function ClashGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game}>
-      <GameHud round={right} label="Correct" prompt={over ? "Time!" : "Tap the INK colour"} score={sumPoints(taps)} timer={null} />
+      <GameHud round={right} label="Correct" prompt={over ? "Time!" : "Tap the INK colour"} score={sumPoints(taps)} />
       <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
       <div className={s.clock} data-low={secs <= 5 || undefined}>
         <span className={s.bar} style={{ transform: `scaleX(${left / TIME_MS})` }} />

@@ -122,7 +122,6 @@ function Room({ p, round, rounds, total, result, last, onDone, onNext }: { p: La
         label="Room"
         prompt={result ? <PointsLine points={result.points} parts={namedParts(result, ["hint", "hints"])} multiplier={1} silent={result.solved} missText="Gave up · here are the lamps" /> : "Light every square"}
         score={total}
-        timer={null}
       />
       <div className={k.stats}>
         <span>

@@ -237,7 +237,7 @@ export function FlutterGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={a.game}>
-      <GameHud round={passed} label="Pillars" prompt={over ? <span className={a.bad}>Crashed</span> : passed >= 10 ? <span className={a.good}>Keep going</span> : "Tap to flap"} score={score} timer={null} />
+      <GameHud round={passed} label="Pillars" prompt={over ? <span className={a.bad}>Crashed</span> : passed >= 10 ? <span className={a.good}>Keep going</span> : "Tap to flap"} score={score} />
       <div
         className={a.field}
         onPointerDown={(e) => {

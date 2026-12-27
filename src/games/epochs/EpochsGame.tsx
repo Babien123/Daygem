@@ -121,7 +121,7 @@ export function EpochsGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game} data-testid="epochs" data-phase={phase} data-board={index}>
-      <GameHud round={index + 1} rounds={BOARDS} label="Board" prompt={prompt} score={live} timer={null} />
+      <GameHud round={index + 1} rounds={BOARDS} label="Board" prompt={prompt} score={live} />
       <div className={s.grid} key={`g${index}`} role="grid" aria-label="Fields by century of birth">
         <span className={s.corner}>
           <span>Born in the</span>
