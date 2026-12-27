@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { CategoryPicture, categoryPaint } from "@/components/ui/CategoryPicture";
 import { CIcon } from "@/components/console/icons";
 import { TiltPoster } from "@/components/console/TiltPoster";
 import { useDayRanks } from "@/platform/day-ranks";
@@ -338,7 +339,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
   // Intro
   const hasChoices = mode === "ghost" || !!(levels || themes) && mode === "practice";
   return (
-    <div className={s.intro}>
+    <div className={s.intro} style={categoryPaint(game.category)}>
       <Link href={back} className={s.introBack} aria-label={mode === "practice" ? "All games" : "Back to today"}>
         <CIcon name="back" size={22} />
       </Link>
@@ -350,7 +351,8 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
         </div>
         <div className={s.introMain}>
           <div className={s.introHead}>
-            <div className={s.introKicker}>
+            <div className={s.introKicker} data-testid="intro-category">
+              <CategoryPicture id={game.category} size={26} />
               {cat.label} · ~{Math.max(1, Math.round(game.durationSec / 60))} min
             </div>
             <h1 className={s.introTitle}>{game.title}</h1>
