@@ -27,6 +27,13 @@ const paths = {
     </>
   ),
   check: <path d="m5 12.5 4.5 4.500L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />,
+  trophy: (
+    <>
+      <path d="M7 3.5h10V10a5 5 0 0 1-10 0z" />
+      <path d="M7 5.500H4c0 3.400 1.200 5.200 3.600 5.600M17 5.500h3c0 3.400-1.200 5.200-3.600 5.600" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M11 14.500h2v2.800h2.600a.9.9 0 0 1 .9.9v2.300h-9v-2.300a.9.9 0 0 1 .9-.9H11z" />
+    </>
+  ),
   star: <path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.2 6-5.5-3-5.5 3 1.2-6-4.5-4.2 6.1-.8z" />,
   again: <path d="M5 12a7 7 0 1 1 2.3 5.200M5 12V7m0 5h5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />,
   up: <path d="M12 19V6m0 0-5.5 5.500M12 6l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />,
