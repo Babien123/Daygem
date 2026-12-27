@@ -11,7 +11,7 @@ import { RateGame } from "@/components/rating/RateGame";
 import { Button } from "@/components/ui/Button";
 import { AchievementBadge, Flame } from "@/components/ui/Glyphs";
 import { CIcon } from "@/components/console/icons";
-import { Poster } from "@/components/console/Poster";
+import { glowSrc, Poster } from "@/components/console/Poster";
 import { allAchievements } from "@/platform/achievements";
 import { categoryById, categoryColor } from "@/platform/categories";
 import { shareLink } from "@/platform/config";
@@ -435,17 +435,21 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
 
           <div className={s.actions}>
             {hasNext ? (
-              <Button href={`/play/${forgeInfo!.next!.id}?mode=daily`} variant="primary" size="lg" className={s.primary} data-testid="next-daily" aria-label={`Next: ${forgeInfo!.next!.title}, game ${forgeInfo!.nextNo} of ${forgeInfo!.total}`}>
+              <Button href={`/play/${forgeInfo!.next!.id}?mode=daily`} variant="primary" size="lg" className={`${s.primary} ${s.next}`} data-testid="next-daily" aria-label={`Next: ${forgeInfo!.next!.title}, game ${forgeInfo!.nextNo} of ${forgeInfo!.total}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- the next game's own light, as the button's colour */}
+                <img className={s.nextGlow} src={glowSrc(forgeInfo!.next!.id)} alt="" aria-hidden draggable={false} />
                 <span className={s.nextTile} aria-hidden>
                   <Poster id={forgeInfo!.next!.id} fill eager />
                 </span>
                 <span className={s.nextText}>
-                  Next: {forgeInfo!.next!.title}
                   <span className={s.of} aria-hidden>
-                    Game {forgeInfo!.nextNo} of {forgeInfo!.total}
+                    Next daily · {forgeInfo!.nextNo} of {forgeInfo!.total}
                   </span>
+                  <span className={s.nextTitle}>{forgeInfo!.next!.title}</span>
                 </span>
-                <CIcon name="chev" size={22} />
+                <span className={s.nextGo} aria-hidden>
+                  Play <CIcon name="chev" size={18} />
+                </span>
               </Button>
             ) : result.rescue ? (
               <Button href="/" variant="primary" size="lg" className={s.primary}>
