@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { CategoryPicture, categoryPaint } from "@/components/ui/CategoryPicture";
+import { LightFace, lightHost, PlayMark } from "@/components/console/LightFace";
 import { CIcon } from "@/components/console/icons";
 import { TiltPoster } from "@/components/console/TiltPoster";
 import { useDayRanks } from "@/platform/day-ranks";
@@ -427,11 +428,11 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
             </div>
           )}
           <div className={s.actions}>
-            <Button variant="primary" size="lg" disabled={!ready} onClick={begin} autoFocus className={s.startBtn}>
-              <span className={s.startGo} aria-hidden>
-                <CIcon name="play" size={18} />
-              </span>
-              <span className={s.startText}>{mode === "daily" ? (existing ? "Play again" : "Play daily challenge") : rescue ? (rescue.kind === "lost" ? "Save my streak" : "Get my freeze back") : mode === "ghost" ? "Start the duel" : "Play"}</span>
+            <Button variant="primary" size="lg" disabled={!ready} onClick={begin} autoFocus className={`${s.startBtn} ${lightHost}`}>
+              <LightFace>
+                <span className={s.startText}>{mode === "daily" ? (existing ? "Play again" : "Play daily challenge") : rescue ? (rescue.kind === "lost" ? "Save my streak" : "Get my freeze back") : mode === "ghost" ? "Start the duel" : "Play"}</span>
+                <PlayMark />
+              </LightFace>
             </Button>
             <span className={s.note}>
               {mode === "daily"

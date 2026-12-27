@@ -82,7 +82,7 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
 .shard[data-forged] { border-color: color-mix(in srgb, var(--glow) 60%, transparent); }
 
 /* ---------- Buttons: usable from the first frame ---------- */
-.actions { display: flex; flex-direction: column; gap: 10px; }
+.actions { display: flex; flex-direction: column; gap: 14px; }
 .primary { width: 100%; height: 64px; font-size: 19px; gap: 12px; }
 /* On to the next daily: a ticket in the next game's own colours, so it can't be taken for a plain button.
    The colour is a picture, which phone browsers that force dark pages leave alone (white buttons turn black there). */
