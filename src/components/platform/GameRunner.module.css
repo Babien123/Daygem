@@ -62,15 +62,21 @@
 }
 .introMain { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5); min-width: 0; text-align: left; }
 .introHead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
-.introKicker { font-size: 15px; color: var(--dim); }
+/* The start screen wears its category's colours (--ca, --cb from categoryPaint): the tag, the panels, the choices. */
+.introKicker {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 15px 0 7px; border-radius: 18px;
+  font-size: 15px; font-weight: 650; color: #fff; text-shadow: 0 1px 2px rgba(20, 0, 60, 0.5);
+  background: linear-gradient(180deg, var(--ca), var(--cb));
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), 0 2px 0 color-mix(in srgb, var(--cb) 62%, #0b0430), 0 8px 20px -6px var(--ca);
+}
 .introTitle { font-size: clamp(2.6rem, 1.4rem + 4.4vw, 5rem); line-height: 0.98; letter-spacing: -0.035em; }
 .introTag { color: var(--dim); font-size: 19px; max-width: 34ch; }
 .introBadges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
 .introMore { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 12px; }
 .introMore > :only-child { grid-column: 1 / -1; }
 .introPanel {
-  padding: 20px 22px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.2);
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06)), rgba(20, 16, 50, 0.34);
+  padding: 20px 22px; border-radius: 24px; border: 1px solid color-mix(in srgb, var(--ca) 55%, rgba(255, 255, 255, 0.2));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--ca) 42%, transparent), color-mix(in srgb, var(--cb) 30%, transparent) 70%), rgba(20, 16, 50, 0.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 24px 50px -30px rgba(0, 0, 0, 0.7);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
 }
@@ -113,10 +119,7 @@
 .how { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: left; }
 .how li { display: flex; gap: 14px; color: var(--dim); font-size: 16px; line-height: 1.45; }
 .how li { color: rgba(255, 255, 255, 0.88); }
-.how li :global(.num) { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--ink); font-size: 15px; font-weight: 700; background: linear-gradient(140deg, #fff, #cfc6ff); box-shadow: 0 6px 14px -6px rgba(140, 110, 255, 0.9); }
-.how li:nth-child(2) :global(.num) { background: linear-gradient(140deg, #fff, #b5ecff); }
-.how li:nth-child(3) :global(.num) { background: linear-gradient(140deg, #fff, #ffd0e6); }
-.how li:nth-child(n + 4) :global(.num) { background: linear-gradient(140deg, #fff, #ffe3b0); }
+.how li :global(.num) { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-size: 15px; font-weight: 700; background: linear-gradient(180deg, var(--ca), var(--cb)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 14px -6px var(--ca); }
 
 /*
  * Phones: the first screen is one block: the cover, the name, any choices, Play right under them, and a
@@ -145,7 +148,7 @@
   .introBadges { justify-content: center; }
   .introTitle { font-size: clamp(2.2rem, 10.5vw, 3rem); }
   .introTag { font-size: 16.5px; line-height: 1.35; }
-  .introKicker { font-size: 14px; }
+  .introKicker { height: 34px; margin-bottom: 6px; font-size: 14px; }
   .introMore { grid-template-columns: 1fr; width: 100%; }
   .introPanel { padding: 16px; border-radius: 22px; }
   .startBtn { width: 100%; }
@@ -199,13 +202,13 @@
 }
 .level:hover { border-color: var(--line-3); color: var(--text-1); }
 .level:active { transform: scale(0.98); }
-.level[data-on] { border-color: #fff; background: #fff; color: var(--ink); }
-.level[data-on] .levelName { color: var(--ink); }
-.level[data-on] .pips i { background: rgba(11, 12, 16, 0.25); }
-.level[data-on] .pips i[data-on] { background: var(--ink); }
+.level[data-on] { border-color: var(--ca); background: linear-gradient(180deg, var(--ca), var(--cb)); color: #fff; box-shadow: 0 0 18px -2px var(--ca); }
+.level[data-on] .levelName { color: #fff; }
+.level[data-on] .pips i { background: rgba(255, 255, 255, 0.35); }
+.level[data-on] .pips i[data-on] { background: #fff; }
 .levelName { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text-1); }
 .levelBlurb { font-size: 13px; color: var(--faint); line-height: 1.35; }
-.level[data-on] .levelBlurb { color: rgba(11, 12, 16, 0.7); }
+.level[data-on] .levelBlurb { color: rgba(255, 255, 255, 0.9); }
 .pips { display: inline-flex; gap: 3px; }
 .pips i { width: 5px; height: 12px; border-radius: 2px; background: var(--line-3); }
 .pips i[data-on] { background: #fff; }
@@ -314,8 +317,8 @@ a.compareVal:hover { color: var(--text-1); }
 .themeBtn:hover { border-color: var(--line-3); color: var(--text-1); }
 .themeBtn:active { transform: scale(0.96); }
 .themeBtn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.themeBtn[data-on] { border-color: #fff; background: #fff; color: var(--ink); }
-.themeBtn[data-on] .themeTick { color: var(--ink); }
+.themeBtn[data-on] { border-color: var(--ca); background: linear-gradient(180deg, var(--ca), var(--cb)); color: #fff; box-shadow: 0 0 18px -2px var(--ca); }
+.themeBtn[data-on] .themeTick { color: #fff; }
 .themeTick { color: var(--success); font-weight: 700; }
 @media (max-width: 480px) { .themeBtn { height: 38px; padding: 0 13px; } }
 
@@ -337,10 +340,6 @@ a.compareVal:hover { color: var(--text-1); }
   .introMain { grid-column: 2; grid-row: 1; gap: clamp(20px, 3dvh, 34px); }
   .introMore { grid-column: 3; grid-row: 1; grid-template-columns: 1fr; gap: 18px; margin: 0; align-self: center; }
   .introHead { gap: clamp(8px, 1.4dvh, 16px); }
-  .introKicker {
-    display: inline-flex; align-items: center; height: 36px; padding: 0 15px; border-radius: 18px; font-size: 15px; font-weight: 500; color: #fff;
-    background: rgba(8, 6, 20, 0.5); border: 1px solid rgba(255, 255, 255, 0.2);
-  }
   .introTitle { font-size: clamp(56px, min(5.4vw, 12dvh), 140px); line-height: 0.94; overflow-wrap: anywhere; }
   .introTag { font-size: clamp(19px, 1.35vw, 28px); line-height: 1.4; color: rgba(255, 255, 255, 0.9); max-width: 30ch; }
   .introBadges { margin-top: 10px; }
@@ -350,6 +349,6 @@ a.compareVal:hover { color: var(--text-1); }
 }
 @media (min-width: 2000px) {
   .startBtn { min-width: 420px; height: 88px; border-radius: 44px; font-size: 27px; }
-  .introKicker { height: 44px; padding: 0 20px; border-radius: 22px; font-size: 18px; }
+  .introKicker { height: 44px; padding: 0 20px 0 10px; border-radius: 22px; font-size: 18px; }
   .note { font-size: 17px; }
 }
