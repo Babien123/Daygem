@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useMemo, useSyncExternalStore } from "react";
+import { useShownPath } from "@/components/swipe/pager-store";
 import { Avatar } from "@/components/ui/Avatar";
 import { GemIcon } from "@/components/ui/GemIcon";
 import { GEMS } from "@/platform/gem-list";
@@ -25,7 +25,7 @@ const periodKey = (l: League) => (l as { period?: { id: string } }).period?.id ?
  */
 export function LeagueMoveNotice() {
   const league = useLeague();
-  const onLeagues = usePathname() === "/leagues";
+  const onLeagues = useShownPath() === "/leagues";
   const closed = useSyncExternalStore(seen.subscribe, seen.get, seen.getServerSnapshot);
   const news = useMemo(() => (league ? moveNews(league, periodKey(league)) : null), [league]);
   if (!news || closed.includes(news.key)) return null;
