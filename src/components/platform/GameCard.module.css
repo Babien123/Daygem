@@ -50,6 +50,10 @@
   .card[data-live]:hover :global(img) { transform: scale(1.07); }
   .card[data-live]:hover .sheen::before { animation: sweep 900ms var(--ease-out) both; }
 }
+/* "Moving covers" is off in Settings. */
+:global(html[data-still]) .card[data-live] { transform: none; }
+:global(html[data-still]) .card[data-live] :global(img) { transform: none; }
+:global(html[data-still]) .card[data-live] .sheen::before { animation: none; }
 
 @media (max-width: 760px) {
   .title { font-size: 17px; }

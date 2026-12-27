@@ -120,6 +120,7 @@
 .heroStats dd small { font-size: 13px; font-weight: 600; color: var(--text-3); letter-spacing: 0; }
 .heroStats dt { font-family: var(--font-sans); font-size: 12px; color: var(--text-3); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .heroGem, .heroGem > * { animation: none; } }
+:global(html[data-still]) .heroGem > * { animation: none; }
 
 @media (max-width: 760px) {
   .wrap { gap: 26px; }

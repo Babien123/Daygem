@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useCoversMove } from "@/platform/motion";
 import { glowSrc, Poster } from "./Poster";
 import s from "./TiltPoster.module.css";
 
@@ -8,13 +9,14 @@ import s from "./TiltPoster.module.css";
  * The cover on a game's start screen, as a card with depth: it leans towards the pointer on a computer
  * and with the phone as you tilt it. The art slides a little inside its frame, a band of foil light
  * crosses the glass, and the glow behind moves the other way, so the picture seems to float in front of
- * its background. Only two CSS variables change per frame; with reduced motion it stands still.
+ * its background. Only two CSS variables change per frame; with covers set to stand still (motion.ts) it does.
  */
 export function TiltPoster({ id }: { id: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const moves = useCoversMove();
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || !moves) return;
     let tx = 0;
     let ty = 0;
     let x = 0;
@@ -52,8 +54,11 @@ export function TiltPoster({ id }: { id: string }) {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("deviceorientation", onTilt);
       if (frame) cancelAnimationFrame(frame);
+      el.style.removeProperty("--tx");
+      el.style.removeProperty("--ty");
+      delete el.dataset.live;
     };
-  }, []);
+  }, [moves]);
   return (
     <div className={s.scene} ref={ref} aria-hidden>
       <span className={s.halo} style={{ backgroundImage: `url(${glowSrc(id)})` }} />
