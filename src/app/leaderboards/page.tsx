@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { canonical } from "@/platform/seo";
-import { LeaderboardsView } from "@/views/LeaderboardsView";
+import { LeaderboardsPageView } from "@/views/LeaderboardsPageView";
 
 export const metadata: Metadata = {
   title: "Leaderboards",
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   ...canonical("/leaderboards"),
 };
 
-export default async function LeaderboardsPage({ searchParams }: { searchParams: Promise<{ board?: string; game?: string; variant?: string }> }) {
-  const { board, game, variant } = await searchParams;
-  return <LeaderboardsView board={board} game={game} variant={variant} />;
+/** Static: the address is read in the browser, so the page is there at once (see fromQuery). */
+export default function LeaderboardsPage() {
+  return <LeaderboardsPageView />;
 }

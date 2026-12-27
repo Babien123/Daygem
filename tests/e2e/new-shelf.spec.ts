@@ -3,8 +3,11 @@ import { expect, test } from "@playwright/test";
 /** New games: trying the last one is a small moment. */
 
 test("trying the last new game pops a toast", async ({ page }) => {
-  const res = await page.request.get("/explore?category=new");
-  const ids = [...new Set([...(await res.text()).matchAll(/\/play\/([a-z0-9]+)\?mode=practice/g)].map((m) => m[1]!))];
+  // The page is one static file; the browser reads the address and shows the list.
+  await page.goto("/explore?category=new");
+  await expect(page.getByTestId("explore-new-lead")).toBeVisible();
+  const hrefs = await page.getByTestId("games-wall").locator('a[href^="/play/"]').evaluateAll((els) => els.map((a) => a.getAttribute("href")!));
+  const ids = [...new Set(hrefs.map((h) => /^\/play\/([a-z0-9]+)/.exec(h)![1]!))];
   expect(ids.length).toBeGreaterThan(1);
   const store = (list: string[]) =>
     page.evaluate((l) => {

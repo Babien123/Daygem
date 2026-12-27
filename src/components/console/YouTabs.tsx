@@ -37,6 +37,8 @@ export function YouTabs() {
     if (tier === undefined) return;
     const [a, b] = LEAGUE_LIGHT[tier] ?? LEAGUE_LIGHT[0]!;
     const root = document.documentElement;
+    // Setting these makes the browser restyle the whole page: only when they really change.
+    if (root.style.getPropertyValue("--you-a") === a) return;
     root.style.setProperty("--you-a", a);
     root.style.setProperty("--you-b", b);
     root.dataset.league = String(tier);
