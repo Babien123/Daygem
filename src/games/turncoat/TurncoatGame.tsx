@@ -171,8 +171,8 @@ export function TurncoatGame({ seed, onFinish }: GameViewProps) {
         hint="Corners can never be flipped. Rocks block lines like the board's edge."
         summary={outcome && (outcome.result === "win" ? `600 for the win + ${40 * (c.you - c.ai)} for the ${c.you - c.ai}-disc margin` : outcome.result === "draw" ? "400 for a draw" : `15 per disc you held (${c.you})`)}
         extra={
-          <button type="button" className={d.ghostBtn} onClick={() => setRp(rp === null ? -1 : null)} data-testid="turncoat-replay">
-            {rp === null ? "↺ Watch replay" : `Move ${rp + 1} / ${hist.length} · Stop`}
+          <button type="button" className={`${d.ghostBtn} ${s.replay}`} onClick={() => setRp(rp === null ? -1 : null)} aria-label={rp === null ? "Watch the replay" : `Stop the replay, move ${rp + 1} of ${hist.length}`} data-testid="turncoat-replay">
+            {rp === null ? "↺ Replay" : `■ Move ${rp + 1} / ${hist.length}`}
           </button>
         }
       />
