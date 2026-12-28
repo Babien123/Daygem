@@ -2,16 +2,16 @@
 .game { flex: 1 1 auto; width: 100%; max-width: 1120px; margin: 0 auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow-x: clip; }
 
 .board { container-type: size; min-height: 226px !important; }
-.glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 300ms; background: radial-gradient(70% 60% at 50% 84%, rgba(255, 220, 90, 0.75), transparent); }
+.glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 300ms; background: radial-gradient(70% 60% at 50% 84%, rgba(255, 200, 84, 0.8), transparent); }
 .board[data-state="right"] { box-shadow: var(--board-shadow), 0 0 0 3px #ffc23a, 0 0 46px 0 #ffb02e; }
 .board[data-state="right"] .glow { opacity: 1; }
 .board[data-state="wrong"] { box-shadow: var(--board-shadow), 0 0 0 3px var(--bad-a); }
 .board[data-state="near"] { box-shadow: var(--board-shadow), 0 0 0 3px var(--near-a); }
 
 /* ---- the facts ---- */
-.sum { position: absolute; left: 3.200cqw; right: 3.200cqw; top: 4.500cqh; bottom: 28.500cqh; display: flex; align-items: stretch; justify-content: center; }
+.sum { position: absolute; left: 3.2cqw; right: 3.2cqw; top: 4.5cqh; bottom: 28.5cqh; display: flex; align-items: stretch; justify-content: center; }
 .fact {
-  position: relative; flex: 1 1 0; min-width: 0; max-width: 44cqw; display: flex; flex-direction: column; align-items: center; gap: 1.800cqh; padding: 2.600cqh 2cqw; border-radius: 22px; text-align: center;
+  position: relative; flex: 1 1 0; min-width: 0; max-width: 44cqw; display: flex; flex-direction: column; align-items: center; gap: 1.8cqh; padding: 2.6cqh 2cqw; border-radius: 22px; text-align: center;
   background: linear-gradient(165deg, var(--c-a), var(--c-b)); box-shadow: inset 0 2px 0 rgba(var(--c-t), 0.85), inset 0 0 0 1px rgba(var(--c-t), 0.3), 0 7px 0 var(--c-lo);
   animation: deal 460ms cubic-bezier(0.34, 1.45, 0.64, 1) both;
 }
@@ -21,16 +21,16 @@
 .art { position: relative; flex: 1 1 0; min-height: 0; width: 100%; }
 .art::before { content: ""; position: absolute; left: 50%; top: 50%; height: 118%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(var(--c-t), 0.6), rgba(var(--c-t), 0.14) 50%, transparent 70%); }
 .art > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.label { position: relative; flex: none; display: grid; place-items: center; min-height: 3.500em; color: #fff; font-family: var(--font-display); font-size: max(13px, min(4.200cqw, 4.700cqh)); font-weight: 750; line-height: 1.16; letter-spacing: -0.01em; text-wrap: balance; text-shadow: 0 1px 0 var(--c-lo), 0 0 9px var(--c-b); }
-.fact[data-long] .label { font-size: max(12.500px, min(3.700cqw, 4.200cqh)); min-height: 4em; }
+.label { position: relative; flex: none; display: grid; place-items: center; min-height: 3.5em; color: #fff; font-family: var(--font-display); font-size: max(13px, min(4.2cqw, 4.7cqh)); font-weight: 750; line-height: 1.16; letter-spacing: -0.01em; text-wrap: balance; text-shadow: 0 1px 0 var(--c-lo), 0 0 9px var(--c-b); }
+.fact[data-long] .label { font-size: max(12.5px, min(3.7cqw, 4.2cqh)); min-height: 4em; }
 /* A plate that turns over: the question mark on one side, the number on the other. */
-.value { flex: none; display: grid; place-items: center; width: 76%; height: 15cqh; min-height: 32px; border-radius: 14px; background: var(--c-lo); box-shadow: inset 0 3px 6px rgba(var(--shade), 0.35), 0 1.500px 0 rgba(var(--c-t), 0.5); color: #fff; font-family: var(--font-display); font-size: min(8.500cqw, 10cqh, 40px); font-weight: 800; line-height: 1; }
-.fact[data-shown] .value { color: #ffe27a; box-shadow: inset 0 3px 6px rgba(var(--shade), 0.35), 0 0 0 2.500px #ffc23a; animation: turn 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.value { flex: none; display: grid; place-items: center; width: 76%; height: 15cqh; min-height: 32px; border-radius: 14px; background: var(--c-lo); box-shadow: inset 0 3px 6px color-mix(in srgb, var(--c-lo) 35%, transparent), 0 1.5px 0 rgba(var(--c-t), 0.5); color: #fff; font-family: var(--font-display); font-size: min(8.5cqw, 10cqh, 40px); font-weight: 800; line-height: 1; }
+.fact[data-shown] .value { color: #ffe27a; box-shadow: inset 0 3px 6px color-mix(in srgb, var(--room-lo) 35%, transparent), 0 0 0 2.5px #ffc23a; animation: turn 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
 @keyframes turn { from { transform: perspective(400px) rotateX(-92deg); } }
 
 /* The sign sits on the seam. */
-.op { position: relative; z-index: 2; flex: none; align-self: center; width: min(13cqw, 17cqh, 62px); aspect-ratio: 1; margin: 0 -2.800cqw; border-radius: 50%; background: var(--gold); box-shadow: var(--gold-shadow), 0 0 0 4px var(--room); display: grid; place-items: center; animation: op 380ms cubic-bezier(0.34, 1.8, 0.64, 1) both; }
-.op svg { width: 68%; height: 68%; filter: drop-shadow(0 1.500px 0 #a04a06); }
+.op { position: relative; z-index: 2; flex: none; align-self: center; width: min(13cqw, 17cqh, 62px); aspect-ratio: 1; margin: 0 -2.8cqw; border-radius: 50%; background: var(--gold); box-shadow: inset 0 1.5px 0 #ffc659, 0 4px 0 #a85406, 0 0 0 4px var(--room); display: grid; place-items: center; animation: op 380ms cubic-bezier(0.34, 1.8, 0.64, 1) both; }
+.op svg { width: 68%; height: 68%; filter: drop-shadow(0 1.5px 0 #a04a06); }
 @keyframes op { from { transform: scale(0) rotate(-140deg); } }
 
 /* ---- the answer ---- */
@@ -38,7 +38,7 @@
 .eq { flex: none; width: min(9cqw, 44px); filter: drop-shadow(0 2px 0 var(--room-lo)); }
 .plate {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 42cqw; height: 100%; padding: 0 22px; border-radius: 20px; background: var(--hero-tile); box-shadow: var(--hero-tile-shadow);
-  color: #fff; font-family: var(--font-display); font-size: min(12cqw, 13.500cqh, 62px); font-weight: 800; line-height: 1; letter-spacing: -0.02em; text-shadow: var(--ink-shadow); transition: scale 160ms;
+  color: #fff; font-family: var(--font-display); font-size: min(12cqw, 13.5cqh, 62px); font-weight: 800; line-height: 1; letter-spacing: -0.02em; text-shadow: var(--ink-shadow); transition: scale 160ms;
 }
 .caret { width: 4px; height: 0.86em; border-radius: 3px; background: #ffc23a; animation: caret 1s steps(2, jump-none) infinite; }
 @keyframes caret { 50%, 100% { opacity: 0; } }
@@ -47,7 +47,7 @@
 .board:is([data-state="wrong"], [data-state="near"]) .plate { min-width: 30cqw; background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); animation: no 420ms var(--ease-out); }
 .board[data-state="near"] .plate { background: var(--near-tile); box-shadow: var(--near-tile-shadow); }
 @keyframes no { 15% { transform: translateX(-9px) rotate(-1.5deg); } 38% { transform: translateX(7px) rotate(1deg); } 60% { transform: translateX(-5px); } 82% { transform: translateX(3px); } }
-.correct { display: inline-grid; place-items: center; min-width: 30cqw; height: 100%; padding: 0 18px; border-radius: 20px; background: var(--good-tile); box-shadow: var(--good-tile-shadow), 0 0 0 4px #ffc23a; color: #fff; font-family: var(--font-display); font-size: min(12cqw, 13.500cqh, 62px); font-weight: 800; line-height: 1; letter-spacing: -0.02em; text-shadow: var(--ink-shadow); animation: correct 480ms cubic-bezier(0.34, 1.6, 0.64, 1) 420ms both; }
+.correct { display: inline-grid; place-items: center; min-width: 30cqw; height: 100%; padding: 0 18px; border-radius: 20px; background: var(--good-tile); box-shadow: var(--good-tile-shadow), 0 0 0 4px #ffc23a; color: #fff; font-family: var(--font-display); font-size: min(12cqw, 13.5cqh, 62px); font-weight: 800; line-height: 1; letter-spacing: -0.02em; text-shadow: var(--ink-shadow); animation: correct 480ms cubic-bezier(0.34, 1.6, 0.64, 1) 420ms both; }
 @keyframes correct { from { transform: translateX(-40px) scale(0.5); opacity: 0; } }
 
 /* ---- the pad, and what comes after it ---- */
@@ -67,9 +67,9 @@
   .sum[data-terms="3"] .fact { flex-direction: row; max-width: none; gap: 3cqw; padding: 5px 3cqw; border-radius: 17px; }
   .sum[data-terms="3"] .art { flex: none; width: 14cqw; height: 100%; }
   .sum[data-terms="3"] .art > svg { width: 100%; }
-  .sum[data-terms="3"] .label { flex: 1 1 0; min-width: 0; min-height: 0; justify-items: start; text-align: left; font-size: max(13px, min(3.900cqw, 4.600cqh)); }
+  .sum[data-terms="3"] .label { flex: 1 1 0; min-width: 0; min-height: 0; justify-items: start; text-align: left; font-size: max(13px, min(3.9cqw, 4.6cqh)); }
   .sum[data-terms="3"] .value { width: 19cqw; height: 74%; min-height: 0; font-size: min(7cqw, 8cqh); }
-  .sum[data-terms="3"] .op { width: min(8.500cqw, 10.500cqh); margin: calc(-9px - min(4.250cqw, 5.250cqh) + 4.500px) 0; margin-left: 46cqw; box-shadow: 0 0 0 3px var(--room); }
+  .sum[data-terms="3"] .op { width: min(8.5cqw, 10.5cqh); margin: calc(-9px - min(4.25cqw, 5.25cqh) + 4.5px) 0; margin-left: 46cqw; box-shadow: 0 0 0 3px var(--room); }
 }
 @media (max-width: 640px) and (max-height: 700px) {
   .game { gap: 9px; }
@@ -79,7 +79,7 @@
   .sum[data-terms="2"] .fact { display: grid; grid-template: minmax(0, 1fr) auto / 1fr 1fr; gap: 5px 8px; padding: 8px 9px 7px; }
   .sum[data-terms="2"] .art { width: auto; height: 100%; }
   .sum[data-terms="2"] .value { width: 100%; height: 78%; align-self: center; font-size: 26px; }
-  .sum[data-terms="2"] .label { grid-column: 1 / -1; grid-row: 2; min-height: 3.500em; font-size: 13px; }
+  .sum[data-terms="2"] .label { grid-column: 1 / -1; grid-row: 2; min-height: 3.5em; font-size: 13px; }
   .sum[data-terms="2"] .op { width: 38px; margin: 0 -11px; }
   .working { font-size: 23px; }
   /* Two rows of keys instead of four: the sum needs the height more. */
@@ -89,11 +89,11 @@
   .pad { width: 100%; max-width: 370px; margin: 0 auto; }
   .sum { left: 4cqw; right: 4cqw; }
   .sum[data-terms="3"] .fact { max-width: 31cqw; }
-  .label { font-size: min(3.300cqw, 4.400cqh); }
-  .fact[data-long] .label { font-size: min(2.900cqw, 3.900cqh); }
-  .sum[data-terms="3"] .label { font-size: min(2.500cqw, 3.700cqh); }
-  .sum[data-terms="3"] .fact[data-long] .label { font-size: min(2.200cqw, 3.400cqh); }
-  .op { width: min(9.500cqw, 13cqh, 66px); margin: 0 -2.400cqw; }
+  .label { font-size: min(3.3cqw, 4.4cqh); }
+  .fact[data-long] .label { font-size: min(2.9cqw, 3.9cqh); }
+  .sum[data-terms="3"] .label { font-size: min(2.5cqw, 3.7cqh); }
+  .sum[data-terms="3"] .fact[data-long] .label { font-size: min(2.2cqw, 3.4cqh); }
+  .op { width: min(9.5cqw, 13cqh, 66px); margin: 0 -2.4cqw; }
   .plate, .correct { font-size: min(9cqw, 12cqh, 62px); }
   .plate { min-width: 34cqw; }
   .working { font-size: 32px; }

@@ -49,7 +49,7 @@ function bear(fur: string, ear: string, big = false, patch = false) {
       <circle cx="50" cy="54" r="33" fill={fur} />
       {patch ? both(<ellipse cx="36" cy="50" rx="8.5" ry="10.5" fill={D} transform="rotate(24 36 50)" />) : null}
       {big ? <ellipse cx="50" cy="58" rx="7.5" ry="11.5" fill={D} /> : <ellipse cx="50" cy="69" rx="14" ry="11" fill={patch ? T : ear} />}
-      {big ? null : <path d="M42.500 62.500h15c0 6-4 9-7.500 9s-7.500-3-7.500-9Z" fill={D} />}
+      {big ? null : <path d="M42.500 62.5h15c0 6-4 9-7.5 9s-7.5-3-7.5-9Z" fill={D} />}
       {patch ? both(<circle cx="37" cy="50" r="3.4" fill={W} />) : both(eye(35, 50, 4))}
     </>
   );
@@ -59,7 +59,7 @@ function cat(fur: string, stripes: string | null) {
   return (
     <>
       <path d="M16 14l22 14h24l22-14v42c0 20-15 32-34 32S16 76 16 56Z" fill={fur} strokeLinejoin="round" stroke={fur} strokeWidth="5" />
-      {both(<path d="M21 21l12 8.500-12 8Z" fill={P} />)}
+      {both(<path d="M21 21l12 8.5-12 8Z" fill={P} />)}
       {stripes && line("M50 27v13M40 28l3 10M60 28l-3 10M16 52l11 3M16 64l11-1M84 52l-11 3M84 64l-11-1", stripes, 4.5)}
       <path d="M50 64c-9-4-17 2-17 10 0 7 8 12 17 12s17-5 17-12c0-8-8-14-17-10Z" fill={W} />
       <path d="M44 63h12l-6 7Z" fill={R} />
@@ -123,7 +123,7 @@ const OWN = {
       {twinkle}
       <circle cx="50" cy="50" r="36" fill={W} />
       <path d="M50 14a36 36 0 0 1 0 72 46 46 0 0 0 0-72Z" fill={T} />
-      <path d="M36 30a8.500 8.500 0 1 0 .1 0ZM56 58a7 7 0 1 0 .1 0ZM34 62a5 5 0 1 0 .1 0ZM58 27a4 4 0 1 0 .1 0Z" fill={T} />
+      <path d="M36 30a8.500 8.5 0 1 0 .1 0ZM56 58a7 7 0 1 0 .1 0ZM34 62a5 5 0 1 0 .1 0ZM58 27a4 4 0 1 0 .1 0Z" fill={T} />
     </>
   ),
   comet: (
@@ -131,7 +131,7 @@ const OWN = {
       {line("M56 42L12 80", T, 10)}
       {line("M66 54L28 92", O, 8)}
       {line("M50 28L14 54", W, 6)}
-      <path d={STAR} fill={G} transform="translate(65 36) rotate(14) scale(2.9)" stroke={G} strokeWidth="1.500" strokeLinejoin="round" />
+      <path d={STAR} fill={G} transform="translate(65 36) rotate(14) scale(2.9)" stroke={G} strokeWidth="1.5" strokeLinejoin="round" />
       <path d="M57 26l7-9 2 11Z" fill={W} opacity="0.8" />
     </>
   ),
@@ -197,7 +197,7 @@ const OWN = {
       <path d="M6 43h88L50 91Z" fill={S} />
       <path d="M36 43h28L50 91Z" fill={W} />
       <path d="M26 18l10 25H6ZM74 18L64 43h30Z" fill={T} />
-      <path d="M88 8l2.400 6 6 2.400-6 2.400-2.400 6-2.400-6-6-2.400 6-2.400Z" fill={G} />
+      <path d="M88 8l2.400 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4Z" fill={G} />
     </>
   ),
   tree: (
@@ -213,20 +213,20 @@ const OWN = {
     <>
       {[0, 60, 120].map((a, i) => (
         <g key={a} transform={`rotate(${a} 50 50)`}>
-          <ellipse cx="50" cy="50" rx="42" ry="16" fill="none" stroke={i === 1 ? T : W} strokeWidth="4.500" />
-          <circle cx={i === 1 ? 9 : 91} cy="50" r="6.500" fill={i === 2 ? R : G} />
+          <ellipse cx="50" cy="50" rx="42" ry="16" fill="none" stroke={i === 1 ? T : W} strokeWidth="4.5" />
+          <circle cx={i === 1 ? 9 : 91} cy="50" r="6.5" fill={i === 2 ? R : G} />
         </g>
       ))}
       <circle cx="50" cy="50" r="10" fill={O} />
-      <circle cx="47" cy="47" r="3.500" fill={W} opacity="0.7" />
+      <circle cx="47" cy="47" r="3.5" fill={W} opacity="0.7" />
     </>
   ),
   thermometer: (
     <>
       <path d="M39 17a11 11 0 0 1 22 0v41a20 20 0 1 1-22 0Z" fill={W} />
       {line("M50 30v40", R, 8)}
-      <circle cx="50" cy="75" r="12.500" fill={R} />
-      <circle cx="46" cy="71" r="3.500" fill={W} opacity="0.7" />
+      <circle cx="50" cy="75" r="12.5" fill={R} />
+      <circle cx="46" cy="71" r="3.5" fill={W} opacity="0.7" />
       {line("M70 18h12M70 30h7M70 42h12M70 54h7", T, 4.5)}
     </>
   ),
@@ -302,7 +302,7 @@ const OWN = {
       {line("M72 46h6a11 11 0 0 1 0 23h-9", W, 8)}
       <path d="M14 38h60v24a25 25 0 0 1-25 25H39a25 25 0 0 1-25-25Z" fill={W} />
       <ellipse cx="44" cy="39" rx="30" ry="8" fill={T} />
-      <ellipse cx="44" cy="40" rx="24" ry="5.500" fill={B} />
+      <ellipse cx="44" cy="40" rx="24" ry="5.5" fill={B} />
       {line("M34 26c-6-8 6-10 0-20M54 26c-6-8 6-10 0-20", W, 5, { opacity: 0.8 })}
     </>
   ),
@@ -329,7 +329,7 @@ const OWN = {
       <path d="M22 32h56c6 6 9 13 9 24v18c0 11-7 18-18 18H31c-11 0-18-7-18-18V56c0-11 3-18 9-24Z" fill={G} />
       <path d="M78 32c6 6 9 13 9 24v18c0 11-7 18-18 18H53c18-4 24-14 24-30 0-12-2-22-8-30Z" fill={O} />
       <path d="M24 12h52a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6Z" fill={R} />
-      <path d="M50 44l15 8.500v17L50 78l-15-8.500v-17Z" fill={W} />
+      <path d="M50 44l15 8.5v17L50 78l-15-8.5v-17Z" fill={W} />
       <path d="M50 53l7 4v8l-7 4-7-4v-8Z" fill={O} />
     </>
   ),
@@ -363,7 +363,7 @@ const OWN = {
       {line("M50 56v40", M, 7)}
       <path d="M50 84c4-14 16-18 30-15-3 14-16 21-30 15ZM50 92c-5-12-16-16-28-12 4 12 16 17 28 12Z" fill={L} />
       {Array.from({ length: 12 }, (_, i) => (
-        <ellipse key={i} cx="50" cy="13" rx="7.500" ry="13" fill={i % 2 ? O : G} transform={`rotate(${i * 30} 50 38)`} />
+        <ellipse key={i} cx="50" cy="13" rx="7.5" ry="13" fill={i % 2 ? O : G} transform={`rotate(${i * 30} 50 38)`} />
       ))}
       <circle cx="50" cy="38" r="15" fill={B} />
       <path d="M46 33a2 2 0 1 0 .1 0ZM54 33a2 2 0 1 0 .1 0ZM50 40a2 2 0 1 0 .1 0ZM42 41a2 2 0 1 0 .1 0ZM58 41a2 2 0 1 0 .1 0Z" fill={G} />
@@ -426,7 +426,7 @@ const OWN = {
       {line("M38 38c6 8 6 18 0 27M50 38c6 8 6 18 0 27", G, 4)}
       <circle cx="23" cy="46" r="7" fill={W} />
       {eye(22, 46, 4)}
-      <path d="M10 16a5 5 0 1 0 .1 0ZM20 5a3.400 3.400 0 1 0 .1 0Z" fill={T} />
+      <path d="M10 16a5 5 0 1 0 .1 0ZM20 5a3.400 3.4 0 1 0 .1 0Z" fill={T} />
     </>
   ),
   whale: (
@@ -455,8 +455,8 @@ const OWN = {
       <path d="M50 34c14-14 24 4 23 24S62 90 50 90 28 78 27 58s9-38 23-24Z" fill={W} />
       {both(
         <>
-          <circle cx="40" cy="25" r="7.500" fill={W} />
-          <circle cx="41" cy="25" r="3.600" fill={D} />
+          <circle cx="40" cy="25" r="7.5" fill={W} />
+          <circle cx="41" cy="25" r="3.6" fill={D} />
           <ellipse cx="38" cy="92" rx="12" ry="5" fill={O} />
         </>,
       )}
@@ -487,8 +487,8 @@ const OWN = {
   ),
   starfish: (
     <>
-      <path d={STAR} transform="translate(50 53) scale(3.6)" fill={O} stroke={O} strokeWidth="3.600" strokeLinejoin="round" />
-      <path d="M50 18v17M20 46l15 5M80 46l-15 5M32 82l9-14M68 82l-9-14" stroke={G} strokeWidth="5" strokeLinecap="round" strokeDasharray="1 7.500" />
+      <path d={STAR} transform="translate(50 53) scale(3.6)" fill={O} stroke={O} strokeWidth="3.6" strokeLinejoin="round" />
+      <path d="M50 18v17M20 46l15 5M80 46l-15 5M32 82l9-14M68 82l-9-14" stroke={G} strokeWidth="5" strokeLinecap="round" strokeDasharray="1 7.5" />
       {both(eye(43, 51, 4))}
       {line("M45 60q5 5 10 0", D, 3)}
     </>
@@ -500,9 +500,9 @@ const OWN = {
       {both(
         <>
           <ellipse cx="17" cy="44" rx="10" ry="13" fill={W} transform="rotate(-24 17 44)" />
-          <ellipse cx="37" cy="23" rx="10.500" ry="14" fill={W} transform="rotate(-8 37 23)" />
+          <ellipse cx="37" cy="23" rx="10.5" ry="14" fill={W} transform="rotate(-8 37 23)" />
           <ellipse cx="17" cy="46" rx="5" ry="7" fill={P} transform="rotate(-24 17 46)" />
-          <ellipse cx="37" cy="25" rx="5" ry="7.500" fill={P} transform="rotate(-8 37 25)" />
+          <ellipse cx="37" cy="25" rx="5" ry="7.5" fill={P} transform="rotate(-8 37 25)" />
         </>,
       )}
     </>
@@ -518,7 +518,7 @@ const OWN = {
       <path d="M24 26c8-8 44-8 52 0 4 18 0 34-4 46H28c-4-12-8-28-4-46Z" fill={W} />
       <path d="M24 26c5-5 16-7 26-6 0 14-6 26-22 28-4-8-6-14-4-22Z" fill={B} />
       <ellipse cx="50" cy="75" rx="29" ry="18" fill={P} />
-      {both(<ellipse cx="40" cy="73" rx="4.500" ry="5.500" fill={R} />)}
+      {both(<ellipse cx="40" cy="73" rx="4.5" ry="5.5" fill={R} />)}
       {both(eye(36, 44, 4.4))}
     </>
   ),
@@ -529,7 +529,7 @@ const OWN = {
       <path d="M22 52c4-16 18-14 28-24 8-14 32-14 34 6 2 22-10 44-34 44-18 0-30-10-28-26Z" fill={S} />
       <path d="M82 26l17 7-17 7Z" fill={O} />
       <path d="M26 50c16-9 34-2 40 11-12 13-36 11-40-11Z" fill={W} />
-      <circle cx="69" cy="29" r="6.500" fill={W} />
+      <circle cx="69" cy="29" r="6.5" fill={W} />
       {eye(70, 29, 3.8)}
     </>
   ),
@@ -563,11 +563,11 @@ const OWN = {
       {line("M46 58L34 88M52 60l2 30M58 58l16 30M44 50L34 28M54 48l2-22M60 50l14-20", R, 4.6)}
       {line("M14 44C8 34 10 26 16 20M22 42c0-10 4-16 10-18", R, 4)}
       <circle cx="20" cy="54" r="14" fill={R} />
-      <ellipse cx="50" cy="55" rx="16" ry="10.500" fill={O} />
+      <ellipse cx="50" cy="55" rx="16" ry="10.5" fill={O} />
       <ellipse cx="79" cy="54" rx="19" ry="16" fill={R} />
       {line("M72 44a14 14 0 0 1 12-1", W, 4, { opacity: 0.7 })}
       <circle cx="15" cy="52" r="5" fill={W} />
-      <circle cx="14.500" cy="52" r="2.600" fill={D} />
+      <circle cx="14.5" cy="52" r="2.6" fill={D} />
     </>
   ),
   mosquito: (
@@ -589,8 +589,8 @@ const OWN = {
       {line("M20 86h46c14 0 16-24 0-24H38c-14 0-16-24 0-24h14", G, 4, { strokeDasharray: "1 10" })}
       <path d="M52 28c12-8 34-6 36 8 0 14-22 18-36 10Z" fill={L} />
       {line("M88 36h7l4-4M95 36l4 4", R, 3)}
-      <circle cx="74" cy="32" r="4.600" fill={W} />
-      <circle cx="75" cy="32" r="2.400" fill={D} />
+      <circle cx="74" cy="32" r="4.6" fill={W} />
+      <circle cx="75" cy="32" r="2.4" fill={D} />
     </>
   ),
   giraffe: (
@@ -614,7 +614,7 @@ const OWN = {
         <>
           <path d="M48 50C42 12 4 0 4 30c0 22 24 28 44 20Z" fill={O} />
           <path d="M48 50C20 46 6 60 14 76c8 16 30 8 34-26Z" fill={R} />
-          <circle cx="22" cy="30" r="8.500" fill={G} />
+          <circle cx="22" cy="30" r="8.5" fill={G} />
           <circle cx="28" cy="68" r="6" fill={W} />
           {line("M49 28C46 18 40 12 34 10", W, 3.4)}
         </>,
@@ -669,7 +669,7 @@ const OWN = {
       {both(
         <>
           {eye(37, 60, 4.4)}
-          <ellipse cx="30" cy="73" rx="6.500" ry="4.500" fill={P} />
+          <ellipse cx="30" cy="73" rx="6.5" ry="4.5" fill={P} />
         </>,
       )}
       <path d="M45 67h10l-5 6Z" fill={R} />
@@ -718,7 +718,7 @@ const OWN = {
       ))}
       <path d="M26 72a34 30 0 0 1 68 0c0 8-4 14-12 14H38c-8 0-12-6-12-14Z" fill={B} />
       <path d="M44 56C28 52 14 62 4 78c0 6 6 8 12 8h30Z" fill={G} />
-      <circle cx="6" cy="78" r="4.500" fill={R} />
+      <circle cx="6" cy="78" r="4.5" fill={R} />
       {eye(28, 68, 3.8)}
       {line("M36 88v5M54 88v5M80 88v5", G, 7)}
     </>
@@ -748,15 +748,15 @@ const OWN = {
   cheetah: (
     <>
       {cat(G, null)}
-      <path d="M50 28a3.400 3.400 0 1 0 .1 0ZM40 35a3 3 0 1 0 .1 0ZM60 35a3 3 0 1 0 .1 0ZM22 58a3 3 0 1 0 .1 0ZM78 58a3 3 0 1 0 .1 0ZM27 68a3 3 0 1 0 .1 0ZM73 68a3 3 0 1 0 .1 0Z" fill={B} />
+      <path d="M50 28a3.400 3.4 0 1 0 .1 0ZM40 35a3 3 0 1 0 .1 0ZM60 35a3 3 0 1 0 .1 0ZM22 58a3 3 0 1 0 .1 0ZM78 58a3 3 0 1 0 .1 0ZM27 68a3 3 0 1 0 .1 0ZM73 68a3 3 0 1 0 .1 0Z" fill={B} />
       {line("M35 58c0 6 1 10 3 14M65 58c0 6-1 10-3 14", B, 3.4)}
     </>
   ),
   /* ---- the body ---- */
   bone: (
     <g transform="rotate(-38 50 50)">
-      <path d="M24 42a11.500 11.500 0 1 0-12 8 11.500 11.500 0 1 0 12 8h52a11.500 11.500 0 1 0 12-8 11.500 11.500 0 1 0-12-8Z" fill={W} />
-      <path d="M12 50a11.500 11.500 0 1 0 12 8h52a11.500 11.500 0 1 0 12-8c-8 2-14 0-18 1H30c-6 0-10 1-18-1Z" fill={T} />
+      <path d="M24 42a11.500 11.5 0 1 0-12 8 11.5 11.5 0 1 0 12 8h52a11.500 11.5 0 1 0 12-8 11.5 11.5 0 1 0-12-8Z" fill={W} />
+      <path d="M12 50a11.500 11.5 0 1 0 12 8h52a11.500 11.5 0 1 0 12-8c-8 2-14 0-18 1H30c-6 0-10 1-18-1Z" fill={T} />
     </g>
   ),
   heart: (
@@ -781,7 +781,7 @@ const OWN = {
     <>
       <path d="M50 18C62 6 90 6 90 32c0 24-9 32-13 52-2 12-14 12-16 0-3-17-19-17-22 0-2 12-14 12-16 0C19 64 10 56 10 32 10 6 38 6 50 18Z" fill={W} />
       <path d="M90 32c0 24-9 32-13 52-2 12-14 12-16 0-1-6-4-10-7-12 18-4 24-22 24-40 0-9-1-15-4-20 9 3 16 9 16 20Z" fill={T} />
-      <path d="M26 20l2.800 7 7 2.800-7 2.800-2.800 7-2.800-7-7-2.800 7-2.800Z" fill={G} />
+      <path d="M26 20l2.800 7 7 2.8-7 2.8-2.8 7-2.8-7-7-2.8 7-2.8Z" fill={G} />
     </>
   ),
   eye: (
@@ -861,7 +861,7 @@ const OWN = {
       <path d="M44 40h12l3 46a9 9 0 0 1-18 0Z" fill={O} />
       <path d="M44 40h6v55a9 9 0 0 1-9-9Z" fill={G} />
       <path d="M20 12h60a5 5 0 0 1 5 5v14a10 10 0 0 1-10 10H25a10 10 0 0 1-10-10V17a5 5 0 0 1 5-5Z" fill={W} />
-      <path d="M22 19h56M22 28h56" stroke={T} strokeWidth="4.500" strokeLinecap="round" />
+      <path d="M22 19h56M22 28h56" stroke={T} strokeWidth="4.5" strokeLinecap="round" />
     </g>
   ),
   /* ---- history ---- */
@@ -884,7 +884,7 @@ const OWN = {
       <path d="M2 74c16 10 32 2 48 2s32 8 48-2c-2-6-3-9-4-12-14 6-30 0-44 0S20 68 6 62c-1 3-2 6-4 12Z" fill={G} />
       <circle cx="62" cy="42" r="14" fill={R} />
       <circle cx="62" cy="42" r="9" fill={W} />
-      <circle cx="62" cy="42" r="4.500" fill={N} />
+      <circle cx="62" cy="42" r="4.5" fill={N} />
     </>
   ),
   magnifier: (
@@ -900,7 +900,7 @@ const OWN = {
     <>
       <circle cx="50" cy="50" r="45" fill={G} />
       <circle cx="50" cy="50" r="36" fill={W} />
-      <path d="M50 19v7M50 74v7M19 50h7M74 50h7" stroke={O} strokeWidth="5.500" strokeLinecap="round" />
+      <path d="M50 19v7M50 74v7M19 50h7M74 50h7" stroke={O} strokeWidth="5.5" strokeLinecap="round" />
       {line("M50 28v22l15 11", D, 6.5)}
       <circle cx="50" cy="50" r="5" fill={R} />
     </>
@@ -925,7 +925,7 @@ const OWN = {
         <path d="M36 4h20v14H36Z" fill={W} />
         <path d="M28 18h36v74H28Z" fill={W} />
         <path d="M50 18h14v74H50Z" fill={T} />
-        <path d="M25 17h42M25 33h42M25 49h42M25 65h42" stroke={G} strokeWidth="4.500" strokeLinecap="round" />
+        <path d="M25 17h42M25 33h42M25 49h42M25 65h42" stroke={G} strokeWidth="4.5" strokeLinecap="round" />
         <path d="M34 28v-3a3 3 0 0 1 6 0v3ZM43 28v-3a3 3 0 0 1 6 0v3ZM52 28v-3a3 3 0 0 1 6 0v3ZM34 45v-4a3 3 0 0 1 6 0v4ZM43 45v-4a3 3 0 0 1 6 0v4ZM52 45v-4a3 3 0 0 1 6 0v4ZM34 61v-4a3 3 0 0 1 6 0v4ZM43 61v-4a3 3 0 0 1 6 0v4ZM52 61v-4a3 3 0 0 1 6 0v4ZM40 92V78a6 6 0 0 1 12 0v14Z" fill={O} />
       </g>
     </>
@@ -948,7 +948,7 @@ const OWN = {
       {Array.from({ length: 12 }, (_, i) => (
         <g key={i} transform={`rotate(${i * 30} 50 46)`}>
           <path d={i % 2 ? "M50 34V22" : "M50 34V12"} stroke={[G, W, R][i % 3]} strokeWidth="5" strokeLinecap="round" />
-          <circle cx="50" cy={i % 2 ? 14 : 3.500} r="3" fill={[G, W, R][i % 3]} />
+          <circle cx="50" cy={i % 2 ? 14 : 3.5} r="3" fill={[G, W, R][i % 3]} />
         </g>
       ))}
       <circle cx="50" cy="46" r="6" fill={O} />
@@ -1015,7 +1015,7 @@ const OWN = {
       {line("M6 42a62 62 0 0 1 88 0", W, 10)}
       {line("M21 58a41 41 0 0 1 58 0", T, 10)}
       {line("M36 73a20 20 0 0 1 28 0", W, 10)}
-      <circle cx="50" cy="87" r="7.500" fill={G} />
+      <circle cx="50" cy="87" r="7.5" fill={G} />
     </>
   ),
   keys: (

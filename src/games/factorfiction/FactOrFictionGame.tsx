@@ -192,7 +192,7 @@ export function FactOrFictionGame({ seed, onFinish }: GameViewProps) {
       <svg className={s.sign} viewBox="0 0 48 48" aria-hidden>
         <circle cx="24" cy="26" r="21" fill={said ? "var(--good-lo)" : "var(--bad-lo)"} />
         <circle cx="24" cy="23" r="21" fill="#fff" />
-        <path d={said ? "M14.500 23.500L21.500 30.500L34 16.500" : "M16.500 15.500L31.500 30.500M31.500 15.500L16.500 30.500"} fill="none" stroke={said ? "var(--good-b)" : "var(--bad-b)"} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={said ? "M14.500 23.5L21.500 30.5L34 16.5" : "M16.500 15.5L31.500 30.5M31.500 15.5L16.500 30.5"} fill="none" stroke={said ? "var(--good-b)" : "var(--bad-b)"} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       {said ? "Fact" : "Fiction"}
       <span className={s.pile} aria-hidden>

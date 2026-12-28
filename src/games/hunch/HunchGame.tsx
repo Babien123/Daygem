@@ -138,7 +138,7 @@ export function HunchGame({ seed, onFinish }: GameViewProps) {
               <svg className={s.rim} viewBox="0 0 120 120">
                 <circle cx="50" cy="52" r="43" fill="none" stroke="#d8740c" strokeWidth="9" />
                 <circle cx="50" cy="50" r="43" fill="none" stroke="#ffc84e" strokeWidth="9" />
-                <path d="M20 44a31 31 0 0 1 20-24" fill="none" stroke="#fff" strokeWidth="5.500" strokeLinecap="round" opacity="0.85" />
+                <path d="M20 44a31 31 0 0 1 20-24" fill="none" stroke="#fff" strokeWidth="5.5" strokeLinecap="round" opacity="0.85" />
               </svg>
             </span>
             <span className={s.titles}>
@@ -208,8 +208,8 @@ export function HunchGame({ seed, onFinish }: GameViewProps) {
                 ) : (
                   <>
                     <svg viewBox="0 0 24 24" aria-hidden>
-                      <circle cx="10" cy="10" r="6.500" fill="none" stroke="#fff" strokeWidth="3" />
-                      <path d="M15.500 15.500L21 21" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+                      <circle cx="10" cy="10" r="6.5" fill="none" stroke="#fff" strokeWidth="3" />
+                      <path d="M15.500 15.5L21 21" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
                     </svg>
                     Next clue<span className={`${s.worthNext} num`}>worth {Math.max(0, LADDER[shown]! - WRONG_COST * crossed.length)}</span>
                   </>

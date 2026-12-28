@@ -44,7 +44,7 @@ const OWN = {
         <path d="M84 27h8v40h-8Z" fill={S} />
       </g>
       <circle cx="50" cy="57" r="7" fill={R} />
-      <path d="M18 12l2.600 6.500 6.500 2.600-6.500 2.600L18 30l-2.600-6.300-6.500-2.600 6.500-2.600Z" fill={G} />
+      <path d="M18 12l2.600 6.5 6.5 2.6-6.5 2.6L18 30l-2.6-6.3-6.5-2.6 6.5-2.6Z" fill={G} />
     </>
   ),
   wheel: (
@@ -52,7 +52,7 @@ const OWN = {
       <circle cx="50" cy="50" r="40" fill="none" stroke={B} strokeWidth="14" />
       <circle cx="50" cy="50" r="40" fill="none" stroke={O} strokeWidth="7" />
       {around(8, () => (
-        <path d="M50 14v28" stroke={G} strokeWidth="6.500" />
+        <path d="M50 14v28" stroke={G} strokeWidth="6.5" />
       ))}
       <circle cx="50" cy="50" r="12" fill={O} />
       <circle cx="50" cy="50" r="5" fill={W} />
@@ -93,7 +93,7 @@ const OWN = {
       {line("M66 66c18-12 8-24 1-32S66 14 77 14", W, 11)}
       <circle cx="78" cy="15" r="9" fill={W} />
       <path d="M85 11l14 6-14 6Z" fill={O} />
-      <circle cx="79" cy="13" r="2.400" fill={D} />
+      <circle cx="79" cy="13" r="2.4" fill={D} />
       <path d="M4 54c10 4 20-2 34-2 16 0 32 6 38 14-2 14-16 22-34 22C20 88 6 76 4 54Z" fill={W} />
       <path d="M16 62c14-4 32-2 42 8-12 10-34 8-42-8Z" fill={T} />
       {line("M2 92q8-6 16 0t16 0 16 0 16 0 16 0 16 0", S, 5)}
@@ -105,7 +105,7 @@ const OWN = {
       <path d="M20 16h60v32H20Z" fill={R} />
       <path d="M62 16h18v68c0 5-8 8-18 9Z" fill={D} opacity="0.18" />
       <ellipse cx="50" cy="16" rx="30" ry="9" fill={T} />
-      <ellipse cx="50" cy="15" rx="22" ry="5.500" fill={W} />
+      <ellipse cx="50" cy="15" rx="22" ry="5.5" fill={W} />
       <circle cx="50" cy="50" r="12" fill={G} />
       <circle cx="50" cy="50" r="7" fill={O} />
       {line("M32 76h36", R, 5)}
@@ -144,14 +144,14 @@ const OWN = {
       <ellipse cx="50" cy="55" rx="36" ry="32" fill="none" stroke={G} strokeWidth="12" />
       {line("M22 42a32 28 0 0 1 16-13", W, 5)}
       <path d="M30 82q20 10 40 0" fill="none" stroke={R} strokeWidth="4" strokeDasharray="3 5" strokeLinecap="round" />
-      <path d="M80 4l3.400 8.600 8.600 3.400-8.600 3.400L80 28l-3.400-8.600L68 16l8.600-3.400Z" fill={W} />
+      <path d="M80 4l3.400 8.6 8.6 3.4-8.6 3.4L80 28l-3.4-8.6L68 16l8.600-3.4Z" fill={W} />
     </>
   ),
   tophat: (
     <>
       <path d="M22 12h56l-4 58H26Z" fill={N} />
       <path d="M56 12h22l-4 58H56Z" fill={D} opacity="0.3" />
-      <path d="M24 46h52l-1.500 16H25.500Z" fill={R} />
+      <path d="M24 46h52l-1.5 16H25.500Z" fill={R} />
       <path d="M8 66q42 14 84 0 6 0 6 8c0 10-22 16-48 16S2 84 2 74q0-8 6-8Z" fill={N} />
       <ellipse cx="50" cy="12" rx="28" ry="6" fill={S} />
       <path d="M44 48h12v12H44Z" fill={G} />
@@ -189,20 +189,20 @@ const OWN = {
       <ellipse cx="54" cy="9" rx="6" ry="14" fill={O} transform="rotate(16 54 9)" />
       <ellipse cx="54" cy="10" rx="3" ry="9" fill={P} transform="rotate(16 54 10)" />
       <path d="M52 18c10 4 10 18 2 22-10 6-28 4-34-4-2-4 2-6 8-7 6-6 14-14 24-11Z" fill={O} />
-      <circle cx="21" cy="33" r="3.600" fill={D} />
-      <circle cx="40" cy="25" r="3.400" fill={D} />
+      <circle cx="21" cy="33" r="3.6" fill={D} />
+      <circle cx="40" cy="25" r="3.4" fill={D} />
     </>
   ),
   platypus: (
     <>
       <path d="M72 50c8-14 20-16 27-10 2 12 0 24-4 32-8 2-18-4-23-14Z" fill={O} />
-      <path d="M78 50l12 8M76 58l10 8" stroke={B} strokeWidth="3.500" strokeLinecap="round" />
+      <path d="M78 50l12 8M76 58l10 8" stroke={B} strokeWidth="3.5" strokeLinecap="round" />
       <path d="M20 56c0-18 18-26 34-26s28 10 28 24-14 24-32 24S20 72 20 56Z" fill={B} />
       <path d="M32 72c14 4 32 4 42-4-4 8-14 12-26 12-6 0-12-2-16-8Z" fill={G} />
       <path d="M32 40C16 38 2 44 1 54s14 14 30 12c6-6 6-20 1-26Z" fill={G} />
       <path d="M2 54h28" stroke={O} strokeWidth="4" strokeLinecap="round" />
-      <circle cx="42" cy="46" r="4.600" fill={W} />
-      <circle cx="41" cy="46" r="2.600" fill={D} />
+      <circle cx="42" cy="46" r="4.6" fill={W} />
+      <circle cx="41" cy="46" r="2.6" fill={D} />
       <path d="M34 76l-6 14h18l-2-13ZM62 77l-4 13h18l-6-16Z" fill={O} />
     </>
   ),

@@ -21,10 +21,10 @@ export function Fellow({ mood, turn }: { mood: Mood; turn: number }) {
             <path d="M22 18L12-2l22 10ZM78 18L88-2 66 8Z" fill="#ffc84e" />
             <path d="M10 34c18-6 62-6 80 0l8-5-6 12 6 8-10-2c-6 14-26 16-38 6-12 10-32 8-38-6L2 49l6-8-6-12Z" fill="#4a1590" />
             <path d="M24 38l20 6c-2 9-17 9-20-6ZM76 38l-20 6c2 9 17 9 20-6Z" fill="#ffe27a" />
-            <circle cx="36" cy="43.500" r="2.800" fill="#4a1590" />
-            <circle cx="64" cy="43.500" r="2.800" fill="#4a1590" />
+            <circle cx="36" cy="43.5" r="2.8" fill="#4a1590" />
+            <circle cx="64" cy="43.5" r="2.8" fill="#4a1590" />
             <path d="M32 62c10 7 26 7 36 0-2 14-10 19-18 19s-16-5-18-19Z" fill="#7a0a2c" />
-            <path d="M38 65.500l4 7 4-5.500ZM62 65.500l-4 7-4-5.500Z" fill="#fff" />
+            <path d="M38 65.5l4 7 4-5.5ZM62 65.5l-4 7-4-5.5Z" fill="#fff" />
           </>
         ) : (
           <>
@@ -35,16 +35,16 @@ export function Fellow({ mood, turn }: { mood: Mood; turn: number }) {
                 <ellipse cx="34" cy="42" rx="11" ry="13" fill="#fff" stroke="var(--c-b)" strokeWidth="3" />
                 <ellipse cx="66" cy="42" rx="11" ry="13" fill="#fff" stroke="var(--c-b)" strokeWidth="3" />
                 <g className={s.pupils} style={{ animationDelay: `${turn * -1.3}s` }}>
-                  <circle cx="34" cy="43" r="6.500" fill="var(--c-lo)" />
-                  <circle cx="66" cy="43" r="6.500" fill="var(--c-lo)" />
-                  <circle cx="36.500" cy="40" r="2.200" fill="#fff" />
-                  <circle cx="68.500" cy="40" r="2.200" fill="#fff" />
+                  <circle cx="34" cy="43" r="6.5" fill="var(--c-lo)" />
+                  <circle cx="66" cy="43" r="6.5" fill="var(--c-lo)" />
+                  <circle cx="36.5" cy="40" r="2.2" fill="#fff" />
+                  <circle cx="68.5" cy="40" r="2.2" fill="#fff" />
                 </g>
               </>
             )}
-            <circle cx="21" cy="59" r="5.500" fill="#ff8fb0" opacity="0.85" />
-            <circle cx="79" cy="59" r="5.500" fill="#ff8fb0" opacity="0.85" />
-            <path d={mood === "happy" ? "M38 58c3 13 21 13 24 0Z" : mood === "sad" ? "M41 67q9-9 18 0" : "M43 62q7 4 14 0"} fill={mood === "happy" ? "var(--c-lo)" : "none"} stroke="var(--c-lo)" strokeWidth={mood === "happy" ? 3 : 4.500} strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="21" cy="59" r="5.5" fill="#ff8fb0" opacity="0.85" />
+            <circle cx="79" cy="59" r="5.5" fill="#ff8fb0" opacity="0.85" />
+            <path d={mood === "happy" ? "M38 58c3 13 21 13 24 0Z" : mood === "sad" ? "M41 67q9-9 18 0" : "M43 62q7 4 14 0"} fill={mood === "happy" ? "var(--c-lo)" : "none"} stroke="var(--c-lo)" strokeWidth={mood === "happy" ? 3 : 4.5} strokeLinecap="round" strokeLinejoin="round" />
           </>
         )}
       </g>

@@ -9,35 +9,35 @@
 .board[data-state="wrong"] { box-shadow: var(--board-shadow), 0 0 0 3px var(--near-a); }
 
 /* ---- the magnifier ---- */
-.head { position: absolute; left: 3.500cqw; right: 4cqw; top: 3cqh; height: 23cqh; display: flex; align-items: center; gap: 4cqw; }
+.head { position: absolute; left: 3.5cqw; right: 4cqw; top: 3cqh; height: 23cqh; display: flex; align-items: center; gap: 4cqw; }
 .lens { position: relative; flex: none; height: 100%; aspect-ratio: 1; transform-origin: 80% 80%; animation: search 5s ease-in-out infinite; }
 @keyframes search { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg) translateX(3%); } }
 .handle, .rim { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.glass { position: absolute; left: 6%; top: 6%; width: 71.500%; height: 71.500%; border-radius: 50%; background: radial-gradient(circle at 38% 30%, var(--c-a), var(--c-b) 82%); display: grid; place-items: center; overflow: hidden; overflow: clip; }
+.glass { position: absolute; left: 6%; top: 6%; width: 71.5%; height: 71.5%; border-radius: 50%; background: radial-gradient(circle at 38% 30%, var(--c-a), var(--c-b) 82%); display: grid; place-items: center; overflow: hidden; overflow: clip; }
 .drawing { width: 74%; height: 74%; overflow: visible; animation: focus 460ms cubic-bezier(0.34, 1.6, 0.64, 1); }
 @keyframes focus { from { transform: scale(0.3) rotate(-30deg); opacity: 0; } }
-.titles { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1.600cqh; }
-.kind { padding: 0.32em 0.8em 0.36em; border-radius: 99px; background: var(--gold); box-shadow: var(--gold-shadow); color: #fff; font-size: max(12px, min(3.700cqw, 4.200cqh)); font-weight: 800; line-height: 1.1; text-shadow: 0 1px 2px #96440a, 0 0 6px #b85a10; }
-.who { color: #fff; font-family: var(--font-display); font-size: min(7.400cqw, 9cqh, 40px); font-weight: 800; line-height: 1.02; letter-spacing: -0.025em; text-wrap: balance; text-shadow: 0 2px 0 var(--room-lo); animation: who 380ms cubic-bezier(0.34, 1.6, 0.64, 1); }
-.who[data-long] { font-size: min(6.300cqw, 7.600cqh, 34px); }
+.titles { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1.6cqh; }
+.kind { padding: 0.32em 0.8em 0.36em; border-radius: 99px; background: var(--gold); box-shadow: inset 0 1.5px 0 #ffc659, 0 4px 0 #a85406; color: #fff; font-size: max(12px, min(3.7cqw, 4.2cqh)); font-weight: 800; line-height: 1.1; text-shadow: 0 1px 2px #96440a, 0 0 6px #b85a10; }
+.who { color: #fff; font-family: var(--font-display); font-size: min(7.4cqw, 9cqh, 40px); font-weight: 800; line-height: 1.02; letter-spacing: -0.025em; text-wrap: balance; text-shadow: 0 2px 0 var(--room-lo); animation: who 380ms cubic-bezier(0.34, 1.6, 0.64, 1); }
+.who[data-long] { font-size: min(6.3cqw, 7.6cqh, 34px); }
 @keyframes who { from { transform: translateX(-18px) scale(0.8); opacity: 0; } }
 
 /* ---- the clues: worth less for each one, in another colour for each step down ---- */
-.clues { position: absolute; left: 3cqw; right: 3cqw; top: 28.500cqh; bottom: 3.500cqh; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 1.700cqh; }
-.clue { position: relative; flex: 1 1 0; min-height: 0; display: flex; align-items: center; gap: 2.600cqw; padding: 0 3cqw 0 0; border-radius: 15px; background: rgba(var(--room-tint), 0.2); box-shadow: inset 0 0 0 1.500px rgba(var(--room-tint), 0.28); }
-.step { flex: none; align-self: stretch; width: 13.500cqw; max-width: 86px; display: grid; place-items: center; border-radius: 15px; background: var(--room-lo); box-shadow: inset 0 0 0 1.500px rgba(var(--room-tint), 0.36); color: #ffe27a; font-family: var(--font-display); font-size: max(13px, min(4.500cqw, 4.900cqh)); font-weight: 800; }
-.clue[data-open] { background: linear-gradient(165deg, var(--c-a), var(--c-b)); box-shadow: inset 0 1.500px 0 rgba(var(--c-t), 0.85), 0 4px 0 var(--c-lo); animation: turn 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.clues { position: absolute; left: 3cqw; right: 3cqw; top: 28.5cqh; bottom: 3.5cqh; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 1.7cqh; }
+.clue { position: relative; flex: 1 1 0; min-height: 0; display: flex; align-items: center; gap: 2.6cqw; padding: 0 3cqw 0 0; border-radius: 15px; background: rgba(var(--room-tint), 0.2); box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.28); }
+.step { flex: none; align-self: stretch; width: 13.5cqw; max-width: 86px; display: grid; place-items: center; border-radius: 15px; background: var(--room-lo); box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.36); color: #ffe27a; font-family: var(--font-display); font-size: max(13px, min(4.5cqw, 4.9cqh)); font-weight: 800; }
+.clue[data-open] { background: linear-gradient(165deg, var(--c-a), var(--c-b)); box-shadow: inset 0 1.5px 0 rgba(var(--c-t), 0.85), 0 4px 0 var(--c-lo); animation: turn 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
 @keyframes turn { from { transform: perspective(600px) rotateX(-88deg); opacity: 0.4; } }
 .clue[data-open] .step { background: var(--c-lo); box-shadow: none; }
 /* The clue that counts right now: its value is what a right call is worth. */
-.clue[data-now] { box-shadow: inset 0 1.500px 0 rgba(var(--c-t), 0.85), 0 4px 0 var(--c-lo), 0 0 0 3px #ffc23a, 0 0 22px 0 rgba(255, 190, 60, 0.6); }
+.clue[data-now] { box-shadow: inset 0 1.5px 0 rgba(var(--c-t), 0.85), 0 4px 0 var(--c-lo), 0 0 0 3px #ffc23a, 0 0 22px 0 rgba(255, 190, 60, 0.6); }
 .clue[data-now] .step { background: var(--gold); color: #fff; text-shadow: 0 1px 2px #96440a, 0 0 6px #b85a10; }
 .clue[data-late] { opacity: 0.62; }
 /* What is still hidden needs no height; what is open does, and reads larger while there is room. */
 .clue:not([data-open]) { flex: 0 1 10cqh; }
-.clues[data-few] .text { font-size: max(15px, min(4.700cqw, 5.200cqh)); }
-.text { flex: 1 1 0; min-width: 0; color: #fff; font-size: max(12.500px, min(3.650cqw, 4.700cqh)); font-weight: 650; line-height: 1.16; text-wrap: pretty; text-shadow: 0 1px 0 var(--c-lo), 0 0 8px var(--c-b); }
-.locked { flex: 1 1 0; color: rgba(var(--room-tint), 0.75); font-family: var(--font-display); font-size: max(12px, min(4.200cqw, 4.200cqh)); font-weight: 800; letter-spacing: 0.3em; }
+.clues[data-few] .text { font-size: max(15px, min(4.7cqw, 5.2cqh)); }
+.text { flex: 1 1 0; min-width: 0; color: #fff; font-size: max(12.5px, min(3.65cqw, 4.7cqh)); font-weight: 650; line-height: 1.16; text-wrap: pretty; text-shadow: 0 1px 0 var(--c-lo), 0 0 8px var(--c-b); }
+.locked { flex: 1 1 0; color: rgba(var(--room-tint), 0.75); font-family: var(--font-display); font-size: max(12px, min(4.2cqw, 4.2cqh)); font-weight: 800; letter-spacing: 0.3em; }
 
 /* ---- the names ---- */
 .names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -45,7 +45,7 @@
 .name { min-width: 0; text-wrap: balance; }
 .name[data-long] { font-size: 0.92em; }
 .card[data-state="picked"] { opacity: 0.72; }
-.card[data-state="picked"] .name { text-decoration: line-through; text-decoration-thickness: 2.500px; }
+.card[data-state="picked"] .name { text-decoration: line-through; text-decoration-thickness: 2.5px; }
 .card[data-missed] { --opt-a: var(--near-a); --opt-b: var(--near-b); --opt-t: var(--near-t); }
 .actions { display: flex; justify-content: center; min-height: 54px; }
 .more { width: 100%; max-width: 420px; height: 52px; }
@@ -61,25 +61,25 @@
   .game > :nth-child(3) > :last-child { gap: 9px; }
   .board { min-height: 200px !important; }
   .names { gap: 8px; }
-  .game .card { min-height: 38px; padding: 2px 8px 4px; font-size: 14.500px; border-radius: 14px; }
+  .game .card { min-height: 38px; padding: 2px 8px 4px; font-size: 14.5px; border-radius: 14px; }
   .actions { min-height: 44px; }
   .more, .actions > button { height: 44px; }
-  .head { height: 17cqh; top: 3.500cqh; }
+  .head { height: 17cqh; top: 3.5cqh; }
   .titles { flex-direction: row; align-items: center; gap: 9px; }
   .who, .who[data-long] { font-size: 18px; }
-  .clues { top: 23.500cqh; bottom: 3.500cqh; gap: 1.500cqh; }
+  .clues { top: 23.5cqh; bottom: 3.5cqh; gap: 1.5cqh; }
   .clue:not([data-open]) { flex: 0 1 9cqh; }
   .text { line-height: 1.1; }
 }
 @media (min-width: 900px) {
   .head { height: 24cqh; }
-  .clues { top: 31.500cqh; bottom: 4cqh; }
-  .text, .clues[data-few] .text { font-size: min(2.900cqw, 4cqh, 22px); }
+  .clues { top: 31.5cqh; bottom: 4cqh; }
+  .text, .clues[data-few] .text { font-size: min(2.9cqw, 4cqh, 22px); }
   .clue:not([data-open]) { flex: 1 1 0; }
-  .step { width: 11cqw; font-size: min(3.800cqw, 5cqh, 28px); }
-  .locked { font-size: min(3.200cqw, 4.200cqh, 22px); }
-  .kind { font-size: min(2.700cqw, 3.600cqh, 18px); }
-  .who { font-size: min(6.200cqw, 9cqh, 50px); }
+  .step { width: 11cqw; font-size: min(3.8cqw, 5cqh, 28px); }
+  .locked { font-size: min(3.2cqw, 4.2cqh, 22px); }
+  .kind { font-size: min(2.7cqw, 3.6cqh, 18px); }
+  .who { font-size: min(6.2cqw, 9cqh, 50px); }
   .names { gap: 14px 12px; }
   .game .card { min-height: 66px; font-size: 18px; padding: 8px 14px 10px 44px; }
   .card > :first-child { position: absolute; left: 11px; }

@@ -5,7 +5,7 @@
 /* ---- the four ---- */
 .lineup { position: relative; container-type: size; display: grid; grid-template: minmax(0, 1fr) minmax(0, 1fr) / 1fr 1fr; gap: 14px 12px; min-height: 208px !important; padding-bottom: 7px; }
 .tile {
-  position: relative; isolation: isolate; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1.200cqh; padding: 2cqh 8px 3cqh; border: 0; border-radius: 26px; cursor: pointer; color: #fff;
+  position: relative; isolation: isolate; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1.2cqh; padding: 2cqh 8px 3cqh; border: 0; border-radius: 26px; cursor: pointer; color: #fff;
   background: linear-gradient(165deg, var(--c-a), var(--c-b)); box-shadow: inset 0 2px 0 rgba(var(--c-t), 0.9), inset 0 0 0 1px rgba(var(--c-t), 0.3), 0 8px 0 var(--c-lo);
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
   transition: transform 200ms cubic-bezier(0.34, 1.6, 0.64, 1), opacity 240ms, box-shadow 200ms; animation: step 480ms cubic-bezier(0.34, 1.45, 0.64, 1) both;
@@ -19,13 +19,13 @@
 /* A lamp from above. */
 .light { position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0.55; transition: opacity 260ms; background: radial-gradient(62% 74% at 50% 44%, rgba(var(--c-t), 0.7), transparent 72%); }
 .fellow { flex: 1 1 0; min-height: 0; width: 100%; overflow: visible; }
-.body { transform-origin: 50% 92%; animation: breathe 2.800s ease-in-out infinite; }
+.body { transform-origin: 50% 92%; animation: breathe 2.8s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, 0.965); } }
 /* They all glance around, each in its own time. */
-.pupils { animation: glance 5.200s steps(1, end) infinite; }
+.pupils { animation: glance 5.2s steps(1, end) infinite; }
 @keyframes glance { 0% { transform: translate(0, 0); } 18% { transform: translate(4px, 1px); } 34% { transform: translate(-4px, 0); } 52% { transform: translate(0, 2px); } 66% { transform: translate(-3px, -2px); } 82% { transform: translate(4px, -1px); } }
-.word { flex: none; max-width: 100%; font-family: var(--font-display); font-size: min(7.200cqw, 10cqh, 42px); font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; text-align: center; text-wrap: balance; text-shadow: 0 2px 0 var(--c-lo), 0 0 12px var(--c-b); }
-.word[data-long] { font-size: min(5.700cqw, 8cqh, 34px); }
+.word { flex: none; max-width: 100%; font-family: var(--font-display); font-size: min(7.2cqw, 10cqh, 42px); font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; text-align: center; text-wrap: balance; text-shadow: 0 2px 0 var(--c-lo), 0 0 12px var(--c-b); }
+.word[data-long] { font-size: min(5.7cqw, 8cqh, 34px); }
 
 /* ---- caught ---- */
 .tile[data-state="found"], .tile[data-state="answer"] { z-index: 2; }
@@ -38,7 +38,7 @@
 @keyframes no { 15% { transform: translateX(-9px) rotate(-1.5deg); } 38% { transform: translateX(7px) rotate(1deg); } 60% { transform: translateX(-5px); } 82% { transform: translateX(3px); } }
 .tile[data-state="group"] { animation: hop 460ms cubic-bezier(0.34, 1.5, 0.64, 1); }
 @keyframes hop { 40% { transform: translateY(-7px); } }
-.stamp { position: absolute; right: 7px; top: 5%; padding: 5px 12px 6px; border-radius: 11px; background: var(--gold); box-shadow: var(--gold-shadow); color: #fff; font-family: var(--font-display); font-size: min(4.300cqw, 19px); font-weight: 800; line-height: 1.1; text-shadow: 0 1px 2px #96440a, 0 0 6px #b85a10; rotate: 7deg; animation: stamp 320ms cubic-bezier(0.34, 1.6, 0.64, 1) 200ms both; }
+.stamp { position: absolute; right: 7px; top: 5%; padding: 5px 12px 6px; border-radius: 11px; background: var(--gold); box-shadow: inset 0 1.5px 0 #ffc659, 0 4px 0 #a85406; color: #fff; font-family: var(--font-display); font-size: min(4.3cqw, 19px); font-weight: 800; line-height: 1.1; text-shadow: 0 1px 2px #96440a, 0 0 6px #b85a10; rotate: 7deg; animation: stamp 320ms cubic-bezier(0.34, 1.6, 0.64, 1) 200ms both; }
 @keyframes stamp { from { transform: scale(2.4); opacity: 0; } }
 
 /* ---- why ---- */
@@ -61,7 +61,7 @@
   .side { gap: 8px !important; }
   .whyLabel { font-size: 15px; }
   .closed, .game .reason { height: 42px; min-height: 42px; border-radius: 15px; }
-  .game .reason { font-size: 14.500px; }
+  .game .reason { font-size: 14.5px; }
   .after { min-height: 46px; }
   .after > button { height: 46px; }
   .tile { border-radius: 21px; }
@@ -69,8 +69,8 @@
 @media (min-width: 900px) {
   .lineup { gap: 22px 18px; }
   .tile { border-radius: 32px; }
-  .word { font-size: min(6.200cqw, 9cqh, 48px); }
-  .word[data-long] { font-size: min(4.900cqw, 7.500cqh, 38px); }
+  .word { font-size: min(6.2cqw, 9cqh, 48px); }
+  .word[data-long] { font-size: min(4.9cqw, 7.5cqh, 38px); }
   .stamp { font-size: min(3cqw, 24px); }
   .whyLabel { font-size: 22px; }
   .side { gap: 14px !important; }

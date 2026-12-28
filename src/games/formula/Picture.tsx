@@ -26,7 +26,7 @@ const guitar = (body: string, light: string) => (
     <path d="M45.500 16h9v40h-9Z" fill={B} />
     <path d="M50 44c14 0 18 8 14 16-2 5 0 7 4 12 7 10 0 24-18 24s-25-14-18-24c4-5 6-7 4-12-4-8 0-16 14-16Z" fill={body} />
     <path d="M50 44c14 0 18 8 14 16-2 5 0 7 4 12 7 10 0 24-18 24 10-8 12-18 8-26-3-7-2-10 0-14 2-6-2-10-8-12Z" fill={light} />
-    <circle cx="50" cy="66" r="7.500" fill={D} />
+    <circle cx="50" cy="66" r="7.5" fill={D} />
     <path d="M42 82h16v5H42Z" fill={B} />
     <path d="M47.500 14h5v70h-5Z" fill={W} opacity="0.85" />
   </g>
@@ -36,11 +36,11 @@ const OWN = {
   /* ---- nature ---- */
   web: (
     <>
-      <path d="M50 4v92M4 50h92M17 17l66 66M83 17L17 83" stroke={W} strokeWidth="3.600" strokeLinecap="round" />
-      <path d="M50 14q-8 14-25 11 3 17-11 25 14 8 11 25 17-3 25 11 8-14 25-11-3-17 11-25-14-8-11-25-17 3-25-11Z" fill="none" stroke={T} strokeWidth="3.600" strokeLinejoin="round" />
-      <path d="M50 29q-4 8-15 6 2 11-6 15 8 4 6 15 11-2 15 6 4-8 15-6-2-11 6-15-8-4-6-15-11 2-15-6Z" fill="none" stroke={W} strokeWidth="3.600" strokeLinejoin="round" />
+      <path d="M50 4v92M4 50h92M17 17l66 66M83 17L17 83" stroke={W} strokeWidth="3.6" strokeLinecap="round" />
+      <path d="M50 14q-8 14-25 11 3 17-11 25 14 8 11 25 17-3 25 11 8-14 25-11-3-17 11-25-14-8-11-25-17 3-25-11Z" fill="none" stroke={T} strokeWidth="3.6" strokeLinejoin="round" />
+      <path d="M50 29q-4 8-15 6 2 11-6 15 8 4 6 15 11-2 15 6 4-8 15-6-2-11 6-15-8-4-6-15-11 2-15-6Z" fill="none" stroke={W} strokeWidth="3.6" strokeLinejoin="round" />
       <circle cx="78" cy="30" r="5" fill={G} />
-      <circle cx="26" cy="70" r="3.600" fill={G} />
+      <circle cx="26" cy="70" r="3.6" fill={G} />
     </>
   ),
   peek: (
@@ -49,11 +49,11 @@ const OWN = {
       <path d="M50 12a32 34 0 0 1 32 34v28H66c6-22 4-48-16-62Z" fill={P} opacity="0.5" />
       <circle cx="38" cy="46" r="9" fill={W} />
       <circle cx="62" cy="46" r="9" fill={W} />
-      <circle cx="39" cy="47" r="4.600" fill={D} />
-      <circle cx="61" cy="47" r="4.600" fill={D} />
+      <circle cx="39" cy="47" r="4.6" fill={D} />
+      <circle cx="61" cy="47" r="4.6" fill={D} />
       {line("M45 60q5 4 10 0", W, 3.4)}
-      <path d="M0 72q8-8 16.700 0t16.700 0 16.700 0 16.700 0 16.700 0 16.500 0v24H0Z" fill={S} />
-      <path d="M0 84q8-7 16.700 0t16.700 0 16.700 0 16.700 0 16.700 0 16.500 0v12H0Z" fill={W} />
+      <path d="M0 72q8-8 16.7 0t16.700 0 16.7 0 16.7 0 16.7 0 16.5 0v24H0Z" fill={S} />
+      <path d="M0 84q8-7 16.7 0t16.700 0 16.7 0 16.7 0 16.7 0 16.5 0v12H0Z" fill={W} />
     </>
   ),
   pig: (
@@ -61,12 +61,12 @@ const OWN = {
       <path d="M14 14c14-2 22 4 26 14L22 44C12 38 10 26 14 14ZM86 14c-14-2-22 4-26 14l18 16c10-6 12-18 8-30Z" fill={R} />
       <circle cx="50" cy="55" r="37" fill={P} />
       <ellipse cx="50" cy="64" rx="18" ry="13" fill={R} />
-      <ellipse cx="43" cy="64" rx="3.600" ry="5.500" fill={D} />
-      <ellipse cx="57" cy="64" rx="3.600" ry="5.500" fill={D} />
-      <circle cx="33" cy="46" r="4.600" fill={D} />
-      <circle cx="67" cy="46" r="4.600" fill={D} />
-      <circle cx="34.500" cy="44.500" r="1.600" fill={W} />
-      <circle cx="68.500" cy="44.500" r="1.600" fill={W} />
+      <ellipse cx="43" cy="64" rx="3.6" ry="5.5" fill={D} />
+      <ellipse cx="57" cy="64" rx="3.6" ry="5.5" fill={D} />
+      <circle cx="33" cy="46" r="4.6" fill={D} />
+      <circle cx="67" cy="46" r="4.6" fill={D} />
+      <circle cx="34.5" cy="44.5" r="1.6" fill={W} />
+      <circle cx="68.5" cy="44.5" r="1.6" fill={W} />
       {line("M42 84q8 5 16 0", D, 3)}
     </>
   ),
@@ -81,8 +81,8 @@ const OWN = {
   football: (
     <>
       <circle cx="50" cy="50" r="42" fill={W} />
-      <path d="M50 32l17 12.500-6.500 20h-21L33 44.500Z" fill={N} />
-      <path d="M50 32V14M67 44.500L84 38M60.500 64.500L71 79M39.500 64.500L29 79M33 44.500L16 38" stroke={N} strokeWidth="4" strokeLinecap="round" />
+      <path d="M50 32l17 12.5-6.5 20h-21L33 44.5Z" fill={N} />
+      <path d="M50 32V14M67 44.5L84 38M60.500 64.5L71 79M39.500 64.5L29 79M33 44.5L16 38" stroke={N} strokeWidth="4" strokeLinecap="round" />
       <path d="M37 10a42 42 0 0 1 26 0L50 19ZM88 32a42 42 0 0 1 4 24l-10-12ZM77 82a42 42 0 0 1-20 9l8-14ZM43 91a42 42 0 0 1-20-9l12-5ZM8 56a42 42 0 0 1 4-24l6 12Z" fill={N} />
     </>
   ),
@@ -117,7 +117,7 @@ const OWN = {
       {line("M78 6L64 38", W, 5)}
       {line("M46 70H22", W, 5)}
       <path d="M48 84c0-5 8-8 20-8s20 3 20 8v5c0 5-8 8-20 8s-20-3-20-8Z" fill={N} />
-      <ellipse cx="68" cy="84" rx="20" ry="7.500" fill={S} />
+      <ellipse cx="68" cy="84" rx="20" ry="7.5" fill={S} />
     </>
   ),
   golf: (
@@ -163,9 +163,9 @@ const OWN = {
     <>
       <circle cx="50" cy="50" r="42" fill={N} />
       <path d="M50 8a42 42 0 0 1 0 84c14-10 22-24 22-42S64 18 50 8Z" fill={D} opacity="0.35" />
-      <ellipse cx="42" cy="28" rx="5.500" ry="6.500" fill={W} />
-      <ellipse cx="58" cy="26" rx="5.500" ry="6.500" fill={W} />
-      <ellipse cx="52" cy="43" rx="6.500" ry="7.500" fill={W} />
+      <ellipse cx="42" cy="28" rx="5.5" ry="6.5" fill={W} />
+      <ellipse cx="58" cy="26" rx="5.5" ry="6.5" fill={W} />
+      <ellipse cx="52" cy="43" rx="6.5" ry="7.5" fill={W} />
       {line("M18 46a32 32 0 0 1 8-18", S, 6)}
     </>
   ),
@@ -186,7 +186,7 @@ const OWN = {
         <path d="M46 58h8v36a4 4 0 0 1-8 0Z" fill={B} />
         <path d="M40 50h20l-6 14h-8Z" fill={R} />
         <ellipse cx="50" cy="28" rx="23" ry="28" fill={T} opacity="0.35" />
-        <path d="M36 12v34M45 4v48M55 4v48M64 12v34M30 18h40M28 28h44M30 38h40" stroke={W} strokeWidth="2.400" opacity="0.9" />
+        <path d="M36 12v34M45 4v48M55 4v48M64 12v34M30 18h40M28 28h44M30 38h40" stroke={W} strokeWidth="2.4" opacity="0.9" />
         <ellipse cx="50" cy="28" rx="23" ry="28" fill="none" stroke={R} strokeWidth="7" />
       </g>
       <circle cx="26" cy="26" r="15" fill={G} />
@@ -221,7 +221,7 @@ const OWN = {
       </g>
       <g transform="rotate(10 60 60)">
         <rect x="42" y="16" width="48" height="70" rx="7" fill={W} />
-        <path d="M66 70C52 58 50 52 50 46a8.500 8.500 0 0 1 16-4 8.500 8.500 0 0 1 16 4c0 6-2 12-16 24Z" fill={R} />
+        <path d="M66 70C52 58 50 52 50 46a8.500 8.5 0 0 1 16-4 8.5 8.5 0 0 1 16 4c0 6-2 12-16 24Z" fill={R} />
       </g>
     </>
   ),
@@ -230,7 +230,7 @@ const OWN = {
       <g transform="rotate(-10 50 50)">
         <rect x="14" y="19" width="72" height="72" rx="16" fill={T} />
         <rect x="14" y="12" width="72" height="72" rx="16" fill={W} />
-        <path d="M33 23a7.500 7.500 0 1 0 .1 0ZM67 23a7.500 7.500 0 1 0 .1 0ZM50 40.500a7.500 7.500 0 1 0 .1 0ZM33 58a7.500 7.500 0 1 0 .1 0ZM67 58a7.500 7.500 0 1 0 .1 0Z" fill={R} />
+        <path d="M33 23a7.500 7.5 0 1 0 .1 0ZM67 23a7.500 7.5 0 1 0 .1 0ZM50 40.5a7.500 7.5 0 1 0 .1 0ZM33 58a7.500 7.5 0 1 0 .1 0ZM67 58a7.500 7.5 0 1 0 .1 0Z" fill={R} />
       </g>
     </>
   ),
@@ -238,7 +238,7 @@ const OWN = {
     <g transform="rotate(24 50 50)">
       <rect x="27" y="7" width="46" height="90" rx="10" fill={T} />
       <rect x="27" y="2" width="46" height="90" rx="10" fill={W} />
-      <path d="M35 47h30" stroke={G} strokeWidth="4.500" strokeLinecap="round" />
+      <path d="M35 47h30" stroke={G} strokeWidth="4.5" strokeLinecap="round" />
       <path d="M38 14a5 5 0 1 0 .1 0ZM62 28a5 5 0 1 0 .1 0ZM50 21a5 5 0 1 0 .1 0ZM38 60a5 5 0 1 0 .1 0ZM62 74a5 5 0 1 0 .1 0Z" fill={N} />
     </g>
   ),
@@ -263,7 +263,7 @@ const OWN = {
       <rect x="26" y="10" width="48" height="80" rx="6" fill={N} />
       <path d="M56 26a20 20 0 1 0 8 32 17 17 0 0 1-8-32Z" fill={W} />
       <path d="M62 34l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill={G} />
-      <path d="M36 74h28" stroke={G} strokeWidth="4.500" strokeLinecap="round" />
+      <path d="M36 74h28" stroke={G} strokeWidth="4.5" strokeLinecap="round" />
     </g>
   ),
   /* ---- music and stories ---- */
@@ -298,12 +298,12 @@ const OWN = {
       <circle cx="48" cy="40" r="5" fill={R} />
       <path d="M34 84h28l5 9H29Z" fill={G} />
       {line("M10 42c-6-10 8-14 2-24s8-10 4-16", W, 6, { opacity: 0.9 })}
-      <path d="M82 14l2.600 6.500 6.500 2.600-6.500 2.600L82 32l-2.600-6.300-6.500-2.600 6.500-2.600Z" fill={W} />
+      <path d="M82 14l2.600 6.5 6.5 2.6-6.5 2.6L82 32l-2.6-6.3-6.5-2.6 6.5-2.6Z" fill={W} />
     </>
   ),
   lyre: (
     <>
-      <path d="M36 26v44M45 26v46M55 26v46M64 26v44" stroke={W} strokeWidth="3.400" strokeLinecap="round" />
+      <path d="M36 26v44M45 26v46M55 26v46M64 26v44" stroke={W} strokeWidth="3.4" strokeLinecap="round" />
       {line("M20 8c-12 22 2 34 2 50 0 18 12 28 28 28s28-10 28-28c0-16 14-28 2-50", G, 9)}
       {line("M22 26h56", O, 8)}
       <path d="M32 78h36l6 16H26Z" fill={O} />
@@ -337,7 +337,7 @@ const OWN = {
       <circle cx="50" cy="56" r="17" fill={N} />
       <circle cx="50" cy="56" r="8" fill={S} />
       <circle cx="56" cy="49" r="4" fill={W} />
-      <circle cx="82" cy="34" r="3.500" fill={O} />
+      <circle cx="82" cy="34" r="3.5" fill={O} />
     </>
   ),
   ruler: (
@@ -360,7 +360,7 @@ const OWN = {
       {line("M70 34h10c14 0 14 34 0 36H70", W, 9)}
       <path d="M12 10l18 2h40v72a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8V24Z" fill={W} />
       <path d="M24 46h46v38a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8Z" fill={S} />
-      <path d="M34 58h10M34 70h10" stroke={W} strokeWidth="4.500" strokeLinecap="round" />
+      <path d="M34 58h10M34 70h10" stroke={W} strokeWidth="4.5" strokeLinecap="round" />
       <path d="M24 46h46v6H24Z" fill={N} opacity="0.4" />
     </>
   ),

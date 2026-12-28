@@ -4,12 +4,12 @@
 /* A gold frame round the board, as on the cover. Nothing is cut off at its edge: names fly in from the tray. */
 .frame {
   position: relative; z-index: 2; min-height: 224px !important; padding: 7px; display: grid; border-radius: 28px;
-  background: linear-gradient(135deg, #ffc84e, #f7a92e 42%, #d8740c); box-shadow: inset 0 2px 0 rgba(255, 236, 170, 0.9), 0 8px 0 #a04a06, 0 24px 34px -14px #a04a06;
+  background: linear-gradient(135deg, #ffc84e, #f7a92e 42%, #d8740c); box-shadow: inset 0 2px 0 #ffc659, 0 8px 0 #a04a06, 0 24px 34px -14px #a04a06;
 }
 .grid {
   position: relative; min-height: 0; padding: 7px; display: grid; gap: 7px; border-radius: 22px;
   grid-template-columns: minmax(62px, 0.62fr) repeat(3, minmax(0, 1fr)); grid-template-rows: auto repeat(3, minmax(0, 1fr));
-  background: var(--board); box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.5), inset 0 4px 10px rgba(var(--shade), 0.35);
+  background: var(--board); box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.5), inset 0 4px 10px color-mix(in srgb, var(--room-lo) 35%, transparent);
 }
 .row { display: contents; }
 .corner { display: grid; place-items: center; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.1; color: rgb(var(--room-tint)); }
@@ -21,19 +21,19 @@
 }
 .rowHead svg { flex: 0 1 auto; width: 100%; min-height: 0; height: clamp(26px, 5.4dvh, 76px); overflow: visible; }
 /* A finished row or column gets its gold. */
-.colHead[data-full], .rowHead[data-full] { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), 0 0 0 3px #ffc23a, 0 5px 0 3px #a04a06; }
+.colHead[data-full], .rowHead[data-full] { box-shadow: inset 0 1.5px 0 rgba(var(--c-t, var(--room-tint)), 0.85), 0 0 0 3px #ffc23a, 0 5px 0 3px #a04a06; }
 .rowHead[data-full] svg { animation: cheer 620ms cubic-bezier(0.34, 1.6, 0.64, 1); }
 @keyframes cheer { 40% { transform: scale(1.22) rotate(-10deg); } 70% { transform: scale(0.96) rotate(5deg); } }
 
 .cell {
   position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 16px; container-type: inline-size; color: #fff; touch-action: manipulation;
-  background: rgba(var(--c-t), 0.2); box-shadow: inset 0 0 0 1.5px rgba(var(--c-t), 0.5), inset 0 4px 8px rgba(var(--shade), 0.22); transition: transform 160ms cubic-bezier(0.34, 1.5, 0.64, 1), background-color 160ms;
+  background: rgba(var(--c-t), 0.2); box-shadow: inset 0 0 0 1.5px rgba(var(--c-t), 0.5), inset 0 4px 8px color-mix(in srgb, var(--c-lo) 22%, transparent); transition: transform 160ms cubic-bezier(0.34, 1.5, 0.64, 1), background-color 160ms;
 }
 .cell[data-state="open"] { cursor: pointer; }
 @media (hover: hover) { .cell[data-state="open"]:hover { background: rgba(var(--room-tint), 0.8); box-shadow: inset 0 0 0 3px #ffc23a; } }
 .cell[data-over] { background: rgba(var(--room-tint), 0.95) !important; box-shadow: inset 0 0 0 3px #ffc23a !important; transform: scale(1.05); }
 .cell[data-state="open"]:active { transform: scale(0.96); }
-.cell:focus-visible, .tile:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.cell:focus-visible, .tile:focus-visible { outline: 3px solid #ffc23a; outline-offset: 2px; }
 .cell[data-state="wrong"] { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); animation: shake 380ms ease-out; }
 @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
 .cross { display: block; width: 34px; height: 34px; margin: auto; animation: cross 380ms cubic-bezier(0.34, 1.7, 0.64, 1); }
@@ -44,7 +44,7 @@
 .year { font-size: clamp(13px, 1.9dvh, 20px); font-weight: 850; line-height: 1; color: #ffe27a; }
 .game[data-phase="done"] .placed { animation: wave 560ms cubic-bezier(0.34, 1.5, 0.64, 1) calc((var(--at)) * 70ms) backwards; }
 @keyframes wave { 40% { transform: translateY(-9px) scale(1.06) rotate(-2deg); } }
-.game[data-phase="done"] .frame { box-shadow: inset 0 2px 0 rgba(255, 236, 170, 0.9), 0 8px 0 #a04a06, 0 0 54px 2px #ffb02e; }
+.game[data-phase="done"] .frame { box-shadow: inset 0 2px 0 #ffc659, 0 8px 0 #a04a06, 0 0 54px 2px #ffb02e; }
 
 /* Every name keeps its own place in the tray, so nothing jumps when one leaves. */
 .side { position: relative; z-index: 1; min-height: 186px; }
@@ -57,7 +57,7 @@
 }
 @keyframes tray { from { transform: translateY(26px) scale(0.9); opacity: 0; } }
 @media (hover: hover) { .tile:hover { transform: translateY(-3px); } }
-.tile[data-active] { background: var(--gold); box-shadow: var(--gold-shadow), 0 0 26px 2px rgba(255, 190, 60, 0.75); transform: translateY(-5px) scale(1.03); }
+.tile[data-active] { background: var(--gold); box-shadow: inset 0 1.5px 0 #ffc659, 0 4px 0 #a85406, 0 0 26px 2px rgba(255, 190, 60, 0.75); transform: translateY(-5px) scale(1.03); }
 .tile[data-drag] { z-index: 5; cursor: grabbing; pointer-events: none; transition: none; }
 .tileText { display: inline-block; }
 .tile[data-shake] .tileText { animation: shake 380ms ease-out; }
