@@ -1,19 +1,23 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { PointsLine } from "@/games/kit/PointsLine";
-import { logicKit as k, SolveBurst, SpeedMeter, useAfter, useClock } from "@/games/kit/logic-kit";
+import { type HueId, paint } from "@/components/play/palette";
+import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed } from "@/games/kit/logic-kit";
 import { namedParts } from "@/games/kit/logic-parts";
 import { usePerfectPuzzleRun } from "@/games/kit/logic-run";
 import { formatTime, type PuzzleScore } from "@/games/kit/logic-score";
+import { PointsLine } from "@/games/kit/PointsLine";
+import k from "@/games/kit/Stage.module.css";
+import { Tool, Tools } from "@/games/kit/Tools";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
+import { Face } from "./Face";
 import { type Case, createCases, NAMES, parMs, partsOf, scoreCase, statementText, WRONG_COST } from "./logic";
 import s from "./Liars.module.css";
 
-/** One colour per name, so a name chip matches its person's card. */
-const TINTS = ["#c9a2ff", "#7fc4e6", "#f0b45f", "#7fd0a0", "#ff9aa8", "#e6d27f", "#9fb4ff"];
+/** One colour per name, so a name in a claim matches its person. No green or red: those are the verdicts. */
+const HUES: readonly HueId[] = ["violet", "ice", "orange", "teal", "orchid", "blue", "pink"];
 
 export function LiarsGame({ seed, difficulty = "normal", onFinish }: GameViewProps) {
   const cases = useMemo(() => createCases(seed, difficulty), [seed, difficulty]);
@@ -25,6 +29,7 @@ export function LiarsGame({ seed, difficulty = "normal", onFinish }: GameViewPro
       round={run.index + 1}
       rounds={cases.length}
       total={run.total}
+      wins={run.results.map((r) => r.points > 0)}
       result={run.results[run.index]}
       last={run.last}
       onDone={run.record}
@@ -36,13 +41,13 @@ export function LiarsGame({ seed, difficulty = "normal", onFinish }: GameViewPro
 /** Verdict per person: null = not decided yet. */
 type Verdict = boolean | null;
 
-function Hearing({ c, round, rounds, total, result, last, onDone, onNext }: { c: Case; round: number; rounds: number; total: number; result?: PuzzleScore; last: boolean; onDone: (r: PuzzleScore) => void; onNext: () => void }) {
+function Hearing({ c, round, rounds, total, wins, result, last, onDone, onNext }: { c: Case; round: number; rounds: number; total: number; wins: boolean[]; result?: PuzzleScore; last: boolean; onDone: (r: PuzzleScore) => void; onNext: () => void }) {
   const n = c.cast.length;
   const [verdict, setVerdict] = useState<Verdict[]>(() => Array<Verdict>(n).fill(null));
   const [wrong, setWrong] = useState(0);
   const [shake, setShake] = useState(0);
   const done = !!result;
-  const clock = useClock(done);
+  const elapsed = useElapsed();
   const canGiveUp = useAfter(120_000);
   const wrongRef = useRef(0);
   const doneRef = useRef(false);
@@ -58,7 +63,7 @@ function Hearing({ c, round, rounds, total, result, last, onDone, onNext }: { c:
     if (verdict.every((v, i) => v === c.honest[i])) {
       doneRef.current = true;
       sfx.solved();
-      onDone(scoreCase(c, true, clock.elapsed(), wrongRef.current));
+      onDone(scoreCase(c, true, elapsed(), wrongRef.current));
       return;
     }
     wrongRef.current++;
@@ -70,7 +75,7 @@ function Hearing({ c, round, rounds, total, result, last, onDone, onNext }: { c:
     if (doneRef.current) return;
     doneRef.current = true;
     setVerdict([...c.honest]);
-    onDone(scoreCase(c, false, clock.elapsed(), wrongRef.current));
+    onDone(scoreCase(c, false, elapsed(), wrongRef.current));
   };
 
   useEffect(() => {
@@ -83,7 +88,9 @@ function Hearing({ c, round, rounds, total, result, last, onDone, onNext }: { c:
 
   const tone = !result ? undefined : !result.solved ? "miss" : result.mistakes ? "good" : "perfect";
   const name = (who: number) => NAMES[c.cast[who]!]!;
-  const tint = (who: number) => TINTS[c.cast[who]!]!;
+  const hue = (who: number) => paint(HUES[c.cast[who]!]!);
+  const liars = c.honest.flatMap((h, i) => (h ? [] : [name(i)])).join(", ").replace(/, (\w+)$/, " and $1");
+  const marked = verdict.filter((v) => v !== null).length;
 
   return (
     <div className={s.game} data-testid="liars" data-phase={done ? "done" : "play"} data-honest={c.honest.map((h) => (h ? 1 : 0)).join("")}>
@@ -93,91 +100,106 @@ function Hearing({ c, round, rounds, total, result, last, onDone, onNext }: { c:
         label="Case"
         prompt={result ? <PointsLine points={result.points} parts={namedParts(result, ["wrong verdict", "wrong verdicts"])} multiplier={1} silent={result.solved} missText="Gave up · here's the truth" /> : "Who is lying?"}
         score={total}
+        wins={wins}
       />
-      <div className={k.stats}>
-        <span>
-          Time <b className="num">{formatTime(result ? result.ms : clock.shownMs)}</b>
-        </span>
-        <span>
-          Liars <b>{verdict.filter((v) => v === false).length}</b>
-        </span>
-        {wrong > 0 && (
-          <span data-bad>
-            Wrong <b data-testid="liars-wrong">{wrong}</b>
-          </span>
-        )}
-      </div>
-      <SpeedMeter ms={parMs(c)} frozen={done} />
-      <div className={s.wrap}>
-        <ol className={s.list} key={shake} data-shake={shake ? true : undefined}>
-          {c.says.map((st, i) => {
-            const v = verdict[i];
-            const truthShown = done ? c.honest[i] : null;
-            return (
-              <li key={i} className={s.card} data-person={i} data-verdict={v === null ? undefined : v ? "honest" : "liar"} data-truth={truthShown === null ? undefined : truthShown ? "honest" : "liar"} style={{ ["--tint" as string]: tint(i), animationDelay: `${i * 50}ms` }}>
-                <span className={s.avatar} aria-hidden>
-                  {name(i)[0]}
-                </span>
-                <div className={s.body}>
-                  <span className={s.name}>{name(i)}</span>
-                  <q className={s.quote} aria-label={`${name(i)} says: ${statementText(c, st)}`}>
-                    {partsOf(st).map((p, j) =>
-                      typeof p === "string" ? (
-                        <span key={j}>{p}</span>
-                      ) : (
-                        <span key={j} className={s.chip} style={{ ["--tint" as string]: tint(p.who) }}>
-                          {name(p.who)}
-                        </span>
-                      ),
-                    )}
-                  </q>
-                </div>
-                <div className={s.choice} role="group" aria-label={`Verdict for ${name(i)}`}>
-                  <button type="button" className={s.pick} data-kind="honest" aria-pressed={v === true} disabled={done} onClick={() => set(i, true)} data-testid={`liars-honest-${i}`}>
-                    Honest
-                  </button>
-                  <button type="button" className={s.pick} data-kind="liar" aria-pressed={v === false} disabled={done} onClick={() => set(i, false)} data-testid={`liars-liar-${i}`}>
-                    Liar
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-        {tone && <SolveBurst tone={tone} word={tone === "miss" ? "The truth" : "Case closed"} />}
-      </div>
-      {!done ? (
-        <>
-          <div className={k.footer}>
-            {canGiveUp ? (
-              <button type="button" className={k.ghostBtn} onClick={giveUp}>
-                Give up
-              </button>
-            ) : (
-              <span className={k.note}>{wrong > 0 ? "Not quite: at least one verdict is wrong." : `A wrong verdict costs ${WRONG_COST}.`}</span>
-            )}
-            <button type="button" className={s.check} onClick={submit} disabled={!ready} data-testid="liars-check">
-              {ready ? "Check verdict" : `Mark all ${n}`}
-            </button>
-          </div>
-          <p className={k.hint}>Honest people only say true things; liars only false ones. Try a guess, follow where it leads, and see if anyone contradicts themselves.</p>
-        </>
-      ) : (
-        <div className={k.footer}>
-          <span className={k.note}>
-            {result!.solved ? (
-              <>
-                Solved in <b>{formatTime(result!.ms)}</b>. Liars: {c.honest.flatMap((h, i) => (h ? [] : [name(i)])).join(", ")}.
-              </>
-            ) : (
-              <>Liars: {c.honest.flatMap((h, i) => (h ? [] : [name(i)])).join(", ")}. Every claim fits only this way.</>
-            )}
-          </span>
-          <button type="button" className={k.next} onClick={onNext} ref={focusNoScroll} data-testid="next">
-            {last ? "See results" : "Next case"} →
-          </button>
+      <div className={`${k.duo} ${s.duo}`} data-cast={n}>
+        <div className={s.wrap}>
+          <ol className={s.list} key={shake} data-shake={shake ? true : undefined}>
+            {c.says.map((st, i) => {
+              const v = verdict[i]!;
+              const truth = done ? c.honest[i] : null;
+              return (
+                <li key={i} className={s.person} data-person={i} data-verdict={v === null ? undefined : v ? "honest" : "liar"} data-truth={truth === null ? undefined : truth ? "honest" : "liar"} style={{ ...hue(i), ["--at" as string]: `${i * 70}ms` }}>
+                  <span className={s.who} aria-hidden>
+                    <Face who={c.cast[i]!} mood={v === null ? undefined : v ? "honest" : "liar"} />
+                    <span className={s.name}>{name(i)}</span>
+                  </span>
+                  <div className={s.bubble}>
+                    <q className={s.quote} aria-label={`${name(i)} says: ${statementText(c, st)}`}>
+                      {partsOf(st).map((p, j) =>
+                        typeof p === "string" ? (
+                          <span key={j}>{p}</span>
+                        ) : (
+                          <span key={j} className={s.chip} style={hue(p.who)}>
+                            {name(p.who)}
+                          </span>
+                        ),
+                      )}
+                    </q>
+                    <div className={s.choice} role="group" aria-label={`Verdict for ${name(i)}`}>
+                      <button type="button" className={s.pick} data-kind="honest" aria-pressed={v === true} disabled={done} onClick={() => set(i, true)} data-testid={`liars-honest-${i}`}>
+                        <svg viewBox="0 0 24 24" aria-hidden>
+                          <path d="m5 12.5 4.7 4.7L19 7.5" />
+                        </svg>
+                        Honest
+                      </button>
+                      <button type="button" className={s.pick} data-kind="liar" aria-pressed={v === false} disabled={done} onClick={() => set(i, false)} data-testid={`liars-liar-${i}`}>
+                        <svg viewBox="0 0 24 24" data-fill aria-hidden>
+                          <path d="M2 7.5Q12 3.5 22 7.5 21.5 16 17 17.2q-2.9.7-5-2.7-2.1 3.4-5 2.7Q2.5 16 2 7.5Zm3.7 3.7q2.3 1.9 4.6.3-2.2-2-4.6-.3Zm8 .3q2.3 1.6 4.6-.3-2.4-1.7-4.6.3Z" fillRule="evenodd" />
+                        </svg>
+                        Liar
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          {tone && (
+            <div className={s.burst}>
+              <SolveBurst tone={tone} word={tone === "miss" ? "The truth" : "Case closed"} />
+            </div>
+          )}
         </div>
-      )}
+        <div className={`${lk.side} ${s.side}`}>
+          <div className={`${lk.facts} ${s.facts}`}>
+            <span className={lk.fact}>
+              <span className={lk.pips} aria-hidden>
+                {verdict.map((v, i) => (
+                  <i key={i} data-on={v === null ? undefined : v ? "good" : "over"} />
+                ))}
+              </span>
+              <span>
+                <b>{marked}</b> of {n} marked
+              </span>
+            </span>
+            {wrong > 0 && (
+              <span className={`${lk.fact} ${s.wrong}`}>
+                <span>
+                  <b data-testid="liars-wrong">{wrong}</b> wrong
+                </span>
+              </span>
+            )}
+          </div>
+          <SpeedClock ms={parMs(c)} elapsed={elapsed} stoppedAt={result?.ms} />
+          {!done ? (
+            <>
+              <button type="button" className={k.next} onClick={submit} disabled={!ready} data-testid="liars-check">
+                {ready ? "Check verdict" : `Mark all ${n}`}
+              </button>
+              {canGiveUp && (
+                <Tools>
+                  <Tool icon="flag" onClick={giveUp}>
+                    Give up
+                  </Tool>
+                </Tools>
+              )}
+              <p className={`${k.hint} ${s.hint}`}>
+                {wrong > 0 ? `At least one verdict was wrong. Each try costs ${WRONG_COST}.` : "Honest people only say true things, liars only false ones. Try a guess and see if anyone contradicts themselves."}
+              </p>
+            </>
+          ) : (
+            <div className={lk.after}>
+              <p className={lk.told}>
+                {liars} lied. <span className={s.more}>{result!.solved ? `Solved in ${formatTime(result!.ms)}.` : "Every claim fits only this way."}</span>
+              </p>
+              <button type="button" className={k.next} onClick={onNext} ref={focusNoScroll} data-testid="next">
+                {last ? "See results" : "Next case"} →
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

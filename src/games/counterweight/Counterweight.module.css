@@ -1,119 +1,131 @@
-.game {
-  /* Here and not on .scale: the answer buttons draw the shapes too. */
-  --ivory: #e9e6df; --amber: #d9a35b; --teal: #6cc2c9;
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
+.game { width: 100%; flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-/* Scale drawing */
-.scale { display: block; width: 100%; height: auto; overflow: visible; }
-.base { fill: var(--surface-3); }
-.post { stroke: var(--line-3); stroke-width: 2.2; stroke-linecap: round; }
-.beam { transform-box: view-box; transform-origin: 110px 80px; transition: transform 900ms cubic-bezier(0.34, 1.4, 0.64, 1); }
-.beamLine { stroke: #8a8a96; stroke-width: 2.4; stroke-linecap: round; }
-.joint { fill: #8a8a96; }
-.pivot { fill: var(--surface-0); stroke: #8a8a96; stroke-width: 1.4; }
-.pan { transform-box: view-box; transition: transform 900ms cubic-bezier(0.34, 1.4, 0.64, 1); }
-.stem { stroke: #6b6b76; stroke-width: 1.2; }
-.plate { fill: #8a8a96; }
-.qmark { font-family: var(--font-display); font-size: 18px; font-weight: 650; fill: var(--accent-strong); animation: breathe 1.8s var(--ease-in-out) infinite; }
-@keyframes breathe { 50% { opacity: 0.45; } }
+/* ---------- the balance ---------- */
+.scale { display: block; width: 100%; height: 100%; overflow: visible; }
+.ground { fill: var(--room-lo, #10318c); opacity: 0.4; }
+.chainBack { fill: none; stroke: #a3590a; stroke-width: 2.6; stroke-linecap: round; opacity: 0.55; }
+.chain { fill: none; stroke: #ffe08a; stroke-width: 1.7; stroke-dasharray: 3.4 1.2; }
+.lamp { fill: #a3590a; transition: fill 260ms; }
+.scale[data-lamp="good"] .lamp { fill: var(--good-a, #2fd291); }
+.scale[data-lamp="bad"] .lamp { fill: var(--bad-a, #ff6a88); }
+.tag { font-family: var(--font-display); font-size: 12px; font-weight: 850; fill: #fff; text-anchor: middle; paint-order: stroke; stroke: #9a4f06; stroke-width: 3px; stroke-linejoin: round; font-variant-numeric: tabular-nums; animation: tagIn 420ms cubic-bezier(0.34, 1.9, 0.6, 1) 120ms both; transform-box: fill-box; transform-origin: center; }
+@keyframes tagIn { from { opacity: 0; transform: scale(0); } }
 
-.circle { fill: color-mix(in oklab, var(--ivory) 88%, transparent); }
-.square { fill: var(--accent); }
-.triangle { fill: var(--amber); }
-.diamond { fill: var(--teal); }
+/* The bowls hang from the beam: they turn back as far as it turns, on the same clock, so they stay level. */
+.beam { transform-origin: 110px 22px; transform: rotate(var(--tilt, 0deg)); transition: transform 1500ms linear(0, 0.42 8%, 1.02 16%, 1.32 23%, 1.27 29%, 0.98 38%, 0.87 45%, 0.9 51%, 1.02 60%, 1.05 66%, 1 78%, 0.985 86%, 1); }
+.pan { transform-origin: 0 0; transform: rotate(calc(var(--tilt, 0deg) * -1)); transition: transform 1500ms linear(0, 0.42 8%, 1.02 16%, 1.32 23%, 1.27 29%, 0.98 38%, 0.87 45%, 0.9 51%, 1.02 60%, 1.05 66%, 1 78%, 0.985 86%, 1); }
+/* Put down, or made even by the last weight: it rocks and comes to rest. */
+.scale[data-swing="in"] .beam { animation: rock 1900ms ease-in-out both; }
+.scale[data-swing="in"] .pan { animation: rockBack 1900ms ease-in-out both; }
+.scale[data-swing="level"] .beam { animation: even 1700ms ease-in-out both; }
+.scale[data-swing="level"] .pan { animation: evenBack 1700ms ease-in-out both; }
+@keyframes rock { 0% { transform: rotate(7deg); } 22% { transform: rotate(-4.5deg); } 42% { transform: rotate(2.7deg); } 60% { transform: rotate(-1.5deg); } 78% { transform: rotate(0.7deg); } 100% { transform: rotate(0deg); } }
+@keyframes rockBack { 0% { transform: rotate(-7deg); } 22% { transform: rotate(4.5deg); } 42% { transform: rotate(-2.7deg); } 60% { transform: rotate(1.5deg); } 78% { transform: rotate(-0.7deg); } 100% { transform: rotate(0deg); } }
+@keyframes even { 0% { transform: rotate(0deg); } 16% { transform: rotate(6deg); } 36% { transform: rotate(-3.8deg); } 55% { transform: rotate(2.2deg); } 72% { transform: rotate(-1.1deg); } 87% { transform: rotate(0.4deg); } 100% { transform: rotate(0deg); } }
+@keyframes evenBack { 0% { transform: rotate(0deg); } 16% { transform: rotate(-6deg); } 36% { transform: rotate(3.8deg); } 55% { transform: rotate(-2.2deg); } 72% { transform: rotate(1.1deg); } 87% { transform: rotate(-0.4deg); } 100% { transform: rotate(0deg); } }
+.drop { animation: drop 380ms cubic-bezier(0.5, 0, 0.75, 0.6) both; }
+@keyframes drop { 0% { transform: translateY(-74px); opacity: 0; } 25% { opacity: 1; } 78% { transform: translateY(0); } 88% { transform: translateY(-3px); } 100% { transform: translateY(0); } }
 
-/* Clue scales */
-.clues { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--space-3); }
-.clues[data-count="1"] { --cols: 1; max-width: 300px; width: 100%; margin: 0 auto; }
-.clues[data-count="2"] { --cols: 2; max-width: 560px; width: 100%; margin: 0 auto; }
+/* ---------- the scales that tell you something ---------- */
+.duo { gap: 12px; }
+.duo > .clues { flex: 0.8 1 0; min-height: 0; }
+.duo[data-count="2"] > .clues { flex-grow: 0.42; }
+.duo[data-count="3"] > .clues { flex-grow: 1.1; }
+.duo > .main { flex: 1.45 1 0; min-height: 0; gap: 12px; }
+.clues { display: grid; gap: 10px; grid-auto-rows: minmax(0, 1fr); }
+.clues[data-count="2"], .clues[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.clues[data-count="3"] > :last-child { grid-column: 1 / -1; width: calc(50% - 5px); justify-self: center; }
 .clue {
-  margin: 0;
-  padding: var(--space-2) var(--space-3) var(--space-1);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--line-1);
-  background: var(--surface-1);
-  animation: rise var(--dur-4) var(--ease-out) both;
+  position: relative; margin: 0; min-width: 0; min-height: 0; border-radius: 20px; background: var(--panel); box-shadow: var(--panel-shadow);
+  animation: clueIn 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+/* Out of the flow, so a drawing never asks for more height than its panel has. */
+.clue .scale { --pad: 9px; position: absolute; left: var(--pad); top: var(--pad); width: calc(100% - 2 * var(--pad)); height: calc(100% - 2 * var(--pad)); }
+@keyframes clueIn { from { opacity: 0; transform: translateY(18px) scale(0.92); } }
+
+/* ---------- the one you balance ---------- */
+.question { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 2px; padding: 12px 12px 10px; }
+.question[data-correct="true"] { box-shadow: var(--board-shadow), 0 0 0 4px var(--good-a), 0 0 50px 0 var(--good-a); }
+.question[data-correct="false"] { box-shadow: var(--board-shadow), 0 0 0 4px var(--bad-a), 0 0 40px 0 var(--bad-b); }
+.ask { flex: none; margin: 0; min-height: 40px; display: grid; place-items: center; text-align: center; font-family: var(--font-display); font-size: 18px; font-weight: 750; letter-spacing: -0.01em; text-shadow: var(--ink-shadow); }
+.facts { position: relative; z-index: 1; flex: none; min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fact {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 2px 12px; border-radius: 12px; white-space: nowrap; font-size: 13px; font-weight: 650; text-shadow: var(--ink-shadow);
+  background: linear-gradient(180deg, var(--good-a), var(--good-b)); box-shadow: inset 0 1.5px 0 rgb(var(--good-t)), 0 3px 0 var(--good-lo); animation: factIn 460ms cubic-bezier(0.34, 1.7, 0.6, 1) both;
+}
+.fact[data-tone="bad"] { background: linear-gradient(180deg, var(--bad-a), var(--bad-b)); box-shadow: inset 0 1.5px 0 rgb(var(--bad-t)), 0 3px 0 var(--bad-lo); }
+.fact b { font-family: var(--font-display); font-size: 21px; font-weight: 850; }
+.verdict { font-family: var(--font-display); font-size: 17px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; text-shadow: var(--ink-shadow); animation: factIn 460ms cubic-bezier(0.34, 1.7, 0.6, 1) 420ms both; }
+@keyframes factIn { from { opacity: 0; transform: scale(0.6); } }
+.hold { flex: 1 1 0; min-height: 0; container-type: size; display: grid; place-items: center; }
+.rig { position: relative; aspect-ratio: var(--ratio); width: min(100cqw, 100cqh * var(--ratio)); }
+/* The empty bowl asks for its weight. */
+.wanted {
+  position: absolute; width: 15%; aspect-ratio: 1; margin: -7.5% 0 0 -7.5%; display: grid; place-items: center; border-radius: 50%;
+  color: #fff; background: radial-gradient(circle at 36% 26%, rgb(var(--hero-tint)), var(--hero-a) 42%, var(--hero-b) 105%);
+  box-shadow: inset 0 1.5px 0 rgb(var(--hero-tint)), 0 3px 0 var(--hero-lo), 0 0 30px 2px var(--hero-a);
+  font-family: var(--font-display); font-size: min(14cqh, 9cqw); font-weight: 850; line-height: 1; text-shadow: var(--ink-shadow);
 }
 
-/* Question scale */
-.question {
-  position: relative;
-  width: 100%;
-  max-width: 420px;
-  margin: 0 auto;
-  padding: var(--space-3) var(--space-5) var(--space-2);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--accent-line);
-  background:
-    radial-gradient(90% 70% at 50% 30%, rgba(139, 124, 246, 0.08), transparent 70%),
-    var(--surface-1);
-  transition: border-color var(--dur-3) var(--ease-out);
-}
-.question[data-correct="true"] { border-color: color-mix(in oklab, var(--success) 60%, transparent); }
-.question[data-correct="false"] { border-color: color-mix(in oklab, var(--danger) 55%, transparent); }
-.qLabel { display: block; text-align: center; color: var(--text-2); }
+/* ---------- answers ---------- */
+.choices { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.choices .choice { justify-content: center; gap: 7px; min-height: 64px; padding: 6px; font-size: 27px; font-weight: 850; letter-spacing: -0.03em; }
+.choiceGlyph { flex: none; width: 22px; height: 22px; }
+.choices .choiceKey { position: absolute; right: 7px; top: 7px; width: 22px; height: 22px; font-size: 13px; border-radius: 7px; }
+.foot { flex: none; min-height: 54px; display: grid; place-items: center; }
+.next { width: 100%; }
 
-/* Answers */
-.bottom { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
-.choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); width: 100%; max-width: 520px; }
-.choice {
-  position: relative;
-  height: 60px;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line-2);
-  background: var(--surface-2);
-  color: var(--text-1);
-  font-size: var(--text-xl);
-  font-weight: 600;
-  cursor: pointer;
-  animation: rise var(--dur-3) var(--ease-out) both;
-  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+@media (min-width: 900px) {
+  .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr); gap: 24px; }
+  /* Two scales side by side, just as big and on the same line. */
+  .duo[data-count="1"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .duo[data-count="1"] > .clues { height: calc(min(100%, 640px) - 162px); min-height: 0; margin-bottom: 162px; }
+  .duo > .main { height: 100%; max-height: 640px; gap: 16px; }
+  .duo > .clues, .clues[data-count="2"], .clues[data-count="3"] { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .clues[data-count="3"] > :last-child { width: 100%; }
+  .clue { border-radius: 24px; }
+  .clue .scale { --pad: 16px; }
+  .clues[data-count="3"] .scale { --pad: 9px; }
+  .question { padding: 18px 20px 16px; }
+  .ask, .facts { min-height: 48px; }
+  .ask { font-size: 24px; }
+  .fact { min-height: 46px; padding: 3px 18px; gap: 10px; font-size: 16px; border-radius: 15px; }
+  .fact b { font-size: 28px; }
+  .verdict { font-size: 25px; }
+  .choices { gap: 14px; }
+  .choices .choice { min-height: 76px; font-size: 36px; gap: 10px; }
+  .choiceGlyph { width: 30px; height: 30px; }
 }
-.choice:hover { background: var(--surface-3); border-color: var(--accent-line); }
-.choice:active { transform: scale(0.97); }
-.choice:focus-visible { box-shadow: var(--focus-ring); }
-.choiceGlyph { width: 14px; height: 14px; }
-.choiceKey { position: absolute; top: 5px; right: 7px; font-family: var(--font-mono); font-size: 10px; color: var(--text-3); }
-@media (hover: none) { .choiceKey { display: none; } }
-.hint { color: var(--text-3); font-size: var(--text-sm); text-align: center; }
-.combo { color: var(--accent-strong); font-family: var(--font-mono); }
-
-/* Result */
-.result { width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); animation: rise var(--dur-3) var(--ease-out) both; }
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
-.facts > div { display: flex; flex-direction: column; gap: 4px; }
-.fact { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.02em; }
-.fact[data-correct="true"] { color: var(--success); }
-.fact[data-correct="false"] { color: var(--danger); }
-.resultRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
-.next {
-  height: 44px; padding: 0 var(--space-6);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line-2);
-  background: var(--surface-2); color: var(--text-1);
-  font-weight: 550; cursor: pointer;
-  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+@media (max-width: 640px) and (max-height: 700px) {
+  .game { gap: 10px; }
+  .duo, .duo > .main { gap: 9px; }
+  .clues { gap: 8px; }
+  .clue { border-radius: 16px; }
+  .clue .scale { --pad: 6px; }
+  .question { padding: 7px 10px 6px; }
+  .ask, .facts { min-height: 34px; }
+  .ask { font-size: 16px; }
+  .fact { min-height: 32px; padding: 2px 10px; }
+  .choices .choice { min-height: 52px; font-size: 23px; }
+  .choiceGlyph { width: 19px; height: 19px; }
+  .foot { min-height: 48px; }
+  /* Three scales and the question: four equal fields, so no drawing gets tiny. */
+  .duo[data-count="3"] { display: grid; grid-template: minmax(0, 1fr) minmax(0, 1fr) auto auto / minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .duo[data-count="3"] > :is(.clues, .main) { display: contents; }
+  .duo[data-count="3"] .clue { width: auto; grid-column: auto; justify-self: stretch; }
+  .duo[data-count="3"] :is(.choices, .foot) { grid-column: 1 / -1; }
+  .duo[data-count="3"] .question { padding: 5px 6px; border-radius: 16px; }
+  .duo[data-count="3"] .ask { font-size: 14px; line-height: 1.1; text-wrap: balance; }
+  .duo[data-count="3"] .verdict { display: none; }
+  .duo[data-count="3"] .fact { flex: 1; flex-direction: column; justify-content: center; gap: 0; min-height: 36px; padding: 1px 4px; line-height: 1.1; }
+  .duo[data-count="3"] .fact b { font-size: 17px; line-height: 1; }
 }
-.next:hover { background: var(--surface-3); border-color: var(--line-3); }
-
-@media (max-width: 640px) {
-  .clues { gap: var(--space-2); }
-  .clues[data-count="1"] { max-width: 220px; }
-  .clues[data-count="3"] { --cols: 2; }
-  .clues[data-count="3"] > :last-child { grid-column: 1 / -1; width: 50%; justify-self: center; }
-  .clue { padding: var(--space-1) var(--space-2) 0; }
-  .question { padding: var(--space-2) var(--space-3) var(--space-1); max-width: 340px; }
-  .choices { gap: var(--space-2); }
-  .choice { height: 54px; }
-  .next { flex: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .wanted { animation: call 1.8s ease-in-out infinite; }
+  @keyframes call { 50% { transform: translateY(-9%) scale(1.09); } }
 }
 @media (prefers-reduced-motion: reduce) {
   .beam, .pan { transition: none; }
+  .scale[data-swing] :is(.beam, .pan), .drop, .clue, .fact, .verdict, .tag { animation: none; }
 }

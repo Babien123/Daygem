@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
-import { PointsLine } from "@/games/kit/PointsLine";
-import { logicKit as k, SolveBurst, SpeedMeter, useAfter, useClock, usePuzzleRun } from "@/games/kit/logic-kit";
+import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, usePuzzleRun } from "@/games/kit/logic-kit";
 import { formatTime, type PuzzleScore, scoreParts } from "@/games/kit/logic-score";
+import { PointsLine } from "@/games/kit/PointsLine";
+import k from "@/games/kit/Stage.module.css";
+import { Tool, Tools } from "@/games/kit/Tools";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { boxOf, CELLS, colOf, completedUnits, createPuzzles, MISTAKE_COST, N, parMs, PEERS, type Puzzle, rowOf, scoreSixes } from "./logic";
@@ -22,6 +24,7 @@ export function SixesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
       round={run.index + 1}
       rounds={puzzles.length}
       total={run.total}
+      wins={run.wins}
       result={run.results[run.index]}
       last={run.last}
       onDone={run.record}
@@ -30,7 +33,7 @@ export function SixesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
   );
 }
 
-function Grid({ p, round, rounds, total, result, last, onDone, onNext }: { p: Puzzle; round: number; rounds: number; total: number; result?: PuzzleScore; last: boolean; onDone: (r: PuzzleScore) => void; onNext: () => void }) {
+function Grid({ p, round, rounds, total, wins, result, last, onDone, onNext }: { p: Puzzle; round: number; rounds: number; total: number; wins: boolean[]; result?: PuzzleScore; last: boolean; onDone: (r: PuzzleScore) => void; onNext: () => void }) {
   const [grid, setGrid] = useState<number[]>(() => [...p.givens]);
   const [notes, setNotes] = useState<number[]>(() => Array(CELLS).fill(0));
   const [sel, setSel] = useState<number | null>(null);
@@ -40,7 +43,7 @@ function Grid({ p, round, rounds, total, result, last, onDone, onNext }: { p: Pu
   const [wave, setWave] = useState<{ cells: Set<number>; k: number } | null>(null);
   const [gaveUp, setGaveUp] = useState(false);
   const done = !!result;
-  const clock = useClock(done);
+  const elapsed = useElapsed();
   const canGiveUp = useAfter(60_000);
   const gridRef = useRef(grid);
   gridRef.current = grid;
@@ -71,7 +74,7 @@ function Grid({ p, round, rounds, total, result, last, onDone, onNext }: { p: Pu
     if (!next.includes(0)) {
       sfx.solved();
       setWave({ cells: new Set(Array.from({ length: CELLS }, (_, i) => i)), k: Date.now() });
-      onDone(scoreSixes(p, true, clock.elapsed(), mistakes));
+      onDone(scoreSixes(p, true, elapsed(), mistakes));
       setSel(null);
     } else if (units.length) {
       sfx.hit(units.length + d);
@@ -84,7 +87,7 @@ function Grid({ p, round, rounds, total, result, last, onDone, onNext }: { p: Pu
     setGaveUp(true);
     setGrid([...p.solution]);
     setSel(null);
-    onDone(scoreSixes(p, false, clock.elapsed(), mistakes));
+    onDone(scoreSixes(p, false, elapsed(), mistakes));
   };
 
   const enterRef = useRef(enter);
@@ -122,6 +125,7 @@ function Grid({ p, round, rounds, total, result, last, onDone, onNext }: { p: Pu
   }, [done, onNext]);
 
   const tone = !result ? undefined : !result.solved ? "miss" : mistakes === 0 ? "perfect" : "good";
+  const left = grid.filter((v) => v === 0).length;
 
   return (
     <div className={s.game}>
@@ -129,127 +133,125 @@ function Grid({ p, round, rounds, total, result, last, onDone, onNext }: { p: Pu
         round={round}
         rounds={rounds}
         label="Grid"
-        prompt={
-          result ? (
-            <PointsLine points={result.points} parts={scoreParts(result)} multiplier={1} silent={result.solved} missText="Gave up · here's the grid" />
-          ) : (
-            "1 to 6 in every row, column and box"
-          )
-        }
+        prompt={result ? <PointsLine points={result.points} parts={scoreParts(result)} multiplier={1} silent={result.solved} missText="Gave up · here's the grid" /> : "1 to 6 in every row, column and box"}
         score={total}
+        wins={wins}
       />
-      <div className={k.stats}>
-        <span>
-          Time <b className="num">{formatTime(result ? result.ms : clock.shownMs)}</b>
-        </span>
-        <span data-bad={mistakes > 0 || undefined}>
-          Mistakes <b data-testid="sixes-mistakes">{mistakes}</b>
-        </span>
-        <span>
-          Clues <b>{CELLS - p.empties}</b>
-        </span>
-      </div>
-      <SpeedMeter ms={parMs(p)} frozen={done} />
-      <div className={s.wrap}>
-        <div className={s.board} data-testid="sixes-board" data-solution={p.solution.join("")} data-done={done || undefined} data-solved={result?.solved || undefined}>
-          {grid.map((v, i) => {
-            const r = rowOf(i);
-            const c = colOf(i);
-            const given = p.givens[i] !== 0;
-            const peer = sel !== null && sel !== i && (rowOf(sel) === r || colOf(sel) === c || boxOf(sel) === boxOf(i));
-            const same = selVal !== 0 && v === selVal && sel !== i;
-            const isWrong = wrong?.cell === i;
-            const inWave = wave?.cells.has(i);
-            return (
-              <button
-                key={inWave ? `${i}-${wave!.k}` : i}
-                type="button"
-                className={s.cell}
-                style={{ gridColumn: c < 3 ? c + 1 : c + 2, gridRow: r < 2 ? r + 1 : r < 4 ? r + 2 : r + 3, animationDelay: inWave ? `${(r + c) * 35}ms` : undefined }}
-                data-cell={i}
-                data-given={given || undefined}
-                data-filled={(!given && v !== 0) || undefined}
-                data-sel={sel === i || undefined}
-                data-peer={peer || undefined}
-                data-same={same || undefined}
-                data-wave={inWave || undefined}
-                data-revealed={(gaveUp && !given && v !== 0) || undefined}
-                onClick={() => {
-                  if (done) return;
-                  setSel(i);
-                  sfx.tap();
-                }}
-                aria-label={`Row ${r + 1} column ${c + 1}${v ? `, ${v}` : ", empty"}`}
-              >
-                {v !== 0 ? (
-                  <span key={`${v}`} className={s.digit}>
-                    {v}
-                  </span>
-                ) : isWrong ? (
-                  <span key={`w${wrong!.k}`} className={s.wrong}>
-                    {wrong!.d}
-                  </span>
-                ) : notes[i] ? (
-                  <span className={s.notes}>
-                    {DIGITS.map((d) => (
-                      <span key={d} data-on={(notes[i]! >> d) & 1 ? true : undefined}>
-                        {d}
+      <div className={k.duo}>
+        <div className={k.fit}>
+          <div className={`${k.stage} ${s.stage}`} data-solved={result?.solved || undefined}>
+            <div className={s.board} data-testid="sixes-board" data-solution={p.solution.join("")} data-done={done || undefined} data-solved={result?.solved || undefined}>
+              {DIGITS.map((d, i) => (
+                <span key={`box${d}`} className={s.box} style={{ gridColumn: i % 2 ? "5 / 8" : "1 / 4", gridRow: `${Math.floor(i / 2) * 3 + 1} / span 2` }} aria-hidden />
+              ))}
+              {grid.map((v, i) => {
+                const r = rowOf(i);
+                const c = colOf(i);
+                const given = p.givens[i] !== 0;
+                const peer = sel !== null && sel !== i && (rowOf(sel) === r || colOf(sel) === c || boxOf(sel) === boxOf(i));
+                const same = selVal !== 0 && v === selVal && sel !== i;
+                const isWrong = wrong?.cell === i;
+                const inWave = wave?.cells.has(i);
+                return (
+                  <button
+                    key={inWave ? `${i}-${wave!.k}` : i}
+                    type="button"
+                    className={s.cell}
+                    style={{ gridColumn: c < 3 ? c + 1 : c + 2, gridRow: r < 2 ? r + 1 : r < 4 ? r + 2 : r + 3, ["--at" as string]: `${(r + c) * 38}ms` }}
+                    data-cell={i}
+                    data-given={given || undefined}
+                    data-filled={(!given && v !== 0) || undefined}
+                    data-sel={sel === i || undefined}
+                    data-peer={peer || undefined}
+                    data-same={same || undefined}
+                    data-wave={inWave || undefined}
+                    data-revealed={(gaveUp && !given && v !== 0) || undefined}
+                    data-wrong={isWrong || undefined}
+                    onClick={() => {
+                      if (done) return;
+                      setSel(i);
+                      sfx.tap();
+                    }}
+                    aria-label={`Row ${r + 1} column ${c + 1}${v ? `, ${v}` : ", empty"}`}
+                  >
+                    {v !== 0 ? (
+                      <span key={`${v}`} className={s.digit}>
+                        {v}
                       </span>
-                    ))}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-        {tone && <SolveBurst tone={tone} word={tone === "miss" ? "Solution" : tone === "perfect" ? "Flawless" : "Solved"} />}
-      </div>
-      {!done ? (
-        <>
-          <div className={s.pad}>
-            {DIGITS.map((d, j) => (
-              <button key={d} type="button" className={s.key} onClick={() => enter(d)} disabled={counts[j] === 6} data-notes={notesMode || undefined} aria-label={`Digit ${d}`}>
-                <span className={s.keyDigit}>{d}</span>
-                <span className={s.keyLeft}>{counts[j] === 6 ? "✓" : `${6 - counts[j]!} left`}</span>
-              </button>
-            ))}
+                    ) : isWrong ? (
+                      <span key={`w${wrong!.k}`} className={s.wrong}>
+                        {wrong!.d}
+                      </span>
+                    ) : notes[i] ? (
+                      <span className={s.notes}>
+                        {DIGITS.map((d) => (
+                          <span key={d} data-on={(notes[i]! >> d) & 1 ? true : undefined}>
+                            {d}
+                          </span>
+                        ))}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+            {tone && <SolveBurst tone={tone} word={tone === "miss" ? "Solution" : tone === "perfect" ? "Flawless" : "Solved"} />}
           </div>
-          <div className={k.footer}>
-            <div className={k.tools}>
-              <button type="button" className={k.ghostBtn} aria-pressed={notesMode} onClick={() => setNotesMode((m) => !m)}>
-                ✎ Notes {notesMode ? "on" : "off"}
-              </button>
-              <button type="button" className={k.ghostBtn} onClick={() => sel !== null && setNotes((ns) => ns.map((m, i) => (i === sel ? 0 : m)))} disabled={sel === null || !notes[sel]}>
-                Clear notes
+        </div>
+        <div className={`${lk.side} ${s.side}`}>
+          <div className={lk.facts}>
+            <span className={lk.fact} data-good={result?.solved || undefined}>
+              <span className={lk.bar} aria-hidden>
+                <span style={{ transform: `scaleX(${1 - left / p.empties})` }} />
+              </span>
+              <span>
+                <b>{left}</b> to go
+              </span>
+              {mistakes > 0 && (
+                <span className={lk.wrong} key={mistakes}>
+                  <b data-testid="sixes-mistakes">{mistakes}</b> wrong
+                </span>
+              )}
+            </span>
+          </div>
+          <SpeedClock ms={parMs(p)} elapsed={elapsed} stoppedAt={result?.ms} />
+          {!done ? (
+            <>
+              <div className={s.pad}>
+                {DIGITS.map((d, j) => (
+                  <button key={d} type="button" className={`${k.tile} ${s.key}`} onClick={() => enter(d)} disabled={counts[j] === 6} data-tone={counts[j] === 6 ? "good" : "hero"} data-notes={notesMode || undefined} aria-label={`Digit ${d}`}>
+                    <span className={s.keyDigit}>{d}</span>
+                    <span className={s.keyLeft}>{counts[j] === 6 ? "✓" : `${6 - counts[j]!} left`}</span>
+                  </button>
+                ))}
+              </div>
+              <Tools>
+                <Tool icon="notes" on={notesMode} onClick={() => setNotesMode((m) => !m)}>
+                  Notes {notesMode ? "on" : "off"}
+                </Tool>
+                <Tool icon="clear" onClick={() => sel !== null && setNotes((ns) => ns.map((m, i) => (i === sel ? 0 : m)))} disabled={sel === null || !notes[sel]}>
+                  Clear notes
+                </Tool>
+                {canGiveUp && (
+                  <Tool icon="flag" onClick={giveUp}>
+                    Give up
+                  </Tool>
+                )}
+              </Tools>
+              <p className={`${k.hint} ${s.hint}`}>
+                Tap a square, then a digit. A wrong digit bounces off and costs {MISTAKE_COST}.<span className={k.keys}> Keys 1–6, arrows, N for notes.</span>
+              </p>
+            </>
+          ) : (
+            <div className={lk.after}>
+              <p className={lk.told}>{result.solved ? `Solved in ${formatTime(result.ms)}${mistakes === 0 ? " without a single mistake" : ` with ${mistakes} mistake${mistakes === 1 ? "" : "s"}`}.` : "The gold digits were missing."}</p>
+              <button type="button" className={k.next} onClick={onNext} ref={focusNoScroll}>
+                {last ? "See results" : "Next grid"} →
               </button>
             </div>
-            {canGiveUp && (
-              <button type="button" className={k.ghostBtn} onClick={giveUp}>
-                Give up
-              </button>
-            )}
-          </div>
-          <p className={k.hint}>
-            Tap a cell, then a digit. Wrong digits bounce off (−{MISTAKE_COST}).<span className={k.keys}> Keys 1–6, arrows, N for notes.</span>
-          </p>
-        </>
-      ) : (
-        <div className={k.footer}>
-          <span className={k.note}>
-            {result!.solved ? (
-              <>
-                Solved in <b>{formatTime(result!.ms)}</b>
-                {mistakes === 0 ? " without a single mistake." : ` with ${mistakes} mistake${mistakes === 1 ? "" : "s"}.`}
-              </>
-            ) : (
-              "The highlighted digits were missing."
-            )}
-          </span>
-          <button type="button" className={k.next} onClick={onNext} autoFocus>
-            {last ? "See results" : "Next grid"} →
-          </button>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
