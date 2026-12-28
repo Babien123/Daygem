@@ -74,7 +74,7 @@
 .board[data-state="clear"] .spot::before { opacity: 0; transition: opacity 300ms; }
 .cleared { position: absolute; left: 50%; top: 56%; padding: 14px 28px 16px; border-radius: 22px; background: var(--good-tile); box-shadow: var(--good-tile-shadow); font-family: var(--font-display); font-weight: 850; font-size: clamp(26px, 8vw, 40px); letter-spacing: -0.02em; white-space: nowrap; text-shadow: var(--ink-shadow); pointer-events: none; animation: stamp 620ms cubic-bezier(0.34, 1.6, 0.64, 1) 420ms both; }
 @keyframes stamp { from { transform: translate(-50%, -50%) scale(1.9) rotate(-12deg); opacity: 0; } to { transform: translate(-50%, -50%) rotate(-3deg); } }
-.hint { text-align: center; }
+.hint { position: relative; text-align: center; }
 
 @media (min-width: 900px) {
   .play { grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr); }

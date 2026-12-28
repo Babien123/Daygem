@@ -216,7 +216,7 @@ export function EpochsGame({ seed, onFinish }: GameViewProps) {
             ))}
             {b.fields.map((field, row) => (
               <div key={field} className={s.row} role="row" style={paint(FIELD[field].hue)}>
-                <span className={s.rowHead} data-full={full(b.tiles.filter((t) => t.row === row))}>
+                <span className={s.rowHead} data-long={field.length > 9 || undefined} data-full={full(b.tiles.filter((t) => t.row === row))}>
                   <Drawing of={FIELD[field].picture} />
                   {field}
                 </span>
