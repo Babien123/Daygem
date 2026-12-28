@@ -8,6 +8,7 @@ import { LeagueMoveNotice, RivalOfWeek } from "@/components/platform/LeagueNews"
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { usePlayer, useResults, useToday } from "@/platform/hooks";
+import { LeagueGem } from "@/components/gem/LeagueGem";
 import { GemIcon } from "@/components/ui/GemIcon";
 import { GEMS } from "@/platform/gem-list";
 import { BEST_DAYS, GROUP_SIZE, MOVE_ZONE, privateTable, TIERS } from "@/platform/league";
@@ -101,7 +102,7 @@ function Group() {
       <LeagueMoveNotice />
       <section className={`${s.summary} glint`} data-zone={zone} data-testid="league-summary">
         <div className={s.tierBadge}>
-          <GemIcon gem={GEMS[league.tier]!} size={52} />
+          <LeagueGem tier={league.tier} size={76} />
           <div>
             <div className="eyebrow">Tier {league.tier + 1} of {TIERS.length}</div>
             <div className={s.tierTitle}>{TIERS[league.tier]} league</div>
@@ -134,7 +135,7 @@ function Group() {
                   ? "Bottom of the group. Quartz is the first tier, so you can't drop lower."
                   : `Relegation zone: climb ${places(you.rank - (GROUP_SIZE - MOVE_ZONE))} to stay in ${TIERS[league.tier]}.`
                 : `Safe. ${places(you.rank - MOVE_ZONE)} from promotion.`}
-          {last && last.moved !== "idle" && (
+          {last?.rank && last.moved !== "idle" && (
             <span className={s.lastWeek}>
               {" "}
               Last {unit}: #{last.rank} in {TIERS[last.tier]}

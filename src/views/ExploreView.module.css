@@ -5,13 +5,13 @@
 .search {
   margin-left: clamp(8px, 2vw, 36px); display: flex; align-items: center; gap: 10px;
   height: 48px; width: min(420px, 100%); padding: 0 16px; border-radius: 24px;
-  background: var(--glass-2); border: 1px solid var(--glass-line);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  color: var(--dim);
+  /* White glass as a picture (--film): phones that force pages dark turn see-through white paint black. */
+  background: var(--film), var(--film), rgba(116, 104, 226, 0.4); border: 1px solid rgb(168, 160, 255);
+  color: rgba(255, 255, 255, 0.92);
 }
-.search:focus-within { border-color: rgba(255, 255, 255, 0.5); color: #fff; }
+.search:focus-within { box-shadow: 0 0 0 3px rgba(168, 160, 255, 0.5); color: #fff; }
 .search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: #fff; font: inherit; font-size: 16px; }
-.search input::placeholder { color: var(--faint); }
+.search input::placeholder { color: rgba(255, 255, 255, 0.86); }
 .search input::-webkit-search-cancel-button { filter: invert(1); opacity: 0.6; }
 
 .filters { margin: 0 0 24px; }
