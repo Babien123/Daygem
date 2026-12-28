@@ -239,7 +239,7 @@ export function GrooveboxGame({ seed, difficulty = "normal", onFinish }: GameVie
           {phase === "ready" && <SoundStart title="Tap to hear the first loop" note="Then tap the grid to build the same loop. Tap a drum's name to hear it alone." onClick={listen} />}
         </div>
 
-        <div className={s.side}>
+        <div>
           <div className={s.plays}>
             <button type="button" className={`${k.tile} ${s.play}`} data-tone="hero" data-live={playing === "target" || undefined} onClick={listen} disabled={phase === "ready"} data-testid="groovebox-listen">
               {playing === "target" ? <Stop /> : <Glyph name="play" size={26} />}
