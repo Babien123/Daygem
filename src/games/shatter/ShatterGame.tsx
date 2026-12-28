@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { HUES, type Hue } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, glow, Particles, Shake, stamp } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, glow, Particles, Shake, stamp, wideView } from "@/games/kit/arcade";
 import { hurtFlash, runLoop, toWorld } from "@/games/kit/arcade-loop";
+import { flanks, type Spire, Spires } from "@/games/kit/Spires";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { H, LIVES, ShatterSim, W, type Thing } from "./logic";
@@ -107,27 +108,11 @@ function bomb(g: CanvasRenderingContext2D) {
   g.fill();
 }
 
-/** Crystals growing up from below: behind the gems, and a nearer row in front of them. [x, height, half width, lean] */
-type Spire = readonly [number, number, number, number];
-const FAR: readonly Spire[] = [[4, 46, 8, 3], [16, 30, 7, 2], [27, 18, 6, 1], [73, 20, 6, -1], [84, 34, 7, -2], [96, 52, 8, -3], [40, 12, 5, 1], [60, 13, 5, -1]];
-const NEAR: readonly Spire[] = [[1, 24, 7, 2], [11, 15, 6, 1], [22, 9, 5, 1], [34, 6, 5, 0], [47, 5, 6, 0], [61, 6, 6, 0], [74, 9, 5, -1], [87, 14, 6, -1], [99, 26, 7, -2]];
-function Crystals({ row, tones, className }: { row: readonly Spire[]; tones: readonly [string, string, string]; className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 100 140" aria-hidden>
-      {row.map(([x, h, w, lean]) => {
-        const top = 141 - h;
-        const neck = top + w * 1.5;
-        return (
-          <g key={x}>
-            <path d={`M${x - w} 141 L${x - w + lean} ${neck} L${x + lean * 1.4} ${top} L${x + w + lean} ${neck} L${x + w} 141Z`} fill={tones[0]} />
-            <path d={`M${x - w} 141 L${x - w + lean} ${neck} L${x + lean * 1.4} ${top} L${x - w * 0.2 + lean} ${neck + w * 0.5} L${x - w * 0.2} 141Z`} fill={tones[1]} />
-            <path d={`M${x - w + lean} ${neck} L${x + lean * 1.4} ${top} L${x - w * 0.2 + lean} ${neck + w * 0.5}Z`} fill={tones[2]} />
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
+/** Crystals behind the gems, and a nearer row in front of them. On a computer the mine goes on to both sides, higher and higher. */
+const FAR: readonly Spire[] = [[4, 46, 8, 3], [16, 30, 7, 2], [27, 18, 6, 1], [73, 20, 6, -1], [84, 34, 7, -2], [96, 52, 8, -3], [40, 12, 5, 1], [60, 13, 5, -1], ...flanks(41, 9, 13, (out) => 50 + out * 0.42)];
+const NEAR: readonly Spire[] = [[1, 24, 7, 2], [11, 15, 6, 1], [22, 9, 5, 1], [34, 6, 5, 0], [47, 5, 6, 0], [61, 6, 6, 0], [74, 9, 5, -1], [87, 14, 6, -1], [99, 26, 7, -2], ...flanks(7, 11, 12, (out) => 28 + out * 0.26)];
+/** And some from the roof. */
+const ROOF: readonly Spire[] = flanks(23, 14, 17, (out) => 14 + out * 0.3);
 
 interface Half {
   x: number;
@@ -145,6 +130,8 @@ interface Half {
 
 export function ShatterGame({ seed, onFinish }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  /** The mine from edge to edge, and the part of it the gems fly in. */
+  const worldRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const simRef = useRef<ShatterSim | null>(null);
   const inputRef = useRef<{ segs: [number, number, number, number][]; up: boolean; trail: { x: number; y: number; t: number }[] }>({ segs: [], up: false, trail: [] });
@@ -205,7 +192,7 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
           shake.add(1);
           blast = { x: o.x, y: o.y, at: now };
           sfx.thud();
-          hurtFlash(fieldRef.current);
+          hurtFlash(worldRef.current);
           setLives(sim.lives);
         } else if (e.kind === "drop") {
           const o = e.thing;
@@ -213,7 +200,7 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
           floats.add(Math.max(16, Math.min(W - 16, o.x)), H - 22, "Missed", "#ffffff", 7.4);
           shake.add(0.35);
           sfx.wrong();
-          hurtFlash(fieldRef.current);
+          hurtFlash(worldRef.current);
           setLives(sim.lives);
         } else if (e.kind === "toss") {
           for (const o of sim.things.slice(-e.n)) jets.push({ x: o.x, at: now });
@@ -239,11 +226,11 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
       handle(sim.step(dt), now);
       canvas.dataset.things = sim.things.map((t) => `${t.kind}:${t.x.toFixed(1)},${t.y.toFixed(1)}`).join(" ");
 
-      const scale = canvas.width / W;
+      const { scale, side: beside } = wideView(canvas, W, H);
       const [jx, jy] = shake.offset(dt, 2);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(scale, 0, 0, scale, jx * scale, jy * scale);
+      ctx.setTransform(scale, 0, 0, scale, (beside + jx) * scale, jy * scale);
 
       jets = jets.filter((j) => now - j.at < 620);
       for (const j of jets) {
@@ -456,10 +443,13 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
         onPointerUp={lift}
         onPointerCancel={lift}
       >
-        <div ref={fieldRef} className={`${k.stage} ${a.field} ${s.mine}`}>
-          <Crystals row={FAR} tones={["#a51a45", "#c22a56", "#e8557c"]} className={s.crystals} />
-          <canvas ref={canvasRef} className={a.canvas} data-testid="shatter-field" aria-label="Shatter. Swipe through gems, avoid bombs." />
-          <Crystals row={NEAR} tones={["#c4264f", "#f0527a", "#ffb0c2"]} className={s.crystals} />
+        <div ref={worldRef} className={`${k.stage} ${a.field} ${a.world} ${s.mine}`}>
+          <div ref={fieldRef} className={a.inner}>
+            <Spires row={ROOF} tones={["#8f1540", "#a81c4a", "#d2406c"]} className={s.roof} />
+            <Spires row={FAR} tones={["#a51a45", "#c22a56", "#e8557c"]} />
+            <canvas ref={canvasRef} className={`${a.canvas} ${a.wide}`} data-testid="shatter-field" aria-label="Shatter. Swipe through gems, avoid bombs." />
+            <Spires row={NEAR} tones={["#c4264f", "#f0527a", "#ffb0c2"]} />
+          </div>
           {banner && (
             <div key={banner.k} className={a.banner}>
               <b>{banner.text}</b>

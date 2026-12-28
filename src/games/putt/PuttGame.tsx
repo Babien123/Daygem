@@ -5,6 +5,7 @@ import { HUES } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
 import { fitCanvas, Floaters, glow, orb, Particles, Shake, stamp } from "@/games/kit/arcade";
 import { runLoop, toWorld } from "@/games/kit/arcade-loop";
+import { Canopy, plant } from "@/games/kit/Canopy";
 import k from "@/games/kit/Stage.module.css";
 import { Tail } from "@/games/kit/tail";
 import type { GameViewProps } from "@/platform/types";
@@ -17,6 +18,9 @@ const TAU = Math.PI * 2;
 const { pink: PINK, gold: GOLD } = HUES;
 /** The frame round the green reaches this far in: where the ball bounces. */
 const FRAME = 2.8;
+/** The park round the course in the autumn. Only a computer has room for it. */
+const PARK = plant(77, 7, 4);
+const AUTUMN = [["#b8480a", "#ec7a1a", "#ffb04a"], ["#b06a08", "#e29c1a", "#ffd25a"], ["#a52c1c", "#dc5432", "#ff9672"], ["#5d8a1e", "#8fb62e", "#cfe36c"]] as const;
 
 const verdict = (strokes: number, par: number) => {
   if (strokes === 1) return "Hole in one!";
@@ -654,8 +658,13 @@ export function PuttGame({ seed, onFinish }: GameViewProps) {
         }}
         onPointerCancel={() => (aimRef.current = null)}
       >
-        <div ref={fieldRef} className={`${k.stage} ${a.field} ${s.green}`}>
-          <canvas ref={canvasRef} className={a.canvas} data-testid="putt-field" aria-label="Putt. Pull back from anywhere and let go to putt." />
+        <div className={`${k.stage} ${a.field} ${a.world} ${s.park}`}>
+          <div className={`${a.inner} ${s.wood}`}>
+            <Canopy wood={PARK} tones={AUTUMN} shade="#9a4708" speck="#fff0c8" />
+          </div>
+          <div ref={fieldRef} className={`${a.inner} ${s.green}`}>
+            <canvas ref={canvasRef} className={a.canvas} data-testid="putt-field" aria-label="Putt. Pull back from anywhere and let go to putt." />
+          </div>
           {banner && (
             <div key={banner.k} className={a.banner}>
               <b>{banner.text}</b>

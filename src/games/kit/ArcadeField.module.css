@@ -24,6 +24,22 @@
 }
 .room > .field { --shape: var(--ratio, 0.7143); width: min(100cqw, 100cqh * var(--shape)); aspect-ratio: var(--shape); margin: 0; }
 .room > .square { --shape: var(--ratio, 1); }
+/*
+ * A world that goes on past the field, over the whole width of the room. The field is the .inner in the middle: put the ref for pointers
+ * there. The canvas is .wide: draw with wideView(canvas, W, H), which says how much you see on either side of 0..W.
+ *
+ *   <div className={a.room}><div className={`${k.stage} ${a.field} ${a.world}`}> … <div ref={fieldRef} className={a.inner}><canvas className={`${a.canvas} ${a.wide}`} /> … </div></div></div>
+ */
+.room > .world { width: 100cqw; height: min(100cqh, 100cqw / var(--shape)); aspect-ratio: auto; }
+.inner { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: var(--shape); transform: translateX(-50%); }
+.inner > .wide { left: 50%; width: 100cqw; transform: translateX(-50%); }
+/* See Horizon.tsx. The two halves meet in the middle, as a mirror image. */
+.horizon, .horizon > div { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.horizon > div + div { display: none; }
+@container (min-aspect-ratio: 5 / 4) {
+  .horizon > div { right: 50%; }
+  .horizon > div + div { display: block; left: 50%; right: 0; transform: scaleX(-1); }
+}
 /* The lit rim goes over the picture. */
 .field::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.5), inset 0 2.5px 0 rgba(var(--room-tint), 0.9); }
 .square { aspect-ratio: 1; width: min(100%, 560px, 60dvh); }
@@ -35,6 +51,6 @@
 .banner b { font-family: var(--font-display); font-weight: 850; font-size: clamp(26px, min(8vw, 8cqh), 64px); line-height: 1; letter-spacing: -0.03em; color: #fff; text-shadow: 0 3px 0 var(--room-lo), 0 6px 26px var(--room-lo); }
 .banner small { padding: 4px 13px; border-radius: 99px; background: linear-gradient(180deg, #ffa21f, #dd5208); box-shadow: inset 0 1px 0 #ffc659; color: #fff; font-weight: 750; font-size: 15px; text-shadow: 0 1px 2px rgba(96, 24, 0, 0.7); }
 @keyframes banner { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6) rotate(-4deg); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(1deg); } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -70%); } }
-.tapHint { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; background: var(--panel); box-shadow: var(--panel-shadow); color: #fff; font-weight: 700; font-size: 15px; pointer-events: none; animation: breathe 1300ms ease-in-out infinite; white-space: nowrap; z-index: 2; }
+.tapHint { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; background: var(--panel); box-shadow: var(--panel-shadow); color: #fff; font-weight: 700; font-size: clamp(15px, 2.4cqh, 21px); pointer-events: none; animation: breathe 1300ms ease-in-out infinite; white-space: nowrap; z-index: 2; }
 @keyframes breathe { 50% { transform: translateX(-50%) translateY(-5px) scale(1.04); } }
 .hint { margin: 0; text-align: center; color: #fff; font-size: 14px; font-weight: 550; text-shadow: var(--air-shadow); text-wrap: balance; }

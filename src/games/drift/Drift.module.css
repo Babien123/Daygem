@@ -1,9 +1,13 @@
 .room { min-height: 300px; touch-action: none; cursor: ew-resize; }
-/* A shaft of light: thin lines all the way down, brightest where the gates come from. */
+/* A shaft of light: thin lines all the way down, brightest where the gates come from. On a computer it goes on to both sides. */
 .shaft { --ratio: 0.6667; }
 .shaft::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: none;
-  background: radial-gradient(90% 46% at 50% 0%, rgba(var(--room-tint), 0.5), transparent), repeating-linear-gradient(90deg, rgba(var(--room-tint), 0.2) 0 1px, transparent 1px 12.5%);
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: none; mask-image: none; opacity: 1;
+  background:
+    radial-gradient(70cqh 54% at 50% 0%, rgba(var(--room-tint), 0.5), transparent),
+    linear-gradient(90deg, rgba(150, 70, 255, 0.5), transparent 24% 76%, rgba(150, 70, 255, 0.5)),
+    linear-gradient(90deg, transparent 5%, rgba(255, 150, 200, 0.34) 11% 13%, transparent 14%, transparent 21%, rgba(255, 150, 200, 0.26) 27% 31%, transparent 32% 66%, rgba(255, 150, 200, 0.3) 67% 69%, transparent 75% 84%, rgba(255, 150, 200, 0.34) 85% 90%, transparent 97%),
+    repeating-linear-gradient(90deg, transparent 0 calc(4.1667cqh - 0.5px), rgba(var(--room-tint), 0.17) calc(4.1667cqh - 0.5px) calc(4.1667cqh + 0.5px), transparent calc(4.1667cqh + 0.5px) 8.3333cqh);
 }
 /* Five clean ones in a row and the edge glows. */
 .heat { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 400ms; box-shadow: inset 0 0 0 4px #ffb91f, inset 0 0 34px 0 #ff961c; }

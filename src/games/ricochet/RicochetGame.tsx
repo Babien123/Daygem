@@ -168,6 +168,39 @@ const capsule = (kind: PowerKind) => (g: CanvasRenderingContext2D) => {
   }
 };
 
+/**
+ * Glass pipes on both sides of the hall, on a computer, like an organ: taller the further out, and in front of them some with
+ * gem-coloured light in them. The same ones every time.
+ */
+const PIPES = (() => {
+  const luck = (n: number) => {
+    const v = Math.sin(n * 91.7) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  /** A pipe with a round top, from y down to the floor. */
+  const pipe = (x: number, y: number, w: number) => `M${x.toFixed(1)} ${H + 2}V${(y + w / 2).toFixed(1)}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${H + 2}z`;
+  const row = (from: number, step: number, w: number, tall: (out: number, n: number) => number) =>
+    [0, 1].flatMap((side) =>
+      Array.from({ length: Math.floor((180 - from) / step) }, (_, i) => {
+        const out = from + i * step;
+        return { x: side ? W + out : -out - w, w, y: H - tall(out, side * 50 + i), n: i + side * 3 };
+      }),
+    );
+  const far = row(15, 9.4, 7, (out, n) => 40 + out * 0.5 + luck(n) * 16);
+  const near = row(11, 14.6, 10, (out, n) => 20 + out * 0.42 + luck(n + 9) * 12);
+  const light = [HUES.pink, HUES.gold, HUES.green, HUES.violet, HUES.orange, HUES.ice];
+  return {
+    far: far.map((p) => pipe(p.x, p.y, p.w)).join(""),
+    farShine: far.map((p) => `M${(p.x + 1.9).toFixed(1)} ${(p.y + 4).toFixed(1)}V${H}`).join(""),
+    near: near.map((p) => pipe(p.x, p.y, p.w)).join(""),
+    nearShine: near.map((p) => `M${(p.x + 2.6).toFixed(1)} ${(p.y + 5).toFixed(1)}V${H}`).join(""),
+    lit: near.map((p) => {
+      const top = p.y + (H - p.y) * (0.3 + luck(p.x) * 0.3);
+      return { x: p.x + 1.1, w: p.w - 2.2, y: top, free: Math.round(top - p.y - 2), hue: light[p.n % light.length]! };
+    }),
+  };
+})();
+
 export function RicochetGame({ seed, onFinish }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const simRef = useRef<RicochetSim | null>(null);
@@ -177,7 +210,10 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
   const [lives, setLives] = useState(LIVES);
   const [combo, setCombo] = useState(0);
   const [banner, setBanner] = useState<{ n: number; text: string; sub?: string } | null>(null);
+  /** The whole hall, the part of it the ball flies in, and the pipes on both sides. */
+  const worldRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
+  const pipesRef = useRef<SVGSVGElement>(null);
   const [over, setOver] = useState(false);
   const finished = useRef(false);
   const gameStart = useRef(0);
@@ -203,6 +239,16 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
     let levelScore = 0;
     const stopFit = fitCanvas(canvas);
     setBanner({ n: performance.now(), text: "Level 1" });
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    /** The light in the pipes hops when you hit a brick of its color, or all of it in a wave. Only a wide screen has room for them. */
+    const hop = (color: string | null, high: number) => {
+      const pipes = pipesRef.current;
+      if (!pipes || calm || worldRef.current!.clientWidth < fieldRef.current!.clientWidth * 1.25) return;
+      pipes.querySelectorAll<SVGGElement>(color ? `[data-hue="${color}"]` : "[data-hue]").forEach((el, i) => {
+        const up = Math.min(high, Number(el.dataset.free));
+        el.animate([{ transform: "none", easing: "cubic-bezier(0.2, 0.9, 0.4, 1)" }, { transform: `translateY(${-up}px)`, offset: 0.28, easing: "cubic-bezier(0.5, 0, 0.4, 1)" }, { transform: `translateY(${up * 0.18}px)`, offset: 0.72 }, { transform: "none" }], { duration: 640, delay: color ? 0 : i * 34 });
+      });
+    };
 
     const stopLoop = runLoop((dt, now) => {
       for (const e of sim.step(dt)) {
@@ -220,10 +266,12 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
             sfx.correct(Math.min(6, Math.floor(e.combo / 2)));
             levelScore += e.points;
             setCombo(e.combo);
+            hop(hue.a, 9 + Math.min(12, e.combo * 2));
           } else {
             shaken.set(b, now);
             fx.burst(cx, cy, 9, "#f4f7ff", { speed: 40, size: 1, gravity: 80, shape: 2 });
             sfx.hit(0);
+            hop(hue.a, 4);
           }
           setScore(sim.score);
         } else if (e.kind === "paddle") {
@@ -246,7 +294,7 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
         } else if (e.kind === "lost") {
           setLives(e.livesLeft);
           setCombo(0);
-          hurtFlash(fieldRef.current);
+          hurtFlash(worldRef.current);
           shake.add(0.6);
           sfx.thud();
         } else if (e.kind === "level") {
@@ -254,6 +302,7 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
           levelScore = 0;
           setScore(sim.score);
           sfx.solved();
+          hop(null, 26);
           for (let n = 0; n < 5; n++) fx.ring(W / 2, H * 0.42, 28, BRICKS[n]!.a, 40 + n * 18, 1.4);
           setBanner({ n: now, text: `Level ${e.level} clear`, sub: `+${e.bonus} bonus` });
           window.setTimeout(() => {
@@ -457,12 +506,27 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
         }}
         onPointerMove={steer}
       >
-        <div ref={fieldRef} className={`${k.stage} ${a.field} ${s.hall}`}>
+        <div ref={worldRef} className={`${k.stage} ${a.field} ${a.world} ${s.hall}`}>
           {[level - 1, level].map((n) => (
             <span key={n} className={s.sky} style={{ "--glow": SKIES[(n + SKIES.length - 1) % SKIES.length]!.tint, "--deep": SKIES[(n + SKIES.length - 1) % SKIES.length]!.hi } as React.CSSProperties} />
           ))}
           <span className={s.heat} style={{ opacity: Math.min(1, (mult - 1) / 4) }} />
-          <canvas ref={canvasRef} className={a.canvas} data-testid="ricochet-field" aria-label="Ricochet field. Move your finger or mouse left and right to move the paddle." />
+          <div ref={fieldRef} className={`${a.inner} ${s.tube}`}>
+            <svg ref={pipesRef} className={s.pipes} viewBox={`0 0 ${W} ${H}`} fill="none" strokeLinecap="round" aria-hidden>
+              <path d={PIPES.far} fill="#ffffff" opacity="0.13" />
+              <path d={PIPES.farShine} stroke="#ffffff" strokeWidth="0.9" opacity="0.24" />
+              <path d={PIPES.near} fill="#ffffff" opacity="0.2" />
+              {PIPES.lit.map((p) => (
+                <g key={p.x} data-hue={p.hue.a} data-free={p.free}>
+                  <rect x={p.x} y={p.y} width={p.w} height={H - p.y + 40} fill={p.hue.b} />
+                  <rect x={p.x} y={p.y} width={p.w * 0.55} height={H - p.y + 40} fill={p.hue.a} />
+                  <ellipse cx={p.x + p.w / 2} cy={p.y} rx={p.w / 2} ry="1.5" fill={`rgb(${p.hue.tint})`} />
+                </g>
+              ))}
+              <path d={PIPES.nearShine} stroke="#ffffff" strokeWidth="1.3" opacity="0.6" />
+            </svg>
+            <canvas ref={canvasRef} className={a.canvas} data-testid="ricochet-field" aria-label="Ricochet field. Move your finger or mouse left and right to move the paddle." />
+          </div>
           {banner && (
             <span key={banner.n} className={a.banner}>
               <b>{banner.text}</b>

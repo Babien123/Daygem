@@ -8,9 +8,11 @@ import { hurtFlash, runLoop, toWorld } from "@/games/kit/arcade-loop";
 import { Scene } from "@/games/kit/Scene";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
+import { Garden } from "./Garden";
 import { BounceSim, BR, DURATION, GEM_R, H, LIVES, MAX_LEN, MIN_LEN, PAD_LIFE, pilot, THORN_R, W } from "./logic";
 import { sfx } from "@/platform/sfx";
 import a from "@/games/kit/ArcadeField.module.css";
+import s from "./Bounce.module.css";
 
 /** Plain gems never use gold, so a gold gem always stands out. */
 const PLAIN = [HUES.pink, HUES.violet, HUES.ice, HUES.orange, HUES.orchid];
@@ -18,9 +20,17 @@ const GOLD = HUES.gold;
 
 const CHAIN_WORDS = ["", "", "Double", "Triple", "Quad"];
 
+/** The mushrooms round the field give a little when the ball bounces. */
+function bop(world: HTMLElement | null) {
+  if (!world || world.clientWidth < world.clientHeight || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  world.querySelectorAll("[data-bop]").forEach((el, i) =>
+    el.animate([{ transform: "none" }, { transform: "scale(1.07, 0.9)", offset: 0.25 }, { transform: "scale(0.97, 1.05)", offset: 0.6 }, { transform: "none" }], { duration: 420, delay: (i % 5) * 25, easing: "ease-out" }),
+  );
+}
+
 export function BounceGame({ seed, onFinish }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const fieldRef = useRef<HTMLDivElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
   const simRef = useRef<BounceSim | null>(null);
   const drawRef = useRef<{ x1: number; y1: number; x2: number; y2: number; id: number } | null>(null);
   const [score, setScore] = useState(0);
@@ -56,6 +66,7 @@ export function BounceGame({ seed, onFinish }: GameViewProps) {
             fx.burst(p.x1 + (p.x2 - p.x1) * t, p.y1 + (p.y2 - p.y1) * t, 3, [HUES.ice.a, "#d9f3ff", "#ffffff"], { speed: 40, shape: 1, gravity: 130, size: 1.1, decay: 1.2 });
           }
           shake.add(0.12);
+          bop(worldRef.current);
           sfx.pop();
         } else if (e.kind === "wall") {
           fx.burst(e.x, e.y, 6, ["#ffe9a6", GOLD.a], { speed: 24, size: 0.7 });
@@ -75,7 +86,7 @@ export function BounceGame({ seed, onFinish }: GameViewProps) {
           shake.add(0.7);
           red = 1;
           sfx.wrong();
-          hurtFlash(fieldRef.current);
+          hurtFlash(worldRef.current);
           setLives(sim.lives);
           trail.length = 0;
         } else if (e.kind === "respawn") {
@@ -107,12 +118,19 @@ export function BounceGame({ seed, onFinish }: GameViewProps) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(sx, 0, 0, sy, ox * sx, oy * sy);
 
-      // The void at the bottom.
-      const vg = ctx.createLinearGradient(0, H - 18, 0, H);
-      vg.addColorStop(0, "rgba(255,70,100,0)");
-      vg.addColorStop(1, `rgba(255,70,100,${0.5 + 0.12 * Math.sin(now / 500)})`);
-      ctx.fillStyle = vg;
-      ctx.fillRect(-4, H - 18, W + 8, 22);
+      // What you must not fall into: hot, and in solid colours (a red mist over the green would be brown).
+      const lava = (lift: number, slide: number, color: string) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(-4, H + 4);
+        for (let x = -4; x <= W + 4; x += 3) ctx.lineTo(x, H - lift + Math.sin(x / 8.5 + slide) * 0.9 + Math.sin(x / 3.9 - slide * 1.6) * 0.35);
+        ctx.lineTo(W + 4, H + 4);
+        ctx.fill();
+      };
+      glow(ctx, W / 2, H + 6, 46, "#ffb04a", 0.4 + 0.08 * Math.sin(now / 500));
+      lava(6.1, now / 800, "#ffc44d");
+      lava(5.1, now / 800, "#ff5a5f");
+      lava(2.7, 2 - now / 620, "#d8234f");
 
       for (const th of sim.thornsNow()) {
         const age = sim.t - th.t0;
@@ -269,49 +287,52 @@ export function BounceGame({ seed, onFinish }: GameViewProps) {
         lives={{ left: lives, total: LIVES }}
       />
       <div className={a.room}>
-        <div
-          ref={fieldRef}
-          className={`${k.stage} ${a.field}`}
-          onPointerDown={(e) => {
-            e.preventDefault();
-            try {
-              e.currentTarget.setPointerCapture(e.pointerId);
-            } catch {
-              /* synthetic events */
-            }
-            const p = world(e);
-            drawRef.current = { x1: p.x, y1: p.y, x2: p.x, y2: p.y, id: e.pointerId };
-          }}
-          onPointerMove={(e) => {
-            const d = drawRef.current;
-            if (!d || d.id !== e.pointerId) return;
-            const p = world(e);
-            d.x2 = p.x;
-            d.y2 = p.y;
-            // A long stroke commits as soon as it reaches full length, so fast swipes feel instant.
-            if (Math.hypot(d.x2 - d.x1, d.y2 - d.y1) >= MAX_LEN) {
+        <div ref={worldRef} className={`${k.stage} ${a.field} ${a.world} ${s.garden}`}>
+          <Garden side="left" />
+          <Garden side="right" />
+          <div
+            className={`${a.inner} ${s.board}`}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              } catch {
+                /* synthetic events */
+              }
+              const p = world(e);
+              drawRef.current = { x1: p.x, y1: p.y, x2: p.x, y2: p.y, id: e.pointerId };
+            }}
+            onPointerMove={(e) => {
+              const d = drawRef.current;
+              if (!d || d.id !== e.pointerId) return;
+              const p = world(e);
+              d.x2 = p.x;
+              d.y2 = p.y;
+              // A long stroke commits as soon as it reaches full length, so fast swipes feel instant.
+              if (Math.hypot(d.x2 - d.x1, d.y2 - d.y1) >= MAX_LEN) {
+                drawRef.current = null;
+                commit(d.x1, d.y1, d.x2, d.y2);
+              }
+            }}
+            onPointerUp={(e) => {
+              const d = drawRef.current;
+              if (!d || d.id !== e.pointerId) return;
               drawRef.current = null;
-              commit(d.x1, d.y1, d.x2, d.y2);
-            }
-          }}
-          onPointerUp={(e) => {
-            const d = drawRef.current;
-            if (!d || d.id !== e.pointerId) return;
-            drawRef.current = null;
-            const p = world(e);
-            commit(d.x1, d.y1, p.x, p.y);
-          }}
-          onPointerCancel={() => (drawRef.current = null)}
-        >
-          <Scene kind="hills" />
-          <canvas ref={canvasRef} className={a.canvas} data-testid="bounce-field" aria-label="Bounce. Draw short lines for the ball to bounce off and steer it into gems." />
-          {banner && (
-            <div key={banner.k} className={a.banner}>
-              <b>{banner.text}</b>
-              <small>{banner.sub}</small>
-            </div>
-          )}
-          {!started && !over && <span className={a.tapHint}>Swipe a line under the ball</span>}
+              const p = world(e);
+              commit(d.x1, d.y1, p.x, p.y);
+            }}
+            onPointerCancel={() => (drawRef.current = null)}
+          >
+            <Scene kind="hills" />
+            <canvas ref={canvasRef} className={a.canvas} data-testid="bounce-field" aria-label="Bounce. Draw short lines for the ball to bounce off and steer it into gems." />
+            {banner && (
+              <div key={banner.k} className={a.banner}>
+                <b>{banner.text}</b>
+                <small>{banner.sub}</small>
+              </div>
+            )}
+            {!started && !over && <span className={a.tapHint}>Swipe a line under the ball</span>}
+          </div>
         </div>
       </div>
       <p className={k.hint}>

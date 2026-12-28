@@ -16,7 +16,7 @@
 .disc { --a: var(--you-a); --b: var(--you-b); --lo: var(--you-lo); --t: var(--you-t); position: relative; display: block; width: 88%; height: 88%; border-radius: 50%; background: radial-gradient(75% 75% at 34% 24%, rgb(var(--t)), var(--a) 42%, var(--b) 96%); box-shadow: inset 0 -5px 8px -3px var(--lo), inset 0 2px 0 rgb(var(--t)); }
 .disc[data-side="ai"] { --a: var(--foe-a); --b: var(--foe-b); --lo: var(--foe-lo); --t: var(--foe-t); }
 /* the ring stamped into each disc */
-.disc::after { content: ""; position: absolute; inset: 21%; border-radius: 50%; border: 2.5px solid var(--b); box-shadow: 0 1.5px 0 rgb(var(--t)), inset 0 1.5px 0 var(--lo); opacity: 0.75; }
+.disc::after { content: ""; position: absolute; inset: 21%; border-radius: 50%; box-shadow: 0 1.5px 0 rgb(var(--t)), inset 0 0 0 2.5px var(--b), inset 0 4px 0 var(--lo); opacity: 0.75; }
 .disc[data-anim="drop"] { animation: fall calc(280ms + var(--fall) * 52ms) linear both; }
 @keyframes fall {
   0% { transform: translateY(calc(var(--fall) * -114% - 60%)); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }

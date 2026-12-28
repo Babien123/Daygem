@@ -10,6 +10,7 @@ import type { GameViewProps } from "@/platform/types";
 import { COLS, DIRS, type Dir, LanternSim, MAX_OIL, pilot, ROWS } from "./logic";
 import { sfx } from "@/platform/sfx";
 import a from "@/games/kit/ArcadeField.module.css";
+import { Cellar } from "./Cellar";
 import s from "./Lantern.module.css";
 
 const TAU = Math.PI * 2;
@@ -451,8 +452,13 @@ export function LanternGame({ seed, onFinish }: GameViewProps) {
         }}
         onPointerCancel={() => (drag.current = null)}
       >
-        <div className={`${k.stage} ${a.field} ${s.cellar}`}>
-          <canvas ref={canvasRef} className={a.canvas} data-testid="lantern-field" aria-label="Lantern. Walk the dark maze with arrow keys or swipes and find the stairs down before the oil runs out." />
+        <div className={`${k.stage} ${a.field} ${a.world} ${s.walls}`}>
+          <div className={`${a.inner} ${s.stones}`}>
+            <Cellar />
+          </div>
+          <div className={`${a.inner} ${s.cellar}`}>
+            <canvas ref={canvasRef} className={a.canvas} data-testid="lantern-field" aria-label="Lantern. Walk the dark maze with arrow keys or swipes and find the stairs down before the oil runs out." />
+          </div>
           {banner && (
             <div key={banner.k} className={a.banner}>
               <b>{banner.text}</b>
