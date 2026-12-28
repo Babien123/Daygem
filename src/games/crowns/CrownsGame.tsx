@@ -260,7 +260,7 @@ function Board({ p, result, last, onDone, onNext }: { p: Puzzle; result?: Solve;
         </div>
         {phase === "play" ? (
           <>
-            <Tools>
+            <Tools className={lk.roomy}>
               <Tool icon="clear" onClick={() => commit(Array<Mark>(n * n).fill(0))} disabled={marks.every((m) => m === 0)}>
                 Clear
               </Tool>

@@ -75,6 +75,33 @@ export function useSteady(over: boolean) {
   return ref;
 }
 
+/**
+ * How tightly a game has to be set to fit the window without scrolling: 0 as it is drawn, then a step at a time up to `most`.
+ * Put it on the game as data-tight and let the styles say what each step gives up. It is measured before the first picture,
+ * and again when the window changes or `also` does.
+ */
+export function useTight(most: number, also?: unknown) {
+  const [tight, setTight] = useState(0);
+  const [seen, setSeen] = useState(0);
+  useEffect(() => {
+    let wide = window.innerWidth;
+    let tall = window.innerHeight;
+    const again = () => {
+      if (window.innerWidth === wide && window.innerHeight === tall) return;
+      wide = window.innerWidth;
+      tall = window.innerHeight;
+      setTight(0);
+      setSeen((n) => n + 1);
+    };
+    window.addEventListener("resize", again);
+    return () => window.removeEventListener("resize", again);
+  }, []);
+  useLayoutEffect(() => {
+    if (tight < most && document.documentElement.scrollHeight > window.innerHeight) setTight(tight + 1);
+  }, [tight, most, seen, also]);
+  return tight;
+}
+
 /** True once `ms` have passed since mount (e.g. to offer "Give up"). */
 export function useAfter(ms: number) {
   const [on, setOn] = useState(false);
@@ -110,8 +137,8 @@ export function useElapsed() {
   return useCallback(() => Math.max(0, performance.now() - start.current), []);
 }
 
-/** The speed bonus running out, with the time on it. It ticks by itself, so the board beside it never redraws. `stoppedAt` = solved. */
-export function SpeedClock({ ms, elapsed, stoppedAt }: { ms: number; elapsed: () => number; stoppedAt?: number }) {
+/** The speed bonus running out, with the time on it. It ticks by itself, so the board beside it never redraws. `stoppedAt` = it is over, `lost` = given up: no bonus. */
+export function SpeedClock({ ms, elapsed, stoppedAt, lost }: { ms: number; elapsed: () => number; stoppedAt?: number; lost?: boolean }) {
   const [now, setNow] = useState(0);
   const done = stoppedAt !== undefined;
   useEffect(() => {
@@ -123,9 +150,10 @@ export function SpeedClock({ ms, elapsed, stoppedAt }: { ms: number; elapsed: ()
     <SpeedMeter
       ms={ms}
       frozen={done}
+      lost={lost}
       label={
         <>
-          <span className={k.meterWord}>Speed bonus </span>
+          <span className={k.meterWord}>{lost ? "Time" : "Speed bonus"} </span>
           {formatTime(stoppedAt ?? now)}
         </>
       }
@@ -133,10 +161,10 @@ export function SpeedClock({ ms, elapsed, stoppedAt }: { ms: number; elapsed: ()
   );
 }
 
-/** A thin bar that drains over the puzzle's par time: the speed bonus running out. Freezes when solved. */
-export function SpeedMeter({ ms, frozen, label = "Speed bonus" }: { ms: number; frozen: boolean; label?: ReactNode }) {
+/** A thin bar that drains over the puzzle's par time: the speed bonus running out. Freezes when solved, and empties when `lost`. */
+export function SpeedMeter({ ms, frozen, lost, label = "Speed bonus" }: { ms: number; frozen: boolean; lost?: boolean; label?: ReactNode }) {
   return (
-    <div className={k.meter} data-frozen={frozen || undefined}>
+    <div className={k.meter} data-frozen={frozen || undefined} data-lost={lost || undefined}>
       <span className={k.meterLabel}>{label}</span>
       <span className={k.meterTrack} aria-hidden>
         <span className={k.meterFill} style={{ animationDuration: `${ms}ms` }} />

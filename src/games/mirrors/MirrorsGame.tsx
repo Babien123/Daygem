@@ -281,7 +281,7 @@ function Puzzle({ b, round, rounds, total, wins, result, last, onDone, onNext }:
               </span>
             </span>
           </div>
-          <SpeedClock ms={parMs(b)} elapsed={elapsed} stoppedAt={result?.ms} />
+          <SpeedClock ms={parMs(b)} elapsed={elapsed} stoppedAt={result?.ms} lost={result && !result.solved} />
           {!done ? (
             <>
               <Tools>
