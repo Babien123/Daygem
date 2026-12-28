@@ -3,10 +3,12 @@
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { focusNoScroll, GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
 import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
-import { Glyph, GLYPH_HEX, SHAPE_LABEL } from "@/games/kit/memory-glyphs";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { SHAPE_LABEL } from "@/games/kit/memory-glyphs";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import k from "@/games/kit/Stage.module.css";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import { BigTitle, Toy } from "@/games/pairs/toys";
+import toys from "@/games/pairs/toys.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Board, CLEAN_BONUS, createBoards, type Item, type Move, MOVE_CSS, MOVE_LABEL, scoreTap, type Tap } from "./logic";
@@ -20,63 +22,84 @@ const TURN_GAP = 350;
 const TARGET: Record<Move, string> = { ...MOVE_CSS, flip: "perspective(1200px) rotateY(180deg)" };
 
 function MoveIcon({ move }: { move: Move }) {
-  const p = { fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
-      {move === "cw" && <path {...p} d="M5 12a7 7 0 1 1 2.05 4.95M5 12V7M5 12h5" transform="scale(-1 1) translate(-24 0)" />}
-      {move === "ccw" && <path {...p} d="M5 12a7 7 0 1 1 2.05 4.95M5 12V7M5 12h5" />}
-      {move === "half" && <path {...p} d="M4 12a8 8 0 0 1 16 0M20 12l-3-3M20 12l3-3" />}
-      {move === "flip" && <path {...p} d="M12 3v18M8 7l-5 5 5 5M16 7l5 5-5 5" />}
+    <svg viewBox="0 0 24 24" className={s.icon} aria-hidden>
+      {move === "cw" && <path d="M5 12a7 7 0 1 1 2.05 4.95M5 12V7M5 12h5" transform="scale(-1 1) translate(-24 0)" />}
+      {move === "ccw" && <path d="M5 12a7 7 0 1 1 2.05 4.95M5 12V7M5 12h5" />}
+      {move === "half" && <path d="M4 12a8 8 0 0 1 16 0M20 12l-3-3M20 12l3-3" />}
+      {move === "flip" && <path d="M12 3v18M8 7l-5 5 5 5M16 7l5 5-5 5" />}
     </svg>
   );
 }
 
-function Tiles({
-  board,
-  cells,
-  corner,
-  face,
-  state,
-  onTap,
-  active,
-}: {
+/** The pink corner: the one thing on the board that tells which way up it is. */
+function Corner({ className, v, h }: { className?: string; v?: "top" | "bottom"; h?: "left" | "right" }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} data-v={v} data-h={h} aria-hidden>
+      <path d="M4 20 V13 Q4 4 13 4 H20" fill="none" stroke="#ff5cb6" strokeWidth="5.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Arrows round the board that sweep along with the move. */
+function Sweep({ move }: { move: Move }) {
+  return (
+    <div className={s.sweep} aria-hidden>
+      <svg viewBox="-100 -100 200 200" data-move={move} style={{ animationDuration: `${TURN_MS}ms` }}>
+        {move === "flip" ? (
+          <>
+            <path d="M0 -96 V96" strokeDasharray="1 9" />
+            <path className={s.left} d="M-78 -14 L-92 0 L-78 14 M-92 0 H-66" />
+            <path className={s.right} d="M78 -14 L92 0 L78 14 M92 0 H66" />
+          </>
+        ) : (
+          <g transform={move === "ccw" ? "scale(-1 1)" : undefined}>
+            {[0, 180].map((a) => (
+              <path key={a} transform={`rotate(${a})`} d="M-36 -86 A93 93 0 0 1 82 -44 M85 -62 L82 -44 L65 -50" />
+            ))}
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+interface TilesProps {
   board: Board;
   cells: (Item | null)[];
-  corner: number;
   face: (cell: number) => boolean;
   state?: (cell: number) => string | undefined;
   onTap?: (cell: number) => void;
   active: boolean;
-}) {
+  /** Turn over one after the other instead of all at once. */
+  wave?: boolean;
+}
+
+function Tiles({ board, cells, face, state, onTap, active, wave }: TilesProps) {
   const n = board.size;
-  const cr = Math.floor(corner / n);
-  const cc = corner % n;
   return (
     <div className={s.grid} style={{ "--n": n } as CSSProperties}>
-      <span className={s.corner} data-v={cr === 0 ? "top" : "bottom"} data-h={cc === 0 ? "left" : "right"} aria-hidden />
-      {cells.map((it, c) => {
-        const up = face(c);
-        return (
-          <button
-            key={c}
-            type="button"
-            className={s.tile}
-            data-up={up ? true : undefined}
-            data-state={state?.(c)}
-            data-cell={c}
-            data-testid="spin-tile"
-            disabled={!active}
-            tabIndex={active ? 0 : -1}
-            onClick={() => onTap?.(c)}
-            aria-label={active ? `Tile ${Math.floor(c / n) + 1}, ${(c % n) + 1}` : undefined}
-          >
-            <span className={s.back} aria-hidden />
-            <span className={s.front} aria-hidden>
-              {it && <Glyph shape={it.shape} colour={GLYPH_HEX[it.colour]} size="64%" />}
-            </span>
-          </button>
-        );
-      })}
+      {cells.map((it, c) => (
+        <button
+          key={c}
+          type="button"
+          className={s.tile}
+          data-up={face(c) ? true : undefined}
+          data-state={state?.(c)}
+          data-cell={c}
+          data-testid="spin-tile"
+          disabled={!active}
+          tabIndex={active ? 0 : -1}
+          onClick={() => onTap?.(c)}
+          aria-label={active ? `Tile ${Math.floor(c / n) + 1}, ${(c % n) + 1}` : undefined}
+          style={{ "--d": wave ? `${(Math.floor(c / n) + (c % n)) * 30}ms` : "0ms" } as CSSProperties}
+        >
+          <span className={s.back} aria-hidden />
+          <span className={`${toys.cream} ${s.front}`} aria-hidden>
+            {it && <Toy shape={it.shape} colour={it.colour} className={s.toy} />}
+          </span>
+        </button>
+      ))}
     </div>
   );
 }
@@ -150,7 +173,7 @@ export function SpinGame({ seed, onFinish }: GameViewProps) {
         if (boardTaps.every((t) => t.right)) {
           setBonus((b) => b + CLEAN_BONUS);
           sfx.solved();
-          burst({ x: 50, y: 45, tone: "great", label: `All found +${CLEAN_BONUS}`, sparks: 16, spread: 90 });
+          burst({ x: 50, y: 50, tone: "great", sparks: 18, spread: 170 });
         }
         setPhase("done");
       };
@@ -202,21 +225,14 @@ export function SpinGame({ seed, onFinish }: GameViewProps) {
   const target = board.cells[ask]!;
   const after = phase === "ask" || phase === "feedback" || phase === "done";
 
+  const clean = boardTaps.every((x) => x.right);
+
   let prompt: ReactNode = "Remember the board";
-  if (phase === "intro") prompt = `${board.cells.filter(Boolean).length} symbols · ${board.moves.length === 1 ? "one move" : `${board.moves.length} moves`}`;
+  if (phase === "intro") prompt = `Board ${bi + 1}`;
   else if (phase === "hide") prompt = "Face down…";
   else if (phase === "turn") prompt = "Follow the board";
-  else if (phase === "ask") prompt = `Find ${ai + 1} of ${board.asks.length}`;
-  else if (phase === "feedback" && last)
-    prompt = last.right ? (
-      <PointsLine points={last.points} parts={["100 found"]} multiplier={last.multiplier} />
-    ) : (
-      <span className={s.bad}>
-        <MissSound />
-        It was here
-      </span>
-    );
-  else if (phase === "done") prompt = boardTaps.every((t) => t.right) ? <span className={s.good}>All found +{CLEAN_BONUS}</span> : "Here's where they went";
+  else if (phase === "ask" || phase === "feedback") prompt = `Find ${ai + 1} of ${board.asks.length}`;
+  else if (phase === "done") prompt = clean ? <span className={s.won}>All found +{CLEAN_BONUS}</span> : "Here's where they went";
 
   // Which tiles are face up after the moves: the ones already found or shown, all of them at the end.
   const shownAfter = new Set<number>();
@@ -230,88 +246,112 @@ export function SpinGame({ seed, onFinish }: GameViewProps) {
     return undefined;
   };
 
-  // The board while it turns: each move wraps the last, so the moves play one after another.
-  let turning: ReactNode = (
-    <Tiles board={board} cells={board.cells} corner={0} face={() => phase === "show"} active={false} />
-  );
-  if (phase === "turn") {
-    board.moves.forEach((m, i) => {
-      if (i > mi) return;
-      turning = (
-        <div className={s.mover} data-active={i === mi || undefined} style={{ "--to": TARGET[m], animationDuration: `${TURN_MS}ms` } as CSSProperties}>
-          {turning}
-        </div>
-      );
-    });
-  }
+  // While it turns, each move wraps the last, so they play one after another. The key makes every new move start.
+  const turned = (content: ReactNode) =>
+    phase !== "turn"
+      ? content
+      : board.moves.slice(0, mi + 1).reduce<ReactNode>(
+          (inner, m, i) => (
+            <div key={i} className={s.mover} data-active={i === mi || undefined} style={{ "--to": TARGET[m], animationDuration: `${TURN_MS}ms` } as CSSProperties}>
+              {inner}
+            </div>
+          ),
+          content,
+        );
+  const corner = after ? board.map[0]! : 0;
+  const symbols = board.cells.filter(Boolean).length;
 
   return (
     <div className={s.game} ref={rootRef} data-testid="spin" data-phase={phase} data-board={bi} data-target={phase === "ask" ? board.map[ask] : undefined} data-before={phase === "ask" ? ask : undefined}>
       <GameHud round={bi + 1} rounds={boards.length} label="Board" prompt={prompt} score={score} timer={phase === "show" ? { key: `s${bi}`, ms: board.showMs, tone: "accent" } : null} />
-      <div className={`${k.stage} ${s.stage}`}>
-        {phase === "intro" ? (
-          <div className={s.card} key={`i${bi}`}>
-            <span className={s.eyebrow}>Board {bi + 1}</span>
-            <span className={s.big}>{board.cells.filter(Boolean).length} symbols</span>
-            <span className={s.sub}>{board.moves.length === 1 ? "Then one move" : `Then ${board.moves.length} moves in a row`}</span>
-          </div>
-        ) : (
-          <div className={s.boardWrap} key={`b${bi}`}>
-            <div className={s.board} data-size={n}>
-              {after ? (
-                <Tiles
-                  board={board}
-                  cells={board.after}
-                  corner={board.map[0]!}
-                  face={(c) => phase === "done" || shownAfter.has(c)}
-                  state={afterState}
-                  onTap={tap}
-                  active={phase === "ask"}
-                />
-              ) : (
-                turning
-              )}
-              <Bursts bursts={bursts} />
+      <div className={k.duo}>
+        <div className={k.fit}>
+          <div className={s.arena}>
+            {phase === "turn" && <Sweep key={mi} move={board.moves[mi]!} />}
+            {/*
+             * The board is four layers that turn together. Two of them lie a little lower on the screen, so the
+             * board and its tiles keep their thick edge at the bottom however far they have turned.
+             */}
+            <div className={s.lift} key={`b${bi}`} data-phase={phase} data-up={phase === "turn" || undefined}>
+              <div className={s.layer} data-l="foot">{turned(<div className={s.slab} />)}</div>
+              <div className={s.layer} data-l="slab">
+                {turned(
+                  <div className={s.slab}>
+                    <Corner className={s.corner} v={corner < n ? "top" : "bottom"} h={corner % n === 0 ? "left" : "right"} />
+                  </div>,
+                )}
+              </div>
+              <div className={s.layer} data-l="edge">
+                {turned(
+                  <div className={s.grid} style={{ "--n": n } as CSSProperties}>
+                    {board.cells.map((_, c) => (
+                      <span key={c} className={s.edge} />
+                    ))}
+                  </div>,
+                )}
+              </div>
+              <div className={s.layer} data-l="face">
+                {after ? (
+                  <Tiles board={board} cells={board.after} face={(c) => phase === "done" || shownAfter.has(c)} state={afterState} onTap={tap} active={phase === "ask"} wave={phase === "done"} />
+                ) : (
+                  turned(<Tiles board={board} cells={board.cells} face={() => phase === "show"} active={false} wave />)
+                )}
+              </div>
             </div>
+            {phase === "intro" && (
+              <BigTitle key={`i${bi}`} ms={1100} sub={board.moves.length === 1 ? "Then one move" : `Then ${board.moves.length} moves in a row`}>
+                {symbols} symbols
+              </BigTitle>
+            )}
+            <Bursts bursts={bursts} />
           </div>
-        )}
-      </div>
+        </div>
 
-      <div className={s.panel}>
-        {phase === "turn" && (
-          <div className={s.moves}>
-            {board.moves.map((m, i) => (
-              <span key={i} className={s.move} data-on={i === mi || undefined} data-past={i < mi || undefined}>
-                <MoveIcon move={m} />
-                {MOVE_LABEL[m]}
-              </span>
-            ))}
-          </div>
-        )}
-        {(phase === "ask" || phase === "feedback") && (
-          <div className={s.find} key={`f${bi}-${ai}`}>
-            <span className={s.findGlyph}>
-              <Glyph shape={target.shape} colour={GLYPH_HEX[target.colour]} size={40} />
-            </span>
-            <span className={s.findText}>
-              Where is the <b>{SHAPE_LABEL[target.shape]}</b> now?
-            </span>
-            <span className={s.pips} aria-hidden>
-              {board.asks.map((_, i) => (
-                <span key={i} data-state={i < boardTaps.length ? (boardTaps[i]!.right ? "right" : "wrong") : i === ai ? "now" : undefined} />
+        <div className={s.side}>
+          {phase === "turn" ? (
+            <div className={s.moves}>
+              {board.moves.map((m, i) => (
+                <span key={i} className={s.move} data-on={i === mi || undefined} data-past={i < mi || undefined}>
+                  <MoveIcon move={m} />
+                  {MOVE_LABEL[m]}
+                </span>
               ))}
-            </span>
-          </div>
-        )}
-        {phase === "done" && (
-          <div className={s.after}>
-            <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
-            <button type="button" className={k.next} onClick={next} ref={focusNoScroll} data-testid="spin-next">
-              {bi + 1 < boards.length ? "Next board" : "See results"} →
-            </button>
-          </div>
-        )}
-        {(phase === "show" || phase === "hide" || phase === "intro") && <p className={s.hint}>The purple corner turns with the board.</p>}
+            </div>
+          ) : phase === "ask" || phase === "feedback" ? (
+            <>
+              <div className={s.find} key={`f${bi}-${ai}`}>
+                <span className={`${toys.cream} ${s.findCard}`}>
+                  <Toy shape={target.shape} colour={target.colour} className={s.toy} />
+                </span>
+                <span className={s.findText}>
+                  <span>
+                    Where is the <b>{SHAPE_LABEL[target.shape]}</b> now?
+                  </span>
+                  <span className={s.pips} aria-hidden>
+                    {board.asks.map((_, i) => (
+                      <span key={i} data-state={i < boardTaps.length ? (boardTaps[i]!.right ? "right" : "wrong") : i === ai ? "now" : undefined} />
+                    ))}
+                  </span>
+                </span>
+              </div>
+              <div className={k.foot}>
+                {phase === "feedback" && last && (last.right ? <PointsLine points={last.points} parts={["100 found"]} multiplier={last.multiplier} /> : <Miss>It was here</Miss>)}
+              </div>
+            </>
+          ) : phase === "done" ? (
+            <>
+              <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll} data-testid="spin-next">
+                {bi + 1 < boards.length ? "Next board" : "See results"} →
+              </button>
+            </>
+          ) : (
+            <p className={`${k.hint} ${s.tip}`}>
+              <Corner className={s.tipCorner} />
+              The pink corner turns with the board.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
