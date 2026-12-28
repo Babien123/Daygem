@@ -6,6 +6,7 @@
 const HUES = {
   gold: { flat: "#ffc736", shade: "#e25f04", shine: "#fff3bf" },
   ivory: { flat: "#fffaf1", shade: "#a87a5e", shine: "#ffffff" },
+  silver: { flat: "#f6f7ff", shade: "#5f63bd", shine: "#ffffff" },
   violet: { flat: "#ad8aff", shade: "#4a18c0", shine: "#f1e8ff" },
   teal: { flat: "#4fe3da", shade: "#046f80", shine: "#e6fffd" },
   ruby: { flat: "#ff6b86", shade: "#a50630", shine: "#ffe6eb" },

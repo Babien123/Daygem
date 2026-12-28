@@ -147,14 +147,14 @@ export function Aside({ goal, hint, action, result, next }: {
   hint?: ReactNode;
   /** a button to press instead of the hint, such as Lock in */
   action?: ReactNode;
-  result?: { tier: Tier; detail: string } | null;
+  result?: { tier: Tier; label?: string; detail: string } | null;
   next?: { text: string; onClick: () => void; testId?: string } | null;
 }) {
   return (
     <div className={ui.side}>
       {goal && <div className={ui.goal}>{goal}</div>}
       <div className={ui.after}>
-        {result && <EstimationVerdict tier={result.tier} detail={result.detail} />}
+        {result && <EstimationVerdict {...result} />}
         {next && (
           <button type="button" className={k.next} onClick={next.onClick} ref={focusNoScroll} data-testid={next.testId}>
             {next.text} →

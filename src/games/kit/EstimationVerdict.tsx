@@ -11,7 +11,7 @@ const RAYS = 12;
  * How close it was: the tier word ("Bullseye", "Great", "Close"...) and the error ("2% short"), on a tile in its
  * colour. Bullseyes and greats throw sparks. It stands beside the board (<Aside> puts it there), never over the answer.
  */
-export function EstimationVerdict({ tier, detail }: { tier: Tier; detail: string; place?: string }) {
+export function EstimationVerdict({ tier, label = TIER_LABEL[tier], detail }: { tier: Tier; /** a word of the game's own, such as "Dead on!" */ label?: string; detail: string }) {
   useEffect(() => {
     if (tier === "perfect") sfx.sparkle();
   }, [tier]);
@@ -24,7 +24,7 @@ export function EstimationVerdict({ tier, detail }: { tier: Tier; detail: string
           ))}
         </span>
       )}
-      <span className={s.tier}>{TIER_LABEL[tier]}</span>
+      <span className={s.tier}>{label}</span>
       <span className={s.detail}>{detail}</span>
     </div>
   );
