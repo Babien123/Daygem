@@ -51,7 +51,8 @@
 .marble[data-held]::after { box-shadow: inset 0 0 0 3.5px #ffcb3a, 0 0 14px 2px #ff9d1c; animation: hold 900ms 380ms ease-in-out infinite both; }
 @keyframes hold { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); } }
 
-.stone { position: relative; width: 82%; height: 82%; overflow: visible; }
+/* Phones that force dark pages repaint a drawing that fits in 64 x 64 px as if it were an icon. The empty space above and below makes these too tall for that. */
+.stone { position: relative; width: 82%; height: 82%; overflow: visible; box-sizing: content-box; padding-block: 33px; margin-block: -33px; }
 .stoneLo { fill: var(--room-lo); opacity: 0.5; }
 .stoneMid { fill: var(--room-hi); }
 .stoneHi { fill: var(--room-a); }
