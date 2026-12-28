@@ -43,7 +43,7 @@ export function Compass({ turn, truth, good, svgRef, ...rest }: { turn: number |
     <svg {...rest} ref={svgRef} viewBox="0 0 240 240" className={s.dial}>
       <defs>
         <linearGradient id={`${id}r`} x1="0.2" y1="0" x2="0.75" y2="1">
-          <stop offset="0" stopColor="#ffe48a" />
+          <stop offset="0" stopColor="#ffcb40" />
           <stop offset="0.45" stopColor="#f6ae22" />
           <stop offset="1" stopColor="#b8640a" />
         </linearGradient>

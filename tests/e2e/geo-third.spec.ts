@@ -33,6 +33,7 @@ test("Antipode: tap the far side of the globe for six cities", async ({ page, is
     await expect(page.getByTestId("round")).toHaveText(new RegExp(`^${r} /`));
     const [x, y] = (await page.getByTestId("antipode-map").getAttribute("data-anti"))!.split(",").map(Number);
     if (r === 1) await shot(page, "antipode-ask", isMobile);
+    else if (isMobile) await page.waitForTimeout(700); // the map glides back to the whole world
     let p = await toScreen(page, "antipode-map", x!, y!);
     await page.mouse.click(p.x, p.y);
     if (isMobile) {
@@ -123,7 +124,7 @@ test("Flipped: real or mirrored, twelve shapes; a wrong call shows the truth", a
     if (r === 6) await shot(page, "flipped-ask", isMobile);
     const right = r !== 2;
     await page.getByRole("button", { name: (mirrored === right) ? /Mirrored$/ : /Real$/ }).click();
-    await expect(page.getByText(right ? /^\+\d+ · it was/ : /^Wrong call/)).toBeVisible();
+    await expect(page.getByText(right ? /^it was (mirrored|the real shape)/ : /^Wrong call/)).toBeVisible();
     if (r === 2) await shot(page, "flipped-wrong", isMobile);
   }
   await expect(page.getByTestId("final-score")).toBeVisible({ timeout: 8000 });

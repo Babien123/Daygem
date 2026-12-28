@@ -155,8 +155,8 @@ function Island() {
     <svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden>
       <defs>
         <linearGradient id="island-beach" x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0" stopColor="#ffeab0" />
-          <stop offset="1" stopColor="#f5b75c" />
+          <stop offset="0" stopColor="#f0a848" stopOpacity="0" />
+          <stop offset="1" stopColor="#f0a848" stopOpacity="0.8" />
         </linearGradient>
         <linearGradient id="island-ground" x1="0" y1="0" x2="0.3" y2="1">
           <stop offset="0" stopColor="#f29a4e" />
@@ -168,6 +168,7 @@ function Island() {
       </defs>
       <path d={outer} className={s.shallow} />
       <path d={outer} className={s.beachSide} transform="translate(0 9)" />
+      <path d={outer} fill="#ffe2a4" />
       <path d={outer} fill="url(#island-beach)" className={s.beach} />
       <path d={inner} className={s.groundSide} transform="translate(0 8)" />
       <path d={inner} fill="url(#island-ground)" className={s.ground} />

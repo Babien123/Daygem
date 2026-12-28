@@ -7,7 +7,7 @@
 /* The mirror: a beam down the middle. It flashes when the shape turns over in it. */
 .beam {
   position: absolute; left: 50%; top: 0; bottom: 0; width: 120px; translate: -50% 0; z-index: -1; pointer-events: none; opacity: 0.8;
-  background: linear-gradient(90deg, transparent 49.2%, #cfc9ff 49.2% 50.8%, transparent 50.8%), linear-gradient(90deg, transparent, rgba(190, 180, 255, 0.45), transparent);
+  background: linear-gradient(90deg, transparent 49.2%, #b8b0ff 49.2% 50.8%, transparent 50.8%), linear-gradient(90deg, transparent, rgba(190, 180, 255, 0.45), transparent);
 }
 .stage:not([data-state="ask"]) .beam { animation: flash 640ms var(--ease-out); }
 @keyframes flash { 35% { opacity: 1; transform: scaleX(2.6); } }

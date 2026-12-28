@@ -185,7 +185,7 @@ function Clock({ night, known }: { night: boolean; known: boolean }) {
     ? ["#ffb469", "#de5a12", "#782a06", "#c4500c", "#8e3006", "#ffc58c", "#fff", "#fff"]
     : night
       ? ["#a9b4ff", "#5a55ee", "#2a2292", "#5046e2", "#33289e", "#c9ccff", "#fff", "#ffd257"]
-      : ["#ffdf7a", "#ee9412", "#7e3c04", "#fff4d8", "#ffe0a6", "#8c4a12", "#4a2aa8", "#f0542a"];
+      : ["#ffcb40", "#ee9412", "#7e3c04", "#fff1d2", "#ffc46a", "#8c4a12", "#4a2aa8", "#f0542a"];
   return (
     <svg viewBox="-84 -84 168 176" className={s.clock} aria-hidden>
       <defs>
@@ -194,14 +194,15 @@ function Clock({ night, known }: { night: boolean; known: boolean }) {
           <stop offset="1" stopColor={rimB} />
         </linearGradient>
         <linearGradient id={`${id}f`} x1="0.2" y1="0" x2="0.6" y2="1">
-          <stop offset="0" stopColor={faceA} />
-          <stop offset="1" stopColor={faceB} />
+          <stop offset="0" stopColor={faceB} stopOpacity="0" />
+          <stop offset="1" stopColor={faceB} stopOpacity={night || !known ? 1 : 0.65} />
         </linearGradient>
       </defs>
       <circle cy="8" r="82" fill={rimLo} />
       <circle r="82" fill={`url(#${id}r)`} />
       <circle r="80.6" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.6" />
       <circle r="68" fill={rimLo} />
+      <circle cy="1.6" r="66.4" fill={faceA} />
       <circle cy="1.6" r="66.4" fill={`url(#${id}f)`} />
       {Array.from({ length: 12 }, (_, n) =>
         n % 3 ? <line key={n} y1="-60" y2="-54" stroke={mark} strokeWidth="3" strokeLinecap="round" transform={`rotate(${n * 30})`} /> : null,

@@ -1,14 +1,17 @@
 import { useId } from "react";
 
-/** The sun and the moon from the covers, 48 x 48. For "day" and "night" on a button or in the sky. */
+/**
+ * The sun and the moon from the covers, 48 x 48. For "day" and "night" on a button or in the sky. Light parts are flat
+ * fills shaded with a darker gradient on top: phones with a forced dark theme turn light gradients black.
+ */
 export function Sun({ className }: { className?: string }) {
   const id = useId();
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0" stopColor="#ffe680" />
-          <stop offset="1" stopColor="#ffae1a" />
+          <stop offset="0" stopColor="#ffcf3c" />
+          <stop offset="1" stopColor="#ff9a16" />
         </linearGradient>
       </defs>
       {Array.from({ length: 10 }, (_, i) => (
@@ -27,11 +30,12 @@ export function Moon({ className, stars = true }: { className?: string; stars?: 
     <svg viewBox="0 0 48 48" className={className} aria-hidden>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0" stopColor="#fffbe6" />
-          <stop offset="1" stopColor="#ffd984" />
+          <stop offset="0" stopColor="#ffc860" stopOpacity="0" />
+          <stop offset="1" stopColor="#ffc860" stopOpacity="0.85" />
         </linearGradient>
       </defs>
       <path d="M39 32.6A17 17 0 1 1 22.6 8.4 13.6 13.6 0 0 0 39 32.6Z" fill="#a878e8" transform="translate(0 1.8)" />
+      <path d="M39 32.6A17 17 0 1 1 22.6 8.4 13.6 13.6 0 0 0 39 32.6Z" fill="#fff6d6" />
       <path d="M39 32.6A17 17 0 1 1 22.6 8.4 13.6 13.6 0 0 0 39 32.6Z" fill={`url(#${id})`} />
       {stars && (
         <>

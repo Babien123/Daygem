@@ -49,7 +49,7 @@ const DayWorld = memo(function DayWorld({ u }: { u: number }) {
     <svg viewBox={VIEW} className={s.layer} role="img" aria-label="World map with the night side shaded">
       <defs>
         <linearGradient id={`${id}r`} x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0" stopColor="#ffe28a" />
+          <stop offset="0" stopColor="#ffcb40" />
           <stop offset="1" stopColor="#f09a16" />
         </linearGradient>
         <radialGradient id={`${id}s`} cx="0.5" cy="0.3" r="0.8">

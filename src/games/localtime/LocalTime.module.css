@@ -15,11 +15,11 @@
 
 /* Its --room colours paint the houses, --hero-a the lit windows. */
 .win[data-sky="day"] { --sky: #1c74dc, #2f98ec 48%, #63bfe8; --sky-lo: #0e3f94; --rim: 170, 220, 255; --room: #2f7fd8; --room-lo: #1e5cb8; --hero-a: #9ad4ff; }
-.win[data-sky="dawn"] { --sky: #6a46dc, #d8559c 52%, #f79a50; --sky-lo: #4c1f7e; --rim: 255, 196, 170; --room: #a83f8c; --room-lo: #6c2a80; --hero-a: #ffd05c; }
-.win[data-sky="dusk"] { --sky: #4338d2, #b43f9e 50%, #f07a44; --sky-lo: #351a80; --rim: 255, 178, 190; --room: #8a3398; --room-lo: #54227e; --hero-a: #ffd05c; }
+.win[data-sky="dawn"] { --sky: #6a46dc, #d8559c 52%, #f79a50; --sky-lo: #4c1f7e; --rim: 255, 196, 170; --room: #a83f8c; --room-lo: #6c2a80; --hero-a: #ffcb3a; }
+.win[data-sky="dusk"] { --sky: #4338d2, #b43f9e 50%, #f07a44; --sky-lo: #351a80; --rim: 255, 178, 190; --room: #8a3398; --room-lo: #54227e; --hero-a: #ffcb3a; }
 .win[data-sky="night"] { --sky: #2f27b4, #4a3ad8 58%, #7350e2; --sky-lo: #1e187c; --rim: 176, 180, 255; --room: #382bb4; --room-lo: #261d8e; --hero-a: #ffcb45; }
 .sky { position: absolute; inset: 0; z-index: -2; background: linear-gradient(180deg, var(--sky)); }
-.stars { position: absolute; inset: 0; opacity: 0; background-image: radial-gradient(circle, #cfd2ff 0 1.2px, transparent 1.8px), radial-gradient(circle, #a9aef8 0 0.9px, transparent 1.5px), radial-gradient(circle, #cfd2ff 0 0.8px, transparent 1.3px); background-size: 74px 82px, 53px 61px, 97px 43px; background-position: 12px 18px, 40px 6px, 70px 30px; mask-image: linear-gradient(#000 40%, transparent 78%); }
+.stars { position: absolute; inset: 0; opacity: 0; background-image: radial-gradient(circle, #b4b8ff 0 1.2px, transparent 1.8px), radial-gradient(circle, #a9aef8 0 0.9px, transparent 1.5px), radial-gradient(circle, #b4b8ff 0 0.8px, transparent 1.3px); background-size: 74px 82px, 53px 61px, 97px 43px; background-position: 12px 18px, 40px 6px, 70px 30px; mask-image: linear-gradient(#000 40%, transparent 78%); }
 .win[data-sky="night"] .stars { opacity: 1; }
 .win .town { height: 52%; min-height: 0; }
 
@@ -48,7 +48,7 @@
   position: absolute; left: 50%; bottom: 13px; z-index: 2; translate: -50% 0; display: grid; place-items: center; min-width: 52px; height: 36px; padding: 0 10px; border-radius: 13px; white-space: nowrap;
   background: var(--board); box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.6), inset 0 2px 0 rgba(var(--room-tint), 0.9), 0 4px 0 var(--room-lo), 0 0 0 4px var(--room-lo); font-family: var(--font-display); font-size: 16px; font-weight: 850; font-variant-numeric: tabular-nums;
 }
-.diff[data-on] { background: var(--go); box-shadow: inset 0 2px 0 #ffdf8a, 0 4px 0 #96300a, 0 0 0 4px var(--room-lo); text-shadow: 0 1px 2px rgba(96, 24, 0, 0.8); animation: pop 460ms cubic-bezier(0.34, 1.7, 0.6, 1) 240ms both; }
+.diff[data-on] { background: var(--go); box-shadow: inset 0 2px 0 #ffc659, 0 4px 0 #96300a, 0 0 0 4px var(--room-lo); text-shadow: 0 1px 2px rgba(96, 24, 0, 0.8); animation: pop 460ms cubic-bezier(0.34, 1.7, 0.6, 1) 240ms both; }
 @keyframes pop { from { transform: scale(0.3); opacity: 0; } }
 
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 12px; }

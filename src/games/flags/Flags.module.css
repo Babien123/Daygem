@@ -12,7 +12,7 @@
 }
 .pole::before {
   content: ""; position: absolute; left: 50%; top: calc(var(--pole) * -1.3); width: calc(var(--pole) * 1.9); aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, #ffd763, #f7a419 48%, #a04c04); box-shadow: 0 3px 0 #7c3802;
+  background: radial-gradient(circle at 34% 28%, #ffcb3a, #f7a419 48%, #a04c04); box-shadow: 0 3px 0 #7c3802;
 }
 /* The rings that hold the cloth. */
 .pole::after { content: ""; position: absolute; left: -3px; right: -4px; top: calc(5cqh + 2px); height: 7px; border-radius: 4px; background: linear-gradient(90deg, #ffc93e, #b45c08); box-shadow: 0 2px 0 #7c3802; }
