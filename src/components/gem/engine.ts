@@ -30,10 +30,21 @@ export const STONES: Record<GemId, { tint: string; deep: string; disp: number; s
   diamond: { tint: "#ffffff", deep: "#0a0a12", disp: 1.6, silk: 0.35 },
 };
 
+/** Shade, body and light of each stone on coloured pages; the same three as in scripts/gems/lit-stills.mjs. */
+const LIT: Record<GemId, [string, string, string]> = {
+  quartz: ["#8a84b4", "#cfcbe6", "#f6f4ff"],
+  topaz: ["#b4500a", "#ff9a1f", "#ffdf8a"],
+  amethyst: ["#5a1cc0", "#a855ff", "#e6c4ff"],
+  emerald: ["#04704a", "#18c981", "#a8ffd6"],
+  sapphire: ["#1230b4", "#3f7bff", "#b4d4ff"],
+  ruby: ["#9c0632", "#ff3560", "#ffb3c0"],
+  diamond: ["#5aa2d8", "#b4e6ff", "#f2fcff"],
+};
+
 const vert = /* glsl */ `varying vec3 vL;void main(){vL=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 
 const frag = /* glsl */ `
-uniform samplerCube env;uniform vec3 tint;uniform vec3 deep;uniform float disp,flash,bright,ghost,silk,seed,seam,frost;uniform vec2 seamA;uniform vec3 camL;uniform mat3 rotW;
+uniform samplerCube env;uniform vec3 tint;uniform vec3 deep;uniform float disp,flash,bright,ghost,silk,seed,seam,frost,lit;uniform vec3 shade,mid,light;uniform vec2 seamA;uniform vec3 camL;uniform mat3 rotW;
 varying vec3 vL;
 const float STEP=6.2831853/32.;
 vec3 pav(float phi){float q=(floor(phi/STEP)+.5)*STEP;return normalize(vec3(cos(q)*.88,-.78,sin(q)*.88));}
@@ -92,6 +103,12 @@ void main(){
   float pa=atan(vL.z,vL.x),pr=length(vL.xz);
   float sd=min(abs(sin(pa-seamA.x)),abs(sin(pa-seamA.y)))*pr;
   col+=mix(tint,vec3(1.),.4)*seam*(exp(-sd*26.)*.55+exp(-sd*7.)*.07);
+  // On a coloured page: the stone's light and shade, painted from a deep tone of its colour up to white.
+  if(lit>.5){
+    float v=pow(max(dot(col,vec3(.3333)),0.),.4545);
+    float t=pow(clamp((v-.3)/.8,0.,1.),.62);
+    col=t<.4?mix(shade,mid,t/.4):t<.74?mix(mid,light,(t-.4)/.34):mix(light,vec3(1.),(t-.74)/.26);
+  }
   gl_FragColor=vec4(col,1.);
 }`;
 
@@ -115,6 +132,8 @@ export interface ForgeOptions {
   /** Transparent background (for still images). */
   transparent?: boolean;
   background?: string;
+  /** The bright stone, for a coloured page that shows through behind it. For whole stones (3 shards). */
+  lit?: boolean;
   /** Gentle continuous spin. Off for still images. */
   spin?: boolean;
   /** Turn of the gem for stills, radians. */
@@ -220,13 +239,17 @@ function brilliantShards(): THREE.BufferGeometry[] {
 }
 
 export function createForge(o: ForgeOptions): Forge {
-  const stone = STONES[o.gem];
-  const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: !!o.transparent, preserveDrawingBuffer: !!o.transparent, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !o.allowSoftware });
+  // Lit stones are drawn without colour and painted at the end of the shader.
+  const stone = o.lit ? { ...STONES[o.gem], tint: "#ffffff", deep: "#000000" } : STONES[o.gem];
+  const clear = !!o.transparent || !!o.lit;
+  const raw = (hex: string) => new THREE.Color().setStyle(hex, THREE.LinearSRGBColorSpace);
+  const [shade, mid, light] = LIT[o.gem].map(raw);
+  const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: clear, preserveDrawingBuffer: !!o.transparent, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !o.allowSoftware });
   renderer.setPixelRatio(o.pixelRatio ?? Math.min(window.devicePixelRatio || 1, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  if (o.transparent) renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = o.lit ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+  if (clear) renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
-  if (!o.transparent) scene.background = new THREE.Color(o.background ?? "#0b0a10");
+  if (!clear) scene.background = new THREE.Color(o.background ?? "#0b0a10");
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   cam.position.set(0, 1.25, 5.6);
   cam.lookAt(0, -0.3, 0);
@@ -280,6 +303,10 @@ export function createForge(o: ForgeOptions): Forge {
         disp: { value: stone.disp },
         silk: { value: stone.silk },
         seed: { value: seed },
+        lit: { value: o.lit ? 1 : 0 },
+        shade: { value: shade },
+        mid: { value: mid },
+        light: { value: light },
         flash: { value: 0 },
         bright: { value: 1 },
         ghost: { value: ghost ? 1 : 0 },
@@ -422,7 +449,8 @@ export function createForge(o: ForgeOptions): Forge {
 
   let composer: EffectComposer | null = null;
   let bloom: UnrealBloomPass | null = null;
-  if (o.bloom) {
+  // The bloom passes would fill in the see-through background.
+  if (o.bloom && !o.lit) {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, cam));
     // Low and controlled: only the highlights glow.

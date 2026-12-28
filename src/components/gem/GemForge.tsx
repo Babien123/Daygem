@@ -44,6 +44,7 @@ export function GemForge({
   skip = false,
   size,
   background = "#0c0b11",
+  lit = false,
   onForged,
   onLock,
   onDone,
@@ -64,6 +65,8 @@ export function GemForge({
   /** Width in px. Left out, it fills its parent. */
   size?: number;
   background?: string;
+  /** The bright stone, on whatever is behind it instead of `background`. For whole stones. */
+  lit?: boolean;
   onForged?: () => void;
   onLock?: () => void;
   /** The moment has finished (or was skipped, or there was none to play). */
@@ -156,6 +159,7 @@ export function GemForge({
           allowSoftware: soft,
           pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
           background,
+          lit,
           onForged: () => cbs.current.onForged?.(),
           onLock: () => cbs.current.onLock?.(),
           onPhase,
@@ -196,7 +200,7 @@ export function GemForge({
       forge?.dispose();
       forgeRef.current = null;
     };
-  }, [gem.id, drawn, play, background, delayMs, zoom]);
+  }, [gem.id, drawn, play, background, lit, delayMs, zoom]);
 
   // Turning it by hand: a full swipe across the stage is about one turn.
   const drag = useRef<{ x: number; t: number; v: number } | null>(null);
@@ -230,7 +234,7 @@ export function GemForge({
       <canvas ref={ref} className={s.canvas} data-on={mode === "live" || undefined} aria-hidden />
       {mode !== "live" && (
         <div className={s.still} data-arrived={(mode === "still" && arrived && !!play) || undefined} key={stillShards}>
-          <GemImage gem={gem} shards={stillShards} size={320} className={s.stillImg} rendered />
+          <GemImage gem={gem} shards={stillShards} size={320} className={s.stillImg} rendered={!lit} />
         </div>
       )}
     </div>

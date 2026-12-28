@@ -13,6 +13,15 @@ export const LEAGUE_LIGHT: readonly (readonly [string, string, string])[] = [
   ["70, 185, 235", "160, 130, 250", "#3a68c0"], // Diamond: ice and lilac
 ];
 
+/** The panels' hue (data-hue inside .you, globals.css) of each league and its stone. */
+export const LEAGUE_HUE = ["violet", "ember", "orchid", "green", "blue", "ruby", "ice"] as const;
+
+/** One league's light as --a, --b and --floor, for a surface that isn't in your own league's. */
+export const roomLight = (tier: number) => {
+  const [a, b, floor] = LEAGUE_LIGHT[tier]!;
+  return { ["--a" as string]: a, ["--b" as string]: b, ["--floor" as string]: floor };
+};
+
 /** Turns the You light and the panels' hues to this league. */
 export function applyLeagueLight(tier: number) {
   const [a, b, floor] = LEAGUE_LIGHT[tier] ?? LEAGUE_LIGHT[0]!;

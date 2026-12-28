@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { LEAGUE_HUE, roomLight } from "@/components/console/league-light";
 import { Button } from "@/components/ui/Button";
 import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import { GEMS, type CollectedGem, type Gem } from "@/platform/gems";
@@ -16,7 +17,7 @@ const TOTAL = GEMS.reduce((t, g) => t + g.weight, 0);
 
 /**
  * One kind of Daygem, up close: the live stone to turn with a finger, and the days you collected it.
- * A kind you don't have yet shows as dark glass with how often it comes up.
+ * A kind you don't have yet shows as see-through glass with how often it comes up.
  */
 export function GemViewer({ gem, mine, onClose, onStep }: { gem: Gem; mine: readonly CollectedGem[]; onClose: () => void; onStep: (dir: 1 | -1) => void }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -42,14 +43,16 @@ export function GemViewer({ gem, mine, onClose, onStep }: { gem: Gem; mine: read
   const have = mine.length > 0;
   const flawless = mine.filter((m) => m.flawless).length;
   const newest = [...mine].reverse();
+  const kind = GEMS.findIndex((g) => g.id === gem.id);
   const oneIn = Math.round(TOTAL / gem.weight);
 
   return createPortal(
     <>
-      <div className={s.scrim} style={{ ["--glow" as string]: gem.glow }} onClick={onClose} data-testid="gem-viewer" data-gem={gem.id}>
+      <div className={`${s.scrim} you`} style={{ ...roomLight(kind), ["--glow" as string]: gem.glow }} onClick={onClose} data-testid="gem-viewer" data-gem={gem.id}>
         <div
           ref={panel}
           className={s.panel}
+          data-hue={LEAGUE_HUE[kind]}
           role="dialog"
           aria-modal="true"
           aria-label={have ? `${gem.name}, ${mine.length} collected` : `${gem.name}, not collected yet`}
@@ -74,7 +77,7 @@ export function GemViewer({ gem, mine, onClose, onStep }: { gem: Gem; mine: read
               </svg>
             </button>
             <div className={s.stage} data-have={have || undefined} key={gem.id}>
-              {have ? <GemForge gem={gem} shards={3} grab background="#08080b" label={`${gem.name}, turning. Drag to turn it.`} /> : <GemImage gem={gem} shards={0} size={220} className={s.dark} />}
+              {have ? <GemForge gem={gem} shards={3} grab lit label={`${gem.name}, turning. Drag to turn it.`} /> : <GemImage gem={gem} shards={0} size={220} className={s.dark} />}
             </div>
             <button type="button" className={s.step} onClick={() => onStep(1)} aria-label="Next kind">
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
