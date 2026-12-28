@@ -28,5 +28,5 @@
   50% { transform: scale(1) rotate(45deg); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .spark { animation: none; } }
-/* Nothing forged yet: show the stone's outline as lit smoky glass, so it still reads as "your gem". */
-.wrap[data-shards="0"] img { filter: brightness(2.6) saturate(1.4) drop-shadow(0 0 10px color-mix(in srgb, var(--glow) 35%, transparent)); opacity: 0.85; }
+/* The raw render with nothing forged yet: lift its outline to lit smoky glass. */
+.wrap[data-shards="0"][data-rendered] img { filter: brightness(2.6) saturate(1.4) drop-shadow(0 0 10px color-mix(in srgb, var(--glow) 35%, transparent)); opacity: 0.85; }

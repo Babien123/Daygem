@@ -230,7 +230,7 @@ export function GemForge({
       <canvas ref={ref} className={s.canvas} data-on={mode === "live" || undefined} aria-hidden />
       {mode !== "live" && (
         <div className={s.still} data-arrived={(mode === "still" && arrived && !!play) || undefined} key={stillShards}>
-          <GemImage gem={gem} shards={stillShards} size={320} className={s.stillImg} />
+          <GemImage gem={gem} shards={stillShards} size={320} className={s.stillImg} rendered />
         </div>
       )}
     </div>

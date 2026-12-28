@@ -24,7 +24,7 @@ interface Played {
  * the top, and the colours every game draws with (PlayShell.module.css says which, palette.ts says what).
  * On phones it fills the screen, and the game inside it stretches to the bottom.
  */
-export function PlayShell({ game, back, badge, count, children }: { game: Played; back: string; badge: ReactNode; /** Counting down: 3, 2, 1. The game isn't there yet. */ count?: number; children?: ReactNode }) {
+export function PlayShell({ game, back, badge, count, goal, children }: { game: Played; back: string; badge: ReactNode; /** Counting down: 3, 2, 1. The game isn't there yet. */ count?: number; /** Lies over the bar while there is something to say (GoalLine). */ goal?: ReactNode; children?: ReactNode }) {
   const sky = skyOf(game.id, game.category);
   // The browser's own bars, and what shows when a phone lets you pull past the page's edge, are otherwise near black.
   useEffect(() => {
@@ -57,6 +57,7 @@ export function PlayShell({ game, back, badge, count, children }: { game: Played
             <Name>{game.title}</Name>
             <span className={s.badge}>{badge}</span>
             <SoundToggle className={s.round} testId="game-sound-toggle" />
+            {goal}
           </div>
           {children}
         </>

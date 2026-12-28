@@ -178,6 +178,15 @@ test("a promotion last week gets its moment, once", async ({ page, request }) =>
   const rise = page.getByTestId("league-rise");
   await expect(rise).toContainText("Topaz league");
   await expect(rise).toContainText("#1 in Quartz");
+  // Share gives a story-shaped picture and a text, and closing it leaves the moment open.
+  await rise.click({ position: { x: 20, y: 20 } });
+  await page.getByTestId("league-rise-share").click();
+  await expect(page.getByTestId("share-image")).toBeVisible({ timeout: 5000 });
+  expect(await page.getByTestId("share-image").evaluate((im: HTMLImageElement) => [im.naturalWidth, im.naturalHeight])).toEqual([1080, 1920]);
+  await expect(page.getByTestId("share-text")).toContainText("I just reached Topaz league");
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("share-sheet")).toHaveCount(0);
+  await expect(rise).toBeVisible();
   // Not closed yet: it is there on the League page too, with only one way on.
   await page.goto("/leagues");
   await expect(rise).toBeVisible();
