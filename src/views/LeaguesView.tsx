@@ -64,7 +64,7 @@ export function LeaguesView({ tab: initial }: { tab?: string }) {
     if (initial) setTab(initial === "friends" ? "friends" : "group");
   }, [initial]);
   return (
-    <div className="page you">
+    <div className="page you wide">
       <YouTabs />
       <header className={s.head}>
         <h1 className={s.title}>Leagues</h1>

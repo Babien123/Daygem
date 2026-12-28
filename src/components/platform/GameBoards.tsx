@@ -26,7 +26,7 @@ export function GameBoards({ puzzle, game: asked, variant: askedVariant }: { puz
   const variants = ["", ...themes.flatMap((theme) => levels.map((difficulty) => variantOf(game, { theme, difficulty }) ?? "")).filter(Boolean)];
   const standard = [game.difficulties?.find((d) => d.id === "normal")?.label, game.themes?.[0]?.label].filter(Boolean).join(" · ");
   return (
-    <div data-testid="live-board">
+    <div className={s.board} data-testid="live-board">
       <div className={s.controls}>
         <div className={s.gamePicks} role="group" aria-label="Today's games">
           {today.map((id) => (

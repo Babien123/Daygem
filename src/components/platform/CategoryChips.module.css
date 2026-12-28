@@ -74,3 +74,22 @@
 
 .newChip .newDot { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
 .label i { font-style: normal; }
+
+/* Computers: the same picture-over-name tiles as on phones, sharing the width evenly. One row where all fit, two below that. */
+@media (min-width: 761px) {
+  .chips[data-tiles] { gap: 14px 10px; }
+  /* Eight on the first row; what is left shares the second. */
+  .chips[data-tiles] > * { flex: 1 1 calc(12.5% - 10px); min-width: 0; }
+  .chips[data-tiles] .wrap { display: flex; }
+  .chips[data-tiles] .chip {
+    min-width: 0; flex-direction: column; justify-content: center; gap: 3px;
+    height: clamp(86px, 6vw, 128px); padding: 2px 4px 0; border-radius: clamp(18px, 1.4vw, 28px);
+    font-size: clamp(12.5px, 0.84vw, 18px); letter-spacing: -0.02em; line-height: 1.25;
+  }
+  .chips[data-tiles] .wrap .chip { flex: 1; }
+  .chips[data-tiles] .chip::before { border-radius: clamp(23px, calc(1.4vw + 5px), 33px); }
+  .chips[data-tiles] .icon { width: clamp(46px, 3.4vw, 74px); height: clamp(46px, 3.4vw, 74px); }
+  .chips[data-tiles] .chip :global(.num), .chips[data-tiles] .label i { display: none; }
+  .chips[data-tiles] .label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (min-width: 1400px) { .chips[data-tiles] { flex-wrap: nowrap; } .chips[data-tiles] > * { flex: 1 1 0; } }

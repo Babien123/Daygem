@@ -29,3 +29,12 @@
   .tab { height: 44px; justify-content: center; border-radius: 12px; font-size: 14px; font-weight: 600; }
   .leagues { display: none; }
 }
+
+/* ---------- Computers: the switch stands beside the title, so the board starts higher up ---------- */
+@media (min-width: 1000px) {
+  .head { gap: 6px; margin-bottom: var(--space-5); }
+  .tabsRow { margin-bottom: var(--space-4); }
+  .tabs { padding: 4px; gap: 4px; border-radius: 26px; }
+  .tab { height: 42px; padding: 0 20px; border-radius: 21px; font-size: 15px; font-weight: 600; }
+  .leagues { font-size: 15px; }
+}

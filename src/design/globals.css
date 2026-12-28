@@ -108,6 +108,11 @@ html[data-playing] { --play-h: calc(100svh - 2 * 14px - env(safe-area-inset-top)
 /* Sparks that fly out past the bottom edge must not make the page longer for a moment. */
 html[data-playing] main { overflow-y: clip; }
 
+/* Computers: these pages use the whole window, with the same margins as Home and Games. */
+@media (min-width: 1000px) {
+  .page.wide { max-width: none; padding: 28px var(--wide-gutter) var(--space-20); }
+}
+
 /* Skeleton shimmer for loading states */
 .skeleton {
   background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%);

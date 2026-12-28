@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LightFace, lightHost, PlayMark } from "@/components/console/LightFace";
 import { Button } from "@/components/ui/Button";
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
 import { StreakFlame } from "@/components/ui/StreakFlame";
@@ -150,8 +151,10 @@ export function ReportView({ week }: { week?: number }) {
       </div>
 
       <div className={s.actions}>
-        <Button href="/daily" variant="accent" size="lg">
-          Play today&apos;s set
+        <Button href="/daily" variant="primary" size="lg" className={`${s.play} ${lightHost}`}>
+          <LightFace>
+            Play today&apos;s set <PlayMark />
+          </LightFace>
         </Button>
         <Button href="/archive" variant="ghost" size="lg">
           Archive
