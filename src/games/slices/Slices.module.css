@@ -1,49 +1,91 @@
-.game { width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
-.bad { color: var(--danger); font-weight: 650; }
-.pieWrap {
-  position: relative; width: 100%; max-width: clamp(280px, calc(100svh - 360px), 420px); margin: 0 auto; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(240, 200, 102, 0.1), transparent 100%);
-  animation: rise 380ms var(--ease-out) both;
-}
-@keyframes rise { from { transform: scale(0.94) rotate(-6deg); opacity: 0; } }
-.pie { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-.wedgeG { transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-.wedge { stroke: #0b0b0d; stroke-width: 1; transition: fill 200ms; }
-.val { fill: var(--text-1); font-family: var(--font-display); font-weight: 800; font-size: 15px; pointer-events: none; }
-.hub { fill: #111114; stroke: rgba(255, 255, 255, 0.1); pointer-events: none; }
-.k { fill: var(--cat-numbers); font-family: var(--font-display); font-weight: 800; font-size: 17px; pointer-events: none; }
-.kLabel { fill: var(--text-3); font-size: 5.5px; letter-spacing: 0.12em; font-weight: 700; pointer-events: none; }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.stage { min-height: 260px; }
+.stage[data-result="solved"] { box-shadow: var(--board-shadow), 0 0 0 4px var(--good-a), 0 0 36px var(--good-a); }
+.stage[data-result="timeout"] { box-shadow: var(--board-shadow), 0 0 0 4px var(--near-a), 0 0 30px var(--near-a); }
+
+/* ---------- the pie on its plate ---------- */
+.pie { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); overflow: visible; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; animation: serve 620ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+@keyframes serve { from { transform: translateY(60px) scale(0.7) rotate(-50deg); opacity: 0; } }
+.plateA { stop-color: var(--room-a); }
+.plateB { stop-color: var(--room-b); }
+.plateSide { fill: var(--room-lo); }
+.plateRim { fill: none; stroke: rgb(var(--room-tint)); stroke-width: 1.6; opacity: 0.8; }
+.plateWell { fill: var(--room); }
+.side, .top { transition: transform 460ms cubic-bezier(0.34, 1.7, 0.64, 1); }
+.side { stroke-width: 1.1; stroke-linejoin: round; }
+.crust { fill: none; stroke-width: 2.6; stroke-linecap: round; opacity: 0.85; }
+.val { fill: #fff; stroke-width: 4.2; stroke-linejoin: round; paint-order: stroke; font-family: var(--font-display); font-weight: 850; letter-spacing: -0.04em; pointer-events: none; }
+.hubSide { fill: rgb(var(--room-tint)); }
+.k { fill: var(--room); font-family: var(--font-display); font-weight: 850; font-size: 26px; letter-spacing: -0.04em; pointer-events: none; }
+
+/* ---------- where you can cut ---------- */
 .cut { cursor: pointer; outline: none; }
 .hit { fill: transparent; }
-.line { stroke: rgba(255, 255, 255, 0.0); stroke-width: 1.5; stroke-dasharray: 3 3; transition: stroke 140ms; pointer-events: none; }
-.knob { fill: #3a3842; transition: r 160ms, fill 160ms; pointer-events: none; }
-@media (hover: hover) {
-  .cut:hover .line { stroke: rgba(255, 255, 255, 0.45); }
-  .cut:hover .knob { fill: #8a8794; }
-}
-.cut:focus-visible .line { stroke: var(--accent-strong); }
-.cut:focus-visible .knob { fill: var(--accent-strong); }
-.cut[data-on] .line { stroke: #fff6d8; stroke-width: 2.6; stroke-dasharray: none; filter: drop-shadow(0 0 3px rgba(255, 246, 216, 0.7)); }
-.cut[data-on] .knob { fill: #fff6d8; }
-.pieWrap[data-served] .cut { cursor: default; }
-.pieWrap[data-served] .cut .line { opacity: 0; }
+.notch { fill: rgb(var(--room-tint)); pointer-events: none; }
+.line { stroke: #fff; stroke-width: 2.6; stroke-linecap: round; opacity: 0; transition: opacity 140ms; pointer-events: none; }
+.line[data-alone] { opacity: 1; stroke-width: 3.4; }
+@media (hover: hover) { .cut:not([data-on]):hover .line { opacity: 0.7; stroke-dasharray: 1 6; } }
+.cut:focus-visible .line { opacity: 1; stroke: #ffcb3a; }
+.cut:focus-visible .notch { fill: #ffcb3a; }
+.pin { pointer-events: none; animation: pin 360ms cubic-bezier(0.34, 1.8, 0.64, 1) both; }
+@keyframes pin { from { transform: scale(0); } }
+.stage[data-result] .cut { cursor: default; pointer-events: none; }
+/* The knife comes down from the rim, and crumbs fly. */
+.blade { fill: #fff; transform-origin: 0 -107px; animation: blade 420ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards; pointer-events: none; }
+@keyframes blade { 0% { transform: scale(1.4, 0); opacity: 1; } 45% { transform: scale(1.2, 1); opacity: 1; } 100% { transform: scale(0, 1); opacity: 0; } }
+.crumb { pointer-events: none; animation: crumb 640ms cubic-bezier(0.2, 0.8, 0.4, 1) 60ms both; }
+@keyframes crumb { 0% { transform: none; opacity: 0; } 10% { opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(0.2); opacity: 0; } }
 
-.sums { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; min-height: 48px; }
-.chip {
-  display: inline-grid; place-items: center; min-width: 52px; height: 40px; padding: 0 12px; border-radius: var(--radius-pill);
-  border: 1.5px solid; background: var(--surface-1); font-family: var(--font-display); font-size: var(--text-lg); animation: pop 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+/* ---------- what each slice adds up to ---------- */
+.side_ { position: relative; gap: 12px !important; }
+.sums { display: flex; justify-content: center; gap: 10px; }
+.sum, .none { flex: 1 1 0; min-width: 0; max-width: 92px; height: 58px; border-radius: 19px; font-family: var(--font-display); font-size: 30px; font-weight: 850; letter-spacing: -0.04em; }
+.sum { animation: pop 380ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
+.sum > span { animation: tick 300ms cubic-bezier(0.34, 1.6, 0.64, 1); }
+@keyframes pop { from { transform: translateY(-34px) scale(0.6); opacity: 0; } }
+@keyframes tick { 40% { transform: scale(1.25); } }
+.none { color: rgb(var(--room-tint)); font-size: 24px; font-weight: 750; }
+.sum[data-extra] { box-shadow: inset 0 1.5px 0 rgb(var(--c-t)), 0 0 0 3px var(--bad-a), 0 5px 0 var(--c-lo); }
+.sums[data-many] { gap: 6px; }
+.sums[data-many] .sum { font-size: 21px; border-radius: 14px; }
+.sums[data-ok] .sum { animation: jump 560ms cubic-bezier(0.34, 1.4, 0.64, 1) calc(var(--i) * 70ms) both; }
+@keyframes jump { 45% { transform: translateY(-14px) rotate(-4deg); } }
+.sums[data-off="a"] { animation: noA 420ms var(--ease-out); }
+.sums[data-off="b"] { animation: noB 420ms var(--ease-out); }
+@keyframes noA { 18% { transform: translateX(-10px); } 42% { transform: translateX(8px); } 68% { transform: translateX(-4px); } }
+@keyframes noB { 18% { transform: translateX(-10px); } 42% { transform: translateX(8px); } 68% { transform: translateX(-4px); } }
+.hint { min-height: 20px; text-align: center; }
+.hint[data-over] { align-self: center; padding: 3px 13px 5px; border-radius: 12px; background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); font-weight: 700; text-shadow: var(--ink-shadow); }
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px; }
+.total { display: flex; align-items: baseline; justify-content: center; gap: 8px; color: #fff; font-size: 16px; font-weight: 650; text-shadow: var(--air-shadow); }
+.total b { font-family: var(--font-display); font-size: 27px; font-weight: 850; letter-spacing: -0.03em; }
+.done { display: flex; flex-direction: column; gap: 10px; }
+.next { width: 100%; }
+
+@media (min-width: 900px) {
+  .side_ { gap: 24px !important; }
+  .sums { gap: 16px; }
+  .sum, .none { max-width: 120px; height: 104px; border-radius: 28px; font-size: 52px; }
+  .none { font-size: 40px; }
+  .sums[data-many] .sum { height: 70px; font-size: 28px; }
+  .hint { font-size: 17px; }
+  .total { font-size: 20px; }
+  .total b { font-size: 40px; }
+  .done { gap: 24px; }
 }
-@keyframes pop { from { transform: scale(0.7); opacity: 0; } }
-.sums[data-ok] .chip { background: rgba(79, 191, 139, 0.14); border-color: var(--success) !important; color: var(--success) !important; }
-.count { color: var(--text-3); font-size: var(--text-sm); margin-left: 4px; }
-.count[data-over] { color: #ff8a80; }
-.hint { color: var(--text-3); font-size: var(--text-sm); }
-.actions { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; }
-.status { color: var(--text-2); font-size: var(--text-sm); }
-.primary, .ghost { min-height: 52px; border-radius: var(--radius-md); font-weight: 700; font-size: var(--text-md); cursor: pointer; padding: 0 18px; touch-action: manipulation; }
-.primary { flex: 1; border: 0; background: var(--accent); color: #fff; }
-.ghost { border: 1px solid var(--line-3); background: transparent; color: var(--text-2); }
-.ghost:disabled { opacity: 0.4; cursor: default; }
-.primary:focus-visible, .ghost:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .pieWrap, .chip { animation: none; } .wedgeG { transition: none; } }
-.status b { color: var(--text-1); }
+@media (min-width: 1300px) and (min-height: 860px) {
+  .sum, .none { max-width: 150px; height: 134px; font-size: 68px; }
+  .hint { font-size: 21px; }
+  .total { font-size: 25px; }
+  .total b { font-size: 54px; }
+}
+@media (max-width: 640px) and (max-height: 700px) {
+  .game { gap: 9px; }
+  .stage { min-height: 200px; }
+  .side_ { gap: 8px !important; }
+  .sum, .none { height: 46px; border-radius: 15px; font-size: 24px; }
+  .hint { font-size: 13px; min-height: 18px; }
+  .total b { font-size: 23px; }
+  .done { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .pie, .pin, .sum, .sum > span, .sums { animation: none !important; } .blade, .crumb { display: none; } .side, .top { transition: none; } }

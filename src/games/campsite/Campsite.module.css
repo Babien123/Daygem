@@ -1,7 +1,7 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
 /* A meadow seen from above, in squares, with a number at the end of each line. */
-.field { max-width: 660px; display: grid; padding: 2.4% 3.4% 4.4% 2%; animation: enter 420ms var(--ease-out) both; }
+.field { max-width: max(660px, 74vh); display: grid; padding: 2.4% 3.4% 4.4% 2%; animation: enter 420ms var(--ease-out) both; }
 @keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } }
 .field[data-solved] { box-shadow: var(--board-shadow), 0 0 0 5px var(--good-a), 0 0 60px 2px var(--good-a); }
 .board {

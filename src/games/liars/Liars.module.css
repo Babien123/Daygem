@@ -69,6 +69,15 @@
   .pick { width: 78px; min-height: 62px; font-size: 15px; border-radius: 17px; }
   .pick svg { width: 27px; height: 27px; }
 }
+@media (min-width: 1300px) and (min-height: 860px) {
+  .list { gap: 20px; }
+  .person { max-height: 158px; grid-template-columns: 116px minmax(0, 1fr); }
+  .name { margin-top: -18px; padding: 1px 15px 3px; font-size: 20px; }
+  .bubble { padding: 10px 20px 14px 30px; border-radius: 30px; }
+  .quote { font-size: 27px; }
+  .pick { width: 104px; min-height: 86px; font-size: 19px; border-radius: 22px; }
+  .pick svg { width: 36px; height: 36px; }
+}
 /* Five or six people on a laptop. */
 @media (min-width: 900px) and (max-height: 800px) {
   .duo[data-cast="5"] .person { grid-template-columns: 72px minmax(0, 1fr); }
