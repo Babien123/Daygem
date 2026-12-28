@@ -10,10 +10,8 @@ html {
   /* On html as well as body: a lone overflow on body is handed over to the browser window, and phones
      then still let you slide or zoom out to whatever sticks out. With both, body really cuts it off. */
   overflow-x: clip;
-  /* "only" is what keeps browsers that force dark pages from repainting ours: with plain "dark" Chromium still
-     turns every light colour black when the phone itself is in light mode. */
   color-scheme: dark;
-  color-scheme: only dark;
+  color-scheme: only dark; /* "only" stops browsers that force pages dark from darkening this one again */
   -webkit-text-size-adjust: 100%;
   /* --play-page: a game's own colour while it is played (PlayShell). */
   background: var(--play-page, var(--page));
@@ -38,7 +36,7 @@ body {
 @media (prefers-color-scheme: dark) {
   html {
     color-scheme: dark;
-    color-scheme: only dark;
+    color-scheme: only dark; /* "only" stops browsers that force pages dark from darkening this one again */
     background: var(--play-page, var(--page));
   }
 }
