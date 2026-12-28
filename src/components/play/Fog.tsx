@@ -45,7 +45,16 @@ export function Fog() {
       if (calm.matches) return;
       if (kind === "bad" || kind === "tick") {
         const peak = kind === "bad" ? 0.95 : 0.4 + level * 0.25;
-        rim.current?.animate([{ opacity: 0 }, { opacity: peak, offset: 0.16 }, { opacity: 0 }], { duration: kind === "bad" ? 720 : 620, easing: "ease-out" });
+        // It comes in from the edges and leaves the same way. Fading it out would lay half a red over the room, and over green that is brown.
+        rim.current?.animate(
+          [
+            { opacity: 0, transform: "scale(1.5)" },
+            { opacity: peak, transform: "scale(1)", offset: 0.14 },
+            { opacity: peak, transform: "scale(1)", offset: 0.3 },
+            { opacity: peak, transform: "scale(2.3)" },
+          ],
+          { duration: kind === "bad" ? 760 : 620, easing: "ease-out" },
+        );
         return;
       }
       const b = BLOOM[kind];

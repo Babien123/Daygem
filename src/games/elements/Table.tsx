@@ -51,7 +51,7 @@ const CELLS = Array.from({ length: 118 }, (_, i) => {
 export function Table({ found, current, right }: { found: Map<number, string>; current: number | null; right?: boolean }) {
   const here = CELLS[(current ?? 1) - 1]!;
   return (
-    <svg className={s.table} viewBox="-1 -1 181.500 70" aria-hidden>
+    <svg className={s.table} viewBox="-1 -1 181.5 70" aria-hidden>
       {CELLS.map(({ z, x, y, color }) => {
         const lit = found.has(z) && z !== current;
         return (

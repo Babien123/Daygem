@@ -183,6 +183,7 @@ export function StrayGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
         <Beside
+          alone
           streak={streakOf(results, (x) => x.right)}
           hint={<>They all swim together, except one. Tap the one that doesn&apos;t fit. One tap per shoal.</>}
           result={res && <PointsLine points={res.points} parts={["100 spotted", `${res.speed} speed`]} multiplier={res.mult} missText={`The ringed one ${KIND_TEXT[r.kind]}`} />}
