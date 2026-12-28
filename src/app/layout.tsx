@@ -8,6 +8,7 @@ import { Ambient } from "@/components/console/Ambient";
 import { AppSetup } from "@/components/app/AppSetup";
 import { AchievementToaster } from "@/components/platform/AchievementToaster";
 import { SITE } from "@/platform/config";
+import { STILL_SCRIPT } from "@/platform/still-script";
 import "@/design/globals.css";
 
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
@@ -36,8 +37,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: STILL_SCRIPT }} />
         <a href="#main" className="skip-link">
           Skip to content
         </a>

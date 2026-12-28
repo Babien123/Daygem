@@ -12,7 +12,7 @@ export interface NavItem {
 export const NAV: readonly NavItem[] = [
   { href: "/", label: "Home", icon: "home", also: [] },
   { href: "/explore", label: "Games", icon: "games", also: ["/categories"] },
-  { href: "/profile", label: "You", icon: "you", also: ["/leagues", "/leaderboards", "/daily", "/archive", "/report"] },
+  { href: "/profile", label: "You", icon: "you", also: ["/leagues", "/leaderboards", "/daily", "/archive", "/report", "/settings"] },
 ];
 
 export function isActive(pathname: string, href: string) {
