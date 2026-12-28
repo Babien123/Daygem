@@ -35,3 +35,6 @@
 @media (min-width: 900px) { .mark { width: 38px; height: 47px; margin: -6px 0; } }
 @media (max-width: 480px) { .board { border-radius: 21px; } .sq { border-radius: 9px; margin: 1px; } }
 @media (prefers-reduced-motion: reduce) { .pawn { transition: none; } .pawn .figure, .dot { animation: none !important; } .pawn[data-dying] { display: none; } }
+
+/* A drawing this small counts as an icon on phones that force dark pages, and its dark parts would turn light. Unseen room beside it makes it a picture; taps go through. */
+.pawn .figure, .rock, .mark { box-sizing: content-box; padding-inline: 33px; margin-inline: -33px; transform-box: content-box; pointer-events: none; }

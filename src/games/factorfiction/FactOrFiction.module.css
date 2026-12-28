@@ -114,3 +114,6 @@
 }
 @media (prefers-reduced-motion: reduce) { .drawing, .card, .gone, .seal, .clock[data-low], .under[data-deep], .pile i, .final { animation: none !important; } .gone, .pips i::after { display: none; } }
 :global(html[data-still]) .drawing { animation: none; }
+
+/* A drawing this small counts as an icon on phones that force dark pages, and its dark parts would turn light. Unseen room beside it makes it a picture; taps go through. */
+.sign, .clock svg { box-sizing: content-box; padding-inline: 33px; margin-inline: -33px; pointer-events: none; }
