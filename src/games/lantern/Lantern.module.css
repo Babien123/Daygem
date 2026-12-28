@@ -5,7 +5,7 @@
 .oil { flex: none; display: flex; align-items: center; gap: 10px; width: min(100%, 460px); margin: 0 auto; }
 .name { font-family: var(--font-display); font-weight: 800; font-size: 15px; text-shadow: var(--air-shadow); }
 .tube { position: relative; flex: 1; height: 16px; border-radius: 9px; overflow: hidden; background: var(--well); box-shadow: var(--well-shadow); }
-.level { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, #ffd65c, #f39a16); transform-origin: left; }
+.level { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, #ffcb3a, #f39a16); transform-origin: left; }
 .oil[data-low] .level { background: linear-gradient(180deg, var(--bad-a), var(--bad-b)); }
 .oil[data-low] .tube { animation: low 640ms ease-in-out infinite alternate; }
 @keyframes low { to { transform: scaleY(1.3); } }

@@ -21,8 +21,8 @@ export class Tail {
     }
   }
 
-  /** Draw it a few times, wide and faint to narrow and bright. `wide` is half its width at the thing. */
-  draw(ctx: CanvasRenderingContext2D, color: string, wide: number, alpha = 1) {
+  /** Draw it a few times, wide and faint to narrow and bright. `wide` is half its width at the thing. `fade`: the light goes out toward the point, and the color must be #rrggbb. */
+  draw(ctx: CanvasRenderingContext2D, color: string, wide: number, alpha = 1, fade = false) {
     const n = this.spots.length;
     if (n < 3) return;
     const back: [number, number][] = [];
@@ -42,7 +42,12 @@ export class Tail {
     ctx.closePath();
     const before = ctx.globalAlpha;
     ctx.globalAlpha = before * alpha;
-    ctx.fillStyle = color;
+    if (fade) {
+      const light = ctx.createLinearGradient(this.spots[n - 1]!.x, this.spots[n - 1]!.y, this.spots[0]!.x, this.spots[0]!.y);
+      light.addColorStop(0, color);
+      light.addColorStop(1, `${color}00`);
+      ctx.fillStyle = light;
+    } else ctx.fillStyle = color;
     ctx.fill();
     ctx.globalAlpha = before;
   }
