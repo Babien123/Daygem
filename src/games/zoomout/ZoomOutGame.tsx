@@ -4,7 +4,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fitBox, kmBetween, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
-import { ALL_LAND, Lifted, mapPaint } from "@/games/kit/MapBoard";
+import { CoastLines, Lifted, mapPaint } from "@/games/kit/MapBoard";
 import m from "@/games/kit/MapBoard.module.css";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
@@ -34,11 +34,13 @@ const EDGE_PX = 4;
 const PAINT = mapPaint("ice", "green");
 const SHAPES = new Map(WORLD.countries.map((c) => [c.name, c.d]));
 
-const Land = memo(function Land({ hit, edge }: { hit: string; edge: React.Ref<SVGPathElement> }) {
+const Land = memo(function Land({ hit, edge }: { hit: string; edge: React.Ref<SVGGElement> }) {
   return (
     <>
-      <path ref={edge} d={ALL_LAND} className={m.edge} />
-      <path d={ALL_LAND} className={m.coast} />
+      <g ref={edge}>
+        <CoastLines look="edge" />
+      </g>
+      <CoastLines look="coast" />
       <g className={m.land}>
         {WORLD.countries.map((c) => c.name !== hit && <path key={c.name} d={c.d} />)}
         <path d={SHAPES.get(hit)} className={s.hit} />
@@ -48,16 +50,16 @@ const Land = memo(function Land({ hit, edge }: { hit: string; edge: React.Ref<SV
 });
 
 /** The same land in finer detail round the spot the camera starts at. */
-const Patch = memo(function Patch({ r, edge }: { r: Round; edge: React.Ref<SVGPathElement> }) {
+const Patch = memo(function Patch({ r, edge }: { r: Round; edge: React.Ref<SVGGElement> }) {
   const { x, y, side, land } = r.spot;
-  const all = land.map((p) => p.d).join("");
+  const shapes = land.map((p) => <path key={p.n} d={p.d} />);
   return (
     <>
       <rect x={x - side / 2} y={y - side / 2} width={side} height={side} className={s.sea} />
       <g transform="scale(0.01)">
-        <path d={all} className={m.shallow} />
-        <path ref={edge} d={all} className={m.edge} />
-        <path d={all} className={m.coast} />
+        <g className={m.shallow}>{shapes}</g>
+        <g ref={edge} className={`${m.edge} ${s.patchEdge}`}>{shapes}</g>
+        <g className={m.coast}>{shapes}</g>
         <g className={m.land}>
           {land.map((p) => (
             <path key={p.n} d={p.d} className={p.n === r.country.name ? s.hit : undefined} />
@@ -88,8 +90,8 @@ export function ZoomOutGame({ seed, onFinish }: GameViewProps) {
   const finished = useRef(false);
   const svgRef = useRef<SVGSVGElement>(null);
   const patchRef = useRef<SVGGElement>(null);
-  const edgeRef = useRef<SVGPathElement>(null);
-  const patchEdgeRef = useRef<SVGPathElement>(null);
+  const edgeRef = useRef<SVGGElement>(null);
+  const patchEdgeRef = useRef<SVGGElement>(null);
   const kmRef = useRef<HTMLSpanElement>(null);
   const rulerRef = useRef<HTMLSpanElement>(null);
   const worthRef = useRef<HTMLElement>(null);

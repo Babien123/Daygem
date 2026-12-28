@@ -24,10 +24,13 @@
 .rose .roseLit { fill: rgb(var(--sea-t)); stroke: none; }
 
 /* ---------- the land ---------- */
-.shallow, .coast, .edge { stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
-.shallow { fill: none; stroke: rgba(var(--sea-t), 0.2); stroke-width: 15; }
-.edge { fill: var(--land-lo); stroke: var(--land-lo); stroke-width: 2.4; }
-.coast { fill: none; stroke: rgb(var(--land-t)); stroke-width: 2.6; }
+.shallow, .coast, .edge { fill: none; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+:is(.shallow, .coast, .edge) path { vector-effect: non-scaling-stroke; }
+/* Thinned out all at once, or it would be thicker where two lines meet. */
+.shallow { stroke: rgb(var(--sea-t)); stroke-width: 15; opacity: 0.2; }
+.edge { stroke: var(--land-lo); stroke-width: 2.4; }
+.edge .solid { fill: var(--land-lo); stroke: none; }
+.coast { stroke: rgb(var(--land-t)); stroke-width: 2.6; }
 .land path { fill: var(--ground); stroke: color-mix(in srgb, var(--land-b) 72%, var(--land-lo)); stroke-width: 0.9; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: fill 260ms var(--ease-out); }
 .land path[data-state="hero"] { fill: var(--hero-a); }
 .land path[data-state="gold"] { fill: #ffbe2e; stroke: #a14a00; }

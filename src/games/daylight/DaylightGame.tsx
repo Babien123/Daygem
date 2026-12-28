@@ -5,7 +5,7 @@ import { type CSSProperties, memo, useCallback, useEffect, useId, useMemo, useRe
 import { toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
-import { ALL_LAND, LandBase, mapGrid, MapPin, mapPaint } from "@/games/kit/MapBoard";
+import { LandBase, mapGrid, MapPin, mapPaint } from "@/games/kit/MapBoard";
 import m from "@/games/kit/MapBoard.module.css";
 import { Miss } from "@/games/kit/PointsLine";
 import { Scene } from "@/games/kit/Scene";
@@ -84,7 +84,11 @@ const NightWorld = memo(function NightWorld() {
         </linearGradient>
       </defs>
       <path d={SPHERE} fill={`url(#${id})`} />
-      <path d={ALL_LAND} className={s.nightLand} />
+      <g className={s.nightLand}>
+        {WORLD.countries.map((c) => (
+          <path key={c.name} d={c.d} />
+        ))}
+      </g>
       <path d={ICE} className={s.nightIce} />
       <path d={LIGHTS} className={s.glow} />
       <path d={LIGHTS} className={s.light} />

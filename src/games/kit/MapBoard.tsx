@@ -11,8 +11,56 @@ import m from "./MapBoard.module.css";
 
 export type Box = [number, number, number, number]; // x, y, width, height in map units (see atlas.toMap)
 
-/** All land as one shape, for what lies under the countries: the shallows, the light along the coast and the thick edge. */
-export const ALL_LAND = WORLD.countries.map((c) => c.d).join("");
+/** Where the land meets the sea: its whole shape, and the same coast as lines cut up by the square of the map they lie in. */
+export interface Coast {
+  land: string;
+  lines: string[];
+}
+
+/**
+ * The coast round a number of outlines ("M1,2L3,4…Z"). Two countries follow the border they share in opposite directions,
+ * and those borders are left out: the countries on top hide them. The lines are cut up because the browser goes through
+ * all of a shape again for every part of the picture it touches. With the world in one shape the camera stuttered.
+ */
+export function coastOf(d: string, square = 60): Coast {
+  const rings = (d.match(/M[^M]*/g) ?? []).map((ring) => ring.match(/-?[\d.]+,-?[\d.]+/g) ?? []);
+  const steps = rings.flatMap((ring) => ring.map((p, i) => [p, ring[(i + 1) % ring.length]!] as const)).filter(([p, q]) => p !== q);
+  const taken = new Set(steps.map(([p, q]) => `${p} ${q}`));
+  const next = new Map<string, string[]>();
+  for (const [p, q] of steps) if (!taken.has(`${q} ${p}`)) next.set(p, [...(next.get(p) ?? []), q]);
+
+  let land = "";
+  const lines = new Map<string, string>();
+  for (const start of next.keys()) {
+    while (next.get(start)?.length) {
+      const loop = [start];
+      for (let p = next.get(start)!.pop(); p && p !== start; p = next.get(p)?.pop()) loop.push(p);
+      land += `M${loop.join("L")}Z`;
+      let was = "";
+      loop.forEach((p, i) => {
+        const at = p.split(",").map((v) => Math.floor(Number(v) / square)).join();
+        lines.set(at, `${lines.get(at) ?? ""}${at === was ? "" : `M${p}`}L${loop[i + 1] ?? start}`);
+        was = at;
+      });
+    }
+  }
+  return { land, lines: [...lines.values()] };
+}
+
+let world: Coast | undefined;
+const worldCoast = () => (world ??= coastOf(WORLD.countries.map((c) => c.d).join("")));
+
+/** A coast, the whole world's if no other is given, in the look of .shallow, .edge or .coast. */
+export const CoastLines = memo(function CoastLines({ coast = worldCoast(), look }: { coast?: Coast; look: "shallow" | "edge" | "coast" }) {
+  return (
+    <g className={m[look]}>
+      {look === "edge" && <path d={coast.land} className={m.solid} />}
+      {coast.lines.map((d, i) => (
+        <path key={i} d={d} />
+      ))}
+    </g>
+  );
+});
 
 type States = Record<string, string | undefined>;
 
@@ -28,12 +76,14 @@ const Countries = memo(function Countries({ states, fills }: { states?: States; 
 });
 
 /** Under the land: shallow water round the coasts, then the slab's thick lower edge, then the light along its top. */
-export const LandBase = memo(function LandBase({ d = ALL_LAND, u }: { d?: string; u: number }) {
+export const LandBase = memo(function LandBase({ coast, u }: { coast?: Coast; u: number }) {
   return (
     <>
-      <path d={d} className={m.shallow} />
-      <path d={d} className={m.edge} transform={`translate(0 ${(3.5 * u).toFixed(3)})`} />
-      <path d={d} className={m.coast} />
+      <CoastLines look="shallow" coast={coast} />
+      <g transform={`translate(0 ${(3.5 * u).toFixed(3)})`}>
+        <CoastLines look="edge" coast={coast} />
+      </g>
+      <CoastLines look="coast" coast={coast} />
     </>
   );
 });
@@ -156,7 +206,7 @@ export function MapBoard({
   states?: States;
   /** Countries with a colour of their own: name to colour. */
   fills?: Record<string, string>;
-  /** false = the game draws its own land (give it a <LandBase d u /> underneath) */
+  /** false = the game draws its own land (give it a <LandBase coast u /> underneath) */
   countries?: boolean;
   children?: (u: number, box: Box) => ReactNode;
   over?: ReactNode;

@@ -4,7 +4,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import landData from "@/games/data/dropin-land.json";
 import { WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { type Box, growTo, LandBase, Lifted, MapBoard, mapGrid } from "@/games/kit/MapBoard";
+import { type Box, coastOf, growTo, LandBase, Lifted, MapBoard, mapGrid } from "@/games/kit/MapBoard";
 import m from "@/games/kit/MapBoard.module.css";
 import { PointsLine } from "@/games/kit/PointsLine";
 import k from "@/games/kit/Stage.module.css";
@@ -20,6 +20,7 @@ type Point = [number, number];
 
 /** One borderless landmass (Natural Earth's land layer), so no seam hints where a country was. */
 const LAND = (landData as { d: string }).d;
+const COAST = coastOf(LAND);
 const Land = memo(function Land() {
   return (
     <g className={m.land}>
@@ -221,7 +222,7 @@ export function DropInGame({ seed, onFinish }: GameViewProps) {
         >
           {(u) => (
             <>
-              <LandBase d={LAND} u={u} />
+              <LandBase coast={COAST} u={u} />
               <Land />
               <path d={grid} className={m.grid} />
               {a && <path d={r.piece.d} className={s.hole} />}

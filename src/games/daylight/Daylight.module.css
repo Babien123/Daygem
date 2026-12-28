@@ -30,7 +30,8 @@
 .ice { fill: #d4efff; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .shape { position: absolute; }
 .night { position: absolute; inset: 0; will-change: transform; }
-.nightLand { fill: #6c5ae8; stroke: #a79cff; stroke-width: 1.1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.nightLand { fill: #6c5ae8; stroke: #a79cff; stroke-width: 1.1; stroke-linejoin: round; }
+.nightLand path { vector-effect: non-scaling-stroke; }
 .nightIce { fill: #8b86e6; }
 .glow { stroke: #ff9f43; stroke-opacity: 0.4; stroke-width: 9; stroke-linecap: round; }
 .light { stroke: #ffe27a; stroke-width: 3.6; stroke-linecap: round; }

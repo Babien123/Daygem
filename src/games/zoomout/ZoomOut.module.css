@@ -5,6 +5,7 @@
 /* One flat colour, because the detailed square round the start brings its own piece of sea. The light lies on top. */
 .sea { fill: var(--deep); }
 .light { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(72% 72% at 50% 46%, transparent 42%, color-mix(in srgb, var(--sea-lo) 62%, transparent)); }
+.stage .patchEdge { fill: var(--land-lo); }
 .stage .hit { fill: #a374ff; stroke: #e2d2ff; stroke-width: 2.2; }
 
 .finder { position: absolute; inset: 14px; pointer-events: none; }
