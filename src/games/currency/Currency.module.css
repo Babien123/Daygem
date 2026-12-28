@@ -4,7 +4,7 @@
 .board { container-type: size; min-height: 236px !important; background: radial-gradient(95% 85% at 50% 38%, #22c48c, #109a70 58%, #0b8465); --note: min(93cqw, calc((100cqh - 126px) * 1.66), 660px); }
 .board[data-state="right"] { box-shadow: var(--board-shadow), 0 0 0 3px #ffc23a, 0 0 46px 0 #ffb02e; }
 .board[data-state="wrong"] { box-shadow: var(--board-shadow), 0 0 0 3px var(--bad-a); }
-.glow { position: absolute; inset: 0; z-index: -1; opacity: 0; background: radial-gradient(80% 75% at 50% 46%, #ffc24a, rgba(255, 216, 110, 0.6) 34%, rgba(var(--room-tint), 0.55) 62%, transparent 92%); transition: opacity 420ms; }
+.glow { position: absolute; inset: 0; z-index: -1; opacity: 0; background: radial-gradient(80% 75% at 50% 46%, #ffc24a, rgba(255, 200, 84, 0.62) 34%, rgba(var(--room-tint), 0.55) 62%, transparent 92%); transition: opacity 420ms; }
 .board[data-state="right"] .glow { opacity: 1; }
 
 .head { position: absolute; left: 0; right: 0; top: 14px; display: flex; justify-content: center; }
