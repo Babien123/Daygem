@@ -1,70 +1,94 @@
-.game { width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
-.thinking::after { content: "…"; display: inline-block; width: 1.2em; text-align: left; animation: dots 900ms steps(4) infinite; overflow: hidden; vertical-align: bottom; }
-@keyframes dots { from { width: 0; } to { width: 1.2em; } }
-.res_win { color: var(--success); }
-.res_draw { color: var(--cat-strategy); }
-.res_loss { color: var(--danger); }
-
-.tally { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--text-3); }
-.side { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; transition: color 200ms, border-color 200ms, background 200ms; white-space: nowrap; }
-.side b { color: var(--text-1); font-size: var(--text-lg); }
-.side[data-active] { color: var(--text-1); border-color: var(--line-3); background: var(--surface-2); }
-.sideRight { justify-self: end; }
-.mini { width: 14px; height: 14px; border-radius: 50%; }
-.mini[data-side="you"], .disc[data-side="you"] { background: radial-gradient(65% 65% at 35% 30%, #fffdf6, #e4ddca 60%, #b9b19b); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18); }
-.mini[data-side="ai"], .disc[data-side="ai"] { background: radial-gradient(65% 65% at 35% 30%, #59627a, #2a2f3d 60%, #171a22); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--cat-strategy) 65%, transparent), inset 0 -2px 0 rgba(0, 0, 0, 0.4); }
-.bar { height: 6px; border-radius: 6px; background: #2a2f3d; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line-2); }
-.barYou { display: block; height: 100%; background: linear-gradient(90deg, #cfc7b1, #f6f1e3); transition: width 600ms cubic-bezier(0.34, 1.3, 0.64, 1); }
-
-.boardWrap { position: relative; }
-.board {
-  display: grid; gap: 3px; padding: 6px; aspect-ratio: 1; width: min(100%, 60dvh, 520px); margin: 0 auto;
-  border-radius: var(--radius-xl); border: 1px solid color-mix(in oklab, var(--cat-strategy) 30%, var(--line-2));
-  background: radial-gradient(90% 90% at 50% 10%, color-mix(in oklab, var(--cat-strategy) 14%, #15171c), #0f1014);
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
+/* The cover: a thick green board and discs with a side for each of you. */
+.board { padding: 2.4%; border-radius: 26px; background: linear-gradient(180deg, var(--room-hi), var(--room)); box-shadow: inset 0 2px 0 rgba(var(--room-tint), 0.9), inset 0 0 0 1.5px rgba(var(--room-tint), 0.4), 0 8px 0 var(--room-lo), 0 30px 40px -18px var(--room-lo); }
+.field { position: relative; width: 100%; height: 100%; display: grid; grid-template: repeat(6, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); isolation: isolate; }
 .cell {
-  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 8px;
-  background: rgba(255, 255, 255, 0.025); cursor: default; perspective: 400px; transition: background 140ms;
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; margin: 1.5px; padding: 0; border: 0; border-radius: 11px; cursor: default; perspective: 460px; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--room-a) 56%, var(--room-b)), color-mix(in srgb, var(--room-a) 18%, var(--room-b))); box-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.7), inset 0 -3px 0 color-mix(in srgb, var(--room-b) 72%, var(--room-lo));
 }
+.cell[data-alt] { background: linear-gradient(180deg, color-mix(in srgb, var(--room-a) 34%, var(--room-b)), color-mix(in srgb, var(--room-b) 92%, var(--room-lo))); }
+/* What lies in a square changes under the pointer (dot, ghost), so the press has to land on the square itself. */
+.cell > * { pointer-events: none; }
 .cell[data-legal] { cursor: pointer; }
-.cell[data-legal]:hover, .cell[data-legal]:focus-visible { background: color-mix(in oklab, var(--cat-strategy) 16%, transparent); outline: none; }
-.cell[data-owner="rock"] { background: transparent; }
+.cell[data-legal]:focus-visible { outline: 3px solid #ffcb3a; outline-offset: -2px; }
+.cell[data-moved] { z-index: 2; }
 
-.disc { width: 80%; height: 80%; border-radius: 50%; display: block; transform-style: preserve-3d; transition: box-shadow 200ms, transform 200ms; }
-.disc[data-anim="drop"] { animation: drop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.disc[data-anim="flip"] { animation: flip 420ms cubic-bezier(0.3, 1.4, 0.6, 1) both; }
-@keyframes drop { from { transform: scale(1.6) translateY(-6px); opacity: 0; } }
-@keyframes flip { 0% { transform: rotateY(90deg) scale(1.1); filter: brightness(1.6); } 100% { transform: rotateY(0) scale(1); } }
-.cell[data-will-flip] .disc { transform: scale(0.86); box-shadow: 0 0 0 2px #f6f1e3, 0 0 18px -2px rgba(246, 241, 227, 0.6); }
+/* ---------- a disc with two sides ---------- */
+.coin { --a: var(--you-a); --b: var(--you-b); --lo: var(--you-lo); --t: var(--you-t); --under: var(--foe-b); position: relative; display: block; width: 82%; height: 82%; margin-top: -9%; transform-style: preserve-3d; }
+.coin[data-side="ai"] { --a: var(--foe-a); --b: var(--foe-b); --lo: var(--foe-lo); --t: var(--foe-t); --under: var(--you-b); }
+.belly { position: absolute; inset: 0; border-radius: 50%; background: var(--under); box-shadow: 0 3px 0 var(--lo), 0 7px 0 var(--under), 0 14px 13px -4px var(--room-lo); }
+.body { position: absolute; inset: 0; display: block; transform-style: preserve-3d; transition: transform 260ms cubic-bezier(0.34, 1.7, 0.6, 1); }
+.face, .rim { position: absolute; inset: 0; border-radius: 50%; }
+.face { background: radial-gradient(75% 75% at 34% 24%, rgb(var(--t)), var(--a) 42%, var(--b) 96%); box-shadow: inset 0 -4px 7px -3px var(--lo), inset 0 2px 0 rgb(var(--t)); }
+.face::after { content: ""; position: absolute; inset: 21%; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--b), inset 0 4px 0 var(--lo), 0 1.5px 0 rgb(var(--t)); opacity: 0.75; }
+.face[data-side="ai"] { --a: var(--foe-a); --b: var(--foe-b); --lo: var(--foe-lo); --t: var(--foe-t); }
+.face[data-side="you"] { --a: var(--you-a); --b: var(--you-b); --lo: var(--you-lo); --t: var(--you-t); }
+.rim { background: color-mix(in srgb, var(--you-b) 72%, var(--you-lo)); }
+.rim[data-side="ai"] { background: color-mix(in srgb, var(--foe-b) 72%, var(--foe-lo)); }
 
-.rock {
-  width: 78%; height: 70%; display: block;
-  clip-path: polygon(18% 12%, 62% 0, 92% 22%, 100% 64%, 76% 96%, 30% 100%, 4% 74%, 0 34%);
-  background: linear-gradient(160deg, #565b66, #2c2f36 55%, #1c1e23);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1);
+.coin[data-move="flip"] .face { backface-visibility: hidden; transform: translateZ(4px); }
+.coin[data-move="flip"] .back { transform: rotate3d(var(--rx), var(--ry), 0, 180deg) translateZ(4px); }
+.coin[data-move="flip"] .body { animation: flip 520ms var(--dl) cubic-bezier(0.35, 0.1, 0.4, 1) both; }
+@keyframes flip {
+  0% { transform: translate3d(0, 0, 0) scale(1) rotate3d(var(--rx), var(--ry), 0, 180deg); }
+  46% { transform: translate3d(0, -44%, 0) scale(1.2) rotate3d(var(--rx), var(--ry), 0, 74deg); }
+  80% { transform: translate3d(0, 4%, 0) scale(1.06) rotate3d(var(--rx), var(--ry), 0, -7deg); }
+  100% { transform: translate3d(0, 0, 0) scale(1) rotate3d(var(--rx), var(--ry), 0, 0deg); }
 }
+.coin[data-move="flip"] .belly { animation: settle 520ms var(--dl) linear both; }
+@keyframes settle { 0% { opacity: 1; } 12%, 74% { opacity: 0; } 82%, 100% { opacity: 1; } }
+.coin[data-move="drop"] { animation: drop 420ms cubic-bezier(0.5, 0, 0.7, 1) both; }
+@keyframes drop {
+  0% { transform: translateY(-70%) scale(1.55); opacity: 0; }
+  45% { transform: translateY(0) scale(1); opacity: 1; }
+  60% { transform: translateY(6%) scale(1.1, 0.9); }
+  78% { transform: translateY(-5%) scale(0.98, 1.03); }
+  100% { transform: none; }
+}
+/* These would turn over: they tip, and your side shows. */
+.cell[data-will-flip] .body { transform: translateY(-9%) scale(1.03); }
+.cell[data-will-flip] .coin::after { content: ""; position: absolute; inset: -7%; border-radius: 50%; box-shadow: inset 0 0 0 4px #ffcb3a, 0 0 18px 3px #ff9d1c; animation: ring 800ms ease-in-out infinite; }
+@keyframes ring { 50% { transform: scale(1.06); } }
 
-.dot { width: 18%; height: 18%; border-radius: 50%; background: color-mix(in oklab, var(--cat-strategy) 60%, transparent); animation: pulse 1600ms ease-in-out infinite; }
-@keyframes pulse { 50% { transform: scale(1.35); opacity: 0.55; } }
+.lastMark { position: absolute; width: 15%; height: 15%; margin-top: -9%; border-radius: 50%; pointer-events: none; background: #ffcb3a; box-shadow: inset 0 0 0 2px var(--foe-lo), 0 0 9px 1px #ffcb3a; animation: dotIn 300ms 420ms cubic-bezier(0.34, 1.8, 0.6, 1) both; }
+.cell[data-owner="you"] .lastMark { background: var(--you-lo); box-shadow: none; }
+@keyframes dotIn { from { transform: scale(0); } }
+
+/* ---------- where you can play ---------- */
+.dot { position: relative; width: 28%; height: 28%; border-radius: 50%; background: var(--you-a); box-shadow: inset 0 2px 0 rgb(var(--you-t)), 0 3px 0 var(--you-lo), 0 0 0 5px rgba(var(--you-t), 0.38); animation: pulse 1200ms ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.22); } }
 .board[data-turn="ai"] .dot { display: none; }
-.ghost { position: absolute; width: 80%; height: 80%; border-radius: 50%; border: 2px dashed rgba(246, 241, 227, 0.7); }
-.gain { position: relative; font-family: var(--font-display); font-weight: 800; color: #f6f1e3; font-size: clamp(0.8rem, 0.6rem + 1vw, 1.05rem); }
-.lastMark { position: absolute; width: 14%; height: 14%; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); pointer-events: none; }
-.lastMark[data-by="you"] { background: #8a816c; box-shadow: none; }
+.ghost { position: absolute; opacity: 0.62; animation: float 900ms ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-9%); } }
+.gain { position: relative; margin-top: -9%; font-family: var(--font-display); font-size: clamp(19px, 4.4cqw, 32px); font-weight: 850; line-height: 1; text-shadow: 0 2px 0 var(--you-lo), 0 0 8px var(--you-lo); }
 
-.toast { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 10px 16px; border-radius: var(--radius-lg); background: rgba(12, 12, 16, 0.92); border: 1px solid var(--line-3); color: var(--text-1); font-weight: 600; font-size: var(--text-sm); white-space: nowrap; pointer-events: none; animation: toast 2400ms var(--ease-out) forwards; }
-@keyframes toast { 0% { opacity: 0; transform: translate(-50%, -40%); } 10%, 80% { opacity: 1; transform: translate(-50%, -50%); } 100% { opacity: 0; } }
+.rock { width: 82%; height: 82%; overflow: visible; }
+.rockShade { fill: var(--room-lo); opacity: 0.45; }
+.rockLo { fill: var(--hero-lo); }
+.rockMid { fill: var(--hero-hi); }
+.rockHi { fill: var(--hero-a); }
+.rockTint { fill: rgb(var(--hero-tint)); }
+.rockDeep { fill: var(--hero); }
+.rockGlint { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; opacity: 0.85; }
 
-.footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 46px; flex-wrap: wrap; }
-.hint { color: var(--text-3); font-size: var(--text-sm); }
-.next { height: 44px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-md); background: linear-gradient(180deg, #ffffff, #dcdce4); color: var(--text-inverse); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 8px 24px -10px rgba(255, 255, 255, 0.35); transition: transform 120ms var(--ease-out); font-weight: 600; cursor: pointer; animation: nextIn 360ms var(--ease-out) 120ms both; }
-.next:hover { transform: translateY(-1px); }
-.next:active { transform: translateY(1px) scale(0.98); }
-@keyframes nextIn { from { transform: translateY(6px); opacity: 0; } }
-@media (max-width: 480px) { .board { width: 100%; gap: 2px; padding: 4px; } .side { padding: 3px 6px; } }
-.tipsRow { display: flex; justify-content: center; margin-top: calc(-1 * var(--space-2)); }
-.endBtns { display: flex; gap: var(--space-2); }
-.ghostBtn { height: 44px; padding: 0 var(--space-4); border: 1px solid var(--line-2); border-radius: var(--radius-md); background: transparent; color: var(--text-2); cursor: pointer; font-variant-numeric: tabular-nums; }
-.ghostBtn:hover { color: var(--text-1); border-color: var(--line-3); }
-@media (prefers-reduced-motion: reduce) { .next { animation: none; } }
+/* ---------- won: your discs cheer in a wave ---------- */
+.board[data-result="win"] .cell[data-owner="you"] .coin { animation: cheer 700ms calc(900ms + var(--i) * 60ms) cubic-bezier(0.3, 0, 0.5, 1) 3; }
+@keyframes cheer { 45% { transform: translateY(-26%) scale(1.04); } }
+.mark { width: 20px; height: 20px; margin: 0 0 5px; flex: none; }
+.mark .belly { box-shadow: 0 2px 0 var(--lo), 0 4px 0 var(--under); }
+@media (min-width: 900px) { .mark { width: 34px; height: 34px; margin-bottom: 8px; } .mark .belly { box-shadow: 0 3px 0 var(--lo), 0 7px 0 var(--under); } }
+@media (max-width: 480px) { .board { border-radius: 21px; } .cell { border-radius: 9px; margin: 1px; } }
+@media (prefers-reduced-motion: reduce) { .coin, .body, .belly, .dot, .ghost, .lastMark, .coin::after { animation: none !important; } }
+
+/* ---------- the drawings in the tips: put one down, and the line between turns over ---------- */
+.tipPut { animation: tipPut 3600ms ease-out infinite; }
+@keyframes tipPut { 0%, 14% { transform: translateY(-26px); opacity: 0; } 24%, 92% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+.tipOld { animation: tipOld 3600ms calc(var(--k) * 130ms) linear infinite; }
+.tipNew { animation: tipNew 3600ms calc(var(--k) * 130ms) linear infinite; }
+@keyframes tipOld { 0%, 24% { transform: scaleX(1); } 29%, 94% { transform: scaleX(0); } 98%, 100% { transform: scaleX(1); } }
+@keyframes tipNew { 0%, 29% { transform: scaleX(0); } 34%, 90% { transform: scaleX(1); } 94%, 100% { transform: scaleX(0); } }
+.tip { width: min(100%, 262px); }
+.tip[data-tall] { width: 170px; }
+.tip svg { width: 100%; height: auto; max-height: none; }
+.tip svg .rock { width: 26px; height: 26px; }
+.tipRing { fill: none; stroke: #ffcb3a; stroke-width: 3; }
+@media (prefers-reduced-motion: reduce) { .tipPut, .tipOld, .tipNew { animation: none; } .tipOld { opacity: 0; } }

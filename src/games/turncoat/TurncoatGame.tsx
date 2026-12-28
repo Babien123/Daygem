@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DuelBanner, DuelFooter, DuelPrompt, DuelTally, DuelToast, duelStyles as d, useDuelEndSound } from "@/games/kit/Duel";
 import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips";
-import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
+import { GameHud } from "@/games/kit/GameHud";
+import { Bursts, useBursts } from "@/games/kit/Juice";
+import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
+import { Coin, type Move, Rock } from "./Coin";
 import { AI, aiMove, type Board, count, createSetup, flipsFor, isOver, legalMoves, N, play, ROCK, scoreGame, type Side, xy, YOU } from "./logic";
 import { TURNCOAT_TIPS } from "./tips";
-import { sfx } from "@/platform/sfx";
 import s from "./Turncoat.module.css";
 
 const AI_DELAY = 700;
@@ -23,6 +26,7 @@ export function TurncoatGame({ seed, onFinish }: GameViewProps) {
   const [hist, setHist] = useState<{ board: Board; at: number; by: Side; flipped: number[] }[]>([]);
   /** Replay position: null = live board, -1 = opening position, k = after move k. */
   const [rp, setRp] = useState<number | null>(null);
+  const [bursts, burst] = useBursts();
   const start = useRef(0);
   const finished = useRef(false);
 
@@ -34,13 +38,7 @@ export function TurncoatGame({ seed, onFinish }: GameViewProps) {
   const yourMoves = useMemo(() => (turn === YOU && !over ? legalMoves(board, YOU) : []), [board, turn, over]);
   const c = count(board);
   const outcome = over ? scoreGame(board) : null;
-  // The board is decided: a fanfare, a shrug or a low note.
-  const endResult = over ? outcome?.result : null;
-  useEffect(() => {
-    if (!endResult) return;
-    const id = window.setTimeout(() => (endResult === "win" ? sfx.solved() : endResult === "draw" ? sfx.near() : sfx.wrong()), 500);
-    return () => window.clearTimeout(id);
-  }, [endResult]);
+  useDuelEndSound(outcome?.result);
 
   /** A knock for the stone, then a quick flick per captured stone (capped so big turns stay pleasant). */
   const flipSounds = (n: number) => {
@@ -64,6 +62,8 @@ export function TurncoatGame({ seed, onFinish }: GameViewProps) {
     const r = play(board, i, YOU);
     setBoard(r.board);
     setLast({ at: i, by: YOU, flipped: r.flipped });
+    const [x, y] = xy(i);
+    burst({ x: ((x + 0.5) / N) * 100, y: ((y + 0.5) / N) * 100, tone: r.flipped.length > 3 ? "great" : "good", sparks: 6 + r.flipped.length * 2, spread: 46 + r.flipped.length * 6, label: `+${r.flipped.length}` });
     flipSounds(r.flipped.length);
     setHist((h) => [...h, { board: r.board, at: i, by: YOU, flipped: r.flipped }]);
     setHover(null);
@@ -102,111 +102,81 @@ export function TurncoatGame({ seed, onFinish }: GameViewProps) {
   };
 
   const preview = hover !== null && turn === YOU && !over ? flipsFor(board, hover, YOU) : [];
-  const delayOf = (i: number) => {
-    if (!shownLast) return 0;
+  /** A turned disc rolls away from the one that trapped it, the nearest first. */
+  const moveOf = (i: number): Move | undefined => {
+    if (!shownLast) return undefined;
+    if (shownLast.at === i) return { kind: "drop" };
+    if (!shownLast.flipped.includes(i)) return undefined;
     const [ax, ay] = xy(shownLast.at);
     const [x, y] = xy(i);
-    return Math.max(Math.abs(ax - x), Math.abs(ay - y)) * 70 + 90;
+    return { kind: "flip", from: [Math.sign(x - ax), Math.sign(y - ay)], delay: Math.max(Math.abs(ax - x), Math.abs(ay - y)) * 70 + 90 };
   };
 
-  const prompt = over ? (
-    <span className={s[`res_${outcome!.result}`]}>{outcome!.result === "win" ? `You win ${c.you}–${c.ai}` : outcome!.result === "draw" ? `Draw ${c.you}–${c.ai}` : `Computer wins ${c.ai}–${c.you}`}</span>
-  ) : turn === YOU ? (
-    "Your move"
-  ) : (
-    <span className={s.thinking}>Computer is thinking</span>
-  );
-
-  const youShare = c.you + c.ai ? (c.you / (c.you + c.ai)) * 100 : 50;
+  const verdict = outcome && (outcome.result === "win" ? `You win ${c.you}–${c.ai}` : outcome.result === "draw" ? `Draw ${c.you}–${c.ai}` : `Computer wins ${c.ai}–${c.you}`);
 
   return (
-    <div className={s.game}>
+    <div className={d.game}>
       {tips && <FirstTimeTips tips={TURNCOAT_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={prompt} score={scoreGame(board).points} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome?.result} text={verdict ?? undefined} turn={turn === YOU ? "you" : "ai"} />} score={scoreGame(board).points} />
+      <DuelTally you={c.you} ai={c.ai} turn={over ? "over" : turn === YOU ? "you" : "ai"} youMark={<Coin side="you" className={s.mark} />} aiMark={<Coin side="ai" className={s.mark} />} bar={c.you + c.ai ? c.you / (c.you + c.ai) : 0.5} />
 
-      <div className={s.tally} aria-label={`You ${c.you}, computer ${c.ai}`}>
-        <span className={s.side} data-active={(turn === YOU && !over) || undefined}>
-          <span className={s.mini} data-side="you" />
-          You <b className="num" data-testid="you-count">{c.you}</b>
-        </span>
-        <span className={s.bar} aria-hidden>
-          <span className={s.barYou} style={{ width: `${youShare}%` }} />
-        </span>
-        <span className={`${s.side} ${s.sideRight}`} data-active={(turn === AI && !over) || undefined}>
-          <b className="num" data-testid="ai-count">{c.ai}</b> Computer
-          <span className={s.mini} data-side="ai" />
-        </span>
-      </div>
-
-      <div className={s.boardWrap}>
-        <div className={s.board} data-testid="turncoat-board" data-replay={rp !== null || undefined} data-turn={over ? "over" : turn === YOU ? "you" : "ai"} style={{ gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${N}, minmax(0, 1fr))` }} onPointerLeave={() => setHover(null)}>
-          {view.map((cell, i) => {
-            const legal = yourMoves.includes(i);
-            const flipped = shownLast?.flipped.includes(i);
-            return (
-              <button
-                key={i}
-                type="button"
-                className={s.cell}
-                data-cell={i}
-                data-legal={legal || undefined}
-                data-owner={cell === YOU ? "you" : cell === AI ? "ai" : cell === ROCK ? "rock" : undefined}
-                data-will-flip={preview.includes(i) || undefined}
-                disabled={!legal}
-                onPointerEnter={() => legal && setHover(i)}
-                onFocus={() => legal && setHover(i)}
-                onClick={() => place(i)}
-                aria-label={cell === ROCK ? "Rock" : cell === YOU ? "Your disc" : cell === AI ? "Computer disc" : legal ? `Play here, flips ${flipsFor(board, i, YOU).length}` : "Empty"}
-              >
-                {cell === ROCK && <span className={s.rock} />}
-                {(cell === YOU || cell === AI) && (
-                  <span
-                    key={`${i}-${cell}`}
-                    className={s.disc}
-                    data-side={cell === YOU ? "you" : "ai"}
-                    data-anim={shownLast?.at === i ? "drop" : flipped ? "flip" : undefined}
-                    style={flipped ? { animationDelay: `${delayOf(i)}ms` } : undefined}
-                  />
-                )}
-                {shownLast?.at === i && <span className={s.lastMark} data-by={shownLast.by === YOU ? "you" : "ai"} />}
-                {legal && hover !== i && <span className={s.dot} />}
-                {legal && hover === i && (
-                  <>
-                    <span className={s.ghost} />
-                    <span className={s.gain}>+{flipsFor(board, i, YOU).length}</span>
-                  </>
-                )}
-              </button>
-            );
-          })}
+      <div className={d.boardWrap}>
+        <div className={s.board} data-testid="turncoat-board" data-replay={rp !== null || undefined} data-turn={over ? "over" : turn === YOU ? "you" : "ai"} data-result={rp === null ? outcome?.result : undefined} onPointerLeave={() => setHover(null)}>
+          <div className={s.field}>
+            {view.map((cell, i) => {
+              const legal = yourMoves.includes(i);
+              const move = moveOf(i);
+              const [x, y] = xy(i);
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={s.cell}
+                  data-cell={i}
+                  data-alt={(x + y) % 2 || undefined}
+                  data-legal={legal || undefined}
+                  data-owner={cell === YOU ? "you" : cell === AI ? "ai" : cell === ROCK ? "rock" : undefined}
+                  data-will-flip={preview.includes(i) || undefined}
+                  data-moved={move?.kind}
+                  style={{ "--i": x + y } as React.CSSProperties}
+                  disabled={!legal}
+                  onPointerEnter={() => legal && setHover(i)}
+                  onFocus={() => legal && setHover(i)}
+                  onClick={() => place(i)}
+                  aria-label={cell === ROCK ? "Rock" : cell === YOU ? "Your disc" : cell === AI ? "Computer disc" : legal ? `Play here, flips ${flipsFor(board, i, YOU).length}` : "Empty"}
+                >
+                  {cell === ROCK && <Rock />}
+                  {(cell === YOU || cell === AI) && <Coin key={`${i}-${cell}`} side={cell === YOU ? "you" : "ai"} move={move} />}
+                  {shownLast?.at === i && <span className={s.lastMark} />}
+                  {legal && hover !== i && <span className={s.dot} />}
+                  {legal && hover === i && (
+                    <>
+                      <Coin side="you" className={s.ghost} />
+                      <span className={s.gain}>+{flipsFor(board, i, YOU).length}</span>
+                    </>
+                  )}
+                </button>
+              );
+            })}
+            <Bursts bursts={bursts} />
+          </div>
         </div>
-        {note && (
-          <span key={note.n} className={s.toast} role="status">
-            {note.text}
-          </span>
-        )}
+        <DuelToast note={note} />
+        <DuelBanner result={rp === null ? outcome?.result : null} sub={outcome ? `${c.you} discs against ${c.ai}` : undefined} />
       </div>
 
-      <div className={s.footer}>
-        {over ? (
-          <>
-            <span className={s.hint}>
-              {outcome!.result === "win" ? `600 for the win + ${40 * (c.you - c.ai)} for the ${c.you - c.ai}-disc margin` : outcome!.result === "draw" ? "400 for a draw" : `15 per disc you held (${c.you})`}
-            </span>
-            <span className={s.endBtns}>
-              <button type="button" className={s.ghostBtn} onClick={() => setRp(rp === null ? -1 : null)} data-testid="turncoat-replay">
-                {rp === null ? "↺ Watch replay" : `Move ${rp + 1} / ${hist.length} · Stop`}
-              </button>
-              <button type="button" className={s.next} onClick={finish} ref={focusNoScroll}>
-                See results →
-              </button>
-            </span>
-          </>
-        ) : (
-          <span className={s.hint}>Corners can never be flipped. Rocks block lines like the board&apos;s edge.</span>
-        )}
-      </div>
-      <div className={s.tipsRow}>
+      <DuelFooter
+        over={over}
+        onFinish={finish}
+        hint="Corners can never be flipped. Rocks block lines like the board's edge."
+        summary={outcome && (outcome.result === "win" ? `600 for the win + ${40 * (c.you - c.ai)} for the ${c.you - c.ai}-disc margin` : outcome.result === "draw" ? "400 for a draw" : `15 per disc you held (${c.you})`)}
+        extra={
+          <button type="button" className={d.ghostBtn} onClick={() => setRp(rp === null ? -1 : null)} data-testid="turncoat-replay">
+            {rp === null ? "↺ Watch replay" : `Move ${rp + 1} / ${hist.length} · Stop`}
+          </button>
+        }
+      />
+      <div className={d.tipsRow}>
         <TipsLink onOpen={() => setTips(true)} />
       </div>
     </div>
