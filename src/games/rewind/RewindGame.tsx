@@ -212,6 +212,7 @@ export function RewindGame({ seed, onFinish }: GameViewProps) {
   const tapeVisible = route.tape && (phase === "watch" || phase === "cue");
   const typing = phase === "input" || phase === "done" || phase === "fail";
 
+  const resting = phase !== "input" && phase !== "fail";
   let prompt = "Rewind it home";
   if (phase === "intro") prompt = `${len} hops`;
   else if (phase === "watch") prompt = "Watch the hops";
@@ -307,8 +308,8 @@ export function RewindGame({ seed, onFinish }: GameViewProps) {
                 data-testid={`rewind-${d}`}
                 disabled={phase !== "input"}
                 data-on={(phase === "fail" && answer[progress] === d) || undefined}
-                data-tone={phase === "fail" && answer[progress] === d ? "good" : phase === "fail" && wrong === d ? "bad" : "hero"}
-                data-idle={(phase !== "input" && phase !== "fail") || undefined}
+                data-tone={phase === "fail" && answer[progress] === d ? "good" : phase === "fail" && wrong === d ? "bad" : resting ? undefined : "hero"}
+                data-dim={resting || undefined}
                 onPointerDown={(e) => {
                   e.preventDefault();
                   press(d);
@@ -330,8 +331,8 @@ export function RewindGame({ seed, onFinish }: GameViewProps) {
               <Miss>{`The way back was ${ARROW[answer[progress]!]}. ${livesRef.current > 0 ? `${livesRef.current} ${livesRef.current === 1 ? "life" : "lives"} left.` : "No lives left."}`}</Miss>
             ) : (
               <p className={`${k.hint} ${beside.hint}`}>
-                {phase === "input" ? `Last hop first, reversed · ${progress} of ${len}` : phase === "over" ? `${attempts.filter((a) => a.clean).length} of ${LENGTHS.length} levels` : "Remember every hop"}
-                {phase !== "over" && <span className={k.keys}> · Arrow keys work too</span>}
+                {phase === "input" ? `Last hop first, reversed · ${progress}\u00a0of\u00a0${len}` : phase === "over" ? `${attempts.filter((a) => a.clean).length} of ${LENGTHS.length} levels` : "Remember every hop"}
+                {phase !== "over" && <span className={k.keys}><span className={s.keysToo}>Arrow keys work too</span></span>}
               </p>
             )}
           </div>

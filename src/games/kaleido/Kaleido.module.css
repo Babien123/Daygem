@@ -24,7 +24,8 @@
 .board[data-reveal] :is(.mirror, .pin) { opacity: 0; animation: none; }
 
 /* ---------- the misfit ---------- */
-.tile[data-state="dim"] .pane { opacity: 0.26; }
+/* The rest steps back into the board's own colour. (Half see-through on its own it turns grey.) */
+.tile[data-state="dim"] { opacity: 0.42; mix-blend-mode: luminosity; }
 .tile[data-state="partner"] .pane { box-shadow: inset 0 0 0 calc(0.7 * var(--u)) rgb(var(--room-tint)); }
 .tile::after {
   content: ""; position: absolute; inset: calc(-0.8 * var(--u)); border-radius: calc(9 * var(--u) / var(--n) + 0.8 * var(--u)); padding: calc(0.8 * var(--u)); opacity: 0; background: var(--gold); pointer-events: none;

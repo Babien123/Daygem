@@ -253,7 +253,7 @@ export function SeenItGame({ seed, onFinish }: GameViewProps) {
               <Miss>{lives > 0 ? `${lives} ${lives === 1 ? "life" : "lives"} left` : "No lives left"}</Miss>
             ) : (
               <p className={`${k.hint} ${beside.hint}`}>
-                {phase === "over" ? `${answers.filter((a) => a.right).length} of ${answers.length} right` : "Swipe the card, or tap below"}
+                {phase === "over" ? `${answers.filter((a) => a.right).length} of ${answers.length} right` : "Swipe the card, or tap a button"}
               </p>
             )}
           </div>

@@ -9,7 +9,11 @@
 .rope .edge { stroke: #35137e; }
 .rope .body { stroke: #ff4a72; }
 .rope .shine { stroke: #ffb9c9; }
-.stage[data-reveal] .knot { opacity: 0.34; }
+/* Afterwards the ropes step back into the board's own colour, and the gold one is drawn over them. */
+.stage[data-reveal] .rope .edge { stroke: var(--room-lo); }
+.stage[data-reveal] .rope .body { stroke: var(--room); }
+.stage[data-reveal] .rope .shine { stroke: var(--room-hi); }
+.stage[data-reveal] .knot { opacity: 0.62; }
 .gold path { stroke-dasharray: 1; animation: trace 1100ms cubic-bezier(0.5, 0, 0.3, 1) both; }
 .gold .edge { stroke: #a34a00; }
 .gold .body { stroke: #ffb91f; }

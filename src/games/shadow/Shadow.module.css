@@ -2,7 +2,7 @@
 
 /* The toy on its shelf over the four shadows. On a computer beside them, with the points under it. */
 .play { --line: 62px; --between: 10px; flex: 1 1 auto; display: grid; grid-template: minmax(150px, 0.62fr) minmax(0, 1fr) auto / minmax(0, 1fr); gap: 14px; min-height: 0; }
-.play > :last-child { display: flex; flex-direction: column; }
+.play > :last-child { position: relative; display: flex; flex-direction: column; }
 @media (min-width: 900px) {
   .play { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); gap: 18px 30px; max-height: 900px; }
   .options { grid-area: 1 / 2 / 3 / 3; }

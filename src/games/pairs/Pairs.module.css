@@ -9,6 +9,8 @@
   transition: opacity 320ms;
 }
 .grid:is([data-phase="intro"], [data-phase="clear"], [data-phase="over"]) { opacity: 0.32; }
+/* Behind the big words the toys take their card's own colour. (Half see-through on their own they turn grey.) */
+.grid:is([data-phase="clear"], [data-phase="over"]) .toy { mix-blend-mode: luminosity; }
 .grid[data-phase="timeout"] { animation: comeBack 1500ms ease-in both; }
 @keyframes comeBack { 0%, 70% { opacity: 0.32; } }
 

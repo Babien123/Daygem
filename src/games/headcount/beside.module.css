@@ -7,7 +7,7 @@
   .side.side:last-child { gap: var(--between, 24px); }
   .line { min-height: var(--line, 132px); }
   /* p.hint: wins over the kit's .hint whichever file comes first. */
-  p.hint { max-width: 340px; font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+  p.hint { max-width: 340px; margin-inline: auto; font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
 }
 /* A large window has plenty of room beside the board: everything there grows. */
 @media (min-width: 1700px) and (min-height: 860px) { .roomy { zoom: 1.34; } }

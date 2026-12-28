@@ -87,6 +87,7 @@
 @keyframes rise { from { transform: translateY(24px) scale(0.8); opacity: 0; } }
 @keyframes hop { 40% { transform: scale(1.12) rotate(-2deg); } }
 .chip { width: min(50px, 78%); aspect-ratio: 1; border-radius: 30%; box-shadow: 0 3px 0 var(--c-lo); }
+.option[data-dim] .chip { opacity: 0.6; mix-blend-mode: luminosity; }
 .optLabel { font-size: 13px; font-weight: 750; letter-spacing: -0.02em; text-transform: capitalize; }
 .count { font-size: 40px; font-weight: 850; letter-spacing: -0.04em; }
 .key { position: absolute; left: 7px; top: 7px; --opt-b: var(--c-b); --opt-t: var(--c-t); }

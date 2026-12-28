@@ -61,7 +61,8 @@
 .row[data-phase="pick"] .key { opacity: 1; }
 
 /* ---------- where it was ---------- */
-.tile[data-state="other"] .arc { opacity: 0.5; transition: opacity 260ms; }
+/* The empty ones step back into the table's own colour. */
+.tile[data-state="other"] { opacity: 0.6; mix-blend-mode: luminosity; }
 .tile[data-state="gem"] { z-index: 3; }
 .tile[data-state="gem"] .arc { animation: found 620ms cubic-bezier(0.34, 1.6, 0.64, 1) 160ms both; }
 @keyframes found { 45% { transform: scale(1.2) rotate(-4deg); } to { transform: scale(1.1) rotate(-2deg); } }

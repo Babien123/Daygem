@@ -23,7 +23,8 @@
 
 .obj { translate: var(--ox) var(--oy); animation: objIn 420ms cubic-bezier(0.34, 1.7, 0.64, 1) both; }
 @keyframes objIn { from { scale: 0.2; rotate: -20deg; opacity: 0; } }
-.obj[data-tone="faded"] { opacity: 0.5; animation: none; }
+/* Already asked about: the thing takes the floor's own colour. */
+.obj[data-tone="faded"] { opacity: 0.6; mix-blend-mode: luminosity; animation: none; }
 .objLabel { font-family: var(--font-display); font-weight: 850; fill: #fff; stroke: #5c2a05; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
 
 .walker { transition-property: transform; transition-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }

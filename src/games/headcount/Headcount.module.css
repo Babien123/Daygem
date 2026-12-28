@@ -56,7 +56,9 @@
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .panel[data-state="answer"]::after { opacity: 1; }
-.panel[data-state="other"] { opacity: 0.6; }
+/* The other crowds take their room's own colour. (Half see-through on their own they turn grey.) */
+.panel[data-state="other"] { opacity: 0.64; }
+.panel[data-state="other"] .crowd { mix-blend-mode: luminosity; }
 .panel[data-state="wrong"] { animation: shake 440ms var(--ease-out); }
 @keyframes shake { 20% { transform: translateX(-5%) rotate(-1.5deg); } 45% { transform: translateX(4%) rotate(1deg); } 70% { transform: translateX(-2%); } }
 .cross { position: absolute; right: -5px; top: -7px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(180deg, var(--bad-a), var(--bad-b)); box-shadow: 0 4px 0 var(--bad-lo), inset 0 1.5px 0 rgb(var(--bad-t)); font-size: 20px; font-weight: 850; line-height: 1; color: #fff; text-shadow: var(--ink-shadow); }
