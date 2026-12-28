@@ -133,7 +133,7 @@ export function CapitalRunGame({ seed, onFinish }: GameViewProps) {
             <>
               <Lifted key={`f${index}`} d={SHAPE.get(h.from.country.name)!} u={u} hue="teal" lift={3} />
               {phase === "reveal" && <Lifted key={`t${index}`} d={SHAPE.get(h.to.country.name)!} u={u} hue={a?.correct ? "good" : "near"} />}
-              <polyline points={route.map((p) => p.join(",")).join(" ")} className={m.routeUnder} />
+              <polyline points={route.map((p) => p.join(",")).join(" ")} className={m.routeUnder} strokeWidth={9 * u} />
               <polyline points={route.map((p) => p.join(",")).join(" ")} className={s.route} />
               {route.slice(0, -1).map(([x, y], n) => (
                 <circle key={n} cx={x} cy={y} r={u * 5.5} className={s.stop} />

@@ -1,15 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
+import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { type Answer, createPuzzles, type FoldStep, N, type Puzzle, type Region, ROUND_MS, ROUNDS, scoreAnswer } from "./logic";
+import { type Answer, createPuzzles, type FoldStep, N, type Puzzle, type Region, ROUND_MS, ROUNDS, scoreAnswer, unfold } from "./logic";
 import s from "./Fold.module.css";
 
 type Phase = "ask" | "reveal";
 const STEP_MS = 1100;
+/** One fold opening again, when the answer is out. */
+const OPEN_MS = 620;
 
 const pct = (r: Region) => ({ left: `${(r.x / N) * 100}%`, top: `${(r.y / N) * 100}%`, width: `${(r.w / N) * 100}%`, height: `${(r.h / N) * 100}%` });
 const ORIGIN: Record<FoldStep["dir"], string> = { left: "right center", right: "left center", up: "center top", down: "center bottom" };
@@ -79,75 +83,195 @@ export function FoldGame({ seed, onFinish }: GameViewProps) {
           ) : a?.correct ? (
             <PointsLine points={a.points} parts={["100 right", `${a.speed} speed`]} multiplier={a.multiplier} />
           ) : (
-            <span className={s.bad}><MissSound />{a?.picked == null ? "Time's up" : "Not quite"}</span>
+            <Miss>{a?.picked == null ? "Time's up" : "Not quite"}</Miss>
           )
         }
         score={sumPoints(answers)}
         timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS + animMs } : null}
       />
 
-      <div className={s.strip} key={`s${index}`} aria-label="How the paper is folded and punched">
-        {p.folds.map((f, i) => (
-          <FoldFrame key={i} step={f} delay={i * STEP_MS} n={i + 1} />
-        ))}
-        <PunchFrame puzzle={p} delay={p.folds.length * STEP_MS} n={p.folds.length + 1} />
-      </div>
-
-      <div className={s.optionsHead}>{phase === "ask" ? "Which sheet is it, unfolded?" : a?.correct ? "Right. Every fold mirrors the hole." : "The green one is right: each fold mirrors the hole across the crease."}</div>
-      <div className={s.options} key={`o${index}`}>
-        {p.options.map((holes, i) => {
-          const state = phase === "ask" ? "idle" : i === p.correct ? "answer" : i === a?.picked ? "picked" : "dim";
-          return (
-            <button key={i} type="button" className={s.opt} data-state={state} onClick={() => pick(i)} disabled={phase !== "ask"} aria-label={`Option ${i + 1}`} style={{ animationDelay: `${animMs - 300 + i * 70}ms` }}>
-              <Sheet holes={holes} folds={p.folds} />
-              <span className={s.key}>{i + 1}</span>
-            </button>
-          );
-        })}
-      </div>
-      {phase === "reveal" && (
-        <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
-          {index + 1 < ROUNDS ? "Next" : "See results"} →
-        </button>
-      )}
-    </div>
-  );
-}
-
-function FoldFrame({ step, delay, n }: { step: FoldStep; delay: number; n: number }) {
-  const stay = step.after;
-  return (
-    <div className={s.frame} style={{ animationDelay: `${delay}ms` }}>
-      <span className={s.stepNo}>{n}</span>
-      <div className={s.sheetArea}>
-        <div className={s.ghost} style={pct({ x: 0, y: 0, w: N, h: N })} />
-        <div className={s.paper} style={pct(stay)} />
-        <div className={s.flap} style={{ ...pct(step.flap), transformOrigin: ORIGIN[step.dir], animationDelay: `${delay + 350}ms`, ["--flip" as string]: FLIP[step.dir] }}>
-          <span className={s.flapFront} />
-          <span className={s.flapBack} />
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.stage}`} data-tone={a ? (a.correct ? "right" : "wrong") : undefined} aria-label="How the paper is folded and punched">
+          <div className={s.table} key={`s${index}`}>
+            <Paper puzzle={p} open={phase === "reveal"} />
+            <div className={s.steps}>
+              {p.folds.map((f, i) => (
+                <FoldThumb key={i} step={f} n={i + 1} delay={i * STEP_MS} />
+              ))}
+              <PunchThumb puzzle={p} n={p.folds.length + 1} delay={p.folds.length * STEP_MS} />
+            </div>
+          </div>
         </div>
-        <div
-          className={s.crease}
-          data-axis={step.dir === "left" || step.dir === "right" ? "v" : "h"}
-          style={step.dir === "left" || step.dir === "right" ? { left: `${(step.axis / N) * 100}%`, top: `${(step.before.y / N) * 100}%`, height: `${(step.before.h / N) * 100}%` } : { top: `${(step.axis / N) * 100}%`, left: `${(step.before.x / N) * 100}%`, width: `${(step.before.w / N) * 100}%` }}
-        />
+
+        <div>
+          <div className={s.options} key={`o${index}`}>
+            {p.options.map((holes, i) => {
+              const state = phase === "ask" ? "idle" : i === p.correct ? "answer" : i === a?.picked ? "picked" : "dim";
+              return (
+                <button key={i} type="button" className={`${k.option} ${s.opt}`} data-state={state} onClick={() => pick(i)} disabled={phase !== "ask"} aria-label={`Option ${i + 1}`} style={{ "--late": `${animMs - 300 + i * 70}ms` } as CSSProperties}>
+                  <Sheet holes={holes} folds={p.folds} />
+                  <span className={`${k.keycap} ${s.key}`}>{i + 1}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className={s.foot}>
+            <p className={k.hint}>{phase === "ask" ? "Which sheet is it, unfolded?" : a?.correct ? "Right. Every fold mirrors the hole." : "The green one is right: each fold mirrors the hole."}</p>
+            {phase === "reveal" && (
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 < ROUNDS ? "Next" : "See results"} →
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
-function PunchFrame({ puzzle, delay, n }: { puzzle: Puzzle; delay: number; n: number }) {
-  const region = puzzle.folds[puzzle.folds.length - 1]!.after;
+/** One side of a piece of the paper, with its holes. `back` is the coloured side, its picture mirrored since it is seen from behind. */
+function Face({ region, holes = [], back, mirror, className }: { region: Region; holes?: number[]; back?: boolean; mirror?: "x" | "y"; className?: string }) {
   return (
-    <div className={s.frame} style={{ animationDelay: `${delay}ms` }}>
-      <span className={s.stepNo}>{n}</span>
-      <div className={s.sheetArea}>
-        <div className={s.ghost} style={pct({ x: 0, y: 0, w: N, h: N })} />
-        <div className={`${s.paper} ${s.thick}`} style={pct(region)} />
-        {puzzle.punched.map((c) => (
-          <span key={c} className={s.punch} style={{ left: `${((c % N) + 0.5) * (100 / N)}%`, top: `${(Math.floor(c / N) + 0.5) * (100 / N)}%`, animationDelay: `${delay + 300}ms` }} />
-        ))}
+    <svg viewBox={`0 0 ${region.w} ${region.h}`} className={`${s.face} ${className ?? ""}`} data-back={back || undefined} aria-hidden>
+      <rect width={region.w} height={region.h} rx="0.1" className={s.sheetPaper} />
+      <path d={`M0 ${region.h}L${region.w} 0V${region.h}Z`} className={s.shade} />
+      {holes.map((c) => {
+        const x = (c % N) + 0.5 - region.x;
+        const y = Math.floor(c / N) + 0.5 - region.y;
+        return <Hole key={c} x={mirror === "x" ? region.w - x : x} y={mirror === "y" ? region.h - y : y} />;
+      })}
+    </svg>
+  );
+}
+
+/** A hole, with light shining through it. */
+function Hole({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle r="0.29" className={s.holeEdge} />
+      <circle r="0.245" cy="0.035" className={s.sheetHole} />
+    </g>
+  );
+}
+
+const within = (r: Region) => (c: number) => c % N >= r.x && c % N < r.x + r.w && Math.floor(c / N) >= r.y && Math.floor(c / N) < r.y + r.h;
+const WHOLE: Region = { x: 0, y: 0, w: N, h: N };
+
+/**
+ * The sheet on the table. It folds itself step by step and is punched; when the answer is out it opens
+ * again the same way, and each fold leaves the holes on both sides of its crease.
+ */
+function Paper({ puzzle, open }: { puzzle: Puzzle; open: boolean }) {
+  const last = puzzle.folds.length;
+  // The fold being made (or opened), `last` when it is folded and punched, -1 when it lies open again.
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    if (open) setStep((at) => Math.min(at, last - 1));
+  }, [open, last]);
+  useEffect(() => {
+    const done = open ? step < 0 : step === last;
+    if (!open && step === last) sfx.tap();
+    else if (!done) sfx.flip();
+    if (done) return;
+    const id = window.setTimeout(() => setStep(step + (open ? -1 : 1)), open ? OPEN_MS : STEP_MS);
+    return () => window.clearTimeout(id);
+  }, [step, open, last]);
+
+  if (step < 0 || (!open && step === last)) {
+    const region = step < 0 ? WHOLE : puzzle.folds[last - 1]!.after;
+    const holes = step < 0 ? puzzle.answer : puzzle.punched;
+    return (
+      <div className={s.sheetArea} key={step}>
+        <div className={s.ghost} />
+        <div className={s.paper} data-layers={step < 0 ? 1 : 2 ** last} style={pct(region)}>
+          <Face region={region} holes={step < 0 ? holes : []} back={step >= 0} />
+          {step >= 0 && holes.map((c) => <Punched key={c} c={c} region={region} />)}
+        </div>
       </div>
+    );
+  }
+  const f = puzzle.folds[Math.min(step, last - 1)]!;
+  const at = Math.min(step, last - 1);
+  const holes = open ? unfold(puzzle.punched, puzzle.folds.slice(at)) : [];
+  const flapHoles = holes.filter(within(f.flap));
+  // After the first fold you look at the back of the paper.
+  const seen = at > 0;
+  const side = f.dir === "left" || f.dir === "right" ? "x" : "y";
+  return (
+    <div className={s.sheetArea} key={`${open}${at}`} data-open={open || undefined}>
+      <div className={s.ghost} />
+      <div className={s.paper} data-layers={2 ** at} style={pct(f.after)}>
+        <Face region={f.after} holes={holes.filter(within(f.after))} back={seen} />
+      </div>
+      <div className={s.flap} style={{ ...pct(f.flap), transformOrigin: ORIGIN[f.dir], "--flip": FLIP[f.dir] } as CSSProperties}>
+        <Face region={f.flap} holes={flapHoles} back={seen} className={s.flapFront} />
+        <Face region={f.flap} holes={flapHoles} back mirror={side} className={side === "x" ? s.flapBackY : s.flapBackX} />
+      </div>
+      {!open && <Crease f={f} />}
+    </div>
+  );
+}
+
+/** The hole being punched: a ring closes in, and the little round piece falls away. */
+function Punched({ c, region }: { c: number; region: Region }) {
+  const x = (c % N) + 0.5 - region.x;
+  const y = Math.floor(c / N) + 0.5 - region.y;
+  return (
+    <svg viewBox={`0 0 ${region.w} ${region.h}`} className={s.face} aria-hidden>
+      <g transform={`translate(${x} ${y})`}>
+        <g className={s.punch}>
+          <circle r="0.29" className={s.holeEdge} />
+          <circle r="0.245" cy="0.035" className={s.sheetHole} />
+        </g>
+        <circle r="0.42" className={s.ring} />
+        <circle r="0.27" className={s.crumb} />
+      </g>
+    </svg>
+  );
+}
+
+function Crease({ f }: { f: FoldStep }) {
+  const upright = f.dir === "left" || f.dir === "right";
+  return (
+    <svg viewBox={`0 0 ${N} ${N}`} className={s.crease} aria-hidden>
+      {upright ? <line x1={f.axis} x2={f.axis} y1={f.before.y - 0.12} y2={f.before.y + f.before.h + 0.12} /> : <line y1={f.axis} y2={f.axis} x1={f.before.x - 0.12} x2={f.before.x + f.before.w + 0.12} />}
+    </svg>
+  );
+}
+
+/** The step in small, to look back at: which half goes over, and which way. */
+function FoldThumb({ step: f, n, delay }: { step: FoldStep; n: number; delay: number }) {
+  const upright = f.dir === "left" || f.dir === "right";
+  const [cx, cy] = [f.flap.x + f.flap.w / 2, f.flap.y + f.flap.h / 2];
+  const [tx, ty] = [f.after.x + f.after.w / 2, f.after.y + f.after.h / 2];
+  const turn = { left: 0, right: 180, up: -90, down: 90 }[f.dir];
+  return (
+    <div className={s.thumb} style={{ animationDelay: `${delay}ms` }} data-flip={upright ? "x" : "y"}>
+      <svg viewBox="-0.35 -0.35 4.7 4.7" aria-hidden>
+        <rect width={N} height={N} rx="0.2" className={s.thumbGhost} />
+        <rect x={f.after.x} y={f.after.y} width={f.after.w} height={f.after.h} rx="0.12" className={s.sheetPaper} data-back={n > 1 || undefined} />
+        <rect x={f.flap.x} y={f.flap.y} width={f.flap.w} height={f.flap.h} rx="0.12" className={s.thumbFlap} />
+        <g transform={`translate(${(cx + tx) / 2} ${(cy + ty) / 2}) rotate(${turn}) scale(${Math.min(1, Math.max(f.flap.w, f.flap.h) / 2.6)})`} className={s.thumbArrow}>
+          <path d="M-0.95 0H0.6M0.1 -0.62L0.82 0L0.1 0.62" />
+        </g>
+      </svg>
+      <span>{n}</span>
+    </div>
+  );
+}
+
+function PunchThumb({ puzzle, delay, n }: { puzzle: Puzzle; delay: number; n: number }) {
+  const r = puzzle.folds[puzzle.folds.length - 1]!.after;
+  return (
+    <div className={s.thumb} style={{ animationDelay: `${delay}ms` }}>
+      <svg viewBox="-0.35 -0.35 4.7 4.7" aria-hidden>
+        <rect width={N} height={N} rx="0.2" className={s.thumbGhost} />
+        <rect x={r.x} y={r.y} width={r.w} height={r.h} rx="0.12" className={s.sheetPaper} data-back />
+        {puzzle.punched.map((c) => (
+          <Hole key={c} x={(c % N) + 0.5} y={Math.floor(c / N) + 0.5} />
+        ))}
+      </svg>
+      <span>{n}</span>
     </div>
   );
 }
@@ -155,16 +279,17 @@ function PunchFrame({ puzzle, delay, n }: { puzzle: Puzzle; delay: number; n: nu
 function Sheet({ holes, folds }: { holes: number[]; folds: FoldStep[] }) {
   return (
     <svg viewBox={`0 0 ${N} ${N}`} className={s.sheet} aria-hidden>
-      <rect x="0.04" y="0.04" width={N - 0.08} height={N - 0.08} rx="0.12" className={s.sheetPaper} />
+      <rect x="0" y="0.1" width={N} height={N} rx="0.2" className={s.sheetUnder} />
+      <rect width={N} height={N} rx="0.2" className={s.sheetPaper} />
       {folds.map((f, i) =>
         f.dir === "left" || f.dir === "right" ? (
-          <line key={i} x1={f.axis} x2={f.axis} y1={f.before.y} y2={f.before.y + f.before.h} className={s.sheetCrease} />
+          <line key={i} x1={f.axis} x2={f.axis} y1={f.before.y + 0.1} y2={f.before.y + f.before.h - 0.1} className={s.sheetCrease} />
         ) : (
-          <line key={i} y1={f.axis} y2={f.axis} x1={f.before.x} x2={f.before.x + f.before.w} className={s.sheetCrease} />
+          <line key={i} y1={f.axis} y2={f.axis} x1={f.before.x + 0.1} x2={f.before.x + f.before.w - 0.1} className={s.sheetCrease} />
         ),
       )}
       {holes.map((c) => (
-        <circle key={c} cx={(c % N) + 0.5} cy={Math.floor(c / N) + 0.5} r="0.26" className={s.sheetHole} />
+        <Hole key={c} x={(c % N) + 0.5} y={Math.floor(c / N) + 0.5} />
       ))}
     </svg>
   );

@@ -1,18 +1,23 @@
 "use client";
 
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type HueId, paint } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
 import { KnowledgeBurst } from "@/games/kit/knowledge-burst";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { FIELD_LABEL, shortName } from "./data";
 import { type Answer, createShelves, PER_SHELF, SHELVES, type Side, scoreWork, shelfBonus, WORK_MS } from "./logic";
+import { Work } from "./Work";
 import s from "./Bookshelf.module.css";
 
 type Phase = "ask" | "placed" | "done";
-const SPINES = ["#8f3b3b", "#2f5d7c", "#3f6b48", "#7a5a2e", "#5b4a86", "#8a6d2f", "#2d6a6a", "#7b3f62"];
+const COVERS: readonly HueId[] = ["ruby", "blue", "green", "violet", "teal", "pink", "ice", "orchid"];
+/** The books that stand on the top shelf for company, where the case is wide enough: colour and height of each. */
+const COMPANY: readonly [HueId, number][] = [["ice", 0.72], ["teal", 0.9], ["violet", 0.68], ["orange", 0.84], ["green", 0.62], ["blue", 0.88], ["ruby", 0.74], ["lime", 0.8]];
 
 export function BookshelfGame({ seed, onFinish }: GameViewProps) {
   const shelves = useMemo(() => createShelves(seed), [seed]);
@@ -114,81 +119,86 @@ export function BookshelfGame({ seed, onFinish }: GameViewProps) {
   if (a?.right) prompt = <PointsLine points={a.points} parts={["100 right", `${a.speed} speed`]} multiplier={a.multiplier} />;
   else if (a)
     prompt = (
-      <span className={s.bad}>
-        <MissSound />
+      <Miss>
         {a.picked ? "Wrong shelf" : "Time's up"} · {work.side === "left" ? sh.left : sh.right}
-      </span>
+      </Miss>
     );
-  else if (phase === "done")
-    prompt = bonus ? <span className={s.good}>Full shelf! +{bonus}</span> : <span className={s.dim}>Shelf done · {mine.filter((x) => x.right).length} of {PER_SHELF}</span>;
+  else if (phase === "done") prompt = bonus ? <span className={s.good}>Full shelf! +{bonus}</span> : `${mine.filter((x) => x.right).length} of ${PER_SHELF} right`;
 
-  const flyTo = a ? (a.right ? a.picked : work.side) : null;
+  const cover = (i: number) => paint(COVERS[(i + shelfIdx * 3) % COVERS.length]!);
+  const company = (from: number) => (
+    <span className={s.company} aria-hidden>
+      {COMPANY.map((_, i) => COMPANY[(i + from) % COMPANY.length]!).map(([hue, tall], i) => (
+        <span key={i} className={s.spine} style={{ ...paint(hue), "--tall": tall } as CSSProperties} />
+      ))}
+    </span>
+  );
 
   return (
     <div className={s.game} data-testid="bookshelf" data-phase={phase} data-side={phase === "ask" ? work.side : ""}>
       <GameHud round={shelfIdx + 1} rounds={SHELVES} label="Shelf" prompt={prompt} score={score} timer={phase === "ask" ? { key: `w${shelfIdx}-${workIdx}`, ms: WORK_MS } : null} />
-      <div className={s.stage}>
-        <div className={s.progress} aria-hidden>
-          {sh.works.map((_, i) => (
-            <span key={i} data-state={i < mine.length ? (mine[i]!.right ? "ok" : "bad") : i === workIdx && phase === "ask" ? "now" : "todo"} />
-          ))}
+
+      <div className={`${k.stage} ${s.board}`}>
+        <div className={s.bay}>
+          <span className={s.light} aria-hidden />
+          <div className={s.progress} aria-hidden>
+            {sh.works.map((_, i) => (
+              <span key={i} data-state={i < mine.length ? (mine[i]!.right ? "ok" : "bad") : i === workIdx && phase === "ask" ? "now" : "todo"} />
+            ))}
+          </div>
+          {company(shelfIdx)}
+          {phase !== "done" ? (
+            <Work
+              key={`c${shelfIdx}-${workIdx}`}
+              field={sh.field}
+              label={FIELD_LABEL[sh.field]}
+              title={work.title}
+              style={cover(workIdx)}
+              to={a ? work.side : undefined}
+              wrong={a ? !a.right : false}
+              by={a && !a.right ? (work.side === "left" ? sh.left : sh.right) : undefined}
+            />
+          ) : (
+            <div key={`d${shelfIdx}`} className={`${k.tile} ${s.done}`} data-tone={bonus ? "good" : undefined}>
+              {bonus ? <KnowledgeBurst sparks={18} /> : null}
+              <b>{bonus ? "Full shelf!" : "Shelf done"}</b>
+              <span>{shelfIdx + 1 < SHELVES ? `Next: shelf ${shelfIdx + 2} of ${SHELVES}` : "That was the last shelf"}</span>
+            </div>
+          )}
+          {company(shelfIdx + 4)}
+          <span className={s.plank} aria-hidden />
         </div>
-        {phase !== "done" ? (
-          <div
-            key={`c${shelfIdx}-${workIdx}`}
-            className={s.card}
-            data-field={sh.field}
-            data-fly={flyTo ?? undefined}
-            data-wrong={a && !a.right ? true : undefined}
-          >
-            <span className={s.field}>{FIELD_LABEL[sh.field]}</span>
-            <span className={s.title}>{work.title}</span>
-            {a && !a.right && <span className={s.correction}>by {work.side === "left" ? sh.left : sh.right}</span>}
-          </div>
-        ) : (
-          <div key={`d${shelfIdx}`} className={s.doneCard} data-full={bonus ? true : undefined}>
-            {bonus ? <KnowledgeBurst sparks={16} /> : null}
-            <span className={s.doneBig}>{bonus ? "Full shelf" : "Shelf done"}</span>
-            <span className={s.doneSmall}>{shelfIdx + 1 < SHELVES ? `Next: shelf ${shelfIdx + 2} of ${SHELVES}` : "That's the last shelf"}</span>
-          </div>
-        )}
+
+        <div className={s.cases} key={`s${shelfIdx}`}>
+          {(["left", "right"] as const).map((side) => {
+            const name = side === "left" ? sh.left : sh.right;
+            const flash = !a ? undefined : side === work.side ? (a.right ? "ok" : "here") : side === a.picked ? "bad" : undefined;
+            return (
+              <button key={side} type="button" className={s.case} data-side={side} data-flash={flash} onClick={() => pick(side)} disabled={phase !== "ask"} aria-label={`${name}'s shelf`}>
+                <span className={s.who}>
+                  <span className={`${k.keycap} ${s.key}`}>{side === "left" ? "←" : "→"}</span>
+                  {name}
+                </span>
+                <span className={s.rack}>
+                  {placed
+                    .filter((p) => p.side === side)
+                    .map((b) => (
+                      <span key={b.title} className={s.spine} data-wrong={!b.right || undefined} style={{ ...cover(b.i), "--tall": (80 + ((b.title.length * 7) % 20)) / 100 } as CSSProperties} title={b.title}>
+                        <span>{b.title}</span>
+                      </span>
+                    ))}
+                  {flash === "ok" && <KnowledgeBurst sparks={12} />}
+                </span>
+                <span className={s.plank} aria-hidden />
+              </button>
+            );
+          })}
+        </div>
       </div>
-      <div className={s.shelves} key={`s${shelfIdx}`}>
-        {(["left", "right"] as const).map((side) => {
-          const name = side === "left" ? sh.left : sh.right;
-          const books = placed.filter((p) => p.side === side);
-          const hit = a && flyTo === side;
-          return (
-            <button
-              key={side}
-              type="button"
-              className={s.shelf}
-              data-side={side}
-              data-flash={hit ? (a!.right ? "ok" : "bad") : undefined}
-              onClick={() => pick(side)}
-              disabled={phase !== "ask"}
-              aria-label={`${name}'s shelf`}
-            >
-              <span className={s.who}>{name}</span>
-              <span className={s.key}>{side === "left" ? "←" : "→"}</span>
-              <span className={s.rack}>
-                {books.map((b) => (
-                  <span
-                    key={b.title}
-                    className={s.spine}
-                    data-wrong={!b.right || undefined}
-                    style={{ "--spine": SPINES[(b.i + shelfIdx * 3) % SPINES.length], "--k": (68 + ((b.title.length * 7) % 26)) / 100 } as CSSProperties}
-                    title={b.title}
-                  />
-                ))}
-                {hit && a!.right && <KnowledgeBurst color="#c7b66a" sparks={10} />}
-              </span>
-              <span className={s.plank} aria-hidden />
-            </button>
-          );
-        })}
-      </div>
-      <p className={s.hint}>Tap the shelf the work belongs on. Arrow keys work too.</p>
+
+      <p className={`${k.hint} ${s.hint}`}>
+        Tap the shelf the work belongs on.<span className={k.keys}> Arrow keys work too.</span>
+      </p>
     </div>
   );
 }

@@ -1,10 +1,12 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
-import { useShortPhone } from "../kit/useShortPhone";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { paint } from "@/components/play/palette";
+import { focusNoScroll, GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
+import { Spark } from "@/games/kit/Juice";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { type KeyState, WordsKeyboard } from "@/games/kit/words-Keyboard";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
@@ -13,6 +15,13 @@ import s from "./Ladder.module.css";
 
 type Phase = "play" | "won" | "lost";
 type Toast = { n: number; text: string; kind: "bad" | "info" };
+/** One rung on the screen. `k` is its place in your climb, for going back to it. */
+type Rung = { kind: "goal" | "gap" | "now" | "old" | "way" | "more"; word?: string; prev?: string; k?: number };
+
+/** From cold blue at the foot to gold at the top, as on the cover. */
+const SKY = ["blue", "indigo", "violet", "orchid", "pink", "orange", "gold"] as const;
+/** More rungs than this get too thin to read: the lowest ones are counted instead. */
+const MOST = 8;
 
 export function LadderGame({ seed, onFinish }: GameViewProps) {
   const ladders = useMemo(() => createLadders(seed), [seed]);
@@ -62,7 +71,7 @@ export function LadderGame({ seed, onFinish }: GameViewProps) {
       if (!r.ok) {
         if (r.reason === "word") {
           setToast({ n: performance.now(), text: `${word.slice(0, pos)}${ch}${word.slice(pos + 1)} isn't a word`, kind: "bad" });
-          setShake((k) => k + 1);
+          setShake((v) => v + 1);
           sfx.back();
         }
         return;
@@ -87,7 +96,7 @@ export function LadderGame({ seed, onFinish }: GameViewProps) {
       const spots = positionsFor(word, ch);
       if (spots.length === 1) return step(spots[0]!, ch);
       setToast({ n: performance.now(), text: spots.length ? "Tap the letter to change first" : `No word with ${ch} in it from here`, kind: spots.length ? "info" : "bad" });
-      if (!spots.length) setShake((k) => k + 1);
+      if (!spots.length) setShake((v) => v + 1);
       sfx.back();
     },
     [phase, word, step],
@@ -101,9 +110,9 @@ export function LadderGame({ seed, onFinish }: GameViewProps) {
     sfx.back();
   }, [phase, chain]);
 
-  const goBack = (k: number) => {
-    if (phase !== "play" || k >= chain.length - 1) return;
-    setChain(chain.slice(0, k + 1));
+  const goBack = (to: number) => {
+    if (phase !== "play" || to >= chain.length - 1) return;
+    setChain(chain.slice(0, to + 1));
     setSel(null);
     setHint(null);
     sfx.back();
@@ -181,13 +190,16 @@ export function LadderGame({ seed, onFinish }: GameViewProps) {
   }, [phase, next, undo, typeLetter, word.length]);
 
   const c = phase !== "play" ? climbs[index] : undefined;
-  // On a short phone only the last rung shows, so the keyboard never slides off the screen.
-  const short = useShortPhone();
-  const solution = phase === "lost" ? solutionFrom(l.from, l.to) : null;
+  const reached = phase === "won";
 
   let prompt: ReactNode = (
     <span className={s.task}>
-      <b>{l.from}</b> <span className={s.arrow}>→</span> <b>{l.to}</b>
+      <span>
+        Climb from <b>{l.from}</b> to <b>{l.to}</b>
+      </span>
+      <small data-over={steps > l.par || undefined}>
+        Step <b className="num">{steps}</b> · par {l.par}
+      </small>
     </span>
   );
   if (c?.solved)
@@ -198,49 +210,95 @@ export function LadderGame({ seed, onFinish }: GameViewProps) {
         multiplier={c.multiplier}
       />
     );
-  else if (c)
-    prompt = (
-      <span className={s.bad}>
-        <MissSound />
-        {gaveUp ? "Gave up" : "Time's up"} · no points
-      </span>
-    );
+  else if (c) prompt = <Miss>{`${gaveUp ? "Gave up" : "Time's up"} · here is one way up`}</Miss>;
 
   const keyStates: Partial<Record<string, KeyState>> = hint ? { [hint.ch]: "hint" } : {};
-  const older = chain.slice(0, -1).map((w, k) => ({ w, k })).reverse();
-  const shownRungs = phase === "play" ? older.slice(0, short ? 1 : 4) : older;
-  const hidden = older.length - shownRungs.length;
-  const reached = phase === "won";
+
+  // The ladder from the top down. It has as many rungs as par, so you see how far it is; a detour adds more.
+  const top = Math.max(l.par, reached ? steps : steps + 1);
+  const rungs: Rung[] = [{ kind: "goal", word: l.to, prev: reached ? chain[steps - 1] : undefined }];
+  if (phase === "lost") {
+    const way = solutionFrom(l.from, l.to);
+    for (let i = way.length - 2; i >= 0; i--) rungs.push({ kind: i ? "way" : "old", word: way[i], prev: way[i - 1] });
+  } else {
+    for (let i = top - 1; i > steps; i--) rungs.push({ kind: "gap" });
+    if (!reached) rungs.push({ kind: "now", word, prev: chain[steps - 1] });
+    for (let i = steps - 1; i >= 0; i--) rungs.push({ kind: "old", word: chain[i], prev: chain[i - 1], k: i });
+  }
+  const hidden = Math.max(0, rungs.length - MOST);
+  if (hidden) rungs.splice(MOST - 1, hidden + 1, { kind: "more" });
+
+  const letters = (r: Rung) =>
+    [...r.word!].map((ch, i) => (
+      <span key={i} data-changed={(r.prev && r.prev[i] !== ch) || undefined}>
+        {ch}
+      </span>
+    ));
+  const place = (row: number, tone = true) => {
+    const t = 1 - row / (rungs.length - 1);
+    return { ...(tone ? paint(SKY[Math.round(t * (SKY.length - 1))]!) : null), ["--t" as string]: t, ["--row" as string]: row };
+  };
+  const nowRow = rungs.findIndex((r) => r.kind === "now");
 
   return (
     <div className={s.game} ref={root} data-testid="ladder" data-phase={phase} data-word={word} data-to={l.to} data-path={phase === "play" ? solutionFrom(word, l.to).join(",") : ""}>
       <GameHud round={index + 1} rounds={LADDERS} label="Ladder" prompt={prompt} score={sumPoints(climbs)} timer={phase === "play" ? { key: `l${index}`, ms: LADDER_MS } : null} />
 
-      <div className={s.board} key={`b${index}`} data-state={phase} style={{ ["--n" as string]: l.to.length }}>
-        <div className={s.goal} data-reached={reached || undefined}>
-          <span className={s.tag}>{reached ? "Made it" : "Goal"}</span>
-          <div className={s.word}>
-            {[...l.to].map((ch, i) => (
-              <span key={i} className={s.gtile} data-lit={word[i] === ch || undefined} style={{ animationDelay: `${i * 70}ms` }}>
-                {ch}
-              </span>
+      <div className={k.duo} data-even>
+        <div className={`${k.stage} ${s.board}`} key={`b${index}`} data-state={phase} style={{ ["--n" as string]: l.to.length, ["--rows" as string]: rungs.length, ["--near" as string]: Math.min(1, steps / l.par) }}>
+          <span className={s.sun} aria-hidden />
+          <svg className={s.clouds} viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" aria-hidden>
+            <path d="M18 96h58a11 11 0 0 0-3-21 17 17 0 0 0-32-5 13 13 0 0 0-22 8 9 9 0 0 0-1 18Z" />
+            <path d="M226 142h54a10 10 0 0 0-2-20 16 16 0 0 0-30-4 12 12 0 0 0-20 7 9 9 0 0 0-2 17Z" />
+            <path d="M-6 212h62a12 12 0 0 0-3-23 18 18 0 0 0-34-5 14 14 0 0 0-23 8 10 10 0 0 0-2 20Z" />
+          </svg>
+          <svg className={s.rails} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+            <defs>
+              <linearGradient id="ladder-rail" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
+                <stop offset="0" stopColor="#ffc84e" />
+                <stop offset="0.35" stopColor="#ff9d6b" />
+                <stop offset="0.65" stopColor="#c07cff" />
+                <stop offset="1" stopColor="#5c9fff" />
+              </linearGradient>
+            </defs>
+            {["M17 2L6 103", "M83 2L94 103"].map((d) => (
+              <g key={d}>
+                <path d={d} className={s.railEdge} />
+                <path d={d} className={s.rail} />
+              </g>
             ))}
-          </div>
-          {reached && <span className={s.burst} aria-hidden />}
-        </div>
+          </svg>
 
-        {!reached && (
-          <div className={s.current} key={`c${shake}`} data-shake={shake ? true : undefined}>
-            <div className={s.word}>
+          <div className={s.goal} data-reached={reached || undefined} style={place(0)} aria-label={`Goal: ${l.to}`}>
+            <svg className={s.flag} viewBox="0 0 26 32" aria-hidden>
+              <path d="M4 31V3" stroke="#fff3cf" strokeWidth="3" strokeLinecap="round" />
+              <path className={s.cloth} d="M5.5 3.5c6-3 10 3 17 0l-3 6 3 6c-7 3-11-3-17 0Z" fill="#ff5f76" />
+            </svg>
+            <span className={s.letters}>
+              {[...l.to].map((ch, i) => (
+                <span key={i} data-lit={reached || word[i] === ch || undefined}>
+                  {ch}
+                </span>
+              ))}
+            </span>
+            {reached && <Spark tone="great" sparks={22} spread={150} />}
+          </div>
+
+          {rungs.map((r, row) => (r.kind === "gap" ? <span key={`gap${row}`} className={s.gap} style={place(row)} aria-hidden /> : null))}
+
+          {nowRow > 0 && (
+            <div className={s.now} key={`c${shake}-${steps}`} data-shake={shake ? true : undefined} style={{ ...place(nowRow), order: nowRow }}>
               {[...word].map((ch, i) => (
                 <button
                   key={`${word}-${i}`}
                   type="button"
-                  className={s.tile}
+                  className={`${k.tile} ${s.tile}`}
+                  style={ch === l.to[i] ? undefined : place(nowRow)}
+                  data-tone={ch === l.to[i] ? "good" : undefined}
                   data-sel={sel === i || undefined}
-                  data-match={ch === l.to[i] || undefined}
+                  data-on={sel === i || undefined}
                   data-hint={hint?.pos === i || undefined}
-                  data-changed={chain.length > 1 && chain[chain.length - 2]![i] !== ch ? true : undefined}
+                  data-changed={steps > 0 && chain[steps - 1]![i] !== ch ? true : undefined}
                   data-pos={i}
                   disabled={phase !== "play"}
                   onPointerDown={(e) => {
@@ -254,56 +312,62 @@ export function LadderGame({ seed, onFinish }: GameViewProps) {
                   {ch}
                 </button>
               ))}
+              {toast && (
+                <span key={toast.n} className={s.toast} data-kind={toast.kind}>
+                  {toast.text}
+                </span>
+              )}
             </div>
-          </div>
-        )}
+          )}
 
-        <ol className={s.rungs} data-testid="ladder-rungs">
-          {shownRungs.map(({ w, k }, j) => (
-            <li key={`${k}-${w}`} className={s.rung} data-start={k === 0 || undefined} data-win={reached || undefined} style={{ animationDelay: reached ? `${j * 70}ms` : undefined }}>
-              <button type="button" className={s.rungBtn} onClick={() => goBack(k)} disabled={phase !== "play"} aria-label={k === 0 ? `Back to the start, ${w}` : `Back to ${w}`}>
-                <span className={s.rw}>{w}</span>
-                {k === 0 && <span className={s.startTag}>start</span>}
+          <ol className={s.rungs} data-testid="ladder-rungs">
+            {rungs.map((r, row) =>
+              r.kind === "more" ? (
+                <li key="more" className={s.more}>
+                  +{hidden + 1} lower
+                </li>
+              ) : r.kind === "old" || r.kind === "way" ? (
+                <li key={`${phase}-${r.word}`} className={s.rung} data-kind={r.kind} style={place(row, r.kind === "old")}>
+                  <button type="button" className={s.plank} onClick={() => r.k !== undefined && goBack(r.k)} disabled={phase !== "play"} aria-label={r.prev ? `Back to ${r.word}` : `Back to the start, ${r.word}`}>
+                    <span className={s.letters}>{letters(r)}</span>
+                  </button>
+                </li>
+              ) : null,
+            )}
+          </ol>
+        </div>
+
+        <div className={s.side} data-done={phase !== "play" || undefined}>
+          {/* The keyboard keeps its place when the climb is over, so the ladder doesn't jump. */}
+          <div className={s.controls} inert={phase !== "play"}>
+            <WordsKeyboard onLetter={typeLetter} onBack={undo} states={keyStates} />
+            <div className={s.actions}>
+              <button type="button" className={k.quiet} onClick={undo} disabled={chain.length < 2}>
+                Undo
               </button>
-            </li>
-          ))}
-          {hidden > 0 && <li className={s.more}>+{hidden} lower</li>}
-        </ol>
-      </div>
-
-      <div className={s.status}>
-        <span className={s.steps} data-over={steps > l.par || undefined}>
-          Step <b className="num">{steps}</b> <span className={s.dim}>· par {l.par}</span>
-        </span>
-        {toast && phase === "play" && (
-          <span key={toast.n} className={s.toast} data-kind={toast.kind}>
-            {toast.text}
-          </span>
-        )}
-        {solution && <span className={s.solution}>One way: {solution.join(" → ")}</span>}
-      </div>
-
-      {phase === "play" ? (
-        <>
-          <WordsKeyboard onLetter={typeLetter} onBack={undo} states={keyStates} />
-          <div className={s.actions}>
-            <button type="button" className={s.ghost} onClick={undo} disabled={chain.length < 2}>
-              Undo
-            </button>
-            <button type="button" className={s.ghost} onClick={askHint}>
-              Hint <span className={s.dim}>−30</span>
-            </button>
-            <button type="button" className={s.ghost} onClick={giveUp}>
-              Give up
-            </button>
+              <button type="button" className={k.quiet} onClick={askHint}>
+                Hint <small className={s.cost}>−30</small>
+              </button>
+              <button type="button" className={k.quiet} onClick={giveUp}>
+                Give up
+              </button>
+            </div>
+            <p className={`${k.hint} ${s.hint}`}>Tap a letter, then a key. Or just type: if one spot works, it goes there.</p>
           </div>
-          <p className={s.hint}>Tap a letter, then a key. Or just type: if one spot works, it goes there.</p>
-        </>
-      ) : (
-        <button type="button" className={s.primary} onClick={next} autoFocus>
-          {index + 1 < LADDERS ? "Next ladder" : "See results"}
-        </button>
-      )}
+          {phase !== "play" && (
+            <div className={s.after}>
+              {reached && (
+                <p className={s.verdict}>
+                  <b className="num">{steps}</b> steps{steps <= l.par ? ", right on par" : `, par was ${l.par}`}
+                </p>
+              )}
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 < LADDERS ? "Next ladder" : "See results"} <span aria-hidden>→</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

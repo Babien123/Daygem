@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { HueId } from "@/components/play/palette";
 import { toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { MapBoard, MapPin, worldBox } from "@/games/kit/MapBoard";
+import { growTo, MapBoard, MapPins } from "@/games/kit/MapBoard";
 import m from "@/games/kit/MapBoard.module.css";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
@@ -127,7 +127,7 @@ export function DueNorthGame({ seed, theme, onFinish }: GameViewProps) {
           sea="blue"
           land="ice"
           className={s.board}
-          view={(aspect) => (aspect > 1.2 ? worldBox(aspect) : [0, WORLD.height / 2 - WORLD.width / aspect / 2, WORLD.width, WORLD.width / aspect])}
+          view={(aspect) => growTo([0, 14, WORLD.width, WORLD.height - 44], aspect)}
           data-phase={phase}
           over={
             <>
@@ -155,19 +155,20 @@ export function DueNorthGame({ seed, theme, onFinish }: GameViewProps) {
             </>
           }
         >
-          {(u, box) =>
-            phase === "reveal" &&
-            r.order.map((n, rank) => {
-              const c = r.cities[n]!;
-              const [x, y] = toMap([c.lon, c.lat]);
-              return (
-                <g key={`${index}-${n}`} className={s.parallel} data-tone={n} style={{ ["--delay" as string]: `${rank * 160}ms` }}>
-                  <line x1={box[0]} x2={box[0] + box[2]} y1={y} y2={y} />
-                  <MapPin x={x} y={y} u={u} tone={TONES[n]} delay={rank * 160} label={`${rank + 1}  ${c.name}`} />
-                </g>
-              );
-            })
-          }
+          {(u, box) => {
+            if (phase !== "reveal") return null;
+            const spots = r.order.map((n) => toMap([r.cities[n]!.lon, r.cities[n]!.lat]));
+            return (
+              <>
+                {r.order.map((n, rank) => (
+                  <g key={`${index}-${n}`} className={s.parallel} data-tone={n} style={{ ["--delay" as string]: `${rank * 160}ms` }}>
+                    <line x1={box[0]} x2={box[0] + box[2]} y1={spots[rank]![1]} y2={spots[rank]![1]} />
+                  </g>
+                ))}
+                <MapPins u={u} box={[box[0], box[1], box[2] - 52 * u, box[3]]} pins={r.order.map((n, rank) => ({ id: `${index}-${n}`, x: spots[rank]![0], y: spots[rank]![1], tone: TONES[n], delay: rank * 160, label: `${rank + 1}  ${r.cities[n]!.name}` }))} />
+              </>
+            );
+          }}
         </MapBoard>
 
         <div>

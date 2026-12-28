@@ -148,7 +148,7 @@ export function PopGame({ seed, onFinish }: GameViewProps) {
       </div>
       <div className={s.stats}>
         <span className={k.chip}>
-          <b>{landed.length}</b> of {done} hit
+          <b>{landed.length}</b> / {done} hit
         </span>
         <span className={k.chip}>
           <b>{avg === null ? "–" : avg}</b> ms on average

@@ -10,8 +10,9 @@ import { type RankedRun, usePlacement } from "@/components/results/usePlacement"
 import { RateGame } from "@/components/rating/RateGame";
 import { Button } from "@/components/ui/Button";
 import { AchievementBadge, Flame } from "@/components/ui/Glyphs";
+import { LightFace, lightHost } from "@/components/console/LightFace";
 import { CIcon } from "@/components/console/icons";
-import { Poster } from "@/components/console/Poster";
+import { glowSrc, Poster } from "@/components/console/Poster";
 import { allAchievements } from "@/platform/achievements";
 import { categoryById, categoryColor } from "@/platform/categories";
 import { shareLink } from "@/platform/config";
@@ -28,7 +29,7 @@ import { tipFor } from "@/platform/tips";
 import type { DifficultyId, GameResult, PlayableGame } from "@/platform/types";
 import { useDaily } from "@/platform/useDaily";
 import { useLeague } from "@/platform/useSocial";
-import { betterThanPercent, friendMarks, type Placement } from "@/platform/rank";
+import { betterThanPercent, friendMarks, nextPlaceLine, type Placement } from "@/platform/rank";
 import { gemMoment, markSeenOnce, seenList } from "@/platform/seen";
 import { SERVER_SYNC } from "@/platform/server-sync";
 import { DuelReplay, ownTimeline } from "./DuelReplay";
@@ -43,6 +44,18 @@ import s from "./Results.module.css";
 const sameDifficulty = (r: GameResult, d: DifficultyId, t?: string) => (r.difficulty ?? "normal") === d && (r.theme ?? null) === (t ?? null);
 
 const GemMoment = dynamic(() => import("@/components/gem/GemMoment").then((m) => m.GemMoment), { ssr: false });
+
+/** "Play again", with the next place under it when it is within reach. The button keeps its height either way. */
+function AgainText({ label, dare }: { label: string; dare: string | null }) {
+  if (!dare) return <>{label}</>;
+  return (
+    <span className={s.againText}>
+      {label}
+      <span className="sr-only">, </span>
+      <small className="num" data-testid="again-dare">{dare}</small>
+    </span>
+  );
+}
 
 export function Results({ game, result, previousBest, day, onAgain, onSettings, variant = "neighbours" }: { game: PlayableGame; result: GameResult; previousBest: number | null; /** The day the run counts for (a puzzle number). */ day?: number; onAgain: () => void; /** Back to the start screen, for games with a difficulty or theme to pick. */ onSettings?: () => void; /** Which picture sits under the place (see RankView). */ variant?: RankVariant }) {
   const [sharing, setSharing] = useState(false);
@@ -249,6 +262,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
   // Finished runs of this game, this one included (for the rating card).
   const plays = results.filter((r) => r.gameId === game.id).length;
   const hasNext = !!forgeInfo?.next && !gemEarned;
+  const dare = result.mode === "ghost" ? null : nextPlaceLine(placement, result.score);
   const shardsLeft = forgeInfo ? 3 - forgeInfo.shards : 0;
 
   return (
@@ -422,32 +436,42 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
 
           <div className={s.actions}>
             {hasNext ? (
-              <Button href={`/play/${forgeInfo!.next!.id}?mode=daily`} variant="primary" size="lg" className={s.primary} data-testid="next-daily" aria-label={`Next: ${forgeInfo!.next!.title}, game ${forgeInfo!.nextNo} of ${forgeInfo!.total}`}>
+              <Button href={`/play/${forgeInfo!.next!.id}?mode=daily`} variant="primary" size="lg" className={`${s.primary} ${s.next}`} data-testid="next-daily" aria-label={`Next: ${forgeInfo!.next!.title}, game ${forgeInfo!.nextNo} of ${forgeInfo!.total}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- the next game's own light, as the button's colour */}
+                <img className={s.nextGlow} src={glowSrc(forgeInfo!.next!.id)} alt="" aria-hidden draggable={false} />
                 <span className={s.nextTile} aria-hidden>
                   <Poster id={forgeInfo!.next!.id} fill eager />
                 </span>
                 <span className={s.nextText}>
-                  Next: {forgeInfo!.next!.title}
                   <span className={s.of} aria-hidden>
-                    Game {forgeInfo!.nextNo} of {forgeInfo!.total}
+                    Next daily · {forgeInfo!.nextNo} of {forgeInfo!.total}
                   </span>
+                  <span className={s.nextTitle}>{forgeInfo!.next!.title}</span>
                 </span>
-                <CIcon name="chev" size={22} />
+                <span className={s.nextGo} aria-hidden>
+                  Play <CIcon name="chev" size={18} />
+                </span>
               </Button>
             ) : result.rescue ? (
-              <Button href="/" variant="primary" size="lg" className={s.primary}>
-                {streak?.playedToday ? "Back to today" : "Play today's three"}
+              <Button href="/" variant="primary" size="lg" className={`${s.primary} ${lightHost}`}>
+                <LightFace>
+                  {streak?.playedToday ? "Back to today" : "Play today's three"}
+                </LightFace>
               </Button>
             ) : (
-              <Button variant="primary" size="lg" className={s.primary} onClick={onAgain}>
-                <CIcon name="again" size={20} /> {result.mode === "ghost" ? "Rematch" : "Play again"}
+              <Button variant="primary" size="lg" className={`${s.primary} ${lightHost}`} onClick={onAgain}>
+                <LightFace>
+                  <AgainText label={result.mode === "ghost" ? "Rematch" : "Play again"} dare={dare} /> <CIcon name="again" size={24} />
+                </LightFace>
               </Button>
             )}
             <div className={s.secondary}>
               {result.mode === "daily" ? (
                 hasNext ? (
-                  <Button onClick={onAgain} variant="secondary" size="lg">
-                    <CIcon name="again" size={18} /> Play again
+                  <Button onClick={onAgain} variant="secondary" size="lg" className={lightHost}>
+                    <LightFace quiet>
+                      <AgainText label="Play again" dare={dare} /> <CIcon name="again" size={20} />
+                    </LightFace>
                   </Button>
                 ) : (
                   <Button href="/" variant="secondary" size="lg">
