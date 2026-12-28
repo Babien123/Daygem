@@ -74,7 +74,7 @@ export function Disc({ outer, centre, order, turns, path, hue, part, disabled, o
             );
           })}
           <linearGradient id="wheel-gold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ffe58a" />
+            <stop offset="0" stopColor="#ffc94e" />
             <stop offset="0.45" stopColor="#ffb02e" />
             <stop offset="1" stopColor="#e2640c" />
           </linearGradient>

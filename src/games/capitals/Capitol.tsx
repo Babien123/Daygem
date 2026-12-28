@@ -37,18 +37,17 @@ export function Capitol({ state }: { state: "ask" | "right" | "wrong" }) {
           <stop offset="1" stopColor="#4322b0" />
         </linearGradient>
         <linearGradient id="capitals-col" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#ffe0bd" />
+          <stop offset="0" stopColor="#f8b78a" />
           <stop offset="0.4" stopColor="#a47cff" />
           <stop offset="1" stopColor="#5a35cf" />
         </linearGradient>
         <linearGradient id="capitals-lit" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff2b8" />
-          <stop offset="0.6" stopColor="#ffc24e" />
+          <stop offset="0" stopColor="#ffca50" />
+          <stop offset="0.6" stopColor="#ffb640" />
           <stop offset="1" stopColor="#ff8f3c" />
         </linearGradient>
         <linearGradient id="capitals-star" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff" />
-          <stop offset="0.45" stopColor="#ffe066" />
+          <stop offset="0.1" stopColor="#ff9d1c" stopOpacity="0" />
           <stop offset="1" stopColor="#ff9d1c" />
         </linearGradient>
         <radialGradient id="capitals-halo">
@@ -122,7 +121,8 @@ export function Capitol({ state }: { state: "ask" | "right" | "wrong" }) {
       <path d="M150 106V84" stroke="#e6d8ff" strokeWidth="3" strokeLinecap="round" />
       <g className={s.star}>
         <path d={star(150, 78, 31, 13.5)} fill="#a8480a" stroke="#a8480a" strokeWidth="2" strokeLinejoin="round" />
-        <path d={star(150, 74, 31, 13.5)} fill="url(#capitals-star)" stroke="#fff3c4" strokeWidth="2" strokeLinejoin="round" />
+        <path d={star(150, 74, 31, 13.5)} fill="#ffeb8c" stroke="#fff3c4" strokeWidth="2" strokeLinejoin="round" />
+        <path d={star(150, 74, 31, 13.5)} fill="url(#capitals-star)" />
       </g>
     </svg>
   );

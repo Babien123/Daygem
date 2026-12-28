@@ -8,14 +8,17 @@ import s from "./Currency.module.css";
  * pale on phones that darken pages by themselves.
  */
 
-/** Every part of the world prints its notes on its own paper. */
-const PAPER: Record<Region, { paper: [string, string, string]; ink: string }> = {
-  europe: { paper: ["#eaf5ff", "#acd6ff", "#5a9bf4"], ink: "#153a9c" },
-  asia: { paper: ["#fff0f6", "#ffb8d5", "#f0609f"], ink: "#93165c" },
-  africa: { paper: ["#fff4e0", "#ffd08c", "#f78f30"], ink: "#8f3a06" },
-  americas: { paper: ["#f4ffd8", "#b8eca0", "#4fb870"], ink: "#0c5a3a" },
-  oceania: { paper: ["#f4edff", "#cbb3ff", "#8b62ee"], ink: "#43209f" },
-  mideast: { paper: ["#e2fff8", "#97eedd", "#2cb8ac"], ink: "#0b5a5f" },
+/**
+ * Every part of the world prints its notes on its own paper: a pale sheet with the colour laid over it.
+ * (Pale colours stay out of the gradient itself, where phones that force dark pages turn them black.)
+ */
+const PAPER: Record<Region, { paper: string; tint: string; ink: string }> = {
+  europe: { paper: "#e4f1ff", tint: "#4a90f2", ink: "#153a9c" },
+  asia: { paper: "#ffe9f2", tint: "#ee5096", ink: "#93165c" },
+  africa: { paper: "#fff0d4", tint: "#f58522", ink: "#8f3a06" },
+  americas: { paper: "#efffcf", tint: "#40b066", ink: "#0c5a3a" },
+  oceania: { paper: "#f0e7ff", tint: "#8054ec", ink: "#43209f" },
+  mideast: { paper: "#d8fff5", tint: "#1cb0a4", ink: "#0b5a5f" },
 };
 
 const EDGE = "M6 22Q93 2 180 22T354 22V192Q267 212 180 192T6 192Z";
@@ -52,20 +55,19 @@ function lines(name: string): string[] {
 }
 
 function Paper({ id, region }: { id: string; region: Region }) {
-  const { paper, ink } = PAPER[region];
+  const { paper, tint, ink } = PAPER[region];
   return (
     <>
       <defs>
-        <linearGradient id={`${id}-paper`} x1="0" y1="0" x2="1" y2="1">
-          {paper.map((c, i) => (
-            <stop key={c} offset={[0, 0.5, 1][i]} stopColor={c} />
-          ))}
+        <linearGradient id={`${id}-tint`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={tint} stopOpacity="0" />
+          <stop offset="0.5" stopColor={tint} stopOpacity="0.42" />
+          <stop offset="1" stopColor={tint} stopOpacity="0.95" />
         </linearGradient>
         <linearGradient id={`${id}-fold`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.5" />
-          <stop offset="0.24" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.2" stopColor={ink} stopOpacity="0" />
           <stop offset="0.5" stopColor={ink} stopOpacity="0.2" />
-          <stop offset="0.76" stopColor="#fff" stopOpacity="0.3" />
+          <stop offset="0.76" stopColor={ink} stopOpacity="0" />
           <stop offset="1" stopColor={ink} stopOpacity="0.16" />
         </linearGradient>
         <clipPath id={`${id}-edge`}>
@@ -73,7 +75,8 @@ function Paper({ id, region }: { id: string; region: Region }) {
         </clipPath>
       </defs>
       <path d={EDGE} transform="translate(0 8)" fill={ink} />
-      <path d={EDGE} fill={`url(#${id}-paper)`} />
+      <path d={EDGE} fill={paper} />
+      <path d={EDGE} fill={`url(#${id}-tint)`} />
       <g clipPath={`url(#${id}-edge)`} fill="none" stroke={ink}>
         <path d={WAVES} opacity="0.16" />
         <path d={ROSETTE} transform="translate(268 107)" strokeWidth="0.8" opacity="0.3" />
@@ -176,19 +179,21 @@ export function Coin({ name, code, right }: { name: string; code?: string; right
     <svg className={s.coin} viewBox="-116 -112 232 232" role="img" aria-label={`${name}, used by one country only`}>
       <defs>
         <linearGradient id="coin-face" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff3ae" />
-          <stop offset="0.45" stopColor="#ffcb45" />
-          <stop offset="1" stopColor="#f09a1c" />
+          <stop offset="0.05" stopColor="#f5a01c" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#f5a01c" stopOpacity="0.6" />
+          <stop offset="1" stopColor="#ee9214" />
         </linearGradient>
         <linearGradient id="coin-rim" x1="1" y1="1" x2="0" y2="0">
           <stop offset="0" stopColor="#c96a08" />
-          <stop offset="1" stopColor="#ffe27a" />
+          <stop offset="1" stopColor="#c96a08" stopOpacity="0" />
         </linearGradient>
         <path id="coin-arc" d="M-71 0A71 71 0 0 1 71 0" />
       </defs>
       <circle cy="7" r="108" fill="#a64f04" />
+      <circle r="108" fill="#ffe27a" />
       <circle r="108" fill="url(#coin-rim)" />
       <path d={TEETH} stroke="#fff0b0" strokeWidth="2.6" strokeLinecap="round" opacity="0.8" />
+      <circle r="93" fill="#ffee9c" />
       <circle r="93" fill="url(#coin-face)" stroke="#c4700c" strokeWidth="2.5" />
       <circle r="86" fill="none" stroke="#c4700c" strokeWidth="1.6" strokeDasharray="1.5 5" strokeLinecap="round" opacity="0.8" />
       <g textAnchor="middle">

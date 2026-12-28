@@ -172,14 +172,16 @@ export function DialsGame({ seed, onFinish }: GameViewProps) {
             <svg className={s.shackle} viewBox="0 0 200 130" aria-hidden>
               <defs>
                 <linearGradient id="dials-steel" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stopColor="#6f80c4" />
-                  <stop offset="0.16" stopColor="#f2f5ff" />
-                  <stop offset="0.32" stopColor="#aab8ee" />
-                  <stop offset="0.72" stopColor="#dfe6ff" />
-                  <stop offset="1" stopColor="#6272b8" />
+                  <stop offset="0" stopColor="#5a6bb4" />
+                  <stop offset="0.16" stopColor="#5a6bb4" stopOpacity="0" />
+                  <stop offset="0.32" stopColor="#5a6bb4" stopOpacity="0.5" />
+                  <stop offset="0.72" stopColor="#5a6bb4" stopOpacity="0.1" />
+                  <stop offset="1" stopColor="#5a6bb4" />
                 </linearGradient>
               </defs>
               <path d="M34 130 V78 A66 66 0 0 1 166 78 V130" stroke="#3a3f96" strokeWidth="28" transform="translate(0 4)" />
+              {/* Light steel, and its shading on top: phones that force dark pages turn light stops in a gradient black. */}
+              <path d="M34 130 V78 A66 66 0 0 1 166 78 V130" stroke="#f2f5ff" strokeWidth="25" />
               <path d="M34 130 V78 A66 66 0 0 1 166 78 V130" stroke="url(#dials-steel)" strokeWidth="25" />
               <path d="M27 112 V78 A73 73 0 0 1 92 6" stroke="#fff" strokeWidth="3.4" opacity="0.85" />
             </svg>

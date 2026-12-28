@@ -12,20 +12,20 @@ export function Tile({ number, symbol, name }: { number: number; symbol: string 
     <svg className={s.face} viewBox="-72 -82 144 172" aria-hidden>
       <defs>
         <linearGradient id="element-gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff4b4" />
-          <stop offset="0.35" stopColor="#ffd24a" />
-          <stop offset="1" stopColor="#f59a1a" />
+          <stop offset="0" stopColor="#f59a1a" stopOpacity="0" />
+          <stop offset="0.38" stopColor="#f59a1a" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#f28a10" />
         </linearGradient>
-        <linearGradient id="element-sheen" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0.3" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.44" stopColor="#fff" stopOpacity="0.55" />
-          <stop offset="0.56" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
+        <clipPath id="element-edge">
+          <rect x="-70" y="-80" width="140" height="160" rx="19" />
+        </clipPath>
       </defs>
       <rect x="-70" y="-71" width="140" height="160" rx="19" fill="#b85c06" />
+      {/* Pale gold first and its shade on top: phones that force dark pages turn pale stops in a gradient black. */}
+      <rect x="-70" y="-80" width="140" height="160" rx="19" fill="#fff0a0" />
       <rect x="-70" y="-80" width="140" height="160" rx="19" fill="url(#element-gold)" stroke="#fff8d8" strokeWidth="2.4" />
+      <path d="M-86 24L24-96H58L-86 62ZM-86 78L74-96H84L-86 90Z" clipPath="url(#element-edge)" fill="#fff" opacity="0.26" />
       <rect x="-61" y="-71" width="122" height="142" rx="13" fill="none" stroke="#a85408" strokeWidth="1.5" opacity="0.45" />
-      <rect x="-70" y="-80" width="140" height="160" rx="19" fill="url(#element-sheen)" />
       <g fill="#7a3604">
         <text x="-52" y="-44" fontSize="25" fontWeight="800">
           {number}

@@ -8,9 +8,12 @@ import { shells } from "./periodic";
 /**
  * The element's own electrons, whirling round its tile: one tilted ring per shell with the right number of
  * electrons on it. One canvas lies on top of the tile, and whatever passes behind is simply not drawn there.
+ * The inner shells pass behind it at every angle; only the outermost goes round in front, below the name.
  */
 
 type State = "ask" | "right" | "wrong";
+/** The slant of the shells behind the tile, in the order they are used. */
+const SLANT = [-0.5, 0.5, 1.08, -1.08, 0.06, 1.52];
 const COLOR: Record<State, string> = { ask: "#a8fff0", right: "#ffd84a", wrong: "#ffb0c0" };
 
 /** A glowing dot, drawn once and stamped: far cheaper than a blur on every electron. */
@@ -50,49 +53,52 @@ export function Orbits({ number, state, className }: { number: number; state: St
       const w = canvas.width;
       const h = canvas.height;
       const cx = w / 2;
-      const cy = h / 2;
+      const cy = h * 0.54;
       ctx.clearRect(0, 0, w, h);
-      // The same measures as --tile in the stylesheet.
-      const tall = Math.min(h * 0.74, w * 0.5);
+      // The same measures as the tile in the stylesheet.
+      const tall = Math.min(h * 0.7, w * 0.46);
       const wide = tall * 0.868;
       const scale = tall / 170;
-      const hue = COLOR[last];
       const sprite = dots[last];
-      const pass = (front: boolean) =>
-        rings.forEach((n, i) => {
-          const grown = calm ? 1 : Math.min(1, Math.max(0, (now - born) / 420 - i * 0.12));
-          if (grown <= 0) return;
-          const ease = 1 - (1 - grown) ** 3;
-          const tilt = rings.length === 1 ? -0.42 : ((i % 2 ? 1 : -1) * (0.2 + (0.5 * (i + 1)) / rings.length));
-          const a = Math.min(w * 0.485, tall * (0.86 + (0.34 * (i + 1)) / rings.length)) * (0.5 + 0.5 * ease);
-          const b = a * (0.24 + 0.05 * (i % 3));
-          ctx.globalAlpha = ease * (front ? 0.95 : 0.5);
-          ctx.strokeStyle = hue;
-          ctx.lineWidth = (front ? 2.4 : 1.6) * scale;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, a, b, tilt, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2);
-          ctx.stroke();
-          const size = (n <= 2 ? 30 : n <= 8 ? 25 : n <= 18 ? 18 : 14) * scale;
-          const way = i % 2 ? -1 : 1;
-          ctx.globalAlpha = ease * (front ? 1 : 0.7);
-          for (let j = 0; j < n; j++) {
-            const t = way * turn * (1.5 - i * 0.12) + (j / n) * Math.PI * 2 + i * 1.1;
-            const s = Math.sin(t);
-            if (s >= 0 !== front) continue;
-            const x = Math.cos(t) * a;
-            const y = s * b;
-            const near = size * (1 + s * 0.22);
-            ctx.drawImage(sprite, cx + x * Math.cos(tilt) - y * Math.sin(tilt) - near / 2, cy + x * Math.sin(tilt) + y * Math.cos(tilt) - near / 2, near, near);
-          }
-        });
+      ctx.strokeStyle = COLOR[last];
+      const ring = (i: number, front: boolean) => {
+        const n = rings[i]!;
+        const grown = calm ? 1 : Math.min(1, Math.max(0, (now - born) / 420 - i * 0.12));
+        if (grown <= 0) return;
+        const ease = 1 - (1 - grown) ** 3;
+        const outer = i === rings.length - 1;
+        const tilt = outer ? -0.1 : SLANT[i % SLANT.length]!;
+        // As long as the board allows at this slant.
+        const room = Math.min((w * 0.475) / Math.abs(Math.cos(tilt)), (h * 0.44) / Math.abs(Math.sin(tilt)));
+        const a = Math.min(room, tall * (outer ? 1.18 : 0.98 + 0.05 * i)) * (0.5 + 0.5 * ease);
+        const b = outer ? tall * 0.2 * ease : a * 0.27;
+        const y0 = outer ? cy + tall * 0.33 : cy;
+        ctx.globalAlpha = ease * (front ? 0.95 : 0.6);
+        ctx.lineWidth = (outer ? 3 : 1.8) * scale;
+        ctx.beginPath();
+        ctx.ellipse(cx, y0, a, b, tilt, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2);
+        ctx.stroke();
+        const size = (n <= 2 ? 32 : n <= 8 ? 27 : n <= 18 ? 19 : 14) * scale;
+        const way = i % 2 ? -1 : 1;
+        ctx.globalAlpha = ease * (front ? 1 : 0.8);
+        for (let j = 0; j < n; j++) {
+          const t = way * turn * (1.5 - i * 0.12) + (j / n) * Math.PI * 2 + i * 1.1;
+          const s = Math.sin(t);
+          if (s >= 0 !== front) continue;
+          const x = Math.cos(t) * a;
+          const y = s * b;
+          const near = size * (1 + s * 0.22);
+          ctx.drawImage(sprite, cx + x * Math.cos(tilt) - y * Math.sin(tilt) - near / 2, y0 + x * Math.sin(tilt) + y * Math.cos(tilt) - near / 2, near, near);
+        }
+      };
       // Behind the tile: everything outside its edge.
       ctx.save();
-      roundRect(ctx, cx - wide / 2, cy - tall / 2, wide, tall, tall * 0.11);
+      roundRect(ctx, cx - wide / 2, cy - tall / 2, wide, tall * 1.03, tall * 0.11);
       ctx.rect(0, 0, w, h);
       ctx.clip("evenodd");
-      pass(false);
+      rings.forEach((_, i) => (ring(i, false), i < rings.length - 1 && ring(i, true)));
       ctx.restore();
-      pass(true);
+      if (rings.length) ring(rings.length - 1, true);
       ctx.globalAlpha = 1;
     };
 

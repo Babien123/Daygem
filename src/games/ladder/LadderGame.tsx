@@ -255,7 +255,7 @@ export function LadderGame({ seed, onFinish }: GameViewProps) {
           <svg className={s.rails} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
             <defs>
               <linearGradient id="ladder-rail" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
-                <stop offset="0" stopColor="#ffe08a" />
+                <stop offset="0" stopColor="#ffc84e" />
                 <stop offset="0.35" stopColor="#ff9d6b" />
                 <stop offset="0.65" stopColor="#c07cff" />
                 <stop offset="1" stopColor="#5c9fff" />
