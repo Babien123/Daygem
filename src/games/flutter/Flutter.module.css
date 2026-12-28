@@ -1,5 +1,5 @@
 /* Tap anywhere under the counters, not only on the sky. */
-.room { min-height: 300px; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.room { touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
 /* An evening sky behind the crystals: stars and a low moon. It goes on past the field on both sides. */
 .night::before { display: none; }
 .night .back { z-index: -2; }
