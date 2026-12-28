@@ -37,6 +37,13 @@ Good ones to read, by kind: Outline (quiz with a picture), Echo (pads), Swarm (s
 - The board uses the space it gets. On a computer that means beside its answers, never as a small box in the middle.
 - An element with `container-type: size` in a flex column needs `flex: 1 1 0` and a `min-height`, or everything measured in `cqh` becomes 0.
 
+## Safari
+
+- A height that comes from `aspect-ratio` is no height to what lies inside: with `height: 100%` in there the board grows past its place. Say the `height` too. `.fit` and `.boardWrap` do it for their child.
+- `height: calc(100% - 44px)` becomes `auto` in a parent that got its own height from a flex row. Let the element stretch, with a margin.
+- A `clip-path` on an `<svg>` cuts at the box of the svg. Put `overflow: clip` on a `<div>` round it instead.
+- `d: path(...)` in CSS and a negative `stroke-dashoffset` do nothing.
+
 ## Two traps
 
 - What puts a new round back to its question belongs in `useLayoutEffect`. In a `useEffect` the new round shows its right answer for a moment.

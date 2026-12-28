@@ -18,7 +18,7 @@
 /* ---------- the staircase ---------- */
 /* The steps take the height that is left when a card has its place on the top one. */
 .hall { flex: 1 1 0; min-height: 0; container-type: size; padding: 0 26px 0 12px; --card: clamp(84px, 34cqh, 252px); --base: clamp(38px, 11cqh, 88px); }
-.row { position: relative; height: 100%; --step: min(max(74px, 13cqh), (100cqh - var(--card) - var(--base) - 30px) / (var(--n) - 1)); }
+.row { position: relative; height: 100cqh; --step: min(max(74px, 13cqh), (100cqh - var(--card) - var(--base) - 30px) / (var(--n) - 1)); }
 .stair {
   position: absolute; bottom: 0; left: calc(var(--i) * 100% / var(--n)); width: calc(100% / var(--n)); height: calc(var(--base) + var(--i) * var(--step));
   padding-top: 7px; text-align: center; font-family: var(--font-display); font-size: clamp(14px, 4cqh, 25px); font-weight: 800; color: #fff; text-shadow: var(--ink-shadow);

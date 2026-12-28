@@ -57,7 +57,6 @@
 .optTime { font-size: 25px; font-weight: 850; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .day { font-family: var(--font-sans); font-size: 14px; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
 .day[data-shift] { font-weight: 800; }
-.opt .cap { position: absolute; }
 .foot.foot { min-height: 54px; }
 
 @media (min-width: 900px) {
