@@ -299,19 +299,21 @@ export function FlutterGame({ seed, onFinish }: GameViewProps) {
           <svg className={s.sky} viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
             <defs>
               <radialGradient id="flutter-halo">
-                <stop offset="0.3" stopColor="#ffc4ec" stopOpacity="0.75" />
+                <stop offset="0.3" stopColor="#ffaae2" stopOpacity="0.85" />
                 <stop offset="1" stopColor="#ff9ae0" stopOpacity="0" />
               </radialGradient>
               <radialGradient id="flutter-moon" cx="0.36" cy="0.32" r="0.8">
-                <stop offset="0" stopColor="#fff8da" />
-                <stop offset="0.55" stopColor="#ffdf8e" />
-                <stop offset="1" stopColor="#ffb65c" />
+                <stop offset="0" stopColor="#ffb65c" stopOpacity="0" />
+                <stop offset="0.5" stopColor="#ffb65c" stopOpacity="0.3" />
+                <stop offset="1" stopColor="#ffa648" stopOpacity="0.95" />
               </radialGradient>
             </defs>
             {STARS.map((p, i) => (
               <circle key={i} cx={p.x} cy={p.y} r={p.r} fill="#ffffff" opacity={0.4 + (i % 4) * 0.15} />
             ))}
             <circle cx="70" cy="42" r="38" fill="url(#flutter-halo)" />
+            {/* A flat light disc with the shade on top: dark phones turn light gradients black, never flat fills. */}
+            <circle cx="70" cy="42" r="14" fill="#fff4cc" />
             <circle cx="70" cy="42" r="14" fill="url(#flutter-moon)" />
             <g fill="#f5a94e" opacity="0.4">
               <circle cx="65" cy="37" r="2.6" />
