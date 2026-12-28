@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { canonical } from "@/platform/seo";
-import { ExploreView } from "@/views/ExploreView";
+import { ExplorePageView } from "@/views/ExplorePageView";
 
 export const metadata: Metadata = {
   title: "All Games: Free Online Mini Games",
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   ...canonical("/explore"),
 };
 
-export default async function ExplorePage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
-  const { category } = await searchParams;
-  return <ExploreView category={category} />;
+/** Static: the address is read in the browser, so the page is there at once (see fromQuery). */
+export default function ExplorePage() {
+  return <ExplorePageView />;
 }

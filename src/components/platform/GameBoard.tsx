@@ -23,7 +23,7 @@ export function RangeTabs({ value, onChange, busy = false }: { /** Null while th
 }
 
 /** One game's leaderboard: everyone's best run today, this week, this month or ever. Nothing without a server. */
-export function GameBoard({ gameId, puzzle, variant = "", compact = false }: { gameId: string; puzzle: number; variant?: string; /** The short one on a game's start screen. */ compact?: boolean }) {
+export function GameBoard({ gameId, puzzle, variant = "", compact = false, onData }: { gameId: string; puzzle: number; variant?: string; /** The short one on a game's start screen. */ compact?: boolean; /** Hears every board as it loads (null when it can't be reached). Must be stable. */ onData?: (d: BoardData | null) => void }) {
   const player = usePlayer();
   // Null until you pick a tab: the server opens on today, or on all time while few have played today.
   const [picked, setPicked] = useState<BoardRange | null>(null);
@@ -35,12 +35,14 @@ export function GameBoard({ gameId, puzzle, variant = "", compact = false }: { g
     void (async () => {
       await syncName(player.name);
       const d = await fetchGameBoard({ gameId, puzzle, range: picked ?? "auto", variant });
-      if (live) setData(d);
+      if (!live) return;
+      setData(d);
+      onData?.(d);
     })();
     return () => {
       live = false;
     };
-  }, [gameId, puzzle, picked, variant, player.name, reload]);
+  }, [gameId, puzzle, picked, variant, player.name, reload, onData]);
   if (!SERVER_SYNC) return null;
 
   // The last board stays, dimmed, while the next one loads, so the page doesn't jump.

@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { startTransition, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useAmbientLight } from "@/components/console/ambient";
 import { CIcon } from "@/components/console/icons";
 import { CategoryChips } from "@/components/platform/CategoryChips";
 import { GameCard } from "@/components/platform/GameCard";
+import { usePhone } from "@/components/mobile/usePhone";
+import { arrivingAt, plainPages, usePane } from "@/components/swipe/pager-store";
 import { CATALOG, HOME_PICKS } from "@/games/registry";
 import { CATEGORIES, categoryById, categoryHref } from "@/platform/categories";
 import { dateKeyOf } from "@/platform/daily";
@@ -18,6 +21,47 @@ import { recentlyPlayed } from "@/platform/recent";
 import type { CatalogGame, CategoryId, PlayableGame } from "@/platform/types";
 import s from "./ExploreView.module.css";
 
+/** Covers enough to fill a phone that has scrolled `y` down: rows of three, each at least 130 px high. */
+const cardsTo = (y: number) => 15 + Math.ceil(y / 130) * 3;
+/** How far below the screen a phone has covers ready: about two screens. */
+const AHEAD = 1600;
+
+let before = 0;
+
+/**
+ * How many covers to draw. Two hundred at once weigh a phone down in everything it does with the page, a
+ * swipe most of all. So a phone draws what is on screen and a good bit further, and adds more as you come
+ * closer; a page lying ready for a swipe stops at its first screen. The page sent by the server, and the
+ * page on a computer, has them all.
+ */
+function useCardLimit() {
+  const pane = usePane();
+  const phone = usePhone();
+  const fromServer = useSyncExternalStore(never, () => false, () => true);
+  // Coming back from a game: as many as last time, so the browser finds the place it was scrolled to.
+  const [limit, setLimit] = useState(() => Math.max(before, cardsTo(arrivingAt("/explore") + AHEAD)));
+  const [whole, setWhole] = useState(fromServer);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // The server's page has started: from here on only what is needed where it is scrolled to.
+    setLimit((n) => Math.max(n, cardsTo(window.scrollY + AHEAD)));
+    startTransition(() => setWhole(false));
+  }, []);
+  const some = phone && !pane && !whole && !plainPages();
+  useEffect(() => {
+    if (some) before = limit;
+  }, [some, limit]);
+  useEffect(() => {
+    const el = end.current;
+    if (!some || !el) return;
+    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && startTransition(() => setLimit((n) => n + 45)), { rootMargin: `0px 0px ${AHEAD}px 0px` });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [some, limit]);
+  return { limit: pane ? cardsTo(pane.spot.y) : some ? limit : Infinity, end };
+}
+const never = () => () => {};
+
 /**
  * Games: the whole library as a wall of posters. `category` is a category id or one of the lists:
  * "new" (recently launched), "recent" (what you played last) or "favorites" (hearted). With none it is
@@ -30,6 +74,7 @@ export function ExploreView({ category }: { category?: string }) {
   const favIds = useFavorites();
   const results = useResults();
   const remoteRecent = useRemoteRecent();
+  const { limit, end } = useCardLimit();
   const [query, setQuery] = useState("");
   const fresh = category === "new" ? newGameIds(dateKeyOf(new Date())) : null;
   // No category chosen means Trending: every game, most popular first. There is no separate "All".
@@ -44,6 +89,8 @@ export function ExploreView({ category }: { category?: string }) {
   const recent = pick(recentlyPlayed([...results, ...remoteRecent.map((r) => ({ gameId: r.gameId, finishedAt: r.at }))], 60));
 
   const q = query.trim().toLowerCase();
+  // The room takes the chosen category's colour. Trending and search keep the site's own light.
+  useAmbientLight(q ? null : (active ?? (list === "trending" ? null : list)));
   const matches = (g: CatalogGame) => g.title.toLowerCase().includes(q) || categoryById(g.category).label.toLowerCase().includes(q) || g.tagline.toLowerCase().includes(q);
   const games = q
     ? // A name that matches comes before a category or description that does.
@@ -85,7 +132,7 @@ export function ExploreView({ category }: { category?: string }) {
 
       {!q && fresh && (
         <p className={s.lead} data-testid="explore-new-lead">
-          Recently added games, most played first. The New badge goes away once you&apos;ve played one.
+          Recently added games, most played first.
         </p>
       )}
       {!q && list === "favorites" && favorites.length > 0 && (
@@ -105,10 +152,11 @@ export function ExploreView({ category }: { category?: string }) {
         <>
           <h2 className={s.wallHead}>{q ? `${live.length} found` : list === "trending" ? "Trending" : list === "recent" ? "Recently played" : list === "favorites" ? "Favorites" : "Play now"}</h2>
           <div className={s.wall} data-testid="games-wall">
-            {live.map((g, i) => (
+            {(live.length > limit ? live.slice(0, limit) : live).map((g, i) => (
               <GameCard key={g.id} game={g} showBest eager={i < 6} />
             ))}
           </div>
+          {live.length > limit && <div ref={end} aria-hidden />}
         </>
       )}
 

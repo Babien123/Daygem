@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LeagueLight } from "@/components/console/YouTabs";
 import { ReportView } from "@/views/ReportView";
 
 export const metadata: Metadata = { title: "Weekly report" };
@@ -7,7 +8,8 @@ export default async function ReportPage({ searchParams }: { searchParams?: Prom
   const { week } = (await searchParams) ?? {};
   const n = Number(week);
   return (
-    <div className="page">
+    <div className="page you">
+      <LeagueLight />
       <ReportView week={Number.isInteger(n) && n > 0 ? n : undefined} />
     </div>
   );

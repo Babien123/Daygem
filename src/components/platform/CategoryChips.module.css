@@ -1,21 +1,48 @@
-.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.wrap { position: relative; display: inline-flex; flex: none; }
-.chip {
-  display: inline-flex; align-items: center; gap: 8px; flex: none;
-  height: 42px; padding: 0 16px;
-  border-radius: 21px;
-  background: var(--glass); border: 1px solid var(--glass-line);
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 15px; font-weight: 500;
-  transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+.chips { --tint: #b9b2ff; --ca: #7d6bff; --cb: #4326c4; display: flex; flex-wrap: wrap; gap: 14px 11px;
+  /* Room for the chosen chip's ring, so it never counts as something to scroll to. */
+  padding: 5px; margin: -5px;
 }
-.chip:hover { color: #fff; background: var(--glass-2); }
-/* The chosen filter is the white one. */
-.chip[data-active] { color: var(--ink); background: #fff; border-color: #fff; font-weight: 600; }
-.chip[data-active] :global(.num) { color: rgba(11, 12, 16, 0.6); }
-.more { cursor: pointer; background: transparent; font: inherit; font-size: var(--text-sm); border-style: dashed; }
-.more:hover { border-style: solid; }
-.chip :global(.num) { color: var(--faint); font-size: 13px; }
+.wrap { position: relative; display: inline-flex; flex: none; }
+/* A chip is a small cover: its category's bright colours (--ca, --cb), a full-colour picture and a lit, thick edge.
+   Every chip is bright all the time. The chosen one keeps its colours and picture, and gets a gold ring, a glow
+   and a little lift. No white or grey surfaces: phones that darken pages by themselves turn those grey. */
+.chip {
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center; gap: 9px; flex: none;
+  height: 48px; padding: 0 16px 0 11px;
+  border-radius: 16px;
+  background:
+    radial-gradient(90% 80% at 50% 0%, color-mix(in srgb, var(--ca) 70%, #fff6c9), transparent 75%),
+    linear-gradient(180deg, var(--ca), var(--cb) 92%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 -3px 5px -2px rgba(20, 0, 60, 0.35),
+    0 3px 0 color-mix(in srgb, var(--cb) 62%, #0b0430), 0 9px 16px -6px color-mix(in srgb, var(--cb) 65%, transparent);
+  color: #fff; font-size: 15px; font-weight: 650; text-shadow: 0 1px 2px rgba(20, 0, 60, 0.55);
+  /* A tap must not draw the browser's own blue box, nor a long press select the name. */
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation;
+  transition: transform var(--dur-3) var(--ease-out), box-shadow var(--dur-3) var(--ease-out), filter var(--dur-2) var(--ease-out);
+}
+/* The gold ring and glow, a layer of their own so they can fade in. */
+.chip::before {
+  content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: 21px; opacity: 0; pointer-events: none;
+  padding: 3px; background: linear-gradient(160deg, #ffd84a, #ffc21f 45%, #ff9a1a);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+.icon { flex: none; width: 32px; height: 32px; pointer-events: none; transition: transform var(--dur-3) var(--ease-out); }
+.chip[data-active] {
+  z-index: 1; transform: translateY(-2px); font-weight: 750;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 3px 0 color-mix(in srgb, var(--cb) 62%, #0b0430), 0 0 26px 4px var(--ca);
+}
+.chip[data-active]::before { opacity: 1; }
+.chip[data-active] .icon { transform: scale(1.14) rotate(-4deg); }
+@media (hover: hover) { .chip:not([data-active]):hover { filter: brightness(1.1); transform: translateY(-2px); } }
+.chip:active { transform: scale(0.95); }
+.chip:focus-visible { outline: 3px solid #ffe27a; outline-offset: 5px; }
+.more { cursor: pointer; border: 0; font: inherit; font-size: var(--text-sm); }
+.chip :global(.num) { color: rgba(255, 255, 255, 0.86); font-size: 13px; }
 .tip {
   position: absolute; left: 50%; top: calc(100% + 8px); z-index: 30;
   width: min(280px, calc(100vw - 32px)); padding: var(--space-3) var(--space-4);
@@ -28,7 +55,8 @@
 }
 /* Hidden tips are display:none so they never widen the page; shown ones fade in after a short delay. */
 /* Only where there is a real pointer: on touch screens a tap leaves a chip "hovered", and the tip then hung under the row. */
-@media (hover: hover) { .wrap:hover .tip, .chip:focus-visible + .tip { display: flex; animation: tipIn 170ms var(--ease-out) 220ms both; } }
+/* No box on hover (Gustav, 26 Dec): the tip shows only for keyboard focus. */
+.chip:focus-visible + .tip { display: flex; animation: tipIn 170ms var(--ease-out) 220ms both; }
 @keyframes tipIn { from { opacity: 0; transform: translate(-50%, -4px); } to { opacity: 1; transform: translateX(-50%); } }
 .wrap:nth-child(-n+2) .tip { left: 0; transform: none; animation-name: tipInLeft; }
 /* The last chips sit at the right edge: their tip hangs from the right, so it never widens the page. */
@@ -39,17 +67,10 @@
 .tipGames { color: var(--tint); font-size: var(--text-xs); line-height: 1.5; }
 /* Narrow screens: chips wrap onto several rows so every category is visible without sideways scrolling. */
 @media (max-width: 640px) {
-  .chips { gap: 8px; }
-  .chip { height: 40px; padding: 0 14px; gap: 6px; font-size: 14px; }
-  .wrap .chip:not([data-active]) :global(.num) { display: none; }
+  .chips { gap: 12px 8px; }
+  .chip { height: 46px; padding: 0 13px 0 9px; gap: 7px; font-size: 14px; }
+  .wrap .chip :global(.num) { display: none; }
 }
 
 .newChip .newDot { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
-.newChip[data-active] .newDot { background: var(--ink); box-shadow: none; }
-.chipIcon { flex: none; }
 .label i { font-style: normal; }
-.hotChip { --hot: #ffb36b; }
-.recentChip { --hot: #7fd4ff; }
-.favChip { --hot: #ff7d9a; }
-.hotChip .chipIcon, .favChip .chipIcon, .recentChip .chipIcon { color: var(--hot); }
-.chip[data-active] .chipIcon { color: var(--ink); }

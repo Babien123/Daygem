@@ -13,7 +13,7 @@ export function BoardTable({ data, compact = false }: { data: BoardData; compact
         {r.rank}
       </span>
       <span role="cell" className={s.player}>
-        <Avatar name={r.name} kind={r.you ? "you" : "rival"} size={24} />
+        <Avatar name={r.name} kind={r.you ? "you" : "player"} size={24} />
         <span className={s.name}>{r.name}</span>
         {r.you && <span className={s.youTag}>You</span>}
         {unit && r.games !== undefined && (
@@ -39,7 +39,7 @@ export function BoardTable({ data, compact = false }: { data: BoardData; compact
     <>
       {/* Phones lead with your place in words, like the results screen. */}
       {data.me && !compact && (
-        <div className={s.hero} data-tier={data.me.rank === 1 ? "gold" : undefined} data-testid="board-place">
+        <div className={`${s.hero} glint`} data-hue="blue" data-tier={data.me.rank === 1 ? "gold" : undefined} data-testid="board-place">
           <span className={s.heroLabel}>Your place {place}</span>
           <b className={s.heroPlace}>{ordinal(data.me.rank)} place</b>
           <span className={s.heroSub}>
@@ -60,7 +60,7 @@ export function BoardTable({ data, compact = false }: { data: BoardData; compact
         {data.me && (
           <span>
             You: <strong className="num">#{data.me.rank}</strong>
-            {data.players > 1 && ` · top ${Math.max(1, Math.round((100 * data.me.rank) / data.players))}%`}
+            {data.players > 1 && ` · top ${topPercent(data.me.rank, data.players)}%`}
           </span>
         )}
       </div>

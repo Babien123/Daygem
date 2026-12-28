@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
+import { PagePager } from "@/components/swipe/PagePager";
 import { Ambient } from "@/components/console/Ambient";
 import { AppSetup } from "@/components/app/AppSetup";
 import { AchievementToaster } from "@/components/platform/AchievementToaster";
@@ -28,6 +29,8 @@ export const viewport: Viewport = {
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
+  // Never zoom out past the page's own width. Zooming in stays free (no maximumScale).
+  minimumScale: 1,
   viewportFit: "cover",
 };
 
@@ -44,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main" tabIndex={-1}>
             {children}
           </main>
+          <PagePager />
           <Footer />
         </div>
         <MobileTabBar />

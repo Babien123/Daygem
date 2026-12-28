@@ -7,6 +7,9 @@
 }
 
 html {
+  /* On html as well as body: a lone overflow on body is handed over to the browser window, and phones
+     then still let you slide or zoom out to whatever sticks out. With both, body really cuts it off. */
+  overflow-x: clip;
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   background: var(--page);
@@ -140,18 +143,83 @@ main:focus { outline: none; }
 }
 
 /*
- * The You pages (profile, league, ranks): the same lit look as Home and Games. Panels become tinted
- * glass over the coloured light instead of near-black boxes, and the small greys get lighter to match.
+ * Lit pages: the You pages (profile, league, ranks) and the ones behind them (archive, report, daily, privacy).
+ * Panels are solid slabs of colour with a lit lip and a thick lower edge, like the game covers on Home.
+ *
+ * Two rules keep them bright everywhere:
+ * - No see-through white. Browsers that force dark pages turn light paint black, so a white film becomes a
+ *   grey one. Everything here is a saturated mid tone, which they leave alone.
+ * - Every hue holds white text at 4.5:1 or better on its lightest stop (--p-hi).
+ *
+ * The page takes its hue from your league (html[data-league], set by YouTabs). A section can pick its own
+ * with data-hue. Panels read --panel; the older tokens below are derived from the same hue.
  */
+.you, .you [data-hue="violet"], html[data-league="0"] .you { --p-hi: #7a4ff0; --p: #5a33d2; --p-lo: #371b96; --p-tint: 182, 156, 255; }
+html[data-league="1"] .you, .you [data-hue="ember"] { --p-hi: #ce3e18; --p: #b52a1c; --p-lo: #70120f; --p-tint: 255, 168, 120; }
+html[data-league="2"] .you, .you [data-hue="orchid"] { --p-hi: #a83be0; --p: #8424b8; --p-lo: #541279; --p-tint: 226, 160, 255; }
+html[data-league="3"] .you, .you [data-hue="green"] { --p-hi: #0c8058; --p: #086646; --p-lo: #03412c; --p-tint: 110, 226, 176; }
+html[data-league="4"] .you, .you [data-hue="blue"] { --p-hi: #2a68ee; --p: #1a4cc4; --p-lo: #0f2f84; --p-tint: 146, 190, 255; }
+html[data-league="5"] .you, .you [data-hue="ruby"] { --p-hi: #d42850; --p: #ad183c; --p-lo: #6e0a24; --p-tint: 255, 156, 176; }
+html[data-league="6"] .you, .you [data-hue="ice"] { --p-hi: #1b7aa8; --p: #2458ae; --p-lo: #163472; --p-tint: 150, 214, 255; }
+.you [data-hue="pink"] { --p-hi: #ce2878; --p: #a81a62; --p-lo: #6b0b3c; --p-tint: 255, 156, 206; }
+.you [data-hue="teal"] { --p-hi: #0a7d8a; --p: #076472; --p-lo: #033f49; --p-tint: 110, 220, 232; }
+
+.you, .you [data-hue] {
+  --panel: linear-gradient(168deg, var(--p-hi), var(--p) 62%);
+  --panel-line: rgba(var(--p-tint), 0.5);
+  --panel-shadow: inset 0 1px 0 rgba(var(--p-tint), 0.75), 0 5px 0 var(--p-lo), 0 24px 34px -18px var(--p-lo);
+  /* A step up and a step down inside a panel. */
+  --surface-1: var(--p);
+  --surface-2: color-mix(in oklab, var(--p-hi) 88%, rgb(var(--p-tint)));
+  --surface-3: color-mix(in oklab, var(--p-hi) 72%, rgb(var(--p-tint)));
+  --surface-inset: var(--p-lo);
+  --glass: var(--p);
+  --glass-2: var(--p-hi);
+  --glass-dark: var(--p);
+  --glass-line: rgba(var(--p-tint), 0.5);
+  --line-1: rgba(var(--p-tint), 0.28);
+  --line-2: rgba(var(--p-tint), 0.42);
+  --line-3: rgba(var(--p-tint), 0.62);
+}
 .you {
-  --surface-1: rgba(255, 255, 255, 0.1);
-  --surface-2: rgba(255, 255, 255, 0.15);
-  --surface-3: rgba(255, 255, 255, 0.22);
-  --surface-inset: rgba(20, 12, 60, 0.3);
-  --glass-dark: rgba(40, 28, 100, 0.42);
-  --line-1: rgba(255, 255, 255, 0.16);
-  --line-2: rgba(255, 255, 255, 0.22);
-  --line-3: rgba(255, 255, 255, 0.32);
-  --text-2: rgba(255, 255, 255, 0.82);
-  --text-3: rgba(255, 255, 255, 0.68);
+  --text-2: rgba(255, 255, 255, 0.97);
+  --text-3: rgba(255, 255, 255, 0.95);
+  --dim: rgba(255, 255, 255, 0.95);
+  --faint: rgba(255, 255, 255, 0.95);
+  --success: #6fe3ae;
+  --gem-line: rgba(var(--p-tint), 0.8);
+  /* "This one is yours / chosen": the hot colour that stands out on every league's hue. White text on it. */
+  --hot: linear-gradient(100deg, #d6246e, #cf4a0c);
+  --hot-line: rgb(255, 170, 120);
+  --hot-shadow: 0 3px 0 #7c1c22, 0 12px 22px -10px #d6246e;
+  /* The streak card's flame well and lit days. */
+  --streak-well: #70120f;
+  --streak-day: linear-gradient(180deg, #f2801e, #dd4f10);
+  --streak-ink: #fff;
+  --radar-fill: rgba(120, 232, 240, 0.4);
+  --radar-line: #7ce4ee;
+  /* The main button on these pages (Button.module.css). */
+  --btn-bg: var(--hot);
+  --btn-ink: #fff;
+  --btn-shadow: inset 0 1px 0 rgb(255, 170, 120), var(--hot-shadow);
+}
+/* On the warm leagues hot is cool. */
+html[data-league="1"] .you, html[data-league="5"] .you {
+  --hot: linear-gradient(100deg, #6a3df0, #1f68e6);
+  --hot-line: rgb(170, 190, 255);
+  --hot-shadow: 0 3px 0 #23208a, 0 12px 22px -10px #4a45e8;
+  --btn-shadow: inset 0 1px 0 rgb(170, 190, 255), var(--hot-shadow);
+}
+.you h1, .you h2 { color: #fff; }
+
+/* A single glint that sweeps over the top card when the page opens. Transform only, so it is free to draw. */
+.glint { position: relative; overflow: hidden; }
+.glint::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 46%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(var(--p-tint), 0.42), transparent);
+  transform: translateX(-120%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glint::after { animation: glint 1100ms 350ms var(--ease-in-out) 1 both; }
+  @keyframes glint { to { transform: translateX(330%); } }
 }

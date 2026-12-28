@@ -1,0 +1,46 @@
+/* Phones only: wider screens have the whole leaderboard in view beside or right under Play. */
+.peek { display: none; }
+
+@media (max-width: 860px) {
+  .peek {
+    display: block; width: 100%; padding: 0; overflow: hidden; border-radius: 22px; cursor: pointer; font: inherit; color: #fff; text-align: left;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: var(--film), rgba(20, 16, 50, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    transition: transform 120ms var(--ease-out);
+  }
+  .peek:active { transform: scale(0.985); }
+  .peek:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .head { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 14px 0 12px; }
+  .cup { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 13px; color: #ffc94d; background: rgba(255, 190, 70, 0.2); }
+  .words { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+  .title { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+  .sub { font-size: 13.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 600; letter-spacing: 0; background: rgba(255, 255, 255, 0.16); }
+  .peek[data-you] .sub { color: #ffd479; }
+  /* First place: the card itself turns gold. Mid gold on dark, since browsers that force dark pages blacken light gold. */
+  .peek[data-lead] {
+    border-color: #d9a233;
+    background: linear-gradient(160deg, rgba(242, 182, 50, 0.42), rgba(200, 120, 20, 0.16) 70%), rgba(20, 16, 50, 0.4);
+    box-shadow: 0 0 26px -6px rgba(242, 182, 50, 0.75), inset 0 1px 0 rgba(255, 225, 150, 0.4);
+  }
+  .peek[data-lead] .cup { color: #2a1a00; background: #f2b632; }
+  .peek[data-lead] .tag { color: #2a1a00; background: #f2b632; }
+  .chev { flex: none; opacity: 0.7; }
+  .podium { display: none; }
+}
+
+/* Room for the three best: a tall screen and no choices above Play. */
+@media (max-width: 860px) and (min-height: 740px) {
+  :not([data-choices]) > * > .peek:not([data-empty]) .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 10px 8px 14px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+  .place { --medal: #f2b632; display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; }
+  .place[data-place="2"] { --medal: #aab2c8; }
+  .place[data-place="3"] { --medal: #cf8347; }
+  .face { position: relative; display: block; width: 42px; height: 42px; padding: 3px; border-radius: 50%; background: var(--medal); }
+  .nobody { display: block; width: 36px; height: 36px; border-radius: 50%; background: #2a2645; }
+  .no { position: absolute; right: -6px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; font-weight: 750; color: #17130a; background: var(--medal); box-shadow: 0 0 0 2px #1c1838; }
+  .who { display: flex; flex-direction: column; align-items: center; width: 100%; line-height: 1.25; }
+  .name { max-width: 100%; min-height: 1.25em; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .score { min-height: 1.25em; font-size: 13.5px; color: var(--dim); }
+}

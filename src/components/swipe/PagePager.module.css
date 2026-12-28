@@ -1,0 +1,23 @@
+/* The other main pages lie ready beside the real one, out of sight, under the top bar and the tabs. */
+.stage { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.pane { position: absolute; inset: 0; padding-top: var(--header-h); overflow: hidden; will-change: transform; transform: translate3d(110%, 0, 0); }
+/* Keeps taps from the old page while the new one is on its way. */
+.block { display: none; position: fixed; inset: 0; z-index: 1; }
+.still { position: absolute; left: 0; right: 0; }
+/* Shown for the moment a page is swiped to before it could be drawn at all. */
+.ghost { padding: 26px 16px; display: grid; gap: 14px; }
+.ghost i { height: 150px; border-radius: 22px; background: rgba(255, 255, 255, 0.09); }
+.ghost i:first-child { height: 46px; width: 55%; border-radius: 14px; }
+
+@media (max-width: 760px) {
+  /* The page is one finished picture that only has to be moved, instead of being drawn again as a swipe starts. */
+  :global(html[data-swipe] #main) { will-change: transform; }
+  /* Sideways moves belong to the page turn, so the browser neither pans nor goes back in history. */
+  :global(html[data-swipe]), :global(html[data-swipe] body) { overscroll-behavior-x: none; }
+  :global(html[data-swipe] #main) { touch-action: pan-y pinch-zoom; }
+  /* A page on its way in must not make the site wider. */
+  :global(html[data-swipe] .shell) { overflow-x: clip; }
+  /* Frosted glass over a backdrop that is soft already looks the same as plain glass, but costs the phone a
+     blur per panel (and per heart on every cover) for each frame a page moves. */
+  :global(html[data-swipe] #main *), .stage * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}

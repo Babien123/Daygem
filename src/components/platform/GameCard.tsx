@@ -7,7 +7,6 @@ import { categoryById } from "@/platform/categories";
 import type { CatalogGame } from "@/platform/types";
 import { BestScore } from "./BestScore";
 import { FavoriteButton } from "./FavoriteButton";
-import { NewBadge } from "./NewBadge";
 import s from "./GameCard.module.css";
 
 /**
@@ -20,7 +19,6 @@ export function GameCard({ game, showBest = false, eager = false, bare = false }
     <>
       <Poster id={game.id} fill eager={eager} />
       <span className={s.sheen} aria-hidden />
-      {live && <NewBadge gameId={game.id} />}
       {live && <PlaceBadge gameId={game.id} />}
       {!bare && (
       <span className={s.label}>
@@ -39,7 +37,7 @@ export function GameCard({ game, showBest = false, eager = false, bare = false }
   // The heart is a sibling of the link: a button can't sit inside one.
   return live ? (
     <InView className={s.wrap}>
-      <PosterLink gameId={game.id} href={`/play/${game.id}?mode=practice`} className={s.card} data-live title={game.tagline} aria-label={bare ? game.title : undefined}>
+      <PosterLink gameId={game.id} href={`/play/${game.id}?mode=practice`} className={s.card} data-live aria-label={bare ? game.title : undefined}>
         {body}
       </PosterLink>
       <FavoriteButton gameId={game.id} title={game.title} />

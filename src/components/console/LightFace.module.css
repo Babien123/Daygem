@@ -1,0 +1,45 @@
+/* Named three times to win over the button styles it is put on, whatever order the files load in. */
+.host.host.host {
+  display: flex; padding: 0; border: 0; overflow: visible;
+  background: none; box-shadow: none; color: #fff;
+}
+.beat { position: relative; isolation: isolate; display: flex; flex: 1; min-width: 0; height: 100%; border-radius: inherit; }
+.content {
+  display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 14px; min-width: 0;
+  padding: 0 28px; text-align: left; text-shadow: 0 1px 6px rgba(8, 5, 30, 0.7);
+}
+.mark { flex: none; width: 1.15em; height: 1.15em; }
+
+/* The light: one picture of colours turning behind a pill-shaped window. A picture and a transform, so
+   it is cheap to animate, and phones that force dark pages leave it alone (they turn white CSS colours black). */
+.clip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.clip > i {
+  position: absolute; left: 50%; top: 50%; width: 104%; aspect-ratio: 1; margin: -52% 0 0 -52%;
+  background: url("/ui/light-ring.webp") center / 100% 100%;
+}
+.ring { z-index: -2; inset: -1px; }
+.halo { position: absolute; z-index: -3; inset: -6px; border-radius: inherit; filter: blur(13px); opacity: 0.85; }
+.face { z-index: -1; inset: 2.5px; background: #120f2b; }
+/* Blurred once and then only turned, so the colours melt together instead of meeting in a point. */
+.face > i { opacity: 0.55; filter: blur(20px); }
+/* Darker in the middle, so the words stay easy to read; violet light from below. */
+.face::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background:
+    radial-gradient(80% 130% at 50% 135%, rgba(75, 52, 184, 0.75), transparent 70%),
+    radial-gradient(62% 120% at 46% 50%, rgba(18, 15, 43, 0.8) 30%, rgba(18, 15, 43, 0.25));
+}
+
+.host:hover:not(:disabled) .halo { opacity: 1; }
+.host:hover:not(:disabled) .face > i { opacity: 0.7; }
+.host:disabled { opacity: 0.8; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .clip > i { animation: turn 3.6s linear infinite; }
+  .beat { animation: beat 1.8s ease-in-out infinite; }
+  .beat[data-urgent] { animation: beatHard 1.2s ease-in-out infinite; }
+  .beat[data-quiet] { animation: none; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @keyframes beat { 50% { transform: scale(1.03); } }
+  @keyframes beatHard { 50% { transform: scale(1.05); } }
+}

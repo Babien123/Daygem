@@ -86,12 +86,21 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
 .shard[data-forged] { border-color: color-mix(in srgb, var(--glow) 60%, transparent); }
 
 /* ---------- Buttons: usable from the first frame ---------- */
-.actions { display: flex; flex-direction: column; gap: 10px; }
+.actions { display: flex; flex-direction: column; gap: 14px; }
 .primary { width: 100%; height: 64px; font-size: 19px; gap: 12px; }
-.nextTile { position: relative; flex: none; width: 36px; height: 48px; --poster-radius: 9px; margin-left: -14px; }
-.nextText { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; min-width: 0; margin-right: auto; }
-.primary > svg:last-child { margin-right: -8px; }
-.of { font-size: 13px; font-weight: 500; opacity: 0.6; }
+/* On to the next daily: a ticket in the next game's own colours, so it can't be taken for a plain button.
+   The colour is a picture, which phone browsers that force dark pages leave alone (white buttons turn black there). */
+.primary.next { height: 84px; padding: 0 14px; border-radius: 28px; justify-content: flex-start; color: #fff; background: #2a1c6b; isolation: isolate; overflow: hidden; }
+/* Larger than the ticket, so the blur has no pale edge. */
+.nextGlow { position: absolute; left: -10%; top: -30%; z-index: -1; width: 120%; max-width: none; height: 160%; object-fit: cover; filter: blur(12px) saturate(1.5) brightness(0.9); }
+.next::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; border: 1.5px solid rgba(255, 255, 255, 0.45); background: linear-gradient(90deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.3)); }
+.nextTile { position: relative; flex: none; width: 48px; height: 64px; --poster-radius: 11px; }
+.nextText { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; line-height: 1.15; min-width: 0; margin-right: auto; }
+.nextTitle { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.nextGo { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 10px 0 16px; border-radius: 22px; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.4); font-size: 16px; }
+.of { font-size: 13px; font-weight: 550; opacity: 0.85; }
+.againText { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.againText small { font-size: 13px; font-weight: 500; opacity: 0.65; animation: fade 320ms linear both; }
 .secondary { display: grid; gap: 10px; }
 .secondary > * { height: 52px; font-size: 16px; min-width: 0; }
 .backLink { border: 0; background: none; font-family: inherit; cursor: pointer; align-self: center; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-size: 15px; color: var(--dim); }
@@ -121,8 +130,10 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
   .stats { order: -1; }
   .lines:has(> :nth-child(2)) em { display: none; }
   .actions { display: contents; }
-  .primary { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 5; flex: none; box-shadow: 0 0 0 6px rgba(7, 8, 12, 0.55), 0 18px 40px -8px #000; }
+  .primary { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 5; flex: none; box-shadow: 0 0 0 6px rgba(7, 8, 12, 0.55), 0 18px 40px -8px #000; }
   .rateWrap { order: 1; }
+  /* The next daily comes last, so it floats in reach all the way down the page. */
+  .primary.next { order: 2; }
 }
 /* Short phones: tighter, so the main button is on the first screen. */
 @media (max-width: 899px) and (max-height: 780px) {
@@ -132,6 +143,7 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
   .shardArt { width: 62px; height: 62px; border-radius: 14px; }
   .line { min-height: 42px; }
   .primary { height: 58px; }
+  .primary.next { height: 76px; }
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }

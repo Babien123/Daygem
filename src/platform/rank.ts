@@ -219,6 +219,18 @@ export function gapAbove(near: readonly Neighbour[] | undefined, score: number):
   return null;
 }
 
+/** How far off the next place may be, as a share of your own score, for the button to bring it up. */
+const WITHIN_REACH = 0.25;
+
+/** "66 points to 2nd place", for the Play again button. Null unless the next place is close enough to be a dare. */
+export function nextPlaceLine(p: Placement | null, score: number): string | null {
+  if (p?.kind !== "today") return null;
+  const mine = p.score ?? score;
+  const gap = gapAbove(p.near, mine);
+  if (!gap || gap.points > mine * WITHIN_REACH) return null;
+  return `${n(gap.points)} ${gap.points === 1 ? "point" : "points"} to ${ordinal(gap.rank)} place`;
+}
+
 /** A friend's score in the same daily game, for the curve and the line under it. */
 export interface FriendMark {
   id: string;

@@ -35,6 +35,9 @@ import { ShareSheet } from "./ShareSheet";
 import { StrengthRadar, strengths } from "./StrengthRadar";
 import s from "./ProfileView.module.css";
 
+/** The medals of the milestones that never end. */
+const GOLD = "#f0b030";
+
 export function ProfileView() {
   const today = useToday();
   const results = useResults();
@@ -155,7 +158,7 @@ export function ProfileView() {
     <div className={s.wrap} data-phone={phone || undefined} data-testid="profile">
       {phone ? (
         <>
-          <header className={s.hero} style={{ ["--glow" as string]: heroGem.glow }} data-testid="you-hero">
+          <header className={`${s.hero} glint`} style={{ ["--glow" as string]: heroGem.glow }} data-testid="you-hero">
             <h1 className="sr-only">Your profile</h1>
             <div className={s.heroTop}>
               <div className={s.avatar} aria-hidden>
@@ -232,19 +235,19 @@ export function ProfileView() {
       {SERVER_SYNC && <AccountCard />}
       <StayCard />
 
-      <section className={s.section} id="gems">
+      <section className={s.section} id="gems" data-hue="blue">
         <h2 className={s.h2}>Your Daygems</h2>
         <GemCollection results={results} today={today.puzzle} />
       </section>
 
       <div className={s.duo}>
-        <section className={s.section}>
+        <section className={s.section} data-hue="teal">
           <h2 className={s.h2}>Your strengths</h2>
           {phone ? <StrengthBars results={results} /> : <StrengthRadar results={results} />}
         </section>
         {/* On a phone the streak week and the month's display case already show your days. */}
         {!phone && (
-          <section className={s.section}>
+          <section className={s.section} data-hue="green">
             <h2 className={s.h2}>Days played</h2>
             <PlayCalendar results={results} today={today.puzzle} streak={streak} />
           </section>
@@ -252,17 +255,17 @@ export function ProfileView() {
       </div>
 
       {closestLocked([...seasonal, ...permanent]).length > 0 && (
-        <section className={s.section} data-testid="almost">
+        <section className={s.section} data-testid="almost" data-hue="pink">
           <h2 className={s.h2}>Almost there</h2>
           <div className={s.achGrid}>
             {closestLocked([...seasonal, ...permanent]).map((a) => (
-              <AchievementTile key={a.id} a={a} color={a.season ? season.color : "#cfcfd8"} />
+              <AchievementTile key={a.id} a={a} color={a.season ? season.color : GOLD} />
             ))}
           </div>
         </section>
       )}
 
-      <section className={s.section} id="achievements">
+      <section className={s.section} id="achievements" data-hue="teal">
         <div className={s.season} style={{ ["--season" as string]: season.color }} data-testid="season">
           <div className={s.seasonHead}>
             <div>
@@ -289,7 +292,7 @@ export function ProfileView() {
         </div>
       </section>
 
-      <section className={s.section}>
+      <section className={s.section} data-hue="violet">
         <div className={s.recHead}>
           <h2 className={s.h2}>Milestones</h2>
           {phone && (
@@ -300,7 +303,7 @@ export function ProfileView() {
         </div>
         <div className={s.achGrid}>
           {permanent.map((a) => (
-            <AchievementTile key={a.id} a={a} color="#cfcfd8" />
+            <AchievementTile key={a.id} a={a} color={GOLD} />
           ))}
         </div>
         {past.length > 0 && (
@@ -314,7 +317,7 @@ export function ProfileView() {
         )}
       </section>
 
-      <section className={s.section}>
+      <section className={s.section} data-hue="blue">
         <div className={s.recHead}>
           <h2 className={s.h2}>Personal records</h2>
           <span className={s.muted}>
@@ -356,7 +359,7 @@ export function ProfileView() {
         )}
       </section>
 
-      <section className={s.section}>
+      <section className={s.section} data-hue="orchid">
         <h2 className={s.h2}>Recent games</h2>
         {recent.length === 0 ? (
           <EmptyState
@@ -463,13 +466,13 @@ function SeasonEmblem({ color, n, earned, size = 64 }: { color: string; n: numbe
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
       <defs>
         <radialGradient id={`se-${n}-${earned}`} cx="50%" cy="35%" r="70%">
-          <stop offset="0" stopColor={earned ? color : "#2a2a31"} />
-          <stop offset="1" stopColor={earned ? color : "#141418"} stopOpacity={earned ? 0.45 : 1} />
+          <stop offset="0" stopColor={earned ? color : "var(--p-hi)"} />
+          <stop offset="1" stopColor={earned ? color : "var(--p-lo)"} stopOpacity={earned ? 0.45 : 1} />
         </radialGradient>
       </defs>
-      <circle cx="32" cy="32" r="29" fill={`url(#se-${n}-${earned})`} stroke={color} strokeOpacity={earned ? 1 : 0.5} strokeWidth="2" />
+      <circle cx="32" cy="32" r="29" fill={`url(#se-${n}-${earned})`} stroke={earned ? color : "rgb(var(--p-tint))"} strokeOpacity={earned ? 1 : 0.7} strokeWidth="2" />
       <circle cx="32" cy="32" r="22" fill="none" stroke={earned ? "rgba(255,255,255,0.45)" : color} strokeOpacity={earned ? 1 : 0.25} strokeDasharray="2 4" />
-      <text x="32" y="39" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="800" fontSize="20" fill={earned ? "#0d0d10" : color}>
+      <text x="32" y="39" textAnchor="middle" fontFamily="var(--font-display)" fontWeight="800" fontSize="20" fill={earned ? "#0d0d10" : "#fff"}>
         S{n}
       </text>
     </svg>

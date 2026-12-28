@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLit } from "@/components/console/ambient";
 import { CIcon } from "@/components/console/icons";
 import { FxLayer } from "@/components/platform/FxLayer";
 import { SoundToggle } from "@/components/platform/SoundToggle";
@@ -19,6 +20,7 @@ import s from "./Header.module.css";
 /** The top bar: the logo, the three places (on wide screens) and your streak. */
 export function Header() {
   const pathname = usePathname();
+  const lit = useLit();
   const st = useStreak();
   const streak = useShownStreak(st?.current ?? 0);
   const burning = useStreakBurning();
@@ -27,7 +29,7 @@ export function Header() {
   const youActive = inSection(pathname, NAV[2]!);
 
   return (
-    <header className={s.header} data-play={pathname.startsWith("/play/") || undefined}>
+    <header className={s.header} data-lit={lit} data-play={pathname.startsWith("/play/") || undefined}>
       <div className={s.inner}>
         <Link href="/" className={s.brand}>
           <Logo height={24} />
@@ -56,7 +58,8 @@ export function Header() {
           >
             <StreakFlame streak={streak} size={17} risk={!!st?.atRisk && !burning} />
             <span>
-              <strong className="num">{streak}</strong> day streak
+              <strong className="num">{streak}</strong>
+              <span className={s.streakWords}> day streak</span>
             </span>
             {st && !st.freezeReady && <Snowflake size={11} className={s.frozenMark} />}
           </Link>

@@ -55,7 +55,10 @@
   .inner { padding: 0 16px 0 20px; }
   /* Sound is one tap away while you play; elsewhere the bar is just the logo and your streak. */
   .header:not([data-play]) .round { display: none; }
+  /* With the admin link in the bar there is no room for the words too: flame and number only. */
+  .right:has(.admin) .streakWords { display: none; }
 }
+@media (max-width: 359px) { .streakWords { display: none; } }
 
 /* Phones: hidden while a game is being played (GameRunner sets data-playing), so the game has the whole screen. */
 @media (max-width: 760px) { :global(html[data-playing]) .header { display: none; } }
@@ -64,3 +67,5 @@
 @media (min-width: 761px) and (max-width: 1020px) { .nav { position: static; transform: none; margin-left: 8px; } }
 /* The bar follows the page down; a soft shade keeps its buttons readable over whatever scrolls under it. */
 .header::before { content: ""; position: absolute; inset: 0 0 -14px; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(8, 8, 18, 0.62), rgba(8, 8, 18, 0.34) 60%, rgba(8, 8, 18, 0)); }
+/* On the lit pages the shade is the page's own colour instead of black. */
+.header[data-lit="you"]::before { background: linear-gradient(180deg, var(--you-floor, #4a2cb4), color-mix(in srgb, var(--you-floor, #4a2cb4) 62%, transparent) 62%, transparent); }

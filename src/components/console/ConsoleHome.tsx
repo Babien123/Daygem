@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
+import { createPortal } from "react-dom";
 import { StayCard } from "@/components/app/StayCard";
 import { GemImage } from "@/components/gem/GemImage";
 import { Countdown } from "@/components/platform/Countdown";
@@ -25,9 +26,11 @@ import { bestScore } from "@/platform/results-store";
 import { hasSeen } from "@/platform/seen";
 import type { PlayableGame } from "@/platform/types";
 import { useDaily } from "@/platform/useDaily";
+import { usePane } from "@/components/swipe/pager-store";
 import { PlaceBadge } from "./PlaceBadge";
 import { HomeLeague } from "./HomeLeague";
 import { Poster } from "./Poster";
+import { LightFace, lightHost, PlayMark } from "./LightFace";
 import { PosterLink } from "./PosterLink";
 import { useAmbient } from "./ambient";
 import { CIcon } from "./icons";
@@ -106,6 +109,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
 
   // Under the first screen: the twelve most played, as a wall.
   const phone = usePhone();
+  const inPane = usePane() !== null;
   // A streak that today's play keeps alive (or yesterday's catch-up saves): the Play button beats harder.
   const streak = useStreak();
   const streakAtStake = !!streak && (streak.atRisk || !!streak.rescue);
@@ -209,6 +213,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
 
   // Keyboard on wide screens: arrows change the game, Enter plays it.
   useEffect(() => {
+    if (inPane) return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.closest("input, textarea, select, [role=dialog]") || t.isContentEditable)) return;
@@ -403,17 +408,14 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
       </div>
 
       <div className={s.actions}>
-        <PosterLink gameId={g.id} from={() => stage.current?.querySelector("[data-focus] [data-poster-from]") ?? null} href={hrefOf(focus)} className={s.play} data-testid="home-play" data-urgent={streakAtStake || undefined}>
-          <span className={s.playArt} aria-hidden>
-            <Poster id={g.id} fill />
-          </span>
-          <span className={s.playText}>
-            {focus.done ? "Play again" : "Play"}
-            <span className={s.playName}> {g.title}</span>
-          </span>
-          <span className={s.playGo} aria-hidden>
-            <CIcon name={focus.done ? "again" : "play"} size={20} />
-          </span>
+        <PosterLink gameId={g.id} from={() => stage.current?.querySelector("[data-focus] [data-poster-from]") ?? null} href={hrefOf(focus)} className={`${s.play} ${lightHost}`} data-testid="home-play">
+          <LightFace urgent={streakAtStake}>
+            <span className={s.playText}>
+              {focus.done ? "Play again" : "Play"}
+              <span className={s.playName}> {g.title}</span>
+            </span>
+            {focus.done ? <CIcon name="again" size={24} /> : <PlayMark />}
+          </LightFace>
         </PosterLink>
         {ready ? (
           <button type="button" className={s.gem} data-testid="home-gem" data-ready data-gem={gem.id} data-collected onClick={() => setMoment(true)} style={{ ["--glow" as string]: gem.glow }}>
@@ -444,7 +446,8 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
         )}
       </div>
 
-      {moment && collected && (
+      {/* Outside the page: on phones the page is a layer of its own, which can be swiped aside. */}
+      {moment && collected && createPortal(
         <GemMoment
           gem={gem}
           puzzle={daily.puzzle}
@@ -453,7 +456,8 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
             setMoment(false);
             setFusedSeen(true);
           }}
-        />
+        />,
+        document.body,
       )}
       <HomeLeague />
     </div>
@@ -468,7 +472,7 @@ export function ConsoleHome({ guess }: { /** The server's guess at the game in f
         <span>This month</span>
       </div>
       <div className={s.popGrid}>
-        {popular.map((p) => (
+        {(phone ? popular.slice(0, 12) : popular).map((p) => (
           <div key={p.id} className={s.popTile}>
             <GameCard game={p} bare={phone} />
             <b>{p.title}</b>
