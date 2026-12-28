@@ -92,9 +92,10 @@ export class Particles {
   }
   draw(ctx: CanvasRenderingContext2D) {
     for (const p of this.list) {
-      ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4));
+      // They go by getting smaller. Half see-through they would only look dirty.
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 3));
       ctx.fillStyle = p.color;
-      const s = p.size * (0.4 + p.life * 0.6);
+      const s = p.size * (0.2 + p.life * 0.8);
       if (p.shape === 1) {
         // shard
         ctx.save();
@@ -149,6 +150,9 @@ interface F {
 export class Floaters {
   list: F[] = [];
   add(x: number, y: number, text: string, color = "#ffffff", size = 6) {
+    // One that still hangs where this one comes makes way: two on top of each other can't be read.
+    for (const f of this.list)
+      if (Math.abs(f.x - x) < 0.28 * (size * text.length + f.size * f.text.length) && Math.abs(f.y - y) < 0.6 * (size + f.size)) f.life = Math.min(f.life, 0.2);
     this.list.push({ x, y, text, life: 1, color, size });
   }
   update(dt: number) {
@@ -164,7 +168,7 @@ export class Floaters {
     ctx.textBaseline = "middle";
     for (const f of this.list) {
       const pop = f.life > 0.85 ? 1 + (f.life - 0.85) * 3 : 1;
-      ctx.globalAlpha = Math.min(1, f.life * 2);
+      ctx.globalAlpha = Math.min(1, f.life * 3.5);
       ctx.font = font.replace("{s}", String(f.size * pop));
       ctx.lineJoin = "round";
       ctx.lineWidth = f.size * 0.3;
@@ -260,24 +264,27 @@ export function paste(ctx: CanvasRenderingContext2D, art: HTMLCanvasElement, x: 
 
 /** A soft round light. r is where it has faded to nothing. */
 export function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, alpha = 1) {
+  light(ctx, `glow${color}`, x, y, r, alpha, [[0, color], [0.35, `${color}99`], [1, `${color}00`]]);
+}
+
+/**
+ * The same round something golden, on a blue or violet board. Gold that fades straight into those goes grey half way, so this light goes out
+ * the way a sunset does, by coral and rose.
+ */
+export function sunglow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, alpha = 1) {
+  light(ctx, `sun${color}`, x, y, r, alpha, [[0, color], [0.28, `${color}f2`], [0.42, "#ff8a5cc0"], [0.6, "#ff5f9e60"], [1, "#ff5f9e00"]]);
+}
+
+function light(ctx: CanvasRenderingContext2D, key: string, x: number, y: number, r: number, alpha: number, stops: readonly (readonly [number, string])[]) {
   const before = ctx.globalAlpha;
   ctx.globalAlpha = before * alpha;
-  stamp(
-    ctx,
-    `glow${color}`,
-    x,
-    y,
-    r,
-    (g) => {
-      const l = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-      l.addColorStop(0, color);
-      l.addColorStop(0.35, `${color}99`);
-      l.addColorStop(1, `${color}00`);
-      g.fillStyle = l;
-      g.fillRect(-1, -1, 2, 2);
-    },
-    1,
-  );
+  const draw = (g: CanvasRenderingContext2D) => {
+    const l = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    for (const [at, color] of stops) l.addColorStop(at, color);
+    g.fillStyle = l;
+    g.fillRect(-1, -1, 2, 2);
+  };
+  stamp(ctx, key, x, y, r, draw, 1);
   ctx.globalAlpha = before;
 }
 

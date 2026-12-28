@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HUES, type Hue } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, glow, orb, Particles, Shake, stamp, wideView } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, glow, orb, Particles, Shake, stamp, sunglow, wideView } from "@/games/kit/arcade";
 import { hurtFlash, runLoop, toWorld } from "@/games/kit/arcade-loop";
 import { Canopy, plant } from "@/games/kit/Canopy";
 import k from "@/games/kit/Stage.module.css";
@@ -231,7 +231,7 @@ export function HerdGame({ seed, onFinish }: GameViewProps) {
 
       // The lantern's light, as far as wisps feel it. Pale blue with a warm heart: gold light on a blue meadow goes grey.
       glow(ctx, sim.x, sim.y, FEAR * 1.12, "#b8f2ff", 0.6);
-      glow(ctx, sim.x, sim.y, SR * 4.4, "#ffd760", 0.75);
+      sunglow(ctx, sim.x, sim.y, SR * 4.4, "#ffd760", 0.8);
       ctx.strokeStyle = "rgba(255,226,130,0.75)";
       ctx.lineWidth = 0.55;
       for (const part of [1, 0.68]) {

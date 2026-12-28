@@ -11,7 +11,8 @@
 /* Never so wide that the lanes drift apart. */
 .field { position: relative; width: min(100cqw, 168cqh); height: 100cqh; container-type: size; user-select: none; -webkit-user-select: none; touch-action: none; }
 /* On a streak the edges catch fire. */
-.room::after { content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 3.5px #ffb91f, inset 0 0 26px -4px #ffb91f; transition: opacity 400ms; }
+/* Gold, then coral, then pink: gold that fades straight into a blue board goes grey on the way. */
+.room::after { content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 3.5px #ffb91f, inset 0 0 14px 1px #ff7d52, inset 0 0 44px 0 #ee4bb2; transition: opacity 400ms; }
 .room[data-heat]::after { opacity: 1; }
 .lanes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .edges line { stroke: #c3c8ff; stroke-width: 2; stroke-dasharray: 2 11; stroke-linecap: round; opacity: 0.6; }

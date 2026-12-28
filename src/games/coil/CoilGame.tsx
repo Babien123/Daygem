@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HUES } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, gem, glow, orb, Particles, Shake } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, gem, glow, orb, Particles, Shake, sunglow } from "@/games/kit/arcade";
 import { hurtFlash, runLoop } from "@/games/kit/arcade-loop";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
@@ -137,7 +137,7 @@ export function CoilGame({ seed, onFinish }: GameViewProps) {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(now / 1400);
-        ctx.fillStyle = "rgba(255,200,70,0.4)";
+        ctx.fillStyle = "rgba(255,142,104,0.62)";
         for (let i = 0; i < 8; i++) {
           ctx.rotate(Math.PI / 4);
           ctx.beginPath();
@@ -147,7 +147,7 @@ export function CoilGame({ seed, onFinish }: GameViewProps) {
           ctx.fill();
         }
         ctx.restore();
-        glow(ctx, x, y, S * 2.4, "#ffc845", 0.9);
+        sunglow(ctx, x, y, S * 2.4, "#ffc845", 0.9);
         gem(ctx, x, y, S * 0.8 * beat, GOLD);
         // How long it stays.
         ctx.lineCap = "round";
@@ -206,7 +206,7 @@ export function CoilGame({ seed, onFinish }: GameViewProps) {
       if (dying < 0) {
         const h = pts[0]!;
         const size = S * 0.66 * (1 + pulse * 0.2);
-        glow(ctx, h.x, h.y, S * (1.9 + Math.min(5, sim.streak) * 0.16), "#ffc845", 0.95);
+        sunglow(ctx, h.x, h.y, S * (1.9 + Math.min(5, sim.streak) * 0.16), "#ffc845", 0.95);
         orb(ctx, h.x, h.y, size, GOLD);
         for (const side of [-1, 1]) {
           const ex = h.x + dx * size * 0.36 - dy * side * size * 0.46;

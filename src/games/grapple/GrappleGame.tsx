@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HUES, type Hue } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, gem, glow, orb, Particles, paste, Shake, spikes, stamp, wideView } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, gem, glow, orb, Particles, paste, Shake, spikes, stamp, sunglow, wideView } from "@/games/kit/arcade";
 import { hurtFlash, roundRect, runLoop } from "@/games/kit/arcade-loop";
 import k from "@/games/kit/Stage.module.css";
 import { Tail } from "@/games/kit/tail";
@@ -261,7 +261,8 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
         if (sim.taken.has(i) || g.y < cam - 10 || g.y > cam + H + 10) return;
         const y = g.y + Math.sin(now / 400 + i) * 0.8;
         const hue = g.gold ? GOLD : PLAIN[i % PLAIN.length]!;
-        glow(ctx, g.x, y, g.gold ? 10 : 7.5, hue.a, 0.75);
+        if (g.gold) sunglow(ctx, g.x, y, 10, hue.a, 0.8);
+        else glow(ctx, g.x, y, 7.5, hue.a, 0.75);
         gem(ctx, g.x, y, g.gold ? 3.9 : 3.1, hue, Math.sin(now / 520 + i) * 0.2);
       });
 
@@ -343,7 +344,7 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
       const blink = sim.invuln > 0 ? 0.55 + 0.45 * Math.sin(now / 50) : 1;
       if (!sim.over) {
         ctx.globalAlpha = blink;
-        glow(ctx, sim.x, sim.y, PR * (4.6 + pulse * 2), "#ffc24d", 0.95);
+        sunglow(ctx, sim.x, sim.y, PR * (4.6 + pulse * 2), "#ffc24d", 0.95);
         ctx.save();
         ctx.translate(sim.x, sim.y);
         ctx.rotate(now / 1100);
