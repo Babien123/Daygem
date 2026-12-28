@@ -1,5 +1,5 @@
 /* The cover: a gold magnifier over a board of names, and pips that count your clues. */
-.game { flex: 1 1 auto; width: 100%; max-width: 1120px; margin: 0 auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.game { flex: 1 1 auto; width: 100%; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
 .worth { color: #ffe27a; font-weight: 800; }
 
 .board { container-type: size; min-height: 244px !important; }
@@ -86,6 +86,6 @@
   .game .card { min-height: 66px; font-size: 18px; padding: 8px 14px 10px 44px; }
   .card > :first-child { position: absolute; left: 11px; }
 }
-@media (min-width: 1800px) and (min-height: 900px) { .game { max-width: 1420px; } .game .card { min-height: 84px; font-size: 21px; } }
+@media (min-width: 1800px) and (min-height: 900px) { .game .card { min-height: 84px; font-size: 21px; } }
 @media (prefers-reduced-motion: reduce) { .lens, .drawing, .who, .clue[data-open] { animation: none !important; } }
 :global(html[data-still]) .lens { animation: none; }

@@ -27,7 +27,7 @@ export function Peaks() {
           <circle cx={246} cy={64} r={60} className={s.sun} opacity={0.3} />
           <circle cx={246} cy={64} r={40} className={s.sun} />
         </g>
-        {([[58, -104, 1], [338, -140, 0.86], [212, -262, 0.8], [66, -330, 0.9], [-70, -40, 1.1], [474, -66, 1.2]] as const).map(([x, y, size]) => (
+        {([[58, -104, 1], [338, -140, 0.86], [126, -214, 0.8], [66, -330, 0.9], [-70, -40, 1.1], [474, -66, 1.2]] as const).map(([x, y, size]) => (
           <path key={x} d={CLOUD} transform={`translate(${x} ${y}) scale(${size})`} className={s.cloud} />
         ))}
         <Peak x={156} y={34} half={128} />

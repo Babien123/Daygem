@@ -222,15 +222,17 @@ export function PourGame({ seed, onFinish }: GameViewProps) {
       </span>
     );
 
-  const detail = res
-    ? res.spilled
+  /** Right down to the last digit that is shown, or it says "50% full, not 50%". */
+  const deadOn = !!res && (t.kind === "line" ? Math.abs(res.signed) < 0.05 : pct(res.share) === pct(t.frac));
+  const detail = !res
+    ? ""
+    : res.spilled
       ? "spilled over"
-      : Math.abs(res.signed) < (t.kind === "line" ? 0.05 : 0.5)
+      : deadOn
         ? "dead on"
         : t.kind === "line"
           ? `${Math.abs(res.signed).toFixed(1)}% too ${res.signed < 0 ? "low" : "high"}`
-          : `${pct(res.share)} full, not ${pct(t.frac)}`
-    : "";
+          : `${pct(res.share)} full, not ${pct(t.frac)}`;
 
   return (
     <div className={ui.game}>

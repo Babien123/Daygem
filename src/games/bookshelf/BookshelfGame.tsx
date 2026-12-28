@@ -163,6 +163,11 @@ export function BookshelfGame({ seed, onFinish }: GameViewProps) {
             <div key={`d${shelfIdx}`} className={`${k.tile} ${s.done}`} data-tone={bonus ? "good" : undefined}>
               {bonus ? <KnowledgeBurst sparks={18} /> : null}
               <b>{bonus ? "Full shelf!" : "Shelf done"}</b>
+              <span className={s.tally} aria-hidden>
+                {placed.map((b) => (
+                  <span key={b.i} className={s.spine} data-wrong={!b.right || undefined} style={{ ...cover(b.i), "--tall": b.right ? 1 : 0.7, animationDelay: `${180 + b.i * 90}ms` } as CSSProperties} />
+                ))}
+              </span>
               <span>{shelfIdx + 1 < SHELVES ? `Next: shelf ${shelfIdx + 2} of ${SHELVES}` : "That was the last shelf"}</span>
             </div>
           )}
