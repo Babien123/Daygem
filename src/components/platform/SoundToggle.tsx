@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { getVolume, setVolume, subscribeSound, type Volume, VOLUMES } from "@/platform/sfx";
+import { getVolume, setVolume, subscribeSound, vibrationFollowsSound, type Volume, VOLUMES } from "@/platform/sfx";
 import s from "./SoundToggle.module.css";
 
 const LABEL: Record<Volume, string> = { off: "Off", low: "Low", normal: "Normal", high: "High" };
@@ -23,9 +24,10 @@ function SpeakerIcon({ level, size = 18 }: { level: Volume; size?: number }) {
   );
 }
 
-/** Speaker button: opens a small menu to set the volume (Off, Low, Normal, High). Off also stops vibration. */
-export function SoundToggle({ className, testId = "sound-toggle" }: { className?: string; testId?: string }) {
+/** Speaker button: opens a small menu to set the volume (Off, Low, Normal, High). Settings has the rest. `settings` adds the way there. */
+export function SoundToggle({ className, testId = "sound-toggle", settings = false }: { className?: string; testId?: string; settings?: boolean }) {
   const level = useSyncExternalStore(subscribeSound, getVolume, () => "normal" as Volume);
+  const follows = useSyncExternalStore(subscribeSound, vibrationFollowsSound, () => true);
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLSpanElement>(null);
 
@@ -84,7 +86,12 @@ export function SoundToggle({ className, testId = "sound-toggle" }: { className?
               </span>
             </button>
           ))}
-          <p className={s.note}>Off also stops vibration.</p>
+          {follows && <p className={s.note}>Off also stops vibration.</p>}
+          {settings && (
+            <Link href="/settings" role="menuitem" className={s.all} onClick={() => setOpen(false)}>
+              All settings
+            </Link>
+          )}
         </div>
       )}
     </span>

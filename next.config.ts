@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       // Personal pages: nothing there for a stranger coming from Google.
-      { source: "/:page(profile|report|admin)", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+      { source: "/:page(profile|report|settings|admin)", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
       // The home page's one true address (the other pages say theirs in their metadata, see src/platform/seo.ts).
       ...(siteUrl ? [{ source: "/", headers: [{ key: "Link", value: `<${siteUrl}/>; rel="canonical"` }] }] : []),
       // Cover URLs carry ?v=<deployment>, so browsers may keep them for good.

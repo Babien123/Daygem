@@ -1,5 +1,6 @@
 "use client";
 
+import { coversMove } from "@/platform/motion";
 import { glowSrc, posterSrc } from "./Poster";
 
 /**
@@ -7,11 +8,11 @@ import { glowSrc, posterSrc } from "./Poster";
  * you, and its back is the game's own light (its tiny glow picture, soft by nature, so nothing is ever
  * pixelated). The back grows until it is the whole screen, the game's start screen loads underneath, and
  * the light fades away over it. Returns false (and does nothing) when the move should be a plain
- * navigation: reduced motion, no element to start from, or an old browser.
+ * navigation: covers standing still (motion.ts), no element to start from, or an old browser.
  */
 export function openPoster(from: Element | null, gameId: string, go: () => void): boolean {
   if (typeof window === "undefined" || !from || typeof from.animate !== "function") return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  if (!coversMove()) return false;
   const r = from.getBoundingClientRect();
   if (r.width < 8 || r.height < 8) return false;
   const vw = window.innerWidth;
