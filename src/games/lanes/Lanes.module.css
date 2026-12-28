@@ -17,7 +17,8 @@
     repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--lanes) - 2px), rgba(var(--hero-tint), 0.55) calc(100% / var(--lanes) - 2px) calc(100% / var(--lanes))),
     linear-gradient(0deg, #4a2bd8, #5b34ec 30%, #8a3df0 62%, #c94be0);
 }
-.beam { position: absolute; bottom: -160px; top: 30%; left: calc(var(--i) * 100% / var(--lanes)); width: calc(100% / var(--lanes)); opacity: 0; background: linear-gradient(0deg, var(--c-a), transparent); }
+/* It goes out by growing narrow, never by fading: gold half gone over violet is mud. */
+.beam { position: absolute; bottom: -160px; top: 30%; left: calc(var(--i) * 100% / var(--lanes)); width: calc(100% / var(--lanes)); opacity: 0; background: linear-gradient(0deg, var(--c-a) 30%, rgba(var(--hero-tint), 0.6) 66%, transparent); }
 .track { position: absolute; left: 0; right: 0; bottom: 0; height: 0; will-change: transform; }
 .beatLine { position: absolute; left: 12px; right: 12px; height: 3px; margin-bottom: -1.5px; background: rgba(var(--hero-tint), 0.26); }
 .beatLine[data-bar] { height: 7px; margin-bottom: -3.5px; background: rgba(var(--hero-tint), 0.62); }
@@ -27,14 +28,15 @@
   box-shadow: inset 0 3px 0 rgb(var(--c-t)), inset 0 0 0 3px rgb(var(--c-t)), 0 11px 0 var(--c-lo), 0 0 26px 2px var(--c-a);
 }
 /* The light it leaves behind on the road. */
-.note::before { content: ""; position: absolute; left: 16%; right: 16%; bottom: 100%; height: 150px; background: linear-gradient(0deg, var(--c-a), transparent); opacity: 0.6; }
+.note::before { content: ""; position: absolute; left: 16%; right: 16%; bottom: 100%; height: 150px; background: linear-gradient(0deg, rgba(var(--c-t), 0.85), rgba(var(--hero-tint), 0.36) 52%, transparent); }
 .note[data-last] { width: calc(96% / var(--lanes)); height: 72px; margin-bottom: -36px; }
 .note[data-state="perfect"], .note[data-state="good"] { opacity: 0; }
 .note[data-state="miss"] { opacity: 0.35; }
 
 /* Where the road comes from. */
 .sun { position: absolute; left: 50%; top: 0; width: min(max(1500px, 148vh), 240vw); height: 100%; translate: -50% 0; background: repeating-conic-gradient(from 90deg at 50% -6%, rgba(255, 170, 232, 0.3) 0 4deg, transparent 5deg 11deg, rgba(255, 170, 232, 0.3) 12deg), radial-gradient(46% 70% at 50% 0%, #ff9be4, #ff5fc8 34%, transparent 100%); mask-image: linear-gradient(180deg, #000 40%, transparent); }
-.haze { position: absolute; left: 50%; top: 0; width: min(1500px, 240vw); height: 26%; translate: -50% 0; mask-image: linear-gradient(90deg, transparent 4%, #000 34% 66%, transparent 96%); pointer-events: none; background: linear-gradient(180deg, #ff8fdd, rgba(255, 110, 205, 0.55) 40%, transparent); }
+/* White light at the far end: notes come out of it pale. (Pink light made the green ones grey.) */
+.haze { position: absolute; left: 50%; top: 0; width: 100%; height: 30%; translate: -50% 0; pointer-events: none; background: var(--white); -webkit-mask-image: radial-gradient(50% 100% at 50% 0%, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.34) 46%, transparent); mask-image: radial-gradient(50% 100% at 50% 0%, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.34) 46%, transparent); }
 .hitLine { position: absolute; left: 0; right: 0; bottom: calc(var(--hit) - 3px); height: 6px; border-radius: 6px; background: linear-gradient(90deg, #ffa8e4, #c9b8ff, #ffa8e4); pointer-events: none; }
 /* On every beat the line lights up. */
 .hitLine > span { position: absolute; inset: -22px 0; opacity: 0; background: radial-gradient(50% 50% at 50% 50%, rgba(255, 170, 235, 0.9), transparent); }
@@ -45,7 +47,7 @@
 .lane:focus-visible { outline: 3px solid #ffcb3a; outline-offset: -4px; border-radius: 16px; }
 .target {
   position: absolute; left: 7%; right: 7%; bottom: calc(var(--hit) - 25px); height: 50px; border-radius: 25px;
-  background: linear-gradient(180deg, var(--c-lo), var(--c-b)); box-shadow: inset 0 0 0 5px var(--c-a), inset 0 0 0 7px rgb(var(--c-t)), 0 5px 0 var(--c-lo), 0 0 18px var(--c-a); opacity: 0.86;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-lo) 44%, var(--c-b)), var(--c-b) 82%); box-shadow: inset 0 0 0 5px var(--c-a), inset 0 0 0 7px rgb(var(--c-t)), 0 5px 0 var(--c-lo), 0 0 18px var(--c-a);
 }
 .key { position: absolute; left: 50%; bottom: 14px; display: none; place-items: center; width: 34px; height: 34px; margin-left: -17px; border-radius: 11px; font-family: var(--font-display); font-size: 17px; font-weight: 800; background: linear-gradient(180deg, var(--c-a), var(--c-b)); box-shadow: inset 0 1.5px 0 rgb(var(--c-t)), 0 3px 0 var(--c-lo); text-shadow: var(--ink-shadow); }
 @media (hover: hover) { .key { display: grid; } }
@@ -85,7 +87,7 @@
   .ring { animation: ring 420ms cubic-bezier(0.2, 0.6, 0.4, 1); }
   .burst { animation: burst 380ms cubic-bezier(0.2, 0.7, 0.4, 1); }
   .word { animation: word 580ms ease-out; }
-  .fx[data-j="stray"]::before { animation: beam 260ms ease-out forwards; }
+  .fx[data-j="stray"]::before { animation: stray 260ms ease-out forwards; }
   .combo b { animation: pop 220ms cubic-bezier(0.34, 1.8, 0.6, 1); }
   .mult { animation: stamp 420ms cubic-bezier(0.34, 1.8, 0.6, 1); }
   .banner { animation: banner 1400ms ease-out; }
@@ -97,7 +99,8 @@
   .tally > :nth-child(3) { animation-delay: 640ms; }
 }
 @keyframes pop { from { transform: scale(1.35); } }
-@keyframes beam { from { opacity: 0.95; } to { opacity: 0; } }
+@keyframes beam { from { opacity: 1; } to { opacity: 1; transform: scaleX(0); } }
+@keyframes stray { from { opacity: 0.95; } to { opacity: 0; } }
 @keyframes press { from { transform: scale(0.84, 0.7); opacity: 1; } }
 @keyframes ring { 0% { transform: scale(0.4); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
 @keyframes burst { 0% { transform: scale(0.35); opacity: 1; } 60% { opacity: 1; } 100% { transform: scale(1.25) rotate(16deg); opacity: 0; } }

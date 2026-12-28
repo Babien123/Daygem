@@ -231,7 +231,7 @@ export function OddBeatGame({ seed, onFinish }: GameViewProps) {
           <button
             type="button"
             className={`${k.tile} ${s.pad}`}
-            data-tone={caught ? "good" : res ? undefined : "hero"}
+            data-tone={caught ? "good" : phase === "loop" ? "hero" : undefined}
             data-phase={phase}
             data-testid="oddbeat-pad"
             disabled={phase === "result"}
