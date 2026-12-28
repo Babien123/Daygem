@@ -228,7 +228,7 @@ test("More or Less: answer until wrong", async ({ page, isMobile }) => {
     const btn = page.getByRole("button", { name: /More/ });
     await btn.waitFor({ timeout: 4000 }).catch(() => {});
     if (await over.isVisible()) break;
-    await btn.click().catch(() => {});
+    await btn.click({ timeout: 2000 }).catch(() => {});
     await page.waitForTimeout(120);
     if (i === 0) await shot(page, "moreorless-reveal", isMobile);
   }
