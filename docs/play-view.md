@@ -56,4 +56,4 @@ Good ones to read, by kind: Outline (quiz with a picture), Echo (pads), Swarm (s
 
 ## The next place on the leaderboard
 
-`GoalLine` in the top bar says "120 to 3rd place" when the next place is within reach, and turns gold when it is taken. The rules are in `src/platform/live-goal.ts`. It lies over the bar and takes no height. A game takes part by itself, as long as `GameHud` gets a `score` that grows during play. If that score can also fall with the state of the board, add the game to `UPS_AND_DOWNS`.
+`GoalLine` in the top bar says "120 to pass Oskar" (or "120 to 3rd place", when they have no name of their own or it is too long for the bar) when the next place is within reach, and turns gold when it is taken. The rules are in `src/platform/live-goal.ts`. It lies over the bar and takes no height. A game takes part by itself, as long as `GameHud` gets a `score` that grows during play. If that score can also fall with the state of the board, add the game to `UPS_AND_DOWNS`.

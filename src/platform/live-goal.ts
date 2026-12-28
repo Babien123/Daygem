@@ -1,15 +1,20 @@
 import type { Neighbour } from "./rank";
 
 /**
- * The next place on the board while you play: "120 to 3rd place". Quiet on purpose. It says nothing until that
+ * The next place on the board while you play: "120 to pass Oskar", or "120 to 3rd place". Quiet on purpose. It says nothing until that
  * place is within reach, so whoever is far behind never hears of it. Pure, so it's easy to test.
  */
 
-/** A place on the board and the score that holds it. */
+/** A place on the board and the score it takes. */
 export interface Rung {
   rank: number;
+  /** Past whoever has a name: one point more than theirs. Otherwise level is enough, since level shares the place. */
   score: number;
+  /** Who holds it, when they have picked a name. "Player 4F2A" says less than the place does. */
+  name?: string;
 }
+
+const GUEST = /^Player [0-9A-F]{4}$/;
 
 interface Board {
   top: readonly Neighbour[];
@@ -28,9 +33,13 @@ export function rungsOf(b: Board | null, gameId: string): Rung[] {
   if (!b || UPS_AND_DOWNS.has(gameId)) return [];
   const best = b.me?.score ?? 0;
   const rows = b.me ? [...(b.near ?? []), ...b.top] : b.top.filter((r) => r.rank <= 3);
-  const byScore = new Map<number, number>();
-  for (const r of rows) if (!r.you && r.score > best) byScore.set(r.score, r.rank);
-  return [...byScore].map(([score, rank]) => ({ rank, score })).sort((x, y) => x.score - y.score);
+  const byRank = new Map<number, Rung>();
+  for (const r of rows) {
+    // Of several who share a place, the first with a name.
+    if (r.you || r.score <= best || byRank.get(r.rank)?.name) continue;
+    byRank.set(r.rank, GUEST.test(r.name) ? { rank: r.rank, score: r.score } : { rank: r.rank, score: r.score + 1, name: r.name });
+  }
+  return [...byRank.values()].sort((x, y) => x.score - y.score);
 }
 
 export interface Climb {
@@ -57,7 +66,6 @@ const ANSWERS = 1.25;
 export function climb(c: Climb, rungs: readonly Rung[], score: number): Climb {
   const gains = c.gains + (score > c.score ? 1 : 0);
   if (gains < 2) return { ...START, score, gains };
-  // Level with someone is a shared place, so it counts as taken.
   const next = rungs.find((r) => r.score > score);
   const taken = rungs.findLast((r) => r.score <= score) ?? null;
   let goal: Climb["goal"] = null;
