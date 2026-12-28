@@ -225,7 +225,7 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
     simRef.current = sim;
     gameStart.current = performance.now();
     const fx = new Particles();
-    const floats = new Floaters();
+    const floats = new Floaters(0);
     const shake = new Shake();
     const tails = new Map<Ball, Tail>();
     /** Rings where the ball met the edge, bricks that shake after a hit, and the flash a broken one leaves. */
@@ -261,7 +261,7 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
             fx.burst(cx, cy, 16, [hue.a, "#ffffff", `rgb(${hue.tint})`], { speed: 60, size: 1.5, gravity: 90, shape: 1, decay: 1.3 });
             flashes.push({ x: cx, y: cy, at: now });
             const hot = e.combo >= 6;
-            floats.add(Math.max(9, Math.min(W - 9, cx)), cy, `+${e.points}`, hot ? "#ffe06a" : "#ffffff", hot ? 7.6 : 6);
+            floats.add(Math.max(9, Math.min(W - 9, cx)), cy, `+${e.points}`, hot ? "#ffd84d" : "#ffffff", hot ? 7.6 : 6);
             shake.add(0.12 + Math.min(0.2, e.combo * 0.02));
             sfx.correct(Math.min(6, Math.floor(e.combo / 2)));
             levelScore += e.points;

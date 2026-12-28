@@ -99,7 +99,7 @@ export function HerdGame({ seed, onFinish }: GameViewProps) {
     simRef.current = sim;
     gameStart.current = performance.now();
     const fx = new Particles();
-    const floats = new Floaters();
+    const floats = new Floaters(0);
     const shake = new Shake();
     const stopFit = fitCanvas(canvas);
     const tails = new Map<number, Tail>();
@@ -232,7 +232,8 @@ export function HerdGame({ seed, onFinish }: GameViewProps) {
       // The lantern's light, as far as wisps feel it. Pale blue with a warm heart: gold light on a blue meadow goes grey.
       glow(ctx, sim.x, sim.y, FEAR * 1.12, "#b8f2ff", 0.6);
       sunglow(ctx, sim.x, sim.y, SR * 4.4, "#ffd760", 0.8);
-      ctx.strokeStyle = "rgba(255,226,130,0.75)";
+      // White: gold this thin over the water is khaki.
+      ctx.strokeStyle = "rgba(255,255,255,0.75)";
       ctx.lineWidth = 0.55;
       for (const part of [1, 0.68]) {
         ctx.globalAlpha = part === 1 ? 0.9 : 0.45;
@@ -315,8 +316,10 @@ export function HerdGame({ seed, onFinish }: GameViewProps) {
         const y = w.y + Math.sin(now / 260 + w.id * 1.7) * 0.5;
         tail.push(w.x, y, now);
         tail.draw(ctx, hue.a, WR * 1.15, 0.85);
-        glow(ctx, w.x, y, WR * (2.9 + scared * 0.9), hue.a, 0.9);
-        const mood: Mood = w.state === "penned" ? "home" : scared > 0.3 ? "scared" : "calm";
+        // At home its light is the ring's: pink light over the green would be grey.
+        const home = w.state === "penned";
+        glow(ctx, w.x, y, WR * (home ? 2.4 : 2.9 + scared * 0.9), home ? "#e2fff0" : hue.a, 0.9);
+        const mood: Mood = home ? "home" : scared > 0.3 ? "scared" : "calm";
         // The face leans the way it is going.
         const lean = w.state === "free" ? Math.max(-0.35, Math.min(0.35, w.vx / 70)) : Math.sin(now / 300 + w.id) * 0.16;
         stamp(ctx, `wisp${hue.a}${mood}`, w.x + (scared > 0.3 ? Math.sin(now / 24 + w.id) * 0.16 : 0), y, WR * 1.28, face(hue, mood), 1.2, lean);

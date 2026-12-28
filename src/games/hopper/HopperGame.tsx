@@ -159,7 +159,7 @@ export function HopperGame({ seed, onFinish }: GameViewProps) {
           } else if (e.pick.kind === "gem") {
             fx.ring(px, e.pick.y, 18, "#e0d2ff", 52, 1);
             fx.burst(px, e.pick.y, 18, [HUES.violet.a, "#ffffff"], { speed: 56, shape: 1, size: 1.2 });
-            floats.add(px + 8, e.pick.y - 8, "+50", "#ffe27a", 9);
+            floats.add(px + 8, e.pick.y - 8, "+50", "#ffd84d", 9);
             sfx.sparkle();
           } else {
             fx.ring(px, e.pick.y, 16, HUES.ice.a, 46, 1);
@@ -174,7 +174,7 @@ export function HopperGame({ seed, onFinish }: GameViewProps) {
           sfx.place();
         }
         if (e.kind === "near") {
-          floats.add(e.x, e.y - 3, "Close! +5", "#ffe27a", 7);
+          floats.add(e.x, e.y - 3, "Close! +5", "#ffd84d", 7);
           sfx.blip(0.7);
         }
         if (e.kind === "shield") {

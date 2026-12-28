@@ -59,7 +59,7 @@ export function CoilGame({ seed, onFinish }: GameViewProps) {
     simRef.current = sim;
     gameStart.current = performance.now();
     const fx = new Particles();
-    const floats = new Floaters();
+    const floats = new Floaters(0);
     const shake = new Shake();
     let pulse = 0;
     let dying = -1;
@@ -75,7 +75,7 @@ export function CoilGame({ seed, onFinish }: GameViewProps) {
           const hue = e.golden ? GOLD : PLAIN[(sim.eaten - 1) % PLAIN.length]!;
           fx.burst(cx, cy, e.golden ? 30 : 18, [hue.a, "#ffffff"], { speed: e.golden ? 66 : 46, shape: 1, size: 1.3 });
           fx.ring(cx, cy, e.golden ? 24 : 12, hue.a, e.golden ? 56 : 38, 0.9);
-          floats.add(cx, cy - 4, `+${e.points}`, e.golden ? "#ffe27a" : "#ffffff", e.golden ? 7.4 : 5.4);
+          floats.add(Math.max(8, Math.min(92, cx)), cy - 4, `+${e.points}`, e.golden ? "#ffd84d" : "#ffffff", e.golden ? 7.4 : 5.4);
           shake.add(e.golden ? 0.35 : 0.12);
           pulse = 1;
           bulges.push(0);

@@ -182,7 +182,7 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
     simRef.current = sim;
     gameStart.current = performance.now();
     const fx = new Particles();
-    const floats = new Floaters();
+    const floats = new Floaters(0);
     const shake = new Shake();
     const halves: Half[] = [];
     /** The flash along a cut, and the light that shoots up where something is thrown. */
@@ -204,7 +204,7 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
           cuts.push({ x: o.x, y: o.y, angle: e.angle, long: o.r * 3.4, at: now });
           const gold = o.kind === "gold";
           fx.burst(o.x, o.y, gold ? 30 : 16, [hue.a, "#ffffff", `rgb(${hue.tint})`], { speed: 62, shape: 1, gravity: 80, size: 1.5 });
-          floats.add(Math.max(12, Math.min(W - 12, o.x)), Math.max(12, o.y - 7), `+${e.points}`, gold ? "#ffe06a" : "#ffffff", gold ? 9 : 7);
+          floats.add(Math.max(12, Math.min(W - 12, o.x)), Math.max(12, o.y - 7), `+${e.points}`, gold ? "#ffd84d" : "#ffffff", gold ? 9 : 7);
           if (gold) {
             fx.ring(o.x, o.y, 22, "#ffe06a", 56, 1.1);
             sfx.sparkle();
@@ -212,7 +212,7 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
           shake.add(0.08);
         } else if (e.kind === "combo") {
           // Four or more get the big banner instead.
-          if (e.n < 4) floats.add(Math.max(33, Math.min(W - 33, e.x)), Math.max(14, e.y - 17), `${e.n}× combo +${e.bonus}`, "#ffe06a", 8);
+          if (e.n < 4) floats.add(Math.max(33, Math.min(W - 33, e.x)), Math.max(14, e.y - 17), `${e.n}× combo +${e.bonus}`, "#ffd84d", 8);
           fx.ring(e.x, e.y, 28, "#ffffff", 56, 1.1);
           sfx.correct(Math.min(5, e.n - 2));
           // The numbers make way for the banner.
@@ -268,18 +268,19 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
       jets = jets.filter((j) => now - j.at < 620);
       for (const j of jets) {
         const run = (now - j.at) / 620;
-        ctx.globalAlpha = (1 - run) ** 1.5 * 0.9;
-        const l = ctx.createLinearGradient(0, H, 0, H - 74 * (0.4 + run * 0.6));
-        l.addColorStop(0, "#fff4d8");
-        l.addColorStop(0.35, "rgba(255,196,150,0.75)");
-        l.addColorStop(1, "rgba(255,150,170,0)");
+        // Up fast and back down slowly, in the colours of the fire below. Pale light that faded was brown over the crystals.
+        const tall = 84 * (run < 0.25 ? run / 0.25 : ((1 - run) / 0.75) ** 1.4);
+        const l = ctx.createLinearGradient(0, H, 0, H - tall);
+        l.addColorStop(0, "#ffd45e");
+        l.addColorStop(0.3, "rgba(255,150,60,0.9)");
+        l.addColorStop(0.65, "rgba(255,96,84,0.5)");
+        l.addColorStop(1, "rgba(255,80,110,0)");
         ctx.fillStyle = l;
-        const top = 5 - run * 3;
+        const wide = 3.4 * (1 - run * 0.5);
         ctx.beginPath();
-        ctx.moveTo(j.x - 2.4, H + 2);
-        ctx.lineTo(j.x - top, H - 74);
-        ctx.lineTo(j.x + top, H - 74);
-        ctx.lineTo(j.x + 2.4, H + 2);
+        ctx.moveTo(j.x - wide, H + 2);
+        ctx.quadraticCurveTo(j.x - wide * 0.5, H - tall * 0.4, j.x, H - tall);
+        ctx.quadraticCurveTo(j.x + wide * 0.5, H - tall * 0.4, j.x + wide, H + 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;

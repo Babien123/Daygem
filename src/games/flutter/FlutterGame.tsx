@@ -54,7 +54,7 @@ export function FlutterGame({ seed, onFinish }: GameViewProps) {
     /** Dust from the wings. It hangs in the air, so it drifts away with the crystals. */
     const dust = new Particles();
     fxRef.current = dust;
-    const floats = new Floaters();
+    const floats = new Floaters(0);
     const shake = new Shake();
     /** How far it has flown, and where it was on the way: the ribbon behind it. */
     let flown = 0;
@@ -119,7 +119,7 @@ export function FlutterGame({ seed, onFinish }: GameViewProps) {
         } else if (e.kind === "gem") {
           fx.burst(e.x, e.y, 22, [HUES.gold.a, "#ffffff"], { speed: 58, shape: 1, size: 1.2 });
           fx.ring(e.x, e.y, 14, "#ffe27a", 44, 0.9);
-          floats.add(e.x + 8, e.y - 6, "+25", "#ffe27a", 8);
+          floats.add(e.x + 8, e.y - 6, "+25", "#ffd84d", 8);
           shake.add(0.15);
           sfx.sparkle();
           setScore(sim.score);

@@ -134,7 +134,7 @@ export function LanternGame({ seed, onFinish }: GameViewProps) {
     simRef.current = sim;
     gameStart.current = performance.now();
     const fx = new Particles();
-    const floats = new Floaters();
+    const floats = new Floaters(0);
     const stopFit = fitCanvas(canvas);
     let wasStarted = false;
     let flicker = 0;
@@ -158,7 +158,7 @@ export function LanternGame({ seed, onFinish }: GameViewProps) {
           sfx.coin();
         } else if (e.kind === "flask") {
           fx.burst(cx(e.cell), cy(e.cell), 22, ["#ffe27a", HUES.orange.a, "#ffffff"], { speed: 48, size: 1.1 });
-          floats.add(cx(e.cell), cy(e.cell) - 8, "+oil", "#ffe27a", 8);
+          floats.add(cx(e.cell), cy(e.cell) - 8, "+oil", "#ffd84d", 8);
           flare = 1;
           sfx.sparkle();
           setLow(false);

@@ -66,7 +66,7 @@ export function TiltGame({ seed, onFinish }: GameViewProps) {
     simRef.current = sim;
     gameStart.current = performance.now();
     const fx = new Particles();
-    const floats = new Floaters();
+    const floats = new Floaters(0);
     const shake = new Shake();
     const tail = new Tail(380);
     const stopFit = fitCanvas(canvas);

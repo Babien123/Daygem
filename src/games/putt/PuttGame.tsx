@@ -307,7 +307,7 @@ export function PuttGame({ seed, onFinish }: GameViewProps) {
     simRef.current = sim;
     gameStart.current = performance.now();
     const fx = new Particles();
-    const floats = new Floaters();
+    const floats = new Floaters(0);
     const shake = new Shake();
     const tail = new Tail(260);
     /** The hole as painted, and a picture of the one before while the next slides in. */
@@ -340,7 +340,7 @@ export function PuttGame({ seed, onFinish }: GameViewProps) {
           tail.clear();
         } else if (e.kind === "lip") {
           sfx.near();
-          floats.add(sim.ball.x, sim.ball.y - 6, "Lipped out", "#ffe98a", 6);
+          floats.add(sim.ball.x, sim.ball.y - 6, "Lipped out", "#ffd84d", 6);
         } else if (e.kind === "sink" || e.kind === "pickup") {
           const h = sim.course[e.hole]!;
           sinkAt = now;
