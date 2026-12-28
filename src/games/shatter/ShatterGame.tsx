@@ -215,6 +215,8 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
           if (e.n < 4) floats.add(Math.max(33, Math.min(W - 33, e.x)), Math.max(14, e.y - 17), `${e.n}× combo +${e.bonus}`, "#ffe06a", 8);
           fx.ring(e.x, e.y, 28, "#ffffff", 56, 1.1);
           sfx.correct(Math.min(5, e.n - 2));
+          // The numbers make way for the banner.
+          if (e.n >= 4) for (const f of floats.list) f.life = Math.min(f.life, 0.45);
           if (e.n >= 4) setBanner({ k: performance.now(), text: e.n >= 5 ? "Shattered!" : "Combo!", sub: `${e.n} gems, +${e.bonus}` });
         } else if (e.kind === "bomb") {
           const o = e.thing;

@@ -22,9 +22,11 @@ export function Peaks() {
   return (
     <span className={`${b.scene} ${s.peaks}`} aria-hidden>
       <svg className={b.ground} viewBox="0 0 400 200" preserveAspectRatio="xMidYMax meet">
-        <circle cx={246} cy={74} r={82} className={s.sun} opacity={0.2} />
-        <circle cx={246} cy={74} r={60} className={s.sun} opacity={0.3} />
-        <circle cx={246} cy={74} r={40} className={s.sun} />
+        <g className={s.sunrise}>
+          <circle cx={246} cy={64} r={82} className={s.sun} opacity={0.2} />
+          <circle cx={246} cy={64} r={60} className={s.sun} opacity={0.3} />
+          <circle cx={246} cy={64} r={40} className={s.sun} />
+        </g>
         {([[58, -104, 1], [338, -140, 0.86], [212, -262, 0.8], [66, -330, 0.9], [-70, -40, 1.1], [474, -66, 1.2]] as const).map(([x, y, size]) => (
           <path key={x} d={CLOUD} transform={`translate(${x} ${y}) scale(${size})`} className={s.cloud} />
         ))}

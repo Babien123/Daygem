@@ -74,6 +74,13 @@
   @keyframes pop { from { opacity: 0; transform: scale(0.2); } }
   .ring { animation: ring 900ms 1300ms ease-out both; transform-box: fill-box; transform-origin: center; }
   @keyframes ring { from { opacity: 1; transform: scale(0.2); } to { opacity: 0; transform: scale(2); } }
+  /* When it balances, everyone jumps up and down. */
+  .board:is([data-tier="perfect"], [data-tier="great"], [data-tier="good"]) :is(.back, .front, .guest) { animation: cheer 420ms ease-in-out 4; }
+  .board .front { --jump: -2.4px; }
+  .board .back { --jump: -1.8px; }
+  .guest[data-n="1"] { --jump: -13px; }
+  .guest[data-n="2"] { --jump: -6px; }
+  @keyframes cheer { 45% { transform: translateY(var(--jump, -9px)); } }
 }
 @media (prefers-reduced-motion: reduce) {
   .bar[data-swing] { animation: none; transform: rotate(calc(var(--deg) * 1deg)); }

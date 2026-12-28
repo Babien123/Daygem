@@ -18,13 +18,15 @@ export function Sky() {
       <svg className={b.roof}>
         <svg x="50%">
           <g className={s.high}>
-            <circle r={74} className={s.halo} />
-            <circle r={56} className={s.halo} />
-            <circle r={40} className={s.moon} />
-            <path d="M14-37.5A40 40 0 1 1-37 15A46 46 0 0 0 14-37.5Z" className={s.moonShade} />
-            <circle cx={-12} cy={-14} r={7} className={s.moonShade} />
-            <circle cx={10} cy={-2} r={4.4} className={s.moonShade} />
-            <circle cx={-15} cy={8} r={3.6} className={s.moonShade} />
+            <g className={s.moonlight}>
+              <circle r={74} className={s.halo} />
+              <circle r={56} className={s.halo} />
+              <circle r={40} className={s.moon} />
+              <path d="M14-37.5A40 40 0 1 1-37 15A46 46 0 0 0 14-37.5Z" className={s.moonShade} />
+              <circle cx={-12} cy={-14} r={7} className={s.moonShade} />
+              <circle cx={10} cy={-2} r={4.4} className={s.moonShade} />
+              <circle cx={-15} cy={8} r={3.6} className={s.moonShade} />
+            </g>
           </g>
         </svg>
       </svg>

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HUES, type Hue } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, glow, orb, Particles, Shake, slab, stamp } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, glow, orb, Particles, Shake, slab, stamp, sunglow } from "@/games/kit/arcade";
 import { hurtFlash, runLoop, toWorld } from "@/games/kit/arcade-loop";
 import k from "@/games/kit/Stage.module.css";
 import { Tail } from "@/games/kit/tail";
@@ -408,7 +408,7 @@ export function RicochetGame({ seed, onFinish }: GameViewProps) {
         if (sim.wait <= 0) tail.push(b.x, b.y, now);
         tail.draw(ctx, fire.a, BALL_R * 1.4, 0.55);
         tail.draw(ctx, "#fff6d0", BALL_R * 0.8, 0.9);
-        glow(ctx, b.x, b.y, BALL_R * (3.8 + heat * 2), fire.a, 0.9);
+        (sim.slow > 0 ? glow : sunglow)(ctx, b.x, b.y, BALL_R * (4.2 + heat * 2), fire.a, 0.95);
         orb(ctx, b.x, b.y, BALL_R * 1.25, fire);
       }
 

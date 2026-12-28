@@ -5,7 +5,7 @@ import { HUES, type Hue } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
 import { fitCanvas, Floaters, gem, glow, orb, Particles, Shake, wideView } from "@/games/kit/arcade";
 import { hurtFlash, runLoop } from "@/games/kit/arcade-loop";
-import { flanks, Spires } from "@/games/kit/Spires";
+import { bunch, flanks, Spires } from "@/games/kit/Spires";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { CX, CY, ENTRY, FLIGHT, H, LIVES, PIN_LEN, R, StickSim, W } from "./logic";
@@ -49,9 +49,9 @@ const facets = (sides: number): Facet[] =>
       [[at + step / 2, R * FACE], [at + step, R], [at + step * 1.5, R * FACE]],
     ] as const;
   }).flat();
-/** Ice standing on both sides of the hall, on a computer. */
-const ICE_FAR = flanks(19, 22, 28, (out) => 26 + out * 0.46);
-const ICE_NEAR = flanks(5, 36, 32, (out) => 10 + out * 0.28);
+/** Ice standing in the corners of the hall. On a computer it goes on to both sides, higher and higher. */
+const ICE_FAR = [...bunch(3, 31, 5, 0.06), ...bunch(97, 36, 5.4, -0.06), ...flanks(19, 22, 28, (out) => 26 + out * 0.46)];
+const ICE_NEAR = [...bunch(-1, 18, 4.6, 0.05), ...bunch(15, 8, 3.2), ...bunch(86, 9, 3.4), ...bunch(102, 21, 5, -0.05), ...flanks(5, 36, 32, (out) => 10 + out * 0.28)];
 const ROUND = facets(10);
 const BOSS = facets(8);
 

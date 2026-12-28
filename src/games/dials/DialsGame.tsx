@@ -76,7 +76,7 @@ export function DialsGame({ seed, onFinish }: GameViewProps) {
       const after = rowsAt(r.rings, t).filter(rowOk).length;
       if (solved(r.rings, t)) finishRound(true, t);
       else if (after > before) sfx.coin();
-      else sfx.tick();
+      else sfx.tap();
     },
     [phase, index, r, finishRound],
   );

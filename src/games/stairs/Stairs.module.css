@@ -73,6 +73,11 @@
   .tile[data-lit] .wave > rect:nth-child(3) { animation-delay: -150ms; }
   .tile[data-state="wrong"] .card { animation: shake 440ms var(--ease-out); }
   .rank { animation: stamp 380ms cubic-bezier(0.34, 1.8, 0.6, 1) backwards; }
+  /* All in order: the moon hops and the stars twinkle. */
+  .board[data-result="perfect"] .moonlight { animation: moon 620ms cubic-bezier(0.34, 1.5, 0.5, 1) 2; }
+  @keyframes moon { 40% { transform: translateY(-12px) rotate(-8deg); } }
+  .board[data-result="perfect"] :is(.glint, .star) { animation: twinkle 260ms ease-in-out 8 alternate; }
+  @keyframes twinkle { to { fill-opacity: 0.15; } }
 }
 @keyframes hop { 0% { transform: none; } 35% { transform: translateY(-15px) scale(1.05); } 100% { transform: none; } }
 @keyframes sing { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }

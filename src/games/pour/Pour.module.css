@@ -61,6 +61,10 @@
   @keyframes pool { from { opacity: 0; transform: scale(0.3); } }
   .goal[data-reveal], .you { animation: come 460ms var(--ease-out) both; }
   @keyframes come { from { opacity: 0; } }
+  /* On the line: the lamps swing. */
+  .pendant { transform-origin: 0 -60px; }
+  .stage:is([data-tier="perfect"], [data-tier="great"], [data-tier="good"]) .pendant { animation: swing 1500ms ease-in-out; }
+  @keyframes swing { 18% { transform: rotate(9deg); } 42% { transform: rotate(-7deg); } 64% { transform: rotate(4deg); } 84% { transform: rotate(-2deg); } }
 }
 @media (prefers-reduced-motion: reduce) { .bubble, .splash { animation: none; } }
 :global(html[data-still]) .press.press { animation: none; }
