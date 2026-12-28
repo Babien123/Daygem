@@ -1,20 +1,76 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type HueId, HUES, paint } from "@/components/play/palette";
 import { audioClock, bass, drum, freqOf, unlockAudio } from "@/games/kit/audio";
 import { GameHud } from "@/games/kit/GameHud";
+import { Spark } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { MusicNote, sound, SoundStart } from "@/games/kit/sound-kit";
+import k from "@/games/kit/Stage.module.css";
+import { useSize } from "@/games/kit/useSize";
 import type { GameViewProps } from "@/platform/types";
-import { type Answer, BEATS, beatTimes, createRounds, type Dir, type DriftRound, LIVES, nextChange, REF_BEATS, ROUNDS, scoreAnswer, START_CHANGE, tempoCurve } from "./logic";
+import { type Answer, beatTimes, createRounds, type Dir, type DriftRound, LIVES, nextChange, REF_BEATS, ROUNDS, scoreAnswer, START_CHANGE, tempoCurve } from "./logic";
+import { Snare } from "./Snare";
 import s from "./RushDrag.module.css";
 
 type Phase = "ready" | "ref" | "listen" | "result";
-const CHOICES: { dir: Dir; word: string; sub: string; icon: string; keys: string[] }[] = [
-  { dir: "drag", word: "Dragging", sub: "slowing down", icon: "◀◀", keys: ["1", "arrowleft"] },
-  { dir: "steady", word: "Steady", sub: "same tempo", icon: "■", keys: ["2", "arrowdown"] },
-  { dir: "rush", word: "Rushing", sub: "speeding up", icon: "▶▶", keys: ["3", "arrowright"] },
+const CHOICES: { dir: Dir; word: string; sub: string; hue: HueId; icon: string; keys: string[] }[] = [
+  { dir: "drag", word: "Dragging", sub: "slowing down", hue: "indigo", icon: "M11.5 5.5L5 12l6.5 6.5M19 5.5L12.5 12l6.5 6.5", keys: ["1", "arrowleft"] },
+  { dir: "steady", word: "Steady", sub: "same tempo", hue: "teal", icon: "M5 8.5h14M5 15.5h14", keys: ["2", "arrowdown"] },
+  { dir: "rush", word: "Rushing", sub: "speeding up", hue: "orange", icon: "M5 5.5l6.5 6.5L5 18.5M12.5 5.5l6.5 6.5l-6.5 6.5", keys: ["3", "arrowright"] },
 ];
+const HUE_OF = Object.fromEntries(CHOICES.map((c) => [c.dir, c.hue])) as Record<Dir, HueId>;
+
+/**
+ * The beats laid out along a road, as far apart as they sounded: they climb and crowd together when the groove rushes,
+ * sink and spread out when it drags. Until you have answered it only shows the reference bar and the three ways on.
+ * Drawn to the scale of the reference bar, so nothing in it gives the answer away.
+ */
+function Road({ round, change, lit, done, shown }: { round: DriftRound; change: number; lit: number; done: number; shown: boolean }) {
+  const [box, { w, h }] = useSize();
+  const curve = useMemo(() => tempoCurve(round.bpm, round.dir, change), [round, change]);
+  const beats = useMemo(() => beatTimes(curve).beats, [curve]);
+  const pad = 24;
+  const mid = h / 2;
+  const amp = Math.max(0, mid - 20);
+  const apart = (w - pad * 2) / 14.6;
+  const unit = apart / (60_000 / round.bpm);
+  const big = Math.min(11, apart * 0.42);
+  const small = Math.min(8, apart * 0.34);
+  const range = Math.max(change, 6) / 100;
+  const dots = beats.map((t, i) => ({ x: pad + t * unit, y: mid - ((curve[i]! / round.bpm - 1) / range) * amp }));
+  const from = dots[REF_BEATS - 1]!;
+  const end = w - pad;
+  return (
+    <svg ref={box} className={s.road} viewBox={`0 0 ${w || 1} ${h || 1}`} aria-hidden>
+      {w > 0 && (
+        <>
+          <path d={`M${pad} ${mid}H${from.x}`} className={s.lane} />
+          {!shown &&
+            CHOICES.map(({ dir }) => {
+              const to = mid - (dir === "rush" ? amp : dir === "drag" ? -amp : 0);
+              return <path key={dir} d={`M${from.x + 16} ${mid}Q${(from.x + end) / 2} ${mid} ${end} ${to}`} className={s.way} stroke={HUES[HUE_OF[dir]].a} />;
+            })}
+          {shown && <path d={dots.map((d, i) => `${i ? "L" : "M"}${d.x.toFixed(1)} ${d.y.toFixed(1)}`).join("")} className={s.drive} stroke={HUES[HUE_OF[round.dir]].a} pathLength={1} />}
+          {dots.map((d, i) => {
+            const ref = i < REF_BEATS;
+            if (!ref && !shown) return null;
+            return (
+              <g key={i} transform={`translate(${d.x.toFixed(1)} ${d.y.toFixed(1)})`}>
+                <g className={s.beat} data-on={lit === i || undefined} data-done={(ref ? i < done : true) || undefined} data-new={!ref || undefined} style={{ "--i": i - REF_BEATS } as CSSProperties}>
+                  <circle cy={3} r={ref ? big : small} fill="var(--room-lo)" />
+                  <circle r={ref ? big : small} fill={ref ? "var(--hero-a)" : HUES[HUE_OF[round.dir]].a} stroke="#fff" strokeWidth={2.5} />
+                </g>
+              </g>
+            );
+          })}
+        </>
+      )}
+    </svg>
+  );
+}
 
 /** The groove for one beat. `k` is the beat number, `len` its length in ms. */
 function grooveHits(g: DriftRound["groove"], k: number): { off: number; kind: "kick" | "snare" | "hat" | "clap" }[] {
@@ -51,8 +107,6 @@ export function RushDragGame({ seed, onFinish }: GameViewProps) {
   const sched = useRef(0);
   const r = rounds[index]!;
   const lives = LIVES - results.filter((a) => !a.right).length;
-  const curve = useMemo(() => tempoCurve(r.bpm, r.dir, change), [r, change]);
-  const times = useMemo(() => beatTimes(curve), [curve]);
 
   const stop = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
@@ -126,7 +180,10 @@ export function RushDragGame({ seed, onFinish }: GameViewProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (phase === "ready" && (e.key === " " || e.key === "Enter")) return void play(r, change);
+      if (phase === "ready" && !e.repeat && (e.key === " " || e.key === "Enter")) {
+        e.preventDefault();
+        return void play(r, change);
+      }
       const k = e.key.toLowerCase();
       const c = CHOICES.find((x) => x.keys.includes(k));
       if (c) answer(c.dir);
@@ -136,11 +193,7 @@ export function RushDragGame({ seed, onFinish }: GameViewProps) {
   });
 
   const res = phase === "result" ? results[index] : undefined;
-  const endBpm = curve[curve.length - 1]!;
-  const range = Math.max(change, 6) / 100;
-  const y = (bpm: number) => 60 - ((bpm / r.bpm - 1) / range) * 44;
-  const x = (k: number) => 12 + (k / (BEATS - 1)) * 276;
-  const path = curve.map((b, k) => `${k ? "L" : "M"}${x(k).toFixed(1)} ${y(b).toFixed(1)}`).join(" ");
+  const endBpm = Math.round(tempoCurve(r.bpm, r.dir, change).at(-1)!);
 
   return (
     <div className={s.game} data-nofx>
@@ -160,76 +213,82 @@ export function RushDragGame({ seed, onFinish }: GameViewProps) {
           )
         }
         score={sumPoints(results)}
+        lives={{ left: lives, total: LIVES }}
       />
-      <div className={s.bar}>
-        <span className={s.lives} role="img" aria-label={`${lives} lives`}>
-          {Array.from({ length: LIVES }, (_, i) => (
-            <span key={i} data-lost={i >= lives || undefined} />
-          ))}
-        </span>
-        <span className={s.ear}>
-          Change <b>{change}%</b>
-        </span>
-      </div>
 
-      <div className={s.stage} data-testid="rushdrag-stage" data-dir={r.dir} data-phase={phase} data-result={res ? (res.right ? "right" : "wrong") : undefined}>
-        {phase === "ready" ? (
-          <button type="button" className={s.start} onClick={() => void play(r, change)} autoFocus>
-            <span className={s.icon} aria-hidden>
-              ▶
-            </span>
-            Tap to start the groove
-            <span className={s.small}>{r.bpm} bpm to begin with</span>
-          </button>
-        ) : res ? (
-          <div className={s.graph}>
-            <svg viewBox="0 0 300 120" className={s.svg} aria-hidden>
-              <line x1="12" x2="288" y1="60" y2="60" className={s.base} />
-              <path d={path} className={s.curve} data-dir={r.dir} pathLength={1} />
-              {times.beats.map((t, k) => (
-                <line key={k} x1={12 + (t / times.end) * 276} x2={12 + (t / times.end) * 276} y1="104" y2="114" className={s.tick} data-ref={k < REF_BEATS || undefined} style={{ animationDelay: `${k * 30}ms` }} />
-              ))}
-            </svg>
-            <span className={s.verdict} data-dir={r.dir}>
-              {r.dir === "steady" ? "Steady all the way" : `${r.bpm} → ${Math.round(endBpm)} bpm · ${r.dir === "rush" ? "+" : "−"}${change}%`}
-            </span>
-          </div>
-        ) : (
-          <div className={s.deck} aria-hidden>
-            <div className={s.record}>
-              <span className={s.label} />
+      <div className={k.duo}>
+        <div
+          className={`${k.stage} ${sound.frame} ${s.board}`}
+          data-tone={res ? (res.right ? "good" : "bad") : undefined}
+          data-testid="rushdrag-stage"
+          data-dir={r.dir}
+          data-phase={phase}
+          data-result={res ? (res.right ? "right" : "wrong") : undefined}
+        >
+          <div className={`${s.scene} ${sound.wake}`} data-asleep={phase === "ready" || undefined}>
+            <Road round={r} change={change} lit={refBeat} done={phase === "ref" ? refBeat + 1 : phase === "ready" ? 0 : REF_BEATS} shown={!!res} />
+            <div className={s.drum}>
+              <Snare beat={refBeat} resting={phase === "listen"} way={res?.right !== undefined ? r.dir : undefined} />
+              {/* The music goes on, but these drift at a pace of their own: only your ears can tell the tempo. */}
+              {phase === "listen" && (
+                <span className={s.air} aria-hidden>
+                  {(["ice", "gold", "violet", "lime", "orange"] as const).map((hue, i) => (
+                    <MusicNote key={hue} className={s.float} style={{ ...paint(hue), "--i": i } as CSSProperties} />
+                  ))}
+                </span>
+              )}
             </div>
-            <div className={s.ref}>
-              {Array.from({ length: REF_BEATS }, (_, k) => (
-                <span key={k} data-on={refBeat === k || undefined} data-done={phase === "listen" || refBeat > k || undefined} />
-              ))}
-            </div>
-            <span className={s.caption}>{phase === "ref" ? "Reference bar" : "Now trust your ears"}</span>
           </div>
-        )}
-      </div>
+          {res?.right && <Spark tone="great" sparks={16} spread={150} />}
+          <span className={`${k.chip} ${s.fact}`}>
+            {!res ? (
+              <span>
+                Change <b>{change}%</b>
+              </span>
+            ) : r.dir === "steady" ? (
+              "Steady all the way"
+            ) : (
+              <span>
+                {r.bpm} → {endBpm} bpm <b>{r.dir === "rush" ? "+" : "−"}{change}%</b>
+              </span>
+            )}
+          </span>
+          {phase === "ready" && <SoundStart title="Tap to start the groove" note={`${r.bpm} bpm to begin with`} onClick={() => void play(r, change)} />}
+        </div>
 
-      <div className={s.choices}>
-        {CHOICES.map((c) => (
-          <button
-            key={c.dir}
-            type="button"
-            className={s.choice}
-            data-dir={c.dir}
-            data-testid={`rushdrag-${c.dir}`}
-            data-state={res ? (c.dir === r.dir ? "right" : c.dir === res.pick ? "picked" : undefined) : undefined}
-            disabled={phase !== "listen"}
-            onClick={() => answer(c.dir)}
-          >
-            <span className={s.cIcon} aria-hidden>
-              {c.icon}
-            </span>
-            <span className={s.word}>{c.word}</span>
-            <span className={s.sub}>{c.sub}</span>
-          </button>
-        ))}
+        <div className={s.side}>
+          <div className={s.choices}>
+            {CHOICES.map((c) => {
+              const right = !!res && c.dir === r.dir;
+              const wrong = !!res && !right && c.dir === res.pick;
+              const out = !!res && !right && !wrong;
+              return (
+                <button
+                  key={c.dir}
+                  type="button"
+                  className={`${k.tile} ${s.choice}`}
+                  // Out of play it takes the room's own colour: teal or indigo fading over pink turns grey.
+                  style={paint(wrong ? "ruby" : out ? "pink" : c.hue)}
+                  data-testid={`rushdrag-${c.dir}`}
+                  data-on={right || undefined}
+                  data-dim={out || undefined}
+                  disabled={phase !== "listen"}
+                  onClick={() => answer(c.dir)}
+                >
+                  <svg viewBox="0 0 24 24" className={s.icon} aria-hidden>
+                    <path d={c.icon} />
+                  </svg>
+                  <span className={s.word}>{c.word}</span>
+                  <span className={s.sub}>{c.sub}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className={`${k.hint} ${s.hint}`}>
+            Answer any time after the first bar. Right answers make the next change smaller and worth more.<span className={k.keys}> Keys 1 2 3 or ← ↓ →.</span>
+          </p>
+        </div>
       </div>
-      <p className={s.hint}>Answer any time after the first bar. Right answers make the next change smaller and worth more. Keys 1 2 3 or ← ↓ →.</p>
     </div>
   );
 }

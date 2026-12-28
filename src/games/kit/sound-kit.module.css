@@ -1,0 +1,85 @@
+/*
+ * Shared by the Sound & Rhythm games (sound-kit.tsx). Colours come from the room the game is played in.
+ *
+ *   .start           the press that lets the sound out, over a sleeping instrument
+ *   .wake            that instrument: data-asleep while it waits, then it springs up
+ *   .frame           on a board: data-tone="good | near | bad" lights its edge when the answer is in
+ *   .lamps, .bars    what follows the music
+ *   .row             under the board: "Hear again" and a small fact or two
+ */
+.start {
+  position: absolute; inset: 0; z-index: 6; container-type: size; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: inherit; background: none; cursor: pointer; color: #fff; text-align: center;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+.start:focus-visible { outline: 3px solid #ffcb3a; outline-offset: -8px; }
+.lay { display: flex; flex-direction: column; align-items: center; gap: 26px; padding: 14px 18px; }
+.words { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.disc { position: relative; flex: none; width: 116px; height: 116px; display: grid; place-items: center; }
+.disc > * { grid-area: 1 / 1; }
+/* Rings of sound that leave the button, one after another. */
+.disc > i { width: 100%; height: 100%; border-radius: 50%; border: 4px solid rgb(var(--hero-tint)); opacity: 0; }
+.face {
+  position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; color: #fff;
+  background: radial-gradient(80% 60% at 50% 0%, rgb(var(--hero-tint)), transparent 76%), linear-gradient(180deg, var(--hero-a), var(--hero-b) 88%);
+  box-shadow: inset 0 2.5px 0 rgb(var(--hero-tint)), inset 0 0 0 2px rgba(var(--hero-tint), 0.45), inset 0 -6px 12px -4px rgba(10, 0, 50, 0.4), 0 8px 0 var(--hero-lo), 0 24px 30px -8px var(--room-lo);
+  transition: transform 140ms var(--ease-out);
+}
+.face svg { filter: drop-shadow(0 2px 0 var(--hero-lo)); }
+@media (hover: hover) { .start:hover .face { transform: translateY(-4px) scale(1.04); } }
+.start:active .face { transform: translateY(6px) scale(0.96); }
+.title { font-family: var(--font-display); font-size: clamp(22px, 6.4vw, 28px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-shadow: var(--air-shadow); text-wrap: balance; }
+.note { max-width: 32ch; font-size: 15px; font-weight: 600; line-height: 1.4; text-shadow: var(--air-shadow); text-wrap: balance; }
+
+.wake { position: relative; z-index: 1; transition: opacity 360ms var(--ease-out), transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.wake[data-asleep] { opacity: 0.2; transform: scale(0.94); pointer-events: none; }
+
+/* It lies under whatever has a z-index of its own, so it never tints what stands on the board. */
+.frame::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 5px var(--tone), inset 0 0 70px -10px var(--tone); transition: opacity 240ms; }
+.frame[data-tone]::after { opacity: 1; transition-duration: 90ms; }
+.frame[data-tone="good"] { --tone: var(--good-a); }
+.frame[data-tone="near"] { --tone: var(--near-a); }
+.frame[data-tone="bad"] { --tone: var(--bad-a); }
+
+.lamps { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--lamp, 16px) * 0.62); }
+.lamps > i { width: var(--lamp, 16px); height: var(--lamp, 16px); border-radius: 50%; background: var(--well); box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.55); transition: transform 220ms cubic-bezier(0.34, 1.9, 0.64, 1), background 120ms; }
+.lamps > i[data-done] { background: linear-gradient(180deg, var(--hero-a), var(--hero-b)); box-shadow: inset 0 1.5px 0 rgb(var(--hero-tint)), 0 2px 0 var(--hero-lo); }
+.lamps > i[data-on] { background: radial-gradient(circle, rgb(var(--hero-tint)) 26%, var(--hero-a) 72%); box-shadow: inset 0 0 0 1.5px rgb(var(--hero-tint)), 0 0 18px 5px var(--hero-a); transform: scale(1.5); transition-duration: 60ms; }
+
+.bars { display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--bar, 26px) * 0.16); height: var(--bar, 26px); }
+.bars > i { width: calc(var(--bar, 26px) * 0.2); height: 100%; border-radius: 3px; background: linear-gradient(180deg, rgb(var(--hero-tint)), var(--hero-a) 60%); transform: scaleY(0.2); }
+
+.speaker { position: relative; flex: none; display: grid; place-items: center; width: var(--cone, 96px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--room-lo) 0 58%, var(--room-b) 60% 66%, var(--room-lo) 68%); box-shadow: inset 0 0 0 3px rgba(var(--room-tint), 0.4), 0 3px 0 var(--room-lo); }
+.speaker > i { position: relative; width: 74%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, transparent 0 54%, rgba(var(--hero-tint), 0.55) 55% 57%, transparent 58%), linear-gradient(180deg, var(--hero-b), var(--hero-a)); box-shadow: inset 0 5px 10px color-mix(in srgb, var(--hero-lo) 70%, transparent), 0 0 0 3px var(--hero-lo); }
+.speaker > i::after { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: radial-gradient(90% 70% at 50% 0%, rgb(var(--hero-tint)), transparent 75%), linear-gradient(180deg, var(--hero-a), var(--hero-b)); box-shadow: inset 0 1.5px 0 rgb(var(--hero-tint)), 0 4px 9px var(--hero-lo); }
+.music { display: block; overflow: visible; }
+.musicEdge { fill: var(--c-lo, var(--hero-lo)); stroke: var(--c-lo, var(--hero-lo)); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.musicBody { fill: var(--c-a, var(--hero-a)); stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
+
+.row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 14px; min-height: 52px; }
+.row button { gap: 8px; }
+
+/* A low board: a smaller button, and on a really low one the words stand beside it. */
+@container (max-height: 290px) {
+  .lay { gap: 18px; }
+  .disc { width: 88px; height: 88px; }
+  .face svg { width: 42px; height: 42px; }
+  .title { font-size: 21px; }
+  .note { font-size: 14px; }
+}
+@container (max-height: 216px) {
+  .lay { flex-direction: row; gap: 24px; }
+  .words { align-items: flex-start; text-align: left; gap: 5px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .disc > i { animation: ring 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite; }
+  .disc > i:nth-child(2) { animation-delay: 0.8s; }
+  .disc > i:nth-child(3) { animation-delay: 1.6s; }
+  .speaker > i[data-on] { animation: thump 340ms cubic-bezier(0.2, 0.7, 0.3, 1); }
+  .bars[data-on] > i { animation: dance 420ms ease-in-out calc(var(--i) * -130ms) infinite alternate; }
+}
+@keyframes ring { 0% { transform: scale(0.9); opacity: 0; } 12% { opacity: 0.9; } 100% { transform: scale(1.66); opacity: 0; } }
+@keyframes thump { 0% { transform: scale(1); } 16% { transform: scale(1.17); } 100% { transform: scale(1); } }
+@keyframes dance { from { transform: scaleY(0.22); } to { transform: scaleY(var(--h)); } }
+@media (prefers-reduced-motion: reduce) { .wake { transition: opacity 200ms; } .bars[data-on] > i { transform: scaleY(var(--h)); } }
+:global(html[data-still]) .disc > i { animation: none; }
