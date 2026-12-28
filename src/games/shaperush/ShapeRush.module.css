@@ -6,12 +6,13 @@
 @keyframes shake { 20% { transform: translateX(-9px) rotate(-0.6deg); } 45% { transform: translateX(7px) rotate(0.5deg); } 70% { transform: translateX(-4px); } }
 .shape, .shapeOut { position: absolute; inset: 8%; width: 84%; height: 84%; }
 .shape { animation: in 340ms cubic-bezier(0.34, 1.5, 0.64, 1) both; transition: transform 300ms cubic-bezier(0.34, 1.3, 0.64, 1); }
-@keyframes in { from { transform: scale(0.55) rotate(-7deg); opacity: 0; } }
+/* In and out in full colour, only smaller: a half see-through green over the next gold one is olive. */
+@keyframes in { from { transform: scale(0) rotate(-14deg); } }
 /* The one you just named flies off to the side you picked. */
 .shapeOut { pointer-events: none; animation: outL 460ms cubic-bezier(0.5, 0, 0.75, 0) forwards; }
 .shapeOut[data-side="1"] { animation-name: outR; }
-@keyframes outL { to { transform: translate(-95%, 12%) rotate(-24deg) scale(0.4); opacity: 0; } }
-@keyframes outR { to { transform: translate(95%, 12%) rotate(24deg) scale(0.4); opacity: 0; } }
+@keyframes outL { to { transform: translate(-95%, 12%) rotate(-24deg) scale(0); } }
+@keyframes outR { to { transform: translate(95%, 12%) rotate(24deg) scale(0); } }
 /* After a miss the shape steps aside for the map: where the country really is. */
 .stage[data-frozen] .shape { animation: none; transform: translate(-21%, -9%) scale(0.6); }
 .answerMap { position: absolute; right: 12px; bottom: 14px; width: 50%; max-width: 330px; z-index: 3; animation-duration: 260ms; }
