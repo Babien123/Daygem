@@ -70,7 +70,6 @@
 .tile[data-state="wrong"] { z-index: 2; }
 .tile[data-state="wrong"] .arc { animation: shake 440ms var(--ease-out) 200ms; }
 .tile[data-state="wrong"] .front { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow), 0 0 0 4px rgb(var(--bad-t)); }
-.tile[data-state="wrong"] .emblem path { stroke: #fff; opacity: 0.9; d: path("M16 16 L44 44 M44 16 L16 44"); stroke-width: 7; stroke-linecap: round; }
 @keyframes shake { 20% { transform: translateX(-7%) rotate(-3deg); } 45% { transform: translateX(6%) rotate(2deg); } 70% { transform: translateX(-3%); } }
 
 /* What the round gave, under the table: on a computer in one line, so that the cards get the height. */

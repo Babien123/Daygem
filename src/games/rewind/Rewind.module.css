@@ -44,7 +44,7 @@
 /* After a miss: the way it came. */
 .route { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .route polyline { fill: none; stroke: #ffd24a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.1 5; animation: march 700ms linear infinite; }
-@keyframes march { to { stroke-dashoffset: -5.1; } }
+@keyframes march { from { stroke-dashoffset: 5.1; } to { stroke-dashoffset: 0; } }
 
 .cue { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; pointer-events: none; }
 .cue svg { width: 44%; height: auto; filter: drop-shadow(0 6px 0 var(--room-lo)); animation: cue 650ms var(--ease-out) both; }
