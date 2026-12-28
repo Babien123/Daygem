@@ -1,6 +1,6 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
-.board { display: grid; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); gap: clamp(9px, 2.8%, 18px); max-width: 640px; padding: clamp(13px, 4.2%, 26px); padding-bottom: clamp(18px, 5.4%, 32px); }
+.board { display: grid; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); gap: clamp(9px, 2.8%, 18px); max-width: max(640px, 72vh); padding: clamp(13px, 4.2%, 26px); padding-bottom: clamp(18px, 5.4%, 32px); }
 .board[data-size="5"] { gap: clamp(7px, 2.2%, 14px); }
 
 /* A light: a thick key with a bulb in it. Off, it is the board's own colour; on, a slab of gold with a white-hot middle. */
