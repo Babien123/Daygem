@@ -45,7 +45,8 @@
 .blade[data-phase="fly"] .trail { opacity: 0.85; }
 .charge { position: absolute; left: 50%; bottom: -2%; width: 250%; aspect-ratio: 1; margin: 0 0 -62.5% -125%; border-radius: 50%; box-shadow: inset 0 0 0 3.5px #ffc52e, 0 0 10px 0 #ff7d52, 0 0 24px 2px #ee4bb2; animation: charge linear both; }
 .blade:not([data-phase="windup"]) .charge { display: none; }
-@keyframes charge { from { transform: scale(1.7); opacity: 0; } 14% { opacity: 1; } to { transform: scale(0.42); opacity: 1; } }
+/* In full colour from the first moment: gold half seen through over the violet sky goes khaki. */
+@keyframes charge { from { transform: scale(1.7); } to { transform: scale(0.42); } }
 
 .fx { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 /* Stopped: the sword spins away the way it came. Not stopped: it sinks in. */

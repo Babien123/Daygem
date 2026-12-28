@@ -128,7 +128,7 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
           } else sfx.hit(sim.next);
           const hue = e.clean ? GOLD : TENS[Math.min(TENS.length - 1, Math.floor(e.gate.index / 10))]!;
           rings.push({ x: e.gate.cx, life: 1, color: hue.a, w: e.gate.gap });
-          floats.add(Math.max(14, Math.min(W - 14, sim.x)), ORB_Y - 13, `+${e.points}`, e.clean ? "#ffe27a" : "#ffffff", e.clean ? 9 : 6.5);
+          floats.add(Math.max(14, Math.min(W - 14, sim.x)), ORB_Y - 13, `+${e.points}`, e.clean ? "#ffd84d" : "#ffffff", e.clean ? 9 : 6.5);
           fx.burst(e.gate.cx, ORB_Y, e.clean ? 20 : 8, e.clean ? ["#ffe27a", "#ffffff", GOLD.a] : [hue.a, "#ffffff"], { speed: e.clean ? 62 : 38, size: 1.2, gravity: 60, shape: e.clean ? 1 : 0 });
           if (e.clean) shake.add(0.16);
           if (sim.next % 10 === 0) {

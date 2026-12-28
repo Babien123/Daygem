@@ -56,7 +56,7 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
     simRef.current = sim;
     gameStart.current = performance.now();
     const fx = new Particles();
-    const floats = new Floaters();
+    const floats = new Floaters(0);
     const shake = new Shake();
     const stopFit = fitCanvas(canvas);
     const tail = new Tail(480);
@@ -78,7 +78,7 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
           pulse = 1;
           setChain(chainN);
           fx.burst(x, y, 12 + Math.min(12, chainN * 2), ["#ffe27a", "#ffffff", GOLD.a], { speed: 44, size: 1, shape: 1 });
-          floats.add(x, y - 5, `+${SPARK_POINTS}`, chainN >= 3 ? "#ffe27a" : "#ffffff", Math.min(8.4, 5 + chainN * 0.5));
+          floats.add(x, y - 5, `+${SPARK_POINTS}`, chainN >= 3 ? "#ffd84d" : "#ffffff", Math.min(8.4, 5 + chainN * 0.5));
           sfx.hit(sim.sparks);
           setScore(scoreOrbit(sim.sparks, sim.laps));
         } else if (e.kind === "lap") {

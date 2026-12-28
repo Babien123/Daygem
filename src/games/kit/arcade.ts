@@ -91,11 +91,11 @@ export class Particles {
     }
   }
   draw(ctx: CanvasRenderingContext2D) {
+    ctx.globalAlpha = 1;
     for (const p of this.list) {
       // They go by getting smaller. Half see-through they would only look dirty.
-      ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 3));
       ctx.fillStyle = p.color;
-      const s = p.size * (0.2 + p.life * 0.8);
+      const s = p.size * (0.2 + p.life * 0.8) * Math.min(1, p.life * 3);
       if (p.shape === 1) {
         // shard
         ctx.save();
@@ -117,7 +117,6 @@ export class Particles {
         ctx.fill();
       }
     }
-    ctx.globalAlpha = 1;
   }
   get count() {
     return this.list.length;
@@ -146,13 +145,15 @@ interface F {
   size: number;
 }
 
-/** Floating "+50" text drawn on the canvas. */
+/** Points that fly up on the canvas: a dark edge all round, in with a hop, out by shrinking. The same as in kit/Juice. */
 export class Floaters {
   list: F[] = [];
+  /** `top` is where the picture ends above: nothing flies out over that edge, it stops there and stays readable. */
+  constructor(private top = -Infinity) {}
   add(x: number, y: number, text: string, color = "#ffffff", size = 6) {
     // One that still hangs where this one comes makes way: two on top of each other can't be read.
     for (const f of this.list)
-      if (Math.abs(f.x - x) < 0.28 * (size * text.length + f.size * f.text.length) && Math.abs(f.y - y) < 0.6 * (size + f.size)) f.life = Math.min(f.life, 0.2);
+      if (Math.abs(f.x - x) < 0.28 * (size * text.length + f.size * f.text.length) && Math.abs(f.y - y) < 0.6 * (size + f.size)) f.life = Math.min(f.life, 0.1);
     this.list.push({ x, y, text, life: 1, color, size });
   }
   update(dt: number) {
@@ -164,20 +165,26 @@ export class Floaters {
     }
   }
   draw(ctx: CanvasRenderingContext2D, font = "800 {s}px Bricolage Grotesque, system-ui, sans-serif") {
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    for (const f of this.list) {
-      const pop = f.life > 0.85 ? 1 + (f.life - 0.85) * 3 : 1;
-      ctx.globalAlpha = Math.min(1, f.life * 3.5);
-      ctx.font = font.replace("{s}", String(f.size * pop));
-      ctx.lineJoin = "round";
-      ctx.lineWidth = f.size * 0.3;
-      ctx.strokeStyle = "rgba(38,8,92,0.7)";
-      ctx.strokeText(f.text, f.x, f.y);
-      ctx.fillStyle = f.color;
-      ctx.fillText(f.text, f.x, f.y);
-    }
     ctx.globalAlpha = 1;
+    for (const f of this.list) {
+      const age = 1 - f.life;
+      const scale = age < 0.1 ? 0.3 + age * 9 : age < 0.2 ? 1.2 - (age - 0.1) * 2 : Math.min(1, f.life / 0.16);
+      ctx.save();
+      ctx.translate(f.x, Math.max(f.y, this.top + f.size * 0.85));
+      ctx.scale(scale, scale);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = font.replace("{s}", String(f.size));
+      ctx.lineJoin = "round";
+      ctx.lineWidth = f.size * 0.26;
+      ctx.strokeStyle = "#33106e";
+      // Twice, the first a little lower: the edge is thicker below.
+      ctx.strokeText(f.text, 0, f.size * 0.07);
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, 0, 0);
+      ctx.restore();
+    }
   }
 }
 

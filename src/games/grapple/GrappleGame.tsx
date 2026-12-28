@@ -146,7 +146,7 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
           const hue = e.gold ? GOLD : PLAIN[sim.gemsTaken % PLAIN.length]!;
           fx.burst(e.x, e.y, e.gold ? 26 : 16, [hue.a, "#ffffff"], { speed: 56, shape: 1, size: 1.2 });
           fx.ring(e.x, e.y, e.gold ? 18 : 10, hue.a, 40, 0.8);
-          floats.add(e.x, e.y - 6, `+${e.points}`, e.gold ? "#ffe27a" : "#ffffff", e.gold ? 8 : 6);
+          floats.add(e.x, e.y - 6, `+${e.points}`, e.gold ? "#ffd84d" : "#ffffff", e.gold ? 8 : 6);
           if (e.gold) sfx.sparkle();
           else sfx.coin();
         } else if (e.kind === "snap") {

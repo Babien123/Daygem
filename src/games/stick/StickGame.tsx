@@ -156,7 +156,7 @@ export function StickGame({ seed, onFinish }: GameViewProps) {
           const p = onRim(e.angle, R + 2.5);
           fx.burst(p.x, p.y, 24, [HUES.lime.a, "#ffffff", "#e9ff9a"], { speed: 60, shape: 1, size: 1.4 });
           fx.ring(p.x, p.y, 18, "#e9ff9a", 46, 1);
-          floats.add(CX - 17, CY + R + 11, "+25", "#ffe06a", 8.4);
+          floats.add(CX - 17, CY + R + 11, "+25", "#ffd84d", 8.4);
           sfx.sparkle();
         } else if (e.kind === "clash") {
           loose.push({ x: CX, y: CY + R + 2, vx: (Math.random() - 0.5) * 50, vy: 70, turn: ENTRY, spin: (Math.random() < 0.5 ? -1 : 1) * 14, head: HUES.gold });

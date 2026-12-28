@@ -232,7 +232,7 @@ export function StackGame({ seed, onFinish }: GameViewProps) {
     if (d.perfect) {
       sfx.correct(Math.min(5, g.run));
       for (const at of [kept.x, kept.x + kept.w]) g.fx.burst(at, y + HIGH / 2, 9 + g.run * 3, ["#ffe27a", "#ffffff", TONES[level]!.spark], { speed: 44 + g.run * 5, size: 1.1, gravity: 50, up: 12 });
-      g.floats.add(kept.x + kept.w / 2 + DEEP / 2, y - 20, `Perfect${g.run > 1 ? ` ×${g.run}` : ""}`, "#ffe27a", 9);
+      g.floats.add(kept.x + kept.w / 2 + DEEP / 2, y - 20, `Perfect${g.run > 1 ? ` ×${g.run}` : ""}`, "#ffd84d", 9);
     } else {
       sfx.place();
       g.fx.burst(kept.x + kept.w / 2, y + HIGH, 10, "#ffffff", { speed: 26, size: 0.7, up: 4 });
