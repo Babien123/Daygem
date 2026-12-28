@@ -52,6 +52,8 @@
 @keyframes here { 50% { transform: scale(1.12) rotate(4deg); } }
 .glint { transform-box: fill-box; transform-origin: center; animation: glint 1500ms ease-in-out infinite; }
 .glint + .glint { animation-delay: -700ms; }
+/* Nobody sees it glitter while it lies face down. */
+.row:is([data-phase="cover"], [data-phase="shuffle"], [data-phase="pick"]) .glint { animation-play-state: paused; }
 @keyframes glint { 0%, 100% { transform: scale(0.35) rotate(0deg); } 50% { transform: scale(1.1) rotate(45deg); } }
 
 @media (hover: hover) { .row[data-phase="pick"] .tile:hover .arc { transform: translateY(-6%) rotate(-1.5deg); } }
