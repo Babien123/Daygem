@@ -5,6 +5,7 @@ import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips
 import { GameHud } from "@/games/kit/GameHud";
 import { DuelBanner, DuelFooter, DuelPrompt, DuelTally, duelStyles as d, useAiTurn, useDuelEndSound } from "@/games/kit/Duel";
 import { Bursts, useBursts } from "@/games/kit/Juice";
+import { White } from "@/games/kit/White";
 import type { GameViewProps } from "@/platform/types";
 import { AI, aiMove, apply, type Board, count, createSetup, EMPTY, type Move, movesFor, N, scoreGame, type Side, YOU } from "./logic";
 import { LEAPFROG_TIPS } from "./tips";
@@ -159,7 +160,9 @@ export function LeapfrogGame({ seed, onFinish }: GameViewProps) {
                     data-glad={(over && p.side === winner) || undefined}
                     style={{ transform: `translate(${(p.at % N) * 100}%, ${Math.floor(p.at / N) * 100}%)`, "--hops": hops || 1, "--k": p.dying ? st.last!.taken.indexOf(p.at) : p.id % 7 } as React.CSSProperties}
                   >
-                    <i />
+                    <i>
+                      <White className={s.glint} />
+                    </i>
                   </span>
                 );
               })}

@@ -61,5 +61,6 @@
 .miniGlow { fill: none; stroke: #ffe28a; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; }
 .miniTake { fill: none; stroke: var(--bad-a); stroke-width: 3.5; }
 @media (min-width: 900px) { .tray { gap: 9px; padding: 11px 12px 14px; } .tray i { width: 26px; height: 26px; } .handLabel { font-size: 15px; } }
+@media (max-width: 380px) { .tray { gap: 3px; padding: 7px 7px 9px; } .tray i { width: 15px; height: 15px; } }
 @media (max-width: 480px) { .board { border-radius: 24px; } .board::before { border-radius: 15px; } }
 @media (prefers-reduced-motion: reduce) { .piece { transition: none; } .disc, .piece::before, .glow, .pt[data-target] .dot { animation: none !important; } .piece[data-dying] { display: none; } }

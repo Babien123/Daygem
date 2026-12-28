@@ -7,7 +7,7 @@ type C = "y" | "a" | "t" | "s" | "";
 function Row({ cells, arc }: { cells: C[]; arc?: [number, number] }) {
   const mid = (i: number) => i * 30 + 15;
   return (
-    <MiniBoard w={cells.length} h={1} head={34}>
+    <MiniBoard w={cells.length} h={1} head={34} scale={1.5}>
       {cells.map((c, i) => (
         <g key={i}>
           <circle className={s.miniHole} cx={mid(i)} cy="15" r="12.5" />

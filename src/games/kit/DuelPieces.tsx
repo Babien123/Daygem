@@ -41,10 +41,11 @@ export function Disc({ side, className, style }: { side: Who; className?: string
 
 /* ---------- small drawings for the first-time tips ---------- */
 
-/** A little board on its own thick plate, `w` x `h` squares of 30. `head` = room above it, for something in the air. */
-export function MiniBoard({ w, h = w, head = 0, children }: { w: number; h?: number; head?: number; children: ReactNode }) {
+/** A little board on its own thick plate, `w` x `h` squares of 30. `head` = room above it, for something in the air; `style` can recolour it (--room-b is the squares). */
+export function MiniBoard({ w, h = w, head = 0, scale = 1, style, children }: { w: number; h?: number; head?: number; scale?: number; style?: CSSProperties; children: ReactNode }) {
+  const [width, height] = [w * 30 + 14, h * 30 + 19 + head];
   return (
-    <svg viewBox={`-7 ${-7 - head} ${w * 30 + 14} ${h * 30 + 19 + head}`} width={w * 30 + 14} height={h * 30 + 19 + head} className={s.mini} aria-hidden>
+    <svg viewBox={`-7 ${-7 - head} ${width} ${height}`} width={width * scale} height={height * scale} className={s.mini} style={style} aria-hidden>
       <rect x="-6" y="-1" width={w * 30 + 12} height={h * 30 + 12} rx="12" className={s.plateLo} />
       <rect x="-6" y="-6" width={w * 30 + 12} height={h * 30 + 12} rx="12" className={s.plate} />
       {children}

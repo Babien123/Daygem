@@ -1,10 +1,14 @@
+import type { CSSProperties } from "react";
 import type { Tip } from "@/games/kit/FirstTimeTips";
 import { MiniBoard, MiniDisc, MiniMark, MiniTile } from "@/games/kit/DuelPieces";
+
+/** Ice for squares, and the lake under them. */
+const ICE = { "--room-b": "#46a5e4", "--room-a": "#93d9fd", "--room": "#1b62d4", "--room-lo": "#123f9c" } as CSSProperties;
 
 function Mini({ holes = [], you, ai, dots = [] }: { holes?: number[]; you: number; ai: number; dots?: number[] }) {
   const at = (i: number) => ({ x: i % 5, y: Math.floor(i / 5) });
   return (
-    <MiniBoard w={5}>
+    <MiniBoard w={5} style={ICE}>
       {Array.from({ length: 25 }, (_, i) => (
         <MiniTile key={i} {...at(i)} tone={holes.includes(i) ? "hole" : dots.includes(i) ? "on" : undefined} />
       ))}

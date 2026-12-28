@@ -26,7 +26,7 @@
 }
 .stone[data-side="ai"] i, .mark[data-side="ai"] { --a: var(--foe-a); --b: var(--foe-b); --lo: var(--foe-lo); --t: var(--foe-t); }
 /* the light on a wet pebble */
-.stone i::after { content: ""; position: absolute; left: 17%; top: 11%; width: 30%; height: 20%; border-radius: 50%; background: var(--white); opacity: 0.85; transform: rotate(-20deg); }
+.glint { position: absolute; left: 17%; top: 11%; width: 30%; height: 20%; border-radius: 50%; opacity: 0.85; transform: rotate(-20deg); }
 .stone[data-selected] i { transform: translateY(-20%) scale(1.12); }
 .stone[data-hop] i { animation: hop 330ms cubic-bezier(0.35, 0, 0.65, 1) var(--hops); }
 @keyframes hop { 0%, 100% { transform: none; } 50% { transform: translateY(-62%) scale(1.22); } 90% { transform: scale(1.12, 0.86); } }
