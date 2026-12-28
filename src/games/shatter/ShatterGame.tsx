@@ -117,7 +117,33 @@ const NEAR: readonly Spire[] = [
 /** Amethyst that the miners have not found yet, here and there on the way out to the sides. */
 const AMETHYST: readonly Spire[] = flanks(29, 38, 48, (out) => 48 + out * 0.24, 0.07);
 /** And some from the roof. */
-const ROOF: readonly Spire[] = flanks(23, 26, 34, (out) => 18 + out * 0.24);
+const ROOF: readonly Spire[] = [
+  ...[...bunch(5, 21, 4.8, 0.05), ...bunch(27, 9, 3.4), ...bunch(74, 10, 3.6), ...bunch(97, 25, 5.2, -0.05)],
+  ...flanks(23, 26, 34, (out) => 18 + out * 0.24),
+];
+/** The wall behind it all is cut ruby: flat faces, each a shade lighter or darker than its neighbours. All faces of one shade are one path. */
+const SHADES = ["rgba(104, 6, 48, 0.24)", "rgba(104, 6, 48, 0.12)", "rgba(255, 138, 170, 0.08)", "rgba(255, 138, 170, 0.17)"] as const;
+const WALL: readonly string[] = (() => {
+  let x = 77;
+  const roll = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  const [step, cols, rows] = [25, 19, 7];
+  const at = Array.from({ length: (cols + 1) * (rows + 1) }, (_, i) => {
+    const [c, r] = [i % (cols + 1), Math.floor(i / (cols + 1))];
+    return `${Math.round((c - cols / 2) * step + 50 + (roll() - 0.5) * step * 0.8)} ${Math.round((r - 0.5) * step + (roll() - 0.5) * step * 0.8)}`;
+  });
+  const paths = SHADES.map(() => "");
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      const i = r * (cols + 1) + c;
+      const [p, q, u, v] = [at[i], at[i + 1], at[i + cols + 1], at[i + cols + 2]];
+      for (const face of (r + c) % 2 ? [[p, q, u], [q, v, u]] : [[p, q, v], [p, v, u]]) {
+        // Low down, where the light comes from, none is in the shade: that would turn the orange brown.
+        const shade = r < 4 ? Math.floor(roll() * 4) : 2 + Math.floor(roll() * 3);
+        if (shade < 4) paths[shade] += `M${face.join("L")}Z`;
+      }
+    }
+  return paths;
+})();
 
 interface Half {
   x: number;
@@ -450,6 +476,11 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
       >
         <div ref={worldRef} className={`${k.stage} ${a.field} ${a.world} ${s.mine}`}>
           <div ref={fieldRef} className={a.inner}>
+            <svg className={s.wall} viewBox="0 0 100 140" aria-hidden>
+              {WALL.map((d, i) => (
+                <path key={i} d={d} fill={SHADES[i]} />
+              ))}
+            </svg>
             <Spires row={ROOF} tones={["#8f1540", "#a81c4a", "#d2406c"]} className={s.roof} />
             <Spires row={FAR} tones={["#a51a45", "#c22a56", "#e8557c"]} />
             <Spires row={AMETHYST} tones={["#7c2fc4", "#a350ea", "#d9a8ff"]} />

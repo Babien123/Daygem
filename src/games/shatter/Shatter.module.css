@@ -7,5 +7,6 @@
     radial-gradient(56% 34% at 92% 34%, rgba(240, 90, 190, 0.5), transparent), linear-gradient(180deg, #c9234f, #a81742 60%, #c22c4a);
 }
 .mine::before { display: none; }
+.wall { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .roof { transform: scaleY(-1); }
 .mine .tip { bottom: 40%; }
