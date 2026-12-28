@@ -56,7 +56,7 @@
 @keyframes shake { 18% { transform: translateX(-7%) rotate(-2.5deg); } 42% { transform: translateX(6%) rotate(2deg); } 66% { transform: translateX(-4%); } 84% { transform: translateX(2%); } }
 
 /* ---------- the pairs you have found ---------- */
-.side { text-align: center; }
+.side { text-align: center; text-wrap: balance; }
 .tray { align-self: center; width: min(100%, calc(var(--n) * 50px)); display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
 /* A class written twice (.nook.nook) wins over the kit's on the same element, whichever file loads last. */
 .nook.nook { aspect-ratio: 1; border-radius: 28%; }

@@ -99,6 +99,9 @@ function vivid({ l, c, h, delta }: Pick<Level, "l" | "c" | "h" | "delta">) {
   return { l: Math.min(0.9 - Math.max(0, delta), light), c: c + 0.07, h, delta };
 }
 
+/** Deep orange and yellow are brown, and deep lime is olive. Those levels lie on raspberry red or on green instead. */
+const groundHue = (h: number) => (h > 8 && h < 114 ? 8 : h >= 114 && h < 146 ? 150 : h);
+
 /**
  * The two shades of a level as plain sRGB, and the ground they lie on. Some OKLCH colours are outside
  * what an ordinary (sRGB) phone screen can show; the browser then clips them and the odd tile can come
@@ -119,13 +122,14 @@ export function tileColors(level: Pick<Level, "l" | "c" | "h" | "delta">): { bas
     }
     c = lo;
   }
-  // Blue and violet need more colour than the rest, or a deep tone of them looks grey.
-  const cool = 0.06 * Math.exp(-(((lv.h - 285) / 55) ** 2));
+  // Blue, violet and red need more colour than the rest, or a deep tone of them looks grey.
+  const hue = groundHue(lv.h);
+  const more = 0.06 * Math.exp(-(((lv.h - 285) / 55) ** 2)) + 0.05 * Math.exp(-(((((hue + 180) % 360) - 180) / 45) ** 2));
   return {
     base: toHex(oklchToLinear(lv.l, c, lv.h)),
     odd: toHex(oklchToLinear(lv.l + lv.delta, c, lv.h)),
-    ground: toHex(oklchToLinear(0.43, 0.13 + cool, lv.h)),
-    deep: toHex(oklchToLinear(0.33, 0.1 + cool, lv.h)),
+    ground: toHex(oklchToLinear(0.43, 0.13 + more, hue)),
+    deep: toHex(oklchToLinear(0.33, 0.1 + more, hue)),
   };
 }
 

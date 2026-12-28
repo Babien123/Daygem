@@ -116,7 +116,12 @@ export function TintGame({ seed, difficulty = "normal", onFinish }: GameViewProp
         <Beside
           hint={
             <span>
-              {finds.length ? `${finds.length} found · ` : ""}Every find makes the grid bigger and the difference smaller. Wrong taps cost {penaltySecs} second{penaltySecs === 1 ? "" : "s"}.
+              {finds.length > 0 && (
+                <span className={s.found}>
+                  {finds.length} found<span className={s.dot}> · </span>
+                </span>
+              )}
+              Every find makes the grid bigger and the difference smaller. Wrong taps cost {penaltySecs} second{penaltySecs === 1 ? "" : "s"}.
             </span>
           }
         >

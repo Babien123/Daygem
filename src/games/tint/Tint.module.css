@@ -30,5 +30,9 @@
 .chip svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .chip[data-full] { animation: chip 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes chip { from { transform: translateY(-60%) scale(0.2) rotate(-90deg); opacity: 0; } }
-@media (min-width: 900px) { .tray { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; width: min(100%, 330px); } }
+@media (min-width: 900px) {
+  .tray { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; width: min(100%, 330px); }
+  .found { display: block; font-size: 1.45em; }
+  .dot { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { .tile, .chip[data-full], .board[data-over] .tile[data-odd] { animation: none; } }

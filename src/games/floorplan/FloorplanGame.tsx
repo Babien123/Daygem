@@ -376,7 +376,7 @@ export function FloorplanGame({ seed, onFinish }: GameViewProps) {
             <div className={s.find} key={`f${hi}-${ai}`}>
               <ObjectIcon id={obj} className={s.findIcon} />
               <span className={s.findText}>
-                Where is the <b>{OBJECT_LABEL[obj]}</b>
+                Where {obj === "glasses" ? "are" : "is"} the <b>{OBJECT_LABEL[obj]}</b>
                 {moves > 0 ? " now" : ""}?
               </span>
               <span className={s.pips} aria-hidden>
