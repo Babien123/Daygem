@@ -81,9 +81,35 @@ describe("fixed Daily Set", () => {
     expect(nextThemeDay(4)).toBeNull();
     expect(slots.every((s) => s.seed === `daily:6:${s.gameId}`)).toBe(true);
   });
-  it("leaves the days before it as they were", () => {
-    expect(fixedTrioFor(3)).toBeNull();
-    expect(gamesForPuzzle(3)).toEqual(dailySetFor(3, DAILY_GAMES).map((s) => s.gameId));
+  it("leaves the days already played as they were", () => {
+    expect([1, 2, 3].map(gamesForPuzzle)).toEqual([
+      ["borders", "afterimage", "linkword"],
+      ["truescale", "lastorders", "exactchange"],
+      ["warmer", "echo", "thread"],
+    ]);
+    const start = puzzleNumberFor(FIXED_DAILY.rotationFrom);
+    for (let p = 4; p < start; p++) expect(gamesForPuzzle(p)).toEqual(FIXED_DAILY.trios[p % 2]);
+  });
+  it("then plays only approved games, each as rarely as the lists allow", () => {
+    const { geography, memory, third } = FIXED_DAILY.rotation;
+    expect([...geography, ...memory, ...third].sort()).toEqual([...DAILY_POOL].sort());
+    expect(geography.every((id) => cat(id) === "geography")).toBe(true);
+    expect(memory.every((id) => cat(id) === "memory")).toBe(true);
+    const start = puzzleNumberFor(FIXED_DAILY.rotationFrom);
+    const days = Array.from({ length: 400 }, (_, i) => gamesForPuzzle(start + i));
+    days.forEach((d, i) => {
+      expect(new Set(d.map(cat)).size).toBe(3);
+      expect(d.every((id) => DAILY_POOL.includes(id))).toBe(true);
+      if (!i) return;
+      expect(cat(d[2]!)).not.toBe(cat(days[i - 1]![2]!));
+      // Nothing from the last two days comes back.
+      const recent = [...days[i - 1]!, ...(days[i - 2] ?? [])];
+      expect(d.some((id) => recent.includes(id)), `day ${i}`).toBe(false);
+    });
+    expect(new Set(days.slice(0, 16).map((d) => d[2])).size).toBe(16);
+    expect(new Set(days.map((d) => `${d[0]} ${d[2]}`)).size).toBe(geography.length * third.length);
+    // The first new day doesn't repeat the day before it.
+    expect(days[0]!.some((id) => gamesForPuzzle(start - 1).includes(id))).toBe(false);
   });
 });
 
