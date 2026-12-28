@@ -38,3 +38,6 @@
 @media (min-width: 900px) { .face { width: 58px; height: 46px; margin: -6px 0; } }
 @media (max-width: 480px) { .frame { border-radius: 22px; } }
 @media (prefers-reduced-motion: reduce) { .rails, .plot, .animal { animation: none !important; } }
+
+/* A drawing this small counts as an icon on phones that force dark pages, and its dark parts would turn light. Unseen room beside it makes it a picture; taps go through. */
+.face { box-sizing: content-box; padding-inline: 33px; margin-inline: -33px; pointer-events: none; }

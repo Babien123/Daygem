@@ -104,3 +104,6 @@
 }
 :global(html[data-still]) :is(.glints, .flag), :global(html[data-still]) .cell[data-head]::before { animation: none; }
 @media (prefers-reduced-motion: reduce) { .cell, .cell[data-head], .cell[data-solved], .v[data-shake], .sign, .fact b { animation: none !important; } .hop { display: none; } }
+
+/* A drawing this small counts as an icon on phones that force dark pages, and its dark parts would turn light. Unseen room beside it makes it a picture. */
+.flag { box-sizing: content-box; padding-inline: 33px; margin-inline: -33px; transform-box: content-box; }

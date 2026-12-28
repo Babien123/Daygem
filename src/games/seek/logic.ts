@@ -27,6 +27,21 @@ export interface Puzzle {
 
 const FILL = "EEEEEAAAAIIIOOONNNRRRTTTLLSSUDDGBCCMMPPFHVWYK";
 
+/** In how many places a word can be read, whichever way round. */
+export function places(grid: readonly string[], word: string): number {
+  const back = [...word].reverse().join("");
+  let n = 0;
+  for (let c = 0; c < grid.length; c++)
+    for (const [dx, dy] of FORWARD) {
+      const x = (c % SIZE) + dx * (word.length - 1);
+      const y = Math.floor(c / SIZE) + dy * (word.length - 1);
+      if (x >= SIZE || y < 0 || y >= SIZE) continue;
+      const text = Array.from(word, (_, i) => grid[c + (dy * SIZE + dx) * i]).join("");
+      if (text === word || text === back) n++;
+    }
+  return n;
+}
+
 export function createPuzzle(seed: string): Puzzle {
   const rng = createRng(`seek:${seed}`);
   for (let attempt = 0; ; attempt++) {
@@ -61,7 +76,12 @@ export function createPuzzle(seed: string): Puzzle {
       if (!placed) ok = false;
     }
     if (!ok && attempt < 50) continue;
-    return { theme, grid: grid.map((c) => c ?? FILL[rng.int(0, FILL.length - 1)]!), placements };
+    // The letters around the words can happen to spell one of them once more, and found there it
+    // wouldn't count. So they are dealt again until every word stands in one place only.
+    for (let deal = 0; deal < 20; deal++) {
+      const letters = grid.map((c) => c ?? FILL[rng.int(0, FILL.length - 1)]!);
+      if (attempt >= 50 || words.every((w) => places(letters, w) === 1)) return { theme, grid: letters, placements };
+    }
   }
 }
 

@@ -68,3 +68,6 @@
 @keyframes banner { from { transform: scale(0.6) rotate(-5deg); opacity: 0; } }
 @media (max-width: 640px) and (max-height: 760px) { .hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .card, .sign, .rays, .banner, .arena { animation: none !important; } .place { transition: none; } }
+
+/* A drawing this small counts as an icon on phones that force dark pages, and its dark parts would turn light. Unseen room above and below makes it a picture. */
+.lights { box-sizing: content-box; padding-block: 33px; margin-block: -33px; }
