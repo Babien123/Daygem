@@ -22,6 +22,8 @@ export interface Round {
   target: number;
   /** What the shape is, e.g. "Guitar". */
   name: string;
+  /** The same mirroring, tilt and size as an SVG transform, so the drawing on the shape follows it (Things.tsx). */
+  place: string;
 }
 
 export function createRounds(seed: string): Round[] {
@@ -44,7 +46,8 @@ export function createRounds(seed: string): Round[] {
     const ox = 50 - ((minX + maxX) / 2) * scale;
     const oy = 50 - ((minY + maxY) / 2) * scale;
     const shape = pts.map(([x, y]) => [round2(x * scale + ox), round2(y * scale + oy)] as Pt);
-    return { index, shape, target, name: def.name };
+    const place = `translate(${round2(ox)} ${round2(oy)}) scale(${scale.toFixed(4)}) rotate(${((turn * 180) / Math.PI).toFixed(3)}) scale(${mirror} 1) translate(-50 -50)`;
+    return { index, shape, target, name: def.name, place };
   });
 }
 

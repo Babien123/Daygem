@@ -64,6 +64,36 @@ export function run(size: number, start: [number, number], dir: Dir, moves: read
   return { end: [x, y] as [number, number], dir: d, path };
 }
 
+/** Driving time: a square, a turn. */
+export const SQUARE_MS = 190;
+export const TURN_MS = 230;
+
+/** The whole drive on a clock, for the replay: where it is and which way it faces at each moment, and when each order is given. */
+export function drive(r: Pick<Round, "start" | "startDir" | "moves">, wait = 0) {
+  let [x, y] = r.start;
+  let deg = r.startDir * 90;
+  let t = wait;
+  const spots = [{ x, y, t: 0 }, { x, y, t }];
+  const turns = [{ deg, t: 0 }, { deg, t }];
+  const orders: number[] = [];
+  for (const m of r.moves) {
+    orders.push(t);
+    if (m.kind === "F") {
+      const step = STEP[(((deg / 90) % 4) + 4) % 4]!;
+      x += step[0] * m.n;
+      y += step[1] * m.n;
+      t += m.n * SQUARE_MS;
+    } else {
+      // From the pose it had to the new one, the way the order says it turns.
+      deg += m.kind === "L" ? -90 : m.kind === "R" ? 90 : 180;
+      t += TURN_MS;
+    }
+    spots.push({ x, y, t });
+    turns.push({ deg, t });
+  }
+  return { total: t, spots, turns, orders };
+}
+
 function build(rng: Rng, plan: Plan, index: number): Round | null {
   const { size } = plan;
   const start: [number, number] = [rng.int(0, size - 1), rng.int(0, size - 1)];

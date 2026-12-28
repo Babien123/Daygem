@@ -8,6 +8,7 @@ import s from "./numbersKit.module.css";
  * Shared pieces for the numbers sprint games (Factor, Signs, Solve):
  *   useSprint     one clock for the whole game, time-based, ends exactly once
  *   SprintClock   the draining bar with seconds left
+ *   SprintEnd     what the board shows when the time is up: "12 cracked, 10 clean"
  *   Burst         sparks flying out of the stage on a good answer
  *   NumberPad     big phone keypad, optional minus key, keyboard support
  */
@@ -26,7 +27,8 @@ export function useSprint(totalMs: number, onEnd: () => void, running = true) {
     let lastTick = 99;
     const tick = () => {
       const t = Math.max(0, startedAt.current + totalMs + bonus.current - performance.now());
-      setLeft(t);
+      // Ten steps a second is plenty: the bar glides between them, and the game isn't drawn again every frame.
+      setLeft(Math.ceil(t / 100) * 100);
       const secs = Math.ceil(t / 1000);
       if (secs <= 3 && secs >= 1 && secs < lastTick) {
         lastTick = secs;
@@ -64,15 +66,28 @@ export function SprintClock({ left, total, flash }: { left: number; total: numbe
   );
 }
 
+/** The board when the time is up: how it went, in two or three big numbers. */
+export function SprintEnd({ facts }: { facts: readonly (readonly [value: number | string, label: string, tone?: "good" | "bad"])[] }) {
+  return (
+    <div className={s.end}>
+      {facts.map(([value, label, tone], i) => (
+        <span key={label} className={s.fact} data-tone={tone} style={{ ["--i" as string]: i }}>
+          <b className="num">{value}</b> {label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 const SPARKS = 12;
 /** Sparks bursting from the middle of its (relative) parent. Change `k` to fire again. */
 export function Burst({ k, big = false, color = "#ffc845" }: { k: number; big?: boolean; color?: string }) {
   if (k <= 0) return null;
   return (
     <span key={k} className={s.burst} data-big={big || undefined} aria-hidden>
-      <span className={s.ring} style={{ borderColor: color }} />
+      <span className={s.ring} style={{ color }} />
       {Array.from({ length: SPARKS }, (_, i) => (
-        <span key={i} className={s.spark} style={{ ["--a" as string]: `${(360 / SPARKS) * i + (k % 3) * 9}deg`, ["--d" as string]: `${big ? 110 : 70 + ((i * 37) % 30)}px`, background: i % 3 === 0 ? "#fff" : color }} />
+        <span key={i} className={s.spark} style={{ ["--a" as string]: `${(360 / SPARKS) * i + (k % 3) * 9}deg`, ["--d" as string]: `${big ? 110 : 70 + ((i * 37) % 30)}px`, background: color, scale: i % 3 === 0 ? "0.7" : "1" }} />
       ))}
     </span>
   );

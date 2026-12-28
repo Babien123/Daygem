@@ -1,13 +1,16 @@
 "use client";
 
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
+import { Bursts, useBursts } from "@/games/kit/Juice";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { BOARDS, createBoards, depths, E, flow, N, type Result, rotateBy, S, scoreBoard, tapsBetween, W } from "./logic";
+import { BOARDS, createBoards, depths, flow, inlet, type Result, rotateBy, scoreBoard, tapsBetween } from "./logic";
 import s from "./Pipes.module.css";
+import { type Kind, Tile, TilePaint } from "./Tile";
 
 type Phase = "play" | "flow" | "reveal";
 
@@ -17,6 +20,11 @@ export function PipesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
   const [phase, setPhase] = useState<Phase>("play");
   const [turns, setTurns] = useState<number[]>(() => boards[0]!.start.map(() => 0));
   const [taps, setTaps] = useState(0);
+  /** Where the newest water starts: tiles further on fill a moment later. */
+  const [wave, setWave] = useState(0);
+  /** What ran when time was up, and the tiles the game then turned right itself. */
+  const [late, setLate] = useState<{ outlets: number; fixed: Set<number> } | null>(null);
+  const [bursts, burst] = useBursts();
   const [results, setResults] = useState<Result[]>([]);
   const resultsRef = useRef<Result[]>([]);
   const shownAt = useRef(0);
@@ -26,7 +34,7 @@ export function PipesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
   const masks = useMemo(() => b.start.map((m, c) => rotateBy(m, turns[c] ?? 0)), [b, turns]);
   const lit = useMemo(() => flow(masks, b.n, b.source), [masks, b]);
   const depth = useMemo(() => depths(masks, b.n, b.source), [masks, b]);
-  const litOutlets = b.outlets.filter((c) => lit.has(c)).length;
+  const litOutlets = late?.outlets ?? b.outlets.filter((c) => lit.has(c)).length;
   const solved = lit.size === b.n * b.n;
 
   const end = useCallback(
@@ -37,13 +45,20 @@ export function PipesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
       setResults(resultsRef.current);
       if (ok) {
         sfx.solved();
+        setWave(0);
+        burst({ x: 50, y: 50, tone: "great", sparks: 26, spread: 1.5 });
         setPhase("flow");
       } else {
         sfx.timeUp();
+        // Show how it goes: every tile that is still wrong turns itself, and the water runs all the way.
+        const need = masks.map((m, c) => tapsBetween(m, b.solution[c]!));
+        setLate({ outlets: litOutlets, fixed: new Set(need.flatMap((k, c) => (k ? [c] : []))) });
+        setTurns((t) => t.map((k, c) => k + need[c]!));
+        setWave(-3);
         setPhase("reveal");
       }
     },
-    [phase, b, taps, lit.size],
+    [phase, b, taps, lit.size, masks, litOutlets, burst],
   );
   const endRef = useRef(end);
   endRef.current = end;
@@ -74,11 +89,20 @@ export function PipesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
     prevOutlets.current = litOutlets;
   }, [litOutlets, phase]);
 
-  const turn = (c: number, dir: 1 | -1) => {
+  const turn = (c: number, dir: 1 | -1, el: HTMLElement) => {
     if (phase !== "play") return;
     sfx.tap();
+    const after = masks.map((m, i) => (i === c ? rotateBy(m, dir) : m));
+    const steps = depths(after, b.n, b.source);
+    const fresh = [...flow(after, b.n, b.source)].filter((i) => !lit.has(i)).map((i) => steps[i]!);
+    setWave(fresh.length ? Math.min(...fresh) : 0);
     setTaps((t) => t + 1);
     setTurns((t) => t.map((k, i) => (i === c ? k + dir : k)));
+    // The tile lifts off the board while it turns.
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.animate({ zIndex: [3, 3] }, 260);
+      el.firstElementChild?.animate({ scale: ["1", "1.14", "1"] }, { duration: 260, easing: "ease-out" });
+    }
   };
 
   const next = useCallback(() => {
@@ -86,6 +110,8 @@ export function PipesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
       const nb = boards[index + 1]!;
       setTurns(nb.start.map(() => 0));
       setTaps(0);
+      setWave(0);
+      setLate(null);
       prevOutlets.current = 0;
       setPhase("play");
       setIndex(index + 1);
@@ -118,13 +144,13 @@ export function PipesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
             r.solved ? (
               <PointsLine points={r.points} parts={["100 flowing", `${r.speed} speed`, `${r.tidy} tidy`]} multiplier={r.multiplier} silent />
             ) : (
-              <span className={s.bad}>
+              <>
                 <MissSound />
                 Time&apos;s up · +{r.points}
-              </span>
+              </>
             )
           ) : phase === "flow" ? (
-            <span className={s.good}>It flows!</span>
+            <span className={s.flows}>It flows!</span>
           ) : (
             "Connect every pipe"
           )
@@ -133,101 +159,74 @@ export function PipesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
         timer={phase === "play" ? { key: `t${index}`, ms: b.ms } : null}
       />
 
-      <div className={s.stage} data-phase={phase} data-solved={r?.solved || undefined}>
-        <div
-          key={`b${index}`}
-          className={s.board}
-          style={{ gridTemplateColumns: `repeat(${b.n}, 1fr)` } as CSSProperties}
-          data-testid="pipes-board"
-          data-phase={phase}
-          data-n={b.n}
-        >
-          {masks.map((m, c) => {
-            const on = lit.has(c);
-            const kind = c === b.source ? "source" : b.outlets.includes(c) ? "outlet" : "pipe";
-            return (
-              <button
-                key={c}
-                type="button"
-                className={s.cell}
-                data-on={on || undefined}
-                data-kind={kind}
-                data-need={tapsBetween(m, b.solution[c]!)}
-                style={{ ["--d" as string]: depth[c], ["--i" as string]: (c % b.n) + Math.floor(c / b.n) } as CSSProperties}
-                onClick={() => turn(c, 1)}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  turn(c, -1);
-                }}
-                disabled={phase !== "play"}
-                aria-label={`Tile ${(c % b.n) + 1}, ${Math.floor(c / b.n) + 1}`}
-              >
-                <Tile mask={b.start[c]!} turns={turns[c] ?? 0} kind={kind} />
-              </button>
-            );
-          })}
+      <TilePaint />
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.stage}`} data-tone={r ? (r.solved ? "right" : "wrong") : undefined}>
+          <div className={`${k.fit} ${s.fit}`}>
+            <div key={`b${index}`} className={s.board} style={{ "--n": b.n } as CSSProperties} data-testid="pipes-board" data-phase={phase} data-n={b.n}>
+              {masks.map((m, c) => {
+                const kind: Kind = c === b.source ? "source" : b.outlets.includes(c) ? "outlet" : "pipe";
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    className={s.cell}
+                    data-on={lit.has(c) || undefined}
+                    data-kind={kind}
+                    data-need={tapsBetween(m, b.solution[c]!)}
+                    data-fixed={late?.fixed.has(c) || undefined}
+                    style={{ "--d": depth[c], "--w": Math.max(0, depth[c]! - wave) } as CSSProperties}
+                    onClick={(e) => turn(c, 1, e.currentTarget)}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      turn(c, -1, e.currentTarget);
+                    }}
+                    disabled={phase !== "play"}
+                    aria-label={`Tile ${(c % b.n) + 1}, ${Math.floor(c / b.n) + 1}`}
+                  >
+                    <Tile mask={b.start[c]!} turns={turns[c] ?? 0} from={inlet(masks, depth, b.n, c)} kind={kind} />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <Bursts bursts={bursts} />
         </div>
-      </div>
 
-      <div className={s.footer}>
-        <div className={s.stats}>
-          <span className={s.stat}>
-            <b className="num" data-testid="pipes-outlets">
-              {litOutlets}/{b.outlets.length}
-            </b>{" "}
-            outlets
-          </span>
-          <span className={s.stat}>
-            <b className="num">{taps}</b> taps · par {b.par}
-          </span>
+        <div className={s.side} data-phase={phase}>
+          <div className={s.facts}>
+            <div className={s.fact}>
+              <span className={s.big} data-testid="pipes-outlets">
+                {litOutlets}/{b.outlets.length}
+              </span>
+              <span className={s.label}>outlets</span>
+              <span className={s.lamps} aria-hidden>
+                {b.outlets.map((c, i) => (
+                  <i key={c} data-on={i < litOutlets || undefined} />
+                ))}
+              </span>
+            </div>
+            <div className={s.fact} data-over={taps > b.par || undefined}>
+              <span className={s.big}>{taps}</span>
+              <span className={s.label}>taps · par {b.par}</span>
+              <span className={s.bar} aria-hidden>
+                <i style={{ transform: `scaleX(${Math.min(1, taps / b.par)})` }} />
+              </span>
+            </div>
+          </div>
+          <div className={s.foot}>
+            {phase === "reveal" ? (
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 < BOARDS ? "Next board" : "See results"} →
+              </button>
+            ) : (
+              <p className={k.hint}>
+                Tap a tile to turn it. <span className={k.keys}>Right-click turns it back.</span>
+              </p>
+            )}
+          </div>
         </div>
-        {phase === "reveal" ? (
-          <button type="button" className={s.next} onClick={next} autoFocus>
-            {index + 1 < BOARDS ? "Next board" : "See results"} →
-          </button>
-        ) : (
-          <span className={s.hint}>
-            {b.n}×{b.n} · tap to turn
-            <span className={s.desk}> · right-click turns back</span>
-          </span>
-        )}
       </div>
     </div>
-  );
-}
-
-const ARM: [number, string][] = [
-  [N, "M50 50 V0"],
-  [E, "M50 50 H100"],
-  [S, "M50 50 V100"],
-  [W, "M50 50 H0"],
-];
-
-function Tile({ mask, turns, kind }: { mask: number; turns: number; kind: "source" | "outlet" | "pipe" }) {
-  const d = ARM.filter(([bit]) => mask & bit)
-    .map(([, p]) => p)
-    .join(" ");
-  return (
-    <svg viewBox="0 0 100 100" className={s.svg} aria-hidden>
-      <g className={s.spin} style={{ transform: `rotate(${turns * 90}deg)` }}>
-        <path d={d} className={s.casing} />
-        <path d={d} className={s.fluid} />
-        <path d={d} className={s.shine} />
-        {kind === "pipe" && <circle cx="50" cy="50" r="9" className={s.joint} />}
-      </g>
-      {kind === "outlet" && (
-        <g className={s.outlet}>
-          <circle cx="50" cy="50" r="21" className={s.ring} />
-          <circle cx="50" cy="50" r="12" className={s.bulb} />
-        </g>
-      )}
-      {kind === "source" && (
-        <g className={s.source}>
-          <circle cx="50" cy="50" r="26" className={s.halo} />
-          <circle cx="50" cy="50" r="19" className={s.tank} />
-          <path d="M50 38 C44 46 42 50 42 54 a8 8 0 0 0 16 0 c0 -4 -2 -8 -8 -16z" className={s.drop} />
-        </g>
-      )}
-    </svg>
   );
 }

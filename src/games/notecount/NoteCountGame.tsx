@@ -1,16 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { paint } from "@/components/play/palette";
 import { audioNow, freqOf, pluck, unlockAudio } from "@/games/kit/audio";
 import { GameHud } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { Glyph, MusicNote, sound, SoundStart } from "@/games/kit/sound-kit";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
+import { fx } from "@/platform/fx";
 import { type Answer, type CountRound, createRounds, LIVES, MAX_ANSWER, MIN_ANSWER, NEAR_POINTS, ROUNDS, scoreAnswer } from "./logic";
 import s from "./NoteCount.module.css";
 
 type Phase = "ready" | "listen" | "answer" | "result";
 const LEVELS = ["Nice and slow", "Quicker", "Repeats", "Some at once"];
+/** The notes that fly out of the cube, each in its own colour. */
+const PAINTS = [paint("gold"), paint("ice"), paint("pink"), paint("lime"), paint("orange"), paint("blue"), paint("ruby"), paint("green"), paint("amber")];
 const CHOICES = Array.from({ length: MAX_ANSWER - MIN_ANSWER + 1 }, (_, k) => MIN_ANSWER + k);
 
 function playBurst(r: CountRound): number {
@@ -24,8 +30,9 @@ export function NoteCountGame({ seed, onFinish }: GameViewProps) {
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("ready");
   const [results, setResults] = useState<Answer[]>([]);
-  const [wave, setWave] = useState(0);
+  /** The round whose notes are flying out, and how many of them so far. */
   const [reveal, setReveal] = useState(-1);
+  const [counted, setCounted] = useState(0);
   const resultsRef = useRef<Answer[]>([]);
   const askedAt = useRef(0);
   const gameStart = useRef(0);
@@ -44,7 +51,6 @@ export function NoteCountGame({ seed, onFinish }: GameViewProps) {
   const play = useCallback(async (round: CountRound) => {
     await unlockAudio();
     if (!gameStart.current) gameStart.current = performance.now();
-    setWave((w) => w + 1);
     setPhase((p) => (p === "answer" ? p : "listen"));
     const ms = playBurst(round);
     later(ms, () =>
@@ -69,11 +75,14 @@ export function NoteCountGame({ seed, onFinish }: GameViewProps) {
     resultsRef.current = [...resultsRef.current, a];
     setResults(resultsRef.current);
     setPhase("result");
-    // Replay the burst while each note pops onto the roll in time.
+    if (a.near) fx("near");
+    // Replay the burst: each note flies out of the cube in time, and the cube counts them.
+    setCounted(0);
     later(250, () => {
       setReveal(index);
       playBurst(r);
     });
+    r.notes.forEach((n, i) => later(330 + n.t, () => setCounted(i + 1)));
     const lost = resultsRef.current.filter((x) => !x.right && !x.near).length >= LIVES;
     const out = lost || index + 1 >= ROUNDS;
     later(250 + r.length + (a.right ? 800 : 1300), () => {
@@ -86,7 +95,10 @@ export function NoteCountGame({ seed, onFinish }: GameViewProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (phase === "ready" && (e.key === " " || e.key === "Enter")) return void play(r);
+      if (phase === "ready" && (e.key === " " || e.key === "Enter")) {
+        e.preventDefault();
+        return void play(r);
+      }
       const n = Number(e.key);
       if (n >= MIN_ANSWER && n <= MAX_ANSWER) answer(n);
       if (e.key.toLowerCase() === "r" && phase === "answer") void play(r);
@@ -96,9 +108,7 @@ export function NoteCountGame({ seed, onFinish }: GameViewProps) {
   });
 
   const res = phase === "result" ? results[index] : undefined;
-  const pitches = r.notes.map((n) => n.pitch);
-  const pLo = Math.min(...pitches);
-  const pHi = Math.max(...pitches, pLo + 6);
+  const flying = !!res && reveal === index;
 
   return (
     <div className={s.game} data-nofx>
@@ -109,9 +119,7 @@ export function NoteCountGame({ seed, onFinish }: GameViewProps) {
         prompt={
           res ? (
             res.near ? (
-              <span className={s.near}>
-                So close · it was {r.count} · +{NEAR_POINTS}
-              </span>
+              <PointsLine points={NEAR_POINTS} parts={[`so close, it was ${r.count}`]} multiplier={1} silent />
             ) : (
               <PointsLine points={res.points} parts={["100 exact", `${res.speed} speed`]} multiplier={res.mult} missText={`It was ${r.count}`} />
             )
@@ -122,71 +130,68 @@ export function NoteCountGame({ seed, onFinish }: GameViewProps) {
           )
         }
         score={sumPoints(results)}
+        lives={{ left: lives, total: LIVES }}
       />
-      <div className={s.bar}>
-        <span className={s.lives} role="img" aria-label={`${lives} lives`}>
-          {Array.from({ length: LIVES }, (_, i) => (
-            <span key={i} data-lost={i >= lives || undefined} />
-          ))}
-        </span>
-        <span className={s.level}>{LEVELS[r.level]}</span>
-      </div>
-
-      <div className={s.stage} data-testid="notecount-stage" data-count={r.count} data-phase={phase} data-result={res ? (res.right ? "right" : res.near ? "near" : "wrong") : undefined}>
-        {phase === "ready" ? (
-          <button type="button" className={s.start} onClick={() => void play(r)} autoFocus>
-            <span className={s.icon} aria-hidden>
-              ♪
+      <div className={k.duo}>
+        <div className={`${k.stage} ${sound.frame} ${s.board}`} data-tone={res ? (res.right ? "good" : res.near ? "near" : "bad") : undefined} data-testid="notecount-stage" data-count={r.count} data-phase={phase} data-result={res ? (res.right ? "right" : res.near ? "near" : "wrong") : undefined}>
+          <div className={`${s.hold} ${sound.wake}`} data-asleep={phase === "ready" || undefined}>
+            {flying &&
+              r.notes.map((n, i) => {
+                const a = ((i / r.notes.length) * 360 - 90) * (Math.PI / 180);
+                return (
+                  <span key={i} className={s.fly} style={{ ...PAINTS[i % PAINTS.length], "--x": Math.cos(a).toFixed(3), "--y": Math.sin(a).toFixed(3), "--turn": `${((i * 37) % 40) - 20}deg`, animationDelay: `${n.t}ms` } as CSSProperties} aria-hidden>
+                    <MusicNote />
+                  </span>
+                );
+              })}
+            <span className={s.cube} data-playing={phase === "listen" || undefined} aria-hidden>
+              <i />
+              <i />
+              <span className={`${k.tile} ${s.face}`} data-tone={res ? (res.right ? "good" : res.near ? "near" : "bad") : "hero"}>
+                {phase === "listen" ? (
+                  <MusicNote className={s.inside} />
+                ) : flying ? (
+                  <b key={counted} className={s.tick}>
+                    {counted || ""}
+                  </b>
+                ) : (
+                  <b>?</b>
+                )}
+              </span>
             </span>
-            Tap to hear the first burst
-          </button>
-        ) : res && reveal === index ? (
-          <div className={s.roll} aria-hidden>
-            {r.notes.map((n, k) => (
-              <span
-                key={k}
-                className={s.ball}
-                style={{
-                  left: `${8 + (n.t / Math.max(1, r.length)) * 84}%`,
-                  bottom: `${14 + ((n.pitch - pLo) / Math.max(1, pHi - pLo)) * 64}%`,
-                  animationDelay: `${n.t}ms`,
-                }}
-              />
+          </div>
+          {phase === "ready" && <SoundStart title="Tap to hear the first burst" note="Two notes struck together count as two." onClick={() => void play(r)} />}
+        </div>
+
+        <div className={s.side}>
+          <div className={s.pad}>
+            {CHOICES.map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={`${k.tile} ${s.key}`}
+                data-testid={`notecount-${n}`}
+                data-state={res ? (n === r.count ? "right" : n === res.guess ? "picked" : "rest") : undefined}
+                data-tone={res ? (n === r.count ? "good" : n === res.guess ? (res.near ? "near" : "bad") : undefined) : undefined}
+                data-on={(res && n === r.count) || undefined}
+                disabled={phase !== "answer"}
+                onClick={() => answer(n)}
+              >
+                {n}
+              </button>
             ))}
-            <span className={s.big} style={{ animationDelay: `${r.length + 150}ms` }}>
-              {r.count}
-            </span>
           </div>
-        ) : (
-          <div className={s.orb} key={wave} data-playing={phase === "listen" || undefined} data-result={res ? (res.right ? "right" : "wrong") : undefined} aria-hidden>
-            <span />
-            <span />
-            <span />
+          <div className={sound.row}>
+            <button type="button" className={k.quiet} onClick={() => void play(r)} disabled={phase !== "answer"}>
+              <Glyph name="again" size={20} /> Hear again
+            </button>
+            <span className={k.chip}>{LEVELS[r.level]}</span>
           </div>
-        )}
-        {phase === "answer" && (
-          <button type="button" className={s.again} onClick={() => void play(r)}>
-            ↺ Hear again
-          </button>
-        )}
+          <p className={`${k.hint} ${s.hint}`}>
+            Two notes struck together count as two. Off by one still scores {NEAR_POINTS} and costs no life.<span className={k.keys}> Keys 2–9.</span>
+          </p>
+        </div>
       </div>
-
-      <div className={s.pad}>
-        {CHOICES.map((n) => (
-          <button
-            key={n}
-            type="button"
-            className={s.key}
-            data-testid={`notecount-${n}`}
-            data-state={res ? (n === r.count ? "right" : n === res.guess ? "picked" : undefined) : undefined}
-            disabled={phase !== "answer"}
-            onClick={() => answer(n)}
-          >
-            {n}
-          </button>
-        ))}
-      </div>
-      <p className={s.hint}>Two notes struck together count as two. Off by one still scores {NEAR_POINTS} and costs no life. Keys 2–9.</p>
     </div>
   );
 }

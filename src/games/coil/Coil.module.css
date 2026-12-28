@@ -1,0 +1,23 @@
+/* Swipe anywhere under the counters, not only on the board. */
+.room { touch-action: none; user-select: none; -webkit-user-select: none; }
+/* On a phone the board is all there is. On a computer it lies in the jungle. */
+.wild { --ratio: 1; overflow: visible; background: none; box-shadow: none; }
+.wild::before, .wild::after, .leaves { display: none; }
+.leaves { position: absolute; top: 0; height: 100%; aspect-ratio: 1; overflow: visible; }
+.left { left: 0; }
+.right { right: 0; transform: scaleX(-1); }
+@container (min-aspect-ratio: 5 / 4) {
+  .wild {
+    overflow: clip; box-shadow: var(--board-shadow);
+    background: radial-gradient(70cqh 70cqh at 50% 45%, #a678ff, transparent), radial-gradient(60cqh 60cqh at 6% 100%, #d64ac8, transparent), radial-gradient(60cqh 60cqh at 96% 0%, #3a8cf0, transparent), linear-gradient(180deg, #4c28c4, #5a2fd6);
+  }
+  .wild::after, .leaves { display: block; }
+  .wild .board { top: 12px; height: calc(100% - 30px); box-shadow: 0 0 0 3px #a985ff, 0 9px 0 2px #3a1c9c, 0 0 50px 14px rgba(60, 24, 160, 0.7); }
+}
+.board { border-radius: 26px; overflow: clip; background: var(--board); box-shadow: var(--board-shadow); }
+.board::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.5), inset 0 2.5px 0 rgba(var(--room-tint), 0.9); }
+/* 18 x 18 squares. */
+.board::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-conic-gradient(rgba(var(--room-tint), 0.17) 0 25%, transparent 0 50%) 0 0 / calc(100% / 9) calc(100% / 9); mask-image: none; }
+/* On a streak the rim glows gold. */
+.heat { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 400ms; box-shadow: inset 0 0 0 4px #ffb91f, inset 0 0 34px -4px #ffb91f; }
+.heat[data-on] { opacity: 1; }

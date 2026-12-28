@@ -1,46 +1,106 @@
-.game { width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
-.bad { color: var(--danger); font-weight: 650; }
-.boardWrap {
-  position: relative; padding: clamp(8px, 2.4vw, 14px); border-radius: var(--radius-xl); border: 1px solid var(--line-1);
-  background: radial-gradient(70% 70% at 30% 20%, rgba(240, 200, 102, 0.08), transparent 70%), var(--surface-inset);
-  animation: rise 360ms var(--ease-out) both; transition: border-color 220ms, box-shadow 220ms;
-}
-.boardWrap[data-result="solved"] { border-color: rgba(79, 191, 139, 0.65); box-shadow: inset 0 0 50px -12px rgba(79, 191, 139, 0.4); }
-.boardWrap[data-result="timeout"] { border-color: rgba(229, 103, 95, 0.5); }
-@keyframes rise { from { transform: translateY(10px); opacity: 0; } }
-.board { position: relative; display: grid; gap: clamp(5px, 1.5vw, 8px); max-width: 440px; margin: 0 auto; }
-.trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
-.line { fill: none; stroke: rgba(240, 200, 102, 0.55); stroke-width: 6; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
-.line[data-reveal] { stroke: rgba(229, 103, 95, 0.55); stroke-dasharray: 2 8; }
-.boardWrap[data-result="solved"] .line { stroke: rgba(79, 191, 139, 0.65); }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.stage { container-type: size; min-height: 260px; display: grid; place-items: center; }
+.stage[data-result="solved"] { box-shadow: var(--board-shadow), 0 0 0 4px var(--good-a), 0 0 36px var(--good-a); }
+.stage[data-result="timeout"] { box-shadow: var(--board-shadow), 0 0 0 4px var(--near-a), 0 0 30px var(--near-a); }
+
+/* ---------- the water ---------- */
+.pond { position: absolute; inset: 0; pointer-events: none; }
+.glints { position: absolute; inset: 0; width: 100%; height: 100%; }
+.glints path { fill: none; stroke: rgb(var(--room-tint)); stroke-width: 3; stroke-linecap: round; opacity: 0.42; vector-effect: non-scaling-stroke; }
+.pad { position: absolute; width: 120px; overflow: visible; display: none; }
+.pad[data-at="a"] { left: -26px; bottom: 11%; rotate: -16deg; }
+.pad[data-at="b"] { right: 3%; top: 8%; width: 132px; rotate: 12deg; }
+.pad[data-at="c"] { left: 3.5%; top: 15%; width: 104px; rotate: 170deg; }
+.pad[data-at="d"] { right: -22px; bottom: 17%; width: 146px; rotate: 200deg; }
+.padSide { fill: #067050; }
+.padTop { fill: #22b77f; }
+.padVein { fill: none; stroke: #0b8a5c; stroke-width: 2.4; stroke-linecap: round; }
+.petalA { fill: #ff8cc2; }
+.petalB { fill: #e0488f; }
+.petalC { fill: #ffcb3a; }
+@container (min-width: 620px) { .pad { display: block; } }
+
+/* ---------- the stones ---------- */
+.board { --p: min((100cqw - 16px) / var(--cols), (100cqh - 24px) / var(--rows), 168px); position: relative; display: grid; grid-template: repeat(var(--rows), var(--p)) / repeat(var(--cols), var(--p)); }
 .cell {
-  position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: 0; border-radius: var(--radius-md); cursor: pointer;
-  border: 1px solid var(--line-2); background: linear-gradient(180deg, #202027, #18181d); color: var(--text-1);
-  font-family: var(--font-display); font-weight: 800; font-size: clamp(1rem, 0.7rem + 1.8vw, 1.45rem);
-  touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 90ms var(--ease-out), border-color 140ms, background 160ms, box-shadow 160ms;
+  margin: calc(var(--p) * 0.055); font-size: calc(var(--p) * 0.41); font-weight: 850; letter-spacing: -0.045em;
+  border-radius: 40% 46% 38% 44% / 44% 38% 46% 40%;
+  /* A foot under the stone, and foam where it stands in the water. */
+  box-shadow: inset 0 1.5px 0 rgb(var(--c-t)), inset 0 0 0 1px rgba(var(--c-t), 0.35), inset 0 -3px 5px -2px rgba(20, 0, 60, 0.3), 0 5px 0 var(--c-lo), 0 6px 0 3px rgba(var(--room-tint), 0.5);
+  animation: rise 480ms cubic-bezier(0.34, 1.4, 0.64, 1) calc(var(--i) * 34ms) backwards;
 }
-.cell:active:not(:disabled) { transform: scale(0.94); }
-.cell:disabled { cursor: default; }
-.cell:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; z-index: 2; }
-.cell > * { position: relative; z-index: 2; }
-.cell[data-near] { border-color: rgba(255, 255, 255, 0.22); background: linear-gradient(180deg, #26262e, #1c1c22); }
-@media (hover: hover) { .cell[data-near]:hover { border-color: rgba(240, 200, 102, 0.6); } }
-.cell[data-on] { border-color: rgba(240, 200, 102, 0.5); background: linear-gradient(180deg, #2c2717, #1f1c12); color: var(--cat-numbers); }
-.cell[data-head] { border-color: var(--cat-numbers); box-shadow: 0 0 0 3px rgba(240, 200, 102, 0.22), 0 0 22px -6px rgba(240, 200, 102, 0.7); }
-.cell[data-goal] { border-style: dashed; border-color: rgba(139, 124, 246, 0.8); background: linear-gradient(180deg, #221f36, #1a182a); }
-.cell[data-goal][data-on] { border-style: solid; }
-.cell[data-wrong] { border-color: var(--danger); }
-.cell[data-solved] { border-color: var(--success); background: linear-gradient(180deg, #1f3a2e, #17261f); color: #b8f0d2; animation: win 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-@keyframes win { 40% { transform: scale(1.1); } }
-.v[data-shake] { animation: shake 340ms var(--ease-out); }
-@keyframes shake { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
-.flag { position: absolute !important; bottom: 3px; left: 0; right: 0; text-align: center; font-family: var(--font-sans); font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-strong); }
-.actions { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; }
-.status { color: var(--text-2); font-size: var(--text-sm); }
-.status b { color: var(--text-1); }
-.primary, .ghost { min-height: 52px; border-radius: var(--radius-md); font-weight: 700; font-size: var(--text-md); cursor: pointer; padding: 0 18px; touch-action: manipulation; }
-.primary { flex: 1; border: 0; background: var(--accent); color: #fff; }
-.ghost { border: 1px solid var(--line-3); background: transparent; color: var(--text-2); }
-.ghost:disabled { opacity: 0.4; cursor: default; }
-.primary:focus-visible, .ghost:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .boardWrap, .cell[data-solved], .v[data-shake] { animation: none; } }
+.cell[data-shape="1"] { border-radius: 46% 38% 44% 40% / 38% 46% 40% 44%; }
+.cell[data-shape="2"] { border-radius: 38% 44% 46% 38% / 46% 40% 38% 44%; }
+.cell[data-shape="3"] { border-radius: 44% 40% 38% 46% / 40% 44% 46% 38%; }
+@keyframes rise { from { transform: translateY(20px) scale(0.6); opacity: 0; } }
+.cell[data-long] { font-size: calc(var(--p) * 0.33); }
+/* Out of reach: deeper in the water. */
+.cell[data-far] { transform: scale(0.95); opacity: 0.92; }
+.cell[data-near] { transform: translateY(-1px); }
+.cell[data-lit], .cell[data-head] { z-index: 1; }
+.cell::after { inset: calc(var(--p) * -0.07); padding: calc(var(--p) * 0.055); }
+.cell[data-head] { animation: rise 480ms cubic-bezier(0.34, 1.4, 0.64, 1) calc(var(--i) * 34ms) backwards, land 420ms cubic-bezier(0.34, 1.5, 0.64, 1) 150ms; }
+@keyframes land { 0% { transform: none; } 35% { transform: translateY(6px) scale(1.1, 0.92); } 70% { transform: translateY(-3px); } }
+.cell[data-head]::after { opacity: 1; }
+/* Rings go out over the water from where you stand. */
+.cell[data-head]::before { content: ""; position: absolute; inset: calc(var(--p) * -0.05); z-index: -2; border-radius: inherit; box-shadow: inset 0 0 0 3px #ffcb3a; opacity: 0; pointer-events: none; }
+.v { position: relative; }
+.v[data-shake] { animation: shake 380ms var(--ease-out); }
+@keyframes shake { 20% { transform: translateX(-7px) rotate(-5deg); } 45% { transform: translateX(6px) rotate(4deg); } 70% { transform: translateX(-3px); } }
+/* The hop: a ball of light that goes in an arc from stone to stone. */
+.hop { position: absolute; inset: 0; pointer-events: none; animation: over 230ms linear forwards; }
+.hop > span { position: absolute; left: 50%; top: 50%; width: calc(var(--p) * 0.4); height: calc(var(--p) * 0.4); margin: calc(var(--p) * -0.2); border-radius: 50%; background: radial-gradient(circle at 38% 30%, #ffcb3a, #ff9a1c); box-shadow: 0 0 calc(var(--p) * 0.3) #ffb52e; animation: arc 230ms cubic-bezier(0.2, 0.7, 0.8, 0.3) forwards; }
+@keyframes over { from { transform: translate(calc(var(--dx) * var(--p)), calc(var(--dy) * var(--p))); } 92% { opacity: 1; } to { opacity: 0; } }
+@keyframes arc { 50% { transform: translateY(calc(var(--p) * -0.62)) scale(1.15); } }
+.cell[data-solved] { animation: rise 480ms cubic-bezier(0.34, 1.4, 0.64, 1) calc(var(--i) * 34ms) backwards, win 560ms cubic-bezier(0.34, 1.5, 0.64, 1) calc(var(--order) * 55ms); }
+@keyframes win { 40% { transform: translateY(-9px) scale(1.12) rotate(-4deg); } }
+.stage[data-result] .cell:not([data-lit]) { opacity: 0.5; transform: scale(0.92); }
+
+/* ---------- what each step did ---------- */
+.sign {
+  position: absolute; z-index: 2; min-width: max(26px, calc(var(--p) * 0.34)); margin: 0; padding: 1px 5px 2px; border-radius: 99px; translate: -50% -50%; background: linear-gradient(180deg, var(--room), var(--room-lo)); box-shadow: inset 0 0 0 1.5px #ffcb3a, 0 2px 5px var(--room-lo);
+  color: #fff; font-family: var(--font-display); font-size: max(13px, calc(var(--p) * 0.18)); font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; text-align: center; pointer-events: none; animation: sign 300ms cubic-bezier(0.34, 1.7, 0.64, 1) 160ms both;
+}
+@keyframes sign { from { transform: scale(0); } }
+.stage[data-result="timeout"] .sign { animation-delay: calc(var(--order) * 90ms); }
+
+/* ---------- the goal ---------- */
+.flag { position: absolute; right: -7%; top: -30%; width: 42%; overflow: visible; transform-origin: 22% 95%; pointer-events: none; }
+.pole { fill: none; stroke: var(--room-lo); stroke-width: 5; stroke-linecap: round; }
+.cloth { fill: #ff4f72; }
+.fold { fill: #ff8aa2; }
+
+/* ---------- beside it ---------- */
+.side { position: relative; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fact { display: flex; align-items: baseline; justify-content: center; gap: 9px; min-width: 0; padding: 4px 10px 7px; border-radius: 18px; background: var(--panel); box-shadow: var(--panel-shadow); color: #fff; font-size: 14px; font-weight: 650; line-height: 1.1; text-shadow: var(--ink-shadow); }
+.fact b { font-family: var(--font-display); font-size: 31px; font-weight: 850; letter-spacing: -0.04em; line-height: 1.1; }
+.fact[data-you] { background: var(--hero-tile); box-shadow: var(--hero-tile-shadow); font-weight: 700; }
+.fact[data-you] b { animation: count 320ms cubic-bezier(0.34, 1.7, 0.64, 1); }
+@keyframes count { 40% { transform: scale(1.3); } }
+.hint { text-align: center; }
+@media (min-width: 900px) {
+  .side { gap: 22px !important; }
+  .facts { gap: 18px; }
+  .fact { flex-direction: column; align-items: center; gap: 2px; padding: 14px 12px 18px; border-radius: 26px; font-size: 18px; }
+  .fact b { font-size: 76px; line-height: 0.95; }
+}
+@media (min-width: 1300px) and (min-height: 860px) { .fact { padding: 20px 14px 25px; font-size: 23px; } .fact b { font-size: 108px; } }
+@media (max-width: 640px) and (max-height: 700px) {
+  .game { gap: 9px; }
+  .side { gap: 9px !important; }
+  .stage { min-height: 220px; }
+  .fact { padding: 1px 10px 4px; font-size: 13px; }
+  .fact b { font-size: 25px; }
+  .hint { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cell[data-head]::before { animation: ring 2.2s ease-out 500ms infinite; }
+  @keyframes ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.75); opacity: 0; } }
+  .glints { animation: drift 9s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
+  .flag { animation: wave 1.7s ease-in-out infinite alternate; }
+  @keyframes wave { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
+}
+:global(html[data-still]) :is(.glints, .flag), :global(html[data-still]) .cell[data-head]::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cell, .cell[data-head], .cell[data-solved], .v[data-shake], .sign, .fact b { animation: none !important; } .hop { display: none; } }
