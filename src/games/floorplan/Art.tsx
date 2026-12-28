@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type Drawing, Sticker } from "@/games/pairs/toys";
 import type { ObjectId } from "./logic";
 
 export const OBJECT_LABEL: Record<ObjectId, string> = {
@@ -16,20 +16,11 @@ export const OBJECT_LABEL: Record<ObjectId, string> = {
   fish: "fish",
 };
 
-interface Thing {
-  /** Light above, deep below. */
-  paint: readonly [string, string];
-  /** The outline, filled and stroked with one paint: drawn once as the white edge, once as its shadow and once in colour. */
-  body: (paint: string, grow: number) => ReactNode;
-  /** What lies on top: pages, a face, a highlight. */
-  top: ReactNode;
-}
-
 const line = { fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const shine = { ...line, stroke: "#fff", strokeWidth: 4.5, opacity: 0.8 } as const;
 
 /** Every thing the light can leave behind, in a 100 x 100 box. Each has its own colour, so shape and colour both help. */
-const THINGS: Record<ObjectId, Thing> = {
+const THINGS: Record<ObjectId, Drawing> = {
   key: {
     paint: ["#ffe05a", "#f08c06"],
     body: (p, g) => (
@@ -206,26 +197,8 @@ const THINGS: Record<ObjectId, Thing> = {
   },
 };
 
-/** The bare drawing for use inside another SVG: a sticker with a white edge, so it stands out in a dark room as well as in the light. */
-export function ObjectArt({ id }: { id: ObjectId }) {
-  const t = THINGS[id];
-  // In the drawing's own space, not the shape's: a gradient along a straight line has no height and would not show.
-  const paint = `floorplan-${id}`;
-  return (
-    <g>
-      <defs>
-        <linearGradient id={paint} gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="94">
-          <stop offset="0" stopColor={t.paint[0]} />
-          <stop offset="1" stopColor={t.paint[1]} />
-        </linearGradient>
-      </defs>
-      <g transform="translate(0 7)">{t.body("#2b1377", 13)}</g>
-      {t.body("#ffffff", 13)}
-      {t.body(`url(#${paint})`, 0)}
-      {t.top}
-    </g>
-  );
-}
+/** The bare drawing for use inside another SVG. */
+export const ObjectArt = ({ id }: { id: ObjectId }) => <Sticker drawing={THINGS[id]} shadow="#2b1377" />;
 
 export function ObjectIcon({ id, className }: { id: ObjectId; className?: string }) {
   return (

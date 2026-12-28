@@ -5,6 +5,7 @@ import s from "./toys.module.css";
 /*
  * What the memory games have in common (Pairs, Seen It, Snapshot, Spin and more):
  *   Toy        a symbol as a thick, shiny piece, like the ones on the covers
+ *   Sticker    a drawn thing (a key, a cup of coffee) with a white edge, for use inside an SVG
  *   BigTitle   the big words over a board between rounds ("Level 4", "+120")
  * And in toys.module.css: .cream, the light card a symbol lies on.
  */
@@ -21,7 +22,7 @@ const PAINT: Record<GlyphColour, readonly [string, string, string]> = {
 };
 
 /** A closed outline with its corners rounded off by `r`. */
-function rounded(pts: readonly (readonly [number, number])[], r: number) {
+export function rounded(pts: readonly (readonly [number, number])[], r: number) {
   const n = pts.length;
   const out: string[] = [];
   for (let i = 0; i < n; i++) {
@@ -87,6 +88,36 @@ export function Toy({ shape, colour, className, style }: { shape: GlyphShape; co
         <path d={d} fill="none" stroke={`url(#${id}r)`} strokeWidth="13" />
       </g>
     </svg>
+  );
+}
+
+/** A drawn thing in a 100 x 100 box. */
+export interface Drawing {
+  /** Light above, deep below. */
+  paint: readonly [string, string];
+  /** The outline, filled and stroked with one paint: drawn once as its shadow, once as the white edge and once in colour. */
+  body: (paint: string, grow: number) => ReactNode;
+  /** What lies on top: a lid, a face, a highlight. */
+  top: ReactNode;
+}
+
+/** A drawing as a sticker: the white edge keeps it clear of whatever it lies on, dark or light. */
+export function Sticker({ drawing, shadow }: { drawing: Drawing; shadow: string }) {
+  const id = useId();
+  return (
+    <g>
+      <defs>
+        {/* In the drawing's own space, not the shape's: a gradient along a straight line has no height and would not show. */}
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="94">
+          <stop offset="0" stopColor={drawing.paint[0]} />
+          <stop offset="1" stopColor={drawing.paint[1]} />
+        </linearGradient>
+      </defs>
+      <g transform="translate(0 7)">{drawing.body(shadow, 13)}</g>
+      {drawing.body("#ffffff", 13)}
+      {drawing.body(`url(#${id})`, 0)}
+      {drawing.top}
+    </g>
   );
 }
 
