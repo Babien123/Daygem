@@ -58,7 +58,7 @@
   display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(34% 28% at 35% 26%, rgb(var(--c-t)) 35%, transparent), radial-gradient(82% 82% at 38% 30%, var(--c-a) 40%, var(--c-b) 82%, var(--c-lo) 120%);
   box-shadow: inset 0 -0.35cqw 0.6cqw -0.2cqw var(--c-lo), 0 0.5cqw 0.6cqw -0.1cqw var(--hero-lo); animation: rain 460ms calc(var(--k) * 13ms) cubic-bezier(0.5, 0, 0.7, 1) both;
 }
-@keyframes rain { 0% { transform: translateY(-12cqw) scale(1.5); opacity: 0; } 60% { transform: none; opacity: 1; } 80% { transform: translateY(-1.2cqw); } 100% { transform: none; } }
+@keyframes rain { 0% { transform: translateY(-12cqw) scale(1.5); opacity: 0; } 10% { opacity: 1; } 60% { transform: none; } 80% { transform: translateY(-1.2cqw); } 100% { transform: none; } }
 /* On its way it swings up over the board, bigger as it comes closer to you. */
 .marble[data-hop="0"] { animation: over0 380ms var(--wait, 0ms) backwards; }
 .marble[data-hop="1"] { animation: over1 380ms var(--wait, 0ms) backwards; }

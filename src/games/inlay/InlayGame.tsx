@@ -397,6 +397,8 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
               const away = !!drag?.moved && drag.id === pc.id;
               const cells = cellsOf(pc.id);
               const [w, h] = sizeOf(cells);
+              // The number hangs on the last square of the top row: there may be nothing in the corner itself.
+              const gap = w - 1 - Math.max(...cells.filter(([, y]) => y === 0).map(([x]) => x));
               return (
                 <button
                   key={pc.id}
@@ -416,7 +418,9 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
                     <Poly cells={cells} hue={hueOf(pc.id)} />
                     <path d={outline(cells, 0)} className={s.picked} />
                   </svg>
-                  <span className={`${k.keycap} ${s.num}`}>{pc.id + 1}</span>
+                  <span className={`${k.keycap} ${s.num}`} style={{ "--gap": gap } as CSSProperties}>
+                    {pc.id + 1}
+                  </span>
                 </button>
               );
             })}

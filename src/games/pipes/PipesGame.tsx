@@ -208,7 +208,7 @@ export function PipesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
             </div>
             <div className={s.fact} data-over={taps > b.par || undefined}>
               <span className={s.big}>{taps}</span>
-              <span className={s.label}>taps · par {b.par}</span>
+              <span className={s.label}>{taps === 1 ? "tap" : "taps"} · par {b.par}</span>
               <span className={s.bar} aria-hidden>
                 <i style={{ transform: `scaleX(${Math.min(1, taps / b.par)})` }} />
               </span>

@@ -162,7 +162,7 @@ export function TurncoatGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
         <DuelToast note={note} />
-        <DuelBanner result={rp === null ? outcome?.result : null} sub={outcome ? `${c.you} discs against ${c.ai}` : undefined} />
+        <DuelBanner result={rp === null ? outcome?.result : null} sub={outcome ? `${c.you} ${c.you === 1 ? "disc" : "discs"} against ${c.ai}` : undefined} />
       </div>
 
       <DuelFooter

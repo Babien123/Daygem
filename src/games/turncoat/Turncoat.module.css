@@ -59,7 +59,8 @@
 .dot { position: relative; width: 28%; height: 28%; border-radius: 50%; background: var(--you-a); box-shadow: inset 0 2px 0 rgb(var(--you-t)), 0 3px 0 var(--you-lo), 0 0 0 5px rgba(var(--you-t), 0.38); animation: pulse 1200ms ease-in-out infinite; }
 @keyframes pulse { 50% { transform: scale(1.22); } }
 .board[data-turn="ai"] .dot { display: none; }
-.ghost { position: absolute; opacity: 0.62; animation: float 900ms ease-in-out infinite; }
+/* The one in your hand: a little smaller, but in full colour. Half see-through, gold over green is mud. */
+.ghost { position: absolute; scale: 0.86; animation: float 900ms ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-9%); } }
 .gain { position: relative; margin-top: -9%; font-family: var(--font-display); font-size: clamp(19px, 4.4cqw, 32px); font-weight: 850; line-height: 1; text-shadow: 0 2px 0 var(--you-lo), 0 0 8px var(--you-lo); }
 

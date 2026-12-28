@@ -11,7 +11,7 @@
 
 /* ---------- the cube: six squares hinged on each other ---------- */
 .cubeWrap { position: absolute; inset: 0 0 44px; animation: land 620ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
-@keyframes land { from { transform: translateY(-70px) rotate(-14deg) scale(0.7); opacity: 0; } }
+@keyframes land { from { transform: translateY(-70px) rotate(-14deg) scale(0.7); opacity: 0; } 8% { opacity: 1; } }
 .cube { position: absolute; left: 50%; top: 50%; }
 .camera { position: absolute; transform-style: preserve-3d; transition: transform 900ms cubic-bezier(0.5, 0, 0.2, 1); }
 .square { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); transform-style: preserve-3d; }
@@ -36,7 +36,7 @@
 /* ---------- the nets ---------- */
 .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 12px; }
 .opt { justify-content: center; min-height: 0; padding: 11px 10px 12px; animation: rise 380ms cubic-bezier(0.34, 1.5, 0.64, 1) calc(120ms + var(--n) * 60ms) backwards; }
-@keyframes rise { from { transform: translateY(16px) scale(0.92); opacity: 0; } }
+@keyframes rise { from { transform: translateY(16px) scale(0.92); opacity: 0; } 12% { opacity: 1; } }
 .net { display: block; width: 100%; height: clamp(84px, 13.6dvh, 128px); overflow: visible; }
 .under { fill: var(--room-lo); fill-opacity: 0.5; }
 .key { position: absolute; left: 11px; top: 11px; }

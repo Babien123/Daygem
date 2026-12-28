@@ -386,7 +386,7 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
             </div>
             <div className={s.fact}>
               <b data-testid="roll-moves">{moves}</b>
-              <span>rolls · par {b.par}</span>
+              <span>{moves === 1 ? "roll" : "rolls"} · par {b.par}</span>
             </div>
           </div>
           {phase === "reveal" ? (

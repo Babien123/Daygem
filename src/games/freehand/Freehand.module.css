@@ -38,10 +38,11 @@
 .pct { font-family: var(--font-display); font-weight: 850; font-size: clamp(40px, 15cqmin, 92px); line-height: 0.95; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; text-shadow: 0 0.05em 0 var(--room-lo), 0 0.1em 0.35em var(--room-lo); }
 .pct small { font-size: 0.5em; margin-left: 2px; font-weight: 800; }
 .readout[data-phase="result"] .pct { animation: land 560ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
-@keyframes land { from { transform: scale(0.4); opacity: 0; } }
+@keyframes land { from { transform: scale(0.4); opacity: 0; } 12% { opacity: 1; } }
 .readHint { padding: 9px 16px 10px; border-radius: 14px; background: var(--panel); box-shadow: inset 0 1px 0 rgba(var(--room-tint), 0.8), 0 3px 0 var(--room-lo); font-size: 15px; font-weight: 650; animation: land 420ms cubic-bezier(0.34, 1.5, 0.6, 1); }
 .readHint[data-note] { background: var(--near-tile); box-shadow: var(--near-tile-shadow); text-shadow: var(--ink-shadow); font-weight: 750; }
 .verdict { padding: 7px 15px 8px; border-radius: 13px; font-family: var(--font-display); font-size: 17px; font-weight: 800; text-shadow: var(--ink-shadow); animation: land 460ms cubic-bezier(0.34, 1.7, 0.6, 1) 200ms both; }
+.corner { position: absolute; left: 16px; top: 16px; rotate: -4deg; pointer-events: none; }
 .verdict[data-tone="good"] { background: var(--good-tile); box-shadow: var(--good-tile-shadow); }
 .verdict[data-tone="near"] { background: var(--near-tile); box-shadow: var(--near-tile-shadow); }
 .verdict[data-tone="bad"] { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); }
