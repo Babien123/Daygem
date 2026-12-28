@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 import { SoundToggle } from "@/components/platform/SoundToggle";
-import { GhostIcon } from "@/components/ui/Glyphs";
 import { Icon } from "@/components/ui/Icon";
 import type { Ghost } from "@/platform/league";
 import { fmt } from "@/platform/share";
@@ -68,6 +67,19 @@ export function PlayLoading({ title }: { title: string }) {
   );
 }
 
+/** The ghost you race, in the other side's colour. It floats, and leans in while it leads. */
+function Ghosty() {
+  return (
+    <svg viewBox="0 0 24 24" width={24} height={24} className={s.ghosty} aria-hidden>
+      <path d="M12 1.8a8 8 0 0 0-8 8v12l2.7-2.1 2.65 2.1L12 19.7l2.65 2.1 2.65-2.1 2.7 2.1v-12a8 8 0 0 0-8-8Z" />
+      <ellipse cx="9" cy="10" rx="2.1" ry="2.6" fill="#fff" />
+      <ellipse cx="15" cy="10" rx="2.1" ry="2.6" fill="#fff" />
+      <circle cx="8.4" cy="10.6" r="1.15" className={s.pupil} />
+      <circle cx="14.4" cy="10.6" r="1.15" className={s.pupil} />
+    </svg>
+  );
+}
+
 /** You vs the ghost, live: the ghost's score grows at the pace of their run. */
 export function GhostBar({ ghost, you, startedAt }: { ghost: Ghost; you: number; startedAt: number }) {
   const [now, setNow] = useState(() => performance.now());
@@ -80,20 +92,24 @@ export function GhostBar({ ghost, you, startedAt }: { ghost: Ghost; you: number;
   const lead = you - g;
   const max = Math.max(1, ghost.score, you);
   return (
-    <div className={s.ghost} data-testid="ghost-bar" data-lead={lead >= 0 ? "you" : "ghost"}>
+    <div className={s.ghost} data-testid="ghost-bar" data-lead={lead === 0 ? "level" : lead > 0 ? "you" : "ghost"}>
       <div className={s.ghostRow}>
         <span className={s.ghostYou}>
           You <b className="num">{fmt(you)}</b>
         </span>
         <span className={s.ghostLead}>{lead === 0 ? "Level" : lead > 0 ? `+${fmt(lead)} ahead` : `${fmt(-lead)} behind`}</span>
         <span className={s.ghostName}>
-          <GhostIcon size={14} /> {ghost.kind === "you" ? "Your run" : ghost.name} <b className="num">{fmt(g)}</b>
+          <Ghosty />
+          <span className={s.ghostWho}>{ghost.kind === "you" ? "Your run" : ghost.name}</span> <b className="num">{fmt(g)}</b>
         </span>
       </div>
-      <div className={s.ghostTrack} aria-hidden>
-        <span className={s.ghostFillYou} style={{ transform: `scaleX(${you / max})` }} />
-        <span className={s.ghostFill} style={{ transform: `scaleX(${g / max})` }} />
-        <span className={s.ghostTarget} style={{ left: `${(ghost.score / max) * 100}%` }} />
+      <div className={s.ghostTrack} style={{ ["--goal" as string]: `${(ghost.score / max) * 100}%` }} aria-hidden>
+        <span className={s.lane}>
+          <span className={s.ghostFillYou} style={{ transform: `translateX(${(you / max - 1) * 100}%)` }} />
+        </span>
+        <span className={s.lane}>
+          <span className={s.ghostFill} style={{ transform: `translateX(${(g / max - 1) * 100}%)` }} />
+        </span>
       </div>
     </div>
   );
