@@ -71,7 +71,7 @@ export function GameBoard({ gameId, puzzle, variant = "", compact = false, onDat
       <div className={s.controls}>
         <RangeTabs value={picked ?? (data && data !== "loading" ? (data.range ?? "day") : null)} onChange={setPicked} busy={!!stale} />
       </div>
-      <div className={s.boardBody} data-stale={stale || undefined}>
+      <div className={s.boardBody} data-empty={(goal && data && data !== "loading" && data.top.length === 0) || undefined} data-stale={stale || undefined}>
         {body}
       </div>
     </section>
