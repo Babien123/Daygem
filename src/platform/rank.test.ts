@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { effectLine, type RunEffect, betterThanPercent, bucketOf, friendMarks, friendsLine, gapAbove, needleAt, ordinal, ordinalSuffix, placementText, topPercent } from "./rank";
+import { effectLine, type RunEffect, betterThanPercent, bucketOf, friendMarks, friendsLine, gapAbove, needleAt, nextPlaceLine, ordinal, ordinalSuffix, placementText, topPercent } from "./rank";
 
 describe("ordinal", () => {
   it("uses the right English ending", () => {
@@ -134,6 +134,17 @@ describe("curve helpers", () => {
     expect(gapAbove(near, 840)).toEqual({ points: 5, rank: 11 });
     expect(gapAbove([{ rank: 1, name: "You", score: 900, you: true }], 900)).toBeNull();
     expect(gapAbove(undefined, 1)).toBeNull();
+  });
+  it("Play again names the next place only when it is within reach", () => {
+    const board = (above: number, mine: number) => ({ kind: "today" as const, rank: 3, players: 3, score: mine, near: [{ rank: 2, name: "A", score: above }, { rank: 3, name: "You", score: mine, you: true as const }] });
+    expect(nextPlaceLine(board(1086, 1020), 1020)).toBe("66 points to 2nd place");
+    expect(nextPlaceLine(board(1021, 1020), 1020)).toBe("1 point to 2nd place");
+    // The place belongs to your best score, not to a worse run after it.
+    expect(nextPlaceLine(board(1086, 1020), 300)).toBe("66 points to 2nd place");
+    expect(nextPlaceLine(board(1951, 1020), 1020)).toBeNull();
+    expect(nextPlaceLine(board(100, 0), 0)).toBeNull();
+    expect(nextPlaceLine({ kind: "runs", rank: 2, runs: 5 }, 900)).toBeNull();
+    expect(nextPlaceLine(null, 900)).toBeNull();
   });
 });
 

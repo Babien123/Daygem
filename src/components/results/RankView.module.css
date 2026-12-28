@@ -29,8 +29,14 @@
   display: inline-block;
   padding: 0 0.06em 0.08em;
 }
-/* Only gold and the sheen are painted through the letters. Plain white stays real text, because phone
-   browsers that force dark pages darken a painted background and made the place unreadable. */
+/* Only gold and the sheen are painted through the letters; plain white stays real text. The paint is a
+   tiny picture, not a CSS gradient: phone browsers that force dark pages turn light gradients nearly
+   black, which made the place unreadable, but they leave pictures alone. */
+.rank {
+  /* #fff6d8 for the top quarter, then down to #f0c866. */
+  --gold-paint: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAABACAIAAACoZqHdAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAA80lEQVQ4je3QWUdEAQBH8fNpE4kkEokkRiSRSCKRSGJEEolETVPT1DTNbWra9/Xu+73TF/i/9xK/t/N2aPuGxH8w/mZJQ6Lt1SVytyaRO1WJ3K5IZFZZIjNLEtnPnkT6vSuRfu1IpJ/bEsnHlkTyvimRvG1IxK/rEvHLmkT8XJSIn1YloscViehhWSK6X5II7xYlwtsFifBmXiK4npMIWrMSwdWMhH85LeE3pyT85qSEdzEh4RnjEl5jTMI9L0i49VEJ92xEwqkNSzinQxLOyaCEUx2QsI/7JexKn4R91CthHfZIWOVuCeugS8IsdUqY+x3SL7H7Fly6JWJOAAAAAElFTkSuQmCC");
+  --white-paint: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAD0lEQVQImWP4jwMwDC0JALoev0GybL49AAAAAElFTkSuQmCC");
+}
 .rank[data-tier="gold"] .headline > span:first-child,
 .rank[data-shimmer] .headline > span:first-child {
   -webkit-background-clip: text;
@@ -39,7 +45,7 @@
 }
 .rank[data-go] .headline { opacity: 1; transform: none; }
 .rank[data-kind="runs"] .headline, .rank[data-kind="ghost"] .headline, .rank[data-kind="streak"] .headline { font-size: clamp(40px, 11.6vw, 68px); }
-.rank[data-tier="gold"] .headline > span:first-child { background-image: linear-gradient(180deg, #fff6d8 25%, #f0c866 100%); }
+.rank[data-tier="gold"] .headline > span:first-child { background-image: var(--gold-paint); background-size: 100% 100%; }
 /* Landing: one ring of light around the number. */
 .ring {
   position: absolute;
@@ -58,13 +64,13 @@
 @keyframes ring { from { opacity: 0.8; transform: scale(0.72); } to { opacity: 0; transform: scale(1.12); } }
 /* Top places and personal bests: a single slow sheen across the number. No confetti. */
 .rank[data-shimmer] .headline > span:first-child {
-  background-image: linear-gradient(100deg, transparent 40%, rgba(255, 244, 205, 0.95) 50%, transparent 60%), linear-gradient(180deg, #fff6d8 25%, #f0c866 100%);
+  background-image: linear-gradient(100deg, transparent 40%, rgba(255, 244, 205, 0.95) 50%, transparent 60%), var(--gold-paint);
   background-size: 250% 100%, 100% 100%;
   background-position: 120% 0, 0 0;
   animation: sheen 1400ms var(--ease) 120ms both;
 }
 .rank[data-shimmer]:not([data-tier="gold"]) .headline > span:first-child {
-  background-image: linear-gradient(100deg, transparent 40%, rgba(255, 236, 170, 0.95) 50%, transparent 60%), linear-gradient(180deg, #ffffff 30%, #ffffff 100%);
+  background-image: linear-gradient(100deg, transparent 40%, rgba(255, 236, 170, 0.95) 50%, transparent 60%), var(--white-paint);
 }
 @keyframes sheen { from { background-position: 120% 0, 0 0; } to { background-position: -40% 0, 0 0; } }
 
