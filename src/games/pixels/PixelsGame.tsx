@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { paint as inHue } from "@/components/play/palette";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
-import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, usePuzzleRun } from "@/games/kit/logic-kit";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, usePuzzleRun, useSteady } from "@/games/kit/logic-kit";
 import { formatTime, type PuzzleScore, scoreParts } from "@/games/kit/logic-score";
 import { PointsLine } from "@/games/kit/PointsLine";
 import k from "@/games/kit/Stage.module.css";
@@ -43,6 +43,7 @@ function Board({ p, round, rounds, total, wins, result, last, onDone, onNext }: 
   const [flash, setFlash] = useState<{ cells: Set<number>; k: number } | null>(null);
   const [gaveUp, setGaveUp] = useState(false);
   const done = !!result;
+  const under = useSteady(done);
   const elapsed = useElapsed();
   const canGiveUp = useAfter(75_000);
   const marksRef = useRef(marks);
@@ -278,7 +279,7 @@ function Board({ p, round, rounds, total, wins, result, last, onDone, onNext }: 
             {tone && <SolveBurst tone={tone} word={word} />}
           </div>
         </div>
-        <div className={lk.side}>
+        <div className={lk.side} ref={under}>
           <div className={lk.facts}>
             <span className={lk.fact} data-good={(done && result.solved) || undefined}>
               <span className={lk.bar} style={inHue("pink")} aria-hidden>

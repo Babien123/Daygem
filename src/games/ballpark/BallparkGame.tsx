@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Compare, Setter, type Tone, tierOf } from "@/games/kit/estimation-kit";
 import ui from "@/games/kit/EstimationUi.module.css";
 import { GameHud, scrollGameIntoView, focusNoScroll } from "@/games/kit/GameHud";
@@ -59,7 +59,7 @@ export function BallparkGame({ seed, onFinish }: GameViewProps) {
     setPhase("reveal");
   }, [round]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     vRef.current = START;
     touchedRef.current = false;

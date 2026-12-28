@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { ComboMeter, Spark } from "@/games/kit/Juice";
 import m from "@/games/kit/MapBoard.module.css";
@@ -42,7 +42,7 @@ export function LocalTimeGame({ seed, onFinish }: GameViewProps) {
     [phase, r],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     askedAt.current = performance.now();
     setPhase("ask");

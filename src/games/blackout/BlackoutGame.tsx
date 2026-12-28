@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { logicKit as lk, SolveBurst } from "@/games/kit/logic-kit";
+import { logicKit as lk, SolveBurst, useSteady } from "@/games/kit/logic-kit";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
@@ -35,6 +35,7 @@ export function BlackoutGame({ seed, difficulty = "normal", onFinish }: GameView
   const state = history[history.length - 1]!;
   const res = results[index];
   const done = !!res;
+  const side = useSteady(done);
   const gaveUp = done && !res.solved;
   const shownSolution = useMemo(() => (gaveUp ? new Set(solution(N, state)) : null), [gaveUp, state, N]);
 
@@ -183,7 +184,7 @@ export function BlackoutGame({ seed, difficulty = "normal", onFinish }: GameView
             {res?.solved && <SolveBurst word="Lights out" tone={res.moves <= res.par && !res.hints ? "perfect" : "good"} />}
           </div>
         </div>
-        <div className={lk.side}>
+        <div className={lk.side} ref={side}>
           <div className={lk.facts}>
             <span className={lk.fact}>
               <span className={lk.pips} aria-hidden>

@@ -88,7 +88,7 @@
 .pop { transform-box: fill-box; transform-origin: center; animation: pop 4200ms calc(var(--k) * 380ms) cubic-bezier(0.34, 1.5, 0.6, 1) infinite both; }
 @keyframes pop { 0%, 4% { transform: translateY(-40px); opacity: 0; } 12%, 86% { transform: none; opacity: 1; } 92%, 100% { transform: none; opacity: 0; } }
 .hint { fill: none; stroke: #8dffd2; stroke-width: 9; stroke-dasharray: 18 15; stroke-linecap: round; animation: hint 1200ms linear infinite; }
-@keyframes hint { to { stroke-dashoffset: -33; } }
+@keyframes hint { from { stroke-dashoffset: 33; } to { stroke-dashoffset: 0; } }
 :global(html[data-still]) .tip * { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .hex .tile, .road, .finish > path, .mark, .tip * { animation: none !important; }

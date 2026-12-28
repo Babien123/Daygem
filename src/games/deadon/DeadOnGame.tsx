@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Ball, Shades } from "@/games/kit/estimation-art";
 import { Aside } from "@/games/kit/estimation-kit";
 import type { Tier } from "@/games/kit/estimationScore";
@@ -54,7 +54,7 @@ export function DeadOnGame({ seed, onFinish }: GameViewProps) {
     setPhase(p);
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!gameStart.current) gameStart.current = performance.now();
     setPh("ready");
     setElapsed(0);

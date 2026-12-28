@@ -101,6 +101,10 @@
   .options { gap: 14px; }
   .options[data-n="4"] { --across: 2; }
   .options:is([data-n="5"], [data-n="6"]):not([data-count]) { --across: 3; gap: 14px; }
+  /* Five: three over two, with the lower pair in the middle. */
+  .options[data-n="5"]:not([data-count]) { --across: 6; }
+  .options[data-n="5"]:not([data-count]) > * { grid-column: span 2; }
+  .options[data-n="5"]:not([data-count]) > :nth-child(4) { grid-column: 2 / span 2; }
   .option.option { height: clamp(96px, 17dvh, 128px); border-radius: 24px; }
   .chip { width: clamp(56px, 9.6dvh, 78px); }
   .optLabel { font-size: 16px; }

@@ -23,7 +23,7 @@
 /* The path you should have taken: a gold edge round it, also where you had it right, and light that runs along it. */
 .neon[data-tone="answer"] .glow { stroke: #ffc22e; stroke-width: 7.4; opacity: 1; }
 .neon[data-tone="answer"] .core { stroke-dasharray: 0.16 0.34; animation: run 900ms linear infinite; }
-@keyframes run { to { stroke-dashoffset: -1; } }
+@keyframes run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .shown { transition: opacity 400ms var(--ease-out); }
 .shown[data-fade] { opacity: 0; }
 .band { stroke: #ff8fd0; stroke-width: 3; stroke-linecap: round; opacity: 0.55; }

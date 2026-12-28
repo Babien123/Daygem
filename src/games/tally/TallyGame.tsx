@@ -180,7 +180,7 @@ export function TallyGame({ seed, onFinish }: GameViewProps) {
               <p className={s.yours} data-right={res.right || undefined}>
                 {res.right ? "Spot on" : res.given === null ? "No answer" : `You said ${res.given}`}
               </p>
-              <div className={s.trail}>
+              <div className={s.trail} style={{ ["--rows" as string]: trail.length }}>
                 {trail.map((v, i) => {
                   const op = i > 0 ? c.ops[i - 1]! : null;
                   const last = i === trail.length - 1;

@@ -70,12 +70,17 @@
 .tile[data-state="wrong"] { z-index: 2; }
 .tile[data-state="wrong"] .arc { animation: shake 440ms var(--ease-out) 200ms; }
 .tile[data-state="wrong"] .front { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow), 0 0 0 4px rgb(var(--bad-t)); }
-.tile[data-state="wrong"] .emblem path { stroke: #fff; opacity: 0.9; d: path("M16 16 L44 44 M44 16 L16 44"); stroke-width: 7; stroke-linecap: round; }
 @keyframes shake { 20% { transform: translateX(-7%) rotate(-3deg); } 45% { transform: translateX(6%) rotate(2deg); } 70% { transform: translateX(-3%); } }
 
 /* What the round gave, under the table: on a computer in one line, so that the cards get the height. */
 .game > :last-child { --line: 54px; display: flex; flex-direction: column; }
-@media (min-width: 900px) { .game > :last-child { --between: 44px; flex-direction: row; justify-content: center; min-height: 58px; } }
+/* Two halves that meet in the middle: the streak stays put however long the words beside it are. */
+@media (min-width: 900px) {
+  .game > :last-child { display: grid; grid-template-columns: 1fr 1fr; column-gap: 44px; align-items: center; min-height: 58px; }
+  .game > :last-child > :first-child { justify-self: end; }
+  .game > :last-child > :last-child { justify-self: start; }
+  .game > :last-child p { max-width: none; }
+}
 @media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } }
 :global(html[data-still]) .glint { animation: none; }
 @media (prefers-reduced-motion: reduce) { .tile, .tile[data-dir] .arc, .tile[data-state] .arc, .gem, .row[data-phase="show"] .gem, .glint { animation: none; } .tile[data-dir] .arc::before, .tile[data-dir] .arc::after { display: none; } }

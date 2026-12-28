@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Beside } from "@/games/headcount/beside";
 import { GameHud } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
@@ -76,7 +76,7 @@ export function SleightGame({ seed, onFinish }: GameViewProps) {
   );
 
   // Round timeline: show → cover → shuffle (step by step) → pick → (timeout) reveal.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     const slots = Array.from({ length: round.tiles }, (_, i) => i);
     setSlotOf(slots);
@@ -204,7 +204,7 @@ export function SleightGame({ seed, onFinish }: GameViewProps) {
                 <span key={move ? `m${stepNo}` : "still"} className={s.arc} style={move && path(...move)}>
                   <span className={s.flip} data-up={faceUp}>
                     <span className={s.front} data-gem={hasGem || undefined}>
-                      {hasGem ? <Gem /> : <Diamond hollow />}
+                      {hasGem ? <Gem /> : state === "wrong" ? <Cross /> : <Diamond hollow />}
                     </span>
                     <span className={s.back}>
                       <Diamond />
@@ -254,6 +254,13 @@ function Diamond({ hollow }: { hollow?: boolean }) {
     </svg>
   );
 }
+
+/** On the card you took, when the gem was somewhere else. */
+const Cross = () => (
+  <svg viewBox="0 0 60 60" className={`${s.emblem} ${toys.keeps}`} aria-hidden>
+    <path d="M16 16 L44 44 M44 16 L16 44" stroke="#fff" strokeWidth="7" strokeLinecap="round" opacity="0.9" />
+  </svg>
+);
 
 /** The gem from the cover. */
 function Gem() {

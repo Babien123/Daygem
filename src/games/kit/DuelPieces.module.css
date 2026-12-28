@@ -7,7 +7,8 @@
 .glint { fill: #fff; opacity: 0.88; }
 .gleam { fill: none; stroke: rgb(var(--t)); stroke-width: 2.4; stroke-linecap: round; opacity: 0.85; }
 .shade { fill: var(--room-lo); opacity: 0.5; }
-.pawn { display: block; width: 100%; height: 100%; overflow: visible; }
+/* :where so a game's own size always wins: a build may load this file after the game's. */
+:where(.pawn) { display: block; width: 100%; height: 100%; overflow: visible; }
 
 .disc {
   --a: var(--you-a); --b: var(--you-b); --lo: var(--you-lo); --t: var(--you-t);

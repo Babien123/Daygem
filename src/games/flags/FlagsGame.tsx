@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnswerMap } from "@/games/kit/AnswerMap";
 import { GameHud } from "@/games/kit/GameHud";
 import { ComboMeter, Spark } from "@/games/kit/Juice";
@@ -45,7 +45,7 @@ export function FlagsGame({ seed, theme, onFinish }: GameViewProps) {
   const pickRef = useRef(pick);
   pickRef.current = pick;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     shownAt.current = performance.now();
     setPhase("ask");
