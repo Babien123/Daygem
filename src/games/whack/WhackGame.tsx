@@ -1,28 +1,32 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import a from "@/games/kit/ArcadeField.module.css";
 import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
-import { ComboChip, FloatText, Lives, Sparks } from "@/games/kit/ReactionFx";
-import { GemArt } from "@/games/kit/reaction-gems";
+import { ComboChip, FloatText } from "@/games/kit/ReactionFx";
 import { compactRounds } from "@/games/kit/reaction-kit";
 import { comboMultiplier, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
+import { Bomb, Gem, cutOf, lightOf } from "./Art";
 import { createPops, DURATION_MS, HOLES, type Kind, LIVES, type Pop, scoreWhack, type Whack } from "./logic";
+import { layOut } from "./slab";
 import s from "./Whack.module.css";
 
 const KEYS = ["q", "w", "e", "a", "s", "d", "z", "x", "c"];
 const PAD = ["7", "8", "9", "4", "5", "6", "1", "2", "3"];
-const SPARK: Record<Kind, string> = { gem: "#3ee6a8", gold: "#ffd34d", bomb: "#ff5a3c" };
+/** Wider than this and the holes lie too far apart; taller and it stops looking like a board. */
+const WIDEST = 1.7;
+const TALLEST = 1.5;
 
 interface Fx {
   id: number;
   hole: number;
   kind: Kind | "miss";
+  color: string;
   text: string;
 }
-
-const center = (hole: number) => ({ x: ((hole % 3) + 0.5) * (100 / 3), y: (Math.floor(hole / 3) + 0.42) * (100 / 3) });
 
 export function WhackGame({ seed, onFinish }: GameViewProps) {
   const pops = useMemo(() => createPops(seed), [seed]);
@@ -36,13 +40,28 @@ export function WhackGame({ seed, onFinish }: GameViewProps) {
   const livesRef = useRef(LIVES);
   const [fx, setFx] = useState<Fx[]>([]);
   const fxId = useRef(0);
-  const [shake, setShake] = useState(0);
   const [over, setOver] = useState<null | "time" | "lives">(null);
   const overRef = useRef(false);
   const start = useRef(0);
   const finished = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
+  const roomRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
+
+  // The slab takes the space there is, on any screen.
+  const [size, setSize] = useState({ w: 340, h: 460 });
+  useLayoutEffect(() => {
+    const room = roomRef.current!;
+    const measure = () => {
+      const { width, height } = room.getBoundingClientRect();
+      if (width && height) setSize({ w: Math.round(Math.min(width, height * WIDEST)), h: Math.round(Math.min(height, width * TALLEST)) });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(room);
+    return () => ro.disconnect();
+  }, []);
+  const slab = useMemo(() => layOut(size.w, size.h), [size]);
 
   const record = useCallback((w: Whack) => {
     resultsRef.current = [...resultsRef.current, w];
@@ -81,7 +100,7 @@ export function WhackGame({ seed, onFinish }: GameViewProps) {
           if (p.kind !== "bomb") {
             streak.current = 0;
             record(scoreWhack(p.kind, "miss", null, 0));
-            addFx({ hole: h, kind: "miss", text: "missed" });
+            addFx({ hole: h, kind: "miss", color: "", text: "missed" });
           }
         }
       }
@@ -125,13 +144,12 @@ export function WhackGame({ seed, onFinish }: GameViewProps) {
         record(scoreWhack("bomb", "hit", null, 0));
         livesRef.current -= 1;
         setLives(livesRef.current);
-        setShake((n) => n + 1);
         if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-          gridRef.current?.animate(
-            [{ transform: "translate(0,0)" }, { transform: "translate(-9px,4px)" }, { transform: "translate(8px,-5px)" }, { transform: "translate(-5px,2px)" }, { transform: "translate(0,0)" }],
-            { duration: 360, easing: "ease-out" },
+          boardRef.current?.animate(
+            [{ transform: "translate(0,0)" }, { transform: "translate(-11px,6px) rotate(-0.8deg)" }, { transform: "translate(10px,-7px) rotate(0.7deg)" }, { transform: "translate(-6px,3px)" }, { transform: "translate(0,0)" }],
+            { duration: 380, easing: "ease-out" },
           );
-        addFx({ hole: h, kind: "bomb", text: "BOOM" });
+        addFx({ hole: h, kind: "bomb", color: "#ff7a2e", text: "BOOM" });
         sfx.thud();
         if (livesRef.current <= 0) end("lives");
         return;
@@ -139,7 +157,7 @@ export function WhackGame({ seed, onFinish }: GameViewProps) {
       const w = scoreWhack(p.kind, "hit", performance.now() - (shownAt.current[p.index] ?? 0), streak.current);
       streak.current += 1;
       record(w);
-      addFx({ hole: h, kind: p.kind, text: `+${w.points}` });
+      addFx({ hole: h, kind: p.kind, color: lightOf(cutOf(p.kind, p.index)), text: `+${w.points}` });
       if (p.kind === "gold") sfx.coin();
       else sfx.hit(Math.min(5, streak.current - 1));
     },
@@ -167,66 +185,121 @@ export function WhackGame({ seed, onFinish }: GameViewProps) {
       <GameHud
         round={hits}
         label="Gems"
-        prompt={<ComboChip streak={st} multiplier={comboMultiplier(st)} />}
+        prompt={st > 1 ? <ComboChip streak={st} multiplier={comboMultiplier(st)} /> : "Tap the gems, never the bombs"}
         score={sumPoints(results)}
         timer={over ? null : { key: "whack", ms: DURATION_MS, tone: "accent" }}
+        lives={{ left: lives, total: LIVES }}
       />
-      <div className={s.status}>
-        <Lives left={lives} total={LIVES} />
-        <span className={s.legend}>
-          <span className={s.legendGem}>Tap gems</span>
-          <span className={s.legendBomb}>Never bombs</span>
-        </span>
-      </div>
-      <div className={s.board} data-testid="whack-board" data-over={over ?? undefined}>
-        <div className={s.grid} ref={gridRef}>
-          {up.map((p, h) => (
-            <button
-              key={h}
-              type="button"
-              className={s.slot}
-              data-hole={h}
-              data-kind={p?.kind ?? "empty"}
-              aria-label={`Hole ${h + 1}`}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                whack(h);
-              }}
-              disabled={!!over}
-            >
-              <span className={s.mouth} />
-              <span className={s.clip}>
-                {p && (
-                  <span key={p.index} className={s.item} data-kind={p.kind} style={{ animationDuration: `${p.lifeMs}ms` }}>
-                    <GemArt kind={p.kind} />
-                  </span>
-                )}
-              </span>
-              <span className={s.lip} />
-              <span className={s.key}>{KEYS[h]!.toUpperCase()}</span>
-            </button>
-          ))}
+      <div className={s.room} ref={roomRef}>
+        <div className={s.board} ref={boardRef} data-testid="whack-board" data-over={over ?? undefined} style={{ width: size.w, height: size.h }}>
+          <svg className={s.slab} width={size.w} height={size.h} viewBox={`0 0 ${size.w} ${size.h}`} aria-hidden>
+            <defs>
+              <linearGradient id="whack-face" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#1fae78" />
+                <stop offset="0.45" stopColor="#38d690" />
+                <stop offset="1" stopColor="#0f9a63" />
+              </linearGradient>
+              <linearGradient id="whack-front" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#0c7f55" />
+                <stop offset="1" stopColor="#045036" />
+              </linearGradient>
+              <linearGradient id="whack-pit" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#034a35" />
+                <stop offset="1" stopColor="#0a7a55" />
+              </linearGradient>
+              <radialGradient id="whack-lamp" cx="0.5" cy="0.36" r="0.56">
+                <stop offset="0" stopColor="#c8ffd2" stopOpacity="0.75" />
+                <stop offset="1" stopColor="#c8ffd2" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <path d={slab.front} fill="url(#whack-front)" />
+            <path d={slab.face} fill="url(#whack-face)" />
+            <path d={slab.stripes} fill="#c8ffd2" opacity="0.13" />
+            <path d={slab.face} fill="url(#whack-lamp)" />
+            <path d={slab.rim} fill="none" stroke="#eaffd9" strokeWidth="2.6" strokeLinecap="round" />
+            <path d={`M4,${slab.near - 1} H${size.w - 4}`} stroke="#8df5c0" strokeWidth="2.6" strokeLinecap="round" />
+            {slab.holes.map((o, i) => (
+              <g key={i}>
+                <ellipse cx={o.x} cy={o.y + 3} rx={o.rx + 4} ry={o.ry + 3.6} fill="#b8ffc4" opacity="0.72" />
+                <ellipse cx={o.x} cy={o.y} rx={o.rx + 1} ry={o.ry + 1} fill="#035238" />
+                <ellipse cx={o.x} cy={o.y + o.ry * 0.16} rx={o.rx * 0.95} ry={o.ry * 0.86} fill="url(#whack-pit)" />
+              </g>
+            ))}
+            <path className={s.heat} data-on={st >= 5 || undefined} d={slab.face} fill="none" stroke="#ffcb3a" strokeWidth="5" strokeLinejoin="round" />
+          </svg>
+          {up.map((p, h) => {
+            const o = slab.holes[h]!;
+            const at = { "--x": `${o.x - o.cell.left}px`, "--y": `${o.y - o.cell.top}px`, "--rx": `${o.rx}px`, "--ry": `${o.ry}px`, ...o.cell };
+            return (
+              <button
+                key={h}
+                type="button"
+                className={s.hole}
+                style={at as CSSProperties}
+                data-hole={h}
+                data-kind={p?.kind ?? "empty"}
+                aria-label={`Hole ${h + 1}`}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  whack(h);
+                }}
+                disabled={!!over}
+              >
+                <span className={s.pool} />
+                <span className={s.clip}>
+                  {p && (
+                    <span key={p.index} className={s.item} data-kind={p.kind} style={{ animationDuration: `${p.lifeMs}ms`, "--light": p.kind === "bomb" ? "#ff4b3a" : lightOf(cutOf(p.kind, p.index)) } as CSSProperties}>
+                      {p.kind === "bomb" ? <Bomb spark={s.fuse} /> : <Gem cut={cutOf(p.kind, p.index)} />}
+                    </span>
+                  )}
+                </span>
+                <span className={`${k.keycap} ${s.key}`}>{KEYS[h]!.toUpperCase()}</span>
+              </button>
+            );
+          })}
+          {fx.map((f) => {
+            const o = slab.holes[f.hole]!;
+            return (
+              <div key={f.id} className={s.fx} data-kind={f.kind} style={{ "--x": `${o.x}px`, "--y": `${o.y}px`, "--rx": `${o.rx}px`, "--ry": `${o.ry}px`, "--c": f.color } as CSSProperties} aria-hidden>
+                {f.kind !== "miss" && <Burst kind={f.kind} id={f.id} />}
+                <FloatText x={(o.x / size.w) * 100} y={((o.y - o.rx * 1.5) / size.h) * 100} text={f.text} tone={f.kind === "gold" ? "gold" : f.kind === "gem" ? "good" : "bad"} />
+              </div>
+            );
+          })}
+          {over && (
+            <div className={a.banner}>
+              <b>{over === "time" ? "Time!" : "Out of lives"}</b>
+              <small>
+                {hits} gems · {results.filter((r) => r.outcome === "bomb").length} bombs
+              </small>
+            </div>
+          )}
         </div>
-        {fx.map((f) => {
-          const c = center(f.hole);
-          return (
-            <Fragment key={f.id}>
-              {f.kind !== "miss" && <Sparks x={c.x} y={c.y} color={SPARK[f.kind]} count={f.kind === "gem" ? 10 : 16} spread={f.kind === "gem" ? 54 : 80} />}
-              <FloatText x={c.x} y={c.y - 8} text={f.text} tone={f.kind === "gold" ? "gold" : f.kind === "gem" ? "good" : "bad"} />
-            </Fragment>
-          );
-        })}
-        {shake > 0 && <span key={`flash${shake}`} className={s.flash} aria-hidden />}
-        {over && (
-          <div className={s.banner}>
-            {over === "time" ? "Time!" : "Out of lives"}
-            <small>
-              {hits} gems · {results.filter((r) => r.outcome === "bomb").length} bombs
-            </small>
-          </div>
-        )}
       </div>
-      <p className={s.hint}>Gold gems vanish fastest. On a keyboard: Q W E / A S D / Z X C.</p>
+      <p className={`${k.hint} ${s.hint}`}>Gold gems vanish fastest. On a keyboard: Q W E / A S D / Z X C.</p>
     </div>
+  );
+}
+
+/** A gem goes to pieces that fly up and drop back on the grass; a bomb goes up in smoke. Both send a ring over the ground. */
+function Burst({ kind, id }: { kind: Kind; id: number }) {
+  const n = kind === "gem" ? 9 : 14;
+  return (
+    <>
+      <span className={s.ring} />
+      {kind === "bomb" ? <span className={s.blast} /> : <span className={s.flash} />}
+      {kind === "gold" && <span className={s.rays} />}
+      {Array.from({ length: n }, (_, i) => {
+        // The same bomb never goes off the same way twice, but every piece stays put while it flies.
+        const r = ((id * 37 + i * 61) % 100) / 100;
+        const side = (i / (n - 1)) * 2 - 1;
+        const piece = { "--dx": `${(side * (0.9 + r * 0.9)).toFixed(2)}`, "--up": `${(0.8 + ((r * 7) % 1) * 1.1 - Math.abs(side) * 0.35).toFixed(2)}`, "--turn": `${(side < 0 ? -1 : 1) * (200 + r * 420)}deg`, "--s": `${(0.7 + ((r * 3) % 1) * 0.7).toFixed(2)}` };
+        return (
+          <span key={i} className={s.piece} data-round={kind === "bomb" || undefined} data-lit={i % 3 === 0 || undefined} style={piece as CSSProperties}>
+            <i />
+          </span>
+        );
+      })}
+    </>
   );
 }

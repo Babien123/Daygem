@@ -2,9 +2,9 @@ import { INKS, SHAPES, type Sym } from "./logic";
 
 const DARK = ["#9e231b", "#0f5f99", "#a07a00", "#16854a"];
 
-/** One symbol: a bold shape in one of four far-apart colours, with a dark outline so it holds on any screen. */
-export function SymbolArt({ sym, size = "100%" }: { sym: Sym; size?: string }) {
-  const fill = INKS[sym.ink];
+/** One symbol: a bold shape in one of four far-apart colours, with a dark outline so it holds on any screen. `paint` may be a gradient of its ink. */
+export function SymbolArt({ sym, size = "100%", paint }: { sym: Sym; size?: string; paint?: string }) {
+  const fill = paint ?? INKS[sym.ink];
   const p = { fill, stroke: DARK[sym.ink], strokeWidth: 4, strokeLinejoin: "round" as const };
   const shape = SHAPES[sym.shape];
   return (
