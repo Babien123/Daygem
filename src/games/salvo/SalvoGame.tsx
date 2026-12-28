@@ -1,25 +1,38 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { paint } from "@/components/play/palette";
+import { DuelBanner, DuelFooter, DuelPrompt, DuelTally, DuelToast, duelStyles as d, useAiTurn, useDuelEndSound } from "@/games/kit/Duel";
+import type { Who } from "@/games/kit/DuelPieces";
 import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips";
 import { GameHud } from "@/games/kit/GameHud";
-import { DuelBanner, DuelFooter, DuelPrompt, DuelTally, DuelToast, duelStyles as d, useAiTurn, useDuelEndSound } from "@/games/kit/Duel";
+import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
+import { Hit, Hull, Miss, Ship as Boat, Waves } from "./Fleet";
 import { allSunk, createSetup, FLEET_CELLS, haloOf, isSunk, N, scoreGame, type Ship, shipAt, xy } from "./logic";
 import { SALVO_TIPS } from "./tips";
-import { sfx } from "@/platform/sfx";
 import s from "./Salvo.module.css";
 
-function ShipShape({ ship, kind }: { ship: Ship; kind: "enemy" | "mine" }) {
+/** The shell is in the air this long; the blast in the CSS starts when it comes down. */
+const FLIGHT_MS = 280;
+
+/** A ship where it lies, over the squares it covers. */
+function Afloat({ ship, side }: { ship: Ship; side: Who }) {
   const [x, y] = xy(Math.min(...ship.cells));
   return (
-    <span
-      className={s.ship}
-      data-kind={kind}
-      style={{ gridColumn: `${x + 1} / span ${ship.vertical ? 1 : ship.size}`, gridRow: `${y + 1} / span ${ship.vertical ? ship.size : 1}` }}
-    />
+    <span className={s.ship} data-side={side} data-vertical={ship.vertical || undefined} style={{ gridColumn: `${x + 1} / span ${ship.vertical ? 1 : ship.size}`, gridRow: `${y + 1} / span ${ship.vertical ? ship.size : 1}` }}>
+      <svg viewBox={`0 0 ${ship.size * 40} 40`} aria-hidden>
+        <Hull size={ship.size} side={side} />
+      </svg>
+    </span>
   );
 }
+
+/** Which way the shell comes from: your guns stand below the board, the computer's above. */
+const flight = (i: number, side: Who) => {
+  const [x, y] = xy(i);
+  return { "--from-x": `${(3.5 - x) * 160}%`, "--from-y": `${side === "you" ? (9 - y) * 290 : (y + 2) * -170}%` } as CSSProperties;
+};
 
 export function SalvoGame({ seed, onFinish }: GameViewProps) {
   const [tips, setTips] = useFirstTime("salvo");
@@ -31,10 +44,15 @@ export function SalvoGame({ seed, onFinish }: GameViewProps) {
   const [lastAi, setLastAi] = useState<number | null>(null);
   const start = useRef(0);
   const finished = useRef(false);
+  const timers = useRef<number[]>([]);
 
   useEffect(() => {
     start.current = performance.now();
+    const t = timers.current;
+    return () => t.forEach((id) => window.clearTimeout(id));
   }, []);
+  /** What is heard and said when the shell comes down. */
+  const onImpact = (run: () => void) => timers.current.push(window.setTimeout(run, FLIGHT_MS));
 
   const shots = useMemo(() => new Set(mine), [mine]);
   const aiShots = useMemo(() => new Set(setup.aiPlan.slice(0, theirs)), [setup, theirs]);
@@ -54,12 +72,13 @@ export function SalvoGame({ seed, onFinish }: GameViewProps) {
     const ship = shipAt(setup.aiFleet, i);
     const next = new Set(shots).add(i);
     setMine((m) => [...m, i]);
-    if (ship) {
-      if (isSunk(ship, next)) {
-        sfx.solved();
-        setNote({ n: performance.now(), text: `${ship.name} sunk!` });
-      } else sfx.hit(2);
-    } else sfx.whoosh();
+    sfx.whoosh();
+    onImpact(() => {
+      if (!ship) return sfx.pop();
+      if (!isSunk(ship, next)) return sfx.hit(2);
+      sfx.solved();
+      setNote({ n: performance.now(), text: `${ship.name} sunk!` });
+    });
     if (!allSunk(setup.aiFleet, next)) setTurn("ai");
   };
 
@@ -68,15 +87,16 @@ export function SalvoGame({ seed, onFinish }: GameViewProps) {
     setTheirs((t) => t + 1);
     setLastAi(i);
     const ship = shipAt(setup.yourFleet, i);
-    if (ship) {
-      const next = new Set(setup.aiPlan.slice(0, theirs + 1));
+    const next = new Set(setup.aiPlan.slice(0, theirs + 1));
+    onImpact(() => {
+      if (!ship) return;
       sfx.thud();
       if (isSunk(ship, next)) setNote({ n: performance.now(), text: `Your ${ship.name.toLowerCase()} is sunk` });
-    }
+    });
     setTurn("you");
   }, [setup, theirs]);
 
-  useAiTurn(turn === "ai" && !over, aiFire, 650);
+  useAiTurn(turn === "ai" && !over, aiFire, 800);
 
   const finish = useCallback(() => {
     if (finished.current || !over) return;
@@ -87,66 +107,84 @@ export function SalvoGame({ seed, onFinish }: GameViewProps) {
   const aiHits = setup.aiPlan.slice(0, theirs).filter((i) => shipAt(setup.yourFleet, i)).length;
 
   return (
-    <div className={d.game}>
+    <div className={`${d.game} ${s.game}`}>
       {tips && <FirstTimeTips tips={SALVO_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={mine.length} label="Shots" prompt={<DuelPrompt over={over} result={outcome.result} turn={turn} text={over ? undefined : "Fire on the enemy waters"} />} score={over ? outcome.points : 0} timer={null} />
-      <DuelTally you={`${hits}/${FLEET_CELLS}`} ai={`${aiHits}/${FLEET_CELLS}`} youLabel="Your hits" aiLabel="Its hits" turn={over ? "over" : turn} bar={hits + aiHits ? hits / (hits + aiHits) : 0.5} />
-      <div className={s.roster} aria-label="Enemy fleet">
-        {setup.aiFleet.map((sh, k) => (
-          <span key={k} className={s.pill} data-sunk={isSunk(sh, shots) || undefined}>
-            {Array.from({ length: sh.size }, (_, j) => (
-              <i key={j} />
-            ))}
-          </span>
-        ))}
-      </div>
+      <GameHud round={mine.length} label="Shots" prompt={<DuelPrompt over={over} result={outcome.result} turn={turn} text={over ? undefined : "Fire on the enemy waters"} />} score={over ? outcome.points : 0} />
+      <DuelTally you={`${hits}/${FLEET_CELLS}`} ai={`${aiHits}/${FLEET_CELLS}`} youLabel="Your hits" aiLabel="Its hits" youMark={<span className={`${d.mark} ${d.markYou}`} />} aiMark={<span className={`${d.mark} ${d.markAi}`} />} turn={over ? "over" : turn} bar={hits + aiHits ? hits / (hits + aiHits) : 0.5} />
       <div className={d.boardWrap}>
-        <div className={s.sea} data-testid="salvo-board" data-turn={over ? "over" : turn}>
-          {Array.from({ length: N * N }, (_, i) => {
-            const shot = shots.has(i);
-            const ship = shipAt(setup.aiFleet, i);
-            const [x, y] = xy(i);
-            return (
-              <button
-                key={i}
-                type="button"
-                className={s.cell}
-                data-cell={i}
-                data-state={shot ? (ship ? "hit" : "miss") : clear.has(i) ? "clear" : undefined}
-                data-last={mine[mine.length - 1] === i || undefined}
-                disabled={shot || over || turn !== "you"}
-                onClick={() => fire(i)}
-                style={{ gridColumn: x + 1, gridRow: y + 1, "--w": `${((x + y) % 4) * 0.4}s` } as React.CSSProperties}
-                aria-label={shot ? (ship ? "Hit" : "Miss") : `${String.fromCharCode(65 + x)}${y + 1}`}
-              >
-                {shot && ship && <span className={s.flame} />}
-                {shot && !ship && <span className={s.splash} />}
-              </button>
-            );
-          })}
-          {setup.aiFleet.map((sh, k) => (isSunk(sh, shots) || (over && !youDone) ? <ShipShape key={k} ship={sh} kind="enemy" /> : null))}
+        <div className={s.board}>
+          <div className={s.sea} style={paint("ice")} data-testid="salvo-board" data-turn={over ? "over" : turn}>
+            <Waves n={N} />
+            {Array.from({ length: N * N }, (_, i) => {
+              const shot = shots.has(i);
+              const ship = shipAt(setup.aiFleet, i);
+              const last = mine[mine.length - 1] === i;
+              const [x, y] = xy(i);
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={s.cell}
+                  data-cell={i}
+                  data-col={x}
+                  data-row={y}
+                  data-state={shot ? (ship ? "hit" : "miss") : clear.has(i) ? "clear" : undefined}
+                  data-last={last || undefined}
+                  disabled={shot || over || turn !== "you"}
+                  onClick={() => fire(i)}
+                  style={{ gridColumn: x + 1, gridRow: y + 1 }}
+                  aria-label={shot ? (ship ? "Hit" : "Miss") : `${String.fromCharCode(65 + x)}${y + 1}`}
+                >
+                  {last && <span className={s.shell} style={flight(i, "you")} />}
+                  {shot && (ship ? <Hit fresh={last} /> : <Miss fresh={last} />)}
+                </button>
+              );
+            })}
+            {setup.aiFleet.map((sh, k) => (isSunk(sh, shots) || (over && !youDone) ? <Afloat key={k} ship={sh} side="ai" /> : null))}
+          </div>
         </div>
-        <DuelToast note={note} />
+        <div className={s.toast}>
+          <DuelToast note={note} />
+        </div>
         <DuelBanner result={over ? outcome.result : null} sub={over ? (youDone ? `${mine.length} shots against its ${setup.aiPlan.length}` : `It needed ${setup.aiPlan.length} shots`) : undefined} />
       </div>
-      <div className={s.homeRow}>
-        <div className={s.home} aria-label="Your fleet">
-          {Array.from({ length: N * N }, (_, i) => {
-            const shot = aiShots.has(i);
-            const ship = shipAt(setup.yourFleet, i);
-            return <span key={i} className={s.mini} style={{ gridColumn: (i % N) + 1, gridRow: Math.floor(i / N) + 1 }} data-state={shot ? (ship ? "hit" : "miss") : undefined} data-last={lastAi === i || undefined} />;
-          })}
-          {setup.yourFleet.map((sh, k) => (
-            <ShipShape key={k} ship={sh} kind="mine" />
-          ))}
+      <div className={`${d.extra} ${s.fleets}`} data-over={over || undefined}>
+        <div className={s.homeBox}>
+          <div className={s.home} style={paint("ice")} role="img" aria-label={`Your fleet: ${5 - sunkMine.length} of 5 afloat`}>
+            {Array.from({ length: N * N }, (_, i) => {
+              const shot = aiShots.has(i);
+              const last = lastAi === i;
+              return (
+                <span key={i} className={s.mini} style={{ gridColumn: (i % N) + 1, gridRow: Math.floor(i / N) + 1 }} data-last={last || undefined}>
+                  {last && <span className={s.shell} data-side="ai" style={flight(i, "ai")} />}
+                  {shot && (shipAt(setup.yourFleet, i) ? <Hit fresh={last} /> : <Miss fresh={last} />)}
+                </span>
+              );
+            })}
+            {setup.yourFleet.map((sh, k) => (
+              <Afloat key={k} ship={sh} side="you" />
+            ))}
+          </div>
         </div>
-        <div className={s.homeText}>
-          <span className="eyebrow">Your fleet</span>
-          <b>{5 - sunkMine.length} of 5 afloat</b>
-          <span>The computer fires back after every shot. It hunts at random until it hits.</span>
+        <div className={s.status}>
+          <p>
+            Your fleet <b>{5 - sunkMine.length} of 5</b>
+          </p>
+          <p>
+            Its fleet <b>{5 - sunkEnemy.length} of 5</b>
+          </p>
+          <span className={s.roster} role="img" aria-label="Enemy fleet">
+            {setup.aiFleet.map((sh, k) => (
+              <span key={k} className={s.boat} data-sunk={isSunk(sh, shots) || undefined}>
+                <Boat size={sh.size} side="ai" />
+              </span>
+            ))}
+          </span>
         </div>
       </div>
-      <DuelFooter over={over} onFinish={finish} hint="Ships never touch: clear water is marked for you." summary={outcome.result === "win" ? `660 + 25 × ${setup.aiPlan.length - mine.length} spare shots` : `25 per hit (${hits})`} />
+      <div className={s.foot} data-over={over || undefined}>
+        <DuelFooter over={over} onFinish={finish} hint="Ships never touch: clear water is marked for you." summary={outcome.result === "win" ? `660 + 25 × ${setup.aiPlan.length - mine.length} spare shots` : `25 per hit (${hits})`} />
+      </div>
       <div className={d.tipsRow}>
         <TipsLink onOpen={() => setTips(true)} />
       </div>

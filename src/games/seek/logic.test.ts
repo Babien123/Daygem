@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPuzzle, lineCells, match, SIZE, WORDS } from "./logic";
+import { createPuzzle, lineCells, match, places, SIZE, WORDS } from "./logic";
 import { THEMES } from "./themes";
 
 describe("seek", () => {
@@ -14,6 +14,12 @@ describe("seek", () => {
         expect(pl.cells.map((c) => p.grid[c]).join("")).toBe(pl.word);
         expect(lineCells(pl.cells[0]!, pl.cells[pl.cells.length - 1]!)).toEqual(pl.cells);
       }
+    }
+  });
+  it("every word can be read in one place only, or the right word would count as a miss", () => {
+    for (let s = 0; s < 1000; s++) {
+      const p = createPuzzle(`one${s}`);
+      for (const pl of p.placements) expect(places(p.grid, pl.word), `one${s}: ${pl.word}`).toBe(1);
     }
   });
   it("matches a selection either way round, once", () => {

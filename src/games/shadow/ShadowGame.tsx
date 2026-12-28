@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { type CSSProperties, useEffect, useMemo } from "react";
 import type { GameViewProps } from "@/platform/types";
+import { Beside, ObsResult } from "@/games/headcount/beside";
 import { GameHud } from "@/games/kit/GameHud";
-import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { Spark } from "@/games/kit/Juice";
 import { useObsRounds } from "@/games/kit/observation-rounds";
-import { ObsFooter, obsStyles as o } from "@/games/kit/observation-rounds-ui";
-import { Gadget } from "./Gadget";
+import k from "@/games/kit/Stage.module.css";
+import { Bricks, Gadget, Shade } from "./Gadget";
 import { CHANGE_TEXT, createPuzzles, ROUNDS } from "./logic";
 import s from "./Shadow.module.css";
 
@@ -16,7 +17,7 @@ export function ShadowGame({ seed, onFinish }: GameViewProps) {
   const pz = puzzles[flow.index]!;
   const reveal = flow.phase === "reveal";
   const last = flow.last;
-  // One shared frame for the gadget and its shadows, fitted to all of them, so they fill their cards.
+  // One shared frame for the gadget and its shadows, fitted to all of them, so they fill their walls.
   const box = useMemo(() => {
     const all = [pz.gadget, ...pz.options.map((op) => op.parts)].flat();
     const x0 = Math.min(...all.map((p) => p.x - p.w / 2));
@@ -27,7 +28,7 @@ export function ShadowGame({ seed, onFinish }: GameViewProps) {
     const cx = (x0 + x1) / 2;
     const cy = (y0 + y1) / 2;
     const r = (v: number) => Math.round(v * 10) / 10;
-    return { vb: `${r(cx - side / 2)} ${r(cy - side / 2)} ${r(side)} ${r(side)}`, cx: r(cx), floor: r(y1 + 2.5), w: r((x1 - x0) * 0.45), side };
+    return { vb: `${r(cx - side / 2)} ${r(cy - side / 2)} ${r(side)} ${r(side)}`, shelf: r(Math.max(...pz.gadget.map((p) => p.y + p.h / 2))) };
   }, [pz]);
   const pick = (i: number) => flow.answer(i === pz.answer, i);
 
@@ -42,7 +43,7 @@ export function ShadowGame({ seed, onFinish }: GameViewProps) {
   });
 
   return (
-    <div className={o.game} data-testid="shadow" data-phase={flow.phase} data-round={flow.index} data-answer={pz.answer}>
+    <div className={s.game} data-testid="shadow" data-phase={flow.phase} data-round={flow.index} data-answer={pz.answer}>
       <GameHud
         round={flow.index + 1}
         rounds={ROUNDS}
@@ -50,50 +51,54 @@ export function ShadowGame({ seed, onFinish }: GameViewProps) {
         score={flow.score}
         timer={reveal ? null : { key: `t${flow.index}`, ms: pz.timeMs }}
       />
-      <ComboMeter streak={flow.streak} multiplier={flow.multiplier} />
-      <div className={s.layout}>
-        <div className={s.object} key={`g${flow.index}`}>
-          <svg viewBox={box.vb} className={s.svg} aria-hidden>
-            <defs>
-              <linearGradient id="shadow-sheen" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#fff" stopOpacity="0.22" />
-                <stop offset="0.55" stopColor="#fff" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <ellipse cx={box.cx} cy={box.floor} rx={box.w} ry={box.side * 0.025} className={s.floor} />
-            <Gadget parts={pz.gadget} />
+      <div className={s.play}>
+        <div className={s.object}>
+          <Bricks />
+          <svg viewBox={box.vb} className={s.art} key={`g${flow.index}`} aria-hidden>
+            <path d="M-70 -120 H-28 L98 220 H22 Z M-8 -120 H6 L132 220 H106 Z" className={s.beam} />
+            <g className={s.shelf}>
+              <rect x="-600" y={box.shelf} width="1300" height="5" />
+              <rect x="-600" y={box.shelf + 5} width="1300" height="400" />
+            </g>
+            <g className={s.toy}>
+              <Gadget parts={pz.gadget} mood={!reveal ? "calm" : last?.correct ? "happy" : "sad"} />
+            </g>
           </svg>
         </div>
         <div className={s.options}>
-          {pz.options.map((op, i) => {
-            const state = reveal ? (i === pz.answer ? "answer" : i === last?.pick ? "picked" : "dim") : undefined;
-            return (
-              <button
-                key={`${flow.index}-${i}`}
-                type="button"
-                className={s.option}
-                data-state={state}
-                data-testid="shadow-option"
-                data-i={i}
-                disabled={reveal}
-                onClick={() => pick(i)}
-                aria-label={`Shadow ${i + 1}`}
-                style={{ animationDelay: `${i * 60}ms` }}
-              >
-                <svg viewBox={box.vb} className={s.svg} aria-hidden>
-                  <Gadget parts={op.parts} shadow="#09090d" />
-                </svg>
-                <span className={`${s.key} num`} aria-hidden>
-                  {i + 1}
-                </span>
-                {reveal && op.change && <span className={s.why}>{CHANGE_TEXT[op.change]}</span>}
-                {state === "answer" && last?.correct && <Spark tone="good" sparks={12} spread={50} />}
-              </button>
-            );
-          })}
+          <div className={s.walls}>
+            {pz.options.map((op, i) => {
+              const state = reveal ? (i === pz.answer ? "answer" : i === last?.pick ? "picked" : "dim") : undefined;
+              const off = reveal && op.change;
+              return (
+                <button
+                  key={`${flow.index}-${i}`}
+                  type="button"
+                  className={s.wall}
+                  data-state={state}
+                  data-testid="shadow-option"
+                  data-i={i}
+                  disabled={reveal}
+                  onClick={() => pick(i)}
+                  aria-label={`Shadow ${i + 1}`}
+                  style={{ "--d": `${i * 60}ms` } as CSSProperties}
+                >
+                  <Bricks />
+                  <svg viewBox={box.vb} className={s.art} aria-hidden>
+                    <Shade parts={op.parts} changed={off && op.change !== "drop" ? op.parts[op.part] : undefined} was={off ? pz.gadget[op.part] : undefined} />
+                  </svg>
+                  <span className={`${k.keycap} ${s.key}`} aria-hidden>
+                    {i + 1}
+                  </span>
+                  {off && <span className={s.why}>{CHANGE_TEXT[op.change!]}</span>}
+                  {state === "answer" && last?.correct && <Spark tone="great" sparks={14} spread={90} />}
+                </button>
+              );
+            })}
+          </div>
         </div>
+        <Beside streak={flow.streak} hint="Tap the true shadow. The others each have one part off." result={reveal && last && <ObsResult last={last} miss="+0 · that shadow has a part off" />} />
       </div>
-      <ObsFooter last={last} hint="Tap the true shadow · the rest each have one part off" missText="+0 · that shadow has a part off" />
     </div>
   );
 }

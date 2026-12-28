@@ -2,8 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
+import { logicKit as lk, SolveBurst, useSteady } from "@/games/kit/logic-kit";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
+import { Tool, Tools } from "@/games/kit/Tools";
+import { White } from "@/games/kit/White";
 import type { GameViewProps } from "@/platform/types";
 import { board, createPuzzles, HINT_COST, hintMove, isOn, litCount, press, type Result, scorePuzzle, solution } from "./logic";
 import { sfx } from "@/platform/sfx";
@@ -31,6 +35,7 @@ export function BlackoutGame({ seed, difficulty = "normal", onFinish }: GameView
   const state = history[history.length - 1]!;
   const res = results[index];
   const done = !!res;
+  const side = useSteady(done);
   const gaveUp = done && !res.solved;
   const shownSolution = useMemo(() => (gaveUp ? new Set(solution(N, state)) : null), [gaveUp, state, N]);
 
@@ -123,7 +128,7 @@ export function BlackoutGame({ seed, difficulty = "normal", onFinish }: GameView
           res ? (
             <PointsLine
               points={res.points}
-              parts={res.solved ? ["200 solved", `${res.efficiency} par`, `${res.speed} speed`, ...(res.hints ? [`−${res.hints * HINT_COST} hints`] : [])] : []}
+              parts={res.solved ? ["200 solved", `${res.efficiency} par`, `${res.speed} speed${res.hints ? ` − ${res.hints * HINT_COST} hints` : ""}`] : []}
               multiplier={1}
               silent={res.solved}
               missText="Gave up · here's the shortest way"
@@ -133,85 +138,105 @@ export function BlackoutGame({ seed, difficulty = "normal", onFinish }: GameView
           )
         }
         score={sumPoints(results)}
-        timer={null}
       />
-      <div className={s.stats}>
-        <span>
-          Par <b>{p.par}</b>
-        </span>
-        <span data-over={presses.length > p.par || undefined}>
-          Taps <b data-testid="blackout-moves">{presses.length}</b>
-        </span>
-        <span>
-          Lit <b>{lit}</b>
-        </span>
-      </div>
-      <div
-        className={s.board}
-        data-testid="blackout-board"
-        data-state={state}
-        data-solved={res?.solved || undefined}
-        data-size={N}
-        style={{ gridTemplateColumns: `repeat(${N}, 1fr)` }}
-        onPointerLeave={() => setHover(null)}
-      >
-        {Array.from({ length: CELLS }, (_, i) => {
-          const on = isOn(state, i);
-          const dist = pulse ? Math.abs((pulse.at % N) - (i % N)) + Math.abs(Math.floor(pulse.at / N) - Math.floor(i / N)) : 9;
-          return (
-            <button
-              key={`${i}-${pulse && (MASKS[pulse.at]! >> i) & 1 ? pulse.k : 0}`}
-              type="button"
-              className={s.cell}
-              data-cell={i}
-              data-on={on || undefined}
-              data-affected={(affected >> i) & 1 ? true : undefined}
-              data-flipped={pulse && (MASKS[pulse.at]! >> i) & 1 ? true : undefined}
-              data-hint={hinted === i || undefined}
-              data-solution={shownSolution?.has(i) || undefined}
-              style={{ animationDelay: `${dist * 45}ms` }}
-              onPointerEnter={(e) => e.pointerType === "mouse" && setHover(i)}
-              onClick={() => tap(i)}
-              disabled={done}
-              aria-label={`Light ${i + 1}, ${on ? "on" : "off"}`}
-            />
-          );
-        })}
-      </div>
-      <div className={s.footer}>
-        {!done ? (
-          <>
-            <div className={s.tools}>
-              <button type="button" className={s.ghostBtn} onClick={undo} disabled={history.length < 2}>
-                Undo
-              </button>
-              <button type="button" className={s.ghostBtn} onClick={reset} disabled={history.length < 2}>
-                Reset
-              </button>
-              <button type="button" className={s.ghostBtn} onClick={hint} disabled={hinted !== null}>
-                Hint (−{HINT_COST})
+      <div className={k.duo}>
+        <div className={k.fit}>
+          <div
+            className={`${k.stage} ${s.board}`}
+            data-testid="blackout-board"
+            data-state={state}
+            data-solved={res?.solved || undefined}
+            data-size={N}
+            style={{ ["--n" as string]: N }}
+            onPointerLeave={() => setHover(null)}
+          >
+            {Array.from({ length: CELLS }, (_, i) => {
+              const on = isOn(state, i);
+              const flipped = pulse && (MASKS[pulse.at]! >> i) & 1;
+              const dist = pulse ? Math.abs((pulse.at % N) - (i % N)) + Math.abs(Math.floor(pulse.at / N) - Math.floor(i / N)) : 0;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={s.cell}
+                  data-cell={i}
+                  data-on={on || undefined}
+                  data-affected={(affected >> i) & 1 ? true : undefined}
+                  data-flipped={flipped ? pulse.k % 2 : undefined}
+                  data-hint={hinted === i || undefined}
+                  data-solution={shownSolution?.has(i) || undefined}
+                  style={{ ["--dist" as string]: dist }}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setHover(i)}
+                  onClick={() => tap(i)}
+                  disabled={done}
+                  aria-label={`Light ${i + 1}, ${on ? "on" : "off"}`}
+                >
+                  <span className={s.key}>
+                    <span className={s.lit} />
+                    <span className={s.bulb}>
+                      <White className={s.hot} />
+                    </span>
+                  </span>
+                  {pulse?.at === i && !done && <span key={pulse.k} className={s.wave} />}
+                </button>
+              );
+            })}
+            {res?.solved && <SolveBurst word="Lights out" tone={res.moves <= res.par && !res.hints ? "perfect" : "good"} />}
+          </div>
+        </div>
+        <div className={lk.side} ref={side}>
+          <div className={lk.facts}>
+            <span className={lk.fact}>
+              <span className={lk.pips} aria-hidden>
+                {Array.from({ length: Math.max(p.par, Math.min(presses.length, p.par + 3)) }, (_, i) => (
+                  <i key={i} data-on={i >= presses.length ? undefined : i >= p.par ? "over" : true} />
+                ))}
+              </span>
+              <span>
+                <b data-testid="blackout-moves">{presses.length}</b> {presses.length === 1 ? "tap" : "taps"}, par {p.par}
+              </span>
+            </span>
+            <span className={lk.fact}>
+              <i className={s.glow} data-out={lit === 0 || undefined} aria-hidden />
+              <span>
+                <b>{lit}</b> lit
+              </span>
+            </span>
+          </div>
+          {!done ? (
+            <>
+              <Tools>
+                <Tool icon="undo" onClick={undo} disabled={history.length < 2}>
+                  Undo
+                </Tool>
+                <Tool icon="reset" onClick={reset} disabled={history.length < 2}>
+                  Reset
+                </Tool>
+                <Tool icon="hint" onClick={hint} disabled={hinted !== null} cost={HINT_COST}>
+                  Hint
+                </Tool>
+                <Tool icon="flag" onClick={giveUp}>
+                  Give up
+                </Tool>
+              </Tools>
+              <p className={k.hint}>A tap flips a light and the ones beside it. Order doesn&apos;t matter, and the same tap twice undoes it.</p>
+            </>
+          ) : (
+            <div className={lk.after}>
+              <p className={lk.told}>
+                {res.solved
+                  ? res.moves <= res.par
+                    ? `Lights out in ${res.moves}, right on par.`
+                    : `Lights out in ${res.moves} taps. Par was ${res.par}.`
+                  : "Tap the marked lights (in any order) to clear it."}
+              </p>
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 < puzzles.length ? "Next board" : "See results"} →
               </button>
             </div>
-            <button type="button" className={s.ghostBtn} onClick={giveUp}>
-              Give up
-            </button>
-          </>
-        ) : (
-          <>
-            <span className={s.note}>
-              {res.solved
-                ? res.moves <= res.par
-                  ? `Lights out in ${res.moves}, right on par.`
-                  : `Lights out in ${res.moves} taps. Par was ${res.par}.`
-                : "Tap the marked lights (in any order) to clear it."}
-            </span>
-            <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
-              {index + 1 < puzzles.length ? "Next board" : "See results"} →
-            </button>
-          </>
-        )}
+          )}
+        </div>
       </div>
-      <p className={s.hint}>Order doesn&apos;t matter, and tapping the same light twice undoes it.</p>
     </div>
   );
 }

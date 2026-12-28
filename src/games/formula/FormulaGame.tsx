@@ -1,17 +1,21 @@
 "use client";
 
 import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { paint } from "@/components/play/palette";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
-import { ComboMeter } from "@/games/kit/Juice";
-import { KnowledgeBurst } from "@/games/kit/knowledge-burst";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
+import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
 import { NumberPad, type PadKey, typeKey } from "@/games/kit/numbersKit";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, ROUND_MS, ROUNDS, scoreAnswer } from "./logic";
+import { Drawing, hueOf, pictureOf } from "./Picture";
 import s from "./Formula.module.css";
 
 type Phase = "ask" | "reveal";
+
+const SIGN = { "+": "M20 9v22M9 20h22", "−": "M9 20h22", "×": "M11.5 11.5l17 17M28.5 11.5l-17 17" };
 
 export function FormulaGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
@@ -23,6 +27,7 @@ export function FormulaGame({ seed, onFinish }: GameViewProps) {
   const shownAt = useRef(0);
   const gameStart = useRef(0);
   const finished = useRef(false);
+  const [bursts, burst] = useBursts();
   const r = rounds[index]!;
 
   const submit = useCallback(
@@ -32,8 +37,9 @@ export function FormulaGame({ seed, onFinish }: GameViewProps) {
       answersRef.current = [...answersRef.current, a];
       setAnswers(answersRef.current);
       setPhase("reveal");
+      if (a.right) burst({ x: 50, y: 86, tone: a.multiplier >= 1.5 ? "great" : "good", sparks: 20, spread: 130 });
     },
-    [phase, r],
+    [phase, r, burst],
   );
   const submitRef = useRef(submit);
   submitRef.current = submit;
@@ -46,13 +52,13 @@ export function FormulaGame({ seed, onFinish }: GameViewProps) {
   }, [index]);
 
   const onKey = useCallback(
-    (k: PadKey) => {
+    (key: PadKey) => {
       if (phase !== "ask") return;
-      if (k === "ok") {
+      if (key === "ok") {
         if (typed) submit(Number(typed));
         return;
       }
-      setTyped((t) => typeKey(t, k, 4));
+      setTyped((t) => typeKey(t, key, 4));
     },
     [phase, typed, submit],
   );
@@ -91,62 +97,84 @@ export function FormulaGame({ seed, onFinish }: GameViewProps) {
   else if (a?.near) prompt = <PointsLine points={a.points} parts={["30 close"]} multiplier={1} />;
   else if (a)
     prompt = (
-      <span className={s.bad}>
-        <MissSound />
+      <Miss>
         {a.typed === null ? "Time's up" : `Not ${a.typed}`} · it was {r.answer}
-      </span>
+      </Miss>
     );
 
   const shown = phase === "reveal";
+  const words = (op: string) => (op === "×" ? "times" : op === "+" ? "plus" : "minus");
   return (
     <div className={s.game} data-testid="formula" data-phase={phase} data-answer={r.answer} data-round={index}>
-      <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={sumPoints(answers)} timer={phase === "ask" ? { key: `r${index}`, ms: ROUND_MS } : null} />
+      <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={sumPoints(answers)} timer={phase === "ask" ? { key: `r${index}`, ms: ROUND_MS } : null} wins={answers.map((x) => x.right)} />
       <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
-      <div className={s.sum} key={`s${index}`} data-terms={r.facts.length}>
-        {r.facts.map((f, i) => (
-          <Fragment key={f.label}>
-            {i > 0 && (
-              <span className={s.op} aria-label={r.ops[i - 1] === "×" ? "times" : r.ops[i - 1] === "+" ? "plus" : "minus"}>
-                {r.ops[i - 1]}
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.board}`} data-state={a ? (a.right ? "right" : a.near ? "near" : "wrong") : "ask"}>
+          <span className={s.glow} aria-hidden />
+          <div className={s.sum} key={`s${index}`} data-terms={r.facts.length}>
+            {r.facts.map((f, i) => {
+              const picture = pictureOf(f.label);
+              return (
+                <Fragment key={f.label}>
+                  {i > 0 && (
+                    <span className={s.op} role="img" aria-label={words(r.ops[i - 1]!)} style={{ animationDelay: `${i * 110 + 160}ms` }}>
+                      <svg viewBox="0 0 40 40" aria-hidden>
+                        <path d={SIGN[r.ops[i - 1]!]} stroke="#fff" strokeWidth="6.5" strokeLinecap="round" />
+                      </svg>
+                    </span>
+                  )}
+                  <span className={s.fact} data-shown={shown || undefined} data-long={f.label.length > 40 || undefined} style={{ ...paint(hueOf(picture)), animationDelay: `${i * 110}ms` }}>
+                    <span className={s.art}>
+                      <Drawing of={picture} />
+                    </span>
+                    <span className={s.label}>{f.label}</span>
+                    <span className={s.value} key={shown ? "v" : "q"} style={{ animationDelay: `${i * 130}ms` }}>
+                      {shown ? f.value : "?"}
+                    </span>
+                  </span>
+                </Fragment>
+              );
+            })}
+          </div>
+          <div className={s.answer}>
+            <svg className={s.eq} viewBox="0 0 40 40" aria-label="equals">
+              <path d="M8 14h24M8 27h24" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
+            </svg>
+            <span className={s.plate}>
+              <span className="num" data-testid="formula-typed">
+                {phase === "ask" ? typed : (a?.typed ?? "–")}
               </span>
-            )}
-            <span className={s.fact} data-shown={shown || undefined} style={{ animationDelay: `${i * 90}ms` }}>
-              <span className={s.label}>{f.label}</span>
-              <span className={s.value} style={{ transitionDelay: `${i * 120}ms` }}>
-                {shown ? f.value : "?"}
-              </span>
+              {phase === "ask" && <i className={s.caret} aria-hidden />}
             </span>
-          </Fragment>
-        ))}
-      </div>
-      <div className={s.answerRow} data-state={a ? (a.right ? "right" : a.near ? "near" : "wrong") : "typing"}>
-        <span className={s.eq}>=</span>
-        <span className={s.typed} data-testid="formula-typed">
-          {phase === "ask" ? typed || <span className={s.caret}>…</span> : a?.typed ?? "—"}
-        </span>
-        {a?.right && <KnowledgeBurst />}
-        {a && !a.right && <span className={s.correct}>{r.answer}</span>}
-      </div>
-      {phase === "ask" ? (
-        <div className={s.padWrap}>
-          <NumberPad onKey={onKey} okLabel="=" />
+            {a && !a.right && <span className={`${s.correct} num`}>{r.answer}</span>}
+          </div>
+          <Bursts bursts={bursts} />
         </div>
-      ) : (
-        <div className={s.after}>
-          <p className={s.working}>
-            {r.facts.map((f, i) => (
-              <Fragment key={f.label}>
-                {i > 0 && ` ${r.ops[i - 1]} `}
-                {f.value}
-              </Fragment>
-            ))}{" "}
-            = {r.answer}
-          </p>
-          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
-            {index + 1 < ROUNDS ? "Next sum" : "See results"}
-          </button>
+
+        <div className={s.side}>
+          {/* The pad stays in its place while the answer shows, so the board does not jump. */}
+          <div className={s.pad} data-away={shown || undefined} aria-hidden={shown || undefined}>
+            <NumberPad onKey={onKey} okLabel="=" disabled={shown} />
+          </div>
+          {shown && (
+            <div className={s.after}>
+              <p className={`${s.working} num`}>
+                {r.facts.map((f, i) => (
+                  <Fragment key={f.label}>
+                    {i > 0 && <span> {r.ops[i - 1]} </span>}
+                    {f.value}
+                  </Fragment>
+                ))}
+                <span> = </span>
+                <b>{r.answer}</b>
+              </p>
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 < ROUNDS ? "Next sum" : "See results"}
+              </button>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

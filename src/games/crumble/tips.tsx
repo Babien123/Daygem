@@ -1,22 +1,23 @@
+import type { CSSProperties } from "react";
 import type { Tip } from "@/games/kit/FirstTimeTips";
+import { MiniBoard, MiniDisc, MiniMark, MiniTile } from "@/games/kit/DuelPieces";
+
+/** Ice for squares, and the lake under them. */
+const ICE = { "--room-b": "#46a5e4", "--room-a": "#93d9fd", "--room": "#1b62d4", "--room-lo": "#123f9c" } as CSSProperties;
 
 function Mini({ holes = [], you, ai, dots = [] }: { holes?: number[]; you: number; ai: number; dots?: number[] }) {
+  const at = (i: number) => ({ x: i % 5, y: Math.floor(i / 5) });
   return (
-    <svg viewBox="0 0 125 125" width="125" height="125">
-      {Array.from({ length: 25 }, (_, i) => {
-        const x = (i % 5) * 25;
-        const y = Math.floor(i / 5) * 25;
-        if (holes.includes(i)) return null;
-        return (
-          <g key={i}>
-            <rect x={x + 1.5} y={y + 1.5} width="22" height="22" rx="5" fill="#232733" />
-            {i === you && <circle cx={x + 12.5} cy={y + 12.5} r="8" fill="#f2efe6" />}
-            {i === ai && <circle cx={x + 12.5} cy={y + 12.5} r="8" fill="#5b6884" />}
-            {dots.includes(i) && <circle cx={x + 12.5} cy={y + 12.5} r="3.5" fill="#9aa7c7" />}
-          </g>
-        );
-      })}
-    </svg>
+    <MiniBoard w={5} style={ICE}>
+      {Array.from({ length: 25 }, (_, i) => (
+        <MiniTile key={i} {...at(i)} tone={holes.includes(i) ? "hole" : dots.includes(i) ? "on" : undefined} />
+      ))}
+      {dots.map((i) => (
+        <MiniMark key={i} {...at(i)} />
+      ))}
+      <MiniDisc {...at(ai)} side="ai" />
+      <MiniDisc {...at(you)} side="you" />
+    </MiniBoard>
   );
 }
 

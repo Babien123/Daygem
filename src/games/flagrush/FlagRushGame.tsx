@@ -5,7 +5,9 @@ import { Flag, preloadFlags } from "@/games/flags/Flag";
 import type { FlagCountry } from "@/games/flags/data";
 import { themeLabel } from "@/games/flags/themes";
 import { GameHud } from "@/games/kit/GameHud";
-import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
+import { Bursts, useBursts } from "@/games/kit/Juice";
+import m from "@/games/kit/MapBoard.module.css";
+import { Miss } from "@/games/kit/PointsLine";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
 import { comboLevel, sfx } from "@/platform/sfx";
@@ -49,13 +51,13 @@ export function FlagRushGame({ seed, theme, onFinish }: GameViewProps) {
       setAnswers(answersRef.current);
       setLast({ side, ok: a.correct, n: answersRef.current.length, country: card.country });
       if (a.correct) {
-        burst({ x: side === 0 ? 30 : 70, y: 38, tone: a.multiplier >= 1.5 ? "great" : "good", label: `+${a.points}`, sparks: 12, spread: 70 });
+        burst({ x: side === 0 ? 34 : 66, y: 20, tone: a.multiplier >= 1.5 ? "great" : "good", label: `+${a.points}`, sparks: 12, spread: 70 });
         sfx.correct(comboLevel(a.multiplier));
         shownAt.current = now;
         setPos((p) => p + 1);
       } else {
         sfx.wrong();
-        if (streakOf(answersRef.current.slice(0, -1), (x) => x.correct) >= 2) burst({ x: 50, y: 30, tone: "bad", label: "Combo lost", sparks: 0 });
+        if (streakOf(answersRef.current.slice(0, -1), (x) => x.correct) >= 2) burst({ x: 50, y: 17, tone: "bad", label: "Combo lost", sparks: 0 });
         frozenRef.current = true;
         setFrozen(true);
         window.setTimeout(() => {
@@ -82,30 +84,43 @@ export function FlagRushGame({ seed, theme, onFinish }: GameViewProps) {
   const right = answers.filter((a) => a.correct).length;
 
   return (
-    <div className={s.game}>
+    <div className={m.game}>
       <GameHud
         round={right}
         label="Named"
-        prompt={frozen && last ? <span className={s.bad}>It&apos;s {last.country.name}</span> : "Whose flag?"}
+        prompt={
+          frozen && last ? (
+            <Miss silent>It&apos;s {last.country.name}</Miss>
+          ) : streak >= 2 ? (
+            <span className={s.streak} key={streak}>{streak} in a row · <b>×{comboMultiplier(streak).toFixed(1)}</b></span>
+          ) : (
+            "Whose flag?"
+          )
+        }
         score={sumPoints(answers)}
         timer={{ key: "run", ms: GAME_MS }}
       />
-      <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
 
-      <div className={`${k.stage} ${s.stage}`} data-frozen={frozen || undefined} style={{ ["--heat" as string]: Math.min(1, Math.max(0, streak - 1) / 5) }}>
-        <span className={s.theme}>{themeLabel(theme)}</span>
-        {last?.ok && (
-          <div key={`out${last.n}`} className={s.flagOut} data-side={last.side} aria-hidden>
-            <Flag code={last.country.c} label="" />
+      <div className={k.wings}>
+        <div className={`${k.stage} ${s.stage}`} data-frozen={frozen || undefined}>
+          <div className={s.speed} aria-hidden />
+          <span className={s.theme}>{themeLabel(theme)}</span>
+          {/* The ring round the flag fills as the streak grows. */}
+          <svg viewBox="0 0 200 200" className={s.ring} data-full={streak >= 6 || undefined} aria-hidden>
+            <circle cx="100" cy="100" r="90" className={s.groove} />
+            <circle cx="100" cy="100" r="90" pathLength={100} className={s.heat} style={{ strokeDashoffset: 100 - Math.min(1, streak / 6) * 100 }} />
+          </svg>
+          {last?.ok && (
+            <div key={`out${last.n}`} className={s.flagOut} data-side={last.side} aria-hidden>
+              <Flag code={last.country.c} label="" />
+            </div>
+          )}
+          <div key={pos} className={s.flagBox} data-testid="flagrush-card" data-answer={card.country.c}>
+            <Flag code={card.country.c} label="Mystery flag" />
           </div>
-        )}
-        <div key={pos} className={s.flagBox} data-testid="flagrush-card" data-answer={card.country.c}>
-          <Flag code={card.country.c} label="Mystery flag" />
+          <Bursts bursts={bursts} />
         </div>
-        <Bursts bursts={bursts} />
-      </div>
 
-      <div className={s.options}>
         {card.options.map((o, n) => {
           const state = frozen ? (o.c === card.country.c ? "answer" : "picked") : "idle";
           return (
@@ -113,6 +128,7 @@ export function FlagRushGame({ seed, theme, onFinish }: GameViewProps) {
               key={`${pos}-${n}`}
               type="button"
               className={`${k.option} ${s.opt}`}
+              data-side={n}
               data-state={state}
               data-code={o.c}
               onPointerDown={(e) => {
@@ -122,7 +138,7 @@ export function FlagRushGame({ seed, theme, onFinish }: GameViewProps) {
               onClick={(e) => e.detail === 0 && pick(n as 0 | 1)}
             >
               <span className={k.keycap}>{n === 0 ? "←" : "→"}</span>
-              <span className={s.optLabel}>{o.name}</span>
+              {o.name}
             </button>
           );
         })}

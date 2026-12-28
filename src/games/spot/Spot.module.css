@@ -1,42 +1,51 @@
-.game { width: 100%; max-width: 980px; margin: 0 auto; overflow-x: clip; display: flex; flex-direction: column; gap: var(--space-3); }
-.miss { color: var(--warning); font-weight: 600; }
-.status { display: flex; align-items: center; gap: var(--space-3); }
-.dots { display: flex; gap: 6px; flex: none; }
-.dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line-3); background: transparent; transition: background 200ms, border-color 200ms; }
-.dot[data-on] { background: var(--success); border-color: var(--success); box-shadow: 0 0 10px rgba(79, 191, 139, 0.7); animation: dotpop 420ms cubic-bezier(0.34, 1.7, 0.6, 1); }
-@keyframes dotpop { 40% { transform: scale(1.5); } }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+/* A gem for each difference to find, and the clock. */
+.status { display: flex; align-items: center; gap: 14px; }
+.dots { display: flex; gap: 8px; flex: none; padding: 0 4px; }
+.dot { width: 19px; height: 19px; border-radius: 6px; rotate: 45deg; background: var(--well); box-shadow: var(--well-shadow), inset 0 0 0 1.5px rgba(var(--room-tint), 0.5); }
+.dot[data-on] { background: var(--gold); box-shadow: inset 0 0 0 1.5px #ffc659, 0 0 14px 1px #ffa21f; animation: won 520ms cubic-bezier(0.34, 1.8, 0.6, 1); }
+@keyframes won { 0% { transform: scale(0.3); } 45% { transform: scale(1.7) rotate(90deg); } }
 .clockWrap { flex: 1; min-width: 0; }
 
-.pics {
-  display: grid; grid-template-columns: 1fr; gap: var(--space-2);
-  width: min(100%, calc((100dvh - var(--header-h) - 250px) / 1.3 * 1)); margin: 0 auto; min-width: min(100%, 300px);
+/* The two photos: over each other, or side by side when that makes them bigger. --foot is the wide edge under the picture, --tall a photo's height, both as parts of its width. */
+.area { flex: 1 1 0; container-type: size; min-height: 250px; display: grid; place-items: center; }
+.pics { --gap: 18px; --foot: 0.074; --tall: calc(0.661 + var(--foot)); --w: min((100cqw - var(--gap)) / 2, (100cqh - 14px) / var(--tall)); display: grid; grid-template-columns: var(--w) var(--w); gap: var(--gap); }
+@container (max-aspect-ratio: 3/2) { .pics { --w: min(100cqw, (100cqh - var(--gap) - 14px) / 2 / var(--tall)); grid-template-columns: var(--w); } }
+.photo {
+  position: relative; padding: calc(var(--w) * 0.028) calc(var(--w) * 0.028) calc(var(--w) * var(--foot)); border-radius: calc(var(--w) * 0.035);
+  box-shadow: 0 6px 0 #a8622c, 0 26px 30px -12px var(--room-lo); animation: land 480ms cubic-bezier(0.34, 1.35, 0.64, 1) both;
 }
-@media (min-width: 760px) {
-  .pics { grid-template-columns: 1fr 1fr; gap: var(--space-3); width: 100%; }
-}
-.pic {
-  position: relative; aspect-ratio: 200 / 130; border-radius: var(--radius-lg); overflow: visible;
-  box-shadow: 0 0 0 1px var(--line-2), 0 14px 40px -18px rgba(0, 0, 0, 0.8);
-  animation: picIn 420ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
-}
-.pic[data-side="1"] { animation-delay: 70ms; }
-@keyframes picIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
-.svg { display: block; width: 100%; height: 100%; border-radius: var(--radius-lg); cursor: crosshair; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
-.ring { fill: rgba(79, 191, 139, 0.16); stroke: #6ff0b0; stroke-width: 2.2; stroke-dasharray: 100; animation: draw 420ms var(--ease-out) both; filter: drop-shadow(0 0 3px rgba(79, 191, 139, 0.9)); }
+.photo[data-side="0"] { --lean: -9deg; }
+.photo[data-side="1"] { --lean: 8deg; animation-delay: 80ms; }
+@keyframes land { from { transform: translateY(26px) rotate(var(--lean)) scale(0.8); opacity: 0; } 12% { opacity: 1; } }
+.pic { position: relative; aspect-ratio: 200 / 130; }
+.svg { display: block; width: 100%; height: 100%; border-radius: calc(var(--w) * 0.016); cursor: crosshair; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+
+/* Found: a green ring is drawn round it. Left when the time ran out: gold rings that beat. */
+.ring circle { fill: none; stroke: #fff; stroke-width: 4.8; stroke-linecap: round; stroke-dasharray: 100; animation: draw 380ms var(--ease-out) both; }
+.ring circle + circle { stroke: #0bbd6c; stroke-width: 3; }
 @keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-.missed { fill: rgba(245, 197, 66, 0.12); stroke: #ffd66b; stroke-width: 2; stroke-dasharray: 4 3; animation: pulse 700ms ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
-@keyframes pulse { to { transform: scale(1.12); opacity: 0.65; } }
-.cross path { stroke: #ff6b63; stroke-width: 2.6; stroke-linecap: round; fill: none; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8)); }
+.missed { animation: beat 620ms ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.missed circle { fill: none; stroke: #8a2f07; stroke-width: 5; }
+.missed circle + circle { stroke: #ffd23f; stroke-width: 3; }
+@keyframes beat { to { transform: scale(1.14); } }
 .cross { animation: crossOut 900ms var(--ease-out) forwards; }
-@keyframes crossOut { 0% { opacity: 0; } 12% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+.cross path { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; }
+.cross path + path { stroke: #e8163f; stroke-width: 3.4; }
+@keyframes crossOut { 0% { opacity: 0; transform: scale(2.2); } 14% { opacity: 1; transform: none; } 76% { transform: none; } 96% { opacity: 1; } 100% { opacity: 0; transform: scale(0.2); } }
 
-.pics[data-phase="clear"] .pic { box-shadow: 0 0 0 2px var(--success), 0 0 34px -4px rgba(79, 191, 139, 0.75); animation: cleared 700ms cubic-bezier(0.34, 1.5, 0.6, 1); }
-@keyframes cleared { 35% { transform: scale(1.025); } }
-.pics[data-phase="clear"] .pic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.45) 48%, transparent 62%); background-size: 250% 100%; animation: sheen 900ms ease-out both; }
-@keyframes sheen { from { background-position: 120% 0; } to { background-position: -40% 0; } }
-.pics[data-phase="timeout"] .pic { box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.6); }
-
-.hint { margin: 0; text-align: center; color: var(--text-3); font-size: var(--text-sm); }
-@media (prefers-reduced-motion: reduce) {
-  .pic, .missed, .pics[data-phase="clear"] .pic, .pics[data-phase="clear"] .pic::after { animation: none; }
+/* All found: gold round both. */
+.photo::after {
+  content: ""; position: absolute; inset: -6px -6px -12px; padding: 6px; border-radius: calc(var(--w) * 0.035 + 6px); opacity: 0; background: var(--gold); pointer-events: none; transition: opacity 160ms;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
+.pics[data-phase="clear"] .photo { animation: cleared 640ms cubic-bezier(0.34, 1.6, 0.6, 1) both; }
+.pics[data-phase="clear"] .photo::after { opacity: 1; }
+@keyframes cleared { from { transform: none; } 40% { transform: scale(1.04) rotate(calc(var(--lean) * 0.25)); } }
+
+/* A class written twice (.hint.hint) wins over the kit's on the same element, whichever file loads last. */
+.hint.hint { text-align: center; }
+@media (min-width: 900px) { .game { gap: 14px; } .pics { --gap: 26px; } .dot { width: 22px; height: 22px; border-radius: 7px; } .dots { gap: 11px; } .hint.hint { font-size: 16px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 8px; } .pics { --gap: 14px; --foot: 0.03; } .hint.hint { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .photo, .pics[data-phase="clear"] .photo, .missed, .ring circle, .dot[data-on] { animation: none; } }

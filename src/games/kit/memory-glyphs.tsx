@@ -1,6 +1,6 @@
 /*
- * Shared symbol art for the memory games (Pairs, Seen It, Snapshot): bold, simple shapes in clear
- * colours, drawn in a 100 × 100 box. Pure data + one tiny SVG component, no game state.
+ * The symbols of the memory games (Pairs, Seen It, Snapshot, Spin): their names and colours, and the bare
+ * shapes as the covers draw them. In play they are toys, see games/pairs/toys.tsx.
  */
 
 export const GLYPH_SHAPES = ["circle", "square", "triangle", "star", "heart", "diamond", "hexagon", "moon", "bolt", "plus", "drop", "ring"] as const;
@@ -16,7 +16,6 @@ export const GLYPH_COLOURS = [
   { id: "pink", hex: "#ff7fc8" },
 ] as const;
 export type GlyphColour = (typeof GLYPH_COLOURS)[number]["id"];
-export const GLYPH_HEX: Record<GlyphColour, string> = Object.fromEntries(GLYPH_COLOURS.map((c) => [c.id, c.hex])) as Record<GlyphColour, string>;
 
 export const SHAPE_LABEL: Record<GlyphShape, string> = {
   circle: "circle",
@@ -62,21 +61,4 @@ export function GlyphPath({ shape, fill }: { shape: GlyphShape; fill: string }) 
   if (shape === "circle") return <circle cx="50" cy="50" r="36" fill={fill} />;
   if (shape === "ring") return <circle cx="50" cy="50" r="29" fill="none" stroke={fill} strokeWidth="15" />;
   return <path d={PATHS[shape]} fill={fill} stroke={fill} strokeWidth="5" strokeLinejoin="round" />;
-}
-
-/** A glossy symbol: the shape in its colour, with a soft top light. */
-export function Glyph({ shape, colour, size, className }: { shape: GlyphShape; colour: string; size?: number | string; className?: string }) {
-  return (
-    <svg viewBox="0 0 100 100" width={size} height={size} className={className} aria-hidden style={{ overflow: "visible" }}>
-      <defs>
-        <linearGradient id="mg-gloss" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.5" />
-          <stop offset="0.5" stopColor="#ffffff" stopOpacity="0.06" />
-          <stop offset="1" stopColor="#000000" stopOpacity="0.12" />
-        </linearGradient>
-      </defs>
-      <GlyphPath shape={shape} fill={colour} />
-      <GlyphPath shape={shape} fill="url(#mg-gloss)" />
-    </svg>
-  );
 }

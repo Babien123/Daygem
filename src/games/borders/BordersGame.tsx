@@ -1,20 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ATLAS_BY_NAME, type AtlasCountry, fitBox, toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { type Box, Lifted, MapBoard } from "@/games/kit/MapBoard";
+import m from "@/games/kit/MapBoard.module.css";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
+import { Lives } from "@/games/kit/ReactionFx";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
-import { useAnimatedViewBox } from "@/games/kit/useViewBox";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, MAX_MISSES, type Round, ROUND_MS, ROUNDS, scoreRound } from "./logic";
 import s from "./Borders.module.css";
 
 type Phase = "find" | "reveal";
-/** Matches the stage: wider on desktop, square on phones. */
 const MAX_ZOOM = 4;
-const aspectNow = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches ? 1 : 1.3);
+const SHAPE = new Map(WORLD.countries.map((c) => [c.name, c.d]));
 
 /** Camera for a round: the country plus the near side of every neighbour. */
 function viewFor(r: Round, aspect: number): [number, number, number, number] {
@@ -55,20 +57,20 @@ export function BordersGame({ seed, onFinish }: GameViewProps) {
   const finished = useRef(false);
   const svgRef = useRef<SVGSVGElement>(null);
   const r = rounds[index]!;
-  const [aspect, setAspect] = useState(1.3);
-  useEffect(() => setAspect(aspectNow()), []);
-  const target = useMemo(() => viewFor(r, aspect), [r, aspect]);
-  const base = useAnimatedViewBox(target);
   // The player's own zoom on top of the round's camera: k = scale, (fx, fy) = focus as a fraction of the base view.
   const [zoom, setZoom] = useState({ k: 1, fx: 0.5, fy: 0.5 });
-  const vb = useMemo((): [number, number, number, number] => {
+  const view = (aspect: number): Box => {
+    const base = viewFor(r, aspect);
     const w = base[2] / zoom.k;
     const h = base[3] / zoom.k;
     const cx = Math.min(Math.max(base[0] + zoom.fx * base[2], base[0] + w / 2), base[0] + base[2] - w / 2);
     const cy = Math.min(Math.max(base[1] + zoom.fy * base[3], base[1] + h / 2), base[1] + base[3] - h / 2);
     return [cx - w / 2, cy - h / 2, w, h];
-  }, [base, zoom]);
+  };
+  // The camera glides between rounds and back out at the end of one, but follows the fingers without delay.
+  const [glide, setGlide] = useState(true);
   const zoomBy = useCallback((f: number, fx?: number, fy?: number) => {
+    setGlide(false);
     setZoom((z) => {
       const k = Math.min(MAX_ZOOM, Math.max(1, z.k * f));
       // Keep the point under the finger (or the middle) where it is.
@@ -91,16 +93,18 @@ export function BordersGame({ seed, onFinish }: GameViewProps) {
       answersRef.current = [...answersRef.current, a];
       setAnswers(answersRef.current);
       // Zoom back out, so every neighbour that was missed is in view.
+      setGlide(true);
       setZoom({ k: 1, fx: 0.5, fy: 0.5 });
       setPhase("reveal");
     },
     [r],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     askedAt.current = performance.now();
     setFound([]);
+    setGlide(true);
     setZoom({ k: 1, fx: 0.5, fy: 0.5 });
     setWrong([]);
     setPhase("find");
@@ -227,84 +231,89 @@ export function BordersGame({ seed, onFinish }: GameViewProps) {
   }, [phase, next]);
 
   const a = phase === "reveal" ? answers[index] : undefined;
-  const stateOf = (name: string) => {
-    if (name === r.country.name) return "target";
-    if (found.includes(name)) return "found";
-    if (given.has(name)) return "given";
-    if (wrong.includes(name)) return "wrong";
-    if (phase === "reveal" && need.has(name)) return "missed";
-    return "idle";
-  };
+  const missed = phase === "reveal" ? r.neighbours.filter((n) => !found.includes(n.name)) : [];
+  const states: Record<string, string> = {};
+  for (const n of given) states[n] = "given";
+  for (const n of wrong) states[n] = "bad";
   const labelled: { c: AtlasCountry; tone: string }[] = [
     ...r.given.map((c) => ({ c, tone: "given" })),
     ...found.map((n) => ({ c: ATLAS_BY_NAME.get(n)!, tone: "found" })),
-    ...(phase === "reveal" ? r.neighbours.filter((n) => !found.includes(n.name)).map((c) => ({ c, tone: "missed" })) : []),
+    ...missed.map((c) => ({ c, tone: "missed" })),
     ...wrong.map((n) => ({ c: ATLAS_BY_NAME.get(n)!, tone: "wrong" })),
   ];
-  const fontSize = vb[2] / 34;
 
   return (
-    <div className={s.game}>
+    <div className={m.game}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
         prompt={
           phase === "find" ? (
-            <>Tap every neighbour of <b>{r.country.label}</b></>
+            <>Tap every neighbour of <b className={s.target}>{r.country.label}</b></>
           ) : a && a.points > 0 ? (
             <PointsLine points={a.points} parts={[`${a.found} × 60 found`, ...(a.cleared ? ["120 clear", `${a.speed} speed`] : [])]} multiplier={a.multiplier} silent={!a.cleared} />
           ) : (
-            <span className={s.bad}><MissSound />No neighbours found</span>
+            <Miss>No neighbours found</Miss>
           )
         }
         score={sumPoints(answers)}
         timer={phase === "find" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
 
-      <div className={s.stage} data-phase={phase} data-cleared={a ? a.cleared : undefined}>
-        <svg
-          ref={svgRef}
-          viewBox={vb.join(" ")}
-          className={s.map}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerCancel}
-          onWheel={onWheel}
-          data-zoomed={zoom.k > 1 || undefined}
-          role="img"
-          aria-label={`Map around ${r.country.label}`}
-          data-testid="borders-map"
-        >
-          {WORLD.countries.map((c) => (
-            <path key={c.name} d={c.d} data-name={c.name} data-state={stateOf(c.name)} vectorEffect="non-scaling-stroke" />
-          ))}
-          {labelled.map(({ c, tone }) => {
-            const [x, y] = labelAt(c, vb);
-            return (
-              <text key={c.name} x={x} y={y} className={s.label} data-tone={tone} style={{ fontSize, strokeWidth: fontSize * 0.22 }} textAnchor="middle" dominantBaseline="middle">
-                {c.label}
-              </text>
-            );
-          })}
-        </svg>
-        <div className={s.zoom}>
-          <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.6)} disabled={zoom.k >= MAX_ZOOM}>+</button>
-          <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.6)} disabled={zoom.k <= 1}>−</button>
-        </div>
-        <div className={s.counter} data-testid="borders-count">
-          <span className="num">{found.length}</span>
-          <span className={s.of}> / {need.size}</span>
-          <span className={s.lives} role="img" aria-label={`${MAX_MISSES - wrong.length} wrong taps left`}>
-            {Array.from({ length: MAX_MISSES }, (_, k) => (
-              <i key={k} data-used={k < wrong.length || undefined} />
-            ))}
-          </span>
-        </div>
-      </div>
+      <MapBoard
+        sea="blue"
+        land="indigo"
+        className={s.board}
+        view={view}
+        ms={glide ? 750 : 0}
+        states={states}
+        data-phase={phase}
+        data-cleared={a ? a.cleared : undefined}
+        svgRef={svgRef}
+        svgProps={{
+          className: s.map,
+          onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onWheel,
+          "data-zoomed": zoom.k > 1 || undefined,
+          role: "img",
+          "aria-label": `Map around ${r.country.label}`,
+          "data-testid": "borders-map",
+        }}
+        over={
+          <>
+            <div className={m.tools}>
+              <button type="button" className={m.tool} data-icon aria-label="Zoom in" onClick={() => zoomBy(1.6)} disabled={zoom.k >= MAX_ZOOM}>+</button>
+              <button type="button" className={m.tool} data-icon aria-label="Zoom out" onClick={() => zoomBy(1 / 1.6)} disabled={zoom.k <= 1}>−</button>
+            </div>
+            <div className={`${m.place} ${s.counter}`} data-testid="borders-count">
+              <span>
+                <b key={found.length}>{found.length}</b> / {need.size}
+              </span>
+              <span className={s.lives} role="img" aria-label={`${MAX_MISSES - wrong.length} wrong taps left`}>
+                <Lives left={MAX_MISSES - wrong.length} total={MAX_MISSES} />
+              </span>
+            </div>
+          </>
+        }
+      >
+        {(u, box) => (
+          <>
+            {missed.map((c) => <Lifted key={`${index}-${c.name}`} d={SHAPE.get(c.name)!} u={u} hue="near" lift={3} />)}
+            {found.map((n) => <Lifted key={`${index}-${n}`} d={SHAPE.get(n)!} u={u} hue="good" />)}
+            <Lifted key={`${index}-target`} d={SHAPE.get(r.country.name)!} u={u} hue="gold" lift={6} className={s.home} />
+            {labelled.map(({ c, tone }) => {
+              const [x, y] = labelAt(c, box);
+              return (
+                <text key={c.name} x={0} y={0} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${u.toFixed(4)})`} className={`${m.name} ${s.label}`} data-tone={tone} dominantBaseline="middle">
+                  {c.label}
+                </text>
+              );
+            })}
+          </>
+        )}
+      </MapBoard>
 
-      <div className={s.footer}>
-        <span className={s.hint}>
+      <div className={`${m.foot} ${s.foot}`}>
+        <p className={k.hint}>
           {phase === "find"
             ? r.given.length
               ? `${r.given.map((g) => g.label).join(", ")} is too small to tap, so it's named for you.`
@@ -313,10 +322,10 @@ export function BordersGame({ seed, onFinish }: GameViewProps) {
               ? a.misses === 0
                 ? "Every neighbour, no wrong taps."
                 : `All found, with ${a.misses} wrong tap${a.misses > 1 ? "s" : ""}.`
-              : `Missed: ${r.neighbours.filter((n) => !found.includes(n.name)).map((n) => n.label).join(", ")}`}
-        </span>
+              : `Missed: ${missed.map((n) => n.label).join(", ")}`}
+        </p>
         {phase === "reveal" && (
-          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
+          <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
             {index + 1 < ROUNDS ? "Next" : "See results"} →
           </button>
         )}

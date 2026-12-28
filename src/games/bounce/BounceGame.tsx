@@ -1,22 +1,37 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { HUES } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { drawGem, fitCanvas, Floaters, GEM_COLORS, Particles, Shake } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, gem, glow, orb, Particles, Shake, spikes } from "@/games/kit/arcade";
 import { hurtFlash, runLoop, toWorld } from "@/games/kit/arcade-loop";
+import { Scene } from "@/games/kit/Scene";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
+import { Garden } from "./Garden";
 import { BounceSim, BR, DURATION, GEM_R, H, LIVES, MAX_LEN, MIN_LEN, PAD_LIFE, pilot, THORN_R, W } from "./logic";
 import { sfx } from "@/platform/sfx";
 import a from "@/games/kit/ArcadeField.module.css";
+import s from "./Bounce.module.css";
 
 /** Plain gems never use gold, so a gold gem always stands out. */
-const PLAIN = GEM_COLORS.filter((c) => c !== "#f3cf6a");
+const PLAIN = [HUES.pink, HUES.violet, HUES.ice, HUES.orange, HUES.orchid];
+const GOLD = HUES.gold;
 
 const CHAIN_WORDS = ["", "", "Double", "Triple", "Quad"];
 
+/** Some of the mushrooms round the field give a little when the ball bounces, others the next time. All of them at once made slow computers skip frames. */
+function bop(world: HTMLElement | null, turn: number) {
+  if (!world || world.clientWidth < world.clientHeight || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  world.querySelectorAll("[data-bop]").forEach((el, i) => {
+    if (i % 4 !== turn % 4) return;
+    el.animate([{ transform: "none" }, { transform: "scale(1.07, 0.9)", offset: 0.25 }, { transform: "scale(0.97, 1.05)", offset: 0.6 }, { transform: "none" }], { duration: 420, easing: "ease-out" });
+  });
+}
+
 export function BounceGame({ seed, onFinish }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const fieldRef = useRef<HTMLDivElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
   const simRef = useRef<BounceSim | null>(null);
   const drawRef = useRef<{ x1: number; y1: number; x2: number; y2: number; id: number } | null>(null);
   const [score, setScore] = useState(0);
@@ -42,43 +57,42 @@ export function BounceGame({ seed, onFinish }: GameViewProps) {
     let squash = 0;
     let red = 0;
     let wasStarted = false;
-    const dots: { x: number; y: number; s: number }[] = [];
-    for (let i = 0; i < 46; i++) dots.push({ x: ((i * 37) % 97) + 1.5, y: ((i * 61) % 137) + 1.5, s: ((i * 13) % 7) / 7 });
-
+    let bounces = 0;
     const stopLoop = runLoop((dt, now) => {
       for (const e of sim.step(dt)) {
         if (e.kind === "bounce") {
           squash = 1;
           const { pad: p } = e;
-          for (let k = 0; k <= 6; k++) {
-            const t = k / 6;
-            fx.burst(p.x1 + (p.x2 - p.x1) * t, p.y1 + (p.y2 - p.y1) * t, 2, ["#c9c1ff", "#ffffff"], { speed: 34, shape: 1, gravity: 120, size: 0.8, decay: 1.3 });
+          for (let i = 0; i <= 6; i++) {
+            const t = i / 6;
+            fx.burst(p.x1 + (p.x2 - p.x1) * t, p.y1 + (p.y2 - p.y1) * t, 3, [HUES.ice.a, "#d9f3ff", "#ffffff"], { speed: 40, shape: 1, gravity: 130, size: 1.1, decay: 1.2 });
           }
           shake.add(0.12);
+          bop(worldRef.current, bounces++);
           sfx.pop();
         } else if (e.kind === "wall") {
-          fx.burst(e.x, e.y, 4, "#8f86c9", { speed: 20, size: 0.5 });
+          fx.burst(e.x, e.y, 6, ["#ffe9a6", GOLD.a], { speed: 24, size: 0.7 });
           sfx.tap();
         } else if (e.kind === "gem") {
-          const col = e.gold ? "#f3cf6a" : PLAIN[e.chain % PLAIN.length]!;
-          fx.burst(e.x, e.y, e.gold ? 24 : 12 + e.chain * 4, [col, "#ffffff"], { speed: 50 + e.chain * 8, shape: 1 });
-          if (e.chain >= 2) fx.ring(e.x, e.y, 10 + e.chain * 3, col, 45, 0.6);
-          floats.add(e.x, e.y - 6, `+${e.points}`, e.gold ? "#f3cf6a" : "#ffffff", 4.4 + Math.min(3, e.chain) * 0.7);
+          const col = e.gold ? GOLD.a : PLAIN[e.chain % PLAIN.length]!.a;
+          fx.burst(e.x, e.y, e.gold ? 28 : 14 + e.chain * 4, [col, "#ffffff"], { speed: 56 + e.chain * 8, shape: 1, size: 1.3 });
+          fx.ring(e.x, e.y, 10 + e.chain * 4, col, 46 + e.chain * 5, 0.8);
+          floats.add(e.x, e.y - 6, `+${e.points}`, e.gold ? "#ffe27a" : "#ffffff", 5.6 + Math.min(3, e.chain) * 0.9);
           if (e.gold || e.chain >= 3) sfx.sparkle();
           else sfx.coin();
           if (e.chain >= 2) setBanner({ k: now, text: `${CHAIN_WORDS[Math.min(4, e.chain)]} chain`, sub: `x${Math.min(4, e.chain)} points` });
           setGems(sim.gemsTaken);
         } else if (e.kind === "thorn" || e.kind === "drop") {
-          if (e.kind === "thorn") fx.burst(e.x, e.y, 26, ["#ef6b6b", "#ffffff"], { speed: 60, shape: 1, gravity: 50 });
-          else fx.burst(e.x, H - 2, 20, ["#ef6b6b", "#f4f1ff"], { speed: 50, up: 40, gravity: 90, size: 0.9 });
+          if (e.kind === "thorn") fx.burst(e.x, e.y, 30, [HUES.ruby.a, "#ffffff"], { speed: 64, shape: 1, gravity: 50, size: 1.3 });
+          else fx.burst(e.x, H - 2, 26, [HUES.ruby.a, GOLD.a, "#ffffff"], { speed: 56, up: 46, gravity: 90, size: 1.2 });
           shake.add(0.7);
           red = 1;
           sfx.wrong();
-          hurtFlash(fieldRef.current);
+          hurtFlash(worldRef.current);
           setLives(sim.lives);
           trail.length = 0;
         } else if (e.kind === "respawn") {
-          fx.ring(sim.x, sim.y, 14, "#d8d0ff", 30, 0.5);
+          fx.ring(sim.x, sim.y, 16, GOLD.a, 34, 0.8);
           sfx.tap();
         } else if (e.kind === "over") {
           setOver(e.reason);
@@ -101,93 +115,64 @@ export function BounceGame({ seed, onFinish }: GameViewProps) {
       const sx = canvas.width / W;
       const sy = canvas.height / H;
       const [ox, oy] = shake.offset(dt, 2);
+      // The room behind is HTML; the canvas holds only what moves.
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      bg.addColorStop(0, "#17142a");
-      bg.addColorStop(0.7, "#0c0b14");
-      bg.addColorStop(1, "#1d0f16");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(sx, 0, 0, sy, ox * sx, oy * sy);
 
-      for (const d of dots) {
-        ctx.globalAlpha = 0.18 + 0.15 * Math.sin(now / 900 + d.s * 6);
-        ctx.fillStyle = "#c9c1ff";
-        ctx.fillRect(d.x, d.y, 0.45, 0.45);
-      }
-      ctx.globalAlpha = 1;
-      // The void at the bottom.
-      const vg = ctx.createLinearGradient(0, H - 16, 0, H);
-      vg.addColorStop(0, "rgba(239,107,107,0)");
-      vg.addColorStop(1, "rgba(239,107,107,0.22)");
-      ctx.fillStyle = vg;
-      ctx.fillRect(0, H - 16, W, 16);
+      // What you must not fall into: hot, and in solid colours (a red mist over the green would be brown).
+      const lava = (lift: number, slide: number, color: string) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(-4, H + 4);
+        for (let x = -4; x <= W + 4; x += 3) ctx.lineTo(x, H - lift + Math.sin(x / 8.5 + slide) * 0.9 + Math.sin(x / 3.9 - slide * 1.6) * 0.35);
+        ctx.lineTo(W + 4, H + 4);
+        ctx.fill();
+      };
+      glow(ctx, W / 2, H + 6, 46, "#ffb04a", 0.4 + 0.08 * Math.sin(now / 500));
+      lava(6.1, now / 800, "#ffc44d");
+      lava(5.1, now / 800, "#ff5a5f");
+      lava(2.7, 2 - now / 620, "#d8234f");
 
-      // Thorns.
       for (const th of sim.thornsNow()) {
         const age = sim.t - th.t0;
-        const fade = Math.min(1, age / 0.6, (th.t1 - sim.t) / 0.6);
-        const arming = age < 0.6;
-        ctx.save();
-        ctx.translate(th.x, th.y);
-        ctx.rotate(now / 1400);
-        ctx.globalAlpha = arming ? 0.35 + 0.35 * Math.sin(now / 40) : fade;
-        ctx.shadowColor = "#ef6b6b";
-        ctx.shadowBlur = 8;
-        for (let k = 0; k < 6; k++) {
-          ctx.rotate(Math.PI / 3);
-          ctx.fillStyle = k % 2 ? "#b8463e" : "#ef6b6b";
-          ctx.beginPath();
-          ctx.moveTo(-THORN_R * 0.4, 0);
-          ctx.lineTo(0, -THORN_R * 1.35);
-          ctx.lineTo(THORN_R * 0.4, 0);
-          ctx.fill();
-        }
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#3a1c1f";
-        ctx.beginPath();
-        ctx.arc(0, 0, THORN_R * 0.45, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        // Half there for its first moments: it can't hurt you yet.
+        ctx.globalAlpha = age < 0.6 ? 0.35 + 0.35 * Math.sin(now / 40) : Math.max(0, Math.min(1, (th.t1 - sim.t) / 0.6));
+        glow(ctx, th.x, th.y, THORN_R * 2.8, HUES.ruby.a, 0.6);
+        spikes(ctx, th.x, th.y, THORN_R * 1.4, HUES.ruby, now / 1400);
       }
       ctx.globalAlpha = 1;
 
-      // Gems.
       for (const g of sim.gems) {
         const pop = Math.min(1, g.age / 0.25);
-        const s = (1 - Math.pow(1 - pop, 3)) * (g.gold ? 1.2 : 1);
-        const col = g.gold ? "#f3cf6a" : PLAIN[g.id % PLAIN.length]!;
-        const bob = Math.sin(now / 420 + g.id) * 0.8;
-        ctx.globalAlpha = 0.18;
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.arc(g.x, g.y + bob, GEM_R * 2 * s, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        ctx.shadowColor = col;
-        ctx.shadowBlur = 8;
-        drawGem(ctx, g.x, g.y + bob, GEM_R * s, col);
-        ctx.shadowBlur = 0;
+        const size = (1 - Math.pow(1 - pop, 3)) * (g.gold ? 1.55 : 1.25) * GEM_R;
+        const hue = g.gold ? GOLD : PLAIN[g.id % PLAIN.length]!;
+        const y = g.y + Math.sin(now / 420 + g.id) * 0.9;
+        glow(ctx, g.x, y, size * 2.5, hue.a, 0.55 + 0.15 * Math.sin(now / 300 + g.id));
+        gem(ctx, g.x, y, size, hue, Math.sin(now / 700 + g.id * 2) * 0.12);
       }
 
-      // Pads: crystal bars that fade and blink before they go.
+      // Pads: bars of ice that fade and blink before they go.
+      const bar = (x1: number, y1: number, x2: number, y2: number) => {
+        const line = (color: string, width: number, lift: number) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1 + lift);
+          ctx.lineTo(x2, y2 + lift);
+          ctx.stroke();
+        };
+        ctx.lineCap = "round";
+        line(HUES.ice.lo, 3, 0.8);
+        line(HUES.ice.b, 3, 0);
+        line(HUES.ice.a, 2.2, -0.2);
+        line("#e6f8ff", 0.7, -0.7);
+      };
       for (const p of sim.pads) {
         const left = PAD_LIFE - p.age;
-        const alpha = left < 0.7 ? 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(now / 45)) : Math.min(1, p.age / 0.08);
-        ctx.globalAlpha = alpha;
-        ctx.lineCap = "round";
-        ctx.shadowColor = "#a497ff";
-        ctx.shadowBlur = 10;
-        ctx.strokeStyle = "#a497ff";
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(p.x1, p.y1);
-        ctx.lineTo(p.x2, p.y2);
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = "#f4f1ff";
-        ctx.lineWidth = 0.7;
-        ctx.stroke();
+        ctx.globalAlpha = left < 0.7 ? 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(now / 45)) : Math.min(1, p.age / 0.08);
+        glow(ctx, (p.x1 + p.x2) / 2, (p.y1 + p.y2) / 2, 16, HUES.ice.a, 0.55);
+        bar(p.x1, p.y1, p.x2, p.y2);
         ctx.globalAlpha = 1;
       }
       // The stroke being drawn.
@@ -200,10 +185,11 @@ export function BounceGame({ seed, onFinish }: GameViewProps) {
           dx *= MAX_LEN / len;
           dy *= MAX_LEN / len;
         }
-        ctx.globalAlpha = len < MIN_LEN ? 0.3 : 0.7;
-        ctx.setLineDash([1.6, 1.4]);
-        ctx.strokeStyle = "#d8d0ff";
-        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = len < MIN_LEN ? 0.4 : 0.9;
+        ctx.setLineDash([2, 2.2]);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineCap = "round";
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(d.x1, d.y1);
         ctx.lineTo(d.x1 + dx, d.y1 + dy);
@@ -212,40 +198,34 @@ export function BounceGame({ seed, onFinish }: GameViewProps) {
         ctx.globalAlpha = 1;
       }
 
-      // Ball.
+      // The ball and the light it drags behind it.
       for (let i = 0; i < trail.length; i++) {
-        const t = trail[i]!;
-        ctx.globalAlpha = (i / trail.length) * 0.3;
-        ctx.fillStyle = "#c9c1ff";
+        const p = trail[i]!;
+        const f = i / trail.length;
+        ctx.globalAlpha = f * 0.6;
+        ctx.fillStyle = GOLD.a;
         ctx.beginPath();
-        ctx.arc(t.x, t.y, BR * (0.3 + (i / trail.length) * 0.6), 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, BR * (0.25 + f * 0.75), 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
       const waiting = sim.wait > 0 || !sim.started;
-      const r = BR * (waiting ? 1 + 0.12 * Math.sin(now / 160) : 1);
+      const r = BR * 1.25 * (waiting ? 1 + 0.12 * Math.sin(now / 160) : 1);
+      glow(ctx, sim.x, sim.y, r * 4.4, "#ffc845", 0.85);
       ctx.save();
       ctx.translate(sim.x, sim.y);
       const ang = Math.atan2(sim.vy, sim.vx);
       ctx.rotate(ang);
       ctx.scale(1 + squash * 0.35, 1 - squash * 0.3);
-      ctx.shadowColor = "#ffffff";
-      ctx.shadowBlur = 14;
-      ctx.fillStyle = "#f4f1ff";
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.rotate(-ang);
+      orb(ctx, 0, 0, r, GOLD);
       ctx.restore();
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#a497ff";
-      ctx.beginPath();
-      ctx.arc(sim.x - 0.7, sim.y - 0.7, BR * 0.38, 0, Math.PI * 2);
-      ctx.fill();
       if (sim.wait > 0) {
-        ctx.strokeStyle = "rgba(216,208,255,0.6)";
-        ctx.lineWidth = 0.5;
+        ctx.strokeStyle = "#ffe27a";
+        ctx.lineWidth = 0.9;
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.arc(sim.x, sim.y, BR + 2, -Math.PI / 2, -Math.PI / 2 + (1 - sim.wait / 0.9) * Math.PI * 2);
+        ctx.arc(sim.x, sim.y, BR + 3, -Math.PI / 2, -Math.PI / 2 + (1 - sim.wait / 0.9) * Math.PI * 2);
         ctx.stroke();
       }
 
@@ -255,7 +235,7 @@ export function BounceGame({ seed, onFinish }: GameViewProps) {
       floats.draw(ctx);
       if (red > 0) {
         red = Math.max(0, red - dt * 3);
-        ctx.fillStyle = `rgba(239,107,107,${red * 0.2})`;
+        ctx.fillStyle = `rgba(255,50,85,${red * 0.35})`;
         ctx.fillRect(0, 0, W, H);
       }
       return !sim.over || fx.count > 0;
@@ -306,56 +286,60 @@ export function BounceGame({ seed, onFinish }: GameViewProps) {
         prompt={over === "time" ? <span className={a.good}>Time!</span> : over ? <span className={a.bad}>Out of lives</span> : started ? "Keep it up" : "Draw a line under the ball"}
         score={score}
         timer={started ? { key: "run", ms: DURATION * 1000 } : null}
+        lives={{ left: lives, total: LIVES }}
       />
-      <div className={a.lives} aria-label={`${lives} lives left`}>
-        {Array.from({ length: LIVES }, (_, i) => (
-          <span key={i} className={a.life} data-on={i < lives} />
-        ))}
-      </div>
-      <div
-        ref={fieldRef}
-        className={a.field}
-        onPointerDown={(e) => {
-          e.preventDefault();
-          try {
-            e.currentTarget.setPointerCapture(e.pointerId);
-          } catch {
-            /* synthetic events */
-          }
-          const p = world(e);
-          drawRef.current = { x1: p.x, y1: p.y, x2: p.x, y2: p.y, id: e.pointerId };
-        }}
-        onPointerMove={(e) => {
-          const d = drawRef.current;
-          if (!d || d.id !== e.pointerId) return;
-          const p = world(e);
-          d.x2 = p.x;
-          d.y2 = p.y;
-          // A long stroke commits as soon as it reaches full length, so fast swipes feel instant.
-          if (Math.hypot(d.x2 - d.x1, d.y2 - d.y1) >= MAX_LEN) {
-            drawRef.current = null;
-            commit(d.x1, d.y1, d.x2, d.y2);
-          }
-        }}
-        onPointerUp={(e) => {
-          const d = drawRef.current;
-          if (!d || d.id !== e.pointerId) return;
-          drawRef.current = null;
-          const p = world(e);
-          commit(d.x1, d.y1, p.x, p.y);
-        }}
-        onPointerCancel={() => (drawRef.current = null)}
-      >
-        <canvas ref={canvasRef} className={a.canvas} data-testid="bounce-field" aria-label="Bounce. Draw short lines for the ball to bounce off and steer it into gems." />
-        {banner && (
-          <div key={banner.k} className={a.banner}>
-            <b>{banner.text}</b>
-            <small>{banner.sub}</small>
+      <div className={a.room}>
+        <div ref={worldRef} className={`${k.stage} ${a.field} ${a.world} ${s.garden}`}>
+          <Garden side="left" />
+          <Garden side="right" />
+          <div
+            className={`${a.inner} ${s.board}`}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              } catch {
+                /* synthetic events */
+              }
+              const p = world(e);
+              drawRef.current = { x1: p.x, y1: p.y, x2: p.x, y2: p.y, id: e.pointerId };
+            }}
+            onPointerMove={(e) => {
+              const d = drawRef.current;
+              if (!d || d.id !== e.pointerId) return;
+              const p = world(e);
+              d.x2 = p.x;
+              d.y2 = p.y;
+              // A long stroke commits as soon as it reaches full length, so fast swipes feel instant.
+              if (Math.hypot(d.x2 - d.x1, d.y2 - d.y1) >= MAX_LEN) {
+                drawRef.current = null;
+                commit(d.x1, d.y1, d.x2, d.y2);
+              }
+            }}
+            onPointerUp={(e) => {
+              const d = drawRef.current;
+              if (!d || d.id !== e.pointerId) return;
+              drawRef.current = null;
+              const p = world(e);
+              commit(d.x1, d.y1, p.x, p.y);
+            }}
+            onPointerCancel={() => (drawRef.current = null)}
+          >
+            <Scene kind="hills" />
+            <canvas ref={canvasRef} className={a.canvas} data-testid="bounce-field" aria-label="Bounce. Draw short lines for the ball to bounce off and steer it into gems." />
+            {banner && (
+              <div key={banner.k} className={a.banner}>
+                <b>{banner.text}</b>
+                <small>{banner.sub}</small>
+              </div>
+            )}
+            {!started && !over && <span className={a.tapHint}>Swipe a line under the ball</span>}
           </div>
-        )}
-        {!started && !over && <span className={a.tapHint}>Swipe a line under the ball</span>}
+        </div>
       </div>
-      <p className={a.hint}>Tap for a flat pad, swipe to angle it. Keys: ← ↑ → put a pad under the ball.</p>
+      <p className={k.hint}>
+        Tap for a flat pad, swipe to angle it.<span className={k.keys}> Keys: ← ↑ → put a pad under the ball.</span>
+      </p>
     </div>
   );
 }

@@ -1,12 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { click, unlockAudio } from "@/games/kit/audio";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
+import { sound, StartFace } from "@/games/kit/sound-kit";
+import k from "@/games/kit/Stage.module.css";
+import { fx } from "@/platform/fx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
+import { MusicRoom } from "./MusicRoom";
 import { COUNT_IN, createRounds, periodMs, type RoundResult, ROUNDS, scoreRound, TAP_BEATS, verdict, ZERO_MS } from "./logic";
+import { Metronome } from "./Metronome";
 import s from "./Tempo.module.css";
 
 type Phase = "ready" | "count" | "tap" | "result";
@@ -46,7 +51,7 @@ export function TempoGame({ seed, onFinish }: GameViewProps) {
       const latency = (c.outputLatency || c.baseLatency || 0) * 1000;
       const offset = performance.now() - c.currentTime * 1000;
       const t0 = c.currentTime + lead / 1000;
-      for (let k = 0; k < COUNT_IN; k++) click({ at: t0 + (k * period) / 1000, accent: k === 0 });
+      for (let b = 0; b < COUNT_IN; b++) click({ at: t0 + (b * period) / 1000, accent: b === 0 });
       firstBeat = t0 * 1000 + offset + latency;
     } else firstBeat = performance.now() + lead;
 
@@ -55,8 +60,13 @@ export function TempoGame({ seed, onFinish }: GameViewProps) {
     setTaps([]);
     setPhase("count");
     const now = performance.now();
-    for (let k = 0; k < COUNT_IN; k++) {
-      timers.current.push(window.setTimeout(() => setPulse({ n: Date.now(), beat: k }), firstBeat + k * period - now));
+    for (let b = 0; b < COUNT_IN; b++) {
+      timers.current.push(
+        window.setTimeout(() => {
+          setPulse({ n: Date.now(), beat: b });
+          fx("tick", 0.6);
+        }, firstBeat + b * period - now),
+      );
     }
     timers.current.push(window.setTimeout(() => setPhase("tap"), firstBeat + (COUNT_IN - 0.5) * period - now));
     const end = beatsRef.current[TAP_BEATS - 1]! + period * 0.6;
@@ -75,6 +85,7 @@ export function TempoGame({ seed, onFinish }: GameViewProps) {
       if (phase === "ready") return void startRound();
       if (phase !== "tap" && phase !== "count") return;
       setRipple((r) => r + 1);
+      fx("hit", 0.35);
       if (phase === "tap") {
         tapsRef.current = [...tapsRef.current, at];
         setTaps(tapsRef.current);
@@ -114,7 +125,22 @@ export function TempoGame({ seed, onFinish }: GameViewProps) {
   }, [phase, tap, next]);
 
   const res = phase === "result" ? results[index] : undefined;
-  const hits = taps.length;
+  const perfect = res?.beats.filter((b) => b.points === 100).length ?? 0;
+  const hits = phase === "ready" ? 0 : taps.length;
+  /*
+   * The pendulum swings with the four clicks: it leaves one side on a click and is at the other on the next. Then it comes
+   * to rest, because nothing on the screen may give away the silent beats. After that only your own taps move it.
+   */
+  const swing =
+    phase === "count"
+      ? !pulse
+        ? { lean: -1, ms: 400 }
+        : pulse.beat === COUNT_IN - 1
+          ? { lean: 0, ms: 380 }
+          : { lean: pulse.beat % 2 ? -1 : 1, ms: period }
+      : phase === "tap"
+        ? { lean: hits ? (hits % 2 ? 1 : -1) : 0, ms: 190 }
+        : { lean: 0, ms: 600 };
 
   return (
     <div className={s.game} data-nofx>
@@ -123,7 +149,7 @@ export function TempoGame({ seed, onFinish }: GameViewProps) {
         rounds={ROUNDS}
         prompt={
           res ? (
-            <PointsLine points={res.points} parts={[`${res.beats.filter((b) => b.points === 100).length} perfect beats`]} multiplier={1} missText="+0 · no beats" />
+            <PointsLine points={res.points} parts={[perfect === 1 ? "1 perfect beat" : `${perfect} perfect beats`]} multiplier={1} missText="No beats, no points" />
           ) : phase === "tap" ? (
             "Keep the beat going"
           ) : phase === "count" ? (
@@ -133,70 +159,91 @@ export function TempoGame({ seed, onFinish }: GameViewProps) {
           )
         }
         score={sumPoints(results)}
-        timer={null}
       />
 
-      <button
-        type="button"
-        className={s.pad}
-        data-phase={phase}
-        onPointerDown={(e) => {
-          e.preventDefault();
-          tap(e.timeStamp || performance.now());
-        }}
-        disabled={phase === "result"}
-        aria-label={phase === "ready" ? "Start the count-in" : "Tap the beat"}
-        data-testid="tempo-pad"
-      >
-        {pulse && phase === "count" && <span key={pulse.n} className={s.pulse} data-accent={pulse.beat === 0 || undefined} />}
-        <span key={ripple} className={ripple ? s.ripple : undefined} />
-        <span className={s.core}>
-          {phase === "ready" && (
-            <>
-              <span className={s.big}>Tap to start</span>
-              <span className={s.small}>{index === 0 ? "Sound on. Four clicks, then keep going in silence." : `${round.bpm} BPM · four clicks, then silence`}</span>
-            </>
-          )}
-          {phase === "count" && <span className={`${s.count} num`}>{pulse ? pulse.beat + 1 : ""}</span>}
-          {phase === "tap" && (
-            <>
-              <span className={s.big}>Tap</span>
-              <span className={s.small}>Same tempo, no clicks</span>
-            </>
-          )}
-          {phase === "result" && res && <span className={s.big}>{verdict(res)}</span>}
-        </span>
-      </button>
+      <div className={k.duo}>
+        <button
+          type="button"
+          className={`${k.stage} ${sound.frame} ${s.pad}`}
+          data-phase={phase}
+          data-tone={res ? (res.quality >= 0.7 ? "good" : res.quality >= 0.35 ? "near" : "bad") : undefined}
+          onPointerDown={(e) => {
+            e.preventDefault();
+            tap(e.timeStamp || performance.now());
+          }}
+          disabled={phase === "result"}
+          aria-label={phase === "ready" ? "Start the count-in" : "Tap the beat"}
+          data-testid="tempo-pad"
+        >
+          <MusicRoom />
+          {pulse && phase === "count" && <span key={pulse.n} className={s.pulse} data-accent={pulse.beat === 0 || undefined} />}
+          {phase === "tap" && ripple > 0 && <span key={ripple} className={s.ripple} />}
+          <span className={`${s.hold} ${sound.wake}`} data-asleep={phase === "ready" || undefined}>
+            <Metronome
+              lean={swing.lean}
+              ms={swing.ms}
+              snap={phase === "tap"}
+              lamps={phase === "count" || phase === "ready" ? COUNT_IN : TAP_BEATS}
+              lit={phase === "count" ? (pulse ? pulse.beat + 1 : 0) : phase === "tap" ? hits : 0}
+              tones={res?.beats.map(toneOf)}
+              plate={phase === "count" ? (pulse ? String(pulse.beat + 1) : "") : phase === "tap" ? "Tap" : String(round.bpm)}
+            />
+          </span>
+          {res && <span className={s.stamp}>{verdict(res)}</span>}
+          {phase === "ready" && <StartFace title="Tap to start" note={index === 0 ? "Sound on. Four clicks, then keep going in silence." : "Four clicks, then silence"} />}
+        </button>
 
-      <div className={s.track} aria-label={res ? "Your taps against the beat" : undefined} data-testid="tempo-track">
-        {Array.from({ length: TAP_BEATS }, (_, i) => {
-          const b = res?.beats[i];
-          const shift = b && b.err !== null ? Math.max(-1, Math.min(1, b.err / ZERO_MS)) : 0;
-          const tone = !b ? undefined : b.err === null ? "miss" : b.points >= 90 ? "good" : b.points >= 50 ? "ok" : "off";
-          return (
-            <span key={i} className={s.slot} data-filled={(!res && i < hits) || undefined}>
-              <span className={s.line} />
-              {b && b.err !== null && <span className={s.dot} data-tone={tone} style={{ left: `${50 + shift * 46}%`, animationDelay: `${i * 70}ms` }} />}
-              {b && b.err === null && <span className={s.missMark} style={{ animationDelay: `${i * 70}ms` }}>×</span>}
+        <div className={s.side}>
+          <div className={s.track} aria-label={res ? "Your taps against the beat" : undefined} data-testid="tempo-track">
+            {Array.from({ length: TAP_BEATS }, (_, i) => {
+              const b = res?.beats[i];
+              const shift = b && b.err !== null ? Math.max(-1, Math.min(1, b.err / ZERO_MS)) * 38 : 0;
+              return (
+                <span key={i} className={s.slot} data-filled={(!res && i < hits) || undefined} data-tone={b ? toneOf(b) : undefined} style={{ "--late": `${i * 70}ms` } as CSSProperties}>
+                  {b && b.err !== null && <i className={s.off} style={{ left: `${50 + Math.min(0, shift)}%`, width: `${Math.abs(shift)}%` }} />}
+                  <i className={s.line} />
+                  {b && b.err !== null && <i className={s.dot} style={{ left: `${50 + shift}%` }} />}
+                  {b && b.err === null && (
+                    <svg className={s.missed} viewBox="0 0 24 24" aria-label="missed">
+                      <path d="M6 6l12 12M18 6l-12 12" stroke="#fff" strokeWidth={4} strokeLinecap="round" />
+                    </svg>
+                  )}
+                </span>
+              );
+            })}
+            {/* What the line in each box means: the beat, with early on its left and late on its right. */}
+            <span className={s.legend} aria-hidden>
+              <span>early</span>
+              <i className={s.line} />
+              <span>late</span>
             </span>
-          );
-        })}
-      </div>
-
-      <div className={s.footer}>
-        <span className={s.hint}>
-          {res
-            ? res.meanErr === null
-              ? "Tap in the silence, on every beat."
-              : `Average ${Math.round(res.meanAbs!)} ms off · ${Math.abs(res.meanErr) < 8 ? "centred on the beat" : res.meanErr < 0 ? `${Math.round(-res.meanErr)} ms early on average` : `${Math.round(res.meanErr)} ms late on average`}`
-            : "Space works too. Left of the line is early, right is late."}
-        </span>
-        {phase === "result" && (
-          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
-            {index + 1 < ROUNDS ? "Next tempo" : "See results"} →
-          </button>
-        )}
+          </div>
+          <div className={s.foot}>
+            <p className={s.hint}>
+              {res ? (
+                res.meanErr === null ? (
+                  "Tap in the silence, on every beat."
+                ) : (
+                  <>
+                    <b>{Math.round(res.meanAbs!)} ms off</b> on average. {Math.abs(res.meanErr) < 8 ? "Centred on the beat." : `You lean ${Math.round(Math.abs(res.meanErr))} ms ${res.meanErr < 0 ? "early" : "late"}.`}
+                  </>
+                )
+              ) : (
+                <>
+                  Eight beats in silence. <span className={k.keys}>Space works too.</span>
+                </>
+              )}
+            </p>
+            {phase === "result" && (
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 < ROUNDS ? "Next tempo" : "See results"} →
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
 }
+
+const toneOf = (b: { err: number | null; points: number }) => (b.err === null ? "miss" : b.points >= 90 ? "good" : b.points >= 50 ? "ok" : "off");

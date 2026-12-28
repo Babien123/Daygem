@@ -5,6 +5,7 @@ import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
 import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { WordsKeyboard } from "@/games/kit/words-Keyboard";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
@@ -18,10 +19,16 @@ const SAY: Record<Exclude<Verdict, "ok">, string> = {
   dupe: "Already in the chain",
 };
 type Flash = { n: number; kind: "good" | "bad" | "fresh"; text: string };
+/** Words above the one being typed that are still drawn; older ones have left the board. */
+const TRAIL = 4;
+/** Where the shared pair stands on the board's eight columns. */
+const PAIR_AT = 3;
 
 export function ChainGame({ seed, onFinish }: GameViewProps) {
   const chain = useMemo(() => createChain(seed), [seed]);
   const [words, setWords] = useState<string[]>([chain.start]);
+  /** The word the unbroken chain starts at. A fresh pair starts a new one. */
+  const [cut, setCut] = useState(0);
   const [pair, setPair] = useState(chain.start.slice(-2));
   const [typed, setTyped] = useState("");
   const [links, setLinks] = useState<Link[]>([]);
@@ -85,17 +92,18 @@ export function ChainGame({ seed, onFinish }: GameViewProps) {
     const nextUsed = new Set(used).add(word);
     setWords((w) => [...w, word]);
     setTyped("");
-    burst({ x: 50, y: 40, tone: l.tough ? "great" : "good", sparks: l.tough ? 16 : 10, spread: 70 });
+    burst({ x: 50, y: 44, tone: l.tough ? "great" : "good", sparks: l.tough ? 18 : 12, spread: l.tough ? 110 : 84 });
     if (hasWayOn(word, nextUsed)) {
       setPair(word.slice(-2));
       setFlash({ n: performance.now(), kind: "good", text: l.tough ? "Tough link!" : word.length === 5 ? "Lovely" : "Linked" });
     } else {
       const p = nextFresh();
       setPair(p);
+      setCut(words.length + 1);
       setFlash({ n: performance.now(), kind: "fresh", text: `Nothing starts with ${word.slice(-2)}. Fresh start: ${p}` });
       window.setTimeout(() => sfx.whoosh(), 240);
     }
-  }, [over, typed, pair, used, burst, nextFresh]);
+  }, [over, typed, pair, used, words.length, burst, nextFresh]);
 
   const pass = useCallback(() => {
     if (over || passes <= 0) return;
@@ -103,10 +111,11 @@ export function ChainGame({ seed, onFinish }: GameViewProps) {
     brokeAt.current = performance.now() - gameStart.current;
     const p = nextFresh();
     setPair(p);
+    setCut(words.length);
     setTyped("");
     setFlash({ n: performance.now(), kind: "fresh", text: `New pair: ${p}` });
     sfx.whoosh();
-  }, [over, passes, nextFresh]);
+  }, [over, passes, words.length, nextFresh]);
 
   const done = useCallback(() => {
     if (finished.current) return;
@@ -141,71 +150,99 @@ export function ChainGame({ seed, onFinish }: GameViewProps) {
   }, [links]);
   const last = links[links.length - 1];
   const streak = last && comboLive && last.at >= brokeAt.current ? streakAt(links, last.at, brokeAt.current) : 0;
-  let prompt: ReactNode = <span className={s.ask}>Start your word with <b className={s.pairText}>{pair}</b></span>;
-  if (over) prompt = <span className={s.ask}>Time!</span>;
+  let prompt: ReactNode = <>Start your word with <b className={s.pair}>{pair}</b></>;
+  if (over) prompt = "Time!";
   else if (flash?.kind === "good" && last) prompt = <PointsLine points={last.points} parts={[`${last.base} word`, ...(last.tough ? [`${last.tough} tough pair`] : [])]} multiplier={last.multiplier} />;
 
-  const trail = words.slice(-4);
   const sample = over ? null : sampleFor(pair, used);
+
+  // Every word hangs from the one before it by the two letters they share. The word being typed stands still and
+  // the finished ones move up out of its way, so each row's place is counted back from it.
+  const rows: { i: number; letters: string; x: number; y: number }[] = [{ i: words.length, letters: pair + typed, x: PAIR_AT, y: 0 }];
+  for (let i = words.length - 1; i >= Math.max(0, words.length - TRAIL); i--) {
+    const w = words[i]!;
+    rows.unshift({ i, letters: w, x: rows[0]!.x - w.length + 2, y: i - words.length });
+  }
+  const place = (r: { x: number; y: number }) => ({ ["--x" as string]: r.x, ["--y" as string]: r.y });
 
   return (
     <div className={s.game} data-testid="chain" data-phase={over ? "over" : "play"} data-pair={pair} data-sample={sample ?? ""}>
       <GameHud round={links.length} label="Links" prompt={prompt} score={sumPoints(links)} timer={over ? null : { key: "chain", ms: TIME_MS, tone: "accent" }} />
 
-      <div className={s.trail} aria-label={`Chain so far: ${words.join(", ")}`} role="img">
-        {words.length > trail.length && <span className={s.more}>+{words.length - trail.length}</span>}
-        {trail.map((w, i) => (
-          <span key={`${words.length - trail.length + i}-${w}`} className={s.link} data-new={(i === trail.length - 1 && words.length > 1) || undefined} data-start={(words.length - trail.length + i === 0) || undefined}>
-            {words.length - trail.length + i > 0 ? (
-              <>
-                <span className={s.linkLead}>{w.slice(0, 2)}</span>
-                <span className={s.linkHead}>{w.slice(2, -2)}</span>
-              </>
-            ) : (
-              <span className={s.linkHead}>{w.slice(0, -2)}</span>
-            )}
-            <span className={s.linkTail}>{w.slice(-2)}</span>
-          </span>
-        ))}
-      </div>
+      <div className={k.duo} data-even>
+        <div className={`${k.stage} ${s.board}`}>
+          <svg className={s.ghosts} viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" aria-hidden>
+            {[0, 1, 2, 3, 4, 5].map((n) => (
+              <rect key={n} x={-26 + n * 58} y={262 - n * 58} width="76" height="36" rx="18" transform={`rotate(-45 ${12 + n * 58} ${280 - n * 58})`} />
+            ))}
+          </svg>
+          {over ? (
+            <div className={s.whole} data-many={words.length > 18 || undefined}>
+              {words.slice(-44).map((w, i) => (
+                <span key={i} className={s.chip} style={{ animationDelay: `${Math.min(i * 34, 900)}ms` }}>
+                  <b>{w.slice(0, 2)}</b>
+                  {w.slice(2, -2)}
+                  <b>{w.slice(-2)}</b>
+                </span>
+              ))}
+            </div>
+          ) : (
+            <div className={s.chain}>
+              <span className={s.said} role="img" aria-label={`Chain so far: ${words.join(", ")}`} />
+              {rows.map((r) => (
+                <span key={r.i} className={s.ring} style={place(r)} data-on={r.i > cut || undefined} aria-hidden />
+              ))}
+              {rows.map((r) => {
+                const entry = r.i === words.length;
+                const len = entry ? 5 : r.letters.length;
+                // The pair that links up is gold, and so is the pair that the next word links to.
+                const gold = (n: number) => n < 2 ? entry || r.i > 0 : !entry && n >= len - 2;
+                return (
+                  <div key={r.i} className={s.row} style={place(r)} data-gone={r.i < cut || undefined} aria-hidden={!entry || undefined}>
+                    <div key={entry && flash?.kind === "bad" ? flash.n : 0} className={s.tiles} data-shake={(entry && flash?.kind === "bad") || undefined}>
+                      {Array.from({ length: len }, (_, n) => {
+                        const ch = r.letters[n];
+                        return ch ? (
+                          <span key={`${n}${ch}`} className={`${k.tile} ${s.tile}`} data-tone={gold(n) ? "hero" : undefined}>
+                            {ch}
+                          </span>
+                        ) : (
+                          <span key={n} className={`${k.slot} ${s.slot}`} data-next={n === r.letters.length || undefined} data-extra={n === 4 || undefined} />
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {flash && !over && (
+            <span className={s.say} key={flash.n} data-kind={flash.kind}>
+              {flash.text}
+            </span>
+          )}
+          <Bursts bursts={bursts} />
+        </div>
 
-      <div className={s.entryWrap}>
-        <div className={s.entry} data-kind={flash?.kind} key={flash?.kind === "bad" ? `entry-${flash.n}` : "entry"}>
-          {[0, 1, 2, 3, 4].map((i) => {
-            const ch = i < 2 ? pair[i] : typed[i - 2];
-            return (
-              <span key={i} className={s.slot} data-fixed={i < 2 || undefined} data-filled={(i >= 2 && !!ch) || undefined} data-optional={i === 4 || undefined}>
-                {ch ?? ""}
-              </span>
-            );
-          })}
-        </div>
-        <div className={s.say} key={`say-${flash?.n ?? 0}`} data-kind={flash?.kind}>
-          {flash && !over ? flash.text : "\u00a0"}
-        </div>
-        <Bursts bursts={bursts} />
-      </div>
-
-      {over ? (
-        <div className={s.over}>
-          <p className={s.overLine}>
-            <b>{links.length}</b> link{links.length === 1 ? "" : "s"} in 90 seconds.
-          </p>
-          <button type="button" className={s.primary} onClick={done} ref={focusNoScroll}>
-            See results
-          </button>
-        </div>
-      ) : (
-        <>
-          <ComboMeter streak={streak} multiplier={last?.multiplier ?? 1} />
-          <WordsKeyboard onLetter={typeLetter} onEnter={submit} onBack={erase} />
-          <div className={s.actions}>
-            <button type="button" className={s.ghost} onClick={pass} disabled={passes <= 0} data-testid="chain-pass">
-              New pair <span className={s.count}>{passes} left</span>
+        {over ? (
+          <div className={s.over}>
+            <p className={s.overLine}>
+              <b className="num">{links.length}</b> link{links.length === 1 ? "" : "s"} in 90 seconds
+            </p>
+            <button type="button" className={k.next} onClick={done} ref={focusNoScroll}>
+              See results <span aria-hidden>→</span>
             </button>
           </div>
-        </>
-      )}
+        ) : (
+          <div className={s.controls}>
+            <ComboMeter streak={streak} multiplier={last?.multiplier ?? 1} />
+            <WordsKeyboard onLetter={typeLetter} onEnter={submit} onBack={erase} ready={typed.length > 1} />
+            <button type="button" className={`${k.quiet} ${s.pass}`} onClick={pass} disabled={passes <= 0} data-testid="chain-pass">
+              New pair <span className={s.left}>{passes} left</span>
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

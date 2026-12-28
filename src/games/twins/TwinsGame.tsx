@@ -5,13 +5,22 @@ import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
 import { ComboChip, FloatText, Sparks } from "@/games/kit/ReactionFx";
 import { compactRounds } from "@/games/kit/reaction-kit";
 import { comboMultiplier, sumPoints } from "@/games/kit/scoring";
+import stage from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { type Call, createFlips, FLIPS, INKS, scoreCall } from "./logic";
 import { SymbolArt } from "./SymbolArt";
+import { Theatre } from "./Theatre";
 import s from "./Twins.module.css";
 
 const LEAD_MS = 900;
+/** The inks as light falls on them: a lighter and a deeper shade of the same colour. */
+const SHADES = [
+  ["#ff8b7c", "#ef3a34"],
+  ["#7fd2ff", "#1c97f0"],
+  ["#ffe978", "#ffc107"],
+  ["#8ff5b4", "#25c768"],
+] as const;
 
 export function TwinsGame({ seed, onFinish }: GameViewProps) {
   const flips = useMemo(() => createFlips(seed), [seed]);
@@ -112,68 +121,86 @@ export function TwinsGame({ seed, onFinish }: GameViewProps) {
   const res = result && result.flip === k ? result : result && result.call.kind === "miss" && result.flip === k - 1 ? result : null;
   const hitNow = res?.call.kind === "hit";
 
+  const wrongNow = res?.call.kind === "false";
+
   return (
     <div className={s.game} ref={rootRef}>
-      <GameHud
-        round={Math.max(1, k + 1)}
-        rounds={FLIPS}
-        label="Flip"
-        prompt={<ComboChip streak={st} multiplier={comboMultiplier(st)} />}
-        score={Math.max(0, sumPoints(calls))}
-        timer={null}
-      />
-      <button
-        type="button"
-        className={s.arena}
-        data-testid="twins-arena"
-        data-flip={k}
-        data-match={f ? String(f.match) : undefined}
-        data-result={res?.call.kind}
-        data-over={over || undefined}
-        aria-label="Slam when the two cards match"
-        onPointerDown={(e) => {
-          e.preventDefault();
-          slam();
-        }}
-      >
-        <span className={s.cards}>
-          {(["left", "right"] as const).map((side) => (
-            <span key={side} className={s.card} data-side={side} data-hit={hitNow || undefined}>
-              {f ? (
-                <span key={k} className={s.face}>
-                  <SymbolArt sym={f[side]} />
-                </span>
-              ) : (
-                <span className={s.back} />
-              )}
-            </span>
-          ))}
-          {hitNow && f && <span key={`eq${res!.n}`} className={s.equals} style={{ color: INKS[f.left.ink] }}>=</span>}
-        </span>
-        <span className={s.flipBar} aria-hidden>
-          {f && !over && <span key={k} className={s.flipFill} style={{ animationDuration: `${f.durMs}ms` }} />}
-        </span>
-        {res && (
-          <Fragment key={`fx${res.n}`}>
-            {res.call.kind === "hit" && <Sparks x={50} y={45} color={(f && INKS[f.left.ink]) ?? "#fff"} count={16} spread={110} />}
-            <FloatText
-              x={50}
-              y={14}
-              text={res.call.kind === "hit" ? `+${res.call.points} · ${Math.round(res.call.ms)} ms` : res.call.kind === "false" ? "not twins · −30" : "missed a twin"}
-              tone={res.call.kind === "hit" ? "good" : "bad"}
-            />
-          </Fragment>
-        )}
-        {k < 0 && <span className={s.ready}>Get ready…</span>}
-        {over && (
-          <span className={s.banner}>
-            {twins} twins
-            <small>{calls.filter((c) => c.kind === "false").length} false taps · {calls.filter((c) => c.kind === "miss").length} missed</small>
+      <GameHud round={Math.max(1, k + 1)} rounds={FLIPS} label="Flip" prompt={st > 1 ? <ComboChip streak={st} multiplier={comboMultiplier(st)} /> : "Tap when they match"} score={Math.max(0, sumPoints(calls))} />
+      <div className={s.room}>
+        <button
+          type="button"
+          className={`${stage.stage} ${s.arena}`}
+          data-testid="twins-arena"
+          data-flip={k}
+          data-match={f ? String(f.match) : undefined}
+          data-result={res?.call.kind}
+          data-over={over || undefined}
+          aria-label="Slam when the two cards match"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            slam();
+          }}
+        >
+          <svg width="0" height="0" className={s.paints} aria-hidden>
+            <defs>
+              {/* The light shade lies flat under these: a light stop in a gradient turns black on phones that force dark pages. */}
+              {SHADES.map(([, lo], i) => (
+                <linearGradient key={i} id={`twins-ink${i}`} x1="0" y1="0" x2="0.7" y2="1">
+                  <stop offset="0" stopColor={INKS[i]} stopOpacity="0" />
+                  <stop offset="0.5" stopColor={INKS[i]} />
+                  <stop offset="1" stopColor={lo} />
+                </linearGradient>
+              ))}
+            </defs>
+          </svg>
+          <Theatre />
+          {hitNow && <span key={`rays${res!.n}`} className={s.rays} aria-hidden />}
+          <span className={s.cards}>
+            {(["left", "right"] as const).map((side) => (
+              <span key={side} className={s.place} data-side={side} data-now={hitNow ? "hit" : wrongNow ? "false" : undefined}>
+                {f ? (
+                  <span key={k} className={s.card}>
+                    <SymbolArt sym={f[side]} under={SHADES[f[side].ink]![0]} paint={`url(#twins-ink${f[side].ink})`} />
+                  </span>
+                ) : (
+                  <span className={s.back} />
+                )}
+              </span>
+            ))}
+            {(hitNow || wrongNow) && (
+              <span key={`sign${res!.n}`} className={s.sign} data-wrong={wrongNow || undefined} aria-hidden>
+                {hitNow ? "=" : "≠"}
+              </span>
+            )}
           </span>
-        )}
-      </button>
-      <p className={s.hint}>
-        Same shape <b>and</b> same colour? Slam the cards<span className={s.keyHint}> or press Space</span>.
+          <span className={s.flipBar} aria-hidden>
+            {f && !over && <span key={k} className={s.flipFill} style={{ animationDuration: `${f.durMs}ms` }} />}
+          </span>
+          {res && (
+            <Fragment key={`fx${res.n}`}>
+              {res.call.kind === "hit" && <Sparks x={50} y={50} color="#5dffc0" count={18} spread={150} />}
+              {res.call.kind !== "hit" && <span className={s.flash} aria-hidden />}
+              <FloatText
+                x={50}
+                y={20}
+                text={res.call.kind === "hit" ? `+${res.call.points} · ${Math.round(res.call.ms)} ms` : res.call.kind === "false" ? "not twins · −30" : "missed a twin"}
+                tone={res.call.kind === "hit" ? "gold" : "bad"}
+              />
+            </Fragment>
+          )}
+          {k < 0 && <span className={s.ready}>Get ready…</span>}
+          {over && (
+            <span className={s.banner}>
+              {twins} twins
+              <small>
+                {calls.filter((c) => c.kind === "false").length} false taps · {calls.filter((c) => c.kind === "miss").length} missed
+              </small>
+            </span>
+          )}
+        </button>
+      </div>
+      <p className={`${stage.hint} ${s.hint}`}>
+        Same shape and same colour? Slam the cards<span className={stage.keys}> or press Space</span>.
       </p>
     </div>
   );

@@ -1,34 +1,81 @@
-.board { display: block; width: min(100%, 56dvh, 500px); aspect-ratio: 1; margin: 0 auto; border-radius: var(--radius-xl); background: radial-gradient(90% 90% at 50% 10%, color-mix(in oklab, var(--cat-strategy) 12%, #15171c), #0f1014); border: 1px solid color-mix(in oklab, var(--cat-strategy) 30%, var(--line-2)); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8); touch-action: manipulation; }
-.cell { fill: #1f232d; stroke: rgba(255, 255, 255, 0.03); transition: fill 140ms; }
-.cell[data-goal="you"] { fill: #262d26; }
-.cell[data-goal="ai"] { fill: #23262f; }
-.cell[data-target] { fill: color-mix(in oklab, var(--cat-strategy) 30%, #1f232d); cursor: pointer; }
-.cell[data-target]:hover { fill: color-mix(in oklab, var(--cat-strategy) 50%, #1f232d); }
-.dot { fill: #c6cde0; pointer-events: none; animation: pulse 1400ms ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes pulse { 50% { transform: scale(1.4); opacity: 0.6; } }
-.route { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 18; pointer-events: none; transition: all 300ms; }
-.route[data-side="you"] { stroke: #9be3b4; opacity: 0.8; }
-.route[data-side="ai"] { stroke: #93a3c8; opacity: 0.45; }
-.wall { fill: #e6b450; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6)); animation: drop 360ms cubic-bezier(0.34, 1.6, 0.64, 1) both; transform-box: fill-box; transform-origin: center; }
-.wall[data-by="ai"] { fill: #93a3c8; }
-.wall[data-by="start"] { fill: #5c616c; animation: none; }
-@keyframes drop { from { transform: scale(1.5); opacity: 0; } }
-.ghost { pointer-events: none; opacity: 0.6; }
-.ghost[data-by="ok"] { fill: #e6b450; }
-.ghost[data-by="bad"] { fill: #e5675f; opacity: 0.45; }
+/* The cover: pawns on an ice-blue board, planks dropping in and a dotted way round them. */
+.frame { position: relative; padding: 2.2%; border-radius: 28px; background: linear-gradient(180deg, var(--room-hi), var(--room)); box-shadow: inset 0 2px 0 rgba(var(--room-tint), 0.9), inset 0 0 0 1.5px rgba(var(--room-tint), 0.4), 0 8px 0 var(--room-lo), 0 30px 40px -18px var(--room-lo); }
+.board { display: block; width: 100%; height: 100%; overflow: visible; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sq { --top: color-mix(in srgb, var(--room-a) 34%, var(--room-b)); --lo: var(--room-lo); --edge: var(--room-a); }
+.sq[data-goal="you"] { --top: var(--you-a); --lo: var(--you-lo); --edge: rgb(var(--you-t)); }
+.sq[data-goal="ai"] { --top: var(--foe-a); --lo: var(--foe-lo); --edge: rgb(var(--foe-t)); }
+.sq[data-on] { --top: color-mix(in srgb, var(--room-a) 92%, #fff); --edge: rgb(var(--room-tint)); }
+.sq[data-on][data-goal="you"] { --top: #ffc23c; }
+.cell { fill: var(--top); transition: fill 160ms; }
+.cellLo { fill: var(--lo); }
+.lip { fill: none; stroke: var(--edge); stroke-width: 3; stroke-linecap: round; pointer-events: none; }
+.cell[data-target] { cursor: pointer; }
+.dot { pointer-events: none; transform-box: fill-box; transform-origin: center; animation: pulse 1300ms ease-in-out infinite; }
+.dot circle { fill: var(--you-a); stroke: rgb(var(--you-t)); stroke-width: 2.5; }
+.dot .dotLo { fill: var(--you-lo); stroke: none; }
+@keyframes pulse { 50% { transform: scale(1.22); } }
+
+/* The shortest ways there, dotted, each walking towards its goal. */
+.route { fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.1 25; pointer-events: none; animation: walk 1100ms linear infinite; }
+.route[data-side="you"] { stroke: #ffd45e; }
+.route[data-side="ai"] { stroke: var(--foe-a); }
+@keyframes walk { from { stroke-dashoffset: 25.1; } to { stroke-dashoffset: 0; } }
+:global(html[data-still]) .route { animation: none; }
+
+/* ---------- planks: yours gold, the computer's in its colour, the two from the start pale ---------- */
+.plank { --pa: var(--you-a); --pb: var(--you-b); --plo: var(--you-lo); }
+.plank[data-by="ai"] { --pa: var(--foe-a); --pb: var(--foe-b); --plo: var(--foe-lo); }
+.plank[data-by="start"] { --pa: #a9d2ee; --pb: #93bfdf; --plo: #47739b; }
+.plank[data-by="bad"] { --pa: var(--bad-a); --pb: var(--bad-b); --plo: var(--bad-lo); }
+.plankA { fill: var(--pa); }
+.plankB { fill: var(--pb); }
+.plankLo { fill: var(--plo); }
+.plankShade { fill: var(--room-lo); opacity: 0.55; }
+.wall { pointer-events: none; transform-box: fill-box; transform-origin: center; animation: drop 420ms cubic-bezier(0.5, 0, 0.7, 1) both; }
+.wall[data-by="start"] { animation: none; }
+@keyframes drop { 0% { transform: translateY(-150px) scale(1.25); opacity: 0; } 10% { opacity: 1; } 55% { transform: none; } 72% { transform: translateY(-9px); } 88% { transform: scale(1.03, 0.94); } }
+.ghost { pointer-events: none; animation: hover 900ms ease-in-out infinite; }
+.ghost[data-by="bad"] { animation: none; }
+@keyframes hover { 0%, 100% { transform: translateY(-5px); } 50% { transform: translateY(-15px); } }
+/* Where a wall can stand, while you are choosing. */
+.peg { fill: var(--room-lo); opacity: 0.55; pointer-events: none; }
+.peg[data-free] { fill: var(--you-a); stroke: var(--you-lo); stroke-width: 3; opacity: 1; }
 .joint { fill: transparent; cursor: pointer; }
-.board[data-mode="wall"] .joint:hover { fill: rgba(230, 180, 80, 0.08); }
-.board[data-mode="wall"] .cell { cursor: default; }
-.pawn { transition: transform 360ms cubic-bezier(0.34, 1.3, 0.64, 1); pointer-events: none; }
-.pawn[data-side="you"] circle { fill: #f2efe6; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 14px rgba(242, 239, 230, 0.3)); }
-.pawn[data-side="ai"] circle { fill: #5b6884; stroke: #93a3c8; stroke-width: 4; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.7)); }
-.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); }
-.modeBtn, .rotate { height: 44px; padding: 0 var(--space-4); display: inline-flex; align-items: center; gap: 8px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: transparent; color: var(--text-2); font-weight: 600; cursor: pointer; }
-.modeBtn[data-on] { background: var(--surface-2); color: var(--text-1); border-color: var(--line-3); }
-.modeBtn:disabled { opacity: 0.5; cursor: default; }
-.walls { display: inline-flex; gap: 3px; }
-.walls i { width: 4px; height: 14px; border-radius: 2px; background: #e6b450; }
-.aiWalls { color: var(--text-3); font-size: var(--text-sm); margin-left: var(--space-2); }
-@media (max-width: 480px) { .board { width: 100%; } .aiWalls { width: 100%; text-align: center; margin: 0; } }
-/* Short phone screens: a touch smaller board so Step / Wall stay on screen. */
-@media (max-width: 640px) and (max-height: 760px) { .board { width: min(100%, 50dvh, 500px); } }
+@media (hover: hover) { .joint:hover { fill: rgba(var(--you-t), 0.22); } }
+
+.pawn { transition: transform 380ms cubic-bezier(0.4, 0, 0.3, 1); pointer-events: none; }
+.hop { animation: hop 400ms ease-in-out; }
+@keyframes hop { 45% { transform: translateY(-34px); } }
+.hop[data-won] { animation: cheer 760ms cubic-bezier(0.3, 0, 0.5, 1) infinite; }
+@keyframes cheer { 0%, 100% { transform: scale(1.12, 0.92); } 45% { transform: translateY(-34px) scale(1.02, 1.08); } }
+.mark { width: 22px; height: 27px; flex: none; margin: -3px 0; }
+
+/* ---------- step, wall, turn ---------- */
+.controls { position: relative; display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 9px 10px; }
+.modeBtn, .rotate {
+  position: relative; min-width: 0; height: 52px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 17px; color: #fff; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  font-family: var(--font-display); font-weight: 750; font-size: 17px; text-shadow: var(--ink-shadow); background: var(--tile); box-shadow: var(--tile-shadow); transition: transform 160ms cubic-bezier(0.34, 1.6, 0.64, 1), opacity 160ms;
+}
+.modeBtn::after { content: ""; position: absolute; inset: -4px; border-radius: 21px; padding: 3.5px; background: var(--gold); opacity: 0; pointer-events: none; -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.modeBtn[data-on] { transform: translateY(-2px); }
+.modeBtn[data-on]::after { opacity: 1; }
+:is(.modeBtn, .rotate):active:not(:disabled) { transform: translateY(4px); }
+:is(.modeBtn, .rotate):disabled { cursor: default; }
+.rotate:disabled { opacity: 0.55; }
+:is(.modeBtn, .rotate):focus-visible { outline: 3px solid #ffcb3a; outline-offset: 5px; }
+.walls { display: inline-flex; gap: 4px; }
+.walls i { width: 7px; height: 21px; border-radius: 3px; background: linear-gradient(180deg, var(--you-a), var(--you-b)); box-shadow: inset 0 1px 0 rgb(var(--you-t)), 0 2px 0 var(--you-lo); transition: transform 300ms, opacity 300ms; }
+.walls[data-side="ai"] i { width: 6px; height: 15px; background: linear-gradient(180deg, var(--foe-a), var(--foe-b)); box-shadow: inset 0 1px 0 rgb(var(--foe-t)), 0 2px 0 var(--foe-lo); }
+.walls i[data-used] { transform: scale(0.72); opacity: 0.28; }
+.turnIcon { width: 24px; height: 8px; border-radius: 3px; background: linear-gradient(180deg, var(--you-a), var(--you-b)); box-shadow: 0 2px 0 var(--you-lo); transition: transform 260ms cubic-bezier(0.34, 1.6, 0.64, 1); }
+.turnIcon[data-o="v"] { transform: rotate(90deg); }
+.aiWalls { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 9px; color: #fff; font-size: 14px; font-weight: 600; text-shadow: var(--air-shadow); }
+@media (min-width: 900px) { .mark { width: 38px; height: 47px; margin: -6px 0; } .modeBtn, .rotate { height: 62px; font-size: 19px; border-radius: 20px; } .modeBtn::after { border-radius: 24px; } .walls i { height: 25px; } }
+@media (max-width: 480px) { .frame { border-radius: 22px; } }
+/* 360 px wide and not that tall: a little less air, so nothing has to scroll. */
+@media (max-width: 640px) and (max-height: 839px) { .modeBtn, .rotate { height: 46px; } }
+@media (max-width: 640px) and (max-height: 779px) { .modeBtn, .rotate { height: 44px; } .controls { gap: 7px 9px; } }
+@media (prefers-reduced-motion: reduce) { .pawn { transition: none; } .hop, .wall, .ghost, .dot, .route { animation: none !important; } }
+
+/* A drawing this small counts as an icon on phones that force dark pages, and its dark parts would turn light. Unseen room beside it makes it a picture; taps go through. */
+.mark { box-sizing: content-box; padding-inline: 33px; margin-inline: -33px; pointer-events: none; }

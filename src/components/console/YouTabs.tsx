@@ -36,13 +36,28 @@ export function YouTabs() {
   const path = useShownPath();
   useLeagueLight();
   return (
-    <nav className={s.tabs} aria-label="You" data-testid="you-tabs">
-      {TABS.map((t) => (
-        <Link key={t.href} href={t.href} className={s.tab} aria-current={path.startsWith(t.href) ? "page" : undefined}>
-          {t.label}
-        </Link>
-      ))}
-    </nav>
+    <div className={s.bar}>
+      <nav className={s.tabs} aria-label="You" data-testid="you-tabs">
+        {TABS.map((t) => (
+          <Link key={t.href} href={t.href} className={s.tab} aria-current={path.startsWith(t.href) ? "page" : undefined}>
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+      <Link href="/settings" className={s.gear} aria-label="Settings" title="Settings" data-testid="settings-link">
+        <GearIcon />
+      </Link>
+    </div>
+  );
+}
+
+function GearIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+      <circle cx="16" cy="7" r="2.6" />
+      <circle cx="8" cy="17" r="2.6" />
+    </svg>
   );
 }
 
@@ -52,6 +67,7 @@ export function YouLinks() {
     <nav className={s.links} aria-label="More">
       <Link href="/archive">Archive</Link>
       <Link href="/report">Weekly report</Link>
+      <Link href="/settings">Settings</Link>
       <Link href="/privacy">Privacy</Link>
     </nav>
   );

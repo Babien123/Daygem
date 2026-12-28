@@ -1,43 +1,56 @@
 .sparks { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 5; }
+/* A ring of white light: white stays clean while it fades, over any colour. Gold or green half seen over blue or pink is grey. */
 .ring {
-  position: absolute; left: 0; top: 0; border-radius: 50%; border: 3px solid; translate: -50% -50%;
-  animation: ring 460ms var(--ease-out) forwards;
+  position: absolute; left: 0; top: 0; border-radius: 50%; translate: -50% -50%;
+  background: var(--white); mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  animation: ring 500ms var(--ease-out) forwards;
 }
-@keyframes ring { from { scale: 0.2; opacity: 0.95; } to { scale: 1; opacity: 0; } }
+@keyframes ring { from { scale: 0.15; opacity: 0.9; } to { scale: 1.15; opacity: 0; } }
 .spark {
-  position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 2px;
+  position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 3px;
   transform: rotate(var(--a)) translateX(0) scale(1);
-  animation: spark 520ms cubic-bezier(0.16, 0.9, 0.3, 1) forwards;
+  animation: spark 620ms linear forwards;
 }
+/* They shrink away in full colour, for the same reason. */
 @keyframes spark {
-  0% { transform: rotate(var(--a)) translateX(4px) scale(1.2); opacity: 1; }
-  100% { transform: rotate(var(--a)) translateX(var(--d)) scale(0.2); opacity: 0; }
+  0% { transform: rotate(var(--a)) translateX(4px) rotate(0deg) scale(1.3); animation-timing-function: cubic-bezier(0.16, 0.9, 0.3, 1); }
+  55% { transform: rotate(var(--a)) translateX(calc(var(--d) * 1.05)) rotate(110deg) scale(0.85); animation-timing-function: ease-in; }
+  100% { transform: rotate(var(--a)) translateX(calc(var(--d) * 1.2)) rotate(190deg) scale(0); }
 }
+/* Points, cut out like a sticker: a dark edge all round keeps them readable on any scenery. */
 .float {
+  --edge: #33106e; --o: 2.6px; --d: 1.9px;
   position: absolute; translate: -50% -50%; white-space: nowrap; pointer-events: none; z-index: 6;
-  font-family: var(--font-display); font-weight: 750; font-size: var(--text-xl); letter-spacing: -0.02em;
-  color: #6ff0b0; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
-  animation: float 760ms var(--ease-out) forwards;
+  font-family: var(--font-display); font-weight: 850; font-size: 27px; line-height: 1; letter-spacing: -0.02em; color: #fff;
+  text-shadow:
+    var(--o) 0 var(--edge), calc(var(--o) * -1) 0 var(--edge), 0 calc(var(--o) * -1) var(--edge), var(--d) calc(var(--d) * -1) var(--edge), calc(var(--d) * -1) calc(var(--d) * -1) var(--edge),
+    var(--d) var(--d) var(--edge), calc(var(--d) * -1) var(--d) var(--edge), 0 calc(var(--o) * 1.7) var(--edge), var(--d) calc(var(--o) * 1.5) var(--edge), calc(var(--d) * -1) calc(var(--o) * 1.5) var(--edge);
+  animation: float 820ms var(--ease-out) forwards;
 }
-.float[data-tone="bad"] { color: #ff6b5e; font-size: var(--text-md); }
-.float[data-tone="gold"] { color: #ffd45c; font-size: var(--text-2xl); }
+.float[data-tone="bad"] { --edge: #7d0f36; --o: 2.1px; --d: 1.5px; color: #ffe1e6; font-size: 20px; }
+.float[data-tone="gold"] { --o: 3px; --d: 2.2px; color: #ffd84d; font-size: 34px; }
 @keyframes float {
-  0% { transform: translateY(6px) scale(0.6); opacity: 0; }
-  18% { transform: translateY(-4px) scale(1.12); opacity: 1; }
-  100% { transform: translateY(-40px) scale(1); opacity: 0; }
+  0% { transform: translateY(8px) scale(0.3) rotate(-8deg); }
+  16% { transform: translateY(-4px) scale(1.2) rotate(3deg); }
+  28% { transform: translateY(-12px); }
+  78% { transform: translateY(-40px); }
+  100% { transform: translateY(-46px) scale(0); }
 }
-.lives { display: inline-flex; gap: 4px; }
-.heart { width: 20px; height: 20px; fill: #ff5a5a; filter: drop-shadow(0 0 6px rgba(255, 90, 90, 0.5)); transition: fill 200ms, filter 200ms, transform 300ms; }
-.heart[data-lost] { fill: #34343b; filter: none; animation: lost 420ms var(--ease-out); }
-@keyframes lost { 0% { transform: scale(1.5); fill: #ff5a5a; } 100% { transform: scale(1); } }
+/* Hearts: full and glossy, or a hollow left behind. The hollow is a plain colour: Chromium turns green
+   and yellow on its way when keyframes take a fill from a plain colour to a color-mix. */
+.lives { display: inline-flex; gap: 6px; }
+.heart { width: 26px; height: 26px; overflow: visible; fill: var(--heart); stroke: var(--heart-t); stroke-width: 1.4; filter: drop-shadow(0 2px 0 var(--heart-lo)) drop-shadow(0 4px 6px color-mix(in srgb, var(--heart-lo) 45%, transparent)); transition: fill 200ms, transform 300ms; }
+.heart[data-lost] { fill: var(--room-lo); stroke: rgba(var(--room-tint), 0.5); filter: none; animation: lost 520ms var(--ease-out); }
+@keyframes lost { 0% { transform: scale(1.7); fill: var(--heart); } 30% { transform: scale(1.5) rotate(-14deg); } 100% { transform: scale(1); } }
 .combo {
   display: inline-flex; flex-direction: column; align-items: center; line-height: 1;
-  font-family: var(--font-display); font-weight: 750; font-size: var(--text-lg); color: var(--text-3);
-  min-width: 72px;
+  font-family: var(--font-display); font-weight: 850; font-size: 23px; letter-spacing: -0.03em; color: #fff; text-shadow: var(--air-shadow);
+  min-width: 84px;
 }
-.combo small { font-family: var(--font-sans); font-weight: 500; font-size: var(--text-xs); margin-top: 2px; }
-.combo[data-on] { color: var(--cat-reaction); animation: combo 320ms cubic-bezier(0.34, 1.7, 0.6, 1); }
-@keyframes combo { from { transform: scale(1.35); } }
+.combo small { font-family: var(--font-sans); font-weight: 600; font-size: 12px; letter-spacing: 0; margin-top: 3px; }
+.combo[data-on] { color: #ffdc5e; text-shadow: 0 2px 0 #a34a00, 0 0 20px rgba(255, 150, 40, 0.9); animation: combo 420ms cubic-bezier(0.34, 1.9, 0.6, 1); }
+.combo[data-on] small { color: #fff; text-shadow: var(--air-shadow); }
+@keyframes combo { from { transform: scale(1.6) rotate(-6deg); } }
 @media (prefers-reduced-motion: reduce) {
   .spark, .ring { animation-duration: 1ms; }
   .combo[data-on], .heart[data-lost] { animation: none; }

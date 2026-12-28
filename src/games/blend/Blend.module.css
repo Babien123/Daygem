@@ -1,32 +1,70 @@
-.stage { height: clamp(220px, 38dvh, 360px); }
-.violet { color: #a98bff; font-weight: 700; }
-.svg { display: block; width: 100%; height: 100%; }
-.dot { transition: transform 820ms cubic-bezier(0.5, 0, 0.2, 1), r 600ms; animation: dot 260ms var(--ease-out) both; }
-.dot[data-c="violet"] { filter: drop-shadow(0 0 1.2px rgba(169, 139, 255, 0.7)); }
-@keyframes dot { from { opacity: 0; r: 0; } }
-.stage[data-phase="guess"] .dot { opacity: 0; animation: none; transition: none; }
-.result { animation: fade 400ms 700ms var(--ease-out) both; }
-@keyframes fade { from { opacity: 0; } }
-.split { stroke: #fff; stroke-width: 0.6; stroke-dasharray: 2 1.5; }
-.track { fill: rgba(255, 255, 255, 0.1); }
-.fill { fill: #a98bff; }
-.mark circle { fill: #fff; stroke: #0c0c0f; stroke-width: 1; }
-.label { fill: #fff; font-family: var(--font-mono); font-size: 5px; font-weight: 600; }
-.gone { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-3); font-size: var(--text-lg); animation: fade 400ms var(--ease-out) both; pointer-events: none; text-align: center; padding: 0 16px; }
-.controls { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); transition: opacity 200ms; }
-.controls[data-off] { opacity: 0.4; }
-.readout { display: flex; align-items: center; justify-content: center; gap: var(--space-5); }
-.value { font-family: var(--font-display); font-weight: 800; font-size: var(--text-3xl); min-width: 3.4ch; text-align: center; line-height: 1; }
-.value small { font-size: 0.5em; color: var(--text-3); margin-left: 2px; }
-.value[data-touched="false"] { color: var(--text-3); }
-.nudge { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line-3); background: var(--surface-2); color: var(--text-1); font-size: var(--text-xl); cursor: pointer; touch-action: manipulation; }
-.nudge:active:not(:disabled) { transform: scale(0.94); }
-.nudge:disabled { cursor: default; }
-.slider {
-  -webkit-appearance: none; appearance: none; width: 100%; height: 12px; border-radius: 6px; margin: 6px 0; outline: none; touch-action: pan-y;
-  background: linear-gradient(90deg, #a98bff 0 var(--v), #e8b04f var(--v) 100%);
+.violet { color: #d3c1ff; font-weight: 800; }
+/* A sweet shop: striped paper, and on it the jar the dots lie in. The glass is pale, so all three colours stand out from it. */
+/* A class written twice outweighs the kit's .stage, whichever file the browser gets last. */
+.board.board {
+  --light: transparent; --miss: transparent; --lid: 40px; --pad: 9px; --in: 17px; --round: 54px; --edge: 4px;
+  background: linear-gradient(180deg, transparent 60%, var(--room-b)), repeating-linear-gradient(90deg, var(--room-a) 0 24px, var(--room-b) 24px 48px);
 }
-.slider::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 4px solid #121216; box-shadow: 0 0 0 2px #fff, 0 4px 14px rgba(0, 0, 0, 0.5); cursor: grab; }
-.slider::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 4px solid #121216; cursor: grab; }
-.slider:focus-visible { box-shadow: var(--focus-ring); }
-@media (prefers-reduced-motion: reduce) { .dot { transition: none; animation: none; } .result, .gone { animation: none; } }
+.board::before { display: none; }
+.body { x: var(--pad); y: calc(var(--lid) + 6px); width: calc(100% - 2 * var(--pad)); height: calc(100% - var(--lid) - var(--pad) - 6px); rx: var(--round); }
+.neck { x: 18%; y: var(--lid); width: 64%; height: 60px; rx: 14px; }
+.rim { fill: #fff; }
+.under { transform: translateY(5px); fill: var(--room-lo); fill-opacity: 0.45; }
+.body.glass, .round { x: calc(var(--pad) + var(--edge)); y: calc(var(--lid) + 6px + var(--edge)); width: calc(100% - 2 * (var(--pad) + var(--edge))); height: calc(100% - var(--lid) - var(--pad) - 6px - 2 * var(--edge)); rx: calc(var(--round) - var(--edge)); }
+.neck.glass { x: calc(18% + var(--edge)); width: calc(64% - 2 * var(--edge)); }
+.glass { fill: #ffdcee; }
+.foot { cx: 50%; cy: calc(100% - var(--pad) - 15px); rx: 32%; ry: 6px; fill: #ff86c4; fill-opacity: 0.4; }
+.shine { x: calc(var(--pad) + 13px); width: 8px; rx: 4px; fill: #fff; }
+.left { y: calc(var(--lid) + 82px); height: 36%; }
+.top { y: calc(var(--lid) + 62px); height: 10px; }
+.right { x: calc(100% - var(--pad) - 19px); y: 56%; width: 6px; height: 24%; rx: 3px; }
+.lid.lid { left: 15%; top: 6px; width: 70%; height: var(--lid); }
+.lidTop { fill: var(--room-hi); }
+.lidDeep { fill: var(--room-lo); }
+.ridges { fill: none; stroke: var(--room-lo); stroke-opacity: 0.4; stroke-width: 3; stroke-linecap: round; }
+.lidLight { fill: rgb(var(--room-tint)); fill-opacity: 0.75; }
+/* The dots stay clear of the glass and its shoulders. */
+.field { position: absolute; left: calc(var(--pad) + var(--in)); right: calc(var(--pad) + var(--in)); top: calc(var(--lid) + 20px); bottom: calc(var(--pad) + 24px); }
+@media (max-width: 640px) and (max-height: 779px) {
+  .board.board { --lid: 25px; --pad: 7px; --in: 14px; --round: 38px; --edge: 3px; }
+  .field { top: calc(var(--lid) + 13px); bottom: calc(var(--pad) + 16px); }
+  .foot { cy: calc(100% - var(--pad) - 11px); ry: 4px; }
+  .left { y: calc(var(--lid) + 58px); } .top { y: calc(var(--lid) + 42px); }
+}
+@media (min-width: 900px) {
+  .board.board { --lid: 48px; --pad: 14px; --in: 26px; --round: 74px; --edge: 5px; }
+  .lid.lid { left: 24%; top: 9px; width: 52%; }
+  .neck { x: 26%; width: 48%; }
+  .neck.glass { x: calc(26% + var(--edge)); width: calc(48% - 2 * var(--edge)); }
+}
+@media (min-width: 1300px) and (min-height: 860px) {
+  .board.board { --lid: 70px; --pad: 20px; --in: 40px; --round: 110px; --edge: 7px; }
+  .field { top: calc(var(--lid) + 34px); bottom: calc(var(--pad) + 42px); }
+  .foot { cy: calc(100% - var(--pad) - 27px); ry: 11px; }
+  .shine { x: calc(var(--pad) + 24px); width: 14px; rx: 7px; }
+  .left { y: calc(var(--lid) + 152px); } .top { y: calc(var(--lid) + 118px); height: 18px; } .right { x: calc(100% - var(--pad) - 34px); width: 10px; rx: 5px; }
+}
+.dot { transition: transform 820ms cubic-bezier(0.5, 0, 0.2, 1); }
+.dot ellipse { fill: #fff; fill-opacity: 0.85; }
+.board[data-phase="guess"] .dot { opacity: 0; transition: none; }
+.edge { fill: none; stroke: var(--room); stroke-width: 1; }
+.mark { fill: #fff; stroke: var(--room-lo); stroke-width: 0.9; }
+.markDot { fill: var(--room-lo); }
+/* What was in it, on the jar's label. */
+.gone { position: absolute; left: 50%; top: calc(50% + var(--lid) / 2); translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 16px 26px 19px; border-radius: 22px; background: var(--panel); box-shadow: var(--panel-shadow); font-family: var(--font-display); font-size: 34px; font-weight: 850; line-height: 1.1; letter-spacing: -0.02em; text-align: center; white-space: nowrap; pointer-events: none; }
+.gone small { font-size: 16px; font-weight: 650; letter-spacing: 0; }
+@media (min-width: 1300px) and (min-height: 860px) { .gone { gap: 10px; padding: 28px 46px 34px; border-radius: 34px; font-size: 54px; } .gone small { font-size: 21px; } }
+/* The slider is the bar itself: violet up to the knob, gold after it. */
+.dock { --well: linear-gradient(180deg, #ffbf45, #e07f12); }
+@media (prefers-reduced-motion: no-preference) {
+  .dot > * { animation: dot 300ms cubic-bezier(0.34, 1.6, 0.6, 1) both; animation-delay: inherit; }
+  @keyframes dot { from { opacity: 0; transform: scale(0); } 12% { opacity: 1; } }
+  .result { animation: fade 400ms 700ms var(--ease-out) both; }
+  .gone { animation: label 420ms cubic-bezier(0.34, 1.5, 0.6, 1) both; }
+  @keyframes label { from { opacity: 0; transform: scale(0.8); } 12% { opacity: 1; } }
+  @keyframes fade { from { opacity: 0; } }
+  /* Close: the lid of the jar pops. */
+  .board:is([data-tier="perfect"], [data-tier="great"], [data-tier="good"]) .lid { animation: pop 640ms 700ms cubic-bezier(0.3, 0, 0.3, 1); }
+  @keyframes pop { 30% { transform: translateY(-7px) rotate(-5deg); } 60% { transform: rotate(2.5deg); } 80% { transform: rotate(-1deg); } }
+}
+@media (prefers-reduced-motion: reduce) { .dot { transition: none; } }

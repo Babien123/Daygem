@@ -1,27 +1,29 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { PointsLine } from "@/games/kit/PointsLine";
-import { logicKit as k, SolveBurst, SpeedMeter, useAfter, useClock } from "@/games/kit/logic-kit";
+import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, useSteady } from "@/games/kit/logic-kit";
 import { namedParts } from "@/games/kit/logic-parts";
 import { usePerfectPuzzleRun } from "@/games/kit/logic-run";
 import { formatTime, type PuzzleScore } from "@/games/kit/logic-score";
+import { PointsLine } from "@/games/kit/PointsLine";
+import k from "@/games/kit/Stage.module.css";
+import { Tool, Tools } from "@/games/kit/Tools";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { type Box, createBoxes, HINT_COST, hintSlot, isSolved, type Mirror, parMs, playerGrid, portEntry, scoreBox, trace } from "./logic";
 import s from "./Mirrors.module.css";
 
-/** Laser colours: core and glow, distinct and bright on charcoal. */
-export const LASER_COLORS = [
-  ["#ffb3c6", "#ff5c86"],
-  ["#a8e6ff", "#38b6ff"],
-  ["#ffe39a", "#f5b52e"],
-  ["#b9f5c9", "#3fcf78"],
-  ["#dcc6ff", "#9a6bff"],
+/** The lasers: the hot middle of the beam and the colour round it. Far apart from each other, and bright on indigo. */
+const LASERS = [
+  ["#fff0f6", "#ff3f98"],
+  ["#e6fbff", "#22d0f5"],
+  ["#fff8dc", "#ffc22e"],
+  ["#e6fff0", "#3be886"],
+  ["#f7edff", "#c98aff"],
 ] as const;
 
-/** Width of the outer ring (ports) relative to a box cell. */
+/** Width of the outer ring (where the light goes in and out) relative to a square of the box. */
 const RING = 0.62;
 
 export function MirrorsGame({ seed, difficulty = "normal", onFinish }: GameViewProps) {
@@ -34,6 +36,7 @@ export function MirrorsGame({ seed, difficulty = "normal", onFinish }: GameViewP
       round={run.index + 1}
       rounds={boxes.length}
       total={run.total}
+      wins={run.results.map((r) => r.points > 0)}
       result={run.results[run.index]}
       last={run.last}
       onDone={run.record}
@@ -51,13 +54,13 @@ function portSpot(n: number, p: number) {
   return { r: r - dr, c: c - dc };
 }
 
-function Puzzle({ b, round, rounds, total, result, last, onDone, onNext }: { b: Box; round: number; rounds: number; total: number; result?: PuzzleScore; last: boolean; onDone: (r: PuzzleScore) => void; onNext: () => void }) {
+function Puzzle({ b, round, rounds, total, wins, result, last, onDone, onNext }: { b: Box; round: number; rounds: number; total: number; wins: boolean[]; result?: PuzzleScore; last: boolean; onDone: (r: PuzzleScore) => void; onNext: () => void }) {
   const n = b.size;
   const [setting, setSetting] = useState<Mirror[]>(() => b.slots.map(() => 0 as Mirror));
-  const [hints, setHints] = useState(0);
   const [flash, setFlash] = useState<{ slot: number; k: number } | null>(null);
   const done = !!result;
-  const clock = useClock(done);
+  const side = useSteady(done);
+  const elapsed = useElapsed();
   const canGiveUp = useAfter(90_000);
   const ref = useRef(setting);
   const hintsRef = useRef(0);
@@ -77,7 +80,7 @@ function Puzzle({ b, round, rounds, total, result, last, onDone, onNext }: { b: 
     if (isSolved(b, next)) {
       doneRef.current = true;
       sfx.solved();
-      onDone(scoreBox(b, true, clock.elapsed(), hintsRef.current));
+      onDone(scoreBox(b, true, elapsed(), hintsRef.current));
       return;
     }
     const g = playerGrid(b, next);
@@ -99,7 +102,6 @@ function Puzzle({ b, round, rounds, total, result, last, onDone, onNext }: { b: 
     const j = hintSlot(b, ref.current);
     if (j === null || doneRef.current) return;
     hintsRef.current++;
-    setHints(hintsRef.current);
     setFlash({ slot: j, k: performance.now() });
     sfx.sparkle();
     const next = [...ref.current];
@@ -112,7 +114,7 @@ function Puzzle({ b, round, rounds, total, result, last, onDone, onNext }: { b: 
     doneRef.current = true;
     ref.current = [...b.solution];
     setSetting([...b.solution]);
-    onDone(scoreBox(b, false, clock.elapsed(), hintsRef.current));
+    onDone(scoreBox(b, false, elapsed(), hintsRef.current));
   };
 
   useEffect(() => {
@@ -131,7 +133,24 @@ function Puzzle({ b, round, rounds, total, result, last, onDone, onNext }: { b: 
     portUse.set(l.from, { laser: i, end: "from" });
     portUse.set(l.to, { laser: i, end: "to" });
   });
-  const pct = (v: number) => `${(v / W) * 100}%`;
+  const pct = (v: number) => `${((v / W) * 100).toFixed(3)}%`;
+  /** Every beam: its way over the board, and where it bounces (pushed out to the side of the glass it hits). */
+  const beams = traces.map((tr, i) => {
+    const a = portSpot(n, b.lasers[i]!.from);
+    // Out through another laser's door means the same way as that one, backwards: then they run side by side.
+    const twin = b.lasers.findIndex((l) => l.from === tr.exit);
+    const shift = twin < 0 ? 0 : twin > i ? -0.09 : 0.09;
+    const z = portSpot(n, tr.exit);
+    const way = [[a.c, a.r], ...tr.cells.map((cell) => [cell % n, Math.floor(cell / n)]), [z.c, z.r]] as [number, number][];
+    const hits = tr.cells.flatMap((cell, j) => {
+      if (!grid[cell]) return [];
+      const [px, py] = way[j]!;
+      const [x, y] = way[j + 1]!;
+      const [qx, qy] = way[j + 2]!;
+      return [{ x: at(n, x) + shift + (px + qx - 2 * x) * 0.075, y: at(n, y) + shift + (py + qy - 2 * y) * 0.075 }];
+    });
+    return { points: way.map(([x, y]) => `${at(n, x) + shift},${at(n, y) + shift}`).join(" "), hits, end: { x: at(n, z.c) + shift, y: at(n, z.r) + shift } };
+  });
 
   return (
     <div className={s.game} data-testid="mirrors" data-phase={done ? "done" : "play"}>
@@ -141,119 +160,157 @@ function Puzzle({ b, round, rounds, total, result, last, onDone, onNext }: { b: 
         label="Box"
         prompt={result ? <PointsLine points={result.points} parts={namedParts(result, ["hint", "hints"])} multiplier={1} silent={result.solved} missText="Gave up · here's the setting" /> : "Land every laser on its ring"}
         score={total}
-        timer={null}
+        wins={wins}
       />
-      <div className={k.stats}>
-        <span>
-          Time <b className="num">{formatTime(result ? result.ms : clock.shownMs)}</b>
-        </span>
-        <span data-good={home === b.lasers.length || undefined}>
-          Lasers home <b data-testid="mirrors-home">{home}</b>
-          <span className={s.of}>/{b.lasers.length}</span>
-        </span>
-        <span data-good={filled === b.slots.length || undefined}>
-          Mirrors <b>{filled}</b>
-          <span className={s.of}>/{b.slots.length}</span>
-        </span>
-        {hints > 0 && (
-          <span data-warn>
-            Hints <b>{hints}</b>
-          </span>
-        )}
-      </div>
-      <SpeedMeter ms={parMs(b)} frozen={done} />
-      <div className={s.wrap} style={{ width: "min(100%, 470px, 54dvh)" }}>
-        <div className={s.board} data-testid="mirrors-board" data-size={n} data-slots={b.slots.join(",")} data-solution={b.solution.join(",")} data-solved={result?.solved || undefined}>
-          <span className={s.box} style={{ left: pct(RING), top: pct(RING), width: pct(n), height: pct(n) }} aria-hidden />
-          {Array.from({ length: n * n }, (_, i) => {
-            const r = Math.floor(i / n);
-            const c = i % n;
-            const style = { left: pct(RING + c), top: pct(RING + r), width: pct(1), height: pct(1) };
-            const j = slotOf.get(i);
-            if (j === undefined) return <span key={i} className={s.floor} style={style} aria-hidden />;
-            const m = setting[j]!;
-            return (
-              <button
-                key={flash?.slot === j ? `${i}-${flash.k}` : i}
-                type="button"
-                className={s.slot}
-                style={style}
-                data-slot={j}
-                data-mirror={m}
-                data-flash={flash?.slot === j || undefined}
-                disabled={done}
-                onClick={() => turn(j)}
-                aria-label={`Mirror slot, row ${r + 1} column ${c + 1}: ${m === 0 ? "empty" : m === 1 ? "turned /" : "turned \\"}`}
-              >
-                <span className={s.mirror} data-m={m} />
-              </button>
-            );
-          })}
-          <svg className={s.beams} viewBox={`0 0 ${W} ${W}`} aria-hidden>
-            {traces.map((t, i) => {
-              const a = portSpot(n, b.lasers[i]!.from);
-              const z = portSpot(n, t.exit);
-              const pts = [[a.c, a.r], ...t.cells.map((cell) => [cell % n, Math.floor(cell / n)]), [z.c, z.r]].map(([c, r]) => `${at(n, c!)},${at(n, r!)}`).join(" ");
-              const [core, glow] = LASER_COLORS[i]!;
-              return (
-                <g key={i} data-landed={landed[i] || undefined}>
-                  <polyline points={pts} fill="none" stroke={glow} strokeWidth={0.22} strokeLinejoin="round" strokeLinecap="round" opacity={landed[i] ? 0.4 : 0.22} />
-                  <polyline points={pts} fill="none" stroke={core} strokeWidth={0.07} strokeLinejoin="round" strokeLinecap="round" opacity={landed[i] ? 1 : 0.75} />
-                  {!landed[i] && <circle cx={at(n, z.c)} cy={at(n, z.r)} r={0.12} fill={core} className={s.stray} />}
-                </g>
-              );
-            })}
-          </svg>
-          {Array.from({ length: 4 * n }, (_, p) => {
-            const { r, c } = portSpot(n, p);
-            const use = portUse.get(p);
-            const style = { left: pct(at(n, c)), top: pct(at(n, r)) };
-            if (!use) return <span key={`p${p}`} className={s.notch} style={style} aria-hidden />;
-            const [core, glow] = LASER_COLORS[use.laser]!;
-            return (
-              <span
-                key={`p${p}`}
-                className={use.end === "from" ? s.emitter : s.target}
-                style={{ ...style, ["--core" as string]: core, ["--glow" as string]: glow }}
-                data-port={p}
-                data-hit={(use.end === "to" && landed[use.laser]) || undefined}
-                role="img"
-                aria-label={use.end === "from" ? `Laser ${use.laser + 1} starts here` : `Target of laser ${use.laser + 1}${landed[use.laser] ? ", lit" : ""}`}
-              />
-            );
-          })}
+      <div className={k.duo}>
+        <div className={k.fit}>
+          <div className={`${k.stage} ${s.stage}`} data-solved={result?.solved || undefined}>
+            <div className={s.board} data-testid="mirrors-board" data-size={n} data-slots={b.slots.join(",")} data-solution={b.solution.join(",")} data-solved={result?.solved || undefined}>
+              <span className={s.box} style={{ left: pct(RING), top: pct(RING), width: pct(n), height: pct(n), ["--n" as string]: n }} aria-hidden />
+              {b.slots.map((cell, j) => {
+                const r = Math.floor(cell / n);
+                const c = cell % n;
+                const m = setting[j]!;
+                return (
+                  <button
+                    key={flash?.slot === j ? `${cell}-${flash.k}` : cell}
+                    type="button"
+                    className={s.slot}
+                    style={{ left: pct(RING + c), top: pct(RING + r), width: pct(1), height: pct(1), ["--at" as string]: `${120 + (r + c) * 45}ms` }}
+                    data-slot={j}
+                    data-mirror={m}
+                    data-flash={flash?.slot === j || undefined}
+                    disabled={done}
+                    onClick={() => turn(j)}
+                    aria-label={`Mirror slot, row ${r + 1} column ${c + 1}: ${m === 0 ? "empty" : m === 1 ? "turned /" : "turned \\"}`}
+                  />
+                );
+              })}
+              <svg className={s.light} viewBox={`0 0 ${W} ${W}`} aria-hidden>
+                <defs>
+                  <linearGradient id="mirrors-glass" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#b4ccff" />
+                    <stop offset="0.5" stopColor="#97b6ff" />
+                    <stop offset="1" stopColor="#6078ee" />
+                  </linearGradient>
+                  {LASERS.map(([, glow], i) => (
+                    <radialGradient key={i} id={`mirrors-flare-${i}`}>
+                      <stop offset="0.12" stopColor={glow} />
+                      <stop offset="0.28" stopColor={glow} stopOpacity="0.75" />
+                      <stop offset="1" stopColor={glow} stopOpacity="0" />
+                    </radialGradient>
+                  ))}
+                </defs>
+                {beams.map((beam, i) => (
+                  <g key={i} className={s.beam} data-landed={landed[i] || undefined} style={{ ["--hot" as string]: LASERS[i]![0], ["--glow" as string]: LASERS[i]![1] }}>
+                    <polyline points={beam.points} className={s.halo} />
+                    <polyline points={beam.points} className={s.body} />
+                    <polyline points={beam.points} className={s.hot} />
+                    {!landed[i] && (
+                      <g className={s.stray}>
+                        <circle cx={beam.end.x} cy={beam.end.y} r={0.34} fill={`url(#mirrors-flare-${i})`} />
+                        <circle cx={beam.end.x} cy={beam.end.y} r={0.08} fill={LASERS[i]![0]} />
+                      </g>
+                    )}
+                  </g>
+                ))}
+                {b.slots.map((cell, j) => (
+                  <g key={cell} transform={`translate(${at(n, cell % n)} ${at(n, Math.floor(cell / n))})`}>
+                    <g className={s.mirror} data-m={setting[j]}>
+                      <rect x={-0.5} y={-0.05} width={1} height={0.2} rx={0.09} className={s.shade} />
+                      <rect x={-0.52} y={-0.11} width={1.04} height={0.22} rx={0.1} fill="url(#mirrors-glass)" className={s.glass} />
+                      <rect x={-0.43} y={-0.07} width={0.62} height={0.05} rx={0.025} fill="#fff" />
+                    </g>
+                  </g>
+                ))}
+                {beams.map((beam, i) => beam.hits.map((h, j) => <circle key={`${i}-${j}`} cx={h.x} cy={h.y} r={0.4} fill={`url(#mirrors-flare-${i})`} />))}
+              </svg>
+              {Array.from({ length: 4 * n }, (_, p) => {
+                const { r, c } = portSpot(n, p);
+                const use = portUse.get(p);
+                const style = { left: pct(at(n, c)), top: pct(at(n, r)) };
+                if (!use) return <span key={`p${p}`} className={s.notch} style={style} aria-hidden />;
+                const [hot, glow] = LASERS[use.laser]!;
+                const { dr, dc } = portEntry(n, p);
+                return (
+                  <span
+                    key={`p${p}`}
+                    className={s.port}
+                    style={{ ...style, width: pct(0.62), ["--hot" as string]: hot, ["--glow" as string]: glow, ["--way" as string]: `${(Math.atan2(dr, dc) * 180) / Math.PI}deg` }}
+                    data-port={p}
+                    data-end={use.end}
+                    data-hit={(use.end === "to" && landed[use.laser]) || undefined}
+                    role="img"
+                    aria-label={use.end === "from" ? `Laser ${use.laser + 1} starts here` : `Target of laser ${use.laser + 1}${landed[use.laser] ? ", lit" : ""}`}
+                  >
+                    {use.end === "from" ? (
+                      <svg viewBox="-20 -20 40 40" aria-hidden>
+                        <path d="M9 -6.5 18.5 0 9 6.5Z" className={s.nozzle} />
+                        <circle r="11.5" className={s.lamp} />
+                        <path d="M-6.5 -3.5a7.5 7.5 0 0 1 7-4.5" className={s.gleam} />
+                      </svg>
+                    ) : (
+                      <svg viewBox="-20 -20 40 40" aria-hidden>
+                        <g className={s.rays}>
+                          {Array.from({ length: 8 }, (_, i) => (
+                            <path key={i} d="M0 -16.5V-23" transform={`rotate(${i * 45 + 22})`} />
+                          ))}
+                        </g>
+                        <circle r="10.5" className={s.hole} />
+                        <circle r="10.5" className={s.rim} />
+                        <circle r="7.5" className={s.fill} />
+                      </svg>
+                    )}
+                  </span>
+                );
+              })}
+            </div>
+            {tone && <SolveBurst tone={tone} word={tone === "miss" ? "Solution" : "All home"} />}
+          </div>
         </div>
-        {tone && <SolveBurst tone={tone} word={tone === "miss" ? "Solution" : "All home"} />}
-      </div>
-      {!done ? (
-        <>
-          <div className={k.footer}>
-            <div className={k.tools}>
-              <button type="button" className={k.ghostBtn} onClick={hint} data-testid="mirrors-hint">
-                Hint −{HINT_COST}
-              </button>
-              <button type="button" className={k.ghostBtn} onClick={clear} disabled={filled === 0}>
-                Clear
+        <div className={lk.side} ref={side}>
+          <div className={lk.facts}>
+            <span className={lk.fact} data-good={home === b.lasers.length || undefined}>
+              <span className={lk.pips} aria-hidden>
+                {landed.map((l, i) => (
+                  <i key={i} className={s.pip} data-on={l || undefined} style={{ ["--glow" as string]: LASERS[i]![1] }} />
+                ))}
+              </span>
+              <span>
+                <b data-testid="mirrors-home">{home}</b> of {b.lasers.length} lasers home
+              </span>
+            </span>
+          </div>
+          <SpeedClock ms={parMs(b)} elapsed={elapsed} stoppedAt={result?.ms} lost={result && !result.solved} />
+          {!done ? (
+            <>
+              <Tools>
+                <Tool icon="hint" onClick={hint} cost={HINT_COST} testId="mirrors-hint">
+                  Hint
+                </Tool>
+                <Tool icon="clear" onClick={clear} disabled={filled === 0}>
+                  Clear
+                </Tool>
+                {canGiveUp && (
+                  <Tool icon="flag" onClick={giveUp}>
+                    Give up
+                  </Tool>
+                )}
+              </Tools>
+              <p className={k.hint}>
+                {home === b.lasers.length && filled < b.slots.length ? "Every laser lands, but every slot needs a mirror. Only one full setting works." : "Tap a slot to place a mirror, tap again to turn it. Each laser must leave the box at the ring of its colour."}
+              </p>
+            </>
+          ) : (
+            <div className={lk.after}>
+              <p className={lk.told}>{result!.solved ? `${b.lasers.length} ${b.lasers.length === 1 ? "laser" : "lasers"} home in ${formatTime(result!.ms)}.` : "Only this setting lands every laser at once."}</p>
+              <button type="button" className={k.next} onClick={onNext} ref={focusNoScroll} data-testid="next">
+                {last ? "See results" : "Next box"} →
               </button>
             </div>
-            {canGiveUp && (
-              <button type="button" className={k.ghostBtn} onClick={giveUp}>
-                Give up
-              </button>
-            )}
-          </div>
-          <p className={k.hint}>
-            {home === b.lasers.length && filled < b.slots.length ? "Every laser lands, but every slot needs a mirror. Only one full setting works." : "Tap a slot to place a mirror, tap again to turn it. Each laser must leave the box at the ring of its colour."}
-          </p>
-        </>
-      ) : (
-        <div className={k.footer}>
-          <span className={k.note}>{result!.solved ? <>{b.lasers.length} lasers home in <b>{formatTime(result!.ms)}</b>.</> : "Only this setting lands every laser at once."}</span>
-          <button type="button" className={k.next} onClick={onNext} ref={focusNoScroll} data-testid="next">
-            {last ? "See results" : "Next box"} →
-          </button>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

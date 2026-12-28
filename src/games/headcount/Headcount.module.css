@@ -1,97 +1,66 @@
-.game {
-  width: 100%;
-  /* Fit the whole board on screen: width is capped by the viewport height too. */
-  max-width: min(640px, calc(100dvh - var(--header-h) - 220px));
-  min-width: min(100%, 300px);
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  user-select: none;
-  -webkit-user-select: none;
-}
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; user-select: none; -webkit-user-select: none; }
 
-
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-
+/* Four rooms with a crowd in each, two and two. */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.2cqmin; padding: 1.4cqmin 1cqmin 1.6cqmin; }
 .panel {
-  position: relative;
-  aspect-ratio: 1;
-  padding: 0;
-  border-radius: var(--radius-lg);
-  background: var(--surface-1);
-  border: 1px solid var(--line-2);
-  cursor: pointer;
-  overflow: hidden;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: border-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+  position: relative; container-type: size; min-width: 0; padding: 0; border: 0; border-radius: 5cqmin; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms; animation: arrive 460ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
 }
-.panel:hover:not(:disabled) { border-color: var(--line-3); }
-.panel:active:not(:disabled) { transform: scale(0.985); }
+.panel:nth-child(2) { animation-delay: 50ms; } .panel:nth-child(3) { animation-delay: 90ms; } .panel:nth-child(4) { animation-delay: 140ms; }
+@keyframes arrive { from { transform: scale(0.7); opacity: 0; } 12% { opacity: 1; } }
 .panel:disabled { cursor: default; }
+.panel:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 5px; }
+@media (hover: hover) { .panel:hover:not(:disabled) { transform: translateY(-4px); } }
+.panel:active:not(:disabled) { transform: translateY(3px) scale(0.98); }
 
-.dots { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--text-1); transition: opacity var(--dur-2) var(--ease-out); }
-.panel[data-phase="hidden"] .dots { opacity: 0; }
-.dots circle { transform-box: fill-box; transform-origin: center; animation: dotIn 280ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.dots circle[data-tone="0"] { fill: #f2f0ff; }
-.dots circle[data-tone="1"] { fill: color-mix(in oklab, var(--cat-observation) 70%, #fff); }
-.dots circle[data-tone="2"] { fill: color-mix(in oklab, var(--accent) 60%, #fff); }
-@keyframes dotIn { from { transform: scale(0); } }
-.panel[data-state="answer"] .dots circle { animation: dotPulse 700ms var(--ease-out) both; }
-@keyframes dotPulse { 40% { transform: scale(1.35); } }
-.panel[data-state="other"] .dots { opacity: 0.35; }
-
-.veil {
-  position: absolute; inset: 0;
-  opacity: 0;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(139, 124, 246, 0.06), transparent 70%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 9px);
-  transition: opacity var(--dur-2) var(--ease-out);
-  pointer-events: none;
+/* Lit from above, like the crowd on the cover. */
+.floor {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 22px;
+  background: radial-gradient(86% 78% at 50% 30%, rgba(var(--room-tint), 0.62), transparent 74%), linear-gradient(180deg, var(--room-b), var(--room-lo) 125%);
+  box-shadow: inset 0 2px 0 rgb(var(--room-tint)), inset 0 0 0 2px rgba(var(--room-tint), 0.55), 0 7px 0 var(--room-lo), 0 20px 22px -10px var(--room-lo);
 }
-.panel[data-phase="hidden"] .veil { opacity: 1; }
+.crowd { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 260ms; }
+.person { transform-box: fill-box; transform-origin: center; animation: pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes pop { from { transform: scale(0); } }
 
-.label {
-  position: absolute; top: 8px; left: 8px;
-  z-index: 1;
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: rgba(17, 17, 20, 0.85);
-  font-family: var(--font-mono); font-size: var(--text-xs);
-  color: var(--text-3);
+/* Then the curtain closes. You can still pick a room while it is shut. */
+.curtain {
+  position: absolute; top: 0; bottom: 0; width: 51%; transition: transform 340ms cubic-bezier(0.4, 0.1, 0.2, 1.1);
+  background: linear-gradient(180deg, transparent 62%, rgba(20, 0, 60, 0.24)), repeating-linear-gradient(90deg, var(--room-lo) 0, var(--room-b) 5cqw, var(--room-a) 9cqw, var(--room-b) 12.5cqw, var(--room-lo) 17cqw);
 }
-.count {
-  position: absolute; right: 8px; bottom: 8px;
-  z-index: 1;
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  background: rgba(9, 9, 11, 0.82);
-  border: 1px solid var(--line-2);
-  backdrop-filter: blur(4px);
-  font-size: var(--text-xl); line-height: 1;
-  color: var(--text-1);
-  animation: rise var(--dur-3) var(--ease-out) both;
+.curtain[data-side="left"] { left: 0; box-shadow: inset -2.6cqw 0 0 #ffb01f; transform: translateX(-104%); }
+.curtain[data-side="right"] { right: 0; box-shadow: inset 2.6cqw 0 0 #ffb01f; transform: translateX(104%); }
+.panel[data-phase="hidden"] .curtain { transform: none; }
+.letter { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 40cqw; font-weight: 850; line-height: 1; color: #ffe27a; text-shadow: 0 0.05em 0 #b35603, 0 0.09em 0 var(--room-lo), 0 0.12em 0.4em var(--room-lo); transform: scale(0.4); opacity: 0; transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1) 160ms, opacity 160ms 160ms; }
+.panel[data-phase="hidden"] .letter { transform: none; opacity: 1; }
+.panel[data-phase="reveal"] .letter { transition-delay: 0ms; }
+
+/* Which key picks the room. It hangs beside it, never over the crowd, and phones have no keys. */
+.label { display: none; }
+@media (hover: hover) and (min-width: 900px) {
+  .label { position: absolute; top: 4cqh; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 16px; font-family: var(--font-display); font-size: 24px; font-weight: 850; color: #fff; text-shadow: var(--ink-shadow); background: var(--tile); box-shadow: var(--tile-shadow); }
+  .panel:nth-child(odd) .label { right: calc(100% + 14px); }
+  .panel:nth-child(even) .label { left: calc(100% + 14px); }
 }
 
-.panel[data-state="answer"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 32px -8px rgba(139, 124, 246, 0.5); }
-.panel[data-state="answer"] .dots circle { fill: var(--accent-strong); }
-.panel[data-state="wrong"] { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
-
-.footer { height: 44px; display: flex; justify-content: center; align-items: center; font-family: var(--font-mono); }
-.hint { font-size: var(--text-xs); color: var(--text-3); }
-
-@media (max-width: 640px) {
-  .grid { gap: var(--space-2); }
-  .hint { display: none; }
+/* ---------- how many there were ---------- */
+.count { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 47cqw; font-weight: 850; line-height: 1; letter-spacing: -0.05em; color: #fff; text-shadow: 0 0.04em 0 var(--room-b), 0 0.085em 0 var(--room-lo), 0 0.1em 0.3em var(--room-lo); animation: count 420ms cubic-bezier(0.34, 1.7, 0.64, 1) 120ms both; }
+@keyframes count { from { transform: scale(0.2) rotate(-12deg); opacity: 0; } 12% { opacity: 1; } }
+.panel[data-phase="reveal"] .crowd { opacity: 0.45; }
+.panel[data-state="answer"] { z-index: 2; animation: hop 560ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.panel[data-state="answer"] .crowd { opacity: 0.8; }
+.panel[data-state="answer"] .count { color: #ffe27a; }
+@keyframes hop { 45% { transform: scale(1.07) rotate(-1.5deg); } }
+.panel::after {
+  content: ""; position: absolute; inset: -6px -6px -9px; border-radius: 28px; padding: 6px; opacity: 0; background: var(--gold); pointer-events: none; transition: opacity 160ms;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-
-.combo { color: var(--accent-strong); font-size: var(--text-sm); }
-
-/* Phones: the letter and the count share a strip above the dots, so they never hide one. */
-@media (max-width: 640px) {
-  .panel .dots { inset: 24px 6px 4px 6px; width: calc(100% - 12px); height: calc(100% - 28px); }
-  .label { top: 4px; left: 5px; }
-  .count { top: 3px; right: 4px; bottom: auto; padding: 2px 6px; font-size: var(--text-md); }
-}
+.panel[data-state="answer"]::after { opacity: 1; }
+/* The other crowds take their room's own colour. (Half see-through on their own they turn grey.) */
+.panel[data-state="other"] { opacity: 0.64; }
+.panel[data-state="other"] .crowd { mix-blend-mode: luminosity; }
+.panel[data-state="wrong"] { animation: shake 440ms var(--ease-out); }
+@keyframes shake { 20% { transform: translateX(-5%) rotate(-1.5deg); } 45% { transform: translateX(4%) rotate(1deg); } 70% { transform: translateX(-2%); } }
+.cross { position: absolute; right: -5px; top: -7px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(180deg, var(--bad-a), var(--bad-b)); box-shadow: 0 4px 0 var(--bad-lo), inset 0 1.5px 0 rgb(var(--bad-t)); font-size: 20px; font-weight: 850; line-height: 1; color: #fff; text-shadow: var(--ink-shadow); }
+@media (min-width: 900px) { .floor { border-radius: 28px; } .panel::after { border-radius: 34px; } }
+@media (prefers-reduced-motion: reduce) { .panel, .panel[data-state], .person, .count { animation: none; } .curtain, .letter { transition-duration: 1ms; } }

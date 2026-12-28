@@ -1,20 +1,23 @@
 "use client";
 
-import { Spark } from "@/games/kit/Juice";
-
-import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
-import { PointsLine } from "@/games/kit/PointsLine";
+import { type CSSProperties, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { focusNoScroll, GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
+import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { centroid, idealCut, lineInBox, type Pt, split } from "./geometry";
+import { centroid, clipHalf, idealCut, lineInBox, type Pt, split } from "./geometry";
 import { type Answer, createRounds, cuts, MIN_LINE, type Round, ROUND_MS, ROUNDS, scoreCut } from "./logic";
+import { Slab } from "./Things";
 import s from "./Bisect.module.css";
 
 type Phase = "cut" | "reveal";
 type Line = { p: Pt; q: Pt };
 type Drag = "draw" | "p" | "q" | null;
 const HANDLE_HIT = 7;
+/** The cut runs across the whole board, which on a computer is much wider than the shape. */
+const FAR = [-160, 260] as const;
 
 const pts = (poly: readonly Pt[]) => poly.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
 const pct = (share: number) => (Math.abs(share - Math.round(share)) < 0.05 ? Math.round(share).toFixed(0) : share.toFixed(1));
@@ -52,7 +55,7 @@ export function BisectGame({ seed, onFinish }: GameViewProps) {
     setPhase("reveal");
   }, [round]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     roundStart.current = performance.now();
     phaseRef.current = "cut";
@@ -96,8 +99,10 @@ export function BisectGame({ seed, onFinish }: GameViewProps) {
     const svg = svgRef.current;
     const m = svg?.getScreenCTM();
     if (!svg || !m) return null;
-    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-    return [Math.max(0, Math.min(100, pt.x)), Math.max(0, Math.min(100, pt.y))];
+    // Anywhere on the board, so there is room beside the shape on a wide screen; a finger that slips off it stays at the edge.
+    const box = svg.getBoundingClientRect();
+    const pt = new DOMPoint(Math.max(box.left, Math.min(box.right, e.clientX)), Math.max(box.top, Math.min(box.bottom, e.clientY))).matrixTransform(m.inverse());
+    return [pt.x, pt.y];
   };
 
   const onDown = (e: ReactPointerEvent<SVGSVGElement>) => {
@@ -133,113 +138,213 @@ export function BisectGame({ seed, onFinish }: GameViewProps) {
   const streak = streakOf(answers, (a) => a.close);
   const isHalf = round.target === 0.5;
   const valid = !!line && cuts(round.shape, line.p, line.q);
-  const full = line && Math.hypot(line.q[0] - line.p[0], line.q[1] - line.p[1]) >= MIN_LINE ? lineInBox(line.p, line.q) : null;
+  const full = line && Math.hypot(line.q[0] - line.p[0], line.q[1] - line.p[1]) >= MIN_LINE ? lineInBox(line.p, line.q, ...FAR) : null;
+  const said = verdict(last);
 
   return (
     <div className={s.game} ref={rootRef}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
-        prompt={phase === "cut" ? (isHalf ? `Cut the ${round.name.toLowerCase()} in half` : `Cut a third off the ${round.name.toLowerCase()}`) : verdict(last)}
+        prompt={
+          !last ? (
+            isHalf ? `Cut the ${round.name.toLowerCase()} in half` : `Cut a third off the ${round.name.toLowerCase()}`
+          ) : last.points > 0 ? (
+            <PointsLine points={last.points} parts={[`${last.accuracyPoints} accuracy`, `${last.speedPoints} speed`]} multiplier={last.multiplier} />
+          ) : (
+            <Miss>{last.share === null ? "Out of time" : last.share === 0 ? "Missed the shape" : "Way off"} · +0</Miss>
+          )
+        }
         score={score}
         timer={phase === "cut" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
 
-      <div className={s.boardWrap}>
-        {last && last.quality >= 0.85 && <Spark key={`sp${index}`} tone={last.quality >= 0.97 ? "great" : "good"} sparks={16} spread={110} />}
-        <svg
-          ref={svgRef}
-          viewBox="0 0 100 100"
-          className={s.board}
-          data-phase={phase}
-          role="img"
-          aria-label={`Shape to cut: ${round.name}`}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-        >
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.stage}`} data-tone={last ? said.tone : undefined}>
+          <svg
+            ref={svgRef}
+            viewBox="6 5 88 90"
+            className={s.board}
+            data-phase={phase}
+            role="img"
+            aria-label={`Shape to cut: ${round.name}`}
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+          >
+            {phase === "cut" ? (
+              <>
+                <g key={`s${index}`} className={s.shape}>
+                  <Slab poly={round.shape} round={round} id="bs" />
+                </g>
+                {!line && index === 0 && <Coach />}
+                {full && (
+                  <g className={s.cut} data-valid={valid}>
+                    {[s.glow, s.beam, s.core].map((c) => (
+                      <line key={c} x1={full[0][0]} y1={full[0][1]} x2={full[1][0]} y2={full[1][1]} className={c} />
+                    ))}
+                    {[line!.p, line!.q].map((h, i) => (
+                      <g key={i} className={s.handle} transform={`translate(${h[0].toFixed(2)} ${h[1].toFixed(2)})`}>
+                        <circle r={HANDLE_HIT} className={s.handleHit} />
+                        <circle r={4.4} className={s.handleRing} />
+                        <circle r={2.7} className={s.handleDot} />
+                      </g>
+                    ))}
+                  </g>
+                )}
+              </>
+            ) : last && line && last.share !== null && last.share > 0 ? (
+              <Pieces round={round} line={line} off={last.err > 0.5} />
+            ) : (
+              <g className={s.uncut}>
+                <Slab poly={round.shape} round={round} id="bs" />
+              </g>
+            )}
+          </svg>
+          {last && last.points > 0 && (
+            <span className={s.verdict} data-tone={said.tone}>
+              {said.word}
+            </span>
+          )}
+        </div>
+
+        <div className={s.side}>
+          <Split answer={last} target={round.target} />
           {phase === "cut" ? (
             <>
-              <polygon key={`s${index}`} points={pts(round.shape)} className={s.shape} />
-              {full && (
-                <>
-                  <line x1={full[0][0]} y1={full[0][1]} x2={full[1][0]} y2={full[1][1]} className={s.cutLine} data-valid={valid} />
-                  {[line!.p, line!.q].map((h, i) => (
-                    <g key={i} className={s.handle}>
-                      <circle cx={h[0]} cy={h[1]} r={HANDLE_HIT} className={s.handleHit} />
-                      <circle cx={h[0]} cy={h[1]} r={1.9} className={s.handleDot} />
-                    </g>
-                  ))}
-                </>
-              )}
+              <p className={`${k.hint} ${s.hint}`} aria-live="polite">
+                {!line ? (
+                  streak >= 2 ? (
+                    <b className={s.combo}>Combo × {comboMultiplier(streak).toFixed(1)}</b>
+                  ) : index === 0 ? (
+                    "Drag across the shape to draw your cut."
+                  ) : isHalf ? (
+                    "Two pieces, same area."
+                  ) : (
+                    "The smaller piece should be exactly a third."
+                  )
+                ) : valid ? (
+                  "Drag the ends to adjust, or draw again."
+                ) : (
+                  "That line misses the shape."
+                )}
+              </p>
+              <button type="button" className={k.next} onClick={submit} disabled={!valid}>
+                Cut
+              </button>
             </>
           ) : (
-            last && line && last.share !== null && last.share > 0 ? <Pieces round={round} line={line} /> : <polygon points={pts(round.shape)} className={s.shape} data-dim />
+            <>
+              <p className={`${k.hint} ${s.hint}`}>{explain(last)}</p>
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 === ROUNDS ? "See results" : "Next"} <span aria-hidden>→</span>
+              </button>
+            </>
           )}
-        </svg>
-        {phase === "cut" && !line && (
-          <div className={s.coach} aria-hidden>
-            <span>Drag across the shape to draw your cut</span>
-          </div>
-        )}
-      </div>
-
-      <div className={s.bar}>
-        {phase === "cut" ? (
-          <>
-            <span className={s.hint} aria-live="polite">
-              {!line ? (
-                streak >= 2 ? <span className={s.combo}>Combo × {comboMultiplier(streak).toFixed(1)}</span> : isHalf ? "Two pieces, same area." : "The smaller piece should be exactly a third."
-              ) : valid ? (
-                "Drag the ends to adjust, or draw again."
-              ) : (
-                "That line misses the shape."
-              )}
-            </span>
-            <button type="button" className={s.go} onClick={submit} disabled={!valid}>
-              Cut
-            </button>
-          </>
-        ) : (
-          last && <Result answer={last} round={round} onNext={next} isLast={index + 1 === ROUNDS} />
-        )}
+        </div>
       </div>
     </div>
   );
 }
 
-function verdict(a: Answer | undefined) {
-  if (!a || a.share === null) return "Out of time";
-  if (a.share === 0) return "Missed the shape";
-  if (a.err <= 0.5) return "Perfect";
-  if (a.err <= 2) return "Very close";
-  if (a.err <= 5) return "Not bad";
-  return "Way off";
+type Tone = "perfect" | "good" | "near" | "bad";
+function verdict(a: Answer | undefined): { word: string; tone: Tone } {
+  if (!a || !a.share) return { word: "", tone: "bad" };
+  if (a.err <= 0.5) return { word: "Perfect", tone: "perfect" };
+  if (a.err <= 2) return { word: "Very close", tone: "good" };
+  if (a.err <= 5) return { word: "Not bad", tone: "near" };
+  return { word: "Way off", tone: "bad" };
+}
+function explain(a: Answer | undefined): string {
+  if (!a || a.share === null) return "No cut this time.";
+  if (a.share === 0) return "The line has to go through the shape.";
+  return a.err <= 0.5 ? "As good as it gets by eye." : `The striped part is ${pct(a.err)}% too much.`;
 }
 
-/** The two pieces slide apart along the cut, labelled with their share. The perfect cut shows faintly. */
-function Pieces({ round, line }: { round: Round; line: Line }) {
+/** How the area is shared out: the goal while you aim, your two pieces once they have come apart. */
+function Split({ answer, target }: { answer: Answer | undefined; target: number }) {
+  const cut = answer?.share ? answer.share : null;
+  const small = cut ?? target * 100;
+  const goal = target === 0.5 ? "50 / 50" : `${pct(target * 100)} / ${pct(100 - target * 100)}`;
+  return (
+    <div className={s.split} data-cut={cut !== null || undefined} style={{ "--small": small / 100, "--goal": target } as CSSProperties}>
+      <div className={s.bar} aria-hidden>
+        <span className={s.barSmall} />
+        <span className={s.barEdge} />
+        <b className="num">{pct(small)}%</b>
+        <b className="num">{pct(100 - small)}%</b>
+        <span className={s.goal} />
+      </div>
+      <p className={s.facts}>
+        {answer && (
+          <span>
+            Yours{" "}
+            <b className="num" data-testid="bisect-split">
+              {cut !== null ? `${pct(cut)} / ${pct(100 - cut)}` : "—"}
+            </b>
+          </span>
+        )}
+        <span>
+          Goal <b className="num">{goal}</b>
+        </span>
+      </p>
+    </div>
+  );
+}
+
+/** Shows how it's done, once: a finger that draws a cut across the corner of the board. */
+function Coach() {
+  return (
+    <g className={s.coach} aria-hidden>
+      <line x1="16" y1="80" x2="84" y2="66" pathLength={1} />
+      <circle r="4.2" cx="16" cy="80" />
+    </g>
+  );
+}
+
+const SPARKS = Array.from({ length: 18 }, (_, i) => ({ along: ((i * 37) % 100) / 100, out: (i % 2 ? 1 : -1) * (7 + ((i * 13) % 9)), size: 0.7 + ((i * 7) % 5) * 0.22 }));
+
+/** The two pieces fall apart along the cut, each with its share. What one of them has too much of is striped. */
+function Pieces({ round, line, off }: { round: Round; line: Line; off: boolean }) {
   const [apart, setApart] = useState(false);
   useEffect(() => {
-    const id = window.setTimeout(() => setApart(true), 60);
+    sfx.whoosh();
+    const id = window.setTimeout(() => setApart(true), 90);
     return () => window.clearTimeout(id);
   }, []);
   const { left, right, leftShare } = split(round.shape, line.p, line.q);
   const len = Math.hypot(line.q[0] - line.p[0], line.q[1] - line.p[1]) || 1;
   const n: Pt = [-(line.q[1] - line.p[1]) / len, (line.q[0] - line.p[0]) / len];
-  const gap = 2.6;
+  const gap = 3.4;
   const smallIsLeft = leftShare <= 0.5;
-  // Ideal cut parallel to the player's, leaving the target share on the small side.
-  const ideal = idealCut(round.shape, line.p, line.q, smallIsLeft ? round.target : 1 - round.target);
-  const idealFull = lineInBox(ideal[0], ideal[1]);
+  // The perfect cut parallel to the player's: it leaves the target share on the small side.
+  const wanted = smallIsLeft ? round.target : 1 - round.target;
+  const ideal = idealCut(round.shape, line.p, line.q, wanted);
+  const full = lineInBox(line.p, line.q, ...FAR)!;
+  // Sparks fly from where the blade went through the shape itself.
+  const on = [...left, ...right].filter((v) => Math.abs((v[0] - line.p[0]) * n[0] + (v[1] - line.p[1]) * n[1]) < 0.02).map((v) => (v[0] - line.p[0]) * n[1] - (v[1] - line.p[1]) * n[0]);
+  const [t0, t1] = on.length ? [Math.min(...on), Math.max(...on)] : [0, len];
+  // Two thin pieces have their middles so close that the numbers would run into each other: push those apart.
+  const [cl, cr] = [centroid(left), centroid(right)];
+  const [dx, dy] = [cl[0] - cr[0] + n[0] * gap * 2, cl[1] - cr[1] + n[1] * gap * 2];
+  const crowded = Math.abs(dx) < 24 && Math.abs(dy) < 10;
+  const sideways = Math.abs(n[0]) > 0.45;
+  const push: Pt = !crowded ? [0, 0] : sideways ? [((24 - Math.abs(dx)) / 2) * Math.sign(n[0]), 0] : [0, ((10 - Math.abs(dy)) / 2) * Math.sign(n[1])];
   const piece = (poly: Pt[], sign: 1 | -1, share: number, small: boolean) => {
-    const c = centroid(poly);
-    const t = apart ? `translate(${n[0] * gap * sign}px, ${n[1] * gap * sign}px)` : "translate(0px, 0px)";
+    const c = sign > 0 ? cl : cr;
+    const tooMuch = off && share > (sign > 0 ? wanted : 1 - wanted);
+    const extra = tooMuch ? clipHalf(poly, ideal[0], ideal[1], sign < 0) : [];
+    const style: CSSProperties = {
+      transform: apart ? `translate(${(n[0] * gap * sign).toFixed(2)}px, ${(n[1] * gap * sign).toFixed(2)}px) rotate(${2.2 * sign}deg)` : "none",
+      transformOrigin: `${c[0].toFixed(1)}px ${c[1].toFixed(1)}px`,
+    };
     return (
-      <g className={s.piece} data-small={small} style={{ transform: t }}>
-        <polygon points={pts(poly)} />
-        <text x={c[0]} y={c[1]} className={s.share} textAnchor="middle" dominantBaseline="central">
+      <g className={s.piece} data-small={small} style={style}>
+        <Slab poly={poly} round={round} id={sign > 0 ? "bs-l" : "bs-r"}>
+          {extra.length > 2 && <polygon points={pts(extra)} className={s.extra} />}
+        </Slab>
+        <text x={c[0] + push[0] * sign} y={c[1] + push[1] * sign} className={s.share}>
           {pct(share * 100)}%
         </text>
       </g>
@@ -247,46 +352,23 @@ function Pieces({ round, line }: { round: Round; line: Line }) {
   };
   return (
     <>
+      <defs>
+        <pattern id="bs-stripes" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="2.6" height="2.6" className={s.stripeA} />
+          <rect width="1.3" height="2.6" className={s.stripeB} />
+        </pattern>
+      </defs>
       {piece(left, 1, leftShare, smallIsLeft)}
       {piece(right, -1, 1 - leftShare, !smallIsLeft)}
-      {idealFull && (
-        <line x1={idealFull[0][0]} y1={idealFull[0][1]} x2={idealFull[1][0]} y2={idealFull[1][1]} className={s.ideal} />
-      )}
+      <g className={s.slash} aria-hidden>
+        <line x1={full[0][0]} y1={full[0][1]} x2={full[1][0]} y2={full[1][1]} />
+      </g>
+      <g className={s.sparks} aria-hidden>
+        {SPARKS.map((p, i) => {
+          const t = t0 + (t1 - t0) * p.along;
+          return <circle key={i} cx={line.p[0] + n[1] * t} cy={line.p[1] - n[0] * t} r={p.size} style={{ "--x": `${(n[0] * p.out + n[1] * (p.along - 0.5) * 9).toFixed(1)}px`, "--y": `${(n[1] * p.out - n[0] * (p.along - 0.5) * 9 + 3).toFixed(1)}px` } as CSSProperties} />;
+        })}
+      </g>
     </>
-  );
-}
-
-function Result({ answer, round, onNext, isLast }: { answer: Answer; round: Round; onNext: () => void; isLast: boolean }) {
-  const target = round.target * 100;
-  const nextRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    nextRef.current?.focus({ preventScroll: true });
-  }, []);
-  return (
-    <div className={s.result}>
-      <div className={s.facts}>
-        <div>
-          <span className="eyebrow">Your pieces</span>
-          <span className={`${s.fact} num`} data-testid="bisect-split">
-            {answer.share ? `${pct(answer.share)} / ${pct(100 - answer.share)}` : "—"}
-          </span>
-        </div>
-        <div>
-          <span className="eyebrow">Target</span>
-          <span className={`${s.fact} num`}>{round.target === 0.5 ? "50 / 50" : `${pct(target)} / ${pct(100 - target)}`}</span>
-        </div>
-      </div>
-      <div className={s.resultRow}>
-        <PointsLine
-          points={answer.points}
-          parts={[`${answer.accuracyPoints} accuracy`, `${answer.speedPoints} speed`]}
-          multiplier={answer.multiplier}
-          missText={answer.share === null ? "+0 · no cut" : "+0"}
-        />
-        <button type="button" className={s.next} onClick={onNext} ref={nextRef}>
-          {isLast ? "See results" : "Next"} <span aria-hidden>→</span>
-        </button>
-      </div>
-    </div>
   );
 }

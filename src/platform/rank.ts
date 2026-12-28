@@ -219,6 +219,14 @@ export function gapAbove(near: readonly Neighbour[] | undefined, score: number):
   return null;
 }
 
+/** The rows nearest you, `around` on each side, for a short board. All of them when folding would hide a single row. */
+export function foldRows(rows: readonly Neighbour[], around = 2): readonly Neighbour[] {
+  const me = rows.findIndex((r) => r.you);
+  if (me < 0) return rows;
+  const near = rows.slice(Math.max(0, me - around), me + around + 1);
+  return rows.length - near.length > 1 ? near : rows;
+}
+
 /** How far off the next place may be, as a share of your own score, for the button to bring it up. */
 const WITHIN_REACH = 0.25;
 

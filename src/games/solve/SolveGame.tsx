@@ -2,9 +2,11 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
-import { Burst, NumberPad, type PadKey, SprintClock, typeKey, useSprint } from "@/games/kit/numbersKit";
+import { ComboMeter } from "@/games/kit/Juice";
+import { Burst, NumberPad, type PadKey, SprintClock, SprintEnd, typeKey, useSprint } from "@/games/kit/numbersKit";
 import { PointsLine } from "@/games/kit/PointsLine";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, asText, createEquations, scoreAnswer, TIME_BY } from "./logic";
 import s from "./Solve.module.css";
@@ -19,10 +21,10 @@ function useFit(dep: unknown) {
     if (!el) return;
     const fit = () => {
       el.style.fontSize = "";
-      const max = el.parentElement!.clientWidth - 40;
+      const max = el.parentElement!.clientWidth * 0.95 - 24;
       const base = Number.parseFloat(getComputedStyle(el).fontSize);
       // Sum the pieces: a centred flex row hides half of its overflow from scrollWidth.
-      const need = [...el.children].reduce((w, c) => w + c.getBoundingClientRect().width + Number.parseFloat(getComputedStyle(c).marginLeft) + Number.parseFloat(getComputedStyle(c).marginRight), 0);
+      const need = [...el.children].reduce((w, c) => w + (c as HTMLElement).offsetWidth + Number.parseFloat(getComputedStyle(c).marginLeft) + Number.parseFloat(getComputedStyle(c).marginRight), 0);
       if (need > max) el.style.fontSize = `${Math.max(18, Math.floor((base * max) / need))}px`;
     };
     fit();
@@ -92,10 +94,10 @@ export function SolveGame({ seed, difficulty = "normal", onFinish }: GameViewPro
     if (a.right) setBurst((b) => b + 1);
   }, [over, phase, typed, e]);
 
-  const onKey = (k: PadKey) => {
+  const onKey = (key: PadKey) => {
     if (over || phase !== "ask") return;
-    if (k === "ok") return submit();
-    setTyped((t) => typeKey(t, k, 2));
+    if (key === "ok") return submit();
+    setTyped((t) => typeKey(t, key, 2));
   };
 
   const last = answers[answers.length - 1];
@@ -114,54 +116,80 @@ export function SolveGame({ seed, difficulty = "normal", onFinish }: GameViewPro
           ) : phase !== "ask" && last ? (
             <PointsLine points={last.points} parts={[`${last.base} solved`, `${last.speed} speed`]} multiplier={last.multiplier} missText="+0 · combo lost" />
           ) : streak >= 2 ? (
-            `${streak} in a row`
+            <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
           ) : (
             "Find x"
           )
         }
         score={sumPoints(answers)}
-        timer={null}
       />
       <SprintClock left={sprint.left} total={TOTAL} />
-      <div className={s.stage} data-testid="solve-stage" data-x={e.x} data-phase={phase} data-tier={e.tier} aria-label={asText(e)} role="img">
-        <Burst k={burst} big={e.tier >= 2} />
-        {!over ? (
-          <>
-            <span className={s.level} data-tier={e.tier}>
-              {["One step", "Two steps", "Brackets & division", "Both sides"][e.tier]}
-            </span>
-            <div className={`${s.eq} num`} key={index} ref={fitRef}>
-              {e.parts.map((p, i) => (
-                <Fragment key={i}>
-                  {p && <span className={s.part}>{p}</span>}
-                  {i < e.parts.length - 1 && shown !== "" && /\d$/.test(p) && <span className={s.dot}>·</span>}
-                  {i < e.parts.length - 1 && (
-                    <span className={s.x} data-empty={typed === "" || undefined} data-state={phase === "ask" ? undefined : phase} data-mirror={i > 0 || undefined}>
-                      {shown || "x"}
-                    </span>
-                  )}
-                </Fragment>
+      <div className={k.duo}>
+        <div className={s.board}>
+          <div className={s.slate} data-testid="solve-stage" data-x={e.x} data-phase={phase} data-tier={e.tier} aria-label={asText(e)} role="img">
+            <svg className={s.dust} viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden>
+              {[46, 34, 22, 10].map((w) => (
+                <path key={w} strokeWidth={w} d="M40 66Q150 30 296 58M90 122Q220 92 356 132M40 200Q140 172 262 208M200 232Q290 214 366 226" />
               ))}
-            </div>
-            <div className={s.caption}>
-              {phase === "right" ? (
-                <span className={s.ok}>{e.check} ✓</span>
-              ) : phase === "wrong" ? (
-                <span className={s.no}>
-                  x = <b>{String(e.x).replace("-", "−")}</b>
+            </svg>
+            {!over ? (
+              <>
+                <span className={s.level} key={`l${e.tier}`}>
+                  {["One step", "Two steps", "Brackets & division", "Both sides"][e.tier]}
                 </span>
-              ) : (
-                <span className={s.dim}>Type x and press ✓</span>
-              )}
-            </div>
-          </>
-        ) : (
-          <span className={s.final}>
-            {right} solved · {answers.length - right} missed
-          </span>
-        )}
+                <div className={`${s.eq} num`} key={`e${index}`} ref={fitRef}>
+                  {e.parts.map((p, i) => (
+                    <Fragment key={i}>
+                      {p && <span className={s.part}>{p}</span>}
+                      {i < e.parts.length - 1 && shown !== "" && /\d$/.test(p) && <span className={s.dot}>·</span>}
+                      {i < e.parts.length - 1 && (
+                        <span className={s.x} data-empty={typed === "" || undefined} data-state={phase === "ask" ? undefined : phase}>
+                          <span key={shown} className={s.typed}>
+                            {shown || "x"}
+                          </span>
+                          {phase !== "ask" && (
+                            <svg className={s.mark} viewBox="0 0 110 80" preserveAspectRatio="none" aria-hidden>
+                              <path pathLength={1} d={phase === "right" ? "M97 20C84 -4 26 -6 13 30C2 68 78 88 99 52C107 36 98 14 74 9" : "M6 52C30 34 74 58 104 26"} />
+                            </svg>
+                          )}
+                        </span>
+                      )}
+                    </Fragment>
+                  ))}
+                </div>
+                <div className={s.caption} key={phase} data-phase={phase}>
+                  {phase === "right" ? (
+                    <>{e.check} ✓</>
+                  ) : phase === "wrong" ? (
+                    <>
+                      x = <b>{String(e.x).replace("-", "−")}</b>
+                    </>
+                  ) : (
+                    "Type x and press ✓"
+                  )}
+                </div>
+                <Burst k={burst} big={e.tier >= 2} color="#ffc845" />
+              </>
+            ) : (
+              <SprintEnd facts={[[right, "solved"], [answers.length - right, "missed", answers.length > right ? "bad" : "good"]]} />
+            )}
+          </div>
+          <svg className={s.chalks} viewBox="0 0 150 20" aria-hidden>
+            <rect x="2" y="6" width="54" height="13" rx="5" fill="#cfd8c6" />
+            <rect x="2" y="4" width="54" height="11" rx="5" fill="#fff" />
+            <rect x="66" y="6" width="42" height="13" rx="5" fill="#c77a10" />
+            <rect x="66" y="4" width="42" height="11" rx="5" fill="#ffc93f" />
+            <rect x="118" y="6" width="28" height="13" rx="5" fill="#b02a5e" />
+            <rect x="118" y="4" width="28" height="11" rx="5" fill="#ff85b0" />
+          </svg>
+        </div>
+        <div className={s.side}>
+          <NumberPad onKey={onKey} disabled={over || phase === "wrong"} rest={phase === "right"} minus={difficulty === "hard"} />
+          <p className={`${k.hint} ${s.hint}`}>
+            <span className={k.keys}>Type with your number keys, Enter sends.</span>
+          </p>
+        </div>
       </div>
-      <NumberPad onKey={onKey} disabled={over || phase !== "ask"} minus={difficulty === "hard"} />
     </div>
   );
 }
