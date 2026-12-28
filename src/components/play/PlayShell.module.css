@@ -133,6 +133,8 @@
 .floor > * { flex: 1 1 var(--basis); min-height: 0; }
 /* A game that needs more than there is: the page gets as long as it takes (see PlayFloor). */
 .floor[data-grow] { --basis: auto; }
+/* No game has been fitted to windows as low as these (a phone held sideways, for one), so there the page always grows. */
+@media (max-height: 584px), (max-width: 899px) and (max-height: 639px) { .floor { --basis: auto; } }
 /* A game that has nothing to stretch stands in the middle of what is left, with its counters at the top. */
 .floor > * > :first-child, .floor > * > :last-child { margin-bottom: auto; }
 

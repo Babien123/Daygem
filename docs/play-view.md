@@ -39,7 +39,7 @@ Good ones to read, by kind: Outline (quiz with a picture), Echo (pads), Swarm (s
 - Nothing scrolls. Look at 360x640, 360x705, 390x844, 820x1180, 1280x585, 1536x700 and 2560x1080: phones, a tablet, two low laptop windows and an ultra-wide screen.
 - The board uses the space it gets. On a computer that means beside its answers, never as a small box in the middle.
 - An element with `container-type: size` in a flex column needs `flex: 1 1 0` and a `min-height`, or everything measured in `cqh` becomes 0.
-- The boxes between the page and the board hand the height down: `flex: 1 1 var(--basis); min-height: 0`, never `flex: 1 1 auto`. With `auto` the browser measures the content first, and a board that sizes its pieces in `cqh` is laid out twice for every tap. In a window too small for the game `PlayFloor` lets the page grow.
+- The boxes between the page and the board hand the height down: `flex: 1 1 var(--basis); min-height: 0`, never `flex: 1 1 auto`. With `auto` the browser measures the content first, and a board that sizes its pieces in `cqh` is laid out twice for every tap. Lower than 640 px on a phone and 585 px on a computer the page grows and scrolls instead (`.floor` in `PlayShell.module.css`), so look at 800x360 too: a phone held sideways. In windows between those `PlayFloor` notices when something does not fit.
 
 ## Safari
 
