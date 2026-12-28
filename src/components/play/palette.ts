@@ -9,7 +9,7 @@ import type { CategoryId } from "@/platform/types";
  *   hi, mid, lo   a panel: its lit top, its body and its thick lower edge. White text reads at 4.5:1 on all three.
  *   tint          "r, g, b" of the light along an edge, and of quiet lines and wells
  *   a, b          a bright tile, light above and deep below (big bold white text with a shadow)
- * Nothing here is near white or near black: browsers that force dark pages repaint those (his phone does).
+ * Nothing here is near white or near black: browsers that force dark pages repaint those.
  */
 export interface Hue {
   hi: string;
