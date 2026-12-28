@@ -13,6 +13,7 @@ import k from "@/games/kit/Stage.module.css";
 import { useSize } from "@/games/kit/useSize";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
+import { Fair } from "./Fair";
 import { createRounds, lengths, type Mark, nearest, pointAt, type Pt, ROUND_MS, ROUNDS, scoreMark, VIEW_H, VIEW_W } from "./logic";
 import s from "./Midway.module.css";
 
@@ -201,7 +202,8 @@ export function MidwayGame({ seed, onFinish }: GameViewProps) {
     <div className={ui.game}>
       <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={sumPoints(marks)} timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null} />
       <div className={ui.split}>
-        <div ref={boardRef} className={`${k.stage} ${ui.board}`} data-tier={res?.tier} data-testid="midway-stage" data-phase={phase} data-frac={r.frac} data-kind={r.kind}>
+        <div ref={boardRef} className={`${k.stage} ${ui.board} ${s.board}`} data-tier={res?.tier} data-testid="midway-stage" data-phase={phase} data-frac={r.frac} data-kind={r.kind}>
+          <Fair />
           {res?.tier === "perfect" && <span className={ui.flash} />}
           <svg
             ref={svgRef}

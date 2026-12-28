@@ -1,3 +1,19 @@
+/* the garden */
+/* Written twice, a class outweighs the kit's .stage, whichever file the browser gets last. */
+.board.board { --light: rgba(var(--room-tint), 0.3); --miss: rgba(var(--room-tint), 0.3); background: radial-gradient(90% 44% at 50% 90%, #7fe08f, transparent 84%), linear-gradient(180deg, var(--room-hi), var(--room-b) 34%, var(--room-a)); }
+.board::before { display: none; }
+.sun path { fill: #fff; fill-opacity: 0.07; }
+.far { fill: var(--room-b); fill-opacity: 0.4; }
+.hedge { fill: var(--room-b); fill-opacity: 0.8; }
+.leaf { fill: var(--room-hi); }
+.leafLight { fill: #1fae74; }
+.stem { fill: var(--room-lo); }
+.pot { fill: #ff8a2b; }
+.lawn { fill: var(--room); }
+.flower { fill: #ffd45e; }
+.flower[data-n="1"] { fill: #ff8fc0; }
+.flower[data-n="2"] { fill: #fff; }
+
 .shade { fill: var(--room-lo); fill-opacity: 0.5; }
 .shape { stroke: #fff; stroke-opacity: 0.7; stroke-width: 0.45; stroke-linejoin: round; }
 .refText, .youText { text-anchor: middle; dominant-baseline: central; letter-spacing: -0.03em; pointer-events: none; }

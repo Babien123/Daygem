@@ -1,3 +1,20 @@
+/* the building site */
+/* Written twice, a class outweighs the kit's .stage, whichever file the browser gets last. */
+.board.board { --light: rgba(var(--room-tint), 0.3); --miss: rgba(var(--room-tint), 0.3); background: radial-gradient(90% 40% at 50% 92%, #7fc4ff, transparent 84%), linear-gradient(180deg, var(--room-hi), var(--room-b) 40%, var(--room-a)); }
+.board::before { display: none; }
+.cloud { fill: #fff; fill-opacity: 0.2; }
+.far { fill: var(--room-b); fill-opacity: 0.42; }
+.near { fill: var(--room-b); fill-opacity: 0.75; }
+.mast, .arm, .stay, .cable, .frame, .ladder { fill: none; stroke: var(--room); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.stay, .cable { stroke-width: 1.2; }
+.weight { fill: var(--room); }
+.cab, .load, .light { fill: #ffb52e; }
+.frame { stroke-width: 4.5; }
+.ladder { stroke-width: 1.8; }
+.wall { fill: var(--room-hi); }
+.earth { fill: var(--room); }
+.cone { fill: #ff8a2b; }
+
 .shade { fill: var(--room-lo); fill-opacity: 0.5; }
 .ref { transition: opacity 220ms; }
 .ref[data-hidden] { opacity: 0; }
