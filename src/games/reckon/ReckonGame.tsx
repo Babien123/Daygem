@@ -208,6 +208,7 @@ export function ReckonGame({ seed, onFinish }: GameViewProps) {
                   data-on={(phase === "play" && sel === c.id) || undefined}
                   data-made={c.made || undefined}
                   data-hit={isHit(c) || undefined}
+                  data-dim={(phase !== "play" && !isHit(c)) || undefined}
                   data-len={String(c.value).length}
                   onClick={() => tapChip(c.id)}
                   disabled={phase !== "play"}

@@ -143,7 +143,7 @@ export function ContinentalGame({ seed, onFinish }: GameViewProps) {
         />
 
         <div>
-          <div className={s.pads} data-frozen={frozen || undefined}>
+          <div className={s.pads}>
             {PADS.map((p, n) => (
               <button
                 key={p.id}
@@ -158,6 +158,7 @@ export function ContinentalGame({ seed, onFinish }: GameViewProps) {
                 disabled={frozen}
                 data-flash={flash && flash.id === p.id ? `${flash.ok ? "ok" : "bad"}${flash.n % 2}` : undefined}
                 data-on={frozen && miss?.cont === p.id ? "" : undefined}
+                data-dim={frozen && miss?.cont !== p.id ? "" : undefined}
               >
                 <svg viewBox={p.view} className={s.shape} aria-hidden>
                   <path d={CONTINENT[p.id]} />

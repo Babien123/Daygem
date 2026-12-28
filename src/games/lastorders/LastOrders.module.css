@@ -30,7 +30,7 @@
 .hands[data-mood="happy"] { animation: clap 210ms ease-in-out 3 alternate both; }
 @keyframes clap { to { transform: translateY(-34%); } }
 .figure { transform-box: fill-box; transform-origin: 50% 100%; animation: arrive 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-@keyframes walkIn { from { transform: translateX(-46cqw); opacity: 0; } }
+@keyframes walkIn { from { transform: translateX(-56cqw); } }
 @keyframes arrive { 0% { transform: translateY(0) rotate(-7deg); } 30% { transform: translateY(-9%) rotate(4deg); } 60% { transform: translateY(0) rotate(-3deg) scale(1.04, 0.95); } 100% { transform: none; } }
 .eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 3.1s 900ms infinite; }
 @keyframes blink { 0%, 5%, 100% { transform: scaleY(1); } 2.5% { transform: scaleY(0.08); } }
@@ -46,7 +46,7 @@
 .guest[data-leaves="order"] { animation: walkOut 320ms ease-in both; }
 .guest[data-leaves="happy"] { animation: walkOut 230ms ease-in 520ms both; }
 .guest[data-leaves="sad"] { animation: walkOut 300ms ease-in 1400ms both; }
-@keyframes walkOut { from { transform: none; opacity: 1; } 80% { opacity: 1; } to { transform: translateX(46cqw); opacity: 0; } }
+@keyframes walkOut { from { transform: none; } to { transform: translateX(92cqw); } }
 
 /* ---------- what they say ---------- */
 .bubble {

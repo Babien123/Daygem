@@ -107,7 +107,7 @@ export function SumUpGame({ seed, onFinish }: GameViewProps) {
       <div className={`${k.duo} ${s.play}`}>
         <div className={k.fit}>
           <div className={`${k.stage} ${s.board}`}>
-            <div className={s.grid} data-over={over || undefined} data-testid="sumup-grid">
+            <div className={s.grid} data-testid="sumup-grid">
               <svg className={s.wire} viewBox="0 0 100 100" aria-hidden>
                 <polyline points={chosen.map((i) => middle(i).join(",")).join(" ")} />
               </svg>
@@ -120,6 +120,7 @@ export function SumUpGame({ seed, onFinish }: GameViewProps) {
                   data-tone={sel.includes(t.id) ? "hero" : undefined}
                   data-on={sel.includes(t.id) || undefined}
                   data-selected={sel.includes(t.id) || undefined}
+                  data-dim={(over && !sel.includes(t.id)) || undefined}
                   onPointerDown={(e) => {
                     e.preventDefault();
                     tap(t.id);

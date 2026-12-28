@@ -32,7 +32,7 @@
 .pick[data-state="picked"] { --frame: var(--bad-a); --frame-lo: var(--bad-lo); }
 .pick[data-state="picked"] .flagBox { animation: shake 440ms var(--ease-out); }
 @keyframes shake { 15% { transform: translateX(-9px); } 38% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 82% { transform: translateX(3px); } }
-.pick[data-state="dim"] .flagBox { opacity: 0.45; transform: scale(0.94); }
+.pick[data-state="dim"] .flagBox { opacity: 0.6; transform: scale(0.94); mix-blend-mode: luminosity; }
 .mark {
   position: absolute; right: -13px; bottom: -15px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 18px; font-weight: 900; line-height: 1;
   background: linear-gradient(180deg, var(--frame), color-mix(in srgb, var(--frame) 40%, var(--frame-lo))); box-shadow: 0 0 0 3px var(--frame-lo), 0 6px 12px -2px var(--room-lo); animation: markIn 420ms cubic-bezier(0.34, 1.9, 0.6, 1) 120ms both;

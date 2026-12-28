@@ -76,7 +76,7 @@
 .try[data-current] { animation: current 1.4s ease-in-out infinite; }
 @keyframes current { 50% { transform: translateY(-4px); } }
 .star { position: absolute; top: -10px; right: -6px; width: 26px; height: 26px; filter: drop-shadow(0 2px 0 var(--good-lo)); animation: stampIn 420ms cubic-bezier(0.34, 1.8, 0.6, 1); }
-.facts { display: flex; justify-content: center; gap: 10px; padding-bottom: 4px; }
+.facts { display: flex; justify-content: center; gap: 10px; padding-bottom: 4px; white-space: nowrap; }
 
 @media (min-width: 900px) {
   .play { flex-direction: row; align-items: stretch; gap: 30px; max-height: 600px; }
@@ -84,6 +84,9 @@
   .tries { grid-template-columns: 1fr; gap: 12px; }
   .try { height: clamp(52px, 9.5dvh, 72px); flex-direction: row; justify-content: space-between; padding: 0 20px; font-size: 25px; }
   .no { font-size: 15px; }
+  /* Two times of four figures fit beside each other. */
+  .facts { gap: 8px; }
+  .facts > * { gap: 5px; padding-inline: 9px; }
 }
 @media (max-width: 640px) and (max-height: 779px) { .try { height: 52px; font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { .panel, .inner, .pause, .bolt, .huge, .burst, .rating, .gain, .scale, .marker, .icon, .try, .star { animation: none !important; } }
