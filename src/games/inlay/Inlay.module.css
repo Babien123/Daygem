@@ -19,7 +19,7 @@
 .ghost { opacity: 0.62; pointer-events: none; }
 .no { fill: none; stroke: #fff; stroke-width: 0.06; stroke-dasharray: 0.18 0.14; }
 .solution { animation: sol 480ms cubic-bezier(0.34, 1.5, 0.64, 1) both; transform-box: fill-box; transform-origin: center; }
-@keyframes sol { from { transform: scale(0.5); opacity: 0; } }
+@keyframes sol { from { transform: scale(0.5); opacity: 0; } 12% { opacity: 1; } }
 
 .cells { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--rows), 1fr); }
 .cell { all: unset; cursor: pointer; border-radius: 14px; touch-action: none; -webkit-tap-highlight-color: transparent; }
@@ -51,7 +51,7 @@
 .piece svg { display: block; overflow: visible; }
 .picked { fill: none; stroke: #ffd257; stroke-width: 0.16; stroke-linejoin: round; opacity: 0; transition: opacity 140ms; }
 .piece[data-selected] .picked { opacity: 1; }
-.num { position: absolute; top: 0; right: 0; width: 22px; height: 22px; font-size: 13px; }
+.num { position: absolute; top: 0; right: 0; width: 22px; height: 22px; font-size: 13px; transform: translateX(calc(var(--gap) * var(--tc) * var(--fit, 1) * -1)); }
 /* Phones that force dark pages repaint a drawing that fits in 64 x 64 px as if it were an icon. The empty space above and below makes these too tall for that (and must not catch taps). */
 .trayTurn { box-sizing: content-box; padding-block: 33px; margin-block: -33px; pointer-events: none; animation: twist 260ms cubic-bezier(0.34, 1.5, 0.64, 1); }
 @keyframes twist { from { transform: rotate(-90deg); } }

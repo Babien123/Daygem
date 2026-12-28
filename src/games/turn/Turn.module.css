@@ -3,6 +3,8 @@
 /* ---------- two plates, one in each corner, so both can be as big as the board allows ---------- */
 .stage { min-height: 220px; container-type: size; }
 .stage[data-over] .disc { opacity: 0.45; }
+.stage[data-over] .disc > .svg { animation: leave 240ms cubic-bezier(0.5, 0, 0.9, 0.5) both; }
+@keyframes leave { to { transform: scale(0); } }
 .stage[data-over] :is(.turned, .mirrored) { opacity: 0; animation: none; }
 .disc { --d: min(55cqw, 60cqh); position: absolute; width: var(--d); height: var(--d); transition: opacity 300ms; }
 .disc[data-side="a"] { left: 2.5cqw; top: 2.5cqh; }
@@ -22,9 +24,10 @@
 .svg[data-side="b"] .top { fill: #ff8a34; }
 .svg[data-side="b"] .shine { fill: #ffa95c; }
 .svg[data-side="b"] .lip { fill: #b93d0b; }
-.svg { animation: drop 280ms 60ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
-.svg[data-side="b"] { animation-delay: 100ms; }
-@keyframes drop { from { transform: scale(0.55); opacity: 0; } }
+/* Pieces grow and shrink but never fade: half see-through, orange over blue is grey. */
+.svg { animation: pop 280ms 50ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
+.svg[data-side="b"] { animation-delay: 90ms; }
+@keyframes pop { from { transform: scale(0); } }
 
 .turned, .mirrored { position: absolute; width: min(17cqw, 20cqh); height: min(17cqw, 20cqh); opacity: 0.9; transition: opacity 240ms; }
 .turned { right: 9cqw; top: 6cqh; animation: sway 3.4s ease-in-out infinite; }
@@ -41,25 +44,27 @@
 .flash[data-ok="true"] { box-shadow: inset 0 0 0 5px var(--good-a), inset 0 0 80px 0 var(--good-a); }
 .flash[data-ok="false"] { box-shadow: inset 0 0 0 5px var(--bad-a), inset 0 0 80px 0 var(--bad-a); }
 @keyframes fade { from { opacity: 1; } to { opacity: 0; } }
-.gone { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.gone .svg { animation: together 260ms cubic-bezier(0.4, 0, 0.8, 1) both; }
-.gone .disc[data-side="a"] { --x: 27cqw; --y: 22cqh; }
-.gone .disc[data-side="b"] { --x: -27cqw; --y: -22cqh; }
-@keyframes together { from { opacity: 0.9; } to { transform: translate(var(--x), var(--y)) scale(0.45); opacity: 0; } }
-.gone[data-ok="false"] .svg { animation-name: fall; animation-duration: 300ms; }
-@keyframes fall { from { opacity: 0.8; } 30% { transform: translateX(-4%); } to { transform: translateY(40%) rotate(12deg); opacity: 0; } }
+.gone { --x: 27cqw; --y: 22cqh; position: absolute; inset: 0; pointer-events: none; }
+.disc[data-side="b"] .gone { --x: -27cqw; --y: -22cqh; }
+.gone .svg { animation: together 210ms cubic-bezier(0.4, 0, 0.8, 0.7) both; }
+@keyframes together { to { transform: translate(var(--x), var(--y)) scale(0); } }
+.gone[data-ok="false"] .svg { animation-name: fall; animation-duration: 240ms; }
+@keyframes fall { 20% { transform: translateX(-4%) rotate(-3deg); } to { transform: translateY(44%) rotate(26deg) scale(0); } }
 .toast {
   position: absolute; left: 50%; top: 50%; z-index: 4; padding: 8px 16px 10px; border-radius: 15px; white-space: nowrap; pointer-events: none;
   font-family: var(--font-display); font-size: 24px; font-weight: 850; line-height: 1; text-shadow: var(--ink-shadow); animation: toast 950ms var(--ease-out) both;
 }
 .toast[data-ok="true"] { background: var(--good-tile); box-shadow: var(--good-tile-shadow); }
-.toast[data-ok="false"] { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); font-size: 19px; }
-@keyframes toast { 0% { transform: translate(-50%, -30%) scale(0.5); opacity: 0; } 18% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } 30%, 74% { transform: translate(-50%, -50%); opacity: 1; } 100% { transform: translate(-50%, -110%); opacity: 0; } }
+/* A miss is told at the sign for what it was, in its own corner: the next pair is already on the clock. */
+.toast[data-ok="false"] { width: min-content; min-width: 5.4em; text-align: center; line-height: 1.12; background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); font-size: 19px; white-space: normal; text-wrap: balance; }
+.toast[data-was="same"][data-ok="false"] { left: calc(100% - 17.5cqw); top: 16cqh; }
+.toast[data-was="mirror"][data-ok="false"] { left: 17.5cqw; top: calc(100% - 16cqh); }
+@keyframes toast { 0% { transform: translate(-50%, -30%) scale(0); } 18% { transform: translate(-50%, -50%) scale(1.12); } 30%, 78% { transform: translate(-50%, -50%); } 100% { transform: translate(-50%, -130%) scale(0); } }
 .total { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 14px; }
 .total span { min-width: 112px; padding: 14px 18px 16px; border-radius: 22px; text-align: center; font-size: 17px; font-weight: 700; background: var(--good-tile); box-shadow: var(--good-tile-shadow); text-shadow: var(--ink-shadow); animation: count 460ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
 .total span[data-bad] { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); animation-delay: 90ms; }
 .total b { display: block; font-family: var(--font-display); font-size: 50px; font-weight: 850; line-height: 1; font-variant-numeric: tabular-nums; }
-@keyframes count { from { transform: scale(0.4) rotate(-8deg); opacity: 0; } }
+@keyframes count { from { transform: scale(0) rotate(-8deg); } }
 
 /* ---------- two big buttons ---------- */
 .side { position: relative; }
@@ -93,5 +98,5 @@
 }
 @media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } .side { gap: 11px !important; } .btn { height: 70px; font-size: 21px; } .icon { width: 32px; height: 32px; } }
 @media (max-width: 640px) and (max-height: 700px) { .tip { display: none; } }
-@media (prefers-reduced-motion: reduce) { .svg, .turned, .mirrored, .total span { animation: none; } .gone { display: none; } }
+@media (prefers-reduced-motion: reduce) { .svg, .turned, .mirrored, .total span { animation: none; } .stage[data-over] .disc > .svg { animation-duration: 1ms; } .gone { display: none; } }
 :global(html[data-still]) :is(.turned, .mirrored) { animation: none; }

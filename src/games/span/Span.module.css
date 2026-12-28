@@ -53,7 +53,7 @@
 .hex[data-legal]:focus-visible .inner { fill: #ffdfae; }
 .hex[data-owner] .tile { transform: translateY(-8px); animation: claim 420ms cubic-bezier(0.5, 0, 0.7, 1) backwards; }
 .hex[data-owner="gold"] .tile { animation: none; }
-@keyframes claim { 0% { transform: translateY(-64px) scale(1.12); opacity: 0; } 45% { transform: translateY(2px); opacity: 1; } 72% { transform: translateY(-14px); } 100% { transform: translateY(-8px); } }
+@keyframes claim { 0% { transform: translateY(-64px) scale(1.12); opacity: 0; } 10% { opacity: 1; } 45% { transform: translateY(2px); } 72% { transform: translateY(-14px); } 100% { transform: translateY(-8px); } }
 /* The computer's last move. */
 .mark { fill: none; stroke: #fff; stroke-width: 7; transform-origin: 50px 43px; animation: mark 900ms 320ms ease-out both; }
 @keyframes mark { 0% { transform: translateY(-9px) scale(0.2); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-9px) scale(1.05); opacity: 0; } }

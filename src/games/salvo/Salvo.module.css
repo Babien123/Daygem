@@ -61,7 +61,7 @@
 .ship > svg { position: absolute; left: 50%; top: 50%; width: 100cqmax; height: 100cqmin; margin: calc(-50cqmin - 33px) 0 0 -50cqmax; overflow: visible; }
 .ship[data-vertical] > svg { transform: rotate(90deg); }
 .ship[data-side="ai"] { animation: surface 620ms 420ms cubic-bezier(0.34, 1.4, 0.6, 1) both; }
-@keyframes surface { from { transform: scale(0.7); opacity: 0; } }
+@keyframes surface { from { transform: scale(0.7); opacity: 0; } 8% { opacity: 1; } }
 .hull { --a: var(--you-a); --b: var(--you-b); --lo: var(--you-lo); }
 .hull[data-side="ai"] { --a: var(--foe-a); --b: var(--foe-b); --lo: var(--foe-lo); }
 .wake { fill: var(--c-lo, var(--room-lo)); opacity: 0.35; }

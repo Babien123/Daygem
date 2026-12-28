@@ -32,7 +32,7 @@
 @media (hover: hover) { .spot[data-on]:hover { fill: rgb(var(--room-tint)); } }
 .lilac { --c-lo: #6b3fb0; --c-t: 255, 246, 255; --c-a: #d2beff; --c-b: #b392f0; }
 .drop { animation: drop 300ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
-@keyframes drop { 0% { transform: translateY(-26px); opacity: 0; } 60% { opacity: 1; } }
+@keyframes drop { 0% { transform: translateY(-26px); opacity: 0; } 12% { opacity: 1; } }
 .lamp { fill: #fff; }
 .glowA { stop-color: var(--hero-a); stop-opacity: 0.95; }
 .glowB { stop-color: var(--hero-a); stop-opacity: 0; }

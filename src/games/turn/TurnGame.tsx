@@ -98,30 +98,23 @@ export function TurnGame({ seed, onFinish }: GameViewProps) {
       <div className={k.duo}>
         <div className={`${k.stage} ${s.stage}`} data-testid="turn-stage" data-answer={card.mirrored ? "mirror" : "same"} data-over={over || undefined}>
           {flash && <span key={`f${flash.n}`} className={s.flash} data-ok={flash.ok} aria-hidden />}
-          <span className={s.disc} data-side="a">
-            <Dial />
-            <Piece card={card} side="a" key={`a${i}`} />
-          </span>
-          <span className={s.disc} data-side="b">
-            <Dial />
-            <Piece card={card} side="b" key={`b${i}`} />
-          </span>
+          {(["a", "b"] as const).map((side) => (
+            <span key={side} className={s.disc} data-side={side}>
+              <Dial />
+              {/* The pair you just called: together when you were right, down when you weren't. Behind the new one, which is on the clock. */}
+              {flash && (
+                <span key={`l${flash.n}`} className={s.gone} data-ok={flash.ok} aria-hidden>
+                  <Piece card={flash.card} side={side} still />
+                </span>
+              )}
+              <Piece card={card} side={side} key={`${side}${i}`} />
+            </span>
+          ))}
           <TurnMark className={s.turned} />
           <MirrorMark className={s.mirrored} />
-          {/* The pair you just called: together when you were right, down when you weren't. */}
-          {flash && (
-            <span key={`l${flash.n}`} className={s.gone} data-ok={flash.ok} aria-hidden>
-              <span className={s.disc} data-side="a">
-                <Piece card={flash.card} side="a" still />
-              </span>
-              <span className={s.disc} data-side="b">
-                <Piece card={flash.card} side="b" still />
-              </span>
-            </span>
-          )}
           {flash && !over && (
-            <span key={`t${flash.n}`} className={s.toast} data-ok={flash.ok}>
-              {flash.ok ? `+${flash.pts}` : `✕ it was ${flash.card.mirrored ? "a mirror" : "the same"}`}
+            <span key={`t${flash.n}`} className={s.toast} data-ok={flash.ok} data-was={flash.card.mirrored ? "mirror" : "same"}>
+              {flash.ok ? `+${flash.pts}` : `✕ It was ${flash.card.mirrored ? "a mirror" : "the same"}`}
             </span>
           )}
           {over && (

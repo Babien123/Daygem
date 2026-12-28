@@ -132,8 +132,13 @@ export function FreehandGame({ seed: _seed, onFinish }: GameViewProps) {
   const shown = phase === "result" ? current?.percent ?? 0 : live;
   const head = phase === "drawing" ? stroke[stroke.length - 1] : undefined;
   const line = stroke.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-  // The number stands in the middle of what you drew, or under it when that is small.
-  const at = phase === "result" && fit ? { x: clamp(fit.centre.x - VIEW / 2, 95), y: clamp(fit.centre.y - VIEW / 2 + (fit.size < (shape.sides === 3 ? 60 : 80) ? fit.size + 74 : 0), 140) } : { x: 0, y: 0 };
+  const at = phase === "result" && fit ? readoutAt(fit, shape.sides) : { x: 0, y: 0 };
+  // There is no room for words in a triangle: they would lie on the very lines they are about.
+  const word = phase === "result" && shown !== null && (
+    <span className={`${s.verdict} ${shape.sides === 3 ? s.corner : ""}`} data-tone={markOf(shown)}>
+      {verdict(shown)}
+    </span>
+  );
 
   return (
     <div className={s.game} ref={rootRef}>
@@ -217,14 +222,11 @@ export function FreehandGame({ seed: _seed, onFinish }: GameViewProps) {
                   {shown.toFixed(1)}
                   <small>%</small>
                 </span>
-                {phase === "result" && (
-                  <span className={s.verdict} data-tone={markOf(shown)}>
-                    {verdict(shown)}
-                  </span>
-                )}
+                {shape.sides !== 3 && word}
               </>
             )}
           </div>
+          {shape.sides === 3 && word}
         </div>
 
         <div>
@@ -257,6 +259,15 @@ export function FreehandGame({ seed: _seed, onFinish }: GameViewProps) {
 }
 
 const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+
+/** Where the number stands, from the middle of the board: inside what you drew, towards the wide end of a triangle. Next to it when it is small. */
+function readoutAt(fit: Fit, sides: number) {
+  const ys = idealOutline(fit, sides).map((p) => p.y);
+  const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+  const y = fit.size >= (sides === 3 ? 60 : 80) ? fit.centre.y - (top + bottom - 2 * fit.centre.y) / 4 : bottom + 132 <= VIEW ? bottom + 74 : top - 74;
+  return { x: clamp(fit.centre.x - VIEW / 2, 95), y: clamp(y - VIEW / 2, 140) };
+}
+
 const markOf = (p: number) => (p >= 88 ? "good" : p >= 65 ? "near" : "bad");
 
 function verdict(p: number) {
@@ -265,7 +276,7 @@ function verdict(p: number) {
   if (p >= 88) return "Very good.";
   if (p >= 80) return "Decent.";
   if (p >= 65) return "Wobbly.";
-  return "That's a rough one.";
+  return "Rough.";
 }
 
 /** The shape to draw, as a path round (c, c), starting at the top (the square at its upper left corner). */
