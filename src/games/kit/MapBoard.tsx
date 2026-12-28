@@ -11,7 +11,7 @@ import m from "./MapBoard.module.css";
 export type Box = [number, number, number, number]; // x, y, width, height in map units (see atlas.toMap)
 
 /** All land as one shape, for what lies under the countries: the shallows, the light along the coast and the thick edge. */
-const ALL_LAND = WORLD.countries.map((c) => c.d).join("");
+export const ALL_LAND = WORLD.countries.map((c) => c.d).join("");
 
 type States = Record<string, string | undefined>;
 
