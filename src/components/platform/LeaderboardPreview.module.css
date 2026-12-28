@@ -61,6 +61,9 @@
 .boardBody { transition: opacity var(--dur-2) var(--ease-out); }
 .boardBody[data-stale] { opacity: 0.45; }
 .skSmall { height: 260px; border-radius: var(--radius-lg); }
+/* Loading: a stack of rows in the panel's own colour, never a dark box. */
+.sk, .skSmall { --row: 56px; mask: repeating-linear-gradient(#000 0 calc(var(--row) - 8px), transparent 0 var(--row)); }
+.skSmall { --row: 52px; }
 .compact { width: 100%; text-align: left; }
 .compactHead { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--space-3); font-size: 14px; color: var(--dim); }
 .compactHead h2 { margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: #fff; text-transform: none; }
@@ -157,9 +160,9 @@
   .board .cta, .board .nameForm { padding: 20px; border-radius: 24px; font-size: 15px; }
   .board .how { margin-inline: 4px; font-size: 14px; }
 }
-/* Very wide: the ranks run down two columns, so a name and its points stay close together. */
+/* Very wide: a long board runs down two columns, so a name and its points stay close together. A short one stays in one, with its points under their heading. */
 @media (min-width: 1900px) {
-  .board .table { columns: 2; column-gap: 0; column-rule: 1px solid var(--panel-line); }
+  .board .table[data-long] { columns: 2; column-gap: 0; column-rule: 1px solid var(--panel-line); }
   .board .headRow { column-span: all; }
   .board .row { break-inside: avoid; }
 }
@@ -173,5 +176,8 @@
   .goal[data-lead] { border-color: #d9a233; background: linear-gradient(160deg, rgba(242, 182, 50, 0.42), rgba(200, 120, 20, 0.16) 70%), rgba(20, 16, 50, 0.4); box-shadow: 0 0 26px -6px rgba(242, 182, 50, 0.75); }
   .goal[data-lead] .goalCup, .goal[data-lead] .goalTag { color: #2a1a00; background: #f2b632; }
   .compact .goal ~ .boardBody .summary { display: none; }
+  /* Nobody there yet: the line above has said so. */
+  .compact .boardBody[data-empty] { display: none; }
+  .compact .controls:has(+ .boardBody[data-empty]) { margin-bottom: 0; }
 }
 @media (min-width: 1200px) and (max-height: 860px) { .compact .row { height: 38px; } .compact .controls { margin-bottom: 10px; } .goal { margin-bottom: 10px; } }

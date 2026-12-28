@@ -423,6 +423,9 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
                 <PlayMark />
               </LightFace>
             </Button>
+            <span className={s.spaceHint} aria-hidden>
+              or press <kbd>Space</kbd>
+            </span>
             <span className={s.note}>
               {mode === "daily"
                 ? existing

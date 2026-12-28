@@ -11,7 +11,7 @@ export const lightHost = s.host;
  */
 export function LightFace({ children, urgent, quiet }: { children: ReactNode; /** A streak is at stake: beats harder. */ urgent?: boolean; /** Beside a bigger one: no beat, no glow. */ quiet?: boolean }) {
   return (
-    <span className={s.beat} data-urgent={urgent || undefined} data-quiet={quiet || undefined}>
+    <span className={s.beat} data-space-play={quiet ? undefined : ""} data-urgent={urgent || undefined} data-quiet={quiet || undefined}>
       {!quiet && (
         <span className={s.halo} aria-hidden>
           <span className={s.clip}>

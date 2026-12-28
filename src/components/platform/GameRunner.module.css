@@ -46,6 +46,7 @@
 .introMore { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 12px; }
 .introMore > :only-child { grid-column: 1 / -1; }
 .introPanel {
+  --sk-lo: color-mix(in srgb, var(--cb) 72%, #2a1450); --sk-hi: color-mix(in srgb, var(--ca) 62%, #2a1450);
   padding: 20px 22px; border-radius: 24px; border: 1px solid color-mix(in srgb, var(--ca) 55%, rgba(255, 255, 255, 0.2));
   background: linear-gradient(160deg, color-mix(in srgb, var(--ca) 42%, transparent), color-mix(in srgb, var(--cb) 30%, transparent) 70%), rgba(20, 16, 50, 0.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 24px 50px -30px rgba(0, 0, 0, 0.7);
@@ -125,6 +126,11 @@
 
 .actions { display: flex; flex-direction: column; align-items: inherit; gap: var(--space-3); width: 100%; }
 .note { width: 100%; color: var(--faint); font-size: 14px; }
+.spaceHint { display: none; }
+@media (min-width: 1000px) and (hover: hover) {
+  .spaceHint { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: rgba(255, 255, 255, 0.72); }
+  .spaceHint kbd { padding: 3px 10px 4px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.4); border-bottom-width: 3px; font: inherit; font-weight: 600; color: #fff; }
+}
 .already { color: var(--dim); font-size: 16px; }
 .already strong { color: #fff; }
 .already i { font-style: normal; opacity: 0.6; margin: 0 2px; }

@@ -34,3 +34,22 @@ test("the player card opens the profile on a computer too", async ({ page, isMob
   await page.goto("/profile");
   await expect(page.getByTestId("you-hero")).toContainText("Best day");
 });
+
+test("Space plays: from Home, on the start screen after picking a theme, but not while you type", async ({ page, isMobile }) => {
+  test.skip(isMobile, "computers only");
+  await page.goto("/");
+  await expect(page.getByTestId("home-play")).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(page).toHaveURL(/\/play\//);
+
+  await page.goto("/explore");
+  await page.getByTestId("games-search").locator("input").or(page.locator("input[data-testid=games-search]")).fill("a");
+  await page.keyboard.press("Space");
+  await expect(page).toHaveURL(/\/explore/);
+
+  await page.goto("/play/capitals?mode=practice");
+  await page.locator("[data-theme=europe]").click();
+  await page.waitForTimeout(1300); // A pause since the last Space, as after a game.
+  await page.keyboard.press("Space");
+  await expect(page.locator("html")).toHaveAttribute("data-playing", /.*/);
+});
