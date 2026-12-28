@@ -4,19 +4,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnswerMap } from "@/games/kit/AnswerMap";
 import { GameHud } from "@/games/kit/GameHud";
 import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
+import { Miss } from "@/games/kit/PointsLine";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import { SlabView } from "@/games/kit/Slab";
+import m from "@/games/kit/MapBoard.module.css";
 import k from "@/games/kit/Stage.module.css";
 import type { Country } from "@/games/landmass/logic";
 import { comboLevel, sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createDeck, GAME_MS, labelFor, PENALTY_MS, scorePick } from "./logic";
 import s from "./ShapeRush.module.css";
-
-function box(c: Country) {
-  const [x0, y0, x1, y1] = c.box;
-  const pad = Math.max(x1 - x0, y1 - y0) * 0.08;
-  return `${x0 - pad} ${y0 - pad} ${x1 - x0 + pad * 2} ${y1 - y0 + pad * 2}`;
-}
 
 export function ShapeRushGame({ seed, theme, onFinish }: GameViewProps) {
   const deck = useMemo(() => createDeck(seed, theme), [seed, theme]);
@@ -85,57 +82,42 @@ export function ShapeRushGame({ seed, theme, onFinish }: GameViewProps) {
   const right = answers.filter((a) => a.correct).length;
 
   return (
-    <div className={s.game}>
+    <div className={m.game}>
       <GameHud
         round={right}
         label="Named"
-        prompt={frozen && last ? <span className={s.bad}>It's {last.name}</span> : "Which country?"}
+        prompt={frozen && last ? <Miss silent>It&apos;s {last.name}</Miss> : <>Which <b className={s.what}>country</b>?</>}
         score={sumPoints(answers)}
         timer={{ key: "run", ms: GAME_MS }}
       />
       <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
 
-      <div className={`${k.stage} ${s.stage}`} data-frozen={frozen || undefined} style={{ ["--heat" as string]: Math.min(1, Math.max(0, streak - 1) / 5) }}>
-        {last?.ok && (
-          <svg key={`out${last.n}`} viewBox={box(last.country)} className={s.shapeOut} data-side={last.side} aria-hidden>
-            <path d={last.country.d} vectorEffect="non-scaling-stroke" />
-          </svg>
-        )}
-        <svg key={pos} viewBox={box(card.country)} className={s.shape} role="img" aria-label="Country silhouette" data-testid="shaperush-shape" data-answer={card.country.name}>
-          <defs>
-            <linearGradient id="sr-fill" x1="0" y1="0" x2="0.4" y2="1">
-              <stop offset="0" stopColor="#3c5577" />
-              <stop offset="1" stopColor="#1d2738" />
-            </linearGradient>
-          </defs>
-          <path d={card.country.d} vectorEffect="non-scaling-stroke" />
-        </svg>
-        {frozen && last && !last.ok && (
-          <AnswerMap key={`m${last.n}`} answer={last.country.name} className={s.answerMap} caption={<>It was <b>{last.name}</b></>} />
-        )}
-        <Bursts bursts={bursts} />
-      </div>
+      <div className={k.wings}>
+        <div className={`${k.stage} ${s.stage}`} data-frozen={frozen || undefined} style={{ ["--heat" as string]: Math.min(1, Math.max(0, streak - 1) / 5) }}>
+          <span className={s.heat} aria-hidden />
+          {last?.ok && <SlabView key={`out${last.n}`} d={last.country.d} box={last.country.box} hue="good" depth={10} className={s.shapeOut} data-side={last.side} aria-hidden />}
+          <SlabView key={pos} d={card.country.d} box={card.country.box} hue={frozen ? "bad" : "gold"} depth={11} className={s.shape} role="img" aria-label="Country silhouette" data-testid="shaperush-shape" data-answer={card.country.name} />
+          {frozen && last && !last.ok && <AnswerMap key={`m${last.n}`} answer={last.country.name} className={s.answerMap} caption={<>It was <b>{last.name}</b></>} />}
+          <Bursts bursts={bursts} />
+        </div>
 
-      <div className={s.options}>
-        {card.options.map((o, n) => {
-          const state = frozen ? (o === card.country ? "answer" : "picked") : "idle";
-          return (
-            <button
-              key={`${pos}-${n}`}
-              type="button"
-              className={`${k.option} ${s.opt}`}
-              data-state={state}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                pick(n as 0 | 1);
-              }}
-              onClick={(e) => e.detail === 0 && pick(n as 0 | 1)}
-            >
-              <span className={k.keycap}>{n === 0 ? "←" : "→"}</span>
-              <span className={s.optLabel}>{labelFor(o)}</span>
-            </button>
-          );
-        })}
+        {card.options.map((o, n) => (
+          <button
+            key={`${pos}-${n}`}
+            type="button"
+            className={`${k.option} ${s.opt}`}
+            data-side={n}
+            data-state={frozen ? (o === card.country ? "answer" : "picked") : "idle"}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              pick(n as 0 | 1);
+            }}
+            onClick={(e) => e.detail === 0 && pick(n as 0 | 1)}
+          >
+            <span className={k.keycap}>{n === 0 ? "←" : "→"}</span>
+            <span className={s.label}>{labelFor(o)}</span>
+          </button>
+        ))}
       </div>
     </div>
   );

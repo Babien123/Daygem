@@ -15,7 +15,7 @@
   transform: rotate(var(--a)) translateX(0);
   animation: spark 760ms cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
 }
-.spark:nth-child(3n) { background: #fff; }
+.spark:nth-child(3n) { background: var(--white); }
 @keyframes spark {
   0% { transform: rotate(var(--a)) translateX(4px) scale(1.5); opacity: 1; }
   65% { opacity: 1; }

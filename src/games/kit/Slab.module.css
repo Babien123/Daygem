@@ -4,12 +4,13 @@
 .slab[data-tone="good"] { --c-a: var(--good-a); --c-b: var(--good-b); --c-lo: var(--good-lo); --c-t: var(--good-t); }
 .slab[data-tone="bad"] { --c-a: var(--bad-a); --c-b: var(--bad-b); --c-lo: var(--bad-lo); --c-t: var(--bad-t); }
 .slab[data-tone="near"] { --c-a: var(--near-a); --c-b: var(--near-b); --c-lo: var(--near-lo); --c-t: var(--near-t); }
-.a { stop-color: var(--c-a); }
-.b { stop-color: var(--c-b); }
+.a { stop-color: color-mix(in srgb, var(--c-a) 86%, #fff); }
+.b { stop-color: color-mix(in srgb, var(--c-b) 74%, var(--c-a)); }
 .stripe { fill: rgb(var(--c-t)); opacity: 0.16; }
 .cast { fill: var(--room-lo); opacity: 0.42; }
-.side { fill: color-mix(in srgb, var(--c-lo) 82%, var(--c-b)); stroke: color-mix(in srgb, var(--c-lo) 82%, var(--c-b)); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.top { stroke: rgb(var(--c-t)); stroke-width: 2.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.side { fill: color-mix(in srgb, var(--c-lo) 82%, var(--c-b)); stroke: color-mix(in srgb, var(--c-lo) 82%, var(--c-b)); stroke-width: 3; stroke-linejoin: round; }
+.top { stroke: rgb(var(--c-t)); stroke-width: 2.4; stroke-linejoin: round; }
+:is(.side, .top) path { vector-effect: non-scaling-stroke; }
 .view { display: block; overflow: visible; }
 .turn { transition: transform 640ms cubic-bezier(0.5, 0, 0.2, 1); }
 @media (prefers-reduced-motion: reduce) { .turn { transition: none; } }
