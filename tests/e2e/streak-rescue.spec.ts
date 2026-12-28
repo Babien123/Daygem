@@ -46,6 +46,10 @@ test("a lost streak can be saved the day after, once", async ({ page }) => {
   await expect(page.getByTestId("ghost-bar")).toHaveCount(0);
   await finish(page, game);
   await expect(page.getByTestId("rank-view")).toContainText("Streak saved");
+  // The big flame catches, and stays lit.
+  await expect(page.getByTestId("streak-flare")).toHaveAttribute("data-big", "true");
+  await expect(page.getByTestId("streak-flare")).toHaveAttribute("data-lit", "true");
+  await expect(page.getByTestId("header-streak")).toContainText(String(streak + 1));
   await expect(page.getByTestId("rank-view")).toContainText(`${streak + 1} days in a row`);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await page.goto("/daily");
@@ -55,4 +59,27 @@ test("a lost streak can be saved the day after, once", async ({ page }) => {
   // The puzzle is an ordinary duel again.
   await page.goto(`/play/${game}?mode=ghost&puzzle=${missed}`);
   await expect(page.getByTestId("ghost-intro")).toBeVisible();
+});
+
+test("the streak flame flares up when a new day counts, once a day", async ({ page }) => {
+  test.setTimeout(120_000);
+  const { missed, game } = await loseAStreak(page);
+  // Play on the "missed" day itself: the freeze covered the day before, so four days become five.
+  await page.clock.setFixedTime(new Date(2026, 11, 14 + missed, 12));
+  await page.goto(`/play/${game}?mode=daily`);
+  await page.getByRole("button", { name: /^Play/ }).first().click();
+  await finish(page, game);
+  const flare = page.getByTestId("streak-flare");
+  await expect(flare).toHaveCount(1);
+  await expect(flare).not.toHaveAttribute("data-big", "true");
+  await expect(flare).toHaveAttribute("data-lit", "true");
+  await expect(page.getByTestId("streak-note")).toContainText("5-day streak");
+  // The sparks land in the top bar, which then counts up too, and nothing is left lying over the page.
+  await expect(page.getByTestId("header-streak")).toContainText("5");
+  await expect(page.getByTestId("streak-sparks")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  // Another go the same day doesn't grow the streak, so nothing flares.
+  await page.getByRole("button", { name: "Play again" }).click();
+  await finish(page, game);
+  await expect(flare).toHaveCount(0);
 });

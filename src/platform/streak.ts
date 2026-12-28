@@ -113,6 +113,11 @@ export function flameLevel(n: number): 0 | 1 | 2 | 3 | 4 | 5 {
   return n <= 0 ? 0 : n < 3 ? 1 : n < 7 ? 2 : n < 30 ? 3 : n < 100 ? 4 : 5;
 }
 
+/** How strongly the fire burns: small on day one, full size after about ten days, growing until 150 or so. */
+export function flameStrength(days: number): number {
+  return Math.min(1.35, 0.72 + 0.122 * Math.log(Math.max(1, days)));
+}
+
 /** Hours and minutes until local midnight, for the "streak in danger" note. */
 export function untilMidnight(now: Date): { h: number; m: number; ms: number } {
   const end = new Date(now);
