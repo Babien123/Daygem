@@ -11,7 +11,8 @@ import s from "./toys.module.css";
  */
 
 /** Light above, deep below, and the thick edge under it. The seven stay easy to tell apart on every board. */
-const PAINT: Record<GlyphColour, readonly [string, string, string]> = {
+export type ToyColour = GlyphColour | "white" | "plain";
+const PAINT: Record<ToyColour, readonly [string, string, string]> = {
   red: ["#ff7d90", "#d9163f", "#850a2a"],
   orange: ["#ffae4a", "#ee5a0a", "#8f3104"],
   yellow: ["#ffe45c", "#f5a50a", "#995406"],
@@ -19,6 +20,9 @@ const PAINT: Record<GlyphColour, readonly [string, string, string]> = {
   blue: ["#6cbcff", "#1b60e8", "#0f3094"],
   purple: ["#bb9bff", "#6834df", "#371596"],
   pink: ["#ff9ad2", "#dd2c8d", "#80104f"],
+  white: ["#ffffff", "#b9c8ee", "#5f74b0"],
+  /** A shape whose colour is not the point: carved wood. */
+  plain: ["#c08a5e", "#7a4a26", "#432107"],
 };
 
 /** A closed outline with its corners rounded off by `r`. */
@@ -60,7 +64,7 @@ const SHAPES: Record<GlyphShape, string> = {
 };
 
 /** A symbol as a toy: a thick piece with a lit rim, in a 100 x 100 box plus the edge under it. */
-export function Toy({ shape, colour, className, style }: { shape: GlyphShape; colour: GlyphColour; className?: string; style?: CSSProperties }) {
+export function Toy({ shape, colour, className, style }: { shape: GlyphShape; colour: ToyColour; className?: string; style?: CSSProperties }) {
   const id = useId();
   const [light, deep, edge] = PAINT[colour];
   const d = SHAPES[shape];

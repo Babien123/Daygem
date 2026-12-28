@@ -2,8 +2,11 @@
 
 import { type CSSProperties, type PointerEvent as RPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { Bursts, useBursts } from "@/games/kit/Juice";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
+import { BigTitle } from "@/games/pairs/toys";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Attempt, createRoutes, type Dir, failedRewind, LENGTHS, LIVES, rewindOf, scoreRewind, SIZE, TAPELESS_FROM } from "./logic";
@@ -22,10 +25,37 @@ function Arrow({ dir }: { dir: Dir }) {
   const rot = { up: 0, right: 90, down: 180, left: 270 }[dir];
   return (
     <svg viewBox="0 0 24 24" className={s.arrow} style={{ transform: `rotate(${rot}deg)` }} aria-hidden>
-      <path d="M12 4 L19 12 H14.5 V20 H9.5 V12 H5 Z" fill="currentColor" strokeLinejoin="round" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M12 4 L19.5 12 H15 V20 H9 V12 H4.5 Z" fill="currentColor" strokeLinejoin="round" stroke="currentColor" strokeWidth="2.2" />
     </svg>
   );
 }
+
+/** The house the gem walks home to, standing on its tile. */
+const Home = () => (
+  <svg viewBox="0 0 100 100" aria-hidden>
+    <path d="M22 46 H78 V84 Q78 90 72 90 H28 Q22 90 22 84 Z" fill="#6f0f22" transform="translate(0 6)" />
+    <path d="M22 46 H78 V84 Q78 90 72 90 H28 Q22 90 22 84 Z" fill="#ffe7c4" />
+    <path d="M22 46 H78 V58 H22 Z" fill="#e8a56a" opacity="0.6" />
+    <path d="M50 10 L92 49 Q94 55 87 55 H13 Q6 55 8 49 Z" fill="#8f1230" transform="translate(0 5)" />
+    <path d="M50 10 L92 49 Q94 55 87 55 H13 Q6 55 8 49 Z" fill="#ff5470" />
+    <path d="M50 10 L64 23 L28 49 H10 Z" fill="#fff" opacity="0.28" />
+    <path d="M41 90 V74 Q41 65 50 65 Q59 65 59 74 V90 Z" fill="#ffb01f" className={s.doorway} />
+  </svg>
+);
+
+/** The ice gem from the cover: a tall kite with five faces. */
+const Gem = () => (
+  <svg viewBox="0 0 100 110" aria-hidden>
+    <path d="M50 3 L88 38 L50 107 L12 38 Z" fill="#3fc3ff" />
+    <path d="M50 3 L30 38 H12 Z" fill="#c9f6ff" />
+    <path d="M50 3 L70 38 H30 Z" fill="#f2fdff" />
+    <path d="M50 3 L88 38 H70 Z" fill="#8fe2ff" />
+    <path d="M12 38 H30 L50 107 Z" fill="#7bdcff" />
+    <path d="M30 38 H70 L50 107 Z" fill="#46c2ff" />
+    <path d="M70 38 H88 L50 107 Z" fill="#1a8be8" />
+    <path d="M50 3 L88 38 L50 107 L12 38 Z" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinejoin="round" opacity="0.9" />
+  </svg>
+);
 
 export function RewindGame({ seed, onFinish }: GameViewProps) {
   const routes = useMemo(() => createRoutes(seed), [seed]);
@@ -53,6 +83,7 @@ export function RewindGame({ seed, onFinish }: GameViewProps) {
   const gameStart = useRef(0);
   const finished = useRef(false);
   const swipeFrom = useRef<{ x: number; y: number } | null>(null);
+  const [bursts, burst] = useBursts(3);
 
   useEffect(() => {
     gameStart.current = performance.now();
@@ -120,25 +151,26 @@ export function RewindGame({ seed, onFinish }: GameViewProps) {
   const press = useCallback(
     (d: Dir) => {
       if (phaseRef.current !== "input") return;
-      const k = progressRef.current;
+      const at = progressRef.current;
       setEntered((e) => [...e, d]);
-      if (d !== answer[k]) {
+      if (d !== answer[at]) {
         setWrong(d);
         livesRef.current -= 1;
         setLives(livesRef.current);
-        record(failedRewind(len, k));
+        record(failedRewind(len, at));
         go("fail");
         return;
       }
-      progressRef.current = k + 1;
-      setProgress(k + 1);
-      sfx.pad(len - 1 - k);
-      if (k + 1 === len) {
+      progressRef.current = at + 1;
+      setProgress(at + 1);
+      sfx.pad(len - 1 - at);
+      if (at + 1 === len) {
         record(scoreRewind(len, performance.now() - inputStart.current, streakOf(attemptsRef.current, (a) => a.clean)));
+        burst({ x: (route.start[1] + 0.5) * 20, y: (route.start[0] + 0.5) * 20, tone: "great", sparks: 18, spread: 130 });
         go("done");
       }
     },
-    [answer, len],
+    [answer, len, route, burst],
   );
 
   useEffect(() => {
@@ -173,10 +205,10 @@ export function RewindGame({ seed, onFinish }: GameViewProps) {
   const at = phase === "intro" ? 0 : phase === "watch" ? hop : phase === "cue" ? len : len - progress;
   const [tr, tc] = route.cells[Math.max(0, Math.min(len, at))]!;
   const [hr, hc] = route.start;
-  const cellPct = 100 / SIZE;
-  const center = (r: number, c: number) => ({ x: (c + 0.5) * cellPct, y: (r + 0.5) * cellPct });
+  const spot = (r: number, c: number) => ({ "--r": r, "--c": c }) as CSSProperties;
   const showRoute = phase === "fail" || (phase === "over" && last && !last.clean);
   const tapeVisible = route.tape && (phase === "watch" || phase === "cue");
+  const typing = phase === "input" || phase === "done" || phase === "fail";
 
   let prompt = "Rewind it home";
   if (phase === "intro") prompt = `${len} hops`;
@@ -188,127 +220,120 @@ export function RewindGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={s.game} data-testid="rewind" data-phase={phase} data-answer={answer.join(",")} data-level={li}>
-      <GameHud round={li + 1} label="Level" prompt={prompt} score={score} />
-      <div className={s.lives} aria-label={`${lives} of ${LIVES} lives left`}>
-        {Array.from({ length: LIVES }, (_, k) => (
-          <span key={k} data-on={k < lives || undefined} />
-        ))}
-      </div>
-
-      <div className={s.stage} data-phase={phase}>
-        <div className={s.board} key={`b${li}-${ti}`} onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => (swipeFrom.current = null)}>
-          {Array.from({ length: SIZE * SIZE }, (_, i) => (
-            <span key={i} className={s.cell} style={{ "--d": `${(Math.floor(i / SIZE) + (i % SIZE)) * 30}ms` } as CSSProperties} />
-          ))}
-          <span className={s.home} style={{ left: `${center(hr, hc).x}%`, top: `${center(hr, hc).y}%` }} data-lit={phase === "done" || undefined} aria-hidden>
-            <svg viewBox="0 0 24 24">
-              <path d="M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4 Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-            </svg>
-          </span>
-          {showRoute && (
-            <svg viewBox="0 0 100 100" className={s.route} aria-hidden>
-              <polyline points={route.cells.map(([r, c]) => `${center(r, c).x},${center(r, c).y}`).join(" ")} />
-            </svg>
-          )}
-          <span
-            className={s.token}
-            style={{ left: `${center(tr, tc).x}%`, top: `${center(tr, tc).y}%`, "--hop": `${Math.min(route.hopMs, 420)}ms` } as CSSProperties}
-            data-bump={phase === "fail" ? wrong ?? undefined : undefined}
-            data-rewinding={phase === "input" || phase === "done" || undefined}
-            aria-hidden
-          >
-            <span key={`${phase === "watch" ? "w" : "r"}${at}`} className={s.gem}>
-              <svg viewBox="0 0 40 40">
-                <defs>
-                  <linearGradient id="rewind-gem" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#f1d4fa" />
-                    <stop offset="1" stopColor="#a66bc0" />
-                  </linearGradient>
-                </defs>
-                <path d="M20 4 L34 15 L20 36 L6 15 Z" fill="url(#rewind-gem)" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="1.2" strokeLinejoin="round" />
-                <path d="M6 15 H34 M13 15 L20 36 L27 15 M13 15 L20 4 L27 15" fill="none" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="1" strokeLinejoin="round" />
-              </svg>
-            </span>
-          </span>
-          {phase === "intro" && (
-            <div className={s.overlay} key={`i${li}-${ti}`}>
-              <span className={s.eyebrow}>{ti > 0 ? "New route" : `Level ${li + 1}`}</span>
-              <span className={s.big}>{len} hops</span>
-              {li === TAPELESS_FROM && ti === 0 && <span className={s.sub}>No arrow tape from now on</span>}
-            </div>
-          )}
-          {phase === "cue" && (
-            <div className={s.cue} aria-hidden>
-              <svg viewBox="0 0 24 24">
-                <path d="M11 6 L3 12 L11 18 Z M20 6 L12 12 L20 18 Z" fill="currentColor" />
-              </svg>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className={s.tape} aria-hidden data-mode={tapeVisible ? "watch" : "input"}>
-        {tapeVisible
-          ? route.moves.slice(0, phase === "watch" ? hop : len).map((m, k) => (
-              <span key={k} className={s.slot} data-on>
-                <Arrow dir={m} />
-              </span>
-            ))
-          : phase === "input" || phase === "done" || phase === "fail"
-            ? Array.from({ length: len }, (_, k) => {
-                const e = entered[k];
-                const state = e === undefined ? undefined : phase === "fail" && k === entered.length - 1 ? "wrong" : "ok";
+      <GameHud round={li + 1} label="Level" prompt={prompt} score={score} lives={{ left: lives, total: LIVES }} />
+      <div className={k.duo}>
+        <div className={k.fit}>
+          <div className={`${k.stage} ${s.stage}`} data-phase={phase} onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => (swipeFrom.current = null)}>
+            <div className={s.board} key={`b${li}-${ti}`}>
+              {Array.from({ length: SIZE * SIZE }, (_, i) => {
+                const [r, c] = [Math.floor(i / SIZE), i % SIZE];
                 return (
-                  <span key={k} className={s.slot} data-state={state}>
-                    {e ? <Arrow dir={e} /> : null}
-                    {phase === "fail" && k === entered.length - 1 && (
-                      <span className={s.should}>
-                        <Arrow dir={answer[k]!} />
-                      </span>
-                    )}
+                  <span key={i} className={s.cell} data-home={(r === hr && c === hc) || undefined} style={{ "--d": `${(r + c) * 30}ms` } as CSSProperties}>
+                    <span className={k.tile} data-under={(phase !== "intro" && r === tr && c === tc) || undefined} />
                   </span>
                 );
-              })
-            : null}
-        {!tapeVisible && phase === "watch" && <span className={s.tapeHint}>Watch the token</span>}
-      </div>
+              })}
+              <span className={s.home} style={spot(hr, hc)} data-lit={phase === "done" || undefined}>
+                <Home />
+              </span>
+              {showRoute && (
+                <svg viewBox="0 0 100 100" className={s.route} aria-hidden>
+                  <polyline points={route.cells.map(([r, c]) => `${(c + 0.5) * 20},${(r + 0.5) * 20}`).join(" ")} />
+                </svg>
+              )}
+              <span
+                className={s.token}
+                style={{ ...spot(tr, tc), "--hop": `${Math.min(route.hopMs, 420)}ms` } as CSSProperties}
+                data-bump={phase === "fail" ? (wrong ?? undefined) : undefined}
+                data-rewinding={phase === "input" || phase === "done" || undefined}
+                aria-hidden
+              >
+                <span key={`s${phase === "watch" ? "w" : "r"}${at}`} className={s.shade} />
+                <span key={`${phase === "watch" ? "w" : "r"}${at}`} className={s.gem}>
+                  <Gem />
+                </span>
+              </span>
+              <Bursts bursts={bursts} />
+            </div>
+            {phase === "intro" && (
+              <BigTitle key={`i${li}-${ti}`} ms={INTRO_MS} sub={li === TAPELESS_FROM && ti === 0 ? "No arrow tape from now on" : ti > 0 ? "New route" : `Level ${li + 1}`}>
+                {len} hops
+              </BigTitle>
+            )}
+            {phase === "cue" && (
+              <div className={s.cue} aria-hidden>
+                <svg viewBox="0 0 24 24">
+                  <path d="M11 5.5 L2.5 12 L11 18.5 Z M20.5 5.5 L12 12 L20.5 18.5 Z" fill="#fff" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
+                </svg>
+              </div>
+            )}
+          </div>
+        </div>
 
-      <div className={s.footer} aria-live="polite">
-        {phase === "done" && last ? (
-          <PointsLine points={last.points} parts={[`${last.base} route`, `${last.speed} speed`]} multiplier={last.multiplier} />
-        ) : phase === "fail" ? (
-          <span className={s.bad}>
-            <MissSound />
-            {`The way back was ${ARROW[answer[progress]!]}. ${livesRef.current > 0 ? `${livesRef.current} ${livesRef.current === 1 ? "life" : "lives"} left.` : "No lives left."}`}
-          </span>
-        ) : (
-          <span className={s.hint}>{phase === "input" ? `Last hop first, reversed · ${progress} of ${len}` : phase === "over" ? `${attempts.filter((a) => a.clean).length} of ${LENGTHS.length} levels` : "Remember every hop"}</span>
-        )}
-      </div>
+        <div className={s.side}>
+          <div className={s.tape} aria-hidden style={{ "--n": len } as CSSProperties}>
+            {tapeVisible || typing
+              ? Array.from({ length: len }, (_, n) => {
+                  // While you watch, the tape shows each hop; when you rewind, what you press.
+                  const dir = tapeVisible ? (n < (phase === "watch" ? hop : len) ? route.moves[n] : undefined) : entered[n];
+                  const bad = phase === "fail" && n === entered.length - 1;
+                  return (
+                    <span key={n} className={`${k.slot} ${s.slot}`}>
+                      {dir && (
+                        <span key={`${tapeVisible}${bad}`} className={k.tile} data-tone={bad ? "bad" : tapeVisible ? undefined : "hero"}>
+                          <Arrow dir={dir} />
+                        </span>
+                      )}
+                      {bad && (
+                        <span className={`${k.tile} ${s.should}`} data-tone="good">
+                          <Arrow dir={answer[n]!} />
+                        </span>
+                      )}
+                    </span>
+                  );
+                })
+              : phase === "watch" && <span className={s.tapeHint}>Watch the gem</span>}
+          </div>
 
-      <div className={s.pad}>
-        {PAD.map((d) => (
-          <button
-            key={d}
-            type="button"
-            className={s.key}
-            data-dir={d}
-            data-testid={`rewind-${d}`}
-            disabled={phase !== "input"}
-            data-hint={(phase === "fail" && answer[progress] === d) || undefined}
-            data-bad={(phase === "fail" && wrong === d) || undefined}
-            onPointerDown={(e) => {
-              e.preventDefault();
-              press(d);
-            }}
-            onClick={(e) => {
-              if (e.detail === 0) press(d);
-            }}
-            aria-label={d}
-          >
-            <Arrow dir={d} />
-          </button>
-        ))}
+          <div className={s.pad}>
+            {PAD.map((d) => (
+              <button
+                key={d}
+                type="button"
+                className={`${k.tile} ${s.key}`}
+                data-dir={d}
+                data-testid={`rewind-${d}`}
+                disabled={phase !== "input"}
+                data-on={(phase === "fail" && answer[progress] === d) || undefined}
+                data-tone={phase === "fail" && answer[progress] === d ? "good" : phase === "fail" && wrong === d ? "bad" : "hero"}
+                data-idle={(phase !== "input" && phase !== "fail") || undefined}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  press(d);
+                }}
+                onClick={(e) => {
+                  if (e.detail === 0) press(d);
+                }}
+                aria-label={d}
+              >
+                <Arrow dir={d} />
+              </button>
+            ))}
+          </div>
+
+          <div className={k.foot} aria-live="polite">
+            {phase === "done" && last ? (
+              <PointsLine points={last.points} parts={[`${last.base} route`, `${last.speed} speed`]} multiplier={last.multiplier} />
+            ) : phase === "fail" ? (
+              <Miss>{`The way back was ${ARROW[answer[progress]!]}. ${livesRef.current > 0 ? `${livesRef.current} ${livesRef.current === 1 ? "life" : "lives"} left.` : "No lives left."}`}</Miss>
+            ) : (
+              <p className={k.hint}>
+                {phase === "input" ? `Last hop first, reversed · ${progress} of ${len}` : phase === "over" ? `${attempts.filter((a) => a.clean).length} of ${LENGTHS.length} levels` : "Remember every hop"}
+                {phase !== "over" && <span className={k.keys}> · Arrow keys work too</span>}
+              </p>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
