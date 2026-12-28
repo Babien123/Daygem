@@ -4,7 +4,7 @@ import { geoPath } from "d3-geo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fromMap, toMap } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { type Box, growTo, MapBoard, mapGrid, MapPin, mapPoint } from "@/games/kit/MapBoard";
+import { type Box, growTo, MapBoard, mapGrid, MapPins, mapPoint } from "@/games/kit/MapBoard";
 import m from "@/games/kit/MapBoard.module.css";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { comboMultiplier, sumPoints } from "@/games/kit/scoring";
@@ -179,14 +179,20 @@ export function AntipodeGame({ seed, onFinish }: GameViewProps) {
           </>
         }
       >
-        {(u) => (
+        {(u, box) => (
           <>
             <path d={grid} className={m.grid} />
             <path d={equator} className={s.equator} />
             {missLine && <path d={missLine} className={m.miss} />}
-            <MapPin key={`c${index}`} x={cityXY[0]} y={cityXY[1]} u={u} tone="orange" size={1.15} ring label={round.city.name} />
-            {pin && <MapPin key={`p${pin.join()}`} x={pin[0]} y={pin[1]} u={u} tone="violet" size={1.15} />}
-            {phase === "reveal" && <MapPin key={`a${index}`} x={antiXY[0]} y={antiXY[1]} u={u} tone="gold" size={1.3} ring delay={360} />}
+            <MapPins
+              u={u}
+              box={box}
+              pins={[
+                { id: `c${index}`, x: cityXY[0], y: cityXY[1], tone: "orange", size: 1.15, ring: true, label: round.city.name },
+                ...(pin ? [{ id: `p${pin.join()}`, x: pin[0], y: pin[1], tone: "violet" as const, size: 1.15 }] : []),
+                ...(phase === "reveal" ? [{ id: `a${index}`, x: antiXY[0], y: antiXY[1], tone: "gold" as const, size: 1.3, ring: true, delay: 360 }] : []),
+              ]}
+            />
           </>
         )}
       </MapBoard>

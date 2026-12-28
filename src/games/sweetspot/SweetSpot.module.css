@@ -1,29 +1,58 @@
-.game { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
-.perfect { color: #b9f5d4; font-weight: 800; text-shadow: 0 0 16px rgba(91, 217, 154, 0.7); }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+.perfect { color: #ffdc5e; font-weight: 850; }
+/* Tap anywhere: the whole space under the counters is the button, and the dial takes the largest circle in it. */
 .field {
-  position: relative; display: flex; flex-direction: column; justify-content: center; gap: var(--space-5); width: 100%; min-height: min(46dvh, 340px); padding: var(--space-6) var(--space-5);
-  border-radius: var(--radius-xl); border: 1px solid var(--line-2); cursor: pointer; color: inherit; font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-  background: radial-gradient(90% 70% at 50% 0%, color-mix(in oklab, var(--cat-reaction) 14%, transparent), transparent 70%), linear-gradient(180deg, #131318, #0c0c10);
-  transition: border-color 200ms, box-shadow 200ms;
+  position: relative; flex: 1 1 0; min-height: 300px; width: 100%; padding: 0; border: 0; background: none; color: #fff; font: inherit; container-type: size; display: grid; place-items: center;
+  cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
 }
-.field[data-result="perfect"] { border-color: var(--success); box-shadow: 0 0 60px -14px color-mix(in oklab, var(--success) 80%, transparent); }
-.field[data-result="hit"] { border-color: color-mix(in oklab, var(--success) 60%, transparent); }
-.field[data-result="miss"] { border-color: color-mix(in oklab, var(--danger) 70%, transparent); animation: shake 320ms; }
-@keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
-.track { position: relative; height: 64px; border-radius: 16px; background: linear-gradient(180deg, #1d1d24, #17171c); box-shadow: inset 0 0 0 1px var(--line-2), inset 0 6px 18px rgba(0, 0, 0, 0.5); animation: in 300ms var(--ease-out) both; }
-@keyframes in { from { opacity: 0; transform: scaleX(0.94); } }
-.zone { position: absolute; top: 6px; bottom: 6px; border-radius: 10px; background: linear-gradient(180deg, rgba(79, 191, 139, 0.55), rgba(79, 191, 139, 0.3)); box-shadow: 0 0 24px -4px rgba(79, 191, 139, 0.6), inset 0 0 0 1px rgba(185, 245, 212, 0.5); transition: left 300ms, width 300ms; }
-.center { position: absolute; left: 50%; top: 4px; bottom: 4px; width: 2px; transform: translateX(-50%); background: rgba(240, 255, 245, 0.9); border-radius: 2px; }
-.needle { position: absolute; top: -10px; bottom: -10px; width: 4px; transform: translateX(-50%); border-radius: 4px; background: #fff; box-shadow: 0 0 14px 2px rgba(255, 255, 255, 0.7), 0 0 30px rgba(255, 255, 255, 0.3); pointer-events: none; }
-.field[data-phase="stopped"] .needle { box-shadow: none; opacity: 0; }
-.mark { position: absolute; top: -14px; bottom: -14px; width: 4px; transform: translateX(-50%); border-radius: 4px; background: #fff; animation: thunk 360ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-.field[data-result="miss"] .mark { background: var(--danger); }
-.field[data-result="perfect"] .mark { background: #b9f5d4; box-shadow: 0 0 20px #5bd99a; }
-@keyframes thunk { from { transform: translateX(-50%) scaleY(1.5); } }
-.pips { display: flex; justify-content: center; gap: 6px; }
-.pips span { width: 22px; height: 6px; border-radius: 3px; background: var(--surface-3); }
-.pips span[data-state="now"] { background: var(--text-2); }
-.pips span[data-state="hit"] { background: var(--success); }
-.pips span[data-state="perfect"] { background: #b9f5d4; box-shadow: 0 0 8px #5bd99a; }
-.pips span[data-state="miss"] { background: var(--danger); }
-.tapHint { text-align: center; color: var(--text-3); font-size: var(--text-sm); min-height: 20px; }
+.field:focus-visible { outline: none; }
+.field:focus-visible .dial { outline: 3px solid #ffcb3a; outline-offset: 5px; }
+/* Light fanning out behind it. It may reach out at the sides, never below: that would make the page scroll. */
+.rays {
+  position: absolute; inset: 0 -45%; pointer-events: none; opacity: 0.4;
+  background: repeating-conic-gradient(from 4deg at 50% 50%, #ff8fa6 0 7deg, transparent 7deg 18deg); mask-image: radial-gradient(50% 50% at 50% 50%, #000 30%, transparent);
+}
+.dial { position: relative; width: min(97cqw, 98cqh - 14px); aspect-ratio: 1; margin-bottom: 10px; border-radius: 50%; container-type: size; box-shadow: 0 10px 0 var(--room-lo), 0 44px 60px -16px var(--room-lo); transition: transform 90ms var(--ease-out); }
+.field[data-phase="run"]:active .dial { transform: translateY(4px) scale(0.985); }
+.field[data-result="miss"] .dial { animation: shake 380ms var(--ease-out); }
+.field:is([data-result="hit"], [data-result="perfect"]) .dial { animation: land 420ms cubic-bezier(0.34, 1.5, 0.64, 1); }
+@keyframes shake { 20% { transform: translateX(-9px) rotate(-1.5deg); } 45% { transform: translateX(7px) rotate(1.2deg); } 70% { transform: translateX(-4px); } }
+@keyframes land { 35% { transform: scale(1.035); } }
+.glow { position: absolute; inset: -2.4%; border-radius: 50%; opacity: 0; transition: opacity 160ms; background: var(--good-a); box-shadow: 0 0 70px 6px var(--good-a); }
+.field[data-result="hit"] .glow { opacity: 1; }
+.field[data-result="perfect"] .glow { opacity: 1; background: #ffc02e; box-shadow: 0 0 90px 14px #ffa21f; }
+.field[data-result="miss"] .glow { opacity: 1; background: #ff4a66; box-shadow: 0 0 60px 4px #ff2f55; }
+
+.face, .needle, .needle svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.groove { fill: #7c0c2f; }
+.shine { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0.85; }
+.track { fill: none; stroke: #7c0c2f; stroke-width: 31; stroke-linecap: round; }
+.band { fill: none; stroke: url(#sweetspot-band); stroke-width: 24; stroke-linecap: round; }
+.tick { stroke: #ffc4cf; stroke-width: 1.6; stroke-linecap: round; opacity: 0.6; }
+.tick[data-long] { stroke-width: 3; opacity: 0.95; }
+.zone { transform-origin: 150px 150px; animation: zone 340ms cubic-bezier(0.34, 1.6, 0.64, 1); }
+@keyframes zone { from { transform: scale(0.8); opacity: 0; } }
+.zone path { fill: none; }
+.zoneGlow { stroke: #35f5a4; stroke-width: 44; opacity: 0.3; }
+.zoneEdge { stroke: #e2fff1; stroke-width: 33; }
+.zoneFill { stroke: url(#sweetspot-zone); stroke-width: 28; }
+.zone .centre { stroke: #fff; stroke-width: 3.4; stroke-linecap: round; }
+.lamp { fill: #7c0c2f; stroke: #ff8fa6; stroke-width: 1.4; }
+.lamp[data-state="now"] { fill: #ff8fa6; stroke: #fff; stroke-width: 2; }
+.lamp[data-state="hit"] { fill: #2fe39a; stroke: #dcfff0; }
+.lamp[data-state="perfect"] { fill: #ffc02e; stroke: #fff6d6; stroke-width: 2; }
+.lamp[data-state="miss"] { fill: #ff2f55; stroke: #ffc4cf; }
+
+/* The needle is a layer of its own that only turns: nothing is painted again while it sweeps. */
+.needle { pointer-events: none; }
+.needleEdge { fill: #7c0c2f; }
+.trail { position: absolute; inset: 9%; border-radius: 50%; pointer-events: none; opacity: 0.75; background: conic-gradient(from 0deg, transparent 0 318deg, #ffc65a); mask-image: radial-gradient(closest-side, transparent 22%, #000 60%); }
+.field[data-phase="stopped"] .trail { opacity: 0; transition: opacity 200ms; }
+.field[data-phase="stopped"] .needle svg { animation: thunk 300ms var(--ease-out); }
+@keyframes thunk { 0% { transform: rotate(2.6deg); } 35% { transform: rotate(-1.8deg); } 70% { transform: rotate(0.8deg); } }
+.tapHint { position: absolute; left: 22%; right: 22%; top: 65%; font-family: var(--font-display); font-size: clamp(15px, 4.4cqw, 21px); font-weight: 700; line-height: 1.2; text-wrap: balance; text-shadow: 0 1px 3px #6d0a29; }
+.fx { position: absolute; inset: 0; pointer-events: none; }
+.star { position: absolute; left: var(--x); top: var(--y); width: 26%; aspect-ratio: 1; margin: -13% 0 0 -13%; opacity: 0; overflow: visible; animation: star 360ms var(--ease-out); }
+.star[data-best] { width: 44%; margin: -22% 0 0 -22%; animation-duration: 480ms; }
+@keyframes star { from { transform: scale(0.3) rotate(-40deg); opacity: 1; } 55% { opacity: 1; } to { transform: scale(1.2) rotate(14deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dial, .zone, .star, .field[data-phase="stopped"] .needle svg { animation: none !important; } }

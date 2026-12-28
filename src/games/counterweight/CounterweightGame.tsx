@@ -1,14 +1,14 @@
 "use client";
 
-import { Spark } from "@/games/kit/Juice";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
+import { focusNoScroll, GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
+import { Spark } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, panWeight, ROUNDS, scoreAnswer } from "./logic";
-import { Scale, ShapeGlyph } from "./Scale";
+import { RIGHT_BOWL, Scale, SCALE_BOX, ScaleDefs, ShapeGlyph } from "./Scale";
 import s from "./Counterweight.module.css";
 
 type Phase = "think" | "reveal";
@@ -25,7 +25,6 @@ export function CounterweightGame({ seed, difficulty = "normal", onFinish }: Gam
   const finished = useRef(false);
   const [settled, setSettled] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
 
   const round = rounds[index]!;
 
@@ -52,14 +51,13 @@ export function CounterweightGame({ seed, difficulty = "normal", onFinish }: Gam
     return () => window.clearTimeout(id);
   }, [index, round, choose]);
 
-  // Let the beam swing before it settles.
+  // The beam starts to move when the first circles have landed.
   useEffect(() => {
     if (phase !== "reveal") {
       setSettled(false);
       return;
     }
-    nextRef.current?.focus({ preventScroll: true });
-    const id = window.setTimeout(() => setSettled(true), 80);
+    const id = window.setTimeout(() => setSettled(true), 240);
     return () => window.clearTimeout(id);
   }, [phase]);
 
@@ -95,89 +93,116 @@ export function CounterweightGame({ seed, difficulty = "normal", onFinish }: Gam
   const last = phase === "reveal" ? answers[answers.length - 1] : undefined;
   const streak = streakOf(answers, (a) => a.correct);
 
-  // On reveal the right pan holds the circles you picked; the beam tips if they don't balance.
+  // On reveal the right bowl holds the circles you picked; the beam tips if they don't balance.
   const shown = last?.pick ?? null;
   const leftW = panWeight(round.question, round.weights);
-  const tilt = last && settled ? (shown === null ? 0 : Math.max(-13, Math.min(13, (shown - leftW) * 3))) : 0;
+  const tilt = last && settled && !last.correct ? Math.max(-12, Math.min(12, ((shown ?? 0) - leftW) * 3)) : 0;
+  const verdict = !last ? "" : last.correct ? "Balanced!" : last.pick === null ? "Out of time" : last.pick < round.answer ? "Too light" : "Too heavy";
+  const ratio = SCALE_BOX.w / SCALE_BOX.h;
 
   return (
     <div className={s.game} ref={rootRef}>
+      <ScaleDefs />
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
-        prompt={phase === "think" ? "Balance the last scale" : last?.correct ? "Balanced" : last?.pick === null ? "Out of time" : "Not balanced"}
+        prompt={
+          last ? (
+            <PointsLine
+              points={last.points}
+              parts={[`${last.base}`, `${last.bonus} speed`]}
+              multiplier={last.multiplier}
+              missText={last.pick === null ? "+0 · no answer" : "+0 · combo lost"}
+            />
+          ) : (
+            "Balance the last scale"
+          )
+        }
         score={score}
         timer={phase === "think" ? { key: `t${index}`, ms: round.timeMs } : null}
       />
 
-      <div className={s.clues} key={`c${index}`} data-count={round.clues.length}>
-        {round.clues.map((c, i) => (
-          <figure key={i} className={s.clue} style={{ animationDelay: `${i * 90}ms` }}>
-            <Scale left={c.left} right={c.right} label={`Balanced scale ${i + 1}`} />
-          </figure>
-        ))}
-      </div>
+      <div className={`${k.duo} ${s.duo}`} data-count={round.clues.length}>
+        <div className={s.clues} key={`c${index}`} data-count={round.clues.length}>
+          {round.clues.map((c, i) => (
+            <figure key={i} className={s.clue} style={{ animationDelay: `${i * 110}ms` }}>
+              <Scale left={c.left} right={c.right} swing="in" lamp="good" label={`Balanced scale ${i + 1}`} />
+            </figure>
+          ))}
+        </div>
 
-      <div className={s.question} data-phase={phase} data-correct={last?.correct}>
-            {last?.correct && <Spark tone="good" sparks={14} spread={90} />}
-        <span className={`eyebrow ${s.qLabel}`}>How many circles balance this?</span>
-        <Scale
-          left={round.question}
-          right={shown !== null ? { circle: shown } : null}
-          tilt={tilt}
-          question
-          label="Question scale"
-        />
-      </div>
+        <div className={s.main}>
+          <div className={`${k.stage} ${s.question}`} data-phase={phase} data-correct={last?.correct}>
+            {last ? (
+              <div className={s.facts}>
+                <span className={s.fact} data-tone="good">
+                  <span>Needed</span>
+                  <b className="num">{round.answer}</b>
+                </span>
+                <span className={s.verdict} data-good={last.correct || undefined}>{verdict}</span>
+                <span className={s.fact} data-tone={last.correct ? "good" : "bad"}>
+                  <span>You said</span>
+                  <b className="num">{last.pick ?? "–"}</b>
+                </span>
+              </div>
+            ) : (
+              <p className={s.ask}>How many circles balance this?</p>
+            )}
+            <div className={s.hold}>
+              <div className={s.rig} style={{ ["--ratio" as string]: ratio }} key={index}>
+                <Scale
+                  left={round.question}
+                  right={shown !== null ? { circle: shown } : null}
+                  tilt={tilt}
+                  lamp={last && settled ? (last.correct ? "good" : "bad") : undefined}
+                  swing={last?.correct && settled ? "level" : phase === "think" ? "in" : undefined}
+                  tags={last ? [round.answer, last.pick ?? undefined] : undefined}
+                  drop
+                  label="Question scale"
+                />
+                {phase === "think" && <span className={s.wanted} style={RIGHT_BOWL} aria-hidden>?</span>}
+                {last?.correct && settled && <Spark tone="good" sparks={16} spread={110} />}
+              </div>
+            </div>
+          </div>
 
-      {phase === "think" ? (
-        <div className={s.bottom}>
           <div className={s.choices} role="group" aria-label="Answers">
             {round.choices.map((c, i) => (
-              <button key={`${index}-${c}`} type="button" className={s.choice} onClick={() => choose(c)} aria-label={`${c} circles`}>
+              <button
+                key={`${index}-${c}`}
+                type="button"
+                className={`${k.option} ${s.choice}`}
+                onClick={() => choose(c)}
+                disabled={phase !== "think"}
+                aria-label={`${c} circles`}
+                data-state={!last ? undefined : c === round.answer ? "answer" : c === last.pick ? "picked" : "dim"}
+              >
                 <span className="num">{c}</span>
-                <svg viewBox="0 0 12 12" className={s.choiceGlyph} aria-hidden>
-                  <ShapeGlyph shape="circle" x={6} y={6} />
-                </svg>
-                <span className={s.choiceKey} aria-hidden>
+                <ShapeGlyph shape="circle" className={s.choiceGlyph} />
+                <span className={`${k.keycap} ${s.choiceKey}`} aria-hidden>
                   {i + 1}
                 </span>
               </button>
             ))}
           </div>
-          <span className={s.hint}>
-            {streak >= 2 ? <span className={s.combo}>Combo × {comboMultiplier(streak).toFixed(1)}</span> : "Every scale above is perfectly balanced."}
-          </span>
-        </div>
-      ) : (
-        last && (
-          <div className={s.result}>
-            <div className={s.facts}>
-              <div>
-                <span className="eyebrow">Needed</span>
-                <span className={`${s.fact} num`}>{round.answer}</span>
-              </div>
-              <div>
-                <span className="eyebrow">You said</span>
-                <span className={`${s.fact} num`} data-correct={last.correct}>
-                  {last.pick ?? "—"}
-                </span>
-              </div>
-            </div>
-            <div className={s.resultRow}>
-              <PointsLine
-                points={last.points}
-                parts={[`${last.base}`, `${last.bonus} speed`]}
-                multiplier={last.multiplier}
-                missText={last.pick === null ? "+0 · no answer" : "+0 · combo lost"}
-              />
-              <button type="button" className={s.next} onClick={next} ref={nextRef}>
+
+          <div className={s.foot}>
+            {last ? (
+              <button type="button" className={`${k.next} ${s.next}`} onClick={next} ref={focusNoScroll}>
                 {index + 1 === ROUNDS ? "See results" : "Next"} <span aria-hidden>→</span>
               </button>
-            </div>
+            ) : streak >= 2 ? (
+              <span className={k.chip}>
+                Combo <b>× {comboMultiplier(streak).toFixed(1)}</b>
+              </span>
+            ) : (
+              <p className={k.hint}>
+                {round.clues.length > 1 ? "The other scales are" : "The other scale is"} perfectly balanced.
+              </p>
+            )}
           </div>
-        )
-      )}
+        </div>
+      </div>
     </div>
   );
 }

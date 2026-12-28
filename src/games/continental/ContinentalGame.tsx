@@ -167,7 +167,9 @@ export function ContinentalGame({ seed, onFinish }: GameViewProps) {
               </button>
             ))}
           </div>
-          <p className={k.hint}>Central America and the Caribbean count as North America.</p>
+          <div className={m.foot}>
+            <p className={k.hint}>Central America and the Caribbean count as North America.</p>
+          </div>
         </div>
       </div>
     </div>

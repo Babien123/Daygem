@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
+import { Bursts, useBursts } from "@/games/kit/Juice";
+import m from "@/games/kit/MapBoard.module.css";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import { SlabView } from "@/games/kit/Slab";
+import k from "@/games/kit/Stage.module.css";
 import { comboLevel, sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createCards, labelFor, ROUND_MS, ROUNDS, scoreCall } from "./logic";
@@ -22,6 +27,7 @@ export function FlippedGame({ seed, onFinish }: GameViewProps) {
   const gameStart = useRef(0);
   const finished = useRef(false);
   const advance = useRef<number | null>(null);
+  const [bursts, burst] = useBursts();
   const card = cards[index]!;
 
   const finish = useCallback(() => {
@@ -39,8 +45,10 @@ export function FlippedGame({ seed, onFinish }: GameViewProps) {
       setAnswers(answersRef.current);
       revealedRef.current = true;
       setRevealed(true);
-      if (a.correct) sfx.correct(comboLevel(a.multiplier));
-      else sfx.wrong();
+      if (a.correct) {
+        sfx.correct(comboLevel(a.multiplier));
+        burst({ x: 50, y: 52, tone: a.multiplier >= 1.3 ? "great" : "good", sparks: 14, spread: 110 });
+      } else sfx.wrong();
       advance.current = window.setTimeout(
         () => {
           revealedRef.current = false;
@@ -51,7 +59,7 @@ export function FlippedGame({ seed, onFinish }: GameViewProps) {
         a.correct ? SHOW_RIGHT_MS : SHOW_WRONG_MS,
       );
     },
-    [card, index, finish],
+    [card, index, finish, burst],
   );
   const callRef = useRef(call);
   callRef.current = call;
@@ -74,63 +82,70 @@ export function FlippedGame({ seed, onFinish }: GameViewProps) {
   }, []);
 
   const a = revealed ? answers[index] : undefined;
-  const [x0, y0, x1, y1] = card.country.box;
-  const cx = (x0 + x1) / 2;
-  const cy = (y0 + y1) / 2;
-  const half = Math.hypot(x1 - x0, y1 - y0) / 2;
-  const pad = half * 0.06;
   // On reveal the shape turns back to its true orientation: unmirrored, north up.
-  const t = revealed ? "rotate(0deg) scaleX(1)" : `rotate(${card.rotate}deg) scaleX(${card.mirrored ? -1 : 1})`;
+  const lies = revealed ? "rotate(0deg) scaleX(1)" : `rotate(${card.rotate}deg) scaleX(${card.mirrored ? -1 : 1})`;
   const streak = streakOf(answers, (x) => x.correct);
 
   return (
-    <div className={s.game}>
+    <div className={m.game}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
         prompt={
-          a ? (
-            <span className={a.correct ? s.good : s.bad}>
-              {a.correct ? `+${a.points}` : a.said === null ? "Time's up" : "Wrong call"} · it was {card.mirrored ? "mirrored" : "the real shape"}
-            </span>
-          ) : streak >= 2 ? (
-            <span className={s.combo} key={streak}>
-              {streak} in a row · × {comboMultiplier(streak).toFixed(1)}
-            </span>
+          !a ? (
+            streak >= 2 ? <>{streak} in a row · <b className={s.combo}>×{comboMultiplier(streak).toFixed(1)}</b></> : <><b className={s.real}>Real</b> or <b className={s.flip}>mirrored</b>?</>
+          ) : a.correct ? (
+            <PointsLine silent points={a.points} parts={[`it was ${card.mirrored ? "mirrored" : "the real shape"}`]} multiplier={a.multiplier} />
           ) : (
-            "Real or mirrored?"
+            <Miss silent>{a.said === null ? "Time's up" : "Wrong call"} · it was {card.mirrored ? "mirrored" : "the real shape"}</Miss>
           )
         }
         score={sumPoints(answers)}
         timer={revealed ? null : { key: `t${index}`, ms: ROUND_MS }}
       />
 
-      <div className={s.stage} data-state={a ? (a.correct ? "right" : "wrong") : "ask"}>
-        <span className={s.name} key={`n${index}`}>{labelFor(card.country)}</span>
-        <svg key={index} viewBox={`${cx - half - pad} ${cy - half - pad} ${(half + pad) * 2} ${(half + pad) * 2}`} className={s.shape} role="img" aria-label={`Silhouette of ${labelFor(card.country)}`} data-testid="flipped-shape" data-mirrored={card.mirrored}>
-          <g style={{ transform: t, transformOrigin: `${cx}px ${cy}px` }} className={s.turn}>
-            <path d={card.country.d} vectorEffect="non-scaling-stroke" />
-          </g>
-        </svg>
-        {card.rotate !== 0 && !revealed && <span className={s.turned}>turned {Math.abs(card.rotate)}°</span>}
-      </div>
+      <div className={k.wings}>
+        <div className={`${k.stage} ${s.stage}`} data-state={a ? (a.correct ? "right" : "wrong") : "ask"}>
+          <span className={s.beam} aria-hidden />
+          <SlabView
+            key={index}
+            d={card.country.d}
+            box={card.country.box}
+            hue={!a ? "gold" : card.mirrored ? "pink" : "teal"}
+            depth={11}
+            square
+            turn={lies}
+            className={s.shape}
+            role="img"
+            aria-label={`Silhouette of ${labelFor(card.country)}`}
+            data-testid="flipped-shape"
+            data-mirrored={card.mirrored}
+          />
+          <span className={s.name} key={`n${index}`}>
+            {labelFor(card.country)}
+          </span>
+          {card.rotate !== 0 && !revealed && <span className={`${k.chip} ${s.turned}`}>turned {Math.abs(card.rotate)}°</span>}
+          <Bursts bursts={bursts} />
+        </div>
 
-      <div className={s.options}>
-        {[false, true].map((m) => (
+        {[false, true].map((flip) => (
           <button
-            key={String(m)}
+            key={String(flip)}
             type="button"
-            className={s.opt}
-            data-state={a ? (m === card.mirrored ? "answer" : a.said === m ? "picked" : "dim") : "idle"}
+            className={`${k.option} ${s.opt}`}
+            data-kind={flip ? "flip" : "real"}
+            data-state={a ? (flip === card.mirrored ? "answer" : a.said === flip ? "picked" : "dim") : "idle"}
             onPointerDown={(e) => {
               e.preventDefault();
-              call(m);
+              call(flip);
             }}
-            onClick={(e) => e.detail === 0 && call(m)}
+            onClick={(e) => e.detail === 0 && call(flip)}
           >
-            <span className={s.key}>{m ? "→" : "←"}</span>
-            <span className={s.icon} aria-hidden>{m ? "⇋" : "✓"}</span>
-            {m ? "Mirrored" : "Real"}
+            <span className={k.keycap}>{flip ? "→" : "←"}</span>
+            <span className={s.icon} aria-hidden>
+              R
+            </span>
+            {flip ? "Mirrored" : "Real"}
           </button>
         ))}
       </div>

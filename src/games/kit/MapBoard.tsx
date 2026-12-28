@@ -1,17 +1,18 @@
 "use client";
 
 import { geoGraticule10, geoPath } from "d3-geo";
-import { type CSSProperties, memo, type ReactNode, type Ref, type SVGProps, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, memo, type ReactNode, type Ref, type SVGProps, useEffect, useId, useMemo, useRef, useState } from "react";
 import { HUES, type HueId, paint } from "@/components/play/palette";
 import { mapProjection } from "@/games/pinpoint/logic";
 import { WORLD } from "./atlas";
+import { useSize } from "./useSize";
 import k from "./Stage.module.css";
 import m from "./MapBoard.module.css";
 
 export type Box = [number, number, number, number]; // x, y, width, height in map units (see atlas.toMap)
 
 /** All land as one shape, for what lies under the countries: the shallows, the light along the coast and the thick edge. */
-const ALL_LAND = WORLD.countries.map((c) => c.d).join("");
+export const ALL_LAND = WORLD.countries.map((c) => c.d).join("");
 
 type States = Record<string, string | undefined>;
 
@@ -60,23 +61,6 @@ export function mapPoint(svg: SVGSVGElement, e: { clientX: number; clientY: numb
 /** The smallest view in the board's own shape that holds all of `box`. */
 export function growTo([x, y, w, h]: Box, aspect: number): Box {
   return w / h < aspect ? [x + w / 2 - (h * aspect) / 2, y, h * aspect, h] : [x, y + h / 2 - w / aspect / 2, w, w / aspect];
-}
-
-const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-/** The size of an element on screen, 0 x 0 until it has been measured. */
-export function useSize(): [(el: Element | null) => void, { w: number; h: number }] {
-  const [el, setEl] = useState<Element | null>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  useLayout(() => {
-    if (!el) return;
-    const read = () => setSize((s) => (s.w === el.clientWidth && s.h === el.clientHeight ? s : { w: el.clientWidth, h: el.clientHeight }));
-    read();
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [el]);
-  return [setEl, size];
 }
 
 /** The camera glides to each new view. The zoom runs on a log scale, so it feels as fast all the way. */
@@ -166,7 +150,8 @@ export function MapBoard({
 }: {
   sea?: HueId;
   land?: HueId;
-  view: (aspect: number) => Box;
+  /** What to show, for a board of this shape and this size in pixels. */
+  view: (aspect: number, size: { w: number; h: number }) => Box;
   ms?: number;
   states?: States;
   /** Countries with a colour of their own: name to colour. */
@@ -181,7 +166,7 @@ export function MapBoard({
 } & Record<`data-${string}`, unknown>) {
   const [ref, size] = useSize();
   const aspect = size.h ? size.w / size.h : 1.6;
-  const target = view(aspect);
+  const target = view(aspect, size.w ? size : { w: 600, h: 375 });
   const box = useCamera(target, size.w > 0, ms);
   const u = box[2] / (size.w || 600);
   const colours = useMemo(() => mapPaint(sea, land), [sea, land]);
@@ -189,12 +174,38 @@ export function MapBoard({
     <div {...rest} ref={ref} className={`${k.stage} ${m.board} ${className}`} style={colours}>
       <Waves />
       <svg {...svgProps} ref={svgRef} viewBox={box.map((v) => v.toFixed(3)).join(" ")} className={`${m.map} ${svgProps?.className ?? ""}`}>
+        <Rose box={box} u={u} />
         {countries && <LandBase u={u} />}
         {countries && <Countries states={states} fills={fills} />}
         {children?.(u, box)}
       </svg>
       {over}
     </div>
+  );
+}
+
+/** A compass rose in the open sea under the world, for boards so tall that the world leaves half of it empty. */
+function Rose({ box, u }: { box: Box; u: number }) {
+  const room = (box[1] + box[3] - WORLD.height) / u;
+  if (room < 150 || box[2] < WORLD.width * 0.9) return null;
+  return (
+    <g transform={`translate(${WORLD.width / 2} ${(WORLD.height + (room * 0.43) * u).toFixed(1)}) scale(${(u * Math.min(1, room / 210)).toFixed(4)})`} className={m.rose}>
+      <circle r="52" />
+      <circle r="38" />
+      <path d="M0-70L9-9L70 0L9 9L0 70L-9 9L-70 0L-9-9Z" />
+      <path d="M0-70L0 0L9-9ZM70 0L0 0L9 9ZM0 70L0 0L-9 9ZM-70 0L0 0L-9-9Z" className={m.roseLit} />
+      <path d="M31-31L8-13L13-8ZM31 31L13 8L8 13ZM-31 31L-8 13L-13 8ZM-31-31L-13-8L-8-13Z" />
+    </g>
+  );
+}
+
+/** A line drawn from its start to its end: a flight, a border. `width` is in screen pixels. */
+export function Route({ d, u, width = 4, delay = 0, colour = "#fff" }: { d: string; u: number; width?: number; delay?: number; colour?: string }) {
+  return (
+    <g style={{ "--delay": `${delay}ms` } as CSSProperties}>
+      <path d={d} className={m.routeUnder} strokeWidth={(width + 5) * u} />
+      <path d={d} className={m.route} stroke={colour} strokeWidth={width * u} pathLength={1} />
+    </g>
   );
 }
 
@@ -211,15 +222,75 @@ export function Lifted({ d, u, hue, className = "", lift = 5 }: { d: string; u: 
         </linearGradient>
       </defs>
       <path d={d} className={m.liftedShadow} transform={`translate(0 ${(lift * 1.4 * u).toFixed(3)})`} />
-      <path d={d} className={m.liftedEdge} />
+      {/* Copies a few pixels apart make a solid side, also where the shape is thin. */}
+      {Array.from({ length: Math.max(1, Math.ceil(lift / 4)) }, (_, i, { length: n } = { length: Math.max(1, Math.ceil(lift / 4)) }) => (
+        <path key={i} d={d} className={m.liftedEdge} transform={i ? `translate(0 ${((-lift * u * i) / n).toFixed(3)})` : undefined} />
+      ))}
       <path d={d} className={m.liftedTop} fill={`url(#${id})`} transform={`translate(0 ${(-lift * u).toFixed(3)})`} />
     </g>
   );
 }
 
-/** A pin standing on the map, dropped in from above. `tone` is a hue, or good / bad / near / hero. */
-export function MapPin({ x, y, u, tone = "gold", size = 1, delay = 0, label, ring = false, dot = false }: { x: number; y: number; u: number; tone?: HueId | "good" | "bad" | "near" | "hero"; size?: number; delay?: number; label?: ReactNode; ring?: boolean; dot?: boolean }) {
+interface Pin {
+  x: number;
+  y: number;
+  tone?: HueId | "good" | "bad" | "near" | "hero";
+  size?: number;
+  delay?: number;
+  label?: string;
+  ring?: boolean;
+  dot?: boolean;
+}
+
+/** A view with room for a pin and its name on every point. `size` is the board's, in pixels. */
+export function fitPins(points: readonly (readonly [number, number])[], size: { w: number; h: number }, minWidth = 90): Box {
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const side = Math.min(size.w * 0.16, 60);
+  const top = Math.min(size.h * 0.38, 74);
+  const bottom = Math.min(size.h * 0.28, 66);
+  const u = Math.max((x1 - x0) / (size.w - 2 * side), (y1 - y0) / (size.h - top - bottom), minWidth / size.w);
+  return [(x0 + x1 - size.w * u) / 2, (y0 + y1 - (size.h + top - bottom) * u) / 2, size.w * u, size.h * u];
+}
+
+/** Which pins carry their name under the tip instead of over the head: where another pin or the edge of the view hides it. */
+export function namesBelow(pins: readonly Pin[], u: number, box?: Box): boolean[] {
+  const nameBox = (n: number, low: boolean) => {
+    const { x, y, label = "", size = 1 } = pins[n]!;
+    const px = u * size;
+    const half = label.length * 4.4 + 5;
+    return [x - half * px, y + (low ? 4 : -55) * px, x + half * px, y + (low ? 21 : -38) * px] as const;
+  };
+  const overlap = (a: readonly number[], b: readonly number[]) => Math.max(0, Math.min(a[2]!, b[2]!) - Math.max(a[0]!, b[0]!)) * Math.max(0, Math.min(a[3]!, b[3]!) - Math.max(a[1]!, b[1]!));
+  const heads = pins.map(({ x, y, size = 1 }) => [x - 14 * size * u, y - 37 * size * u, x + 14 * size * u, y + 2 * size * u]);
+  const low = pins.map(() => false);
+  const taken: (readonly number[])[] = [];
+  for (const n of [...pins.keys()].sort((a, b) => pins[a]!.y - pins[b]!.y)) {
+    if (!pins[n]!.label) continue;
+    const hidden = (under: boolean) => {
+      const own = nameBox(n, under);
+      const cut = box ? (own[2] - own[0]) * (Math.max(0, box[1] - own[1]) + Math.max(0, own[3] - box[1] - box[3])) : 0;
+      return [...heads.filter((_, i) => i !== n), ...taken].reduce((sum, other) => sum + overlap(own, other), cut);
+    };
+    low[n] = hidden(false) > 0 && hidden(true) < hidden(false);
+    taken.push(nameBox(n, low[n]!));
+  }
+  return low;
+}
+
+/**
+ * A pin standing on the map, dropped in from above. `tone` is a hue, or good / bad / near / hero. Give it the view (`box`)
+ * and its name moves sideways rather than out of the picture. `low` puts the name under the tip.
+ */
+export function MapPin({ x, y, u, tone = "gold", size = 1, delay = 0, label, ring = false, dot = false, low = false, box }: Pin & { u: number; low?: boolean; box?: Box }) {
   const id = useId();
+  let aside = 0;
+  if (box && label) {
+    const px = u * size;
+    const half = label.length * 4.4 + 9;
+    aside = Math.max(half - (x - box[0]) / px, 0) - Math.max(half - (box[0] + box[2] - x) / px, 0);
+  }
   const own = tone in HUES ? paint(tone as HueId) : undefined;
   return (
     <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(u * size).toFixed(4)})`} className={m.pin} style={{ ...own, "--delay": `${delay}ms` } as CSSProperties} data-tone={own ? undefined : tone}>
@@ -242,10 +313,16 @@ export function MapPin({ x, y, u, tone = "gold", size = 1, delay = 0, label, rin
         </g>
       )}
       {label && (
-        <text y={dot ? -14 : -42} className={m.name}>
+        <text x={aside} y={low ? 18 : dot ? -14 : -42} className={m.name}>
           {label}
         </text>
       )}
     </g>
   );
+}
+
+/** Several pins at once, the last one on top. Where two stand close, one of them carries its name under the tip. */
+export function MapPins({ pins, u, box }: { pins: readonly (Pin & { id: string })[]; u: number; box?: Box }) {
+  const low = namesBelow(pins, u, box);
+  return pins.map(({ id, ...pin }, n) => <MapPin key={id} {...pin} u={u} low={low[n]} box={box} />);
 }

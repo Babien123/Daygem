@@ -94,7 +94,9 @@
 
   position: relative; isolation: isolate;
   display: flex; flex-direction: column;
-  width: 100%; max-width: 1160px; margin: 0 auto;
+  width: 100%; margin: 0 auto;
+  /* A big window gives a bigger board: the page widens with its height, so boards keep their shape. */
+  max-width: max(1160px, min(90vw, 146vh));
   min-height: var(--play-h);
   color: #fff;
 }

@@ -1,49 +1,47 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fitBox, polyline, toMap, WORLD } from "@/games/kit/atlas";
+import { EARTH_R, fitBox, polyline, toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { type Box, fitPins, MapBoard, MapPins, Route } from "@/games/kit/MapBoard";
+import m from "@/games/kit/MapBoard.module.css";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
-import { useAnimatedViewBox } from "@/games/kit/useViewBox";
-import { WorldMap } from "@/games/kit/WorldMap";
-import { sfx } from "@/platform/sfx";
+import k from "@/games/kit/Stage.module.css";
+import { buzz, sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { type Answer, compassWord, createRounds, rhumbPoints, ROUND_MS, ROUNDS, scoreAim } from "./logic";
+import { Compass } from "./Compass";
+import { type Answer, compassWord, createRounds, rhumbPoints, type Round, ROUND_MS, ROUNDS, scoreAim } from "./logic";
 import s from "./Heading.module.css";
 
 type Phase = "aim" | "reveal";
-const C = 100;
-const R = 86;
-const WORLD_VIEW: [number, number, number, number] = [0, 20, WORLD.width, WORLD.height - 40];
 
-/** Tip of a needle at heading b (0 = up). */
-const tip = (b: number, len: number): [number, number] => [C + Math.sin((b * Math.PI) / 180) * len, C - Math.cos((b * Math.PI) / 180) * len];
-
-function Needle({ b, tone }: { b: number; tone: "aim" | "true" }) {
-  const [x, y] = tip(b, R - 30);
-  const [lx, ly] = tip(b + 90, 5);
-  const [rx, ry] = tip(b - 90, 5);
-  return (
-    <g className={s.needle} data-tone={tone}>
-      <polygon points={`${x},${y} ${lx},${ly} ${rx},${ry}`} />
-      <circle cx={x} cy={y} r={3.4} />
-    </g>
-  );
+/** Where you would have gone: from the first city along the heading you set, as far as the other one is. */
+function wrongWay({ from, km }: Round, aim: number): [number, number][] {
+  const rad = Math.PI / 180;
+  const pts: [number, number][] = [];
+  let [lon, lat] = [from.lon, from.lat];
+  for (let i = 0; i <= 40 && Math.abs(lat) < 84; i++) {
+    pts.push([((lon + 540) % 360) - 180, lat]);
+    const step = km / EARTH_R / 40 / rad;
+    lon += (step * Math.sin(aim * rad)) / Math.cos(lat * rad);
+    lat += step * Math.cos(aim * rad);
+  }
+  return pts;
 }
 
-function arcPath(a: number, b: number, r: number) {
-  let d = ((b - a + 540) % 360) - 180;
-  const [x0, y0] = tip(a, r);
-  const [x1, y1] = tip(a + d, r);
-  return `M${x0},${y0} A${r},${r} 0 0 ${d > 0 ? 1 : 0} ${x1},${y1}`;
-}
+/** Keeps a view on the map. */
+const inside = ([x, y, w, h]: Box): Box => {
+  const keep = (v: number, size: number, all: number) => (size >= all ? (all - size) / 2 : Math.min(Math.max(0, v), all - size));
+  return [keep(x, w, WORLD.width), keep(y, h, WORLD.height), w, h];
+};
 
 export function HeadingGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("aim");
   const [aim, setAim] = useState<number | null>(null);
+  const [turn, setTurn] = useState(0); // the same heading, counted on past 360 so the needle never spins back
   const [answers, setAnswers] = useState<Answer[]>([]);
   const answersRef = useRef<Answer[]>([]);
   const aimRef = useRef<number | null>(null);
@@ -68,6 +66,7 @@ export function HeadingGame({ seed, onFinish }: GameViewProps) {
     askedAt.current = performance.now();
     aimRef.current = null;
     setAim(null);
+    setTurn(0);
     setPhase("aim");
   }, [index]);
 
@@ -79,10 +78,14 @@ export function HeadingGame({ seed, onFinish }: GameViewProps) {
 
   const setTo = (b: number) => {
     const v = Math.round(((b % 360) + 360) % 360);
-    if (Math.floor(v / 15) !== Math.floor(lastTick.current / 15)) sfx.slide(v / 360);
+    if (Math.floor(v / 15) !== Math.floor(lastTick.current / 15)) {
+      sfx.slide(v / 360);
+      buzz(4);
+    }
     lastTick.current = v;
     aimRef.current = v;
     setAim(v);
+    setTurn((was) => was + ((((v - was) % 360) + 540) % 360) - 180);
   };
 
   const fromPointer = (e: React.PointerEvent) => {
@@ -123,117 +126,107 @@ export function HeadingGame({ seed, onFinish }: GameViewProps) {
   const from = toMap([r.from.lon, r.from.lat]);
   const to = toMap([r.to.lon, r.to.lat]);
   const line = useMemo(() => rhumbPoints(r.from, r.to), [r]);
-  const target = useMemo(
-    () => (phase === "reveal" ? fitBox(line.map(toMap), 1.5, 0.18, 70) : fitBox([from], 1.5, 0, 260)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [phase, r],
-  );
-  const vb = useAnimatedViewBox(target, 650);
-  const unit = vb[2] / 100;
+  const south = to[1] > from[1] ? to : from;
+  const off = useMemo(() => (a?.aim != null && !a.onTarget ? polyline(wrongWay(r, a.aim)) : ""), [a, r]);
 
   return (
-    <div className={s.game}>
+    <div className={m.game}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
         prompt={
-          phase === "aim" ? (
-            <>From <b>{r.from.name}</b>, which way is <b>{r.to.name}</b>?</>
-          ) : a && a.points > 0 ? (
+          !a ? (
+            <>From <b>{r.from.name}</b>, which way is <b className={s.to}>{r.to.name}</b>?</>
+          ) : a.points > 0 ? (
             <PointsLine points={a.points} parts={[`${a.accuracyPoints} accuracy`, `${a.speedPoints} speed`]} multiplier={a.multiplier} />
           ) : (
-            <span className={s.bad}><MissSound />{a?.aim === null ? "No heading set" : `${a?.err}° off`} · it's {Math.round(r.bearing)}° {compassWord(r.bearing)}</span>
+            <Miss>{a.aim === null ? "No heading set" : `${a.err}° off`} · it&apos;s {Math.round(r.bearing)}° {compassWord(r.bearing)}</Miss>
           )
         }
         score={sumPoints(answers)}
         timer={phase === "aim" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
 
-      <div className={s.stage} data-phase={phase}>
-        <div className={s.dialWrap}>
-          <svg
-            ref={dialRef}
-            viewBox="0 0 200 200"
-            className={s.dial}
-            data-testid="heading-dial"
-            role="slider"
-            aria-label="Compass heading"
-            aria-valuemin={0}
-            aria-valuemax={359}
-            aria-valuenow={aim ?? 0}
-            tabIndex={0}
-            onPointerDown={(e) => {
-              if (phase !== "aim") return;
-              dragging.current = true;
-              (e.currentTarget as Element).setPointerCapture(e.pointerId);
-              fromPointer(e);
-            }}
-            onPointerMove={(e) => dragging.current && phase === "aim" && fromPointer(e)}
-            onPointerUp={() => (dragging.current = false)}
-            onPointerCancel={() => (dragging.current = false)}
-          >
-            <circle cx={C} cy={C} r={R + 8} className={s.rim} />
-            <circle cx={C} cy={C} r={R} className={s.face} />
-            {Array.from({ length: 72 }, (_, k) => {
-              const b = k * 5;
-              const major = b % 45 === 0;
-              const [x0, y0] = tip(b, R - (major ? 9 : b % 15 === 0 ? 6 : 3));
-              const [x1, y1] = tip(b, R - 1);
-              return <line key={k} x1={x0} y1={y0} x2={x1} y2={y1} className={s.tick} data-major={major || undefined} />;
-            })}
-            {(["N", "E", "S", "W"] as const).map((l, k) => {
-              const [x, y] = tip(k * 90, R - 20);
-              return (
-                <text key={l} x={x} y={y} className={s.cardinal} data-n={l === "N" || undefined} textAnchor="middle" dominantBaseline="central">
-                  {l}
-                </text>
-              );
-            })}
-            {a && a.aim !== null && <path d={arcPath(a.aim, r.bearing, R - 30)} className={s.arc} data-good={a.onTarget || undefined} />}
-            {phase === "reveal" && <Needle b={r.bearing} tone="true" />}
-            {aim !== null && <Needle b={aim} tone="aim" />}
-            <circle cx={C} cy={C} r={6} className={s.hub} />
-            {aim === null && phase === "aim" && (
-              <text x={C} y={C + 26} className={s.drag} textAnchor="middle">
-                drag to aim
-              </text>
-            )}
-          </svg>
-          <div className={`${s.readout} num`}>
-            {aim === null ? "—" : `${aim}° ${compassWord(aim)}`}
-            {a && a.err !== null && <span className={s.err} data-good={a.onTarget || undefined}> · {a.err}° off</span>}
-          </div>
-        </div>
+      <div className={s.table}>
+        <MapBoard
+          sea="green"
+          land="gold"
+          className={s.board}
+          ms={700}
+          view={(aspect, size) => (a ? fitPins(line.map(toMap), size) : inside(fitBox([from], aspect, 0, Math.min(330, 150 * aspect))))}
+          over={
+            <div className={m.place} data-at="bottom" data-side={a && south[0] < (from[0] + to[0]) / 2 ? "right" : undefined} key={`${index}${phase}`}>
+              {a ? `${r.km.toLocaleString("en-US")} km · ${Math.round(r.bearing)}° ${compassWord(r.bearing)}` : `${r.to.name}, ${r.to.country}`}
+            </div>
+          }
+        >
+          {(u, box) => (
+            <>
+              {a && (
+                <>
+                  <Route d={polyline(line)} u={u} width={5} />
+                  {off && <path d={off} className={`${m.miss} ${s.off}`} />}
+                </>
+              )}
+              <MapPins
+                u={u}
+                box={box}
+                pins={[
+                  { id: `f${index}`, x: from[0], y: from[1], tone: "ruby", size: 1.1, ring: !a, label: r.from.name },
+                  ...(a ? [{ id: `t${index}`, x: to[0], y: to[1], tone: "blue" as const, size: 1.1, delay: 620, label: r.to.name }] : []),
+                ]}
+              />
+            </>
+          )}
+        </MapBoard>
 
-        <div className={s.mapWrap}>
-          <WorldMap viewBox={vb}>
-            {phase === "reveal" && <path d={polyline(line)} className={s.route} pathLength={1} style={{ strokeWidth: unit * 0.6 }} />}
-            <circle cx={from[0]} cy={from[1]} r={unit * 1.2} className={s.fromDot} />
-            {phase === "reveal" && <circle cx={to[0]} cy={to[1]} r={unit * 1.2} className={s.toDot} />}
-            <text x={from[0]} y={from[1] - unit * 2.6} className={s.name} style={{ fontSize: unit * 4, strokeWidth: unit * 4 * 0.22 }} textAnchor="middle">
-              {r.from.name}
-            </text>
-            {phase === "reveal" && (
-              <text x={to[0]} y={to[1] - unit * 2.6} className={s.name} style={{ fontSize: unit * 4, strokeWidth: unit * 4 * 0.22 }} textAnchor="middle">
-                {r.to.name}
-              </text>
-            )}
-          </WorldMap>
-          <span className={s.mapNote}>{phase === "reveal" ? `${r.km.toLocaleString("en-US")} km · ${Math.round(r.bearing)}° ${compassWord(r.bearing)}` : `${r.to.name}, ${r.to.country}`}</span>
+        <div className={s.side}>
+          <div className={`${k.fit} ${s.fit}`}>
+            <div>
+              <Compass
+                turn={aim === null ? null : turn}
+                truth={a ? r.bearing : null}
+                good={!!a?.onTarget}
+                svgRef={dialRef}
+                data-testid="heading-dial"
+                role="slider"
+                aria-label="Compass heading"
+                aria-valuemin={0}
+                aria-valuemax={359}
+                aria-valuenow={aim ?? 0}
+                tabIndex={0}
+                onPointerDown={(e) => {
+                  if (phase !== "aim") return;
+                  dragging.current = true;
+                  (e.currentTarget as Element).setPointerCapture(e.pointerId);
+                  fromPointer(e);
+                }}
+                onPointerMove={(e) => dragging.current && phase === "aim" && fromPointer(e)}
+                onPointerUp={() => (dragging.current = false)}
+                onPointerCancel={() => (dragging.current = false)}
+              />
+              {aim === null && !a && <span className={s.drag}>Drag to aim</span>}
+            </div>
+          </div>
+          {aim !== null && (
+            <span className={s.readout} data-tone={a ? (a.onTarget ? "good" : "bad") : undefined} key={phase}>
+              {a ? <><b>{a.err}°</b> off</> : <><b>{aim}°</b> {compassWord(aim)}</>}
+            </span>
+          )}
         </div>
       </div>
 
-      <div className={s.footer}>
-        <span className={s.hint}>{phase === "aim" ? "North is up. Arrow keys nudge by 5° (Shift for 1°)." : "The line is a steady compass heading."}</span>
+      <div className={`${m.foot} ${s.foot}`}>
         {phase === "aim" ? (
-          <button type="button" className={s.next} onClick={lock} disabled={aim === null}>
+          <button type="button" className={k.next} onClick={lock} disabled={aim === null}>
             Lock in
           </button>
         ) : (
-          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
-            {index + 1 < ROUNDS ? "Next" : "See results"} →
+          <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+            {index + 1 < ROUNDS ? "Next" : "See results"} <span aria-hidden>→</span>
           </button>
         )}
+        <span className={`${k.hint} ${k.keys}`}>{phase === "aim" ? "Arrow keys turn it by 5°, with Shift by 1°." : "The line is a steady compass heading."}</span>
       </div>
     </div>
   );
