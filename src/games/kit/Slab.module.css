@@ -1,0 +1,15 @@
+/* A thick piece in the colours --c-a (lit), --c-b (deep), --c-lo (its side) and --c-t (the light along its edge). */
+.slab { --c-a: var(--hero-a); --c-b: var(--hero-b); --c-lo: var(--hero-lo); --c-t: var(--hero-tint); pointer-events: none; }
+.slab[data-tone="room"] { --c-a: var(--room-a); --c-b: var(--room-b); --c-lo: var(--room-lo); --c-t: var(--room-tint); }
+.slab[data-tone="good"] { --c-a: var(--good-a); --c-b: var(--good-b); --c-lo: var(--good-lo); --c-t: var(--good-t); }
+.slab[data-tone="bad"] { --c-a: var(--bad-a); --c-b: var(--bad-b); --c-lo: var(--bad-lo); --c-t: var(--bad-t); }
+.slab[data-tone="near"] { --c-a: var(--near-a); --c-b: var(--near-b); --c-lo: var(--near-lo); --c-t: var(--near-t); }
+.a { stop-color: var(--c-a); }
+.b { stop-color: var(--c-b); }
+.stripe { fill: rgb(var(--c-t)); opacity: 0.16; }
+.cast { fill: var(--room-lo); opacity: 0.42; }
+.side { fill: color-mix(in srgb, var(--c-lo) 82%, var(--c-b)); stroke: color-mix(in srgb, var(--c-lo) 82%, var(--c-b)); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.top { stroke: rgb(var(--c-t)); stroke-width: 2.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.view { display: block; overflow: visible; }
+.turn { transition: transform 640ms cubic-bezier(0.5, 0, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { .turn { transition: none; } }

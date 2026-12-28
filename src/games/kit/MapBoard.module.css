@@ -53,8 +53,9 @@
 .pinHole { fill: var(--c-lo); stroke: rgb(var(--c-t)); stroke-width: 1.4; }
 .pinShade { fill: var(--sea-lo); opacity: 0.55; }
 .pinRing { fill: none; stroke: var(--c-a); stroke-width: 3; opacity: 0; }
-.route { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.routeUnder { fill: none; stroke: var(--sea-lo); stroke-width: 9; stroke-opacity: 0.45; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+/* Widths come from <Route>: with a non-scaling stroke the dash that draws the line would be measured on the screen. */
+.route { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.routeUnder { fill: none; stroke: var(--sea-lo); stroke-opacity: 0.45; stroke-linecap: round; stroke-linejoin: round; }
 .name {
   fill: #fff; font-family: var(--font-display); font-size: 15px; font-weight: 750; letter-spacing: -0.01em; text-anchor: middle; pointer-events: none;
   paint-order: stroke; stroke: var(--sea-lo); stroke-width: 5px; stroke-linejoin: round;
@@ -112,9 +113,9 @@
   @keyframes shadeIn { from { transform: scale(0.1); opacity: 0; } }
   .pinRing { animation: ring 1700ms var(--ease-out) var(--delay) infinite; transform-box: fill-box; transform-origin: center; }
   @keyframes ring { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
-  .route { stroke-dasharray: 1; animation: draw 800ms var(--ease-out) var(--delay, 0ms) both; }
+  .route { stroke-dasharray: 1.01; animation: draw 800ms var(--ease-out) var(--delay, 0ms) both; }
   .routeUnder { animation: fadeIn 500ms var(--ease-out) calc(var(--delay, 0ms) + 300ms) both; }
-  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes draw { from { stroke-dashoffset: 1.01; } to { stroke-dashoffset: 0; } }
   .name { animation: fadeIn 300ms var(--ease-out) calc(var(--delay, 0ms) + 260ms) both; }
   @keyframes fadeIn { from { opacity: 0; } }
   .tap { animation: tapHint 1.6s ease-in-out infinite; }

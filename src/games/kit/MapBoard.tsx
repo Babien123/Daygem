@@ -1,10 +1,11 @@
 "use client";
 
 import { geoGraticule10, geoPath } from "d3-geo";
-import { type CSSProperties, memo, type ReactNode, type Ref, type SVGProps, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, memo, type ReactNode, type Ref, type SVGProps, useEffect, useId, useMemo, useRef, useState } from "react";
 import { HUES, type HueId, paint } from "@/components/play/palette";
 import { mapProjection } from "@/games/pinpoint/logic";
 import { WORLD } from "./atlas";
+import { useSize } from "./useSize";
 import k from "./Stage.module.css";
 import m from "./MapBoard.module.css";
 
@@ -60,23 +61,6 @@ export function mapPoint(svg: SVGSVGElement, e: { clientX: number; clientY: numb
 /** The smallest view in the board's own shape that holds all of `box`. */
 export function growTo([x, y, w, h]: Box, aspect: number): Box {
   return w / h < aspect ? [x + w / 2 - (h * aspect) / 2, y, h * aspect, h] : [x, y + h / 2 - w / aspect / 2, w, w / aspect];
-}
-
-const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
-/** The size of an element on screen, 0 x 0 until it has been measured. */
-export function useSize(): [(el: Element | null) => void, { w: number; h: number }] {
-  const [el, setEl] = useState<Element | null>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  useLayout(() => {
-    if (!el) return;
-    const read = () => setSize((s) => (s.w === el.clientWidth && s.h === el.clientHeight ? s : { w: el.clientWidth, h: el.clientHeight }));
-    read();
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [el]);
-  return [setEl, size];
 }
 
 /** The camera glides to each new view. The zoom runs on a log scale, so it feels as fast all the way. */
@@ -210,6 +194,16 @@ function Rose({ box, u }: { box: Box; u: number }) {
       <path d="M0-70L9-9L70 0L9 9L0 70L-9 9L-70 0L-9-9Z" />
       <path d="M0-70L0 0L9-9ZM70 0L0 0L9 9ZM0 70L0 0L-9 9ZM-70 0L0 0L-9-9Z" className={m.roseLit} />
       <path d="M31-31L8-13L13-8ZM31 31L13 8L8 13ZM-31 31L-8 13L-13 8ZM-31-31L-13-8L-8-13Z" />
+    </g>
+  );
+}
+
+/** A line drawn from its start to its end: a flight, a border. `width` is in screen pixels. */
+export function Route({ d, u, width = 4, delay = 0, colour = "#fff" }: { d: string; u: number; width?: number; delay?: number; colour?: string }) {
+  return (
+    <g style={{ "--delay": `${delay}ms` } as CSSProperties}>
+      <path d={d} className={m.routeUnder} strokeWidth={(width + 5) * u} />
+      <path d={d} className={m.route} stroke={colour} strokeWidth={width * u} pathLength={1} />
     </g>
   );
 }
