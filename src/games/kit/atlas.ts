@@ -40,6 +40,14 @@ export function toMap(p: [number, number]): [number, number] {
   return proj(p) as [number, number];
 }
 
+/** World-map units → [lon, lat], or null outside the edge of the globe. */
+export function fromMap(p: [number, number]): [number, number] | null {
+  const ll = proj.invert!(p) as [number, number] | null;
+  if (!ll || !Number.isFinite(ll[0]) || !Number.isFinite(ll[1]) || Math.abs(ll[0]) > 180.01 || Math.abs(ll[1]) > 90) return null;
+  const back = proj(ll);
+  return back && Math.hypot(back[0] - p[0], back[1] - p[1]) < 1 ? ll : null;
+}
+
 /** A great-circle route as SVG path data, split where it wraps around the map edge. */
 export function greatCirclePath(a: [number, number], b: [number, number], steps = 48): string {
   const f = geoInterpolate(a, b);

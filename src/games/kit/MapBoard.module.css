@@ -1,0 +1,143 @@
+/*
+ * The look of every map (MapBoard.tsx): a slab of sea in one hue, thick land in another. Colours come from mapPaint():
+ * --sea-hi/-mid/-lo/-a/-t and --land-a/-b/-lo/-t.
+ */
+.board {
+  min-width: 0; min-height: 0; overflow: hidden; overflow: clip;
+  --ground: color-mix(in srgb, var(--land-a) 62%, var(--land-b));
+  background:
+    radial-gradient(90% 80% at 50% 12%, color-mix(in srgb, var(--sea-a) 80%, transparent), transparent 78%),
+    linear-gradient(180deg, var(--sea-hi), var(--sea-mid) 82%, color-mix(in srgb, var(--sea-mid) 82%, var(--sea-lo)));
+  box-shadow: inset 0 0 0 1.5px rgba(var(--sea-t), 0.42), 0 6px 0 var(--sea-lo), 0 28px 44px -20px var(--room-lo);
+}
+.board::before { display: none; }
+/* The lit rim goes over the map. */
+.board::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1.5px rgba(var(--sea-t), 0.5), inset 0 2.5px 0 rgba(var(--sea-t), 0.95); }
+.map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.waves { position: absolute; inset: 0 -96px 0 0; width: calc(100% + 96px); height: 100%; pointer-events: none; }
+.waves path { fill: none; stroke: rgba(var(--sea-t), 0.42); stroke-width: 2.4; stroke-linecap: round; }
+
+/* ---------- the land ---------- */
+.shallow, .coast, .edge { stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.shallow { fill: none; stroke: rgba(var(--sea-t), 0.2); stroke-width: 15; }
+.edge { fill: var(--land-lo); stroke: var(--land-lo); stroke-width: 2.4; }
+.coast { fill: none; stroke: rgb(var(--land-t)); stroke-width: 2.6; }
+.land path { fill: var(--ground); stroke: color-mix(in srgb, var(--land-b) 72%, var(--land-lo)); stroke-width: 0.9; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: fill 260ms var(--ease-out); }
+.land path[data-state="hero"] { fill: var(--hero-a); }
+.land path[data-state="gold"] { fill: #ffbe2e; stroke: #a14a00; }
+.land path[data-state="good"] { fill: #2ecf8c; stroke: #045234; }
+.land path[data-state="bad"] { fill: #f04864; stroke: #7c0a24; }
+.land path[data-state="near"] { fill: #ffae2c; stroke: #8a3c04; }
+.land path[data-state="given"] { fill: color-mix(in srgb, #2ecf8c 45%, var(--ground)); }
+.land path[data-state="dim"] { fill: color-mix(in srgb, var(--ground) 55%, var(--sea-mid)); }
+
+/* ---------- a country lifted off it ---------- */
+.lifted, .pin { --c-a: var(--hero-a); --c-b: var(--hero-b); --c-lo: var(--hero-lo); --c-t: var(--hero-tint); pointer-events: none; }
+.lifted[data-tone="good"], .pin[data-tone="good"] { --c-a: var(--good-a); --c-b: var(--good-b); --c-lo: var(--good-lo); --c-t: var(--good-t); }
+.lifted[data-tone="bad"], .pin[data-tone="bad"] { --c-a: var(--bad-a); --c-b: var(--bad-b); --c-lo: var(--bad-lo); --c-t: var(--bad-t); }
+.lifted[data-tone="near"], .pin[data-tone="near"] { --c-a: var(--near-a); --c-b: var(--near-b); --c-lo: var(--near-lo); --c-t: var(--near-t); }
+.stopA { stop-color: var(--c-a); }
+.stopB { stop-color: var(--c-b); }
+.liftedShadow { fill: var(--sea-lo); opacity: 0.45; }
+.liftedEdge { fill: var(--c-lo); stroke: var(--c-lo); stroke-width: 4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.liftedTop { stroke: rgb(var(--c-t)); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+/* ---------- pins, routes, names ---------- */
+.pinShape { stroke: rgb(var(--c-t)); stroke-width: 1.6; }
+.pinHole { fill: var(--c-lo); stroke: rgb(var(--c-t)); stroke-width: 1.4; }
+.pinShade { fill: var(--sea-lo); opacity: 0.55; }
+.pinRing { fill: none; stroke: var(--c-a); stroke-width: 3; opacity: 0; }
+.route { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.routeUnder { fill: none; stroke: var(--sea-lo); stroke-width: 9; stroke-opacity: 0.45; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.name {
+  fill: #fff; font-family: var(--font-display); font-size: 15px; font-weight: 750; letter-spacing: -0.01em; text-anchor: middle; pointer-events: none;
+  paint-order: stroke; stroke: var(--sea-lo); stroke-width: 5px; stroke-linejoin: round;
+}
+/* What a round came to, stamped on the board: "Bullseye". Its colour with data-tone. */
+.verdict {
+  --c-a: var(--near-a); --c-b: var(--near-b); --c-lo: var(--near-lo); --c-t: var(--near-t);
+  position: absolute; left: 50%; top: 22px; z-index: 2; translate: -50% 0; padding: 9px 20px 10px; border-radius: 18px; white-space: nowrap; pointer-events: none;
+  background: radial-gradient(90% 80% at 50% 0%, rgb(var(--c-t)), transparent 75%), linear-gradient(180deg, var(--c-a), var(--c-b) 88%);
+  box-shadow: inset 0 1.5px 0 rgb(var(--c-t)), 0 5px 0 var(--c-lo), 0 14px 22px -8px var(--sea-lo);
+  font-family: var(--font-display); font-size: 24px; font-weight: 850; line-height: 1; letter-spacing: -0.02em; text-shadow: var(--ink-shadow); animation: stamp 520ms cubic-bezier(0.34, 1.8, 0.6, 1) 260ms both;
+}
+.verdict[data-tone="good"] { --c-a: var(--good-a); --c-b: var(--good-b); --c-lo: var(--good-lo); --c-t: var(--good-t); }
+.verdict[data-tone="bad"] { --c-a: var(--bad-a); --c-b: var(--bad-b); --c-lo: var(--bad-lo); --c-t: var(--bad-t); }
+@keyframes stamp { from { transform: scale(2.2) rotate(-12deg); opacity: 0; } }
+.miss { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 8; vector-effect: non-scaling-stroke; }
+.grid { fill: none; stroke: rgba(var(--sea-t), 0.26); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+
+/* ---------- things that lie on the board ---------- */
+/* Where you are, what it is called: a tab hanging from the top left corner. */
+.place {
+  position: absolute; left: 12px; top: 12px; z-index: 2; display: flex; align-items: baseline; gap: 4px 9px; flex-wrap: wrap; max-width: calc(100% - 24px); padding: 8px 15px 9px;
+  border-radius: 15px; background: linear-gradient(180deg, var(--sea-hi), var(--sea-mid)); box-shadow: inset 0 1.5px 0 rgba(var(--sea-t), 0.85), inset 0 0 0 1px rgba(var(--sea-t), 0.35), 0 4px 0 var(--sea-lo);
+  font-size: 14px; font-weight: 600; line-height: 1.15; color: #fff; pointer-events: none; animation: placeIn 420ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
+}
+.place b { font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.place[data-at="bottom"] { top: auto; bottom: 14px; }
+@keyframes placeIn { from { transform: translateY(-10px) scale(0.9); opacity: 0; } }
+.tap {
+  position: absolute; left: 50%; bottom: 16px; z-index: 2; translate: -50% 0; padding: 9px 17px; border-radius: 99px; white-space: nowrap; pointer-events: none;
+  background: linear-gradient(180deg, var(--sea-hi), var(--sea-mid)); box-shadow: inset 0 1.5px 0 rgba(var(--sea-t), 0.85), inset 0 0 0 1px rgba(var(--sea-t), 0.35), 0 4px 0 var(--sea-lo);
+  color: #fff; font-family: var(--font-display); font-size: 15px; font-weight: 700;
+}
+.tools { position: absolute; right: 12px; top: 12px; z-index: 2; display: flex; flex-direction: column; gap: 9px; }
+.tool {
+  display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 14px; border: 0; border-radius: 15px; cursor: pointer; color: #fff; font-family: var(--font-display); font-size: 16px; font-weight: 750; line-height: 1;
+  background: linear-gradient(180deg, var(--sea-hi), var(--sea-mid)); box-shadow: inset 0 1.5px 0 rgba(var(--sea-t), 0.85), inset 0 0 0 1px rgba(var(--sea-t), 0.35), 0 4px 0 var(--sea-lo);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 120ms var(--ease-out);
+}
+.tool[data-icon] { width: 46px; padding: 0; font-size: 25px; }
+@media (hover: hover) { .tool:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); } }
+.tool:active:not(:disabled) { transform: translateY(3px) scale(0.96); }
+.tool:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 3px; }
+.tool:disabled { opacity: 0.55; cursor: default; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Twelve small steps a second: too soft to see, and the map above is not redrawn for them. */
+  .waves { animation: waves 9s steps(108) infinite; }
+  @keyframes waves { to { transform: translateX(-96px); } }
+  .lifted { animation: lifted 460ms cubic-bezier(0.34, 1.7, 0.6, 1) both; transform-box: fill-box; transform-origin: 50% 60%; }
+  @keyframes lifted { from { transform: scale(0.9); opacity: 0; } 40% { opacity: 1; } }
+  .pinBody { animation: pinIn 520ms cubic-bezier(0.3, 0.9, 0.4, 1) var(--delay) both; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes pinIn { 0% { transform: translateY(-46px) scale(0.8, 1.2); opacity: 0; } 45% { transform: none; opacity: 1; } 60% { transform: scale(1.22, 0.74); } 80% { transform: scale(0.94, 1.1); } 100% { transform: none; } }
+  .pinShade { animation: shadeIn 240ms var(--ease-out) var(--delay) both; transform-box: fill-box; transform-origin: center; }
+  @keyframes shadeIn { from { transform: scale(0.1); opacity: 0; } }
+  .pinRing { animation: ring 1700ms var(--ease-out) var(--delay) infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes ring { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
+  .route { stroke-dasharray: 1; animation: draw 800ms var(--ease-out) var(--delay, 0ms) both; }
+  .routeUnder { animation: fadeIn 500ms var(--ease-out) calc(var(--delay, 0ms) + 300ms) both; }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .name { animation: fadeIn 300ms var(--ease-out) calc(var(--delay, 0ms) + 260ms) both; }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .tap { animation: tapHint 1.6s ease-in-out infinite; }
+  @keyframes tapHint { 50% { transform: translateY(-5px); } }
+}
+:global(html[data-still]) :is(.waves, .pinRing) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .place, .verdict { animation: none; } .pinRing { opacity: 0.6; } }
+
+/* ---------- the page round a map ---------- */
+.game { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+.answers[data-many] { gap: 11px 10px; }
+/* An answer with a line under its name: a country, a distance. Combine with .option. */
+.answer { flex-direction: column; justify-content: center; gap: 2px; min-height: 76px; padding: 10px 14px; text-align: center; font-size: 19px; }
+.answers[data-many] .answer { min-height: 58px; font-size: 17px; }
+.answer[data-state="idle"], .answer[data-state="off"] { animation: answerRise 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+@keyframes answerRise { from { transform: translateY(24px) scale(0.92); opacity: 0; } }
+.answer small { font-family: var(--font-sans); font-size: 13.5px; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
+.answer .fact { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; animation: factIn 380ms cubic-bezier(0.34, 1.6, 0.64, 1) 260ms both; }
+@keyframes factIn { from { transform: scale(0.5); opacity: 0; } }
+.cap { position: absolute; left: 10px; top: 10px; }
+.foot { min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+.foot > button { width: 100%; }
+@media (min-width: 900px) {
+  .answers { gap: 16px; }
+  .answers[data-column] { grid-template-columns: 1fr; }
+  .answer { min-height: 92px; font-size: 23px; }
+  .answers[data-many] .answer { min-height: 66px; font-size: 18px; }
+  .answer small { font-size: 15px; }
+}
+@media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } .answers { gap: 10px; } .answer { min-height: 60px; font-size: 17px; } .answers[data-many] .answer { min-height: 48px; font-size: 15.5px; } .foot { min-height: 50px; } .place { padding: 6px 12px 7px; } .place b { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { .answer[data-state], .answer .fact { animation: none; } }
