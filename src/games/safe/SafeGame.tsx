@@ -72,7 +72,8 @@ export function SafeGame({ seed, onFinish }: GameViewProps) {
       if (!stopped) {
         ms = spinMs(safe.travel[si]!);
         go = () => {
-          sfx.tick(true);
+          // Every stop has its own note. (sfx.tick is the clock running out: it lights the edges of the room red.)
+          sfx.pad(si);
           setStopped(true);
         };
       } else {
@@ -119,7 +120,7 @@ export function SafeGame({ seed, onFinish }: GameViewProps) {
   // Soft clicks while the dial spins on its own.
   useEffect(() => {
     if (phase !== "show" || stopped) return;
-    const id = window.setInterval(() => sfx.tick(), 120);
+    const id = window.setInterval(() => sfx.tap(), 120);
     return () => window.clearInterval(id);
   }, [phase, stopped, si]);
 
@@ -128,7 +129,7 @@ export function SafeGame({ seed, onFinish }: GameViewProps) {
       if (phase !== "input") return;
       // "+" raises the number under the pointer, which turns the dial anticlockwise.
       setRot((r) => Math.round(r / DEG) * DEG - n * DEG);
-      sfx.tick();
+      sfx.tap();
     },
     [phase],
   );
@@ -180,7 +181,7 @@ export function SafeGame({ seed, onFinish }: GameViewProps) {
     if (delta > 180) delta -= 360;
     if (delta < -180) delta += 360;
     const next = d.rot + delta;
-    if (valueOf(next) !== valueOf(d.rot)) sfx.tick();
+    if (valueOf(next) !== valueOf(d.rot)) sfx.tap();
     drag.current = { a, rot: next };
     setRot(next);
   };

@@ -272,7 +272,7 @@ export const sfx = {
     noise({ dur: 0.08, gain: 0.05, from: 300, to: 200 });
     buzz([30, 40, 30]);
   },
-  /** Last seconds of a round timer. `final` is the last one. */
+  /** Last seconds of a round timer, and only that: it lights the edges of the room red. `final` is the last one. */
   tick(final = false) {
     fx("tick", final ? 1 : 0);
     note({ f: final ? 1175 : 880, dur: 0.05, gain: final ? 0.1 : 0.07, type: "square", attack: 0.002 });

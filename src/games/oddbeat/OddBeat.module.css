@@ -22,7 +22,7 @@
 .cap { fill: #d3d5ff; }
 .capLine { fill: none; stroke: var(--hero-b); stroke-width: 2.6; stroke-linecap: round; }
 .platter { fill: var(--room-lo); }
-.strobe { fill: none; stroke: #c9c6ff; stroke-width: 3.4; stroke-dasharray: 2.6 3.82; }
+.strobe { fill: none; stroke: #c9c6ff; stroke-width: 3.4; stroke-dasharray: 8 8.05; }
 /* The buttons go where there is room for them: under the record, or on both sides of it. */
 .beside { display: none; }
 @container (min-aspect-ratio: 37/40) { .below { display: none; } }

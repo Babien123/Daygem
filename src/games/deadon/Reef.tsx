@@ -47,8 +47,8 @@ export function Reef() {
             <circle cx={9} cy={-2} r={2} fill="#fff" />
           </g>
         ))}
-        {BUBBLES.map((o) => (
-          <circle key={o.x} cx={o.x} cy={o.y} r={o.r} className={s.bubble} />
+        {BUBBLES.map((o, i) => (
+          <circle key={o.x} cx={o.x} cy={o.y} r={o.r} className={s.bubble} data-n={i % 3} />
         ))}
       </svg>
     </span>
