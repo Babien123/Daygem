@@ -72,4 +72,15 @@
   .path, .hearts { grid-area: round; justify-self: start; justify-content: flex-start; margin-left: 104px; gap: 9px; width: 150px; }
   .prompt { min-height: 52px; font-size: 27px; }
 }
+/* A big window: a size up, like the board. */
+@media (min-width: 1300px) and (min-height: 860px) {
+  .cell { min-width: 76px; height: 58px; padding: 0 17px; border-radius: 18px; }
+  .label { font-size: 13px; }
+  .value { font-size: 26px; }
+  .of { font-size: 17px; }
+  .path, .hearts { margin-left: 122px; width: 176px; }
+  .gem { flex-basis: 13px; }
+  .timer { height: 14px; }
+  .prompt { min-height: 62px; font-size: 34px; }
+}
 @media (prefers-reduced-motion: reduce) { .bump, .timer[data-urgent], .gem[data-state] { animation: none; } .delta { display: none; } }
