@@ -141,6 +141,7 @@ export function ShiftGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
         <Beside
+          alone
           hint="One thing changes: a colour, a shape, a position, or something new appears."
           result={res && <PointsLine points={res.points} parts={["150 spotted", `${res.speed} speed`, ...(sc.before.length > 5 ? [`${(sc.before.length - 5) * 10} busy`] : [])]} multiplier={1} missText={`The one in gold ${CHANGE_TEXT[sc.change]}`} />}
         />

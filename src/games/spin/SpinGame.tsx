@@ -308,7 +308,7 @@ export function SpinGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
 
-        <div className={`${s.side} ${beside.roomy}`}>
+        <div className={`${s.side} ${beside.large}`}>
           {phase === "turn" ? (
             <div className={s.moves}>
               {board.moves.map((m, i) => (
