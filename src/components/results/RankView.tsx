@@ -1,8 +1,10 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useState } from "react";
-import { effectLine, friendsLine, gapAbove, ordinal, placementText, type FriendMark, type Placement } from "@/platform/rank";
+import { usePhone } from "@/components/mobile/usePhone";
+import { effectLine, foldRows, friendsLine, gapAbove, ordinal, placementText, type FriendMark, type Placement } from "@/platform/rank";
 import { buzz, sfx } from "@/platform/sfx";
+import { CIcon } from "@/components/console/icons";
 import { CrowdCurve } from "./CrowdCurve";
 import { NeighbourRows } from "./NeighbourRows";
 import { RollingRank } from "./RollingRank";
@@ -75,6 +77,10 @@ export function RankView({
     }
   }, [skip]);
 
+  // Phones start with the rows closest to you; the rest are one tap away, and stay open across the period tabs.
+  const phone = usePhone();
+  const [allRows, setAllRows] = useState(false);
+
   if (!placement) {
     return (
       <section className={s.rank} data-state={waiting ? "waiting" : "none"} aria-live="polite" data-testid="rank-view">
@@ -102,6 +108,10 @@ export function RankView({
   const effect = today && !note ? effectLine(today) : null;
   const showCurve = variant === "crowd" && text.crowd && !!today?.dist;
   const showRows = near.length > 0;
+  const folded = phone ? foldRows(near) : near;
+  // The leader's row stays on top of a folded board, so it isn't one of the hidden ones.
+  const lead = today?.leader?.rank;
+  const hidden = near.filter((r) => !folded.includes(r) && r.rank !== lead).length;
   const rolls = text.rank !== null && text.from !== null;
   const settled = landed || !rolls;
   const shimmer = settled && (text.tier === "gold" || text.tier === "top" || best);
@@ -148,7 +158,13 @@ export function RankView({
           <b>{gap.points.toLocaleString("en-US")} {gap.points === 1 ? "point" : "points"}</b> to pass {near.find((r) => r.rank === gap.rank && !r.you)?.name ?? ordinal(gap.rank)}
         </p>
       )}
-      {showRows && <NeighbourRows key={today!.range} rows={near} leader={today!.leader} />}
+      {showRows && <NeighbourRows key={today!.range} rows={allRows ? near : folded} leader={today!.leader} />}
+      {hidden > 0 && (
+        <button type="button" className={s.moreRows} aria-expanded={allRows} onClick={() => setAllRows((v) => !v)} data-testid="more-rows">
+          {allRows ? "Show fewer" : `Show ${hidden} more players`}
+          <CIcon name="chev" size={16} />
+        </button>
+      )}
       {today && after}
       {showCurve && <CrowdCurve dist={today!.dist!} score={mine} rank={today!.rank} median={today!.median} best={today!.best} friends={friends} />}
       <Friends friends={friends} score={score} />
