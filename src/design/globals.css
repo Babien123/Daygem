@@ -11,6 +11,7 @@ html {
      then still let you slide or zoom out to whatever sticks out. With both, body really cuts it off. */
   overflow-x: clip;
   color-scheme: dark;
+  color-scheme: only dark; /* "only" stops browsers that force pages dark from darkening this one again */
   -webkit-text-size-adjust: 100%;
   background: var(--page);
 }
@@ -34,6 +35,7 @@ body {
 @media (prefers-color-scheme: dark) {
   html {
     color-scheme: dark;
+    color-scheme: only dark; /* "only" stops browsers that force pages dark from darkening this one again */
     background: var(--page);
   }
 }
