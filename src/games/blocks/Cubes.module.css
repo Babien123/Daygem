@@ -1,0 +1,24 @@
+/* Lit from the upper left: a bright top, the left side in the hue itself, the right side deep. */
+.t1 { stop-color: color-mix(in srgb, rgb(var(--c-t)) 52%, #fff); }
+.t2 { stop-color: color-mix(in srgb, rgb(var(--c-t)) 45%, var(--c-a)); }
+.l1 { stop-color: var(--c-a); }
+.l2 { stop-color: color-mix(in srgb, var(--c-a) 48%, var(--c-b)); }
+.r1 { stop-color: color-mix(in srgb, var(--c-b) 88%, var(--c-a)); }
+.r2 { stop-color: color-mix(in srgb, var(--c-b) 62%, var(--c-lo)); }
+.t1, .t2, .l1, .l2, .r1, .r2 { transition: stop-color 260ms; }
+/* A dark seam round each cube and a lit edge where its faces meet. */
+.seam { fill: var(--c-lo); stroke: var(--c-lo); stroke-width: 0.9; stroke-linejoin: round; transition: fill 260ms, stroke 260ms; }
+.edge { fill: color-mix(in srgb, rgb(var(--c-t)) 70%, var(--c-a)); stroke: color-mix(in srgb, rgb(var(--c-t)) 70%, var(--c-a)); stroke-width: 2.8; stroke-linejoin: round; transition: fill 260ms, stroke 260ms; }
+.shine { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+
+/* The subject's hue as the hue of a piece. */
+.hero { --c-hi: var(--hero-hi); --c: var(--hero); --c-lo: var(--hero-lo); --c-t: var(--hero-tint); --c-a: var(--hero-a); --c-b: var(--hero-b); }
+.good { --c-lo: var(--good-lo); --c-t: var(--good-t); --c-a: var(--good-a); --c-b: var(--good-b); }
+.bad { --c-lo: var(--bad-lo); --c-t: var(--bad-t); --c-a: var(--bad-a); --c-b: var(--bad-b); }
+
+.under { fill: var(--room-lo); opacity: 0.4; }
+.plate { fill: color-mix(in srgb, var(--room) 62%, var(--room-lo)); stroke: rgb(var(--room-tint)); stroke-width: 1.4; stroke-opacity: 0.8; }
+.plateL { fill: color-mix(in srgb, var(--room) 72%, var(--room-lo)); stroke: rgba(var(--room-tint), 0.45); stroke-width: 1; }
+.plateR { fill: var(--room-lo); stroke: rgba(var(--room-tint), 0.3); stroke-width: 1; }
+.squares polygon { fill: rgba(var(--room-tint), 0.2); }
+.cast { fill: var(--room-lo); opacity: 0.7; }

@@ -1,10 +1,11 @@
 "use client";
 
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { A, Cube, CubePaint, cubesOf as inOrder, P } from "@/games/blocks/Cubes";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
-import { PointsLine } from "@/games/kit/PointsLine";
-import { iso, pts } from "@/games/kit/spatial-iso";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
+import { type Pt, pts } from "@/games/kit/spatial-iso";
 import { useQuizRounds } from "@/games/kit/spatial-quiz";
 import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
@@ -12,60 +13,97 @@ import type { GameViewProps } from "@/platform/types";
 import { type Answer, createRounds, cubesOf, frontOf, type Round, ROUNDS, same, scoreRound, sideOf } from "./logic";
 import s from "./Cast.module.css";
 
-const A = 20;
+/** Between the floor and the walls, so a shadow never touches its cube. */
 const GAP = 0.35;
 
-/** The stack in isometric view, with the two walls and the shadows it throws on them. */
-function Scene({ r, h }: { r: Round; h: number[][] }) {
+/** One square of a shadow: still to come, there and right (`hit`, or `done` when its whole line is), or too much. */
+const mark = (z: number, want: number, have: number) => (z < want ? (z < have ? (want === have ? "done" : "hit") : "need") : z < have ? "over" : undefined);
+
+/** The corner of a room: the stack on the floor, two lamps in front of it, and the shadows it throws on the two walls. */
+function Scene({ r, h, onAdd }: { r: Round; h: number[][]; onAdd?: (x: number, y: number) => void }) {
   const n = r.n;
   const H = r.maxH;
   const front = frontOf(h);
   const side = sideOf(h);
-  const P = (x: number, y: number, z: number) => iso(x, y, z, A);
-  const corners = [P(-GAP, -GAP, H + 0.4), P(n, -GAP, H + 0.4), P(-GAP, n, H + 0.4), P(n, n, 0), P(n, -GAP, 0), P(-GAP, n, 0)];
-  const x0 = Math.min(...corners.map((c) => c[0])) - 8;
-  const x1 = Math.max(...corners.map((c) => c[0])) + 8;
-  const y0 = Math.min(...corners.map((c) => c[1])) - 8;
-  const y1 = Math.max(...corners.map((c) => c[1])) + 8;
-  const cubes: [number, number, number][] = [];
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (let z = 0; z < h[y]![x]!; z++) cubes.push([x, y, z]);
-  cubes.sort((a, b) => a[0] + a[1] - (b[0] + b[1]) || a[2] - b[2]);
+  const steps = Array.from({ length: n }, (_, i) => i);
+  const up = Array.from({ length: H }, (_, z) => z);
+  // Both walls as "along, up" so they are drawn by the same code: the north wall runs along x, the west one along y.
+  const walls = [
+    { at: (u: number, z: number): Pt => P(u, -GAP, z), want: r.front, have: front, cls: s.wallN },
+    { at: (u: number, z: number): Pt => P(-GAP, u, z), want: r.side, have: side, cls: s.wallW },
+  ];
+  const lamps = [
+    { at: P(n / 2, n + 1.25, 0), c1: P(0, n, 0), c2: P(n, n, 0) },
+    { at: P(n + 1.25, n / 2, 0), c1: P(n, 0, 0), c2: P(n, n, 0) },
+  ];
+  const [x0, y0] = [-(n + 0.5) * A - 8, -(H + 0.55) * A - 10];
+  const [w, tall] = [2 * -x0, (n + 0.62) * A + 20 - y0];
   return (
-    <svg viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} className={s.scene} role="img" aria-label={`A stack of ${cubesOf(h)} cubes`}>
-      {/* North wall (front shadow) and west wall (side shadow). */}
-      <polygon className={s.wall} points={pts(P(0, -GAP, 0), P(n, -GAP, 0), P(n, -GAP, H), P(0, -GAP, H))} />
-      <polygon className={s.wall} data-side points={pts(P(-GAP, 0, 0), P(-GAP, n, 0), P(-GAP, n, H), P(-GAP, 0, H))} />
-      {r.front.map((v, x) => (
-        <polygon key={`tf${x}`} className={s.wallTarget} points={pts(P(x, -GAP, 0), P(x + 1, -GAP, 0), P(x + 1, -GAP, v), P(x, -GAP, v))} />
-      ))}
-      {r.side.map((v, y) => (
-        <polygon key={`ts${y}`} className={s.wallTarget} points={pts(P(-GAP, y, 0), P(-GAP, y + 1, 0), P(-GAP, y + 1, v), P(-GAP, y, v))} />
-      ))}
-      {front.map((v, x) =>
-        v ? <polygon key={`f${x}`} className={s.shadow} data-off={v !== r.front[x] || undefined} points={pts(P(x, -GAP, 0), P(x + 1, -GAP, 0), P(x + 1, -GAP, v), P(x, -GAP, v))} /> : null,
-      )}
-      {side.map((v, y) =>
-        v ? <polygon key={`s${y}`} className={s.shadow} data-off={v !== r.side[y] || undefined} points={pts(P(-GAP, y, 0), P(-GAP, y + 1, 0), P(-GAP, y + 1, v), P(-GAP, y, v))} /> : null,
-      )}
-      {/* Floor. */}
-      {Array.from({ length: n * n }, (_, i) => {
-        const x = i % n;
-        const y = Math.floor(i / n);
-        return <polygon key={`fl${i}`} className={s.floor} points={pts(P(x, y, 0), P(x + 1, y, 0), P(x + 1, y + 1, 0), P(x, y + 1, 0))} />;
-      })}
-      {cubes.map(([x, y, z]) => (
-        <g key={`${x},${y},${z}`} className={s.cube}>
-          <polygon className={s.top} points={pts(P(x, y, z + 1), P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1))} />
-          <polygon className={s.left} points={pts(P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1))} />
-          <polygon className={s.right} points={pts(P(x + 1, y, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x + 1, y, z + 1))} />
+    <svg viewBox={`${x0} ${y0} ${w} ${tall}`} className={s.scene} role="img" aria-label={`A stack of ${cubesOf(h)} cubes`}>
+      <CubePaint id="cst" className={s.lilac} />
+      <defs>
+        <radialGradient id="cst-glow">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="0.3" className={s.glowA} />
+          <stop offset="1" className={s.glowB} />
+        </radialGradient>
+        {lamps.map((l, i) => (
+          <linearGradient key={i} id={`cst-b${i}`} gradientUnits="userSpaceOnUse" x1={l.at[0]} y1={l.at[1]} x2={(l.c1[0] + l.c2[0]) / 2} y2={(l.c1[1] + l.c2[1]) / 2}>
+            <stop offset="0" className={s.beamA} />
+            <stop offset="1" className={s.beamB} />
+          </linearGradient>
+        ))}
+      </defs>
+      {walls.map(({ at, want, have, cls }, i) => (
+        <g key={i} className={`${s.wall} ${cls}`} data-done={same(want, have) || undefined}>
+          <polygon points={pts(at(-0.12, -0.35), at(n + 0.12, -0.35), at(n + 0.12, H + 0.18), at(-0.12, H + 0.18))} className={s.slab} />
+          <polyline points={pts(at(n + 0.12, -0.35), at(n + 0.12, H + 0.18), at(-0.12, H + 0.18))} className={s.slabTop} />
+          {steps.map((u) =>
+            up.map((z) => (
+              <polygon key={`${u}-${z}`} className={s.square} data-s={mark(z, want[u]!, have[u]!)} points={pts(at(u + 0.06, z + 0.06), at(u + 0.94, z + 0.06), at(u + 0.94, z + 0.94), at(u + 0.06, z + 0.94))} />
+            )),
+          )}
         </g>
       ))}
-      {/* Lamps: one shining from the front, one from the right. */}
-      <g className={s.lamp}>
-        <circle cx={P(n / 2, n + 1.1, 0.3)[0]} cy={P(n / 2, n + 1.1, 0.3)[1]} r={4} />
-        <circle cx={P(n + 1.1, n / 2, 0.3)[0]} cy={P(n + 1.1, n / 2, 0.3)[1]} r={4} />
+      <polygon points={pts(P(-GAP, n + 0.12, -0.2), P(n + 0.12, n + 0.12, -0.2), P(n + 0.12, -GAP, -0.2), P(n + 0.12, -GAP, 0), P(-GAP, -GAP, 0), P(-GAP, n + 0.12, 0))} className={s.floorEdge} />
+      <polygon points={pts(P(-GAP, -GAP, 0), P(n + 0.12, -GAP, 0), P(n + 0.12, n + 0.12, 0), P(-GAP, n + 0.12, 0))} className={s.floor} />
+      {steps.map((y) =>
+        steps.map((x) => (
+          <polygon key={`${x}-${y}`} className={s.spot} data-on={onAdd ? true : undefined} onClick={() => onAdd?.(x, y)} points={pts(P(x + 0.05, y + 0.05, 0), P(x + 0.95, y + 0.05, 0), P(x + 0.95, y + 0.95, 0), P(x + 0.05, y + 0.95, 0))} />
+        )),
+      )}
+      {lamps.map((l, i) => (
+        <g key={i}>
+          <polygon points={pts(l.at, l.c1, l.c2)} fill={`url(#cst-b${i})`} />
+          <g transform={`translate(${l.at[0].toFixed(1)} ${l.at[1].toFixed(1)})`} className={s.lamp}>
+            <circle r="15" fill="url(#cst-glow)" className={s.halo} style={{ animationDelay: `${i * -900}ms` }} />
+            <circle r="5.4" />
+          </g>
+        </g>
+      ))}
+      <g className={s.lilac}>
+        {inOrder(h).map(([x, y, z]) => (
+          <g key={`${x}-${y}-${z}`} data-on={onAdd ? true : undefined} className={s.cube} onClick={() => onAdd?.(x, y)}>
+            <Cube x={x} y={y} z={z} id="cst" className={s.drop} />
+          </g>
+        ))}
       </g>
     </svg>
+  );
+}
+
+/** A shadow laid beside the building plan, one line of squares for each row or column of it. */
+function Strip({ want, have, max, label, className }: { want: number[]; have: number[]; max: number; label: string; className?: string }) {
+  return (
+    <div className={className} aria-label={`${label}: ${want.join(", ")}`}>
+      {want.map((v, i) => (
+        <div key={i}>
+          {Array.from({ length: max }, (_, z) => (
+            <span key={z} className={s.sq} data-s={mark(z, v, have[i]!)} />
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -121,7 +159,8 @@ export function CastGame({ seed, difficulty = "normal", onFinish }: GameViewProp
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, matched, submit, quiz]);
 
-  const status = matched ? (cubes === r.par ? "Both shadows match, at par." : `Both shadows match. ${cubes} cubes: can you use fewer?`) : "Build until both shadows match.";
+  const status = matched ? (cubes === r.par ? "Both shadows match, at par." : `Both match. ${cubes} cubes: can you use fewer?`) : "Tap a square to build on it.";
+  const short = phase === "reveal" && !!a && !a.correct;
 
   return (
     <div className={s.game} data-testid="cast" data-phase={phase} data-round={index} data-n={r.n} data-max={r.maxH} data-example={JSON.stringify(r.example)} data-matched={matched || undefined}>
@@ -131,61 +170,47 @@ export function CastGame({ seed, difficulty = "normal", onFinish }: GameViewProp
         label="Stack"
         prompt={
           phase === "ask" ? (
-            <>
-              Cast both shadows · <span className={s.par}>par {r.par}</span>
-            </>
+            "Cast both shadows"
           ) : a?.matched ? (
             <PointsLine points={a.points} parts={["100 match", `${a.thrift} thrift`, `${a.speed} speed`]} multiplier={a.multiplier} />
           ) : (
-            <PointsLine points={0} parts={[]} multiplier={1} missText="Time's up" />
+            <Miss>Time&apos;s up</Miss>
           )
         }
         score={quiz.score}
         timer={phase === "ask" ? { key: `t${index}`, ms: r.ms } : null}
       />
 
-      <div className={s.play}>
+      <div className={`${k.duo} ${s.duo}`}>
         <div className={`${k.stage} ${s.stage}`} data-tone={a ? (a.correct ? "right" : a.matched ? "ok" : "wrong") : "idle"}>
-          <Scene r={r} h={phase === "reveal" && a && !a.correct ? r.example : h} />
-          {phase === "reveal" && a && !a.correct && <span className={s.tag}>A stack at par ({r.par})</span>}
+          <Scene key={index} r={r} h={short ? r.example : h} onAdd={phase === "ask" ? (x, y) => bump(x, y, 1) : undefined} />
+          <span className={s.count} data-tone={matched ? (cubes === r.par ? "good" : "near") : undefined}>
+            {short ? (
+              <>A stack at par</>
+            ) : (
+              <>
+                <b>{cubes}</b> {cubes === 1 ? "cube" : "cubes"}
+              </>
+            )}
+          </span>
+          <span className={s.count} data-par>
+            par <b>{r.par}</b>
+          </span>
           <Bursts bursts={bursts} />
         </div>
 
-        <div className={s.side}>
+        <div>
           <div className={s.plan} style={{ "--n": r.n, "--h": r.maxH } as CSSProperties} key={`p${index}`}>
-            <span className={s.corner} aria-hidden>
-              <span>front shadow ↑</span>
-              <span>← side shadow</span>
-            </span>
-            <div className={s.frontStrip} aria-label={`Front shadow: ${r.front.join(", ")}`}>
-              {r.front.map((v, x) => (
-                <div key={x} className={s.col}>
-                  {Array.from({ length: r.maxH }, (_, z) => {
-                    const want = z < v;
-                    const have = z < front[x]!;
-                    return <span key={z} className={s.sq} data-s={want && have ? "hit" : want ? "need" : have ? "over" : undefined} />;
-                  })}
-                </div>
-              ))}
-            </div>
-            <div className={s.sideStrip} aria-label={`Side shadow: ${r.side.join(", ")}`}>
-              {r.side.map((v, y) => (
-                <div key={y} className={s.row}>
-                  {Array.from({ length: r.maxH }, (_, z) => {
-                    const want = z < v;
-                    const have = z < side[y]!;
-                    return <span key={z} className={s.sq} data-s={want && have ? "hit" : want ? "need" : have ? "over" : undefined} />;
-                  })}
-                </div>
-              ))}
-            </div>
+            <Strip want={r.front} have={front} max={r.maxH} label="Front shadow" className={s.frontStrip} />
+            <Strip want={r.side} have={side} max={r.maxH} label="Side shadow" className={s.sideStrip} />
             <div className={s.grid} data-testid="cast-grid">
               {h.map((row, y) =>
                 row.map((v, x) => (
                   <button
                     key={`${x},${y}`}
                     type="button"
-                    className={s.cell}
+                    className={`${v > 0 ? k.tile : k.slot} ${s.cell}`}
+                    style={{ "--v": v } as CSSProperties}
                     data-testid="cast-cell"
                     data-x={x}
                     data-y={y}
@@ -198,47 +223,36 @@ export function CastGame({ seed, difficulty = "normal", onFinish }: GameViewProp
                     }}
                     aria-label={`Tower at column ${x + 1}, row ${y + 1}: ${v} high`}
                   >
-                    {v > 0 && <span className={s.height}>{v}</span>}
-                    {phase === "reveal" && a && !a.correct && r.example[y]![x]! > 0 && <span className={s.hintNum}>{r.example[y]![x]}</span>}
+                    {v > 0 && <span key={v}>{v}</span>}
+                    {short && r.example[y]![x]! > 0 && <span className={s.hintNum}>{r.example[y]![x]}</span>}
                   </button>
                 )),
               )}
             </div>
-            <span className={s.lampTag} data-pos="front" aria-hidden>
-              ☀
-            </span>
-            <span className={s.lampTag} data-pos="side" aria-hidden>
-              ☀
-            </span>
           </div>
-        </div>
-      </div>
-
-      <div className={s.footer}>
-        <span className={s.hint}>
-          {phase === "ask" ? (
-            <>
-              <b className="num">{cubes}</b> cubes · {status}
-            </>
-          ) : a?.matched ? (
-            a.correct ? (
-              `At par: ${a.cubes} cubes. A tower can serve both shadows at once.`
+          <p className={`${k.hint} ${s.status}`}>
+            {phase === "ask" ? (
+              status
+            ) : a?.matched ? (
+              a.correct ? (
+                "At par. A tower can serve both shadows at once."
+              ) : (
+                `${a.cubes} cubes against par ${r.par}. Green numbers: a stack at par.`
+              )
             ) : (
-              `${a.cubes} cubes against par ${r.par}. Small numbers show a stack at par.`
-            )
+              "The shadows didn't match. Green numbers: a stack at par."
+            )}
+          </p>
+          {phase === "ask" ? (
+            <button type="button" className={k.next} onClick={() => submit(false)} disabled={!matched} data-testid="cast-done">
+              Done
+            </button>
           ) : (
-            "The shadows didn't match. Small numbers show a stack at par."
+            <button type="button" className={k.next} onClick={quiz.next} ref={focusNoScroll} data-testid="next">
+              {index + 1 < ROUNDS ? "Next stack" : "See results"} →
+            </button>
           )}
-        </span>
-        {phase === "ask" ? (
-          <button type="button" className={s.primary} onClick={() => submit(false)} disabled={!matched} data-testid="cast-done">
-            Done
-          </button>
-        ) : (
-          <button type="button" className={k.next} onClick={quiz.next} ref={focusNoScroll} data-testid="next">
-            {index + 1 < ROUNDS ? "Next stack" : "See results"} →
-          </button>
-        )}
+        </div>
       </div>
     </div>
   );
