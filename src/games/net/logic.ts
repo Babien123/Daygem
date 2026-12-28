@@ -166,6 +166,12 @@ export function canShow(cube: Cube, shown: readonly Shown[]): boolean {
   return ROTATIONS.some((d) => view(cube, d).every((f, i) => sameFace(f, shown[i]!)));
 }
 
+/** How the cube this net folds into has to stand to show these three faces. */
+export function pose(net: Net, shown: readonly Shown[]): Rot {
+  const cube = fold(net);
+  return ROTATIONS.find((d) => view(cube, d).every((f, i) => sameFace(f, shown[i]!))) ?? IDENTITY;
+}
+
 export interface Round {
   index: number;
   letters: boolean;
