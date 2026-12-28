@@ -188,6 +188,14 @@ export function skyOf(gameId: string, category: CategoryId): string {
   return `#${[1, 3, 5].map((i) => Math.round(at(a, i) * 0.65 + at(hi, i) * 0.35).toString(16).padStart(2, "0")).join("")}`;
 }
 
+/** What is yours on the results: the subject's hue, except that gold and amber turn brown under white text. Those burn orange, or violet in a warm room. */
+export function yoursPaint(gameId: string, category: CategoryId): CSSProperties {
+  const [room, subject] = huesOf(gameId, category);
+  const warm = ["ruby", "ember", "orange", "amber", "gold", "pink"].includes(room);
+  const c = HUES[subject === "gold" || subject === "amber" ? (warm ? "violet" : "orange") : subject];
+  return { "--yours-hi": c.hi, "--yours": c.mid, "--yours-lo": c.lo, "--yours-tint": c.tint } as CSSProperties;
+}
+
 /** The colours as CSS variables, for the element a game is played in (PlayShell). */
 export function playPaint(gameId: string, category: CategoryId): CSSProperties {
   const [room, subject] = huesOf(gameId, category);

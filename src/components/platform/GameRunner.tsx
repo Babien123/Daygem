@@ -264,7 +264,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
 
   // The game's own light behind its start screen and its result. While you play, PlayShell brings its own.
   useAmbient(game.id);
-  useBright(phase.name !== "results");
+  useBright(true);
 
   // Phones: the site's own top bar steps aside while a game is being played, so the board gets the
   // whole screen (the game's bar has the way out and the sound button).
