@@ -8,17 +8,17 @@ import s from "./beside.module.css";
 
 /**
  * What lies beside an observation board, or under it on a phone: anything the game wants to show (what to look for),
- * then a line of help that gives way to what the round gave, and the streak. Its height stays the same all the time,
+ * then a line of help that gives way to what the round gave, and the streak if the game has one. Its height stays the same all the time,
  * so the board never changes size.
  */
-export function Beside({ children, hint, result, streak }: { children?: ReactNode; hint: ReactNode; result?: ReactNode; streak: number }) {
+export function Beside({ children, hint, result, streak }: { children?: ReactNode; hint: ReactNode; result?: ReactNode; streak?: number }) {
   return (
     <div className={s.side}>
       {children}
       <div className={s.line} aria-live="polite">
         {result || <p className={`${k.hint} ${s.hint}`}>{hint}</p>}
       </div>
-      <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
+      {streak !== undefined && <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />}
     </div>
   );
 }
