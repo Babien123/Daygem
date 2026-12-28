@@ -10,6 +10,7 @@ import { sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { createRounds, type Guess, ROUNDS, scoreGuess, verdict } from "./logic";
+import { Sunset } from "./Sunset";
 import s from "./Angle.module.css";
 
 const R = 44;
@@ -115,7 +116,8 @@ export function AngleGame({ seed, onFinish }: GameViewProps) {
         score={sumPoints(results)}
       />
       <div className={ui.split}>
-        <div className={`${k.stage} ${ui.board}`} data-tier={res ? tierOf(res.off <= 2 ? "perfect" : tone) : undefined} data-testid="angle-stage" data-answer={r.deg}>
+        <div className={`${k.stage} ${ui.board} ${s.sky}`} data-tier={res ? tierOf(res.off <= 2 ? "perfect" : tone) : undefined} data-testid="angle-stage" data-answer={r.deg}>
+          <Sunset />
           <svg viewBox="-2 -2 104 104" className={ui.svg} key={index} aria-hidden>
             <Shades id={id} hues={["ivory", "gold", "ruby", "green"]} />
             <defs>
