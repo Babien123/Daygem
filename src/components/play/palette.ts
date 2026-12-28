@@ -145,22 +145,22 @@ const edge = (...stops: string[]) => `radial-gradient(75% 72% at 50% 50%, ${stop
 /**
  * The light a room answers with: right, almost, won and wrong. Light straight across the colour wheel from the room
  * turns grey or brown on its way out (gold over green is olive, gold over blue is grey, red over green is brown), so
- * there it goes by way of the hues between.
+ * there it goes by way of the hues between. All of it stays under the brightness that forced-dark phones turn black.
  */
-const WARM_WIN = glow("#ffd05a", "rgba(255, 150, 60, 0.7) 34%", "rgba(255, 92, 160, 0.4) 60%");
+const WARM_WIN = glow("#ffcb50", "rgba(255, 150, 60, 0.7) 34%", "rgba(255, 92, 160, 0.4) 60%");
 const COOL_WIN = glow("#ffa6dc", "rgba(255, 110, 200, 0.75) 32%", "rgba(150, 120, 255, 0.55) 60%");
-const COOL_NEAR = glow("#ffcdb0", "rgba(255, 138, 190, 0.62) 34%", "rgba(165, 128, 255, 0.4) 62%");
+const COOL_NEAR = glow("#ffbd9a", "rgba(255, 138, 190, 0.62) 34%", "rgba(165, 128, 255, 0.4) 62%");
 const RED_EDGE = edge("transparent 42%", "rgba(255, 40, 70, 0.55) 82%", "#ff2f52 110%");
 const MOODS = {
   green: {
     good: plain("52, 227, 154"),
-    near: glow("#ffe27a", "rgba(226, 236, 84, 0.62) 34%", "rgba(120, 230, 120, 0.4) 62%"),
-    win: glow("#ffe27a", "rgba(214, 240, 80, 0.75) 30%", "rgba(80, 236, 160, 0.5) 58%"),
-    miss: edge("transparent 46%", "rgba(255, 220, 70, 0.55) 66%", "rgba(255, 128, 46, 0.88) 84%", "#ff2f52 108%"),
+    near: glow("#f6cd52", "rgba(206, 226, 80, 0.62) 34%", "rgba(120, 230, 120, 0.4) 62%"),
+    win: glow("#f6cd52", "rgba(196, 232, 78, 0.75) 30%", "rgba(80, 236, 160, 0.5) 58%"),
+    miss: edge("transparent 46%", "rgba(255, 202, 60, 0.55) 66%", "rgba(255, 128, 46, 0.88) 84%", "#ff2f52 108%"),
   },
   blue: { good: plain("52, 227, 154"), near: COOL_NEAR, win: COOL_WIN, miss: edge("transparent 44%", "rgba(170, 96, 255, 0.5) 66%", "rgba(255, 60, 146, 0.85) 86%", "#ff2f52 108%") },
   violet: { good: plain("88, 230, 242"), near: COOL_NEAR, win: COOL_WIN, miss: RED_EDGE },
-  pink: { good: glow("#ffd36a", "rgba(255, 150, 104, 0.66) 36%", "rgba(255, 110, 186, 0.4) 62%"), near: glow("#ffbd66", "rgba(255, 134, 92, 0.6) 36%", "rgba(255, 100, 164, 0.36) 62%"), win: WARM_WIN, miss: RED_EDGE },
+  pink: { good: glow("#ffc85c", "rgba(255, 150, 104, 0.66) 36%", "rgba(255, 110, 186, 0.4) 62%"), near: glow("#ffbd66", "rgba(255, 134, 92, 0.6) 36%", "rgba(255, 100, 164, 0.36) 62%"), win: WARM_WIN, miss: RED_EDGE },
   warm: { good: plain("255, 203, 74"), near: plain("255, 181, 46"), win: WARM_WIN, miss: RED_EDGE },
 } as const;
 const MOOD: Record<HueId, keyof typeof MOODS> = {

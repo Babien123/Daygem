@@ -10,6 +10,7 @@ import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { BIN_TOP, BIN_X, binOf, createGems, distAt, type Drop, FORK_A, FORK_B, type Gem, GEMS, H, lengthOf, needA, needB, placeOf, type Route, scoreDrop, SEGS, type Way, W } from "./logic";
 import s from "./Junction.module.css";
+import { Hall, Wheels } from "./Works";
 
 /** What a gem and its cup are made of: light, body, shade. */
 const PAINT = [
@@ -39,12 +40,14 @@ function Shape({ c }: { c: number }) {
   if (c === 0)
     return (
       <>
+        <circle r="8.8" fill={PAINT[0].hi} />
         <circle r="8.8" fill="url(#junction-ball)" stroke={PAINT[0].hi} strokeWidth="1.1" />
         <ellipse cx="-3" cy="-3.8" rx="2.9" ry="1.9" fill="#fff" opacity="0.92" transform="rotate(-34 -3 -3.8)" />
       </>
     );
   return (
     <>
+      <path d={OUTLINE[c]!} fill={PAINT[c]!.hi} />
       <path d={OUTLINE[c]!} fill={`url(#junction-g${c})`} />
       <path d={c === 1 ? "M0,-10.4 L-9.6,0 L0,0Z" : "M0,-10 L0,2.4 L-10.2,7.4Z"} fill="#fff" opacity="0.42" />
       <path d={c === 1 ? "M0,0 L9.6,0 L0,10.4Z" : "M0,2.4 L10.2,7.4 L-10.2,7.4Z"} fill={PAINT[c]!.lo} opacity="0.62" />
@@ -201,19 +204,22 @@ export function JunctionGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={s.game} ref={rootRef} data-testid="junction">
       <GameHud round={Math.min(GEMS, results.length + 1)} rounds={GEMS} label="Gem" prompt={st > 1 ? <ComboChip streak={st} multiplier={comboMultiplier(st)} /> : "Every gem to its own cup"} score={sumPoints(results)} />
-      <div className={s.play}>
+      <div className={`${k.stage} ${s.play}`}>
+        <Hall />
         <div className={s.room}>
           <div className={`${k.stage} ${s.board}`} ref={boardRef} data-testid="junction-board" data-switch-a={sw.a} data-switch-b={sw.b} data-over={over || undefined}>
+            <Wheels />
             <svg className={s.pipes} viewBox={`0 0 ${W} ${H}`} aria-hidden>
+              {/* The lightest shade lies flat under these: a light stop turns black on phones that force dark pages. */}
               <defs>
                 <radialGradient id="junction-ball" cx="34%" cy="28%" r="80%">
-                  <stop offset="0" stopColor={PAINT[0].hi} />
+                  <stop offset="0" stopColor={PAINT[0].mid} stopOpacity="0" />
                   <stop offset="0.42" stopColor={PAINT[0].mid} />
                   <stop offset="1" stopColor={PAINT[0].lo} />
                 </radialGradient>
                 {PAINT.map((c, i) => (
                   <linearGradient key={i} id={`junction-g${i}`} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor={c.hi} />
+                    <stop offset="0" stopColor={c.mid} stopOpacity="0" />
                     <stop offset="0.45" stopColor={c.mid} />
                     <stop offset="1" stopColor={c.lo} />
                   </linearGradient>
@@ -225,13 +231,9 @@ export function JunctionGame({ seed, onFinish }: GameViewProps) {
                   </linearGradient>
                 ))}
                 <linearGradient id="junction-knob" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#fbf7ff" />
+                  <stop offset="0" stopColor="#c9b4ff" stopOpacity="0" />
                   <stop offset="0.45" stopColor="#c9b4ff" />
                   <stop offset="1" stopColor="#8a63f5" />
-                </linearGradient>
-                <linearGradient id="junction-lever" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#fff" />
-                  <stop offset="1" stopColor="#ffd45e" />
                 </linearGradient>
               </defs>
               {BIN_X.map((x, i) => (
@@ -300,6 +302,7 @@ export function JunctionGame({ seed, onFinish }: GameViewProps) {
                 >
                   <svg viewBox="-12 -12 24 24" aria-hidden>
                     <circle cy="1.6" r="10.2" className={s.shade} />
+                    <circle r="10" fill="#fbf7ff" />
                     <circle r="10" fill="url(#junction-knob)" />
                     <circle r="9.6" fill="none" stroke="#fff" strokeWidth="0.8" />
                     <circle r="6.9" className={s.dial} />

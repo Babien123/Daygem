@@ -1,14 +1,13 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; text-align: center; }
 /* Phones: the pipes over two pads for the thumbs. Wide screens: a pad on either side. */
-.play { flex: 1 1 0; min-height: 0; display: grid; grid-template: minmax(280px, 1fr) clamp(62px, 13dvh, 118px) / 1fr 1fr; gap: 16px 14px; padding-bottom: 5px; }
+.play { flex: 1 1 0; min-height: 0; display: grid; grid-template: minmax(280px, 1fr) clamp(62px, 13dvh, 118px) / 1fr 1fr; gap: 16px 14px; padding: 10px 10px 15px; background: linear-gradient(180deg, #7a3fe8, #9a55f4 55%, #b35cf0); }
+.play::before { display: none; }
+/* See Works.tsx. */
+.hall { position: absolute; z-index: -1; top: 0; left: 50%; height: 100%; aspect-ratio: 1; transform: translateX(-50%); overflow: visible; pointer-events: none; }
+.wheels { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .room { grid-column: 1 / -1; container-type: size; display: grid; place-items: center; }
 .board { width: min(100cqw, 83.33cqh); aspect-ratio: 100 / 120; container-type: size; user-select: none; -webkit-user-select: none; }
-/* a lattice behind the pipes, as on the cover */
-.board::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.55;
-  background: repeating-linear-gradient(68deg, rgba(var(--room-tint), 0.3) 0 1px, transparent 1px 11cqw), repeating-linear-gradient(-68deg, rgba(var(--room-tint), 0.3) 0 1px, transparent 1px 11cqw);
-  mask-image: linear-gradient(#000, transparent 80%);
-}
+.board::before { display: none; }
 .pipes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .pipes path { stroke-linejoin: round; }
 .front { z-index: 5; }
@@ -51,11 +50,10 @@
 .switch svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .dial { fill: #4420ae; }
 .lever { transition: transform 170ms cubic-bezier(0.34, 1.9, 0.6, 1); }
-.arm { fill: none; stroke: url(#junction-lever); stroke-width: 3.4; stroke-linecap: round; }
+.arm { fill: none; stroke: #fff1c2; stroke-width: 3.4; stroke-linecap: round; }
 .arm[data-edge] { stroke: #34127e; stroke-width: 5.4; }
-.tip { fill: url(#junction-lever); stroke: url(#junction-lever); stroke-width: 1; stroke-linejoin: round; }
+.tip { fill: #ffdf85; stroke: #ffdf85; stroke-width: 1; stroke-linejoin: round; }
 .tip[data-edge] { fill: #34127e; stroke: #34127e; stroke-width: 1.8; }
-.arm:not([data-edge]) { stroke: #fff1c2; }
 .key { position: absolute; right: -9px; top: -7px; --opt-t: var(--room-tint); }
 
 /* Without the keyboard letter a pad is only its arrow and its name. */
@@ -64,8 +62,10 @@
 .padArrow g { transition: transform 200ms cubic-bezier(0.34, 1.9, 0.6, 1); }
 .padArrow path { fill: #fff; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; }
 .padText { display: inline-flex; align-items: center; gap: 10px; --opt-b: var(--hero-lo); --opt-t: var(--hero-tint); }
+/* On a phone the two pads stand where the belt runs. */
+@media (max-width: 819.98px) { .belt { display: none; } }
 @media (min-width: 820px) {
-  .play { grid-template: minmax(300px, 1fr) / minmax(0, 1fr) min(56%, calc((100dvh - 190px) * 0.8333)) minmax(0, 1fr); gap: 0 34px; }
+  .play { grid-template: minmax(300px, 1fr) / minmax(0, 1fr) min(56%, calc((100dvh - 220px) * 0.8333)) minmax(0, 1fr); gap: 0 34px; }
   .room { grid-column: 2; grid-row: 1; }
   .pad { grid-row: 1; align-self: center; width: 100%; max-width: 300px; height: min(76%, 340px); border-radius: 30px; grid-auto-flow: row; align-content: center; gap: 22px; font-size: 22px; }
   .pad[data-pad="a"] { grid-column: 1; justify-self: end; }
