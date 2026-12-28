@@ -4,7 +4,8 @@
 .clock[data-low] { animation: hurry 500ms ease-in-out infinite alternate; }
 .clock[data-low] .bar { background: linear-gradient(90deg, #d31c40, #ff5f3c 80%, #ffb45a); box-shadow: inset 0 2px 0 #ffb59a; }
 @keyframes hurry { to { transform: scale(1.012, 1.12); } }
-.secs { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); font-size: 17px; font-weight: 850; color: #fff; text-shadow: 0 1px 2px var(--room-lo), 0 0 8px var(--room-lo); }
+/* On a plate of its own: at the start the light end of the tube lies right under it. */
+.secs { position: absolute; right: 5px; top: 5px; bottom: 5px; display: grid; place-items: center; min-width: 44px; padding: 0 8px; border-radius: 9px; background: var(--well); font-size: 16px; font-weight: 850; line-height: 1; color: #fff; }
 .clockFlash { position: absolute; left: 6px; top: 4px; bottom: 4px; display: grid; place-items: center; padding: 0 12px; border-radius: 9px; background: linear-gradient(180deg, #ee3e5c, #c4183a); box-shadow: inset 0 1px 0 rgb(var(--bad-t)); font-size: 15px; font-weight: 850; color: #fff; font-family: var(--font-display); animation: cf 1000ms var(--ease-out) forwards; }
 .clockFlash[data-good] { background: linear-gradient(180deg, #12a066, #08794a); box-shadow: inset 0 1px 0 rgb(var(--good-t)); }
 @keyframes cf { 0% { opacity: 0; scale: 1.8; } 15% { opacity: 1; scale: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }

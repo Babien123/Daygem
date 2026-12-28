@@ -9,12 +9,14 @@
 /* In front of the longest leaves. */
 .hint { position: relative; z-index: 1; }
 /* Its bottom tenth lies hidden behind the board. */
-.fringe { display: none; position: absolute; left: 0; width: 100%; aspect-ratio: 10; overflow: visible; }
+.fringe { display: none; position: absolute; left: 0; width: 100%; height: min(10cqw, (100cqh - 100cqw) * 0.19); overflow: visible; clip-path: inset(-500% -40px); }
+.beside { display: none; }
 .above { top: 0; transform-origin: 50% 0; animation: sway 5.6s ease-in-out infinite alternate; }
 .below { bottom: 0; transform-origin: 50% 100%; animation: sway-below 6.4s ease-in-out infinite alternate; }
 @keyframes sway { from { transform: skewX(-1.6deg); } to { transform: skewX(1.6deg); } }
 @keyframes sway-below { from { transform: scaleY(-1) skewX(1.6deg); } to { transform: scaleY(-1) skewX(-1.6deg); } }
 @container (max-aspect-ratio: 4 / 5) { .fringe { display: block; } }
+@container (min-aspect-ratio: 2 / 3) { .beside { display: inline; } }
 @container (min-aspect-ratio: 5 / 4) {
   .wild {
     overflow: clip; box-shadow: var(--board-shadow);

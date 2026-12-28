@@ -95,5 +95,5 @@
   .slab { gap: 8px; }
   .hint { font-size: 12.5px; line-height: 1.25; }
 }
-@media (min-width: 1800px) and (min-height: 900px) { .game { max-width: 1420px; } .name { --max: 34px; } .value b { font-size: min(31px, 4cqw); } .was { font-size: 19px; } .pole { width: 96px; } .flag { --h: min(62px, calc(96px / var(--r))); } }
+@media (min-width: 1800px) and (min-height: 900px) { .name { --max: 34px; } .value b { font-size: min(31px, 4cqw); } .was { font-size: 19px; } .pole { width: 96px; } .flag { --h: min(62px, calc(96px / var(--r))); } }
 @media (prefers-reduced-motion: reduce) { .head, .slab, .value, .card { animation: none; } .item, .bar::before { transition: none !important; } }

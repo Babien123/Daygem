@@ -1,3 +1,13 @@
+/* The dial is the evening sun. A class written twice outweighs the kit's .stage, whichever file the browser gets last. */
+.sky.sky { --light: rgba(var(--room-tint), 0.3); --miss: rgba(var(--room-tint), 0.3); background: linear-gradient(180deg, #c93a86, #ea5468 34%, #fb8142 68%, #ffa531); }
+.sky::before { display: none; }
+.halo { fill: #ffc861; fill-opacity: 0.24; }
+.wisp { fill: #ffd2b0; fill-opacity: 0.5; }
+.glint { fill: #fff; }
+.bank[data-depth="far"] { fill: #ff9c63; }
+.bank[data-depth="mid"] { fill: #ffb67e; }
+.bank[data-depth="near"] { fill: #ffd2a2; }
+
 .plate stop { stop-color: var(--room-a); stop-opacity: 0.95; }
 .plate stop:last-child { stop-color: var(--room-b); }
 .edge { fill: none; stroke: rgb(var(--room-tint)); stroke-opacity: 0.5; stroke-width: 0.5; }
@@ -16,4 +26,11 @@
   .scale { animation: come 400ms var(--ease-out) both; }
   .guess { animation: come 300ms 200ms var(--ease-out) both; }
   @keyframes come { from { opacity: 0; } }
+  /* A good guess: the sun beams and the clouds bob. */
+  .sky:is([data-tier="perfect"], [data-tier="great"]) .halo { transform-box: fill-box; transform-origin: center; animation: beam 620ms ease-in-out 2; }
+  .sky:is([data-tier="perfect"], [data-tier="great"]) .bank { animation: bob 620ms cubic-bezier(0.34, 1.5, 0.5, 1) 2; }
+  .sky:is([data-tier="perfect"], [data-tier="great"]) .bank[data-depth="mid"] { animation-delay: 70ms; }
+  .sky:is([data-tier="perfect"], [data-tier="great"]) .bank[data-depth="far"] { animation-delay: 140ms; }
+  @keyframes beam { 45% { transform: scale(1.1); } }
+  @keyframes bob { 40% { transform: translateY(-8px); } }
 }

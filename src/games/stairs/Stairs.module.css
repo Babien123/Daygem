@@ -7,7 +7,8 @@
 /* ---------- the sky ---------- */
 .star { fill: #fff; fill-opacity: 0.7; }
 .glint { fill: #fff; }
-.high { transform: translate(0, 54px) scale(0.84); }
+/* On a phone it hangs clear of the two labels in the corner, the longest of them 190px wide. */
+.high { transform: translate(max(0px, 246px - 50vw), 50px) scale(0.76); }
 @media (min-width: 900px) { .high { transform: translate(-90px, 92px) scale(1.25); } }
 .halo { fill: rgb(var(--room-tint)); fill-opacity: 0.16; }
 .moon { fill: #ffe9b0; }

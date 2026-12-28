@@ -1,5 +1,5 @@
 /* The cover: two cards with a gold sign between them, and the answer on a plate below. */
-.game { flex: 1 1 auto; width: 100%; max-width: 1120px; margin: 0 auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.game { flex: 1 1 auto; width: 100%; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
 
 .board { container-type: size; min-height: 226px !important; }
 .glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.5; transition: opacity 300ms; background: radial-gradient(70% 60% at 50% 84%, rgba(255, 200, 84, 0.8), transparent); }
@@ -103,5 +103,5 @@
   .plate { min-width: 34cqw; }
   .working { font-size: 32px; }
 }
-@media (min-width: 1800px) and (min-height: 900px) { .game { max-width: 1420px; } .pad { max-width: 470px; } }
+@media (min-width: 1800px) and (min-height: 900px) { .pad { max-width: 470px; } }
 @media (prefers-reduced-motion: reduce) { .fact, .op, .fact[data-shown] .value, .caret, .plate, .correct, .working { animation: none !important; } }

@@ -54,3 +54,6 @@
 
 @media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } }
 @media (prefers-reduced-motion: reduce) { .field, .tent, .tuft, .clue, .cell::after { animation: none !important; } .cell[data-flash]::after { opacity: 1; } }
+
+/* A drawing this small counts as an icon on phones that force dark pages, and its dark parts would turn light. Unseen room beside it makes it a picture; taps go through. */
+.tree, .tuft { box-sizing: content-box; padding-inline: 33px; margin-inline: -33px; pointer-events: none; }

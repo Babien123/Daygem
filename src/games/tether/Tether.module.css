@@ -19,8 +19,8 @@
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
   background: repeating-linear-gradient(0deg, rgba(var(--room-tint), 0.3) 0 1.5px, transparent 1.5px 10%), repeating-linear-gradient(90deg, rgba(var(--room-tint), 0.3) 0 1.5px, transparent 1.5px 10%), radial-gradient(circle at 50% 46%, #16b3b2, #0a7f8c 62%, #076a78);
 }
-/* Off the orb: the rim turns red. */
-.off { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 180ms; box-shadow: inset 0 0 0 4px var(--bad-a), inset 0 0 70px -6px var(--bad-a); }
+/* Off the orb: the rim turns red. Its light goes by violet and blue, since red straight into teal is grey. */
+.off { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 180ms; box-shadow: inset 0 0 0 5px var(--bad-a), inset 0 0 20px 5px #d4489c, inset 0 0 64px 2px #4a5cf0; }
 .arena[data-on="0"]:not([data-over]) .off { opacity: 1; }
 .banner {
   position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; padding: 20px 34px 22px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 8px; border-radius: 26px;

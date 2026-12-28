@@ -78,3 +78,6 @@
 @keyframes pop { from { transform: scale(0.6) rotate(-5deg); opacity: 0; } }
 @container (max-aspect-ratio: 1 / 1) { .arena { inset: 11cqh 12px 7cqh; } }
 @media (prefers-reduced-motion: reduce) { .beam, .orb, .wave, .banner, .lane, .streak { animation: none !important; } }
+
+/* A drawing this small counts as an icon on phones that force dark pages, and its dark parts would turn light. Unseen room above and below makes it a picture. */
+.truss, .crowd { box-sizing: content-box; padding-block: 33px; margin-block: -33px; }

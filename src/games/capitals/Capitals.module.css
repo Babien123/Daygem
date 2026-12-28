@@ -40,6 +40,12 @@
 .hint { position: relative; text-align: center; }
 
 @media (min-width: 900px) { .options { grid-template-columns: 1fr; gap: 16px; } .opt { min-height: 72px; font-size: 21px; padding: 10px 20px; } .plate { height: 58px; font-size: 30px; border-radius: 19px; } .map { bottom: 92px; } }
+/* The biggest screens: the buttons are wide there, so the letters grow with them. */
+@media (min-width: 1800px) and (min-height: 900px) {
+  .options { gap: 21px; } .opt { min-height: 96px; font-size: 30px; padding: 12px 28px; border-radius: 26px; }
+  .region { font-size: 20px; padding: 6px 17px 7px; border-radius: 14px; } .head > b { font-size: clamp(40px, min(calc((100cqw - 28px) / (var(--len) * 0.64)), 15cqh), 96px); }
+  .plate { height: 74px; padding: 0 28px; font-size: 39px; border-radius: 23px; } .map { bottom: 112px; }
+}
 @media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .side { gap: 11px !important; } .options { gap: 11px 10px; } .opt { min-height: 54px; } .head { top: 11px; } .plate { bottom: 11px; height: 42px; } .map { bottom: 62px; } }
 @media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
 /* A low board: the name needs the sky, so the building stands back. A missed answer already stands above and in the buttons, so the map gets the plate's place. */

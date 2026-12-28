@@ -42,18 +42,18 @@
 .arrow[data-glow]::before { content: ""; position: absolute; inset: -46%; border-radius: 50%; background: radial-gradient(closest-side, #ffc21f 10%, #ff961c 46%, transparent); opacity: 0.8; }
 .arrow[data-glow] { z-index: 1; animation: glow 520ms ease-in-out infinite alternate; }
 @keyframes glow { to { transform: scale(1.12); } }
-/* Right: it takes off in the direction it pointed. */
+/* Right: it takes off in the direction it pointed, all the way out: fading green over pink goes grey. */
 .row .arrow[data-fly] { z-index: 2; animation: flyR 420ms cubic-bezier(0.5, -0.5, 0.9, 0.6) forwards; }
 .row .arrow[data-fly="left"] { animation-name: flyL; }
-@keyframes flyR { 30% { transform: translateX(-14%) scale(1.22); } 70% { opacity: 1; } 100% { transform: translateX(240%) scale(1.3); opacity: 0; } }
-@keyframes flyL { 30% { transform: translateX(14%) scale(1.22); } 70% { opacity: 1; } 100% { transform: translateX(-240%) scale(1.3); opacity: 0; } }
+@keyframes flyR { 30% { transform: translateX(-14%) scale(1.22); } 100% { transform: translateX(560%) scale(1.3); } }
+@keyframes flyL { 30% { transform: translateX(14%) scale(1.22); } 100% { transform: translateX(-560%) scale(1.3); } }
 .row .arrow[data-bad] { z-index: 2; animation: stuck 420ms var(--ease-out); }
 @keyframes stuck { 15% { transform: scale(1.2) rotate(-9deg); } 40% { transform: scale(1.14) rotate(7deg); } 70% { transform: rotate(-4deg); } }
 
 .fx { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 /* A gust the way you answered. */
-.gust { position: absolute; inset: 12% 0; background: linear-gradient(90deg, transparent, #ffc21f); clip-path: polygon(0 22%, 62% 22%, 62% 0, 100% 50%, 62% 100%, 62% 78%, 0 78%); opacity: 0; animation: gustR 520ms var(--ease-out); }
-.gust[data-way="left"] { background: linear-gradient(270deg, transparent, #ffc21f); clip-path: polygon(100% 22%, 38% 22%, 38% 0, 0 50%, 38% 100%, 38% 78%, 100% 78%); animation-name: gustL; }
+.gust { position: absolute; inset: 12% 0; background: linear-gradient(90deg, transparent, #ff8fd0); clip-path: polygon(0 22%, 62% 22%, 62% 0, 100% 50%, 62% 100%, 62% 78%, 0 78%); opacity: 0; animation: gustR 520ms var(--ease-out); }
+.gust[data-way="left"] { background: linear-gradient(270deg, transparent, #ff8fd0); clip-path: polygon(100% 22%, 38% 22%, 38% 0, 0 50%, 38% 100%, 38% 78%, 100% 78%); animation-name: gustL; }
 @keyframes gustR { from { transform: translateX(-34%); opacity: 0.55; } to { transform: translateX(46%); opacity: 0; } }
 @keyframes gustL { from { transform: translateX(34%); opacity: 0.6; } to { transform: translateX(-46%); opacity: 0; } }
 .flash { position: absolute; inset: 0; border-radius: 26px; box-shadow: inset 0 0 0 4px var(--bad-a), inset 0 0 90px 0 var(--bad-a); opacity: 0; animation: flash 480ms var(--ease-out); }

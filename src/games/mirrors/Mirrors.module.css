@@ -74,3 +74,6 @@
 :global(html[data-still]) .stray { animation: none; }
 @media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } }
 @media (prefers-reduced-motion: reduce) { .stage, .slot, .slot::before, .port { animation: none !important; } .mirror, .fill, .rays { transition: none; } }
+
+/* A drawing this small counts as an icon on phones that force dark pages, and its dark parts would turn light. Unseen room beside it makes it a picture; taps go through. */
+.port svg { box-sizing: content-box; padding-inline: 33px; margin-inline: -33px; pointer-events: none; }

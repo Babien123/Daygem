@@ -80,7 +80,6 @@ export function FactOrFictionGame({ seed, onFinish }: GameViewProps) {
         // It has to be read now, so it goes back to the middle.
         setDrag(0);
         sfx.wrong();
-        if (streakOf(answersRef.current.slice(0, -1), (x) => x.right) >= 2) burst({ x: 50, y: 8, tone: "bad", label: "Combo lost", sparks: 0 });
       }
       setPhase(a.right ? "right" : "wrong");
     },
@@ -152,6 +151,8 @@ export function FactOrFictionGame({ seed, onFinish }: GameViewProps) {
   const last = answers[answers.length - 1];
   const shown = phase === "ask" ? undefined : last;
   const streak = streakOf(answers, (x) => x.right);
+  /** How long the run was that this miss ended. */
+  const lost = phase === "wrong" ? streakOf(answers.slice(0, -1), (x) => x.right) : 0;
   const secs = Math.ceil(left / 1000);
   const right = answers.filter((a) => a.right).length;
   const gone = index > 0 ? { card: deck[index - 1]!, answer: answers[index - 1]! } : null;
@@ -209,7 +210,18 @@ export function FactOrFictionGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={s.game} data-testid="factorfiction" data-phase={phase} data-truth={phase === "ask" ? String(card.truth) : ""}>
       <GameHud round={index + 1} label="Card" prompt={prompt} score={sumPoints(answers)} timer={{ key: "sprint", ms: SPRINT_MS }} />
-      <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
+      {lost >= 2 ? (
+        <p className={s.lost} aria-live="polite">
+          <span className={s.pips} data-max={lost > 5 || undefined} aria-hidden>
+            {Array.from({ length: 5 }, (_, i) => (
+              <i key={i} data-off={i < lost - 1 || undefined} style={{ "--i": i } as CSSProperties} />
+            ))}
+          </span>
+          Combo lost
+        </p>
+      ) : (
+        <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
+      )}
 
       <div className={`${k.wings} ${s.wings}`}>
         <div className={s.deck}>

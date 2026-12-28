@@ -150,7 +150,7 @@ export function ClashGame({ seed, onFinish }: GameViewProps) {
         )}
         {flash && !over && (
           <div className={s.fx} key={`f${flash.n}`} aria-hidden>
-            {flash.ok ? <Sparks x={50} y={50} color={gone ? ink(gone.ink).ink : "#ffcb3d"} count={streak >= 5 ? 18 : 12} spread={streak >= 5 ? 170 : 130} /> : <span className={s.flash} />}
+            {!flash.ok && <span className={s.flash} />}
             <FloatText x={50} y={26} text={flash.ok ? `+${flash.pts}` : `it was ${gone?.ink}`} tone={flash.ok ? "gold" : "bad"} />
           </div>
         )}
@@ -178,6 +178,8 @@ export function ClashGame({ seed, onFinish }: GameViewProps) {
             <span className={`${k.keycap} ${s.key}`}>{n + 1}</span>
           </button>
         ))}
+        {/* The button you hit throws the sparks: over the card they would lie on the next word, in the last one's colour. */}
+        {flash?.ok && !over && <Sparks key={`s${flash.n}`} x={(flash.slot + 0.5) * 25} y={30} color={gone ? ink(gone.ink).ink : "#ffcb3d"} count={streak >= 5 ? 18 : 12} spread={streak >= 5 ? 130 : 96} />}
       </div>
       <p className={`${k.hint} ${s.hint}`}>
         {shuffled ? "The buttons shuffle now. Read the colour, not the word." : "Ignore what the word says. Tap the colour it's printed in."}

@@ -38,9 +38,9 @@
 @keyframes settle { 0% { opacity: 1; } 12%, 74% { opacity: 0; } 82%, 100% { opacity: 1; } }
 .coin[data-move="drop"] { animation: drop 420ms cubic-bezier(0.5, 0, 0.7, 1) both; }
 @keyframes drop {
-  0% { transform: translateY(-70%) scale(1.55); opacity: 0; }
-  /* Solid at once: half see-through, pink over the green board is grey. */
-  9% { opacity: 1; }
+  /* Solid from the start: half see-through, pink over the green board is grey. */
+  0% { transform: translateY(-70%) scale(0.5); }
+  12% { transform: translateY(-70%) scale(1.5); }
   45% { transform: translateY(0) scale(1); }
   60% { transform: translateY(6%) scale(1.1, 0.9); }
   78% { transform: translateY(-5%) scale(0.98, 1.03); }

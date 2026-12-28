@@ -80,6 +80,5 @@
   .choice > svg { width: 28px; height: 44px; }
   .hint { font-size: 13px; }
 }
-@media (min-width: 1800px) and (min-height: 900px) { .game { max-width: 1420px; } }
 @media (prefers-reduced-motion: reduce) { .platform, .lift { transition: none; } .bob, .person, .platform, .approx[data-ratio], .choice > svg, .sky path { animation: none !important; } }
 :global(html[data-still]) :is(.bob, .choice > svg, .sky path) { animation: none !important; }

@@ -23,16 +23,16 @@
 .pile { animation: none; }
 .word { width: 92%; height: auto; overflow: visible; user-select: none; -webkit-user-select: none; }
 .word text { font-family: var(--font-display); font-weight: 850; letter-spacing: -1px; }
-/* Answered: right ones shoot off over their button, wrong ones drop. */
+/* Answered: right ones shoot off over their button, wrong ones drop. Both leave whole, without fading. */
 .gone { opacity: 0; pointer-events: none; animation: off 340ms cubic-bezier(0.4, 0, 0.8, 0.5); }
-@keyframes off { 0% { opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(calc(var(--slot) * 38%), -120%) rotate(calc(var(--slot) * 16deg)) scale(0.7); opacity: 0; } }
+@keyframes off { 0% { opacity: 1; } 100% { transform: translate(calc(var(--slot) * 38%), -132%) rotate(calc(var(--slot) * 16deg)) scale(0.7); opacity: 1; } }
 .gone[data-ok="false"] { animation-name: drop; }
-@keyframes drop { 0% { opacity: 1; } 20% { transform: translateX(-5%) rotate(-7deg); } 40% { transform: translateX(4%) rotate(5deg); opacity: 1; } 100% { transform: translateY(110%) rotate(14deg) scale(0.8); opacity: 0; } }
+@keyframes drop { 0% { opacity: 1; } 20% { transform: translateX(-5%) rotate(-7deg); } 40% { transform: translateX(4%) rotate(5deg); } 100% { transform: translateY(132%) rotate(14deg) scale(0.8); opacity: 1; } }
 .fx { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .flash { position: absolute; inset: 0; border-radius: 26px; box-shadow: inset 0 0 0 5px var(--bad-a), inset 0 0 90px 0 var(--bad-a); opacity: 0; animation: flash 480ms var(--ease-out); }
 @keyframes flash { from { opacity: 1; } }
 
-.buttons { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(9px, 2.6vw, 18px); width: 100%; max-width: 820px; margin: 0 auto; }
+.buttons { position: relative; flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(9px, 2.6vw, 18px); width: 100%; max-width: 820px; margin: 0 auto; }
 /* Each button is a block of the ink itself. */
 .btn {
   position: relative; height: clamp(84px, 15dvh, 128px); padding: 0; border: 0; border-radius: 24px; cursor: pointer; overflow: hidden; background: var(--c);

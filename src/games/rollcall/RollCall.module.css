@@ -153,6 +153,9 @@
   .who svg { width: 118px; height: 118px; }
   .who span { font-size: 24px; max-width: 200px; }
 }
-@media (min-width: 1800px) and (min-height: 900px) { .game { max-width: 1420px; } .list { --biggest-orb: 236px; --biggest-name: 31px; } .label { font-size: 33px; min-height: 78px; } .badge { max-width: 52px; max-height: 52px; } }
+@media (min-width: 1800px) and (min-height: 900px) { .list { --biggest-orb: 236px; --biggest-name: 31px; } .label { font-size: 33px; min-height: 78px; } .badge { max-width: 52px; max-height: 52px; } }
 :global(html[data-still]) :is(.gap::before, .dashes, .rays, .body, .caret) { animation: none; }
 @media (prefers-reduced-motion: reduce) { .label, .emblem, .who span, .member *, .member::before, .member::after, .typed > span, .note, .verdict { animation: none !important; } }
+
+/* A drawing this small counts as an icon on phones that force dark pages, and its dark parts would turn light. Unseen room beside it makes it a picture; taps go through. */
+.badge, .planet { box-sizing: content-box; padding-inline: 33px; margin-inline: -33px; transform-box: content-box; pointer-events: none; }

@@ -37,7 +37,7 @@
 .track { position: absolute; top: 0; left: 0; z-index: 2; height: 100%; width: 0; pointer-events: none; animation: fall linear both; }
 @keyframes fall { from { transform: translate(var(--lean), var(--top)) scale(var(--far)); } to { transform: translate(calc(var(--lean) * var(--past)), var(--end)) scale(var(--near)); } }
 .track { transform-origin: 0 0; --size: min(23cqw, 19cqh); }
-.drop { position: absolute; left: calc(var(--size) * -0.5); top: calc(var(--size) * -0.62); width: var(--size); height: calc(var(--size) * 1.1); display: grid; place-items: center; transition: opacity 200ms; }
+.drop { position: absolute; left: calc(var(--size) * -0.5); top: calc(var(--size) * -0.62); width: var(--size); height: calc(var(--size) * 1.1); display: grid; place-items: center; transition: transform 260ms ease-in; }
 .drop svg { position: relative; width: 100%; height: 100%; overflow: visible; }
 .track[data-kind="gold"] { --size: min(26cqw, 21cqh); }
 /* the light it drags behind it */
@@ -48,7 +48,8 @@
 .track[data-kind="rock"] { --trail: #ff6a3a; }
 .track[data-kind="rock"] svg { animation: tumble 1.5s linear infinite; }
 @keyframes tumble { to { transform: rotate(360deg); } }
-.track[data-state="passed"] .drop { opacity: 0.35; }
+/* Out of play: it falls on, smaller, in its own colour. Faded, a rock over blue is grey. */
+.track[data-state="passed"] .drop { transform: scale(0.66); }
 
 .catcher { position: absolute; left: 0; z-index: 3; width: calc(100% / 3); height: 0; display: grid; justify-items: center; pointer-events: none; transition: transform 90ms var(--ease-out); }
 .tray {

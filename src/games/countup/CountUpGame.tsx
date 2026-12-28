@@ -118,6 +118,8 @@ export function CountUpGame({ seed, onFinish }: GameViewProps) {
       lastAt.current = now;
       streak.current += 1;
       push(t);
+      // A tile that is dealt again plays its animations again: without this the last wrong one came back red.
+      setWrong(null);
       setFx((l) => [...l.slice(-5), { id, x, y, ok: true, text: `+${t.points}` }]);
       sfx.hit(Math.min(5, Math.floor(streak.current / 3)));
       if (found + 1 >= board.count) {
@@ -220,7 +222,7 @@ export function CountUpGame({ seed, onFinish }: GameViewProps) {
               {fx.map((f) => (
                 <Fragment key={f.id}>
                   {f.ok && <Sparks x={f.x} y={f.y} color="#5cffe6" count={10} spread={62} />}
-                  <FloatText x={f.x} y={f.y - 6} text={f.text} tone={f.ok ? "gold" : "bad"} />
+                  <FloatText x={f.x} y={Math.max(15, f.y - 38 / board.size)} text={f.text} tone={f.ok ? "gold" : "bad"} />
                 </Fragment>
               ))}
             </div>
