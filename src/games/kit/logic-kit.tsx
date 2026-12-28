@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { formatTime } from "./logic-score";
 import { sumPoints } from "./scoring";
@@ -42,6 +42,37 @@ export function usePuzzleRun<R extends RoundOutcome>(count: number, onFinish: Ga
   }, [index, count, onFinish]);
   // wins: for GameHud, which is mounted anew with every puzzle and would forget its gold gems.
   return { index, results, record, next, total: sumPoints(results), wins: results.map((r) => r.points > 0), last: index + 1 >= count };
+}
+
+/**
+ * What stands under the board stays as tall as it was while you played, so the board doesn't jump in the very moment
+ * a puzzle is over. Put the ref on the .side.
+ */
+export function useSteady(over: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const tall = useRef(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!over) {
+      const seen = new ResizeObserver(() => {
+        tall.current = el.offsetHeight;
+      });
+      seen.observe(el);
+      return () => seen.disconnect();
+    }
+    const wide = window.innerWidth;
+    const free = () => {
+      if (window.innerWidth !== wide) el.style.minHeight = "";
+    };
+    el.style.minHeight = `${tall.current}px`;
+    window.addEventListener("resize", free);
+    return () => {
+      window.removeEventListener("resize", free);
+      el.style.minHeight = "";
+    };
+  }, [over]);
+  return ref;
 }
 
 /** True once `ms` have passed since mount (e.g. to offer "Give up"). */
@@ -134,7 +165,7 @@ export function SolveBurst({ word = "Solved", tone = "good" }: { word?: string; 
             style={{ ["--a" as string]: `${(i / SPARKS.length) * 360 + (i % 2) * 11}deg`, ["--d" as string]: `${i % 3 === 0 ? 46 : i % 3 === 1 ? 38 : 30}%`, animationDelay: `${(i % 4) * 30}ms` }}
           />
         ))}
-      <span className={k.word}>{word}</span>
+      <span className={k.word} style={{ ["--n" as string]: word.length }}>{word}</span>
     </div>
   );
 }

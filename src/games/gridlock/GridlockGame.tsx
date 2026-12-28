@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type HueId, paint } from "@/components/play/palette";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
-import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, usePuzzleRun } from "@/games/kit/logic-kit";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, usePuzzleRun, useSteady } from "@/games/kit/logic-kit";
 import { formatTime, scoreParts } from "@/games/kit/logic-score";
 import { PointsLine } from "@/games/kit/PointsLine";
 import k from "@/games/kit/Stage.module.css";
@@ -55,6 +55,7 @@ function Lot({ p, round, rounds, total, wins, result, last, onDone, onNext }: { 
   const pos = history[history.length - 1]!;
   const moves = history.length - 1;
   const done = !!result;
+  const side = useSteady(done);
   const elapsed = useElapsed();
   const canGiveUp = useAfter(75_000);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -259,7 +260,7 @@ function Lot({ p, round, rounds, total, wins, result, last, onDone, onNext }: { 
             {tone && <SolveBurst tone={tone} word={tone === "miss" ? "Way out" : perfect ? "Perfect" : "Free!"} />}
           </div>
         </div>
-        <div className={lk.side}>
+        <div className={lk.side} ref={side}>
           <div className={lk.facts}>
             <span className={lk.fact} data-good={(result?.solved && perfect) || undefined}>
               <span className={lk.pips} aria-hidden>

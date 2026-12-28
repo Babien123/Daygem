@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
-import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed } from "@/games/kit/logic-kit";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, useSteady } from "@/games/kit/logic-kit";
 import { namedParts } from "@/games/kit/logic-parts";
 import { usePerfectPuzzleRun } from "@/games/kit/logic-run";
 import { formatTime, type PuzzleScore } from "@/games/kit/logic-score";
@@ -59,6 +59,7 @@ function Puzzle({ b, round, rounds, total, wins, result, last, onDone, onNext }:
   const [setting, setSetting] = useState<Mirror[]>(() => b.slots.map(() => 0 as Mirror));
   const [flash, setFlash] = useState<{ slot: number; k: number } | null>(null);
   const done = !!result;
+  const side = useSteady(done);
   const elapsed = useElapsed();
   const canGiveUp = useAfter(90_000);
   const ref = useRef(setting);
@@ -267,7 +268,7 @@ function Puzzle({ b, round, rounds, total, wins, result, last, onDone, onNext }:
             {tone && <SolveBurst tone={tone} word={tone === "miss" ? "Solution" : "All home"} />}
           </div>
         </div>
-        <div className={lk.side}>
+        <div className={lk.side} ref={side}>
           <div className={lk.facts}>
             <span className={lk.fact} data-good={home === b.lasers.length || undefined}>
               <span className={lk.pips} aria-hidden>

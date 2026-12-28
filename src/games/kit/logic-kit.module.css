@@ -1,7 +1,7 @@
 /* Shared pieces for the logic puzzles. */
 
 /* What stands under the board on a phone and beside it on a wide screen: facts, the clock, tools, a hint. Put it in a .duo. */
-.side { gap: 14px !important; text-align: center; }
+.side { gap: 14px !important; justify-content: flex-start !important; text-align: center; }
 /* A row of facts about the puzzle. The first one takes the space that is left. */
 .facts { display: grid; grid-auto-flow: column; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .fact { display: flex; align-items: center; justify-content: center; gap: 11px; min-width: 0; min-height: 46px; padding: 4px 15px; border-radius: 16px; background: var(--panel); box-shadow: var(--panel-shadow); font-size: 15px; font-weight: 650; white-space: nowrap; }
@@ -20,7 +20,7 @@
 .fact .wrong b { font-size: 17px; }
 @keyframes wrongIn { from { transform: scale(0.4); } 45% { transform: scale(1.2); } }
 /* When it is over: what happened, and Next. */
-.after { display: flex; flex-direction: column; gap: 14px; }
+.after { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
 /* Next lies where the tools just were: a double tap must not skip what it tells you. */
 .after > button { animation: late 460ms cubic-bezier(0.34, 1.56, 0.64, 1) 280ms backwards; }
 @keyframes late { from { pointer-events: none; transform: translateY(14px) scale(0.9); opacity: 0; } }
@@ -83,7 +83,7 @@
   100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -4.6)) rotate(225deg) scale(1); }
 }
 .word {
-  position: relative; font-family: var(--font-display); font-weight: 850; font-size: clamp(44px, 13vw, 74px); line-height: 1; letter-spacing: -0.04em;
+  position: relative; font-family: var(--font-display); font-weight: 850; font-size: min(clamp(44px, 13vw, 74px), 130vw / var(--n)); line-height: 1; letter-spacing: -0.04em; white-space: nowrap;
   color: #fff; text-shadow: 0 4px 0 var(--lo), 0 8px 30px var(--lo);
   animation: word 1500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
