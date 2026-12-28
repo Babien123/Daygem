@@ -186,7 +186,6 @@ export function HunchGame({ seed, onFinish }: GameViewProps) {
                   type="button"
                   className={`${k.option} ${s.card}`}
                   data-state={state}
-                  data-missed={(isAnswer && a && !a.won) || undefined}
                   data-testid="hunch-card"
                   data-name={name}
                   disabled={phase !== "guess" || out}

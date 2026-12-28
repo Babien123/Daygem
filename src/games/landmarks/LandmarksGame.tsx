@@ -185,7 +185,7 @@ export function LandmarksGame({ seed, onFinish }: GameViewProps) {
                 {lm.country}
               </span>
               {r.cities.map((c, i) => (
-                <button key={c} type="button" className={`${k.option} ${s.opt}`} data-kind="city" data-long={c.split(" ").some((w) => w.length > 9) || undefined} data-state={!a ? "idle" : c === lm.city ? "answer" : c === a.city ? "picked" : "dim"} data-missed={(a && !a.cityRight) || undefined} onClick={() => chooseCity(c)} disabled={phase !== "city"} style={{ ["--i" as string]: i }}>
+                <button key={c} type="button" className={`${k.option} ${s.opt}`} data-kind="city" data-long={c.split(" ").some((w) => w.length > 9) || undefined} data-state={!a ? "idle" : c === lm.city ? "answer" : c === a.city ? "picked" : "dim"} onClick={() => chooseCity(c)} disabled={phase !== "city"} style={{ ["--i" as string]: i }}>
                   <span className={k.keycap}>{i + 1}</span>
                   {c}
                 </button>
@@ -194,7 +194,7 @@ export function LandmarksGame({ seed, onFinish }: GameViewProps) {
           ) : (
             <div className={s.options} key={`o${index}`}>
               {r.countries.map((o, i) => (
-                <button key={o} type="button" className={`${k.option} ${s.opt}`} data-state={!a ? "idle" : o === lm.country ? "answer" : o === a.country ? "picked" : "dim"} data-missed={(a && !a.right) || undefined} onClick={() => chooseCountry(o)} disabled={phase !== "country"} style={{ ["--i" as string]: i }}>
+                <button key={o} type="button" className={`${k.option} ${s.opt}`} data-state={!a ? "idle" : o === lm.country ? "answer" : o === a.country ? "picked" : "dim"} onClick={() => chooseCountry(o)} disabled={phase !== "country"} style={{ ["--i" as string]: i }}>
                   <span className={k.keycap}>{i + 1}</span>
                   {o}
                 </button>

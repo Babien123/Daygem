@@ -139,7 +139,7 @@ export function CapitalsGame({ seed, theme, onFinish }: GameViewProps) {
             />
           )}
           {/* The plate at the foot of the steps: it turns when the answer is out. */}
-          <span key={`p${index}${phase}`} className={`${k.tile} ${s.plate}`} data-tone={a ? (a.right ? "good" : "near") : undefined}>
+          <span key={`p${index}${phase}`} className={`${k.tile} ${s.plate}`} data-tone={a ? "good" : undefined}>
             {a ? r.country.capital : "?"}
           </span>
           <Bursts bursts={bursts} />

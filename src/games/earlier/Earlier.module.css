@@ -34,12 +34,13 @@
 .tag { position: absolute; left: 50%; top: -13px; height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px 1px; border-radius: 12px; font-size: 16px; font-weight: 800; color: #fff; transform: translateX(-50%); background: var(--c-lo); box-shadow: inset 0 0 0 1.5px rgba(var(--c-t), 0.6), 0 5px 0 color-mix(in srgb, var(--c-lo) 35%, transparent); animation: tag 380ms cubic-bezier(0.34, 1.7, 0.64, 1) 120ms backwards; }
 @keyframes tag { from { transform: translateX(-50%) translateY(14px) scale(0.4); opacity: 0; } }
 .card[data-state="first"] .tag { background: var(--good-tile); box-shadow: var(--good-tile-shadow); }
-.card[data-state="first"][data-missed] .tag { background: var(--near-tile); box-shadow: var(--near-tile-shadow); }
 .card[data-wrong] .tag { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); }
 .card[data-state="first"] { z-index: 1; box-shadow: inset 0 2px 0 rgba(var(--c-t), 0.9), 0 0 0 4px #ffc23a, 0 8px 0 4px var(--c-lo), 0 0 44px 4px #ffb02e; transform: scale(1.02); }
 .card[data-state="first"][data-picked] { animation: win 560ms cubic-bezier(0.34, 1.4, 0.64, 1); }
 @keyframes win { 35% { transform: scale(1.07) rotate(-1.2deg); } }
-.card[data-state="later"] { opacity: 0.72; transform: scale(0.95); }
+/* It steps back in its own deep colour. Half see-through it would turn grey over the room. */
+.card[data-state="later"] { background: linear-gradient(170deg, color-mix(in srgb, var(--c-a) 52%, var(--c-lo)), color-mix(in srgb, var(--c-b) 72%, var(--c-lo))); transform: scale(0.95); }
+.card[data-state="later"] .scene { opacity: 0.82; }
 .card[data-wrong] { opacity: 1; box-shadow: inset 0 2px 0 rgba(var(--c-t), 0.9), 0 0 0 4px var(--bad-a), 0 8px 0 4px var(--c-lo); animation: shake 420ms ease-out; }
 @keyframes shake { 20% { transform: translateX(-9px) scale(0.95) rotate(-1.5deg); } 45% { transform: translateX(8px) scale(0.95) rotate(1.5deg); } 70% { transform: translateX(-5px) scale(0.95); } }
 

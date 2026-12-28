@@ -166,7 +166,7 @@ export function ImposterGame({ seed, onFinish }: GameViewProps) {
             if (phase === "pick" || (phase === "reveal" && !pick?.right && !isIt)) return <span key={why} className={s.closed} aria-hidden />;
             const state = phase === "why" ? "idle" : isIt ? "answer" : why === a?.why ? "picked" : "dim";
             return (
-              <button key={why} type="button" className={`${k.option} ${s.reason}`} data-state={state} data-missed={(phase === "reveal" && isIt && !a?.whyRight) || undefined} onClick={() => explain(why)} disabled={phase !== "why"} style={{ animationDelay: `${n * 70}ms` }}>
+              <button key={why} type="button" className={`${k.option} ${s.reason}`} data-state={state} onClick={() => explain(why)} disabled={phase !== "why"} style={{ animationDelay: `${n * 70}ms` }}>
                 <span className={k.keycap}>{n + 1}</span>
                 <span className={s.reasonText}>{why}</span>
               </button>

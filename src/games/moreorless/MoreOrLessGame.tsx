@@ -214,7 +214,6 @@ export function MoreOrLessGame({ seed, onFinish }: GameViewProps) {
                 className={`${k.option} ${s.choice}`}
                 data-kind={x}
                 data-state={phase === "ask" ? "idle" : x === right ? "answer" : x === answer ? "picked" : "dim"}
-                data-missed={phase === "over" || undefined}
                 onClick={() => choose(x)}
                 disabled={phase !== "ask"}
                 style={paint(x === "more" ? "lime" : "pink")}

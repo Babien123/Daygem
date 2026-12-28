@@ -51,7 +51,6 @@
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
 .game .choice { height: 88px; justify-content: center; gap: 13px; font-size: 27px; font-weight: 850; border-radius: 24px; }
 .game .choice:not([data-state="answer"], [data-state="picked"]) { --opt-a: var(--c-a); --opt-b: var(--c-b); --opt-t: var(--c-t); }
-.game .choice[data-missed][data-state="answer"] { --opt-a: var(--near-a); --opt-b: var(--near-b); --opt-t: var(--near-t); }
 .choice::after { border-radius: 30px; }
 .choice > svg { width: 34px; height: 54px; filter: drop-shadow(0 3px 0 rgba(var(--c-t), 0.45)) drop-shadow(0 2px 2px var(--c-lo)); }
 .choice[data-state="idle"] > svg { animation: up 1.5s ease-in-out infinite; }

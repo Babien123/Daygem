@@ -82,7 +82,7 @@
 @media (hover: hover) { .case:hover:not(:disabled) { background: rgba(255, 180, 80, 0.16); } .case:hover:not(:disabled) .who { transform: translateY(-3px); filter: brightness(1.08); } }
 .case:active:not(:disabled) .who { transform: translateY(4px) scale(0.98); }
 .case[data-flash="ok"] .who { background: var(--good-tile); box-shadow: var(--good-tile-shadow), 0 0 0 4px #ffc23a, 0 0 34px 6px var(--good-a); }
-.case[data-flash="here"] .who { background: var(--near-tile); box-shadow: var(--near-tile-shadow), 0 0 0 4px #ffc23a; }
+.case[data-flash="here"] .who { background: var(--good-tile); box-shadow: var(--good-tile-shadow), 0 0 0 4px #ffc23a; }
 .case[data-flash="bad"] .who { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); animation: wrong 440ms var(--ease-out); }
 .key { --opt-b: var(--room-lo); }
 .rack { position: relative; flex: 1 1 0; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 4px; }

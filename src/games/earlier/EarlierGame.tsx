@@ -118,7 +118,6 @@ export function EarlierGame({ seed, onFinish }: GameViewProps) {
               data-side={side}
               data-state={state}
               data-picked={picked || undefined}
-              data-missed={(a && !a.right) || undefined}
               data-wrong={(picked && !a?.right) || undefined}
               onClick={() => pick(side as 0 | 1)}
               disabled={phase !== "ask"}

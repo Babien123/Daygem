@@ -57,7 +57,6 @@
 .opt { overflow-wrap: anywhere; }
 .opt[data-state="idle"] { animation: up 420ms cubic-bezier(0.34, 1.4, 0.64, 1) calc(80ms + var(--i) * 50ms) backwards; }
 @keyframes up { from { transform: translateY(24px) scale(0.92); opacity: 0; } }
-.opt[data-missed][data-state="answer"] { --opt-a: var(--near-a); --opt-b: var(--near-b); --opt-t: var(--near-t); }
 .cities { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 9px; }
 .cities .opt { justify-content: center; padding: 6px 7px 9px; text-align: center; font-size: 16px; }
 .cities .opt[data-long] { font-size: 13.5px; letter-spacing: -0.03em; }
