@@ -44,7 +44,7 @@
 .caret { width: 4px; height: 0.86em; border-radius: 3px; background: #ffc23a; animation: caret 1s steps(2, jump-none) infinite; }
 @keyframes caret { 50%, 100% { opacity: 0; } }
 .board[data-state="right"] .plate { background: var(--good-tile); box-shadow: var(--good-tile-shadow), 0 0 0 4px #ffc23a, 0 0 34px 2px #ffc23a; animation: yes 520ms cubic-bezier(0.34, 1.7, 0.64, 1) 300ms both; }
-@keyframes yes { 0% { transform: scale(1); } 40% { transform: scale(1.16) rotate(-2deg); } 100% { transform: scale(1); } }
+@keyframes yes { 0% { transform: scale(1); } 40% { transform: scale(1.16) rotate(-2deg); } }
 .board:is([data-state="wrong"], [data-state="near"]) .plate { min-width: 30cqw; background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); animation: no 420ms var(--ease-out); }
 .board[data-state="near"] .plate { background: var(--near-tile); box-shadow: var(--near-tile-shadow); }
 @keyframes no { 15% { transform: translateX(-9px) rotate(-1.5deg); } 38% { transform: translateX(7px) rotate(1deg); } 60% { transform: translateX(-5px); } 82% { transform: translateX(3px); } }

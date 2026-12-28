@@ -22,7 +22,7 @@
 .counter[data-result="off"] .tray { box-shadow: var(--well-shadow), 0 0 0 4px var(--near-a), 0 0 30px var(--near-a); }
 .pile { flex: 1 1 0; min-height: 0; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; }
 .small { flex: none; width: var(--size); height: calc(var(--size) * 1.06); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; animation: toss 520ms cubic-bezier(0.3, 0.7, 0.4, 1) both; }
-@keyframes toss { 0% { transform: translateY(170px) scale(1.5) rotate(-220deg); opacity: 0; } 10% { opacity: 1; } 58% { transform: translateY(-13px) scale(1.06) rotate(9deg); } 78% { transform: translateY(3px) rotate(-3deg); } 100% { transform: none; } }
+@keyframes toss { 0% { transform: translateY(170px) scale(1.5) rotate(-220deg); opacity: 0; } 10% { opacity: 1; } 58% { transform: translateY(-13px) scale(1.06) rotate(9deg); } 78% { transform: translateY(3px) rotate(-3deg); } }
 .small svg, .coin svg { display: block; width: 100%; height: 100%; overflow: visible; font-family: var(--font-display); font-weight: 850; letter-spacing: -0.04em; }
 .small:disabled { cursor: default; }
 @media (hover: hover) { .small:hover:not(:disabled) svg { transform: translateY(-4px); } }

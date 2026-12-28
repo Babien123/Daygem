@@ -33,7 +33,7 @@
 .plankShade { fill: var(--room-lo); opacity: 0.55; }
 .wall { pointer-events: none; transform-box: fill-box; transform-origin: center; animation: drop 420ms cubic-bezier(0.5, 0, 0.7, 1) both; }
 .wall[data-by="start"] { animation: none; }
-@keyframes drop { 0% { transform: translateY(-150px) scale(1.25); opacity: 0; } 10% { opacity: 1; } 55% { transform: none; } 72% { transform: translateY(-9px); } 88% { transform: scale(1.03, 0.94); } 100% { transform: none; } }
+@keyframes drop { 0% { transform: translateY(-150px) scale(1.25); opacity: 0; } 10% { opacity: 1; } 55% { transform: none; } 72% { transform: translateY(-9px); } 88% { transform: scale(1.03, 0.94); } }
 .ghost { pointer-events: none; animation: hover 900ms ease-in-out infinite; }
 .ghost[data-by="bad"] { animation: none; }
 @keyframes hover { 0%, 100% { transform: translateY(-5px); } 50% { transform: translateY(-15px); } }

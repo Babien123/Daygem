@@ -3,6 +3,7 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { missingHeight } from "@/components/play/floor";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
+import { drain } from "./drain";
 import { formatTime } from "./logic-score";
 import { sumPoints } from "./scoring";
 import k from "./logic-kit.module.css";
@@ -171,7 +172,7 @@ export function SpeedMeter({ ms, frozen, lost, label = "Speed bonus" }: { ms: nu
     <div className={k.meter} data-frozen={frozen || undefined} data-lost={lost || undefined}>
       <span className={k.meterLabel}>{label}</span>
       <span className={k.meterTrack} aria-hidden>
-        <span className={k.meterFill} style={{ animationDuration: `${ms}ms` }} />
+        <span className={k.meterFill} style={drain(ms)} />
       </span>
     </div>
   );

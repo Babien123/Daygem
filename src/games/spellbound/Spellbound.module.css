@@ -46,7 +46,7 @@
 .twinkle[data-v="1"] { left: 76%; top: -26px; width: 22px; animation-delay: 120ms; }
 .twinkle[data-v="2"] { left: 14%; top: calc(100% - 10px); width: 20px; animation-delay: 220ms; }
 .twinkle[data-v="3"] { left: 90%; top: calc(100% - 16px); width: 28px; animation-delay: 60ms; }
-@keyframes twinkle { 0% { transform: scale(0) rotate(-60deg); } 35% { transform: scale(1.25); } 60% { transform: scale(0.9); } 100% { transform: scale(1); } }
+@keyframes twinkle { 0% { transform: scale(0) rotate(-60deg); } 35% { transform: scale(1.25); } 60% { transform: scale(0.9); } }
 
 @media (min-width: 760px) {
   .list { inset: 52px 34px 34px; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 28px; --f: min(calc((50cqw - 130px) / (var(--chars) * 0.585)), 15cqh, 66px); }

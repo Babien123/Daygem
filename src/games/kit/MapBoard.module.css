@@ -112,7 +112,7 @@
   .lifted { animation: lifted 460ms cubic-bezier(0.34, 1.7, 0.6, 1) both; transform-box: fill-box; transform-origin: 50% 60%; }
   @keyframes lifted { from { transform: scale(0.9); opacity: 0; } 12% { opacity: 1; } }
   .pinBody { animation: pinIn 520ms cubic-bezier(0.3, 0.9, 0.4, 1) var(--delay) both; transform-box: fill-box; transform-origin: 50% 100%; }
-  @keyframes pinIn { 0% { transform: translateY(-46px) scale(0.8, 1.2); opacity: 0; } 10% { opacity: 1; } 45% { transform: none; } 60% { transform: scale(1.22, 0.74); } 80% { transform: scale(0.94, 1.1); } 100% { transform: none; } }
+  @keyframes pinIn { 0% { transform: translateY(-46px) scale(0.8, 1.2); opacity: 0; } 10% { opacity: 1; } 45% { transform: none; } 60% { transform: scale(1.22, 0.74); } 80% { transform: scale(0.94, 1.1); } }
   .pinShade { animation: shadeIn 240ms var(--ease-out) var(--delay) both; transform-box: fill-box; transform-origin: center; }
   @keyframes shadeIn { from { transform: scale(0.1); opacity: 0; } }
   .pinRing { animation: ring 1700ms var(--ease-out) var(--delay) infinite; transform-box: fill-box; transform-origin: center; }

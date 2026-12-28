@@ -42,7 +42,7 @@
 }
 .pics[data-phase="clear"] .photo { animation: cleared 640ms cubic-bezier(0.34, 1.6, 0.6, 1) both; }
 .pics[data-phase="clear"] .photo::after { opacity: 1; }
-@keyframes cleared { from { transform: none; } 40% { transform: scale(1.04) rotate(calc(var(--lean) * 0.25)); } to { transform: none; } }
+@keyframes cleared { from { transform: none; } 40% { transform: scale(1.04) rotate(calc(var(--lean) * 0.25)); } }
 
 /* A class written twice (.hint.hint) wins over the kit's on the same element, whichever file loads last. */
 .hint.hint { text-align: center; }

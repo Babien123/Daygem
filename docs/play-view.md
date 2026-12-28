@@ -28,8 +28,9 @@ Good ones to read, by kind: Outline (quiz with a picture), Echo (pads), Swarm (s
 ## Motion and speed
 
 - Animate `transform` and `opacity` only. No blur, no `backdrop-filter`, no `shadowBlur` on a canvas.
+- What comes in ends the way it looks anyway: give its keyframes a `from` and nothing at 100%. The build (`scripts/let-go.mjs`) then lets the piece go once it has landed. With `100% { transform: none }` it is held for good: it keeps a layer of its own on the graphics card, and hovering or choosing it moves nothing.
 - Put an SVG animation on the `<svg>`, not on a `<g>` or `<path>` inside it: those repaint the whole drawing every frame.
-- The slowest visitor has a computer without a graphics chip, where every pixel is worked out by the processor. Two things cost the most there. One is a shape with thousands of points: the browser goes through all of it again for every part of the picture, so cut it up (`coastOf` in MapBoard). The other is large see-through layers that move in every frame: let slow haze and light take twelve steps a second instead, `drift 11s steps(132)`.
+- The slowest visitor has a computer without a graphics chip, where every pixel is worked out by the processor. Two things cost the most there. One is a shape with thousands of points: the browser goes through all of it again for every part of the picture, so cut it up (`coastOf` in MapBoard). The other is all that lies on top of each other inside the box round everything that moved since the last frame. One small thing that never stops in a corner and one in the opposite corner is the whole screen, sixty times a second. So what always moves and is slow or soft takes twelve steps a second, all in the same frames where it can: the fog has a clock of its own (`Fog.tsx`), the marker of the round and the hills in `Scene` use `steps()`.
 - One-off effects follow `prefers-reduced-motion`. Decoration that loops by itself also stops with `:global(html[data-still])`.
 - `sfx.tick()` is for a clock running out, and lights the edges red. A press is `sfx.tap()`.
 
@@ -38,6 +39,7 @@ Good ones to read, by kind: Outline (quiz with a picture), Echo (pads), Swarm (s
 - Nothing scrolls. Look at 360x640, 360x705, 390x844, 820x1180, 1280x585, 1536x700 and 2560x1080: phones, a tablet, two low laptop windows and an ultra-wide screen.
 - The board uses the space it gets. On a computer that means beside its answers, never as a small box in the middle.
 - An element with `container-type: size` in a flex column needs `flex: 1 1 0` and a `min-height`, or everything measured in `cqh` becomes 0.
+- The boxes between the page and the board hand the height down: `flex: 1 1 var(--basis); min-height: 0`, never `flex: 1 1 auto`. With `auto` the browser measures the content first, and a board that sizes its pieces in `cqh` is laid out twice for every tap. In a window too small for the game `PlayFloor` lets the page grow.
 
 ## Safari
 

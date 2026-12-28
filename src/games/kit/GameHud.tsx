@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { sfx } from "@/platform/sfx";
+import { drain } from "./drain";
 import { useReportScore } from "./live";
 import { Lives } from "./ReactionFx";
 import s from "./GameHud.module.css";
@@ -116,7 +117,7 @@ export function GameHud({
       </div>
       {timer !== undefined && (
         <div className={s.timer} aria-hidden data-on={!!timer || undefined} data-urgent={(timer && urgent) || undefined}>
-          {timer && <span key={timer.key} className={s.fill} data-tone={timer.tone ?? "neutral"} style={{ animationDuration: `${timer.ms}ms` }} />}
+          {timer && <span key={timer.key} className={s.fill} data-tone={timer.tone ?? "neutral"} style={drain(timer.ms)} />}
         </div>
       )}
       <div className={s.prompt}>

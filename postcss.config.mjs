@@ -1,6 +1,7 @@
 import kitWeight from "./scripts/kit-weight.mjs";
+import letGo from "./scripts/let-go.mjs";
 
-/* Only the shared style files of the games are touched; scripts/kit-weight.mjs says why. */
-const config = { plugins: [kitWeight()] };
+/* Only the games' own style files are touched. Each script says at its top what it does, and why. */
+const config = { plugins: [letGo(), kitWeight()] };
 
 export default config;

@@ -25,7 +25,7 @@
 @keyframes even { 0% { transform: rotate(0deg); } 16% { transform: rotate(6deg); } 36% { transform: rotate(-3.8deg); } 55% { transform: rotate(2.2deg); } 72% { transform: rotate(-1.1deg); } 87% { transform: rotate(0.4deg); } 100% { transform: rotate(0deg); } }
 @keyframes evenBack { 0% { transform: rotate(0deg); } 16% { transform: rotate(-6deg); } 36% { transform: rotate(3.8deg); } 55% { transform: rotate(-2.2deg); } 72% { transform: rotate(1.1deg); } 87% { transform: rotate(-0.4deg); } 100% { transform: rotate(0deg); } }
 .drop { animation: drop 380ms cubic-bezier(0.5, 0, 0.75, 0.6) both; }
-@keyframes drop { 0% { transform: translateY(-74px); opacity: 0; } 10% { opacity: 1; } 78% { transform: translateY(0); } 88% { transform: translateY(-3px); } 100% { transform: translateY(0); } }
+@keyframes drop { 0% { transform: translateY(-74px); opacity: 0; } 10% { opacity: 1; } 78% { transform: translateY(0); } 88% { transform: translateY(-3px); } }
 
 /* ---------- the scales that tell you something ---------- */
 .duo { gap: 12px; }

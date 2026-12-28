@@ -24,9 +24,9 @@
 .wrap[data-tier="perfect"] .burst span:nth-child(3n) { background: #ff6a3d; }
 @media (prefers-reduced-motion: no-preference) {
   .wrap { animation: pop 520ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
-  @keyframes pop { 0% { opacity: 0; transform: translateY(12px) scale(0.6) rotate(-3deg); } 12% { opacity: 1; } 60% { transform: translateY(-2px) scale(1.06) rotate(0.6deg); } 100% { transform: none; } }
+  @keyframes pop { 0% { opacity: 0; transform: translateY(12px) scale(0.6) rotate(-3deg); } 12% { opacity: 1; } 60% { transform: translateY(-2px) scale(1.06) rotate(0.6deg); } }
   .wrap[data-tier="miss"] { animation: shake 460ms var(--ease-out) both; }
-  @keyframes shake { 0% { opacity: 0; } 20% { opacity: 1; transform: translateX(-8px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } 100% { transform: none; } }
+  @keyframes shake { 0% { opacity: 0; } 20% { opacity: 1; transform: translateX(-8px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } }
   .burst span { animation: spark 860ms 80ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
   @keyframes spark { 0% { opacity: 1; transform: rotate(var(--r)) translateX(10px) scale(1.4); } 60% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--r)) translateX(calc(var(--d) * 1.9)) rotate(180deg) scale(0.2); } }
 }

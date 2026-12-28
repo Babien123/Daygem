@@ -37,7 +37,7 @@
 @keyframes showIn { from { opacity: 0; } }
 
 .dart { animation: fly 380ms cubic-bezier(0.3, 0.7, 0.4, 1) both; }
-@keyframes fly { 0% { transform: translate(64px, 96px) scale(3.1) rotate(26deg); opacity: 0; } 10% { opacity: 1; } 50% { transform: none; } 64% { transform: rotate(-7deg); } 80% { transform: rotate(4deg); } 100% { transform: none; } }
+@keyframes fly { 0% { transform: translate(64px, 96px) scale(3.1) rotate(26deg); opacity: 0; } 10% { opacity: 1; } 50% { transform: none; } 64% { transform: rotate(-7deg); } 80% { transform: rotate(4deg); } }
 .shadow { fill: #5c1405; opacity: 0.38; }
 .board[data-phase="bust"] .dart { animation: fall 480ms cubic-bezier(0.5, 0, 0.9, 0.5) calc(430ms + var(--i) * 40ms) both; }
 @keyframes fall { 90% { opacity: 1; } to { transform: translate(6px, 78px) rotate(74deg) scale(0.3); opacity: 0; } }

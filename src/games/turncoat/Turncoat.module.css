@@ -44,7 +44,6 @@
   45% { transform: translateY(0) scale(1); }
   60% { transform: translateY(6%) scale(1.1, 0.9); }
   78% { transform: translateY(-5%) scale(0.98, 1.03); }
-  100% { transform: none; }
 }
 /* These would turn over: they tip, and your side shows. */
 .cell[data-will-flip] .body { transform: translateY(-9%) scale(1.03); }

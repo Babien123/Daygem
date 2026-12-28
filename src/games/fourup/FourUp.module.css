@@ -23,7 +23,6 @@
   70% { transform: translateY(0) scale(1); animation-timing-function: ease-out; }
   80% { transform: translateY(4%) scale(1.08, 0.88); }
   90% { transform: translateY(-7%) scale(0.97, 1.04); }
-  100% { transform: none; }
 }
 .stone { display: block; width: 88%; height: 88%; border-radius: 50%; background: radial-gradient(75% 75% at 34% 24%, rgb(var(--hero-tint)), var(--hero) 46%, var(--hero-lo)); }
 .stone::after { content: ""; display: block; width: 46%; height: 46%; margin: 27%; border-radius: 26%; transform: rotate(45deg); background: var(--hero-lo); box-shadow: 0 1.5px 0 rgba(var(--hero-tint), 0.7); }

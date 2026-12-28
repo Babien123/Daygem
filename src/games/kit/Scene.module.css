@@ -5,11 +5,12 @@
 .layer[data-depth="2"] { fill: var(--room-lo); opacity: 0.85; }
 .window { fill: var(--hero-a); opacity: 0.8; }
 @media (prefers-reduced-motion: no-preference) {
-  .row { animation: drift 19s ease-in-out infinite alternate; }
-  .row[data-depth="1"] { animation-duration: 14s; animation-direction: alternate-reverse; }
+  /* The hills glide a pixel a second: twelve steps in each are far too small to see, and nothing is drawn in between. */
+  .row { animation: drift 19s steps(228) infinite alternate; }
+  .row[data-depth="1"] { animation-duration: 14s; animation-timing-function: steps(168); animation-direction: alternate-reverse; }
   .row[data-depth="2"] { animation: none; }
   .row[data-water] { animation: swell 5.5s ease-in-out infinite alternate; }
-  .row[data-water][data-depth="1"] { animation-duration: 4.3s; animation-direction: alternate-reverse; }
+  .row[data-water][data-depth="1"] { animation-duration: 4.3s; animation-timing-function: ease-in-out; animation-direction: alternate-reverse; }
   .row[data-water][data-depth="2"] { animation: swell 6.5s ease-in-out infinite alternate; }
   @keyframes drift { from { transform: translateX(-1.75%); } to { transform: translateX(1.75%); } }
   @keyframes swell { from { transform: translate(-3.5%, 0.8%); } to { transform: translate(3.5%, -1.2%); } }

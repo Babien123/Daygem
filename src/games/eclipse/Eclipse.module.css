@@ -43,7 +43,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .set { animation: set 700ms ease-out both; transform-box: fill-box; transform-origin: center; }
-  @keyframes set { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes set { from { transform: scale(2.2); opacity: 0; } }
   .sun[data-phase="ready"] { animation: rise 420ms cubic-bezier(0.34, 1.6, 0.6, 1) both; }
   @keyframes rise { from { transform: scale(0.2); } }
   .sun[data-phase="reveal"] { animation: land 620ms 260ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
