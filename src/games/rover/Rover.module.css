@@ -37,8 +37,8 @@
 
 /* ---------- things standing on a square ---------- */
 .spot { position: absolute; left: 0; top: 0; width: calc(100% / var(--n)); height: calc(100% / var(--n)); display: grid; place-items: center; pointer-events: none; }
-/* Phones that force dark pages repaint a drawing that fits in 64 x 64 px as if it were an icon. The empty space above and below makes these too tall for that. */
-.pad, .flag, .cross, .roverSvg { box-sizing: content-box; padding-block: 33px; margin-block: -33px; }
+/* Phones that force dark pages repaint a drawing that fits in 64 x 64 px as if it were an icon. The empty space above and below makes these too tall for that (and must not catch taps). */
+.pad, .flag, .cross, .roverSvg { box-sizing: content-box; padding-block: 33px; margin-block: -33px; pointer-events: none; }
 .pad { width: 84%; height: 84%; }
 .padEdge { fill: #14a5c4; stroke: #b6f4ff; stroke-width: 5; }
 .padMid { fill: none; stroke: #7ce8f7; stroke-width: 5; stroke-dasharray: 9 8.3; }

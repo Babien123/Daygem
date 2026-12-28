@@ -16,8 +16,8 @@
 
 /* ---------- tiles ---------- */
 .hex { position: absolute; padding: 0; border: 0; background: none; cursor: default; pointer-events: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-/* Phones that force dark pages repaint a drawing that fits in 64 x 64 px as if it were an icon. The empty space above and below makes these too tall for that. */
-.hex > svg, .token { box-sizing: content-box; padding-block: 33px; margin-block: -33px; }
+/* Phones that force dark pages repaint a drawing that fits in 64 x 64 px as if it were an icon. The empty space above and below makes these too tall for that (and must not catch taps). */
+.hex > svg, .token { box-sizing: content-box; padding-block: 33px; margin-block: -33px; pointer-events: none; }
 .hex > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
 .hit { fill: transparent; pointer-events: auto; }
 .hex:focus-visible { outline: none; }

@@ -83,7 +83,7 @@ button.cell[data-state="miss"] { background: linear-gradient(170deg, #ffcb42, #e
 .pulse circle { fill: none; stroke: #9fe9ff; stroke-width: 3; }
 @keyframes pulse { from { transform: scale(0.3) rotate(-40deg); opacity: 1; } 50% { opacity: 1; } to { transform: scale(1.25) rotate(20deg); opacity: 0; } }
 /* The dot to turn round. */
-/* Phones that force dark pages repaint a drawing that fits in 64 x 64 px as if it were an icon. The empty space above and below makes these too tall for that. */
+/* Phones that force dark pages repaint a drawing that fits in 64 x 64 px as if it were an icon. The empty space above and below makes these too tall for that (and must not catch taps). */
 .pivot { position: absolute; left: 50%; top: 50%; box-sizing: content-box; width: 58px; height: 58px; padding-block: 33px; margin: -62px -29px; overflow: visible; }
 .dotEdge { fill: #0b70c0; stroke: #9fe9ff; stroke-width: 5; }
 .dot { fill: #fff; }
