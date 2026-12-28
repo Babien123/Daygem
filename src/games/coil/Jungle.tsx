@@ -148,13 +148,15 @@ function Plants({ leaves, flowers }: { leaves: Leaf[]; flowers: Flower[] }) {
  */
 function Fringe({ side, ...plants }: { side: string } & Parameters<typeof Plants>[0]) {
   return (
-    <svg className={`${s.fringe} ${side}`} viewBox="0 0 300 10" preserveAspectRatio="xMidYMax slice" aria-hidden>
-      {[0, 100, 200].map((x) => (
-        <g key={x} className={x === 100 ? undefined : s.beside} transform={`translate(${x} 0)`}>
-          <Plants {...plants} />
-        </g>
-      ))}
-    </svg>
+    <div className={`${s.fringe} ${side}`} aria-hidden>
+      <svg viewBox="0 0 300 10" preserveAspectRatio="xMidYMax slice">
+        {[0, 100, 200].map((x) => (
+          <g key={x} className={x === 100 ? undefined : s.beside} transform={`translate(${x} 0)`}>
+            <Plants {...plants} />
+          </g>
+        ))}
+      </svg>
+    </div>
   );
 }
 
