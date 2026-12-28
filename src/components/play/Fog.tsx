@@ -1,7 +1,8 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useLayoutEffect, useRef } from "react";
 import { type FxKind, onFx } from "@/platform/fx";
+import { lastPress } from "@/platform/press";
 import s from "./Fog.module.css";
 
 /** How each kind of event lights the room: the colour of its bloom, how strong, how long. */
@@ -28,9 +29,16 @@ const SPECKS = Array.from(
  * Everything that moves is a transform or an opacity on a layer drawn once (see Fog.module.css). Events come from platform/fx.ts, sent by the sound effects.
  */
 export function Fog() {
+  const dawn = useRef<HTMLSpanElement>(null);
   const bloom = useRef<HTMLSpanElement>(null);
   const rim = useRef<HTMLSpanElement>(null);
   const heat = useRef<HTMLSpanElement>(null);
+  // The first light grows out of the button that was pressed until it reaches the farthest corner.
+  useLayoutEffect(() => {
+    const { innerWidth: w, innerHeight: h } = window;
+    const { x, y } = lastPress() ?? { x: w / 2, y: h * 0.6 };
+    dawn.current!.style.cssText = `left: ${x}px; top: ${y}px; --reach: ${Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) / 108}`;
+  }, []);
   useEffect(() => {
     let last = 0;
     let warmth = 0;
@@ -76,15 +84,25 @@ export function Fog() {
     });
   }, []);
   return (
-    <div className={s.fog} aria-hidden>
-      <span className={s.cloudA} />
-      <span className={s.cloudB} />
-      <span ref={heat} className={s.heat} />
-      <span ref={bloom} className={s.bloom} />
-      <span ref={rim} className={s.rim} />
-      {SPECKS.map((style, i) => (
-        <span key={i} className={s.speck} style={style} />
-      ))}
-    </div>
+    <>
+      <span ref={dawn} className={s.dawn} aria-hidden />
+      <div
+        className={s.fog}
+        aria-hidden
+        onAnimationEnd={(e) => {
+          // The room is lit: the first light behind it would only cost a layer from here on.
+          if (e.target === e.currentTarget && dawn.current) dawn.current.style.display = "none";
+        }}
+      >
+        <span className={s.cloudA} />
+        <span className={s.cloudB} />
+        <span ref={heat} className={s.heat} />
+        <span ref={bloom} className={s.bloom} />
+        <span ref={rim} className={s.rim} />
+        {SPECKS.map((style, i) => (
+          <span key={i} className={s.speck} style={style} />
+        ))}
+      </div>
+    </>
   );
 }
