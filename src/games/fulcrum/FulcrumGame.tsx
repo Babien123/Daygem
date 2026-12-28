@@ -9,8 +9,10 @@ import ui from "@/games/kit/EstimationUi.module.css";
 import { GameHud } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import k from "@/games/kit/Stage.module.css";
+import { useSize } from "@/games/kit/useSize";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
+import { BigTop } from "./BigTop";
 import { BAR_X0, BAR_X1, BAR_Y, barTilt, createRounds, hang, type Mark, type Pt, ROUND_MS, ROUNDS, scoreMark, VIEW_H, VIEW_W } from "./logic";
 import s from "./Fulcrum.module.css";
 
@@ -18,8 +20,10 @@ type Phase = "ask" | "reveal";
 
 const d = (pts: readonly Pt[]) => `M${pts.map(([x, y]) => `${x} ${y}`).join(" L")}Z`;
 const clampBar = (x: number) => Math.max(BAR_X0, Math.min(BAR_X1, x));
-/** The board shows a little less than the whole drawing, so everything on it is bigger. */
-const VIEW = { bar: "6 22 108 66", shape: "3 1 114 98" };
+/** The board shows a little less than the whole drawing, so everything on it is bigger. On a tall board the bar stands lower. */
+const VIEW = { bar: "6 17 108 66", tallBar: "6 4 108 66", shape: "3 1 114 98" };
+/** Where the floor of the ring is. */
+const FLOOR = { bar: BAR_Y + 11.4, shape: 96 };
 
 /** The wedge the bar rests on. */
 const wedge = (x: number) => `M${x} ${BAR_Y + 2} L${x + 5.6} ${BAR_Y + 11.4} H${x - 5.6} Z`;
@@ -34,8 +38,10 @@ export function FulcrumGame({ seed, onFinish }: GameViewProps) {
   const askedAt = useRef(0);
   const svgRef = useRef<SVGSVGElement>(null);
   const dragging = useRef<number | null>(null);
+  const [boardRef, { w, h }] = useSize();
   const id = useId().replace(/:/g, "");
   const r = rounds[index]!;
+  const view = VIEW[r.type === "bar" && h > w ? "tallBar" : r.type];
 
   useEffect(() => {
     askedAt.current = performance.now();
@@ -121,8 +127,6 @@ export function FulcrumGame({ seed, onFinish }: GameViewProps) {
     const tilt = pivot !== null ? barTilt(r.balance, pivot) : 0;
     board = (
       <>
-        <rect x={-300} y={BAR_Y + 11.4} width={720} height={300} className={s.floor} />
-        <rect x={-300} y={BAR_Y + 11.4} width={720} height={0.7} className={s.floorEdge} />
         {/* Before you choose, the bar lies on two blocks. */}
         {!res && !mark && [BAR_X0 + 5, BAR_X1 - 5].map((x) => <rect key={x} x={x - 3.4} y={BAR_Y + 1.4} width={6.8} height={10} rx={1.2} className={s.block} />)}
         <g className={s.bar} data-swing={res ? "" : undefined} style={pivot !== null ? ({ transformOrigin: `${pivot}px ${BAR_Y}px`, "--deg": tilt } as CSSProperties) : undefined}>
@@ -210,7 +214,8 @@ export function FulcrumGame({ seed, onFinish }: GameViewProps) {
       <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={flow.score} timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null} />
       <div className={ui.split}>
         <div
-          className={`${k.stage} ${ui.board} ${ui.cool}`}
+          ref={boardRef}
+          className={`${k.stage} ${ui.board} ${s.board}`}
           data-tier={res?.tier}
           data-testid="fulcrum-stage"
           data-phase={phase}
@@ -218,10 +223,11 @@ export function FulcrumGame({ seed, onFinish }: GameViewProps) {
           data-tx={r.type === "bar" ? r.balance : r.centroid[0]}
           data-ty={r.type === "bar" ? BAR_Y : r.centroid[1]}
         >
+          <BigTop view={view} floor={FLOOR[r.type]} />
           {res?.tier === "perfect" && <span className={ui.flash} />}
           <svg
             ref={svgRef}
-            viewBox={VIEW[r.type]}
+            viewBox={view}
             className={ui.svg}
             data-press={!res || undefined}
             key={index}
@@ -232,8 +238,6 @@ export function FulcrumGame({ seed, onFinish }: GameViewProps) {
             data-testid="fulcrum-board"
           >
             <Shades id={id} hues={["ivory", "gold", "ruby", "green"]} />
-            <circle cx={VIEW_W / 2} cy={50} r={62} className={s.glow} />
-            <circle cx={VIEW_W / 2} cy={50} r={44} className={s.glow} />
             <g className={s.come}>{board}</g>
           </svg>
         </div>
