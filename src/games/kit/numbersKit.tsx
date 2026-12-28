@@ -70,7 +70,7 @@ export function Burst({ k, big = false, color = "#ffc845" }: { k: number; big?: 
   if (k <= 0) return null;
   return (
     <span key={k} className={s.burst} data-big={big || undefined} aria-hidden>
-      <span className={s.ring} style={{ borderColor: color }} />
+      <span className={s.ring} style={{ color }} />
       {Array.from({ length: SPARKS }, (_, i) => (
         <span key={i} className={s.spark} style={{ ["--a" as string]: `${(360 / SPARKS) * i + (k % 3) * 9}deg`, ["--d" as string]: `${big ? 110 : 70 + ((i * 37) % 30)}px`, background: i % 3 === 0 ? "#fff" : color }} />
       ))}

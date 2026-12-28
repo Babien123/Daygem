@@ -8,7 +8,7 @@ import s from "./ReactionFx.module.css";
 export function Sparks({ x, y, color, count = 10, spread = 64 }: { x: number; y: number; color: string; count?: number; spread?: number }) {
   return (
     <span className={s.sparks} style={{ left: `${x}%`, top: `${y}%` } as CSSProperties} aria-hidden>
-      <span className={s.ring} style={{ borderColor: color, width: spread * 1.4, height: spread * 1.4 } as CSSProperties} />
+      <span className={s.ring} style={{ color, width: spread * 1.4, height: spread * 1.4 } as CSSProperties} />
       {Array.from({ length: count }, (_, i) => {
         const a = (i / count) * 360 + (i % 2 ? 11 : -7);
         const d = spread * (i % 3 === 0 ? 1 : i % 3 === 1 ? 0.78 : 0.6);

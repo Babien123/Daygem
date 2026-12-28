@@ -26,7 +26,8 @@
 @media (hover: hover) { .spot:hover:not(:disabled) .bead > span { filter: brightness(1.12); } }
 
 .word { flex: none; position: relative; width: auto; min-width: 116px; height: clamp(48px, 13cqw, 78px); padding: 0 24px; border-radius: 20px; transition: opacity 200ms; }
-.word[data-empty] { opacity: 0.4; }
+/* Nothing on this rope yet: a place for a word, not a faded one (orange half gone over violet is grey). */
+.word[data-empty] { background: var(--well); box-shadow: var(--well-shadow); outline: 2px dashed var(--c-a); outline-offset: -6px; }
 .word[data-ok] { animation: word 460ms cubic-bezier(0.34, 1.7, 0.64, 1); }
 @keyframes word { 40% { transform: scale(1.1); } }
 .spell { display: inline-flex; gap: 0.06em; font-size: clamp(26px, 7.6cqw, 46px); font-weight: 850; }
