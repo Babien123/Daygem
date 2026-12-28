@@ -1,8 +1,19 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; text-align: center; }
 .paints { position: absolute; }
-/* A range of light: a grid that fades out toward the edges. */
 .field { container-type: size; cursor: crosshair; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-.field::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.5; background: repeating-linear-gradient(0deg, rgba(var(--room-tint), 0.34) 0 1px, transparent 1px 12.5cqmin), repeating-linear-gradient(90deg, rgba(var(--room-tint), 0.34) 0 1px, transparent 1px 12.5cqmin); mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent); }
+/* See Booth.tsx. */
+.booth { container-type: size; background: radial-gradient(60% 70% at 50% 46%, #35b4ee, transparent), linear-gradient(180deg, #0f74bc, #1486cc 60%, #0f6cb4); }
+.booth::before { display: none; }
+.wall, .waves, .bunting, .awning, .drape { position: absolute; z-index: -1; pointer-events: none; overflow: visible; }
+.wall, .waves, .bunting, .awning { left: 50%; aspect-ratio: 1; transform: translateX(-50%); }
+.wall { top: 0; height: 100%; }
+.waves { bottom: 0; height: 20cqh; }
+.bunting { top: 9cqh; height: 24cqh; }
+.awning { top: 0; height: 13cqh; }
+.drape { top: 0; height: 100%; width: 13cqh; }
+.west { left: 0; }
+.east { right: 0; transform: scaleX(-1); }
+@container (max-aspect-ratio: 1 / 1) { .waves { height: 12cqh; } .bunting { top: 5cqh; height: 14cqh; } .awning { height: 7.5cqh; } .drape { width: 6cqh; } }
 
 .target {
   position: absolute; left: 0; top: 0; z-index: 2; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; cursor: crosshair; touch-action: manipulation; -webkit-tap-highlight-color: transparent;

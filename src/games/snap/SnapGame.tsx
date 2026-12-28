@@ -5,9 +5,11 @@ import { GameHud } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { FloatText, Sparks } from "@/games/kit/ReactionFx";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import a from "@/games/kit/ArcadeField.module.css";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { createTargets, FH, FW, type Hit, LIFE_MS, scoreHit, TARGETS, targetAt } from "./logic";
+import { Booth } from "./Booth";
 import s from "./Snap.module.css";
 
 interface Mark {
@@ -151,82 +153,86 @@ export function SnapGame({ seed, onFinish }: GameViewProps) {
         prompt={last ? <PointsLine points={last.points} parts={[`50 hit`, `${last.speed} speed`]} multiplier={last.mult} missText="Gone!" /> : "Hit each one fast"}
         score={sumPoints(results)}
       />
-      <div className={k.fit} style={{ "--ratio": portrait ? FH / FW : FW / FH } as CSSProperties}>
-        <div
-          ref={fieldRef}
-          className={`${k.stage} ${s.field}`}
-          data-testid="snap-field"
-          onPointerDown={(e) => {
-            if (!live) return;
-            const [x, y] = local(e);
-            broke.current = true;
-            setMisclicks((m) => m + 1);
-            mark({ x, y, kind: "stray", size: 0, text: "stray" });
-          }}
-        >
-          <svg width="0" height="0" className={s.paints} aria-hidden>
-            <defs>
-              <radialGradient id="snap-red" cx="36%" cy="28%" r="82%">
-                <stop offset="0" stopColor="#ff8d78" />
-                <stop offset="0.5" stopColor="#f23a4a" />
-                <stop offset="1" stopColor="#c5163a" />
-              </radialGradient>
-            </defs>
-          </svg>
-          {!done && live && (
-            <button
-              ref={targetRef}
-              key={index}
-              type="button"
-              className={s.target}
-              data-moving={t.vx !== 0 || undefined}
-              data-testid="snap-target"
-              aria-label="Target"
-              style={{ "--x": place(t.x, t.y).x, "--y": place(t.x, t.y).y, width: `${sizeOf(t.r)}%` } as CSSProperties}
-              onPointerDown={(e) => {
-                e.stopPropagation();
-                const at = place(...targetAt(t, performance.now() - shownAt.current));
-                const hit = record(performance.now() - shownAt.current);
-                mark({ ...at, kind: "hit", size: sizeOf(t.r), text: `+${hit.points}` });
-              }}
-            >
-              <span className={s.ring} />
-              <span className={s.eye}>
-                <Bullseye />
-              </span>
-            </button>
-          )}
-          {marks.map((m) =>
-            m.kind === "hit" ? (
-              <span key={m.id} aria-hidden>
-                <span className={s.shot} style={{ left: `${m.x}%`, top: `${m.y}%`, width: `${m.size}%` }}>
-                  <span className={s.star} />
-                  <span className={s.broken}>
-                    <Bullseye />
-                  </span>
-                  <span className={s.broken} data-right>
-                    <Bullseye />
-                  </span>
+      <div className={a.room}>
+        {/* The booth takes the whole room; the targets keep to the field in its middle, which has the same shape on every screen. */}
+        <div className={`${k.stage} ${a.field} ${a.world} ${s.booth}`} style={{ "--ratio": portrait ? FH / FW : FW / FH } as CSSProperties}>
+          <Booth />
+          <div
+            ref={fieldRef}
+            className={`${a.inner} ${s.field}`}
+            data-testid="snap-field"
+            onPointerDown={(e) => {
+              if (!live) return;
+              const [x, y] = local(e);
+              broke.current = true;
+              setMisclicks((m) => m + 1);
+              mark({ x, y, kind: "stray", size: 0, text: "stray" });
+            }}
+          >
+            <svg width="0" height="0" className={s.paints} aria-hidden>
+              <defs>
+                <radialGradient id="snap-red" cx="36%" cy="28%" r="82%">
+                  <stop offset="0" stopColor="#ff8d78" />
+                  <stop offset="0.5" stopColor="#f23a4a" />
+                  <stop offset="1" stopColor="#c5163a" />
+                </radialGradient>
+              </defs>
+            </svg>
+            {!done && live && (
+              <button
+                ref={targetRef}
+                key={index}
+                type="button"
+                className={s.target}
+                data-moving={t.vx !== 0 || undefined}
+                data-testid="snap-target"
+                aria-label="Target"
+                style={{ "--x": place(t.x, t.y).x, "--y": place(t.x, t.y).y, width: `${sizeOf(t.r)}%` } as CSSProperties}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  const at = place(...targetAt(t, performance.now() - shownAt.current));
+                  const hit = record(performance.now() - shownAt.current);
+                  mark({ ...at, kind: "hit", size: sizeOf(t.r), text: `+${hit.points}` });
+                }}
+              >
+                <span className={s.ring} />
+                <span className={s.eye}>
+                  <Bullseye />
                 </span>
-                <Sparks x={m.x} y={m.y} color="#ffd34d" count={14} spread={92} />
-                <FloatText x={m.x} y={m.y - 5} text={m.text} tone="gold" />
-              </span>
-            ) : (
-              <span key={m.id} aria-hidden>
-                <span className={s.dud} data-kind={m.kind} style={{ left: `${m.x}%`, top: `${m.y}%` }} />
-                <FloatText x={m.x} y={m.y - 3} text={m.text} tone="bad" />
-              </span>
-            ),
-          )}
-          {done && (
-            <div className={s.done}>
-              <span className={s.label}>Average</span>
-              <span className={`${s.avg} num`}>{avg === null ? "–" : `${avg} ms`}</span>
-              <span className={s.sub}>
-                {hits.length} / {TARGETS} hit · {misclicks} stray tap{misclicks === 1 ? "" : "s"}
-              </span>
-            </div>
-          )}
+              </button>
+            )}
+            {marks.map((m) =>
+              m.kind === "hit" ? (
+                <span key={m.id} aria-hidden>
+                  <span className={s.shot} style={{ left: `${m.x}%`, top: `${m.y}%`, width: `${m.size}%` }}>
+                    <span className={s.star} />
+                    <span className={s.broken}>
+                      <Bullseye />
+                    </span>
+                    <span className={s.broken} data-right>
+                      <Bullseye />
+                    </span>
+                  </span>
+                  <Sparks x={m.x} y={m.y} color="#ffd34d" count={14} spread={92} />
+                  <FloatText x={m.x} y={m.y - 5} text={m.text} tone="gold" />
+                </span>
+              ) : (
+                <span key={m.id} aria-hidden>
+                  <span className={s.dud} data-kind={m.kind} style={{ left: `${m.x}%`, top: `${m.y}%` }} />
+                  <FloatText x={m.x} y={m.y - 3} text={m.text} tone="bad" />
+                </span>
+              ),
+            )}
+            {done && (
+              <div className={s.done}>
+                <span className={s.label}>Average</span>
+                <span className={`${s.avg} num`}>{avg === null ? "–" : `${avg} ms`}</span>
+                <span className={s.sub}>
+                  {hits.length} / {TARGETS} hit · {misclicks} stray tap{misclicks === 1 ? "" : "s"}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
       <p className={k.hint}>Stray taps break your combo. The last eight targets drift.</p>

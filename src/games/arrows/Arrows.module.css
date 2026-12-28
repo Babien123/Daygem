@@ -2,6 +2,12 @@
 .rule b { color: #ffdc5e; font-weight: 850; }
 /* Phones: the row over two big pads for the thumbs. Wide screens: a pad on either side of it. */
 .play { flex: 1 1 0; min-height: 0; display: grid; grid-template: minmax(190px, 1.75fr) minmax(100px, 1fr) / 1fr 1fr; gap: 16px 14px; padding-bottom: 6px; }
+/* See Sky.tsx. */
+.balloons, .clouds { position: absolute; left: 50%; z-index: -1; aspect-ratio: 1; transform: translateX(-50%); overflow: visible; pointer-events: none; }
+.balloons { top: 0; height: 46cqh; }
+.clouds { bottom: 0; height: 32cqh; }
+.arena::before { display: none; }
+.arena { background: radial-gradient(70% 34% at 50% 84%, #ff9a86, transparent), linear-gradient(180deg, #9836cf, #cb2f8c 42%, #dc3d86 64%, #ff7a92); }
 .arena { grid-column: 1 / -1; container-type: size; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
 .arena[data-result="wrong"], .arena[data-result="miss"] { animation: bad 420ms var(--ease-out); }
 @keyframes bad { 20% { transform: translateX(-10px); } 50% { transform: translateX(7px); } 78% { transform: translateX(-3px); } }

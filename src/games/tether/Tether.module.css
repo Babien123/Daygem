@@ -4,10 +4,17 @@
 .mult[data-max] { color: #ffdc5e; }
 .lockBar { display: block; width: clamp(150px, 46vw, 260px); height: 16px; padding: 3px; border-radius: 99px; background: var(--well); box-shadow: var(--well-shadow); overflow: hidden; }
 .lockFill { display: block; width: 100%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #22cfcd, #ffc02e 70%); transform-origin: left center; transform: scaleX(0); }
-.arena { cursor: none; }
-.arena[data-over] { cursor: default; }
-/* A floor of squares, as on the cover. */
-.arena::before { background: repeating-linear-gradient(0deg, rgba(var(--room-tint), 0.36) 0 1.5px, transparent 1.5px 10%), repeating-linear-gradient(90deg, rgba(var(--room-tint), 0.36) 0 1.5px, transparent 1.5px 10%); mask-image: radial-gradient(80% 80% at 50% 45%, #000, transparent); }
+/* See Cabin.tsx. */
+.hull { cursor: none; --ratio: 0.58; background: linear-gradient(180deg, #1c9ea2, #12868f); }
+.hull[data-over] { cursor: default; }
+.hull::before { display: none; }
+.cabin { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* The screen: a floor of squares, as on the cover, a little smaller than the room so its frame fits round it. */
+.hull > .arena { top: 50%; width: calc(min(100cqw, 100cqh) / 1.13); height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 5cqmin; }
+.arena::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: repeating-linear-gradient(0deg, rgba(var(--room-tint), 0.3) 0 1.5px, transparent 1.5px 10%), repeating-linear-gradient(90deg, rgba(var(--room-tint), 0.3) 0 1.5px, transparent 1.5px 10%), radial-gradient(circle at 50% 46%, #16b3b2, #0a7f8c 62%, #076a78);
+}
 /* Off the orb: the rim turns red. */
 .off { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 180ms; box-shadow: inset 0 0 0 4px var(--bad-a), inset 0 0 70px -6px var(--bad-a); }
 .arena[data-on="0"]:not([data-over]) .off { opacity: 1; }

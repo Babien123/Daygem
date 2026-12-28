@@ -8,6 +8,7 @@ import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createSignals, expectedLanes, type Hit, type HitKind, type Lane, scoreHit, SIGNALS } from "./logic";
+import { Concert } from "./Concert";
 import s from "./Split.module.css";
 
 type Phase = "wait" | "lit" | "over";
@@ -153,70 +154,73 @@ export function SplitGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={s.game}>
       <GameHud round={Math.min(done + 1, SIGNALS)} rounds={SIGNALS} label="Signal" prompt={prompt} score={sumPoints(hits)} />
-      <div className={s.arena} data-testid="split-arena" data-phase={phase} data-side={sig.side} data-mirror={sig.mirror ? "true" : "false"} data-mirrored={sig.mirror || undefined}>
-        {LANES.map((lane) => {
-          const on = lit.includes(lane);
-          return (
-            <button
-              key={lane}
-              type="button"
-              className={s.lane}
-              data-lane={lane}
-              data-on={on || undefined}
-              data-pressed={pressed.includes(lane) || undefined}
-              data-result={fl && fl.kind !== "early" && fl.lanes.includes(lane) ? fl.kind : fl?.kind === "early" && fl.lanes.includes(lane) ? "wrong" : undefined}
-              aria-label={`${lane} lane`}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                press(lane);
-              }}
-              disabled={phase === "over"}
-            >
-              <span className={s.socket} aria-hidden />
-              {on && (
-                <span className={s.light} key={`o${i}`} aria-hidden>
-                  <span className={s.beam} />
-                  <span className={s.wave} />
-                  <span className={s.wave} data-late />
-                  <span className={s.orb} />
-                </span>
-              )}
-              {fl && fl.lanes.includes(lane) && (
-                <span className={s.fx} key={`f${fl.n}`} aria-hidden>
-                  <span className={s.verdict} data-kind={fl.kind}>
-                    <svg viewBox="0 0 100 100">
-                      <path d={fl.kind === "hit" ? "M18,54 L41,76 L83,26" : "M24,24 L76,76 M76,24 L24,76"} />
-                    </svg>
+      <div className={`${k.stage} ${s.show}`}>
+        <Concert />
+        <div className={s.arena} data-testid="split-arena" data-phase={phase} data-side={sig.side} data-mirror={sig.mirror ? "true" : "false"} data-mirrored={sig.mirror || undefined}>
+          {LANES.map((lane) => {
+            const on = lit.includes(lane);
+            return (
+              <button
+                key={lane}
+                type="button"
+                className={s.lane}
+                data-lane={lane}
+                data-on={on || undefined}
+                data-pressed={pressed.includes(lane) || undefined}
+                data-result={fl && fl.kind !== "early" && fl.lanes.includes(lane) ? fl.kind : fl?.kind === "early" && fl.lanes.includes(lane) ? "wrong" : undefined}
+                aria-label={`${lane} lane`}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  press(lane);
+                }}
+                disabled={phase === "over"}
+              >
+                <span className={s.socket} aria-hidden />
+                {on && (
+                  <span className={s.light} key={`o${i}`} aria-hidden>
+                    <span className={s.beam} />
+                    <span className={s.wave} />
+                    <span className={s.wave} data-late />
+                    <span className={s.orb} />
                   </span>
-                  {fl.kind === "hit" && (
-                    <>
-                      <Sparks x={50} y={50} color="#5dffb0" count={14} spread={120} />
-                      {lane === fl.lanes[0] && <FloatText x={50} y={24} text={`+${fl.pts}`} tone="gold" />}
-                    </>
-                  )}
-                </span>
-              )}
-              <span className={`${k.keycap} ${s.key}`}>{lane === "left" ? "F" : "J"}</span>
-            </button>
-          );
-        })}
-        {streak.current >= 3 && phase !== "over" && !banner && (
-          <span className={`${k.chip} ${s.streak}`} key={`s${streak.current}`}>
-            <b>{streak.current}</b> in a row
-          </span>
-        )}
-        {banner && (
-          <div className={s.banner} key={`b${i}`} data-mirror={sig.mirror || undefined}>
-            {sig.mirror ? "MIRROR" : "NORMAL"}
-            <small>{sig.mirror ? "Hit the opposite lane" : "Back to the same lane"}</small>
-          </div>
-        )}
-        {phase === "over" && (
-          <div className={s.banner}>
-            {right} / {SIGNALS}
-            <small>hits</small>
-          </div>
-        )}
+                )}
+                {fl && fl.lanes.includes(lane) && (
+                  <span className={s.fx} key={`f${fl.n}`} aria-hidden>
+                    <span className={s.verdict} data-kind={fl.kind}>
+                      <svg viewBox="0 0 100 100">
+                        <path d={fl.kind === "hit" ? "M18,54 L41,76 L83,26" : "M24,24 L76,76 M76,24 L24,76"} />
+                      </svg>
+                    </span>
+                    {fl.kind === "hit" && (
+                      <>
+                        <Sparks x={50} y={50} color="#5dffb0" count={14} spread={120} />
+                        {lane === fl.lanes[0] && <FloatText x={50} y={24} text={`+${fl.pts}`} tone="gold" />}
+                      </>
+                    )}
+                  </span>
+                )}
+                <span className={`${k.keycap} ${s.key}`}>{lane === "left" ? "F" : "J"}</span>
+              </button>
+            );
+          })}
+          {streak.current >= 3 && phase !== "over" && !banner && (
+            <span className={`${k.chip} ${s.streak}`} key={`s${streak.current}`}>
+              <b>{streak.current}</b> in a row
+            </span>
+          )}
+          {banner && (
+            <div className={s.banner} key={`b${i}`} data-mirror={sig.mirror || undefined}>
+              {sig.mirror ? "MIRROR" : "NORMAL"}
+              <small>{sig.mirror ? "Hit the opposite lane" : "Back to the same lane"}</small>
+            </div>
+          )}
+          {phase === "over" && (
+            <div className={s.banner}>
+              {right} / {SIGNALS}
+              <small>hits</small>
+            </div>
+          )}
+        </div>
       </div>
       <p className={k.hint}>
         Both lanes lit? Hit both.<span className={k.keys}> On a keyboard: F and J, or the arrow keys.</span>
