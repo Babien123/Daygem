@@ -123,3 +123,6 @@
   .game:is([data-tight="3"], [data-tight="4"], [data-tight="5"]) .name { margin-top: -10px; padding: 0 7px 1px; }
 }
 @media (prefers-reduced-motion: reduce) { .person, .list, .bubble, .mask, .face, .pick, .wrong { animation: none !important; } }
+
+/* A drawing this small counts as an icon on phones that force dark pages, and its dark parts would turn light. Unseen room beside it makes it a picture; taps go through. */
+.face { box-sizing: content-box; padding-inline: 33px; margin-inline: -33px; pointer-events: none; }
