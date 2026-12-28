@@ -15,7 +15,7 @@ import s from "./Echo.module.css";
 const JEWELS: CSSProperties[] = [
   paint("violet"), paint("orange"), paint("teal"),
   paint("ruby"), paint("green"), paint("blue"),
-  paint("gold"), paint("pink"), { "--c-a": "#b4c1ff", "--c-b": "#7583e2", "--c-lo": "#333c86", "--c-t": "186, 198, 255" } as CSSProperties,
+  paint("gold"), paint("pink"), paint("lime"),
 ];
 
 type Phase = "watch" | "repeat" | "cleared" | "over" | "retry";

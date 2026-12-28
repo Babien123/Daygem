@@ -29,12 +29,11 @@
 /* A streak warms the room from below. */
 .heat { inset: 30% -20% -20%; opacity: 0; transition: opacity 700ms var(--ease-out); background: radial-gradient(60% 70% at 50% 100%, var(--heat-light), color-mix(in srgb, var(--heat-light) 50%, transparent) 45%, transparent 74%); }
 /* What just happened, as light. */
-.bloom { left: 50%; top: 46%; width: 130vmax; height: 130vmax; margin: -65vmax 0 0 -65vmax; border-radius: 50%; opacity: 0; --b: var(--room-a); background: radial-gradient(closest-side, color-mix(in srgb, var(--b) 92%, transparent), color-mix(in srgb, var(--b) 40%, transparent) 42%, transparent 82%); }
-.bloom[data-tone="good"] { --b: var(--bloom); }
-.bloom[data-tone="near"] { --b: #ffb52e; }
-.bloom[data-tone="hit"] { --b: var(--hero-a); }
-.bloom[data-tone="win"] { background: radial-gradient(closest-side, #ffd05a, rgba(255, 150, 60, 0.7) 34%, rgba(255, 92, 160, 0.4) 60%, transparent 84%); }
-.rim { inset: 0; opacity: 0; background: radial-gradient(75% 72% at 50% 50%, transparent 42%, rgba(255, 40, 70, 0.55) 82%, #ff2f52 110%); }
+.bloom { left: 50%; top: 46%; width: 130vmax; height: 130vmax; margin: -65vmax 0 0 -65vmax; border-radius: 50%; opacity: 0; background: var(--good-light); }
+.bloom[data-tone="near"] { background: var(--near-light); }
+.bloom[data-tone="hit"] { background: var(--hit-light); }
+.bloom[data-tone="win"] { background: var(--win-light); }
+.rim { inset: 0; opacity: 0; background: var(--miss-light); }
 
 @media (prefers-reduced-motion: no-preference) {
   .cloudA { animation: wanderA 21s steps(252) infinite alternate; will-change: transform; }
