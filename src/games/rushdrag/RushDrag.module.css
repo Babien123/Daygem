@@ -64,7 +64,7 @@
 @keyframes hitRight { 0%, 14% { transform: translate(266px, 104px) scaleX(-1) rotate(35deg); } }
 @keyframes thud { 0% { transform: translateY(4px); } }
 @keyframes wave { 0% { opacity: 1; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.25); } }
-@keyframes ways { to { stroke-dashoffset: -14; } }
+@keyframes ways { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
 @keyframes drive { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes land { from { opacity: 0; transform: scale(0.2); } }
 @keyframes float { 0% { opacity: 0; transform: translateY(30px) scale(0.5) rotate(-12deg); } 22% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-120px) scale(1) rotate(14deg); } }

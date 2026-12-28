@@ -20,7 +20,7 @@
 .belt line { stroke: var(--hero-lo); stroke-width: 3.6; stroke-linecap: round; }
 .belt .weave { stroke: #ff9440; stroke-width: 2.2; }
 .belt[data-run] .weave { stroke-dasharray: 4 1.4; animation: run 700ms linear infinite; }
-@keyframes run { to { stroke-dashoffset: -10.8; } }
+@keyframes run { from { stroke-dashoffset: 10.8; } to { stroke-dashoffset: 0; } }
 .pulley { fill: var(--c-lo); stroke: #ff9440; stroke-width: 2.2; }
 
 /* ---------- the motor, and the gear it is all about ---------- */
