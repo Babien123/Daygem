@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { applyLeagueLight, LEAGUE_LIGHT } from "@/components/console/league-light";
+import { applyLeagueLight, roomLight } from "@/components/console/league-light";
 import { LeagueGem } from "@/components/gem/LeagueGem";
 import { Button } from "@/components/ui/Button";
 import { useFocusTrap } from "@/components/ui/useFocusTrap";
@@ -20,11 +20,6 @@ import s from "./LeagueRise.module.css";
 /** When the old stone bursts and the new league's colour floods the screen (LeagueRise.module.css has the same time). */
 const BURST_MS = 1250;
 const SPARKS = 18;
-
-const light = (tier: number) => {
-  const [a, b, floor] = LEAGUE_LIGHT[tier]!;
-  return { ["--a" as string]: a, ["--b" as string]: b, ["--floor" as string]: floor };
-};
 
 /**
  * You moved up a league: the whole screen. It starts in your old league's light with its stone, which draws
@@ -148,12 +143,12 @@ function Moment({
       }}
       data-testid="league-rise"
     >
-      <div className={s.room} style={light(from)} aria-hidden />
-      <div className={s.flood} style={light(to)} aria-hidden />
-      <div className={`${s.room} ${s.newRoom}`} style={light(to)} aria-hidden />
+      <div className={s.room} style={roomLight(from)} aria-hidden />
+      <div className={s.flood} style={roomLight(to)} aria-hidden />
+      <div className={`${s.room} ${s.newRoom}`} style={roomLight(to)} aria-hidden />
 
       <div className={s.inner}>
-        <div ref={stage} className={s.stage} style={light(to)} aria-hidden>
+        <div ref={stage} className={s.stage} style={roomLight(to)} aria-hidden>
           <span className={s.rays}>
             <i />
           </span>

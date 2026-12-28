@@ -41,6 +41,7 @@ export function GemShare({ gem, puzzle, flawless, onClose }: { gem: Gem; puzzle:
       heading={`Share your ${gem.name}`}
       alt={`Your ${gem.name}, collected ${data.dateLabel}`}
       hint="The picture shows the stone, the day you found it and your name. No answers."
+      lit
       onClose={onClose}
     />
   );

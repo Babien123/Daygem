@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { LEAGUE_HUE, roomLight } from "@/components/console/league-light";
 import { Button } from "@/components/ui/Button";
 import btn from "@/components/ui/Button.module.css";
 import { useFocusTrap } from "@/components/ui/useFocusTrap";
+import { GEMS } from "@/platform/gem-list";
 import type { Gem } from "@/platform/gems";
 import { markSeenOnce } from "@/platform/seen";
 import { GemForge } from "./GemForge";
@@ -18,6 +20,7 @@ import s from "./GemMoment.module.css";
  */
 export function GemMoment({ gem, puzzle, flawless, onClose }: { gem: Gem; puzzle: number; flawless: boolean; onClose: () => void }) {
   const panel = useRef<HTMLDivElement>(null);
+  const kind = GEMS.findIndex((g) => g.id === gem.id);
   const [done, setDone] = useState(false);
   const [skip, setSkip] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -36,10 +39,11 @@ export function GemMoment({ gem, puzzle, flawless, onClose }: { gem: Gem; puzzle
   }, []);
 
   return (
-    <div className={s.scrim} style={{ ["--glow" as string]: gem.glow }} data-done={done || undefined} data-testid="gem-moment">
+    <div className={`${s.scrim} you`} style={{ ...roomLight(kind), ["--glow" as string]: gem.glow }} data-done={done || undefined} data-testid="gem-moment">
       <div
         ref={panel}
         className={s.panel}
+        data-hue={LEAGUE_HUE[kind]}
         role="dialog"
         aria-modal="true"
         aria-label={`${gem.name} collected`}
@@ -52,7 +56,7 @@ export function GemMoment({ gem, puzzle, flawless, onClose }: { gem: Gem; puzzle
       >
         <div className={s.eyebrow}>Daily Set No. {puzzle}</div>
         <div className={s.stage}>
-          <GemForge gem={gem} shards={3} animate="fuse" skip={skip} background="#08080b" label={`${gem.name}: three shards fusing into one stone`} onDone={() => setDone(true)} delayMs={250} />
+          <GemForge gem={gem} shards={3} animate="fuse" skip={skip} lit label={`${gem.name}: three shards fusing into one stone`} onDone={() => setDone(true)} delayMs={250} />
         </div>
         <div className={s.words} aria-live="polite">
           <h2 className={s.title}>{gem.name} collected</h2>
