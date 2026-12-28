@@ -99,3 +99,10 @@
 }
 @media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .counter, .price b, .small, .reveal, .coin { animation: none !important; } .on { animation-duration: 1ms; } .groove > span { transition: none; } }
+
+/* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */
+@media (min-width: 900px) and (max-height: 700px) {
+  .coins { gap: 13px 24px; }
+  .coin { width: 104px; }
+  .side { gap: 13px !important; }
+}

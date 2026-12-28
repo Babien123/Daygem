@@ -80,3 +80,9 @@
 }
 @media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .deal, .float, .seal, .stamp, .shine, .fact, .plate[data-tone], .earned, .opt[data-state="idle"], .board[data-state] .coin, .board[data-state] .deal { animation: none; } .float { transform: rotate(-3.5deg); } .pop { display: none; } .glow { transition: none; } }
+
+/* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .options { gap: 11px; }
+  .opt { min-height: 60px; }
+}

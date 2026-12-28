@@ -65,3 +65,9 @@
 @media (max-width: 640px) and (max-height: 779px) { .askText { font-size: 14px; } .foot { min-height: 48px; } .icon { width: 25px; height: 25px; } .opt { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { .gear, .ring, .nudge, .svg[data-jam] .train, .badge, .found, .opt, .clash { animation: none; } .spin, .belt[data-run] .weave { animation-duration: 12s; } }
 :global(html[data-still]) :is(.ring, .nudge) { animation: none; }
+
+/* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .options { gap: 11px; }
+  .opt { min-height: 57px; }
+}

@@ -33,3 +33,9 @@
 @media (min-width: 900px) { .pads { grid-template-columns: 1fr 1fr; gap: 18px 16px; } .pad { min-height: 112px; padding-bottom: 12px; } .shape { inset: 9px 8px 24px; height: calc(100% - 34px); } .padName { font-size: 20px; } }
 @media (max-width: 640px) and (max-height: 779px) { .pad { min-height: 64px; } .padName { font-size: 14.5px; } .card { bottom: 12px; padding: 8px 18px 9px; } }
 @media (prefers-reduced-motion: reduce) { .card, .pad[data-flash], .combo { animation: none; } }
+
+/* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .pads { gap: 12px 16px; }
+  .pad { min-height: 98px; }
+}

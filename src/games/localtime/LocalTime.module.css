@@ -99,3 +99,9 @@
 }
 :global(html[data-still]) .what { animation: none; }
 @media (prefers-reduced-motion: reduce) { .win, .diff[data-on], .shift { animation: none; } }
+
+/* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .pair { min-height: 210px; }
+  .foot { min-height: 36px; }
+}

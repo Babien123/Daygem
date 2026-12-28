@@ -62,3 +62,10 @@
 }
 :global(html[data-still]) .slot[data-active] { animation: none; }
 @media (prefers-reduced-motion: reduce) { .n, .ball, .goal, .tick, .made, .rack { animation: none !important; } }
+
+/* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .side { gap: 16px !important; }
+  .ops { gap: 16px 22px; }
+  .op { width: min(76%, 19vh); }
+}

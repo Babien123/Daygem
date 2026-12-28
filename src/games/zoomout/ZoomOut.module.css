@@ -37,3 +37,9 @@
 }
 :global(html[data-still]) .finder svg { animation: none; }
 @media (prefers-reduced-motion: reduce) { .worth, .opt[data-state="idle"] { animation: none; } }
+
+/* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .options { gap: 9px; }
+  .opt { min-height: 49px; font-size: 18px; }
+}

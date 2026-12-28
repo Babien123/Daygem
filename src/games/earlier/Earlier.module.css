@@ -74,3 +74,9 @@
 @media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } .line { height: 48px; } }
 @media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .card, .card[data-state], .card .scene > svg, .year[data-shown], .tag, .turn, .stream { animation: none; } .span { transition: none; } }
+
+/* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .game { gap: 10px; }
+  .pair { min-height: 290px; }
+}

@@ -64,3 +64,10 @@
 @media (max-width: 380px) { .tray { gap: 3px; padding: 7px 7px 9px; } .tray i { width: 15px; height: 15px; } }
 @media (max-width: 480px) { .board { border-radius: 24px; } .board::before { border-radius: 15px; } }
 @media (prefers-reduced-motion: reduce) { .piece { transition: none; } .disc, .piece::before, .glow, .pt[data-target] .dot { animation: none !important; } .piece[data-dying] { display: none; } }
+
+/* Six pieces a side beside the board: they shrink with the column instead of running out of the window. */
+@media (min-width: 900px) {
+  .hands { container-type: inline-size; }
+  .tray { gap: min(9px, 1.3cqw); padding-inline: min(12px, 2cqw); }
+  .tray i { width: min(26px, 4.6cqw); height: auto; aspect-ratio: 1; }
+}
