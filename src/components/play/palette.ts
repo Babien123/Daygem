@@ -175,6 +175,13 @@ const hitIn = (room: HueId, subject: HueId) => {
   return Math.min(apart, 360 - apart) <= 95 ? glow(HUES[subject].a, `color-mix(in srgb, ${HUES[subject].a} 40%, transparent) 42%`) : plain(HUES[room].tint);
 };
 
+/** The room's light along the top of the screen (see Fog.module.css), as one plain colour for the browser's own bars. */
+export function skyOf(gameId: string, category: CategoryId): string {
+  const { a, hi } = HUES[huesOf(gameId, category)[0]];
+  const at = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return `#${[1, 3, 5].map((i) => Math.round(at(a, i) * 0.65 + at(hi, i) * 0.35).toString(16).padStart(2, "0")).join("")}`;
+}
+
 /** The colours as CSS variables, for the element a game is played in (PlayShell). */
 export function playPaint(gameId: string, category: CategoryId): CSSProperties {
   const [room, subject] = huesOf(gameId, category);
