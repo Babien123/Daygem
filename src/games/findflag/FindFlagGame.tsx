@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Flag, preloadFlags } from "@/games/flags/Flag";
 import { themeLabel } from "@/games/flags/themes";
 import { GameHud } from "@/games/kit/GameHud";
@@ -45,7 +45,7 @@ export function FindFlagGame({ seed, theme, onFinish }: GameViewProps) {
   const pickRef = useRef(pick);
   pickRef.current = pick;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     shownAt.current = performance.now();
     setPhase("ask");

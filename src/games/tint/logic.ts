@@ -90,12 +90,26 @@ const toHex = (rgb: readonly number[]) =>
     .join("")}`;
 
 /**
- * The two shades of a level as plain sRGB. Some OKLCH colours are outside what an ordinary
- * (sRGB) phone screen can show; the browser then clips them and the odd tile can come out
- * identical to the rest. So the chroma is lowered until both shades fit, the lightness gap
+ * How a level's colour is shown: strong instead of greyish, and oranges and yellows light enough
+ * not to turn brown. The gap in lightness is the game, and it stays exactly the same.
+ */
+function vivid({ l, c, h, delta }: Pick<Level, "l" | "c" | "h" | "delta">) {
+  const sunny = Math.exp(-(((h - 80) / 45) ** 2));
+  const light = Math.max(0.52 - Math.min(0, delta), l + 0.06 + 0.12 * sunny);
+  return { l: Math.min(0.9 - Math.max(0, delta), light), c: c + 0.07, h, delta };
+}
+
+/** Deep orange and yellow are brown, and deep lime is olive. Those levels lie on raspberry red or on green instead. */
+const groundHue = (h: number) => (h > 8 && h < 114 ? 8 : h >= 114 && h < 146 ? 150 : h);
+
+/**
+ * The two shades of a level as plain sRGB, and the ground they lie on. Some OKLCH colours are outside
+ * what an ordinary (sRGB) phone screen can show; the browser then clips them and the odd tile can come
+ * out identical to the rest. So the chroma is lowered until both shades fit, the lightness gap
  * is kept exactly, and the result is the same on every screen.
  */
-export function tileColors(lv: Pick<Level, "l" | "c" | "h" | "delta">): { base: string; odd: string } {
+export function tileColors(level: Pick<Level, "l" | "c" | "h" | "delta">): { base: string; odd: string; ground: string; deep: string } {
+  const lv = vivid(level);
   const fits = (c: number) => inGamut(oklchToLinear(lv.l, c, lv.h)) && inGamut(oklchToLinear(lv.l + lv.delta, c, lv.h));
   let c = lv.c;
   if (!fits(c)) {
@@ -108,7 +122,15 @@ export function tileColors(lv: Pick<Level, "l" | "c" | "h" | "delta">): { base: 
     }
     c = lo;
   }
-  return { base: toHex(oklchToLinear(lv.l, c, lv.h)), odd: toHex(oklchToLinear(lv.l + lv.delta, c, lv.h)) };
+  // Blue, violet and red need more colour than the rest, or a deep tone of them looks grey.
+  const hue = groundHue(lv.h);
+  const more = 0.06 * Math.exp(-(((lv.h - 285) / 55) ** 2)) + 0.05 * Math.exp(-(((((hue + 180) % 360) - 180) / 45) ** 2));
+  return {
+    base: toHex(oklchToLinear(lv.l, c, lv.h)),
+    odd: toHex(oklchToLinear(lv.l + lv.delta, c, lv.h)),
+    ground: toHex(oklchToLinear(0.43, 0.13 + more, hue)),
+    deep: toHex(oklchToLinear(0.33, 0.1 + more, hue)),
+  };
 }
 
 export interface Find extends RoundOutcome {

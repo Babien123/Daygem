@@ -9,6 +9,7 @@ import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { Arrow, ArrowPaint, type Tone } from "./Art";
 import { type Answer, createTrials, type Dir, type Kind, scoreAnswer, TRIALS } from "./logic";
+import { Sky } from "./Sky";
 import s from "./Arrows.module.css";
 
 type Phase = "wait" | "show" | "over";
@@ -172,6 +173,7 @@ export function ArrowsGame({ seed, onFinish }: GameViewProps) {
           onPointerUp={() => (swipe.current = null)}
           onPointerCancel={() => (swipe.current = null)}
         >
+          <Sky />
           <span className={s.wind} aria-hidden />
           <span className={s.wind} data-back aria-hidden />
           {/* The spot the middle arrow stands on. The glowing one brings its own light. */}

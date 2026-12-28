@@ -236,7 +236,7 @@ export function PitchGame({ seed, onFinish }: GameViewProps) {
           {phase === "ready" && <SoundStart title="Tap to listen" note="Sound on. Headphones help." onClick={start} />}
         </div>
 
-        <div className={s.side}>
+        <div>
           <div className={s.buttons}>
             {[true, false].map((up) => (
               <button

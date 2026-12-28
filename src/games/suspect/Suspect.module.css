@@ -1,46 +1,86 @@
-.card {
-  display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; justify-content: center;
-  padding: 10px 14px; border-radius: var(--radius-lg); border: 1px solid var(--line-2);
-  background: linear-gradient(180deg, #1c1b24, #15151b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  animation: cardIn 360ms var(--ease-out) both;
-}
-@keyframes cardIn { from { opacity: 0; transform: translateY(-4px); } }
-.witness { font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
-.clues { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.chip {
-  display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 15px;
-  background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line-2); color: var(--text-1); font-weight: 600; font-size: var(--text-sm);
-}
-.chip[data-neg] { border-style: dashed; }
-.chip[data-broke] { border-color: var(--danger); background: color-mix(in oklab, var(--danger) 22%, #1d1d23); animation: shake 360ms var(--ease-out); }
-@keyframes shake { 25% { transform: translateX(-4px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px); } }
-.swatch { width: 12px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3); }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
-.scene {
-  position: relative; width: min(100%, 600px, calc((100dvh - var(--header-h, 60px) - 300px) * var(--ar, 1))); min-width: min(100%, 340px); margin: 0 auto; aspect-ratio: var(--ar, 1);
-  border-radius: var(--radius-xl); border: 1px solid var(--line-2); isolation: isolate;
-  background:
-    radial-gradient(80% 60% at 50% 30%, color-mix(in oklab, var(--cat-observation) 12%, transparent), transparent 70%),
-    radial-gradient(120% 50% at 50% 110%, rgba(139, 124, 246, 0.10), transparent 70%),
-    linear-gradient(180deg, #121219, #0b0b0e);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+/* On a phone: what the witness says, the crowd, the points. On a computer the crowd fills the left side. */
+.play { --line: 96px; --between: 14px; flex: 1 1 auto; display: grid; grid-template: auto minmax(250px, 1fr) auto / minmax(0, 1fr); gap: 12px; min-height: 0; }
+/* position: over the shadow of the crowd's board. */
+.play > :last-child { position: relative; display: flex; flex-direction: column; }
+.wrap { container-type: size; }
+
+/* ---------- what the witness says ---------- */
+.card { position: relative; display: grid; justify-items: center; gap: 8px; padding: 9px 12px 12px; border-radius: 22px; box-shadow: 0 6px 0 #9a7b52, 0 16px 26px -8px var(--room-lo); animation: say 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.card::after { content: ""; position: absolute; left: 50%; top: 100%; width: 30px; height: 17px; margin: -1px 0 0 -15px; background: #9a7b52; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+@keyframes say { from { transform: translateY(12px) scale(0.86); opacity: 0; } }
+/* White on its own violet tag: phones that force dark pages lighten dark letters, and those would drown on the cream. */
+.witness { display: inline-flex; align-items: center; gap: 7px; padding: 3px 14px 4px 8px; border-radius: 999px; background: linear-gradient(180deg, #7a63f5, #4a34cf); box-shadow: inset 0 1.5px 0 rgba(200, 188, 255, 0.8), 0 2.5px 0 #2f1d9c; color: #fff; font-family: var(--font-display); font-size: 16px; font-weight: 800; letter-spacing: -0.015em; }
+.witness svg { width: 22px; height: 22px; animation: look 4.2s ease-in-out infinite; }
+@keyframes look { 0%, 44%, 100% { transform: none; } 47% { transform: scaleY(0.12); } 50% { transform: none; } }
+.clues { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 13px 0 5px; border-radius: 13px; color: #fff; font-size: 14.5px; font-weight: 750; white-space: nowrap; text-shadow: var(--ink-shadow);
+  background: radial-gradient(90% 74% at 50% 0%, rgb(var(--room-tint)), transparent 76%), linear-gradient(180deg, var(--room-a), var(--room-b) 86%);
+  box-shadow: inset 0 1.5px 0 rgb(var(--room-tint)), 0 3px 0 var(--room-lo); animation: say 380ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--d) both;
 }
+.chip svg { flex: none; width: 29px; height: 29px; }
+.chip[data-broke] { background: linear-gradient(180deg, var(--bad-a), var(--bad-b)); box-shadow: inset 0 1.5px 0 #ff9fb2, 0 3px 0 var(--bad-lo), 0 0 0 3px #ffb91f; animation: shake 420ms var(--ease-out); }
+@keyframes shake { 25% { transform: translateX(-6px) rotate(-2deg); } 50% { transform: translateX(5px) rotate(1.5deg); } 75% { transform: translateX(-3px); } }
+
+/* ---------- the crowd ---------- */
+/* A class written twice (.scene.scene) wins over the kit's on the same element, whichever file loads last. */
+.scene.scene {
+  --w: min(92cqw / var(--cols), 60cqh / var(--rows)); height: 100%; overflow: visible; contain: layout;
+  background: radial-gradient(70% 46% at 50% 58%, rgba(154, 160, 255, 0.95), transparent 78%), linear-gradient(180deg, #5047e4, #6a6cf6 58%, #5148de);
+}
+.scene.scene[data-won] { box-shadow: var(--board-shadow), 0 0 0 5px #ffb91f, 0 0 60px 4px #ffa21f; }
+.lamps { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; }
 .person {
-  position: absolute; aspect-ratio: 40 / 56; transform: translate(-50%, -50%) scale(var(--s, 1)); padding: 0; border: 0; background: none;
-  border-radius: 10px; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-  animation: popIn 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both; transition: opacity 260ms, filter 200ms;
+  position: absolute; width: var(--w); aspect-ratio: 40 / 56; transform: translate(-50%, -50%) scale(var(--s, 1)); padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  animation: walkIn 420ms cubic-bezier(0.34, 1.5, 0.64, 1) var(--d) both; transition: opacity 260ms;
 }
-@keyframes popIn { from { opacity: 0; transform: translate(-50%, -30%) scale(calc(var(--s, 1) * 0.6)); } }
-.fig { display: block; width: 100%; height: 100%; overflow: visible; }
-@media (hover: hover) { .person:hover:not(:disabled) { filter: drop-shadow(0 0 6px rgba(165, 151, 255, 0.75)); } }
-.person:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@keyframes walkIn { from { opacity: 0; transform: translate(-50%, -20%) scale(calc(var(--s, 1) * 0.5)); } }
+.fig { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 98%; transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@media (hover: hover) { .person:hover:not(:disabled) .fig { transform: scale(1.16); } }
+.person:active:not(:disabled) .fig { transform: scale(0.94); }
+.person:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 2px; }
 .person:disabled { cursor: default; }
-.person[data-state="dim"] { opacity: 0.22; }
-.person[data-state="answer"] { filter: drop-shadow(0 0 8px var(--success)); z-index: 200 !important; }
-.person[data-state="answer"]::after, .person[data-state="picked"]::after {
-  content: ""; position: absolute; inset: -6px -8px; border-radius: 14px; border: 2px solid var(--success); pointer-events: none;
+
+/* ---------- caught ---------- */
+/* The others step back into the hall's own colour. (Half see-through on their own they turn grey.) */
+.person[data-state="dim"] { opacity: 0.38; mix-blend-mode: luminosity; }
+.person[data-state="answer"] { z-index: 200 !important; }
+.person[data-state="answer"] .fig { transform: scale(1.3); animation: jump 520ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes jump { 0% { transform: none; } 40% { transform: translateY(-16%) scale(1.3, 1.42); } 72% { transform: scale(1.42, 1.18); } }
+.person[data-state="picked"] { z-index: 190 !important; }
+.person[data-state="picked"] .fig { animation: no 460ms var(--ease-out); }
+@keyframes no { 20% { transform: translateX(-12%) rotate(-4deg); } 45% { transform: translateX(10%) rotate(3deg); } 70% { transform: translateX(-5%); } }
+/* A lamp finds the suspect: light from the roof down to their feet. */
+.cone { position: absolute; top: 0; z-index: 150; width: calc(var(--w) * 2.5); margin-left: calc(var(--w) * -1.25); pointer-events: none; animation: light 300ms ease-out both; }
+.cone::before { content: ""; position: absolute; inset: 0 0 calc(var(--w) * 0.18); background: linear-gradient(180deg, rgba(255, 190, 70, 0.25), rgba(255, 190, 70, 0.8)); clip-path: polygon(41% 0, 59% 0, 100% 100%, 0 100%); }
+.cone::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--w) * -0.02); height: calc(var(--w) * 0.4); border-radius: 50%; background: radial-gradient(closest-side, #ffb52a, rgba(255, 176, 40, 0.8)); }
+@keyframes light { from { opacity: 0; } 30% { opacity: 1; } 45% { opacity: 0.3; } }
+.brackets { position: absolute; left: -28%; top: -34%; width: 156%; height: 152%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; animation: close 420ms cubic-bezier(0.34, 1.5, 0.64, 1) 80ms both; }
+.brackets path:last-child { stroke: #ffc021; stroke-width: 3; }
+.brackets[data-good] path:last-child { stroke: #3fe6a6; }
+@keyframes close { from { transform: scale(1.7); opacity: 0; } }
+.cross { position: absolute; right: -12%; top: -8%; width: max(24px, 42%); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(180deg, var(--bad-a), var(--bad-b)); box-shadow: inset 0 0 0 2px #ff9fb2, 0 3px 0 var(--bad-lo); animation: say 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.cross svg { display: block; width: 100%; height: 100%; }
+
+@media (min-width: 900px) {
+  .play { grid-template: 1fr auto auto 1fr / minmax(0, 1.55fr) minmax(320px, 1fr); gap: 16px 30px; }
+  .wrap { grid-area: 1 / 1 / 5 / 2; min-height: 360px; max-height: max(640px, 78vh); }
+  .card { grid-area: 2 / 2; gap: 14px; justify-self: center; width: min(100%, 340px); padding: 18px 20px 22px; border-radius: 30px; }
+  .card::after { left: -1px; top: 50%; width: 22px; height: 40px; margin: -20px 0 0 -20px; clip-path: polygon(100% 0, 100% 100%, 0 50%); background: inherit; background-size: 100% 300px; background-position: 0 50%; }
+  .play > :last-child { grid-area: 3 / 2; }
+  .witness { font-size: 22px; gap: 10px; }
+  .witness svg { width: 30px; height: 30px; }
+  .clues { flex-direction: column; align-self: stretch; justify-self: stretch; gap: 10px; }
+  .chip { height: 54px; padding: 0 18px 0 7px; gap: 14px; border-radius: 17px; font-size: 19px; }
+  .chip svg { width: 40px; height: 40px; }
 }
-.person[data-state="picked"] { opacity: 0.85; }
-.person[data-state="picked"]::after { border-color: var(--danger); }
-@media (max-width: 480px) { .card { padding: 8px 10px; gap: 6px; } .witness { width: 100%; text-align: center; } }
-@media (prefers-reduced-motion: reduce) { .person, .card { animation: none; } }
+/* Everyone shifts a little on their feet, a few steps a second. */
+@media (prefers-reduced-motion: no-preference) { .scene:not([data-reveal]) .fig { animation: stand 2.4s steps(7) var(--b) infinite alternate; } @keyframes stand { from { transform: none; } to { transform: scaleY(1.035); } } }
+:global(html[data-still]) .witness svg { animation: none; }
+:global(html[data-still]) .scene:not([data-reveal]) .fig { animation: none; }
+/* Small phones: the clues alone, so the crowd keeps its size. */
+/* The last witnesses have two rows of clues: they must fit on a small phone as well. */
+@media (max-width: 640px) and (max-height: 700px) { .play { grid-template-rows: auto minmax(236px, 1fr) auto; gap: 9px; } .card { padding: 8px 8px 11px; border-radius: 18px; } .witness { display: none; } .chip { height: 31px; padding: 0 10px 0 4px; gap: 5px; border-radius: 11px; font-size: 13px; } .chip svg { width: 23px; height: 23px; } }
+@media (prefers-reduced-motion: reduce) { .person, .card, .chip, .witness svg, .cone, .brackets, .cross, .person[data-state] .fig { animation: none; } }

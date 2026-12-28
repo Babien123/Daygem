@@ -1,9 +1,12 @@
 /* Tap anywhere under the counters, not only on the disc. */
 .room { min-height: 300px; padding-bottom: 8px; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
-/* On a phone the disc is all there is. On a computer you see the space it hangs in. */
+/* On a phone the disc hangs in the fog, with small planets behind its corners. On a computer you see the space it hangs in. */
 .space { --ratio: 1; overflow: visible; background: none; box-shadow: none; }
-.space::before, .space::after, .sky { display: none; }
-.sky svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.space::before, .space::after, .far { display: none; }
+.near, .far { position: absolute; inset: 0; }
+.stars { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.planet { position: absolute; aspect-ratio: 1; animation: float 8s ease-in-out infinite alternate; }
+@keyframes float { from { transform: translateY(-4%); } to { transform: translateY(4%); } }
 @container (min-aspect-ratio: 5 / 4) {
   .space {
     overflow: clip; box-shadow: var(--board-shadow);
@@ -11,7 +14,8 @@
       radial-gradient(70cqh 60cqh at 12% 96%, rgba(255, 110, 196, 0.75), transparent), radial-gradient(80cqh 60cqh at 92% 6%, rgba(70, 160, 255, 0.75), transparent),
       radial-gradient(70cqh 70cqh at 50% 50%, rgba(150, 120, 255, 0.7), transparent), linear-gradient(180deg, #4a35dc, #5b2fd6 60%, #6a2ccc);
   }
-  .space::after, .sky { display: block; }
+  .space::after, .far { display: block; }
+  .near { display: none; }
   .space .disc { top: 2.5%; height: 94%; }
 }
 /* A thick round disc with two lanes milled into it, and a groove by the rim for the lap. */
@@ -24,3 +28,4 @@
     transparent 67.4%, rgba(var(--room-tint), 0.55) 67.8% 68.4%, var(--well) 68.9% 79.1%, rgba(var(--room-tint), 0.4) 79.6% 80.2%, transparent 80.6%,
     transparent 87.8%, var(--well) 88.2% 91.8%, transparent 92.2%);
 }
+@media (prefers-reduced-motion: reduce) { .planet { animation: none; } }

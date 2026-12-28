@@ -1,19 +1,38 @@
+import type { CSSProperties } from "react";
 import type { Tip } from "@/games/kit/FirstTimeTips";
+import { Corner, Marble, TurnArrow } from "./Corner";
+import s from "./Twist.module.css";
 
-function Corner({ cells, arrow }: { cells: string; arrow?: "cw" | "ccw" }) {
+/** Corners of the board, nine holes each. y = your marble, a = the computer's, w = one of a winning five. */
+function Mini({ corners, spin }: { corners: string[]; spin?: boolean }) {
+  let five = 0;
   return (
-    <svg viewBox="0 0 110 110" width="110" height="110">
-      <rect x="5" y="5" width="100" height="100" rx="16" fill="#1c1f29" stroke="#3b4152" />
-      {[...cells].map((ch, i) => (
-        <circle key={i} cx={22 + (i % 3) * 33} cy={22 + Math.floor(i / 3) * 33} r="11" fill={ch === "y" ? "#f2efe6" : ch === "a" ? "#5b6884" : "#0d0f14"} />
+    <div className={s.tip}>
+      {corners.map((cells, c) => (
+        <div key={c} className={spin ? s.tipSpin : undefined}>
+          <Corner
+            over={
+              spin && (
+                <span className={s.tipArrow}>
+                  <TurnArrow q={0} dir={1} />
+                </span>
+              )
+            }
+          >
+            {[...cells].map((ch, i) => (
+              <span key={i} className={s.hole} data-win={ch === "w" ? "you" : undefined} style={ch === "w" ? ({ "--k": five++ } as CSSProperties) : undefined}>
+                {ch !== "." && <Marble side={ch === "a" ? "ai" : "you"} />}
+              </span>
+            ))}
+          </Corner>
+        </div>
       ))}
-      {arrow && <path d={arrow === "cw" ? "M78 2 A 50 50 0 0 1 108 32" : "M32 2 A 50 50 0 0 0 2 32"} stroke="#e6b450" strokeWidth="3" fill="none" />}
-    </svg>
+    </div>
   );
 }
 
 export const TWIST_TIPS: Tip[] = [
-  { title: "Place, then twist", body: "Tap an empty hole for your marble. Then the arrows appear: tap one to turn that corner a quarter turn.", art: <Corner cells={"y...a...."} arrow="cw" /> },
-  { title: "Twists move everyone", body: "Turning a corner carries every marble in it, the computer's too. Use it to wreck its line or slide yours into place.", art: <Corner cells={"..y.a...."} /> },
-  { title: "Five in a row", body: "Line up five across, down or diagonally. Lines usually cross two corners, so watch what one twist can do.", art: <Corner cells={"yyy..a.a."} /> },
+  { title: "Place, then twist", body: "Tap an empty hole for your marble. Then the arrows appear: tap one to turn that corner a quarter turn.", art: <Mini corners={["y........"]} spin /> },
+  { title: "Twists move everyone", body: "Turning a corner carries every marble in it, the computer's too. Use it to wreck its line or slide yours into place.", art: <Mini corners={["ya..a...y"]} spin /> },
+  { title: "Five in a row", body: "Line up five across, down or diagonally. Lines usually cross two corners, so watch what one twist can do.", art: <Mini corners={["a..www..a", ".a.ww..a."]} /> },
 ];

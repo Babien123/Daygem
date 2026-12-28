@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { fitBox, toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { ComboMeter, Spark } from "@/games/kit/Juice";
@@ -50,7 +50,7 @@ export function CapitalRunGame({ seed, onFinish }: GameViewProps) {
     [phase, h],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     askedAt.current = performance.now();
     setPhase("ask");

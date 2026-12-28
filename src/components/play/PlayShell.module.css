@@ -50,7 +50,7 @@
   --gold: linear-gradient(160deg, #ffcb3a, #ffb91f 45%, #ff981a);
   /* Pure white paint for a flash or a highlight: a picture, because white as a colour turns black on those phones.
      Shape it with a mask or fade it with opacity: background: var(--white); mask: radial-gradient(closest-side, #000, transparent). */
-  --white: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mP4DwQACfsD/Wj6HMwAAAAASUVORK5CYII=");
+  --white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='%23fff'/%3E%3C/svg%3E");
   /* White letters on a bright tile, and on the open light behind the game. */
   --ink-shadow: 0 1px 2px rgba(20, 0, 60, 0.6), 0 0 10px rgba(20, 0, 60, 0.25);
   --air-shadow: 0 2px 14px color-mix(in srgb, var(--room-lo) 85%, transparent), 0 1px 2px color-mix(in srgb, var(--room-lo) 60%, transparent);

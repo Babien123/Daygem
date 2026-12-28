@@ -5,7 +5,18 @@
   width: 100%; height: min(100cqh, 145cqw); padding: 0; border: 0; color: #fff; font: inherit; cursor: pointer; container-type: size; display: grid; place-items: center;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; transition: transform 80ms var(--ease-out);
 }
-.arena::before { background: repeating-radial-gradient(circle at 50% 50%, transparent 0 46px, rgba(var(--room-tint), 0.26) 46px 47.5px); mask-image: radial-gradient(75% 75% at 50% 50%, #000, transparent); }
+.arena::before { display: none; }
+/* See Theatre.tsx. */
+.floor, .lamps, .lights, .curtain, .valance { position: absolute; z-index: -1; pointer-events: none; overflow: visible; }
+.floor { left: 50%; bottom: 0; height: 24cqh; aspect-ratio: 1; transform: translateX(-50%); }
+.lamps { inset: 0; width: 100%; height: 100%; }
+.lights { left: 50%; bottom: 0; height: 11cqh; aspect-ratio: 1; transform: translateX(-50%); }
+.curtain { top: 0; width: 56cqh; height: 100%; }
+.west { left: 0; }
+.east { right: 0; transform: scaleX(-1); }
+.valance { left: 50%; top: 0; height: 31cqh; aspect-ratio: 1; transform: translateX(-50%); }
+/* On a phone the stage is tall and narrow: less velvet, or it would hide behind the cards. */
+@container (max-aspect-ratio: 1 / 1) { .curtain { width: 34cqw; } .valance { height: 15cqh; } .floor { height: 18cqh; } .lights { height: 6.5cqh; } }
 .arena:active:not([data-over]) { transform: scale(0.988); }
 .arena:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 4px; }
 .arena:is([data-result="false"], [data-result="miss"]) { animation: bad 420ms var(--ease-out); }

@@ -42,24 +42,25 @@
   border-radius: 28px; background: linear-gradient(180deg, transparent 21%, rgba(var(--room-tint), 0.5) 21% calc(21% + 3px), var(--room-b) calc(21% + 3px) 29%, var(--room-lo) 29% 31%, transparent 31% 69%, rgba(var(--room-tint), 0.5) 69% calc(69% + 3px), var(--room-b) calc(69% + 3px) 77%, var(--room-lo) 77% 79%, transparent 79%), var(--panel); box-shadow: var(--panel-shadow);
 }
 /* Low notes are long bars, high ones short, as on a real one. */
-.key { height: calc(100% - var(--k) * 6%); align-items: end; border-radius: 22px; box-shadow: inset 0 2px 0 rgb(var(--c-t)), inset 0 0 0 1px rgba(var(--c-t), 0.4), inset 0 -4px 7px -2px rgba(20, 0, 60, 0.3), 0 9px 0 var(--c-lo), 0 18px 20px -8px var(--room-lo); transition: transform 130ms var(--ease-out), filter 160ms; }
-.key::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 24px, rgb(var(--c-t)) 0 2px, var(--c-lo) 3px 7px, rgba(var(--c-t), 0.8) 7.5px 9px, transparent 9.5px), radial-gradient(circle at 50% calc(100% - 24px), rgb(var(--c-t)) 0 2px, var(--c-lo) 3px 7px, rgba(var(--c-t), 0.8) 7.5px 9px, transparent 9.5px); }
+/* A class written twice outweighs the kit's .tile, whichever file the browser gets last. */
+.key.key { height: calc(100% - var(--k) * 6%); align-items: end; border-radius: 22px; box-shadow: inset 0 2px 0 rgb(var(--c-t)), inset 0 0 0 1px rgba(var(--c-t), 0.4), inset 0 -4px 7px -2px rgba(20, 0, 60, 0.3), 0 9px 0 var(--c-lo), 0 18px 20px -8px var(--room-lo); transition: transform 130ms var(--ease-out), filter 160ms; }
+.key.key::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 24px, rgb(var(--c-t)) 0 2px, var(--c-lo) 3px 7px, rgba(var(--c-t), 0.8) 7.5px 9px, transparent 9.5px), radial-gradient(circle at 50% calc(100% - 24px), rgb(var(--c-t)) 0 2px, var(--c-lo) 3px 7px, rgba(var(--c-t), 0.8) 7.5px 9px, transparent 9.5px); }
 .keyName { position: relative; margin-bottom: 44px; font-size: clamp(26px, 7vw, 40px); }
 .flash { position: absolute; inset: 0; border-radius: inherit; background: var(--white); -webkit-mask: radial-gradient(80% 62% at 50% 40%, #000 20%, transparent); mask: radial-gradient(80% 62% at 50% 40%, #000 20%, transparent); opacity: 0; pointer-events: none; }
-.key[data-lit="play"], .key[data-lit="tap"] { transform: translateY(8px); box-shadow: inset 0 2px 0 rgb(var(--c-t)), inset 0 0 0 1px rgba(var(--c-t), 0.6), 0 1px 0 var(--c-lo), 0 0 40px 6px var(--c-a); filter: brightness(1.12); transition-duration: 30ms; }
-.key[data-lit="hint"] { transform: translateY(-5px); }
-.key[data-lit="hint"]::after { opacity: 1; }
+.key.key[data-lit="play"], .key.key[data-lit="tap"] { transform: translateY(8px); box-shadow: inset 0 2px 0 rgb(var(--c-t)), inset 0 0 0 1px rgba(var(--c-t), 0.6), 0 1px 0 var(--c-lo), 0 0 40px 6px var(--c-a); filter: brightness(1.12); transition-duration: 30ms; }
+.key.key[data-lit="hint"] { transform: translateY(-5px); }
+.key.key[data-lit="hint"]::after { opacity: 1; }
 .hint { text-align: center; }
 @media (max-width: 640px) { .hint { display: none; } }
 /* Side by side where there is room, so the bars stay long and close together. */
 @media (min-width: 900px) {
   .set { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr); gap: 26px; }
-  .board, .xylophone { min-height: 0; height: 100%; max-height: 640px; align-self: center; }
+  .board, .xylophone { min-height: 0; height: 100%; max-height: max(640px, 78vh); align-self: center; }
   .xylophone { padding: 20px 26px; }
   .note { flex-basis: min(96px, 17cqw); --ball: min(60px, 84%); }
   .beam { display: none; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .game, .set { gap: 10px; } .board { flex: 1.25 1 0; } .xylophone { flex: 1 1 0; } .key::before { display: none; } .keyName { margin-bottom: 18px; } }
+@media (max-width: 640px) and (max-height: 700px) { .game, .set { gap: 10px; } .board { flex: 1.25 1 0; } .xylophone { flex: 1 1 0; } .key.key::before { display: none; } .keyName { margin-bottom: 18px; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .beam { animation: beam 620ms var(--ease-out); }
@@ -69,10 +70,10 @@
   .board[data-phase="cleared"] .note > i { animation: bow 520ms cubic-bezier(0.34, 1.6, 0.5, 1) calc(var(--i) * 45ms) both; }
   .note[data-next]::before { animation: beat 900ms ease-in-out infinite alternate; }
   .badge[data-first] { animation: badge 520ms cubic-bezier(0.34, 1.7, 0.5, 1) both; }
-  .key[data-lit="bad"] { animation: wrong 420ms var(--ease-out); }
-  .key[data-lit="hint"] { animation: show 700ms ease-in-out infinite alternate; }
+  .key.key[data-lit="bad"] { animation: wrong 420ms var(--ease-out); }
+  .key.key[data-lit="hint"] { animation: show 700ms ease-in-out infinite alternate; }
   /* Your turn: a wave runs along the bars. */
-  .xylophone[data-turn] .key { animation: ready 440ms cubic-bezier(0.34, 1.5, 0.5, 1) calc(var(--k) * 45ms); }
+  .xylophone[data-turn] .key.key { animation: ready 440ms cubic-bezier(0.34, 1.5, 0.5, 1) calc(var(--k) * 45ms); }
 }
 @keyframes beam { 0% { opacity: 0.95; transform: scaleY(0.4); } 30% { opacity: 0.8; transform: none; } 100% { opacity: 0; transform: none; } }
 @keyframes flash { from { opacity: 0.95; } to { opacity: 0; } }
@@ -84,4 +85,4 @@
 @keyframes wrong { 20% { transform: translateX(-8px) rotate(-1deg); } 45% { transform: translateX(7px) rotate(1deg); } 70% { transform: translateX(-4px); } }
 @keyframes show { to { transform: translateY(-9px); } }
 @keyframes ready { 40% { transform: translateY(-9px); } }
-@media (prefers-reduced-motion: reduce) { .beam { opacity: 0.5; } .flash { opacity: 0.4; } .key { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .beam { opacity: 0.5; } .flash { opacity: 0.4; } .key.key { transition: none; } }

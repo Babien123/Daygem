@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ATLAS_BY_NAME, type AtlasCountry, fitBox, toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { type Box, Lifted, MapBoard } from "@/games/kit/MapBoard";
@@ -100,7 +100,7 @@ export function BordersGame({ seed, onFinish }: GameViewProps) {
     [r],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     askedAt.current = performance.now();
     setFound([]);

@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnswerMap } from "@/games/kit/AnswerMap";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import m from "@/games/kit/MapBoard.module.css";
@@ -56,7 +56,7 @@ export function LandmassGame({ seed, theme, onFinish }: GameViewProps) {
   }, [phase]);
 
   // New round
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     roundStart.current = performance.now();
     phaseRef.current = "guess";

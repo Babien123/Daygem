@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { focusNoScroll, GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
@@ -40,7 +40,7 @@ export function CounterweightGame({ seed, difficulty = "normal", onFinish }: Gam
     [round],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     roundStart.current = performance.now();
     phaseRef.current = "think";

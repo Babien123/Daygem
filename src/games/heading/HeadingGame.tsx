@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { EARTH_R, fitBox, polyline, toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { type Box, fitPins, MapBoard, MapPins, Route } from "@/games/kit/MapBoard";
@@ -61,7 +61,7 @@ export function HeadingGame({ seed, onFinish }: GameViewProps) {
     setPhase("reveal");
   }, [phase, r]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     askedAt.current = performance.now();
     aimRef.current = null;

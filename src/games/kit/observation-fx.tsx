@@ -8,6 +8,9 @@ import s from "./observation-fx.module.css";
  * floating "+120" gains and a burst of sparks where a find landed.
  */
 
+/** Time left as the clock shows it, in tenths of a second. */
+export const clockStep = (ms: number) => Math.ceil(Math.max(0, ms) / 100) * 100;
+
 /** A countdown that runs on rAF. `penalize` takes time off; `onOut` fires once when it hits 0. */
 export function useSprintClock(totalMs: number, running: boolean, onOut: () => void) {
   const [left, setLeft] = useState(totalMs);
@@ -27,7 +30,8 @@ export function useSprintClock(totalMs: number, running: boolean, onOut: () => v
     let raf = 0;
     const tick = () => {
       const t = Math.max(0, deadline.current - performance.now());
-      setLeft(t);
+      // Ten steps a second: the bar glides between them, and the game isn't drawn again every frame.
+      setLeft(clockStep(t));
       if (t <= 0) {
         if (!fired.current) {
           fired.current = true;

@@ -5,13 +5,13 @@ import { HUES } from "@/components/play/palette";
 import { fitCanvas, Floaters, glow, Particles, stamp } from "@/games/kit/arcade";
 import { runLoop } from "@/games/kit/arcade-loop";
 import { GameHud } from "@/games/kit/GameHud";
-import { Scene } from "@/games/kit/Scene";
 import { sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createLevels, drop, FIELD, PERFECT, type Placed, REGROW, scorePlace, slidePos, START_W } from "./logic";
 import { sfx } from "@/platform/sfx";
 import a from "@/games/kit/ArcadeField.module.css";
+import { City } from "./City";
 import s from "./Stack.module.css";
 
 const TAU = Math.PI * 2;
@@ -469,7 +469,7 @@ export function StackGame({ seed, onFinish }: GameViewProps) {
             <span key={i} ref={(el) => void (skiesRef.current[i] = el)} className={`${s.above} ${c}`} />
           ))}
           <div ref={landRef} className={s.land}>
-            <Scene kind="city" />
+            <City />
           </div>
           <canvas ref={canvasRef} className={a.canvas} aria-hidden />
           <span className={`num ${s.height}`} key={height} aria-hidden>

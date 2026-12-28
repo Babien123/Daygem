@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
-import type { GameViewProps } from "@/platform/types";
+import { type CSSProperties, useMemo } from "react";
+import { Beside, ObsResult } from "@/games/headcount/beside";
 import { GameHud } from "@/games/kit/GameHud";
-import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { Spark } from "@/games/kit/Juice";
 import { useObsRounds } from "@/games/kit/observation-rounds";
-import { ObsFooter, obsStyles as o } from "@/games/kit/observation-rounds-ui";
+import k from "@/games/kit/Stage.module.css";
+import toys from "@/games/pairs/toys.module.css";
+import type { GameViewProps } from "@/platform/types";
 import { createBoards, ROUNDS } from "./logic";
-import { TileShape } from "./Tile";
+import { GlassDefs, TileShape } from "./Tile";
 import s from "./Kaleido.module.css";
 
 const WHY = { color: "wrong colour", shape: "wrong shape", orient: "turned the wrong way" } as const;
@@ -20,7 +22,7 @@ export function KaleidoGame({ seed, onFinish }: GameViewProps) {
   const last = flow.last;
 
   return (
-    <div className={o.game} data-testid="kaleido" data-phase={flow.phase} data-round={flow.index} data-answer={b.answer} data-symmetry={b.symmetry}>
+    <div className={s.game} data-testid="kaleido" data-phase={flow.phase} data-round={flow.index} data-answer={b.answer} data-symmetry={b.symmetry}>
       <GameHud
         round={flow.index + 1}
         rounds={ROUNDS}
@@ -28,44 +30,63 @@ export function KaleidoGame({ seed, onFinish }: GameViewProps) {
         score={flow.score}
         timer={reveal ? null : { key: `t${flow.index}`, ms: b.timeMs }}
       />
-      <ComboMeter streak={flow.streak} multiplier={flow.multiplier} />
-      <div className={s.board} data-reveal={reveal || undefined} data-symmetry={b.symmetry}>
-        <span className={s.axisV} aria-hidden />
-        <span className={s.axisH} aria-hidden />
-        <div className={s.grid} key={flow.index} style={{ gridTemplateColumns: `repeat(${b.size}, 1fr)` }}>
-          {b.tiles.map((t, i) => {
-            const state = reveal ? (i === b.answer ? "answer" : i === last?.pick ? "picked" : b.partners.includes(i) ? "partner" : "dim") : undefined;
-            const r = Math.floor(i / b.size);
-            const c = i % b.size;
-            const ring = Math.max(Math.abs(r - (b.size - 1) / 2), Math.abs(c - (b.size - 1) / 2));
-            return (
-              <button
-                key={i}
-                type="button"
-                className={s.tile}
-                data-state={state}
-                data-testid="kaleido-tile"
-                data-i={i}
-                disabled={reveal}
-                onClick={() => flow.answer(i === b.answer, i)}
-                aria-label={`Tile row ${r + 1}, column ${c + 1}`}
-                style={{ animationDelay: `${Math.round(ring * 45)}ms` }}
-              >
-                <svg viewBox="0 0 10 10" className={s.svg} aria-hidden>
-                  <TileShape tile={t} />
+      <div className={k.duo}>
+        <div className={k.fit}>
+          <div className={`${k.stage} ${s.board}`} data-reveal={reveal || undefined} data-won={last?.correct || undefined}>
+            <GlassDefs />
+            <div className={s.grid} key={flow.index} style={{ "--n": b.size } as CSSProperties}>
+              {b.tiles.map((t, i) => {
+                const state = reveal ? (i === b.answer ? "answer" : i === last?.pick ? "picked" : b.partners.includes(i) ? "partner" : "dim") : undefined;
+                const r = Math.floor(i / b.size);
+                const c = i % b.size;
+                const ring = Math.max(Math.abs(r - (b.size - 1) / 2), Math.abs(c - (b.size - 1) / 2));
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    className={s.tile}
+                    data-state={state}
+                    data-testid="kaleido-tile"
+                    data-i={i}
+                    disabled={reveal}
+                    onClick={() => flow.answer(i === b.answer, i)}
+                    aria-label={`Tile row ${r + 1}, column ${c + 1}`}
+                    style={{ "--d": `${Math.round(ring * 60)}ms` } as CSSProperties}
+                  >
+                    <span className={s.pane}>
+                      <svg viewBox="0 0 10 10" className={toys.keeps} aria-hidden>
+                        <TileShape tile={t} />
+                      </svg>
+                    </span>
+                    {state === "answer" && last?.correct && <Spark tone="great" sparks={16} spread={80} />}
+                  </button>
+                );
+              })}
+            </div>
+            {/* The two mirrors, or the pin the pattern turns around. */}
+            {b.symmetry === "mirror" ? (
+              <>
+                <span className={s.mirror} aria-hidden />
+                <span className={s.mirror} data-flat aria-hidden />
+              </>
+            ) : (
+              <span className={s.pin} aria-hidden>
+                <svg viewBox="-10 -10 20 20" className={toys.keeps}>
+                  <circle r="9" fill="#ffb01f" stroke="#a34a00" strokeWidth="1" />
+                  {[0, 90, 180, 270].map((a) => (
+                    <path key={a} d="M0 0 Q1 -6.4 6 -5.4 Q4.6 -1.6 0 0 Z" fill="#fff" transform={`rotate(${a})`} />
+                  ))}
                 </svg>
-                {state === "answer" && last?.correct && <Spark tone="good" sparks={12} spread={46} />}
-              </button>
-            );
-          })}
+              </span>
+            )}
+          </div>
         </div>
+        <Beside
+          streak={flow.streak}
+          hint={b.symmetry === "mirror" ? "Mirrored left to right and top to bottom. One tile isn't." : "Turned four ways, like a pinwheel. One tile isn't."}
+          result={last && <ObsResult last={last} timeout={`Out of time · it was ${WHY[b.broke]}`} miss={`+0 · the odd one was ${WHY[b.broke]}`} />}
+        />
       </div>
-      <ObsFooter
-        last={last}
-        hint={b.symmetry === "mirror" ? "Mirrored left to right and top to bottom. One tile isn't." : "Turned four ways, like a pinwheel. One tile isn't."}
-        timeoutText={`Out of time · it was ${WHY[b.broke]}`}
-        missText={`+0 · the odd one was ${WHY[b.broke]}`}
-      />
     </div>
   );
 }

@@ -1,19 +1,19 @@
-.game { width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
-.stage { position: relative; display: grid; place-items: center; border-radius: var(--radius-xl); border: 1px solid var(--line-2); background: radial-gradient(70% 70% at 50% 40%, color-mix(in oklab, var(--cat-estimation) 12%, transparent), transparent 70%), #0e0e12; }
-.svg { width: min(100%, 40dvh, 360px); aspect-ratio: 1; animation: in 360ms var(--ease-out) both; }
-@keyframes in { from { opacity: 0; transform: rotate(-8deg) scale(0.96); } }
-.dial { fill: none; stroke: rgba(255, 255, 255, 0.05); stroke-width: 0.4; }
-.arm { stroke: #f2f0ea; stroke-width: 1.4; stroke-linecap: round; }
-.guessArm { stroke: var(--cat-estimation); stroke-width: 0.9; stroke-dasharray: 2 1.6; stroke-linecap: round; }
-.trueArc { fill: color-mix(in oklab, var(--cat-estimation) 35%, transparent); stroke: var(--cat-estimation); stroke-width: 0.4; }
-.reveal { position: absolute; right: 16px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-end; animation: in2 400ms 300ms both; }
-@keyframes in2 { from { opacity: 0; transform: translateY(6px); } }
-.big { font-family: var(--font-display); font-weight: 800; font-size: var(--text-2xl); color: var(--cat-estimation); }
-.yours { color: var(--text-3); font-size: var(--text-sm); }
-.control { display: flex; flex-direction: column; gap: var(--space-3); align-items: center; }
-.value { font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; line-height: 1; }
-.slider { width: 100%; accent-color: var(--cat-estimation); height: 28px; }
-.row { display: flex; gap: var(--space-3); align-items: center; }
-.nudge { width: 52px; height: 44px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: transparent; color: var(--text-2); cursor: pointer; }
-.nudge:disabled { opacity: 0.35; }
-.go { height: 46px; min-width: 170px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-md); background: var(--text-1); color: var(--text-inverse); font-weight: 600; cursor: pointer; }
+.plate stop { stop-color: var(--room-a); stop-opacity: 0.95; }
+.plate stop:last-child { stop-color: var(--room-b); }
+.edge { fill: none; stroke: rgb(var(--room-tint)); stroke-opacity: 0.5; stroke-width: 0.5; }
+.scale line { stroke: #fff; stroke-width: 0.45; stroke-opacity: 0.75; stroke-linecap: round; }
+.scale [data-long] { stroke-width: 0.9; stroke-opacity: 1; }
+.shade { color: var(--room-lo); opacity: 0.5; }
+.hole { fill: var(--room-lo); fill-opacity: 0.45; }
+.hingeEdge { fill: var(--room-lo); }
+.ask { fill: #ffe27a; fill-opacity: 0.4; }
+.askLine { fill: none; stroke: #fff0b0; stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 0.1 3; }
+:is(.ask, .askLine)[data-gone] { opacity: 0; }
+.slice { stroke: #fff2c0; stroke-width: 0.5; stroke-linejoin: round; }
+.q { font-size: 11px; fill: #fff; paint-order: stroke; stroke: var(--room-lo); stroke-width: 1.2px; stroke-linejoin: round; }
+.guess line { stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 0.1 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .scale { animation: come 400ms var(--ease-out) both; }
+  .guess { animation: come 300ms 200ms var(--ease-out) both; }
+  @keyframes come { from { opacity: 0; } }
+}

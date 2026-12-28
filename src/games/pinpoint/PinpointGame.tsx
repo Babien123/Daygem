@@ -1,7 +1,7 @@
 "use client";
 
 import { geoPath } from "d3-geo";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { fromMap, toMap } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { type Box, growTo, MapBoard, mapGrid, MapPins, mapPoint } from "@/games/kit/MapBoard";
@@ -58,7 +58,7 @@ export function PinpointGame({ seed, onFinish }: GameViewProps) {
     setLook({ at: "pins", pts: p ? [p, cityXY] : [cityXY] });
   }, [round, cityXY]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     roundStart.current = performance.now();
     phaseRef.current = "guess";

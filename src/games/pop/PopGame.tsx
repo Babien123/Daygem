@@ -10,6 +10,7 @@ import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createTargets, type Hit, scoreHit, TARGETS } from "./logic";
 import { sfx } from "@/platform/sfx";
+import { Reef } from "./Reef";
 import s from "./Pop.module.css";
 
 /** Bubbles take turns in these. */
@@ -121,6 +122,7 @@ export function PopGame({ seed, onFinish }: GameViewProps) {
           strayClick(e);
         }}
       >
+        <Reef />
         {misclicks > 0 && <span key={`m${misclicks}`} className={s.stray} aria-hidden />}
         {target && (
           <button

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HUES, type Hue } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, gem, glow, orb, Particles, Shake, spikes, stamp, wideView } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, gem, glow, orb, Particles, paste, Shake, spikes, stamp, wideView } from "@/games/kit/arcade";
 import { hurtFlash, roundRect, runLoop } from "@/games/kit/arcade-loop";
 import k from "@/games/kit/Stage.module.css";
 import { Tail } from "@/games/kit/tail";
@@ -218,7 +218,7 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
       if (cliffs.size !== size) cliffs = { size, art: [0, 1].map((side) => paintCliff(side, beside + 4, scale)) };
       const from = -((((cam * CLIFF.pace) % LAP) + LAP) % LAP);
       cliffs.art.forEach((art, side) => {
-        for (let y = from; y < H + 4; y += LAP) ctx.drawImage(art, side ? W - 12 : -beside - 4, y, beside + 16, LAP);
+        for (let y = from; y < H + 4; y += LAP) paste(ctx, art, side ? W - 12 : -beside - 4, y);
       });
       ctx.save();
       ctx.translate(0, -cam);
