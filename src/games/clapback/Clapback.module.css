@@ -41,7 +41,7 @@
 .hold { flex: 1 1 0; min-width: 0; min-height: 0; container-type: size; display: grid; place-items: center; }
 .socket { position: relative; aspect-ratio: 1; width: calc(min(100cqw, 100cqh) * 0.86); border-radius: 21%; padding: 4%; background: var(--panel); box-shadow: var(--panel-shadow), 0 0 56px 8px rgba(var(--room-tint), 0.5); }
 .rings { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.rings > i { position: absolute; inset: -9%; border-radius: 24%; border: 3px solid rgba(var(--room-tint), 0.85); }
+.rings > i { position: absolute; inset: -9%; border-radius: 24%; box-shadow: inset 0 0 0 3px rgba(var(--room-tint), 0.85); }
 .rings > i:nth-child(2) { inset: -21%; border-radius: 26%; opacity: 0.62; }
 .rings > i:nth-child(3) { inset: -35%; border-radius: 28%; opacity: 0.38; }
 .rings > i:nth-child(4) { inset: -51%; border-radius: 30%; opacity: 0.22; }
@@ -72,7 +72,7 @@
   content: ""; position: absolute; inset: -4%; background: var(--white); opacity: 0;
   -webkit-mask: radial-gradient(closest-side, #000 14%, rgba(0, 0, 0, 0.7) 40%, transparent); mask: radial-gradient(closest-side, #000 14%, rgba(0, 0, 0, 0.7) 40%, transparent);
 }
-.flash > i { position: absolute; inset: 0; border-radius: inherit; border: 7px solid rgb(var(--room-tint)); opacity: 0; }
+.flash > i { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 7px rgb(var(--room-tint)); opacity: 0; }
 .padText { position: relative; display: grid; justify-items: center; gap: 10px; pointer-events: none; font-family: var(--font-display); font-weight: 850; font-size: clamp(26px, 8vw, 40px); line-height: 1.04; letter-spacing: -0.03em; text-align: center; text-wrap: balance; text-shadow: var(--ink-shadow), 0 3px 0 var(--c-lo); }
 .padText svg { filter: drop-shadow(0 3px 0 var(--c-lo)); }
 .beat { position: relative; pointer-events: none; font-size: 46cqmin; font-weight: 850; line-height: 0.9; letter-spacing: -0.05em; text-shadow: 0 0.04em 0 var(--c-b), 0 0.08em 0 var(--c-lo), 0 0.14em 0.3em var(--c-lo); }

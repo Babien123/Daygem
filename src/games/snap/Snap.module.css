@@ -15,8 +15,8 @@
 @keyframes pop { from { transform: scale(0.2); } }
 .target:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 6px; }
 /* The ring closes in on it: when they meet, it is gone. */
-.ring { position: absolute; inset: -9%; border-radius: 50%; border: 4px solid #ffcb3a; box-shadow: 0 0 0 2px rgba(6, 58, 102, 0.35), 0 0 22px 2px rgba(255, 190, 60, 0.7); transform: scale(calc(0.9 + var(--life, 1) * 0.95)); opacity: calc(1.15 - var(--life, 1) * 0.55); pointer-events: none; }
-.target[data-moving] .ring { border-style: dashed; }
+.ring { position: absolute; inset: -9%; border-radius: 50%; box-shadow: inset 0 0 0 4px #ffcb3a, 0 0 0 2px rgba(6, 58, 102, 0.35), 0 0 22px 2px rgba(255, 190, 60, 0.7); transform: scale(calc(0.9 + var(--life, 1) * 0.95)); opacity: calc(1.15 - var(--life, 1) * 0.55); pointer-events: none; }
+.target[data-moving] .ring { border: 4px dashed #ffcb3a; box-shadow: 0 0 22px 2px rgba(255, 190, 60, 0.7); }
 
 /* A hit: a flash, and the disc breaks in two. */
 .shot { position: absolute; z-index: 1; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
@@ -26,8 +26,8 @@
 .broken[data-right] { clip-path: polygon(58% -10%, 110% -10%, 110% 112%, 40% 112%, 60% 58%, 42% 34%); animation-name: right; }
 @keyframes left { 0% { opacity: 1; } 30% { transform: translate(-22%, -14%) rotate(-14deg); opacity: 1; } 100% { transform: translate(-64%, 120%) rotate(-70deg); opacity: 0; } }
 @keyframes right { 0% { opacity: 1; } 30% { transform: translate(22%, -18%) rotate(12deg); opacity: 1; } 100% { transform: translate(60%, 130%) rotate(64deg); opacity: 0; } }
-.dud { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 5px solid var(--bad-a); opacity: 0; pointer-events: none; animation: dud 460ms var(--ease-out); }
-.dud[data-kind="gone"] { border-color: rgb(var(--room-tint)); }
+.dud { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; box-shadow: inset 0 0 0 5px var(--bad-a); opacity: 0; pointer-events: none; animation: dud 460ms var(--ease-out); }
+.dud[data-kind="gone"] { box-shadow: inset 0 0 0 5px rgb(var(--room-tint)); }
 @keyframes dud { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
 
 .done { position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; padding: 20px 34px 22px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 26px; background: var(--panel); box-shadow: var(--panel-shadow), 0 0 0 4px #ffb91f, 0 20px 60px 0 var(--room-lo); animation: done 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }

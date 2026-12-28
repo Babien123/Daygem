@@ -1,7 +1,7 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
 /* A bay seen from above: light on the water, small waves that drift. */
-.sea { max-width: 640px; padding: 1.5%; animation: enter 420ms var(--ease-out) both; }
+.sea { max-width: max(640px, 86vh); padding: 1.5%; animation: enter 420ms var(--ease-out) both; }
 @keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } }
 .sea[data-solved] { box-shadow: var(--board-shadow), 0 0 0 5px var(--good-a), 0 0 60px 2px var(--good-a); }
 .ripples { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none; }
@@ -70,6 +70,7 @@
 .island[data-sel] .disc::after, .island[data-reach] .disc::after { content: ""; position: absolute; inset: calc(var(--cell) * -0.09); border-radius: 50%; box-shadow: inset 0 0 0 calc(var(--cell) * 0.07) #ffb91f; pointer-events: none; }
 .island[data-reach] .disc::after { box-shadow: inset 0 0 0 calc(var(--cell) * 0.07) rgb(var(--hero-tint)); animation: reach 900ms ease-in-out infinite; }
 @keyframes reach { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); opacity: 0.6; } }
+:global(html[data-still]) .island[data-reach] .disc::after { animation: none; }
 .disc[data-pulse] { animation: pulse 520ms cubic-bezier(0.34, 1.7, 0.6, 1); }
 @keyframes pulse { 40% { transform: translateY(-14%) scale(1.26) rotate(-7deg); } }
 .island:focus-visible { outline: none; }
