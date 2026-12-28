@@ -107,7 +107,7 @@
 .play :global(.eyebrow) { font-size: 12px; font-weight: 650; letter-spacing: 0.01em; color: rgba(255, 255, 255, 0.9); }
 
 /* ---------- the bar ---------- */
-.bar { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; margin-bottom: 14px; }
+.bar { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; margin-bottom: 14px; }
 .round {
   cursor: pointer; padding: 0; color: #fff; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px;
   background: linear-gradient(180deg, var(--room-hi), var(--room)); border: 0;
@@ -121,6 +121,12 @@
 .badge > [data-tone="accent"] {
   color: #fff; border: 0; font-weight: 700; text-shadow: var(--ink-shadow); background: linear-gradient(180deg, var(--hero-a), var(--hero-b));
   box-shadow: inset 0 1.5px 0 rgba(var(--hero-tint), 0.85), inset 0 0 0 1px rgba(var(--hero-tint), 0.35), 0 3px 0 var(--hero-lo);
+}
+
+/* The next place on the leaderboard (GoalLine) shows in the middle of the bar. On a phone the name and the badge make room for it. */
+@media (max-width: 759px) {
+  .title, .badge > * { transition: opacity 200ms; }
+  .bar:has(> [data-goal-line]) > .title, .bar:has(> [data-goal-line]) > .badge > * { opacity: 0; }
 }
 
 /*
