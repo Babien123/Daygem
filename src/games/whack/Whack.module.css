@@ -70,4 +70,6 @@
 }
 .hint { text-align: center; }
 @media (hover: none) { .hint { display: none; } }
+/* On a short phone the board stands on the bottom edge: its shadow must not make the page scroll. */
+@media (max-height: 760px) { .board::before { bottom: -10px; height: 40px; } }
 @media (prefers-reduced-motion: reduce) { .fuse, .hole[data-kind="bomb"] .pool, .piece, .rays { animation: none; } }

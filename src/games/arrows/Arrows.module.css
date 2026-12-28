@@ -70,7 +70,7 @@
 .pad svg { width: min(46%, 96px); height: auto; overflow: visible; filter: drop-shadow(0 3px 0 var(--hero-lo)); }
 .key { position: absolute; right: 12px; bottom: 12px; --opt-b: var(--hero-b); --opt-t: var(--hero-tint); }
 @media (min-width: 820px) {
-  .play { grid-template: minmax(0, 1fr) / minmax(150px, 0.34fr) minmax(0, 1fr) minmax(150px, 0.34fr); gap: 22px; max-height: 560px; }
+  .play { grid-template: minmax(0, 1fr) / minmax(150px, 0.34fr) minmax(0, 1fr) minmax(150px, 0.34fr); gap: 22px; max-height: max(560px, 62dvh); margin-block: auto; }
   .arena { grid-column: 2; grid-row: 1; }
   .pad { grid-row: 1; align-self: center; height: min(100%, 340px); }
   .pad[data-dir="left"] { grid-column: 1; }
