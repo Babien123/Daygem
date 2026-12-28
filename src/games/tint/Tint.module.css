@@ -1,10 +1,10 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; user-select: none; -webkit-user-select: none; }
 
-/* The ground under the tiles is one calm, deep tone of the level's own colour, and the colour glows round the board. */
+/* The ground under the tiles is one calm, deep tone of the level's own colour. The light round the board is the room's: a green or yellow glow turns brown over violet. */
 /* A class written twice (.board.board) wins over the kit's on the same element, whichever file loads last. */
 .board.board {
   overflow: visible; contain: layout; border-radius: 7cqmin; background: var(--ground);
-  box-shadow: inset 0 2px 0 var(--shade), 0 9px 0 var(--deep), 0 26px 34px -12px var(--room-lo), 0 0 80px 4px var(--shade); transition: background 420ms, box-shadow 420ms;
+  box-shadow: inset 0 2px 0 var(--shade), 0 9px 0 var(--deep), 0 26px 34px -12px var(--room-lo), 0 0 64px 6px rgba(var(--room-tint), 0.55); transition: background 420ms, box-shadow 420ms;
 }
 .board.board::before { display: none; }
 .grid { position: absolute; inset: 4%; display: grid; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); gap: calc(9cqmin / var(--n)); }
