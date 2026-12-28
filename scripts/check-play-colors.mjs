@@ -6,7 +6,8 @@
  *
  * Paint is anything in a background, border or box-shadow. Letters (color, text-shadow) don't count.
  *   light   brightness over 205: turns black there. Use a tint: rgba(var(--room-tint), 0.7)
- *           Drawings (SVG, canvas) are left alone by those phones, so light colours are fine in them.
+ *           Flat fills and lines in drawings (SVG, canvas) are left alone by those phones, so light colours are fine in them.
+ *   stop    a light stop in an SVG gradient: those are repainted like a CSS background. Fill flat, or shade with darker stops.
  *   dark    nearly black: Gustav wants colour everywhere. Use --room, --room-lo or --well
  */
 import fs from "node:fs";
@@ -17,7 +18,8 @@ const only = process.argv.slice(2);
 const gamesDir = path.join(root, "src/games");
 const dirs = only.length ? only : fs.readdirSync(gamesDir).filter((d) => fs.statSync(path.join(gamesDir, d)).isDirectory() && d !== "data");
 const LETTERS = /^\s*(color|text-shadow|caret-color|-webkit-text-stroke[\w-]*|--focus-ring|mask(-image)?|-webkit-mask(-image)?)\s*:/;
-const DRAWING = /^\s*(fill|stroke|stop-color|filter)\s*:/;
+const DRAWING = /^\s*(fill|stroke|filter)\s*:/;
+const STOP = /stopColor=|stop-color\s*:/;
 
 function colours(text) {
   const out = [];
@@ -35,12 +37,15 @@ for (const dir of dirs) {
     if (!/\.(css|tsx)$/.test(file) || /^(Cover|.*\.test)\.tsx$/.test(file)) continue;
     const src = fs.readFileSync(path.join(gamesDir, dir, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
     const found = [];
-    src.split("\n").forEach((line, i) => {
+    // What a color-mix comes to can't be read here, only seen.
+    const plain = src.replace(/color-mix\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, (c) => c.replace(/[^\n]/g, " "));
+    plain.split("\n").forEach((line, i) => {
       for (const part of line.split(/[;{]/)) {
         if (LETTERS.test(part)) continue;
         for (const [name, r, g, b, a] of colours(part)) {
           const bright = 0.299 * r + 0.587 * g + 0.114 * b;
-          if (bright > 205 && a > 0.04 && file.endsWith(".css") && !DRAWING.test(part)) found.push([i + 1, "light", name]);
+          if (bright > 205 && STOP.test(part)) found.push([i + 1, "stop", name]);
+          else if (bright > 205 && a > 0.04 && file.endsWith(".css") && !DRAWING.test(part)) found.push([i + 1, "light", name]);
           else if (bright < 34 && Math.max(r, g, b) < 62 && a > 0.3) found.push([i + 1, "dark", name]);
         }
       }

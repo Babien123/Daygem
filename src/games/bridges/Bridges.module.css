@@ -1,42 +1,80 @@
-.game { width: 100%; max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
-.of { color: var(--text-3); font-size: var(--text-sm); }
-.wrap { position: relative; margin: 0 auto; padding: 10px; border-radius: var(--radius-xl); border: 1px solid var(--line-2);
-  background: radial-gradient(90% 90% at 50% 20%, #12201f, #0b0e10); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8); transition: border-color 300ms, box-shadow 300ms;
-  animation: enter 380ms var(--ease-out) both; }
-@keyframes enter { from { transform: translateY(8px) scale(0.98); opacity: 0; } }
-.wrap:has(.board[data-solved]) { border-color: rgba(127, 196, 166, 0.7); box-shadow: 0 0 0 4px rgba(127, 196, 166, 0.14), 0 0 60px -10px rgba(127, 196, 166, 0.55); }
-.board { position: relative; width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
-.svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.dot { fill: rgba(255, 255, 255, 0.09); }
-.bridge line { stroke: #bfe9d6; stroke-width: 0.075; stroke-linecap: round; }
-.bridge[data-v="1"] line, .bridge[data-v="2"] line { animation: lay 260ms var(--ease-out) both; }
-@keyframes lay { from { stroke-width: 0.2; stroke: #ffffff; } }
-.bridge[data-aim] line { stroke: #7fc4a6; stroke-dasharray: 0.12 0.1; opacity: 0.85; animation: none; }
-.bridge[data-aim][data-v="2"] line { stroke: #e5675f; }
-.bridge[data-blocked] line { stroke: #e5675f; animation: blocked 600ms var(--ease-out) both; }
-@keyframes blocked { 0%, 60% { opacity: 1; stroke-width: 0.13; } 100% { opacity: 0.25; } }
-.bridge[data-blocked][data-v="1"] line, .bridge[data-blocked][data-v="2"] line { animation: blockedKeep 600ms var(--ease-out) both; }
-@keyframes blockedKeep { 0%, 60% { stroke: #e5675f; stroke-width: 0.13; } 100% { stroke: #bfe9d6; } }
-.board[data-solved] .bridge line { stroke: #7fc4a6; filter: drop-shadow(0 0 0.06px #7fc4a6); }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+/* A bay seen from above: light on the water, small waves that drift. */
+.sea { max-width: 640px; padding: 1.5%; animation: enter 420ms var(--ease-out) both; }
+@keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } }
+.sea[data-solved] { box-shadow: var(--board-shadow), 0 0 0 5px var(--good-a), 0 0 60px 2px var(--good-a); }
+.ripples { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none; }
+.ripples path { fill: none; stroke: rgb(var(--room-tint)); stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.36; }
+@media (prefers-reduced-motion: no-preference) {
+  .ripples path { animation: drift 7s ease-in-out infinite alternate; }
+  .ripples path + path { animation-duration: 9s; animation-direction: alternate-reverse; opacity: 0.24; }
+  @keyframes drift { from { transform: translate(-1.6%, 0.4%); } to { transform: translate(1.6%, -0.4%); } }
+}
+:global(html[data-still]) .ripples path { animation: none; }
+
+.board { position: relative; width: 100%; height: 100%; container-type: inline-size; touch-action: none; user-select: none; -webkit-user-select: none; }
+.svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+/* Planks. They are laid from one shore to the other. */
+.wood { stroke: #ffbd66; }
+.edge { stroke: #a34d12; }
+.shade { stroke: var(--room-lo); opacity: 0.55; }
+.gaps { fill: none; stroke: #b8621d; stroke-width: 0.026; }
+.bridge[data-v] line { stroke-dasharray: 1; animation: lay 300ms var(--ease-out) both; }
+.bridge[data-v] .gaps { animation: show 200ms 180ms both; }
+@keyframes lay { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes show { from { opacity: 0; } }
+/* While you drag: what letting go would do. */
+.bridge[data-aim] { opacity: 0.62; }
+.bridge[data-aim] line, .bridge[data-aim] .gaps { animation: none !important; }
+.bridge[data-aim="off"] .wood { stroke: #ff7f92; }
+.bridge[data-aim="off"] :is(.edge, .gaps) { stroke: #a5152f; }
+/* Something is in the way. */
+.bridge[data-blocked] { animation: jolt 620ms var(--ease-out) both; }
+.bridge[data-blocked] line { animation: none; }
+.bridge[data-blocked] .wood { animation: red 620ms both !important; }
+.bridge[data-blocked][data-v="0"] { animation: refuse 620ms var(--ease-out) both; }
+.bridge[data-blocked][data-v="0"] .wood { stroke: #ff5f76; animation: none !important; }
+@keyframes red { 0%, 55% { stroke: #ff5f76; } }
+@keyframes jolt { 15% { transform: translate(0.07px, 0); } 35% { transform: translate(-0.06px, 0); } 55% { transform: translate(0.04px, 0); } 75% { transform: translate(-0.02px, 0); } }
+@keyframes refuse { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+.board[data-solved] .wood { stroke: #ffd98a; }
+
+.ring circle { fill: none; stroke: rgb(var(--room-tint)); stroke-width: 0.052; opacity: 0.5; }
+.ring .got { stroke: #ffcf4a; opacity: 1; stroke-width: 0.066; }
+.ring[data-state="full"] .got { stroke: #6df0b4; }
+.ring[data-state="over"] .got { stroke: #ff8a9c; }
+
 .hit { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; z-index: 1; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.hit[data-horiz] { height: 28px; margin-top: -14px; }
-.hit:not([data-horiz]) { width: 28px; margin-left: -14px; }
-.hit:hover { background: rgba(127, 196, 166, 0.08); border-radius: 8px; }
-.hit:focus-visible { outline: 2px solid var(--accent-strong); border-radius: 8px; }
-.island { position: absolute; z-index: 2; padding: 0; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.hit[data-horiz] { height: 34px; margin-top: -17px; }
+.hit:not([data-horiz]) { width: 34px; margin-left: -17px; }
+.hit:hover { background: rgba(var(--room-tint), 0.22); border-radius: 12px; }
+.hit:focus-visible { outline: 3px solid #ffcb3a; border-radius: 12px; }
+
+/* An island: a thick round slab of sand with its number. Green when it has all its bridges. */
+.island { --cell: calc(100cqw / var(--cols)); position: absolute; z-index: 2; padding: 0; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .island:disabled { cursor: default; }
 .disc {
-  width: 68%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800;
-  font-size: clamp(0.95rem, 0.6rem + 1.8vw, 1.35rem); color: var(--text-1); background: radial-gradient(circle at 35% 30%, #2d3236, #1b1e22 70%);
-  border: 2px solid #3a4046; box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.8); transition: background 200ms, border-color 200ms, color 200ms, transform 120ms;
+  --a: var(--hero-a); --b: var(--hero-b); --lo: var(--hero-lo); --t: var(--hero-tint);
+  position: relative; width: 68%; aspect-ratio: 1; margin-top: -4%; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 850; font-size: calc(var(--cell) * 0.4); line-height: 1; color: #fff; text-shadow: var(--ink-shadow);
+  background: radial-gradient(90% 80% at 50% 0%, rgb(var(--t)), transparent 75%), linear-gradient(180deg, var(--a), var(--b) 88%);
+  box-shadow: inset 0 1.5px 0 rgb(var(--t)), inset 0 0 0 calc(var(--cell) * 0.055) rgba(var(--t), 0.34), 0 calc(var(--cell) * 0.095) 0 var(--lo), 0 calc(var(--cell) * 0.17) calc(var(--cell) * 0.12) color-mix(in srgb, var(--room-lo) 70%, transparent);
+  transition: transform 160ms cubic-bezier(0.34, 1.6, 0.64, 1);
 }
-.island:hover:not(:disabled) .disc { border-color: #5d676f; }
-.island[data-state="full"] .disc { background: radial-gradient(circle at 35% 30%, #a6e3c8, #7fc4a6 60%, #4f9c7c); border-color: #b8f0d6; color: #0b2a1e; }
-.island[data-state="over"] .disc { background: radial-gradient(circle at 35% 30%, #6a2c28, #4a1f1d); border-color: #e5675f; color: #ffd9d6; }
-.island[data-sel] .disc { border-color: #f4f4f6; transform: scale(1.12); box-shadow: 0 0 0 4px rgba(244, 244, 246, 0.18), 0 0 18px rgba(127, 196, 166, 0.6); }
-.island[data-reach] .disc { border-color: rgba(127, 196, 166, 0.9); border-style: dashed; }
-.island[data-pulse] .disc { animation: pulse 520ms cubic-bezier(0.34, 1.7, 0.6, 1); }
-@keyframes pulse { 40% { transform: scale(1.25); box-shadow: 0 0 22px rgba(184, 240, 214, 0.9); } }
-.island:focus-visible .disc { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
-.board[data-done] .island .disc { animation: pulse 600ms cubic-bezier(0.34, 1.7, 0.6, 1) both; animation-delay: inherit; }
-@media (prefers-reduced-motion: reduce) { .wrap, .disc, .bridge line { animation: none !important; } }
+@media (hover: hover) { .island:hover:not(:disabled) .disc { transform: translateY(-5%) scale(1.05); } }
+.island[data-state="full"] .disc { --a: var(--good-a); --b: var(--good-b); --lo: var(--good-lo); --t: var(--good-t); }
+.island[data-state="over"] .disc { --a: var(--bad-a); --b: var(--bad-b); --lo: var(--bad-lo); --t: var(--bad-t); }
+.island[data-sel] .disc { transform: translateY(-9%) scale(1.16); }
+.island[data-sel] .disc::after, .island[data-reach] .disc::after { content: ""; position: absolute; inset: calc(var(--cell) * -0.09); border-radius: 50%; box-shadow: inset 0 0 0 calc(var(--cell) * 0.07) #ffb91f; pointer-events: none; }
+.island[data-reach] .disc::after { box-shadow: inset 0 0 0 calc(var(--cell) * 0.07) rgb(var(--hero-tint)); animation: reach 900ms ease-in-out infinite; }
+@keyframes reach { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); opacity: 0.6; } }
+.disc[data-pulse] { animation: pulse 520ms cubic-bezier(0.34, 1.7, 0.6, 1); }
+@keyframes pulse { 40% { transform: translateY(-14%) scale(1.26) rotate(-7deg); } }
+.island:focus-visible { outline: none; }
+.island:focus-visible .disc { outline: 3px solid #ffcb3a; outline-offset: 4px; }
+.board[data-done] .disc { animation: pulse 640ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
+
+@media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } }
+@media (prefers-reduced-motion: reduce) { .sea, .disc, .bridge, .bridge line, .bridge .gaps, .disc::after { animation: none !important; } .bridge[data-blocked][data-v="0"] { opacity: 0; } }
