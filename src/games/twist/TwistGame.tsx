@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DuelBanner, DuelFooter, DuelPrompt, DuelTally, duelStyles as d, useAiTurn, useDuelEndSound } from "@/games/kit/Duel";
 import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips";
 import { GameHud } from "@/games/kit/GameHud";
-import { DuelBanner, DuelFooter, DuelPrompt, DuelTally, duelStyles as d, useAiTurn, useDuelEndSound } from "@/games/kit/Duel";
-import type { GameViewProps } from "@/platform/types";
-import { AI, aiMove, type Board, createSetup, EMPTY, N, result, rotate, scoreGame, type Side, STONE, type Twist, YOU } from "./logic";
-import { TWIST_TIPS } from "./tips";
+import { Bursts, useBursts } from "@/games/kit/Juice";
 import { sfx } from "@/platform/sfx";
+import type { GameViewProps } from "@/platform/types";
+import { Corner, Marble, Stone, TurnArrow } from "./Corner";
+import { AI, aiMove, type Board, createSetup, EMPTY, N, result, rotate, scoreGame, type Side, STONE, type Twist, xy, YOU } from "./logic";
+import { TWIST_TIPS } from "./tips";
 import s from "./Twist.module.css";
 
 const SPIN_MS = 460;
@@ -29,6 +31,9 @@ export function TwistGame({ seed, onFinish }: GameViewProps) {
   const [moves, setMoves] = useState(0);
   /** The computer's marble is down and its twist is coming. */
   const [aiPending, setAiPending] = useState(false);
+  /** The arrow under the pointer: its corner leans that way. */
+  const [peek, setPeek] = useState<Twist | null>(null);
+  const [bursts, burst] = useBursts();
   const start = useRef(0);
   const finished = useRef(false);
   const timer = useRef(0);
@@ -79,11 +84,14 @@ export function TwistGame({ seed, onFinish }: GameViewProps) {
     setPlaced(i);
     setLastAt(i);
     sfx.place();
+    const [x, y] = xy(i);
+    burst({ x: 7 + ((x + 0.5) / N) * 86, y: 7 + ((y + 0.5) / N) * 86, tone: "good", sparks: 7, spread: 40 });
   };
 
   const twist = (t: Twist) => {
     if (turn !== YOU || placed === null || spin) return;
     setMoves((m) => m + 1);
+    setPeek(null);
     doTwist(board, t, YOU, placed);
   };
 
@@ -118,11 +126,32 @@ export function TwistGame({ seed, onFinish }: GameViewProps) {
     <div className={d.game}>
       {tips && <FirstTimeTips tips={TWIST_TIPS} onClose={() => setTips(false)} />}
       <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={turn === YOU ? "you" : "ai"} text={prompt} />} score={over ? outcome.points : 0} />
-      <DuelTally you={board.filter((v) => v === YOU).length} ai={board.filter((v) => v === AI).length} youLabel="You" aiLabel="Computer" turn={over ? "over" : turn === YOU ? "you" : "ai"} youMark={<span className={`${d.mark} ${d.markYou}`} />} aiMark={<span className={`${d.mark} ${d.markAi}`} />} bar={false} />
-      <div className={`${d.boardWrap} ${s.wrap}`}>
+      <DuelTally you={board.filter((v) => v === YOU).length} ai={board.filter((v) => v === AI).length} turn={over ? "over" : turn === YOU ? "you" : "ai"} youMark={<span className={s.mark}><Marble side="you" /></span>} aiMark={<span className={s.mark}><Marble side="ai" /></span>} bar={false} />
+      <div className={d.boardWrap}>
         <div className={s.board} data-testid="twist-board" data-turn={over ? "over" : spin || aiPending ? "busy" : turn === YOU ? (placed === null ? "place" : "twist") : "ai"}>
           {[0, 1, 2, 3].map((q) => (
-            <div key={q} className={s.quad} data-q={q} data-spin={spin?.q === q ? (spin.dir === 1 ? "cw" : "ccw") : undefined} data-armed={canTwist || undefined}>
+            <Corner key={q} spin={spin?.q === q ? spin.dir : undefined} lean={canTwist && peek?.q === q ? peek.dir : undefined} data-q={q}
+              over={
+                canTwist &&
+                ([-1, 1] as const).map((dir) => (
+                  <button
+                    key={dir}
+                    type="button"
+                    className={s.arrow}
+                    data-dir={dir === 1 ? "cw" : "ccw"}
+                    data-testid={`twist-${q}-${dir === 1 ? "cw" : "ccw"}`}
+                    onClick={() => twist({ q, dir })}
+                    onPointerEnter={() => setPeek({ q, dir })}
+                    onPointerLeave={() => setPeek(null)}
+                    onFocus={() => setPeek({ q, dir })}
+                    onBlur={() => setPeek(null)}
+                    aria-label={`Turn corner ${q + 1} ${dir === 1 ? "clockwise" : "anticlockwise"}`}
+                  >
+                    <TurnArrow q={q} dir={dir} />
+                  </button>
+                ))
+              }
+            >
               {quadCells(q).map((i) => {
                 const v = board[i];
                 return (
@@ -133,27 +162,19 @@ export function TwistGame({ seed, onFinish }: GameViewProps) {
                     data-cell={i}
                     data-open={(turn === YOU && !over && !spin && ((placed === null && v === EMPTY) || placed === i)) || undefined}
                     data-win={over && res.line.includes(i) ? (v === YOU ? "you" : "ai") : undefined}
+                    style={over && res.line.includes(i) ? ({ "--k": res.line.indexOf(i) } as CSSProperties) : undefined}
                     onClick={() => tapHole(i)}
                     disabled={turn !== YOU || over || !!spin || !(v === EMPTY || placed === i)}
                     aria-label={v === YOU ? (placed === i ? "Your new marble (tap to take back)" : "Your marble") : v === AI ? "Computer marble" : v === STONE ? "Stone" : "Empty hole"}
                   >
-                    {(v === YOU || v === AI) && <span className={s.marble} data-side={v === YOU ? "you" : "ai"} data-new={lastAt === i || undefined} />}
-                    {v === STONE && <span className={s.stone} />}
+                    {(v === YOU || v === AI) && <Marble side={v === YOU ? "you" : "ai"} fresh={lastAt === i} held={placed === i && !spin} />}
+                    {v === STONE && <Stone />}
                   </button>
                 );
               })}
-              {canTwist && (
-                <>
-                  <button type="button" className={s.arrow} data-dir="ccw" data-testid={`twist-${q}-ccw`} onClick={() => twist({ q, dir: -1 })} aria-label={`Turn corner ${q + 1} anticlockwise`}>
-                    <svg viewBox="0 0 24 24"><path d="M5 13a7 7 0 1 0 2-5" /><path d="M7 3v5h5" /></svg>
-                  </button>
-                  <button type="button" className={s.arrow} data-dir="cw" data-testid={`twist-${q}-cw`} onClick={() => twist({ q, dir: 1 })} aria-label={`Turn corner ${q + 1} clockwise`}>
-                    <svg viewBox="0 0 24 24"><path d="M19 13a7 7 0 1 1-2-5" /><path d="M17 3v5h-5" /></svg>
-                  </button>
-                </>
-              )}
-            </div>
+            </Corner>
           ))}
+          <Bursts bursts={bursts} />
         </div>
         <DuelBanner result={over ? outcome.result : null} sub={over ? (res.winner === YOU ? `Five in a row, ${empty} holes to spare` : res.winner === AI ? "The computer made five" : "No five for anyone") : undefined} />
       </div>

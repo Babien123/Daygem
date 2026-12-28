@@ -1,12 +1,14 @@
 "use client";
 
-import { type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { EstimationVerdict } from "@/games/kit/EstimationVerdict";
+import { type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Ball, Bar, Shades, Solid } from "@/games/kit/estimation-art";
+import { Aside } from "@/games/kit/estimation-kit";
 import { judgedParts } from "@/games/kit/estimationScore";
 import { svgPoint, useEstimationRounds } from "@/games/kit/estimation-rounds";
 import ui from "@/games/kit/EstimationUi.module.css";
-import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
+import { GameHud } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { BAR_X0, BAR_X1, BAR_Y, barTilt, createRounds, hang, type Mark, type Pt, ROUND_MS, ROUNDS, scoreMark, VIEW_H, VIEW_W } from "./logic";
@@ -16,10 +18,11 @@ type Phase = "ask" | "reveal";
 
 const d = (pts: readonly Pt[]) => `M${pts.map(([x, y]) => `${x} ${y}`).join(" L")}Z`;
 const clampBar = (x: number) => Math.max(BAR_X0, Math.min(BAR_X1, x));
+/** The board shows a little less than the whole drawing, so everything on it is bigger. */
+const VIEW = { bar: "6 22 108 66", shape: "3 1 114 98" };
 
-function Pivot({ x, className }: { x: number; className?: string }) {
-  return <path d={`M${x} ${BAR_Y + 1.2} L${x - 5} ${BAR_Y + 10} L${x + 5} ${BAR_Y + 10}Z`} className={className} />;
-}
+/** The wedge the bar rests on. */
+const wedge = (x: number) => `M${x} ${BAR_Y + 2} L${x + 5.6} ${BAR_Y + 11.4} H${x - 5.6} Z`;
 
 export function FulcrumGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
@@ -31,7 +34,7 @@ export function FulcrumGame({ seed, onFinish }: GameViewProps) {
   const askedAt = useRef(0);
   const svgRef = useRef<SVGSVGElement>(null);
   const dragging = useRef<number | null>(null);
-  const gid = useId().replace(/:/g, "");
+  const id = useId().replace(/:/g, "");
   const r = rounds[index]!;
 
   useEffect(() => {
@@ -110,6 +113,7 @@ export function FulcrumGame({ seed, onFinish }: GameViewProps) {
 
   const res = phase === "reveal" ? flow.current : undefined;
   const mark = res ? res.at : held;
+  const markHue = !res ? "ruby" : res.tier === "miss" ? "ruby" : res.tier === "off" ? "gold" : "green";
 
   let board: ReactNode;
   if (r.type === "bar") {
@@ -117,64 +121,68 @@ export function FulcrumGame({ seed, onFinish }: GameViewProps) {
     const tilt = pivot !== null ? barTilt(r.balance, pivot) : 0;
     board = (
       <>
-        <line x1={4} x2={VIEW_W - 4} y1={BAR_Y + 10} y2={BAR_Y + 10} className={s.ground} />
-        <g
-          className={s.bar}
-          data-swing={res ? "" : undefined}
-          style={pivot !== null ? { transformOrigin: `${pivot}px ${BAR_Y}px`, ["--deg" as string]: tilt } : undefined}
-        >
-          <rect x={BAR_X0} y={BAR_Y - 1} width={BAR_X1 - BAR_X0} height={2.2} rx={1.1} className={s.beam} />
-          {Array.from({ length: 9 }, (_, k) => (
-            <line key={k} x1={BAR_X0 + ((k + 1) * (BAR_X1 - BAR_X0)) / 10} x2={BAR_X0 + ((k + 1) * (BAR_X1 - BAR_X0)) / 10} y1={BAR_Y - 0.4} y2={BAR_Y + 0.8} className={s.notch} />
+        <rect x={-300} y={BAR_Y + 11.4} width={720} height={300} className={s.floor} />
+        <rect x={-300} y={BAR_Y + 11.4} width={720} height={0.7} className={s.floorEdge} />
+        {/* Before you choose, the bar lies on two blocks. */}
+        {!res && !mark && [BAR_X0 + 5, BAR_X1 - 5].map((x) => <rect key={x} x={x - 3.4} y={BAR_Y + 1.4} width={6.8} height={10} rx={1.2} className={s.block} />)}
+        <g className={s.bar} data-swing={res ? "" : undefined} style={pivot !== null ? ({ transformOrigin: `${pivot}px ${BAR_Y}px`, "--deg": tilt } as CSSProperties) : undefined}>
+          <Bar id={id} hue="ivory" x={BAR_X0} y={BAR_Y} deg={0} len={BAR_X1 - BAR_X0} width={3.4} />
+          {Array.from({ length: 9 }, (_, i) => (
+            <line key={i} x1={BAR_X0 + ((i + 1) * (BAR_X1 - BAR_X0)) / 10} x2={BAR_X0 + ((i + 1) * (BAR_X1 - BAR_X0)) / 10} y1={BAR_Y - 0.4} y2={BAR_Y + 1} className={s.notch} />
           ))}
-          {r.discs.map((c, k) => (
-            <g key={k}>
-              <circle cx={c.x} cy={BAR_Y - 1 - c.r} r={c.r} fill={`url(#g${gid})`} className={s.disc} />
-              <circle cx={c.x} cy={BAR_Y - 1 - c.r} r={c.r * 0.38} className={s.discCore} />
+          {r.discs.map((c) => (
+            <g key={c.x}>
+              <Ball id={id} hue="gold" x={c.x} y={BAR_Y - 1.6 - c.r} r={c.r} />
+              <circle cx={c.x} cy={BAR_Y - 1.6 - c.r} r={c.r * 0.55} className={s.core} />
             </g>
           ))}
         </g>
-        {res && (
-          <g className={s.truthBar}>
-            <Pivot x={r.balance} className={s.truthPivot} />
-            <line x1={r.balance} x2={r.balance} y1={BAR_Y - 30} y2={BAR_Y + 12} className={s.plumbBar} />
+        {mark && (
+          <g className={res ? undefined : s.grab}>
+            {!res && <circle cx={mark[0]} cy={BAR_Y + 5} r={9.5} className={s.halo} />}
+            <path d={wedge(mark[0])} className={s.wedge} data-hue={markHue} />
           </g>
         )}
-        {mark && <Pivot x={mark[0]} className={s.pivot} />}
+        {res && (
+          <g className={s.truthBar}>
+            <line x1={r.balance} x2={r.balance} y1={BAR_Y - 30} y2={BAR_Y + 2} className={s.plumb} />
+            <path d={wedge(r.balance)} className={s.wedge} data-hue="truth" />
+          </g>
+        )}
       </>
     );
   } else {
     const h = res?.at ? hang(r.poly, r.centroid, res.at[0], res.at[1]) : null;
+    const [cx, cy] = r.centroid;
     board = (
       <>
+        {/* The string it hangs from, up to the ceiling. */}
+        {res?.at && h && <line x1={res.at[0] + h.tx} x2={res.at[0] + h.tx} y1={-300} y2={res.at[1] + h.ty} className={s.string} />}
         <g
           className={s.shapeWrap}
           data-swing={h ? "" : undefined}
-          style={
-            h && res?.at
-              ? { transformOrigin: `${res.at[0]}px ${res.at[1]}px`, ["--deg" as string]: h.deg, ["--s" as string]: h.scale, ["--tx" as string]: h.tx, ["--ty" as string]: h.ty }
-              : undefined
-          }
+          style={h && res?.at ? ({ transformOrigin: `${res.at[0]}px ${res.at[1]}px`, "--deg": h.deg, "--s": h.scale, "--mx": h.tx, "--my": h.ty } as CSSProperties) : undefined}
         >
-          <path d={d(r.poly)} className={s.shapeGlow} />
-          <path d={d(r.poly)} fill={`url(#f${gid})`} className={s.shape} />
+          <path d={d(r.poly)} className={s.under} transform="translate(1.2 2.6)" />
+          <Solid id={id} hue="gold" d={d(r.poly)} className={s.shape} />
           {res && (
             <>
-              {res.at && <line x1={res.at[0]} y1={res.at[1]} x2={r.centroid[0]} y2={r.centroid[1]} className={s.plumb} />}
-              <circle cx={r.centroid[0]} cy={r.centroid[1]} r={2.2} className={s.truth} />
-              <circle cx={r.centroid[0]} cy={r.centroid[1]} r={5} className={s.truthRing} />
+              {res.at && <line x1={res.at[0]} y1={res.at[1]} x2={cx} y2={cy} className={s.plumb} />}
+              <circle cx={cx} cy={cy} r={6} className={s.ring} />
+              <g className={s.truth}>
+                <circle cx={cx} cy={cy} r={3.6} className={s.truthRim} />
+                <circle cx={cx} cy={cy} r={2.4} fill="#fff" />
+              </g>
             </>
           )}
           {mark && (
-            <g className={s.pin} data-held={!res ? "" : undefined}>
-              {!res && <circle cx={mark[0]} cy={mark[1]} r={7} className={s.halo} />}
-              <circle cx={mark[0]} cy={mark[1]} r={1.9} />
+            <g className={res ? undefined : s.grab}>
+              {!res && <circle cx={mark[0]} cy={mark[1]} r={8} className={s.halo} />}
+              <circle cx={mark[0]} cy={mark[1]} r={3.9} fill="#fff" />
+              <Ball id={id} hue={markHue} x={mark[0]} y={mark[1]} r={3.1} />
             </g>
           )}
         </g>
-        {res?.at && h && (
-          <line x1={res.at[0] + h.tx} x2={res.at[0] + h.tx} y1={-2} y2={res.at[1] + h.ty} className={s.string} />
-        )}
       </>
     );
   }
@@ -200,51 +208,66 @@ export function FulcrumGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={ui.game} data-testid="fulcrum">
       <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={flow.score} timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null} />
-      <div
-        className={`${ui.stage} ${s.stage}`}
-        data-tier={res?.tier}
-        data-testid="fulcrum-stage"
-        data-phase={phase}
-        data-type={r.type}
-        data-tx={r.type === "bar" ? r.balance : r.centroid[0]}
-        data-ty={r.type === "bar" ? BAR_Y : r.centroid[1]}
-      >
-        <svg
-          ref={svgRef}
-          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-          className={s.svg}
-          key={index}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-          data-testid="fulcrum-board"
+      <div className={ui.split}>
+        <div
+          className={`${k.stage} ${ui.board} ${ui.cool}`}
+          data-tier={res?.tier}
+          data-testid="fulcrum-stage"
+          data-phase={phase}
+          data-type={r.type}
+          data-tx={r.type === "bar" ? r.balance : r.centroid[0]}
+          data-ty={r.type === "bar" ? BAR_Y : r.centroid[1]}
         >
-          <defs>
-            <radialGradient id={`g${gid}`} cx="0.35" cy="0.3" r="0.8">
-              <stop offset="0" stopColor="#fff3cf" />
-              <stop offset="0.45" stopColor="#e8b765" />
-              <stop offset="1" stopColor="#8a5a22" />
-            </radialGradient>
-            <linearGradient id={`f${gid}`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#3a3346" />
-              <stop offset="1" stopColor="#25212d" />
-            </linearGradient>
-          </defs>
-          {board}
-        </svg>
-        {res && <EstimationVerdict tier={res.tier} detail={detail} place={r.type === "bar" ? "top" : "bottom"} />}
-        {r.type === "bar" && !res && <span className={s.note}>Bigger disc, more weight · the bar weighs nothing</span>}
-        {r.type === "shape" && !res && index === 1 && <span className={s.note}>It hangs from your pin. Make it hang still.</span>}
-      </div>
-      <div className={ui.footer}>
-        {res ? (
-          <button type="button" className={ui.go} onClick={next} ref={focusNoScroll} data-testid="fulcrum-next">
-            {index + 1 < ROUNDS ? "Next" : "See results"} →
-          </button>
-        ) : (
-          <p className={ui.hint}>Press, slide to adjust, let go to drop the pin</p>
-        )}
+          {res?.tier === "perfect" && <span className={ui.flash} />}
+          <svg
+            ref={svgRef}
+            viewBox={VIEW[r.type]}
+            className={ui.svg}
+            data-press={!res || undefined}
+            key={index}
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+            data-testid="fulcrum-board"
+          >
+            <Shades id={id} hues={["ivory", "gold", "ruby", "green"]} />
+            <circle cx={VIEW_W / 2} cy={50} r={62} className={s.glow} />
+            <circle cx={VIEW_W / 2} cy={50} r={44} className={s.glow} />
+            <g className={s.come}>{board}</g>
+          </svg>
+        </div>
+        <Aside
+          goal={
+            r.type === "bar" ? (
+              <>
+                <b data-words>Balance the bar</b>
+                Bigger disc, more weight
+              </>
+            ) : (
+              <>
+                <b data-words>Balance point</b>
+                It hangs from your pin. Make it hang still.
+              </>
+            )
+          }
+          hint={
+            r.type === "bar" ? (
+              <>
+                <span className={s.phone}>Bigger disc, more weight. </span>The bar itself weighs nothing.
+              </>
+            ) : index === 1 ? (
+              <>
+                <span className={s.phone}>It hangs from your pin. Make it hang still.</span>
+                <span className={s.wide}>Press, slide to adjust, let go to drop the pin.</span>
+              </>
+            ) : (
+              "Press, slide to adjust, let go to drop the pin."
+            )
+          }
+          result={res ? { tier: res.tier, detail } : null}
+          next={res ? { text: index + 1 < ROUNDS ? "Next" : "See results", onClick: next, testId: "fulcrum-next" } : null}
+        />
       </div>
     </div>
   );

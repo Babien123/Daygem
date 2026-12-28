@@ -174,6 +174,7 @@ export function NoteCountGame({ seed, onFinish }: GameViewProps) {
                 data-state={res ? (n === r.count ? "right" : n === res.guess ? "picked" : "rest") : undefined}
                 data-tone={res ? (n === r.count ? "good" : n === res.guess ? (res.near ? "near" : "bad") : undefined) : undefined}
                 data-on={(res && n === r.count) || undefined}
+                data-dim={(res && n !== r.count && n !== res.guess) || undefined}
                 disabled={phase !== "answer"}
                 onClick={() => answer(n)}
               >

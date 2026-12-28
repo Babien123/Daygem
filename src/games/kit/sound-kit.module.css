@@ -35,12 +35,16 @@
 /* Asleep it is a relief in the board: only its light and shade, in the colours of the room. */
 .wake[data-asleep] { opacity: 0.3; mix-blend-mode: luminosity; transform: scale(0.94); pointer-events: none; }
 
-/* It lies under whatever has a z-index of its own, so it never tints what stands on the board. */
-.frame::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 5px var(--tone), inset 0 0 70px -10px var(--tone); transition: opacity 240ms; }
+/*
+ * It lies under whatever has a z-index of its own, so it never tints what stands on the board. The ring has the
+ * answer's colour, the light inside it is the room's own: green over pink and gold over violet turn grey. A miss
+ * glows red, but not on a teal, ice or green board, where red is mud: there --miss is the board's own shade.
+ */
+.frame::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 5px var(--tone), inset 0 0 64px -4px var(--light, rgba(var(--room-tint), 0.85)); transition: opacity 240ms; }
 .frame[data-tone]::after { opacity: 1; transition-duration: 90ms; }
 .frame[data-tone="good"] { --tone: var(--good-a); }
 .frame[data-tone="near"] { --tone: var(--near-a); }
-.frame[data-tone="bad"] { --tone: var(--bad-a); }
+.frame[data-tone="bad"] { --tone: var(--bad-a); --light: var(--miss, var(--bad-a)); }
 
 .lamps { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--lamp, 16px) * 0.62); }
 .lamps > i { width: var(--lamp, 16px); height: var(--lamp, 16px); border-radius: 50%; background: var(--well); box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.55); transition: transform 220ms cubic-bezier(0.34, 1.9, 0.64, 1), background 120ms; }

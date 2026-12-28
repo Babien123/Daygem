@@ -80,15 +80,16 @@ export type SceneKind = keyof typeof LAYERS;
  * against each other; they stand still when the player has asked for less motion.
  */
 export function Scene({ kind, className }: { kind: SceneKind; className?: string }) {
+  // A picture for each row, not rows in one picture: what moves inside an SVG is drawn again every frame.
   return (
-    <svg className={`${s.scene} ${className ?? ""}`} viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" aria-hidden>
+    <span className={`${s.scene} ${className ?? ""}`} aria-hidden>
       {LAYERS[kind].map((d, i) => (
-        <g key={i} className={s.row} data-depth={i} data-water={kind === "waves" || undefined}>
+        <svg key={i} className={s.row} viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" data-depth={i} data-water={kind === "waves" || undefined}>
           <path className={s.layer} data-depth={i} d={d} />
           {/* The windows belong to their own row: the houses in front hide them, and they move along. */}
           {kind === "city" && CITY[i]?.lit.map(([x, y]) => <rect key={`${x}-${y}`} className={s.window} x={x} y={y} width="3" height="4.5" rx="0.6" />)}
-        </g>
+        </svg>
       ))}
-    </svg>
+    </span>
   );
 }

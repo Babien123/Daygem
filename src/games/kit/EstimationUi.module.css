@@ -1,45 +1,113 @@
-/* Shared look for the estimation games: a board, one gold button, and a frame of light that says how close you came. */
-.game { width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-.stage {
-  position: relative; overflow: hidden; isolation: isolate; border-radius: 26px;
-  background: var(--board); box-shadow: var(--board-shadow);
-  transition: box-shadow 300ms; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+/*
+ * Shared look for the estimation games. The board stands left and what you aim for or set stands right of it
+ * (under it on a phone). When the answer is shown the board gets a frame in the colour of how close it was.
+ * The parts beside the board are in estimation-kit.tsx.
+ */
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.split { flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.split > :first-child { flex: 1 1 0; min-height: 230px; }
+.split > :last-child { flex: none; }
+@media (min-width: 900px) {
+  .split { display: grid; grid-template: minmax(0, 1fr) / var(--cols, minmax(0, 2fr) minmax(300px, 1fr)); gap: 28px; align-items: center; }
+  .split > :first-child { height: 100%; min-height: 360px; max-height: max(680px, 78vh); }
 }
-.stage[data-tier="perfect"] { box-shadow: inset 0 0 0 3.5px #ffb91f, inset 0 0 70px -8px #ffb91f, 0 6px 0 #96500a, 0 0 54px -2px #ffa21f; }
-.stage[data-tier="great"] { box-shadow: inset 0 0 0 3px var(--good-a), inset 0 0 60px -14px var(--good-a), 0 6px 0 var(--good-lo), 0 0 40px -6px var(--good-a); }
-.stage[data-tier="good"] { box-shadow: inset 0 0 0 3px var(--good-a), 0 6px 0 var(--good-lo), 0 28px 44px -20px var(--room-lo); }
-.stage[data-tier="off"] { box-shadow: inset 0 0 0 3px var(--near-a), 0 6px 0 var(--near-lo), 0 28px 44px -20px var(--room-lo); }
-.stage[data-tier="miss"] { box-shadow: inset 0 0 0 3px var(--bad-a), 0 6px 0 var(--bad-lo), 0 28px 44px -20px var(--room-lo); }
-.stage[data-tier="perfect"]::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-  background: radial-gradient(60% 60% at 50% 50%, rgba(255, 185, 31, 0.75), transparent 74%); animation: flash 1000ms var(--ease-out) both;
-}
-@keyframes flash { from { opacity: 1; } to { opacity: 0; } }
-.footer { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; flex-wrap: wrap; }
-.go {
-  height: 54px; min-width: 210px; padding: 0 30px; border: 0; border-radius: 18px;
-  background: var(--go); box-shadow: var(--go-shadow); color: #fff; font-family: var(--font-display); font-weight: 750; font-size: 18px; text-shadow: 0 1px 2px rgba(96, 24, 0, 0.75); cursor: pointer;
-  touch-action: manipulation; transition: transform 140ms var(--ease-out), opacity 200ms, filter 200ms; animation: rise 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-@media (max-width: 640px) { .go { width: 100%; } }
-@media (hover: hover) { .go:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); } }
-.go:active:not(:disabled) { transform: translateY(4px) scale(0.985); }
-.go:disabled { opacity: 0.5; filter: saturate(0.7); cursor: default; }
-.go:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 4px; }
-@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.92); } }
-.hint { margin: 0; text-align: center; color: #fff; font-size: 14px; font-weight: 550; text-shadow: var(--air-shadow); text-wrap: balance; }
-.keys { display: none; }
-@media (hover: hover) { .keys { display: inline; } }
-.target { color: #ffdc5e; font-weight: 800; }
-.compare { display: flex; justify-content: center; gap: 12px; animation: rise 420ms 120ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.compare > div { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 116px; padding: 9px 18px 11px; border-radius: 17px; background: var(--panel); box-shadow: var(--panel-shadow); }
-.compareNum { font-family: var(--font-display); font-weight: 850; font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
-.compareNum[data-you] { color: #fff; }
-.compareNum[data-real] { color: #ffdc5e; }
-@media (prefers-reduced-motion: reduce) { .stage[data-tier="perfect"]::after, .go, .compare { animation: none; } }
 
-/* Phones: room under the stage for the reveal badge, so it never covers the answer. */
-@media (max-width: 640px) {
-  .stage:has(> [data-testid="estimation-verdict"]) { overflow: visible; margin-bottom: 46px; }
-  .stage > svg { border-radius: inherit; }
+/* ---------- the board, together with .stage from Stage.module.css ---------- */
+.board { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+/* The ring has the answer's colour, the light inside it is the room's own: green over pink and gold over violet turn grey.
+   A miss glows red, but not on a teal, ice or green board (.cool), where red is mud: there it is the board's own shade. */
+.board::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 260ms; box-shadow: inset 0 0 0 4px var(--tone, transparent), inset 0 0 70px -6px var(--light, rgba(var(--room-tint), 0.85)); }
+.board[data-tier]::after { opacity: 1; }
+.board[data-tier="perfect"] { --tone: #ffb91f; }
+.board[data-tier="great"], .board[data-tier="good"] { --tone: var(--good-a); }
+.board[data-tier="off"] { --tone: var(--near-a); }
+.board[data-tier="miss"] { --tone: var(--bad-a); --light: var(--miss, var(--bad-a)); }
+.cool { --miss: var(--room-lo); }
+/* A drawing that fills the board: the pointer finds it anywhere on the board, and scenery may run out to the edges. */
+.svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.svg[data-press] { cursor: crosshair; touch-action: none; }
+.svg text { font-family: var(--font-display); font-weight: 800; font-variant-numeric: tabular-nums; }
+/* A line of help on the board itself. */
+.note { position: absolute; left: 50%; bottom: 14px; z-index: 1; translate: -50% 0; padding: 7px 15px 8px; border-radius: 14px; background: var(--panel); box-shadow: var(--panel-shadow); font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; }
+
+/* ---------- beside the board ---------- */
+.side { position: relative; display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 560px; margin: 0 auto; }
+.goal { display: none; }
+.after { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 62px; }
+.after > button { flex: 1 1 0; padding: 0 14px; }
+.hint { margin: 0; text-align: center; color: #fff; font-size: 15px; font-weight: 550; line-height: 1.4; text-shadow: var(--air-shadow); text-wrap: balance; }
+.target { color: #ffdc5e; font-weight: 800; }
+/* Beside a button there is only room for the button, and it says what to do. */
+@media (max-width: 899px) { .after > button + .hint { display: none; } }
+@media (min-width: 900px) {
+  .goal {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 176px; padding: 20px 20px 24px; border-radius: 26px; background: var(--panel); box-shadow: var(--panel-shadow);
+    font-family: var(--font-display); font-size: 18px; font-weight: 700; line-height: 1.15; text-align: center; text-wrap: balance;
+  }
+  .goal b { font-size: 84px; font-weight: 850; line-height: 0.95; letter-spacing: -0.04em; color: #ffdc5e; text-shadow: 0 0.05em 0 var(--room-lo); }
+  .goal b[data-words] { font-size: 38px; line-height: 1.05; letter-spacing: -0.02em; }
+  .goal svg { width: 116px; height: 116px; overflow: visible; }
+  .after { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 14px; min-height: 176px; }
+  .after > button { flex: none; }
+  .hint { font-size: 16px; }
 }
+@media (max-width: 640px) and (max-height: 700px) { .side { gap: 10px; } .after { min-height: 54px; } }
+
+/* ---------- setting a number ---------- */
+/* Holds the slider, then what it was. Always as high, so the board keeps its size. */
+.dock { container-type: inline-size; display: grid; align-content: center; min-height: 122px; }
+@media (min-width: 900px) { .dock { min-height: 152px; } }
+@media (max-width: 640px) and (max-height: 700px) { .dock { min-height: 112px; } }
+.setter { display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.value { flex: 1 1 0; min-width: 0; white-space: nowrap; transition: opacity 200ms; }
+.value small { margin-left: 0.12em; font-size: 0.5em; font-weight: 800; letter-spacing: -0.01em; }
+.value[data-idle] { opacity: 0.62; }
+.marks { position: relative; height: 18px; margin: -4px 21px 0; }
+.marks span { position: absolute; transform: translateX(-50%); font-family: var(--font-display); font-size: 13px; font-weight: 700; text-shadow: var(--air-shadow); white-space: nowrap; }
+@media (min-width: 900px) {
+  .setter { gap: 16px; }
+  .row > .value { font-size: min(78px, 23cqi); }
+  /* "20,000 km" has to fit between the minus and the plus. */
+  .row > .value:has(small) { font-size: min(82px, calc((100cqi - 140px) / 4.15)); }
+}
+
+/* ---------- what you said, and what it was ---------- */
+.compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.compare > div { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px 14px; border-radius: 20px; font-size: 14px; font-weight: 650; text-shadow: var(--ink-shadow); animation: rise 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.compare b { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-weight: 850; font-size: clamp(30px, 9vw, 42px); line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
+.compare small { margin-left: 0.1em; font-size: 0.5em; font-weight: 800; }
+.compare > div:last-child { background: var(--hero-tile); box-shadow: var(--hero-tile-shadow); animation-delay: 70ms; }
+.compare > [data-tone="good"] { background: var(--good-tile); box-shadow: var(--good-tile-shadow); }
+.compare > [data-tone="near"] { background: var(--near-tile); box-shadow: var(--near-tile-shadow); }
+.compare > [data-tone="bad"] { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); }
+@keyframes rise { from { opacity: 0; transform: translateY(16px) scale(0.92); } }
+@media (min-width: 900px) { .compare > div { padding: 16px 6px 19px; font-size: 16px; } .compare b { font-size: 37px; } }
+@media (max-width: 640px) and (max-height: 700px) { .setter { gap: 6px; } .compare > div { padding: 8px 8px 10px; } .compare b { font-size: 28px; } }
+
+/* ---------- a big window ---------- */
+/* The board grows with the window, so what stands beside it goes up a size as well. */
+@media (min-width: 1300px) and (min-height: 860px) {
+  .split { gap: 36px; }
+  .side { gap: 20px; }
+  .goal { gap: 10px; min-height: 226px; border-radius: 30px; font-size: 21px; }
+  .goal b { font-size: 106px; }
+  .goal b[data-words] { font-size: 47px; }
+  .goal svg { width: 146px; height: 146px; }
+  .after { gap: 18px; min-height: 214px; }
+  .hint { font-size: 18px; }
+  .note { bottom: 20px; padding: 9px 19px 10px; border-radius: 17px; font-size: 17px; }
+  .dock { min-height: 196px; }
+  .setter { gap: 20px; }
+  .row > .value { font-size: min(94px, 23cqi); }
+  .marks span { font-size: 15px; }
+  .compare > div { gap: 6px; padding: 20px 8px 24px; border-radius: 25px; font-size: 18px; }
+  .compare b { font-size: min(48px, 3vw); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A bullseye lights the whole board once. */
+  .board[data-tier="perfect"] > .flash { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(60% 60% at 50% 50%, #ffb91f, transparent 76%); animation: flash 1000ms var(--ease-out) both; }
+  @keyframes flash { from { opacity: 0.85; } to { opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .compare > div { animation: none; } }
