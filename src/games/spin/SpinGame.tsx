@@ -237,7 +237,7 @@ export function SpinGame({ seed, onFinish }: GameViewProps) {
 
   // Which tiles are face up after the moves: the ones already found or shown, all of them at the end.
   const shownAfter = new Set<number>();
-  boardTaps.forEach((t, i) => shownAfter.add(board.map[board.asks[i]!]!));
+  boardTaps.forEach((_, i) => shownAfter.add(board.map[board.asks[i]!]!));
   const afterState = (c: number) => {
     if (phase === "feedback" && last) {
       const answer = board.map[ask]!;

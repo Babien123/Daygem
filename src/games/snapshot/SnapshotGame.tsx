@@ -267,7 +267,7 @@ export function SnapshotGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
 
-        <div className={`${s.side} ${beside.roomy}`}>
+        <div className={`${s.side} ${asking ? beside.roomy : beside.large}`}>
           <div className={s.question} aria-live="polite">
             {asking ? (
               <span className={s.qText} key={`q${si}-${qi}`}>
