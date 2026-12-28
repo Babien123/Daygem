@@ -57,5 +57,10 @@
   .opt { justify-content: flex-start; text-align: left; font-size: 20px; }
   .side { min-height: 380px; }
 }
+/* The biggest screens: the buttons are wide there, so the letters grow with them. */
+@media (min-width: 1800px) and (min-height: 900px) {
+  .buzz { height: 330px; font-size: 76px; } .sub { font-size: 27px; } .options { height: 450px; gap: 21px; } .opt { padding: 12px 28px; border-radius: 26px; font-size: 28px; } .side { min-height: 500px; }
+  .theme { padding: 12px 26px 15px; font-size: 1.3em; } .theme small { font-size: 18px; }
+}
 @media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .theme { padding: 6px 16px 8px; } .buzz { height: 112px; font-size: 34px; } .options { height: 118px; gap: 11px 10px; } .hint { display: none; } .fuse { bottom: 19px; } .letters { bottom: 46px; } }
 @media (prefers-reduced-motion: reduce) { .theme, .ch, .opt { animation: none !important; } .ghosts { display: none; } }

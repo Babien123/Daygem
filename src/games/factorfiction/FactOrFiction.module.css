@@ -1,5 +1,5 @@
 /* The cover: a card flung to its side with a seal stamped on it. Every card has the colour of its picture. */
-.game { flex: 1 1 auto; width: 100%; max-width: 1180px; margin: 0 auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.game { flex: 1 1 auto; width: 100%; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
 .time { color: #ffe27a; }
 .prompt { display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
 .clock { position: relative; flex: none; width: 48px; height: 48px; margin: -6px 0; display: grid; place-items: center; }
@@ -64,12 +64,13 @@
 .gone { z-index: 2; pointer-events: none; box-shadow: inset 0 2px 0 rgba(var(--c-t), 0.85), 0 9px 0 var(--c-lo), 0 0 0 4px #ffc23a; animation: toFact 330ms cubic-bezier(0.3, 0.1, 0.8, 0.6) forwards; }
 .gone[data-side="fiction"] { animation-name: toFiction; }
 .gone .seal, .gone .drawing { animation: none; }
-@keyframes toFact { from { transform: translateX(var(--dx)) rotate(3deg); } 70% { opacity: 1; } to { transform: translate(105cqw, 6cqh) rotate(24deg) scale(0.5); opacity: 0; } }
-@keyframes toFiction { from { transform: translateX(var(--dx)) rotate(-3deg); } 70% { opacity: 1; } to { transform: translate(-105cqw, 6cqh) rotate(-24deg) scale(0.5); opacity: 0; } }
+/* It shrinks away rather than fades: half gone, its colour would turn grey over the pink. */
+@keyframes toFact { from { transform: translateX(var(--dx)) rotate(3deg); } to { transform: translate(105cqw, 6cqh) rotate(30deg) scale(0); } }
+@keyframes toFiction { from { transform: translateX(var(--dx)) rotate(-3deg); } to { transform: translate(-105cqw, 6cqh) rotate(-30deg) scale(0); } }
 /* A miss is not worth a throw: it drops out below. */
 .gone:not([data-right]) { box-shadow: inset 0 2px 0 rgba(var(--c-t), 0.85), 0 9px 0 var(--c-lo); animation: drop 320ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
 .gone:not([data-right]) .seal { left: auto; right: 3cqw; top: 3cqh; width: min(30cqh, 30cqw); transform: rotate(10deg); }
-@keyframes drop { to { transform: translateY(40cqh) rotate(-6deg) scale(0.8); opacity: 0; } }
+@keyframes drop { to { transform: translateY(52cqh) rotate(-14deg) scale(0); } }
 
 /* ---- the two answers ---- */
 .game .btn { overflow: visible; padding-bottom: 27px; color: #fff; }
@@ -103,7 +104,6 @@
   .pile { bottom: 18px; }
   .pile i { width: 13px; height: 17px; border-radius: 4px; }
 }
-@media (min-width: 1800px) and (min-height: 900px) { .game { max-width: 1420px; } }
 @media (prefers-reduced-motion: reduce) { .drawing, .card, .gone, .seal, .clock[data-low], .under[data-deep], .pile i, .final { animation: none !important; } .gone { display: none; } }
 :global(html[data-still]) .drawing { animation: none; }
 
