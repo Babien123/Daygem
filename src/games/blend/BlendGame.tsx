@@ -1,18 +1,26 @@
 "use client";
 
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { EstimationVerdict } from "@/games/kit/EstimationVerdict";
-import { judgedParts } from "@/games/kit/estimationScore";
+import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { judgedParts, type Tier } from "@/games/kit/estimationScore";
+import { Compare, Setter, type Tone } from "@/games/kit/estimation-kit";
 import ui from "@/games/kit/EstimationUi.module.css";
-import { GameHud } from "@/games/kit/GameHud";
+import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
+import { useSize } from "@/games/kit/useSize";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { COLOUR_HEX, createRounds, exactShare, type Guess, ROUNDS, scoreGuess, sortedLayout, VIEW_H, VIEW_W } from "./logic";
+import { COLOUR_HEX, type Colour, createRounds, exactShare, type Guess, ROUNDS, scoreGuess, sortedLayout, VIEW_H, VIEW_W } from "./logic";
 import s from "./Blend.module.css";
 
 type Phase = "show" | "guess" | "reveal";
+
+/** The light and the shaded side of a dot, round its own colour. */
+const LIT: Record<Colour, [string, string]> = { violet: ["#cabaff", "#7a55e8"], gold: ["#ffc565", "#c98420"], teal: ["#8ae6db", "#1f9f98"] };
+const TONE: Record<Tier, Tone> = { perfect: "good", great: "good", good: "good", off: "near", miss: "bad" };
+/** The bar under the sorted dots: where it starts, how long it is, how far down. */
+const BAR = { at: 8, len: VIEW_W - 16, y: 90, thick: 5 };
 
 export function BlendGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
@@ -27,23 +35,25 @@ export function BlendGame({ seed, onFinish }: GameViewProps) {
   const gameStart = useRef(0);
   const finished = useRef(false);
   const lastSlide = useRef(0);
+  const [boardRef, board] = useSize();
+  const id = useId().replace(/:/g, "");
   const r = rounds[index]!;
   const layout = useMemo(() => sortedLayout(r), [r]);
 
   useEffect(() => {
     if (!gameStart.current) gameStart.current = performance.now();
-    const id = window.setTimeout(() => {
+    const t = window.setTimeout(() => {
       askedAt.current = performance.now();
       setPhase("guess");
     }, r.showMs);
-    return () => window.clearTimeout(id);
+    return () => window.clearTimeout(t);
   }, [index, r.showMs]);
 
   // Sort the dots a beat after the reveal starts.
   useEffect(() => {
     if (phase !== "reveal") return;
-    const id = window.setTimeout(() => setSorted(true), 380);
-    return () => window.clearTimeout(id);
+    const t = window.setTimeout(() => setSorted(true), 380);
+    return () => window.clearTimeout(t);
   }, [phase]);
 
   const lock = useCallback(() => {
@@ -53,6 +63,7 @@ export function BlendGame({ seed, onFinish }: GameViewProps) {
     setGuesses(guessesRef.current);
     setSorted(false);
     setPhase("reveal");
+    if (g.tier === "perfect") sfx.sparkle();
   }, [phase, touched, r, value]);
 
   const next = useCallback(() => {
@@ -85,8 +96,11 @@ export function BlendGame({ seed, onFinish }: GameViewProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (phase === "guess") {
-        if (e.key === "ArrowRight" || e.key === "ArrowUp") set(value + (e.shiftKey ? 10 : 1));
-        if (e.key === "ArrowLeft" || e.key === "ArrowDown") set(value - (e.shiftKey ? 10 : 1));
+        // On the slider itself the browser moves it.
+        if ((e.target as HTMLElement | null)?.tagName !== "INPUT") {
+          if (e.key === "ArrowRight" || e.key === "ArrowUp") set(value + (e.shiftKey ? 10 : 1));
+          if (e.key === "ArrowLeft" || e.key === "ArrowDown") set(value - (e.shiftKey ? 10 : 1));
+        }
         if (e.key === "Enter") lock();
       } else if (phase === "reveal" && e.key === "Enter") next();
     };
@@ -97,6 +111,12 @@ export function BlendGame({ seed, onFinish }: GameViewProps) {
   const res = phase === "reveal" ? guesses[index] : undefined;
   const truth = exactShare(r);
   const others = r.colours === 3 ? "gold and teal" : "gold";
+
+  // On a board that is taller than wide the field stands on end, so the dots are as big as they can be.
+  const tall = board.h > board.w;
+  const at = (x: number, y: number) => (tall ? { x: y, y: x } : { x, y });
+  const bar = (from: number, share: number) => ({ ...at(BAR.at + BAR.len * from, BAR.y), ...(tall ? { width: BAR.thick, height: BAR.len * share } : { width: BAR.len * share, height: BAR.thick }) });
+  const you = at(BAR.at + (BAR.len * (res?.guess ?? 0)) / 100, BAR.y + BAR.thick / 2);
 
   let prompt: ReactNode;
   if (res)
@@ -109,8 +129,6 @@ export function BlendGame({ seed, onFinish }: GameViewProps) {
       </span>
     );
 
-  const bar = { x: 8, w: VIEW_W - 16, y: 90 };
-
   return (
     <div className={ui.game}>
       <GameHud
@@ -120,92 +138,88 @@ export function BlendGame({ seed, onFinish }: GameViewProps) {
         score={sumPoints(guesses)}
         timer={phase === "show" ? { key: `s${index}`, ms: r.showMs, tone: "accent" } : null}
       />
-      <div className={`${ui.stage} ${s.stage}`} data-testid="blend-stage" data-phase={phase} data-percent={truth.toFixed(1)} data-tier={res?.tier}>
-        <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className={s.svg} key={index} aria-hidden data-sorted={sorted || undefined}>
-          {r.dots.map((d, k) => {
-            const p = sorted ? layout[k]! : d;
-            return (
-              <circle
-                key={k}
-                r={sorted ? Math.min(d.r, 3.1) : d.r}
-                fill={COLOUR_HEX[d.c]}
-                className={s.dot}
-                data-c={d.c}
-                style={{ transform: `translate(${p.x}px, ${p.y}px)`, transitionDelay: sorted ? `${(k % 23) * 12}ms` : "0ms", animationDelay: `${(k % 17) * 14}ms` }}
-              />
-            );
-          })}
-          {res && sorted && (
-            <g className={s.result}>
-              <rect x={bar.x} y={bar.y} width={bar.w} height={4} rx={2} className={s.track} />
-              <rect x={bar.x} y={bar.y} width={(bar.w * truth) / 100} height={4} rx={2} className={s.fill} />
-              <g transform={`translate(${bar.x + (bar.w * res.guess) / 100} ${bar.y + 2})`} className={s.mark}>
-                <circle r={3.4} />
+      <div className={ui.split}>
+        <div ref={boardRef} className={`${k.stage} ${ui.board} ${s.board}`} data-testid="blend-stage" data-phase={phase} data-percent={truth.toFixed(1)} data-tier={res?.tier}>
+          {res?.tier === "perfect" && <span className={ui.flash} />}
+          <svg viewBox={tall ? `0 -2 ${VIEW_H} ${VIEW_W + 4}` : `-2 0 ${VIEW_W + 4} ${VIEW_H}`} className={ui.svg} key={index} aria-hidden data-sorted={sorted || undefined}>
+            <defs>
+              {(Object.keys(LIT) as Colour[]).map((c) => (
+                <radialGradient key={c} id={`${id}-${c}`} cx="0.35" cy="0.3" r="0.8">
+                  <stop offset="0" stopColor={LIT[c][0]} />
+                  <stop offset="0.42" stopColor={COLOUR_HEX[c]} />
+                  <stop offset="1" stopColor={LIT[c][1]} />
+                </radialGradient>
+              ))}
+            </defs>
+            {r.dots.map((d, i) => {
+              const p = sorted ? layout[i]! : d;
+              const q = at(p.x, p.y);
+              return (
+                <circle
+                  key={i}
+                  r={sorted ? Math.min(d.r, 3.1) : d.r}
+                  fill={`url(#${id}-${d.c})`}
+                  className={s.dot}
+                  style={{ transform: `translate(${q.x}px, ${q.y}px)`, transitionDelay: sorted ? `${(i % 23) * 12}ms` : "0ms", animationDelay: `${(i % 17) * 14}ms` }}
+                />
+              );
+            })}
+            {res && sorted && (
+              <g className={s.result}>
+                <rect {...bar(0, 1)} rx={BAR.thick / 2} fill={COLOUR_HEX.gold} />
+                {r.colours === 3 && <rect {...bar(truth / 100, r.dots.filter((d) => d.c === "teal").length / r.dots.length)} fill={COLOUR_HEX.teal} />}
+                <rect {...bar(0, truth / 100)} rx={BAR.thick / 2} fill="#7d4dff" />
+                <rect {...bar(0, 1)} rx={BAR.thick / 2} className={s.edge} />
+                <circle cx={you.x} cy={you.y} r={3.9} className={s.mark} />
+                <circle cx={you.x} cy={you.y} r={1.5} className={s.markDot} />
               </g>
-              <text x={Math.max(22, Math.min(VIEW_W - 22, bar.x + (bar.w * truth) / 100))} y={bar.y - 3} textAnchor="middle" className={s.label}>
-                {truth.toFixed(1).replace(/\.0$/, "")}% violet
-              </text>
-            </g>
-          )}
-        </svg>
-        {phase === "guess" && <span className={s.gone}>Gone. What share was violet?</span>}
-        {res && <EstimationVerdict tier={res.tier} detail={`you ${res.guess}% · ${Math.abs(res.signed).toFixed(1)} pts ${res.signed < 0 ? "under" : "over"}`} place="center" />}
-      </div>
-
-      {!res ? (
-        <div className={s.controls} data-off={phase !== "guess" || undefined}>
-          <div className={s.readout}>
-            <button type="button" className={s.nudge} onClick={() => set(value - 1)} disabled={phase !== "guess"} aria-label="One less">
-              −
-            </button>
-            <span className={`${s.value} num`} data-touched={touched} data-testid="blend-value">
-              {value}
-              <small>%</small>
+            )}
+          </svg>
+          {phase === "guess" && (
+            <span className={s.gone}>
+              Gone!
+              <small>
+                {r.dots.length} dots, violet against {others}
+              </small>
             </span>
-            <button type="button" className={s.nudge} onClick={() => set(value + 1)} disabled={phase !== "guess"} aria-label="One more">
-              +
+          )}
+        </div>
+
+        <div className={ui.side}>
+          <div className={`${ui.dock} ${s.dock}`}>
+            {res ? (
+              <Compare tone={TONE[res.tier]} you={res.guess} truth={truth.toFixed(1).replace(/\.0$/, "")} unit="%" truthLabel="Violet" />
+            ) : (
+              <Setter
+                value={value}
+                unit="%"
+                at={value}
+                min={0}
+                max={100}
+                onAt={set}
+                onStep={(d) => set(value + d)}
+                label="Violet share in percent"
+                less="One less"
+                more="One more"
+                marks={[25, 50, 75].map((n) => ({ at: n / 100, text: `${n}%` }))}
+                idle={!touched}
+                disabled={phase !== "guess"}
+                testId="blend-value"
+                sliderTestId="blend-slider"
+              />
+            )}
+          </div>
+          {res ? (
+            <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+              {index + 1 < ROUNDS ? "Next field" : "See results"} →
             </button>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={value}
-            onChange={(e) => set(Number(e.target.value))}
-            className={s.slider}
-            style={{ ["--v" as string]: `${value}%` }}
-            disabled={phase !== "guess"}
-            onPointerDown={() => phase === "guess" && setTouched(true)}
-            aria-label="Violet share in percent"
-            data-testid="blend-slider"
-          />
-          <button type="button" className={ui.go} onClick={lock} disabled={phase !== "guess" || !touched}>
-            {touched ? `Lock in ${value}%` : "Slide to guess"}
-          </button>
+          ) : (
+            <button type="button" className={k.next} onClick={lock} disabled={phase !== "guess" || !touched}>
+              {touched ? `Lock in ${value}%` : phase === "show" ? "How much is violet?" : "Slide to guess"}
+            </button>
+          )}
         </div>
-      ) : (
-        <div className={ui.footer}>
-          <div className={ui.compare}>
-            <div>
-              <span className="eyebrow">You</span>
-              <span className={ui.compareNum} data-you>
-                {res.guess}%
-              </span>
-            </div>
-            <div>
-              <span className="eyebrow">Violet</span>
-              <span className={ui.compareNum} data-real>
-                {r.violet}/{r.dots.length}
-              </span>
-            </div>
-          </div>
-          <button type="button" className={ui.go} onClick={next} autoFocus>
-            {index + 1 < ROUNDS ? "Next field" : "See results"} →
-          </button>
-        </div>
-      )}
-      {!res && <p className={ui.hint}>Violet against {others} · {r.dots.length} dots</p>}
+      </div>
     </div>
   );
 }
