@@ -134,6 +134,8 @@ const ANSWERS: readonly HueId[] = ["blue", "violet", "pink", "orange"];
 
 /** Warm rooms. Gold pieces need a cool opponent there (elsewhere the computer plays pink), and a right answer blooms in gold: green light over orange or pink turns brown. */
 const WARM: readonly HueId[] = ["ruby", "ember", "orange", "amber", "gold", "pink", "orchid"];
+/** The light a streak warms the room with. It has to be warmer than the room and stay clean on the way there: orange light over blue is grey, pink over blue is violet. */
+const heatIn = (room: HueId) => (["ruby", "pink", "orchid"].includes(room) ? "#ff9a2c" : ["blue", "ice", "indigo", "violet"].includes(room) ? "#ff56b4" : ["amber", "gold"].includes(room) ? "#ff6a3c" : "#ffc433");
 
 /** The colours as CSS variables, for the element a game is played in (PlayShell). */
 export function playPaint(gameId: string, category: CategoryId): CSSProperties {
@@ -146,6 +148,7 @@ export function playPaint(gameId: string, category: CategoryId): CSSProperties {
     "--side-a": HUES[y].a, "--side-b": HUES[y].b, "--far-a": HUES[z].a, "--far-b": HUES[z].b,
     "--hero-hi": x.hi, "--hero": x.mid, "--hero-lo": x.lo, "--hero-tint": x.tint, "--hero-a": x.a, "--hero-b": x.b,
     "--bloom": WARM.includes(room) ? "#ffcb4a" : "#34e39a",
+    "--heat-light": heatIn(room),
   };
   // A duel: you against the computer.
   for (const [who, h] of [["you", "amber"], ["foe", WARM.includes(room) ? "ice" : "pink"]] as const) {

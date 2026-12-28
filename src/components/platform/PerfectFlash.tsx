@@ -1,7 +1,21 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { GoldStar } from "./GoldStar";
 import s from "./PerfectFlash.module.css";
+
+/** Confetti in the four answer colours and gold. Uneven on purpose: angle, distance, size and start differ per piece. */
+const CONFETTI = Array.from(
+  { length: 24 },
+  (_, i) =>
+    ({
+      "--a": `${(360 / 24) * i + ((i * 37) % 17) - 8}deg`,
+      "--d": `${128 + ((i * 29) % 7) * 21}px`,
+      "--dl": `${100 + ((i * 13) % 5) * 34}ms`,
+      "--w": `${9 + ((i * 5) % 4) * 2}px`,
+      "--c": i % 5 === 4 ? "#ffcb3a" : `var(--ans${(i % 5) + 1}-a)`,
+    }) as CSSProperties,
+);
 
 /**
  * "Perfect round!" — shown over the game for a moment when a run had no misses at all,
@@ -10,35 +24,13 @@ import s from "./PerfectFlash.module.css";
 export function PerfectFlash() {
   return (
     <div className={s.layer} role="status" data-testid="perfect-flash">
-      <span className={s.glow} aria-hidden />
+      <span className={s.light} aria-hidden />
+      <span className={s.rays} aria-hidden />
+      {CONFETTI.map((style, i) => (
+        <span key={i} className={s.bit} style={style} aria-hidden />
+      ))}
       <div className={s.card}>
-        <span className={s.rays} aria-hidden />
-        {Array.from({ length: 14 }, (_, i) => (
-          <span
-            key={i}
-            className={s.spark}
-            aria-hidden
-            style={
-              {
-                "--a": `${(360 / 14) * i + ((i * 37) % 17) - 8}deg`,
-                "--d": `${110 + ((i * 29) % 5) * 18}px`,
-                "--dl": `${120 + ((i * 13) % 4) * 40}ms`,
-              } as CSSProperties
-            }
-          />
-        ))}
-        <svg
-          className={s.gem}
-          width="44"
-          height="44"
-          viewBox="0 0 24 24"
-          aria-hidden
-        >
-          <path
-            d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"
-            fill="currentColor"
-          />
-        </svg>
+        <GoldStar className={s.star} />
         <span className={s.title}>Perfect round!</span>
         <span className={s.sub}>Not a single miss</span>
       </div>
