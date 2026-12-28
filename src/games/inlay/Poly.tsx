@@ -66,10 +66,6 @@ export function PolyPaint({ hues }: { hues: readonly HueId[] }) {
             <stop offset="1" stopColor={HUES[h].b} />
           </linearGradient>
         ))}
-        <linearGradient id="poly-pad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0.06" />
-        </linearGradient>
       </defs>
     </svg>
   );
@@ -84,7 +80,8 @@ export function Poly({ cells, hue, ox = 0, oy = 0, flat, className }: { cells: r
       <path d={d} fill={`url(#poly-${hue})`} className={c.face} />
       {cells.map(([x, y]) => (
         <g key={`${x},${y}`} transform={`translate(${x} ${y})`}>
-          <rect x="0.17" y="0.16" width="0.66" height="0.66" rx="0.19" fill="url(#poly-pad)" />
+          <rect x="0.17" y="0.16" width="0.66" height="0.66" rx="0.19" className={c.pad} />
+          <rect x="0.2" y="0.19" width="0.6" height="0.3" rx="0.15" className={c.pad} />
           <path d="M0.3 0.27H0.7" className={c.glint} />
         </g>
       ))}

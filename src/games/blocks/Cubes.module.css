@@ -1,6 +1,8 @@
 /* Lit from the upper left: a bright top, the left side in the hue itself, the right side deep. */
-.t1 { stop-color: color-mix(in srgb, rgb(var(--c-t)) 52%, #fff); }
-.t2 { stop-color: color-mix(in srgb, rgb(var(--c-t)) 45%, var(--c-a)); }
+/* The top is a flat light fill with the hue coming in over it: phones that force dark pages turn light gradients black. */
+.top { fill: color-mix(in srgb, rgb(var(--c-t)) 52%, #fff); transition: fill 260ms; }
+.t1 { stop-color: var(--c-a); stop-opacity: 0; }
+.t2 { stop-color: var(--c-a); stop-opacity: 0.62; }
 .l1 { stop-color: var(--c-a); }
 .l2 { stop-color: color-mix(in srgb, var(--c-a) 48%, var(--c-b)); }
 .r1 { stop-color: color-mix(in srgb, var(--c-b) 88%, var(--c-a)); }

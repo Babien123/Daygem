@@ -86,6 +86,13 @@ function fitBox(r: Round): [number, number, number, number] {
 /** The gears between the motor and the gold one. */
 const IDLERS: HueId[] = ["ice", "teal", "blue"];
 
+/** Light along the upper left of a round thing: a strip that thins out towards both ends. */
+function crescent(R: number, width: number): string {
+  const at = (deg: number) => [R * Math.sin((deg * Math.PI) / 180), -R * Math.cos((deg * Math.PI) / 180)].map((v) => v.toFixed(2)).join(" ");
+  const [a, b] = [at(-128), at(38)];
+  return `M${a}A${R.toFixed(2)} ${R.toFixed(2)} 0 0 1 ${b}A${(R + width).toFixed(2)} ${(R + width).toFixed(2)} 0 0 0 ${a}Z`;
+}
+
 /** One gear, lying flat with light on it from the upper left. The light stays put while the gear turns under it. */
 function Cog({ g, d, phase, hue, spin, dur, delay, children }: { g: Round["gears"][number]; d: string; phase: number; hue: HueId; spin: 0 | 1 | -1; dur: number; delay: number; children?: ReactNode }) {
   const turning = spin ? s.spin : undefined;
@@ -108,7 +115,7 @@ function Cog({ g, d, phase, hue, spin, dur, delay, children }: { g: Round["gears
             ))}
           </g>
         </g>
-        <circle r={g.r * 0.8} fill="url(#gears-light)" />
+        <path d={crescent(g.r * 0.74, g.r * 0.5)} className={s.light} />
         {children ?? (
           <>
             <circle r="3.6" className={s.hub} />
@@ -129,12 +136,6 @@ function Train({ r, reveal, right }: { r: Round; reveal: boolean; right: boolean
   const turns = r.dirs[r.target]!;
   return (
     <svg viewBox={box.map((v) => v.toFixed(1)).join(" ")} className={s.svg} data-jam={(reveal && r.jammed) || undefined} role="img" aria-label="A train of gears">
-      <defs>
-        <radialGradient id="gears-light" cx="0.34" cy="0.24" r="0.8">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.62" />
-          <stop offset="0.6" stopColor="#fff" stopOpacity="0" />
-        </radialGradient>
-      </defs>
       <g className={s.train}>
         {r.gears.map((g, i) => (
           <Cog

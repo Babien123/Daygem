@@ -43,7 +43,6 @@ function Scene({ r, h, onAdd }: { r: Round; h: number[][]; onAdd?: (x: number, y
       <CubePaint id="cst" className={s.lilac} />
       <defs>
         <radialGradient id="cst-glow">
-          <stop offset="0" stopColor="#fff" />
           <stop offset="0.3" className={s.glowA} />
           <stop offset="1" className={s.glowB} />
         </radialGradient>

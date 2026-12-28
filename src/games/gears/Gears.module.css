@@ -8,8 +8,9 @@
 @keyframes pop { from { transform: scale(0) rotate(-50deg); } }
 .under { fill: color-mix(in srgb, var(--c-b) 42%, var(--c-lo)); stroke: color-mix(in srgb, var(--c-b) 42%, var(--c-lo)); stroke-width: 1.2; stroke-linejoin: round; }
 .body { fill: var(--c-a); stroke: rgb(var(--c-t)); stroke-width: 0.8; stroke-linejoin: round; }
-.dish { fill: var(--c-b); stroke: var(--c-lo); stroke-width: 0.8; stroke-opacity: 0.55; }
-.hole { fill: var(--c-lo); }
+.dish { fill: color-mix(in srgb, var(--c-a) 48%, var(--c-b)); stroke: var(--c-lo); stroke-width: 0.8; stroke-opacity: 0.55; }
+.light { fill: #fff; opacity: 0.3; }
+.hole { fill: color-mix(in srgb, var(--c-lo) 72%, var(--c-b)); }
 .hub { fill: rgb(var(--c-t)); stroke: var(--c-lo); stroke-width: 0.9; }
 .bolt { fill: var(--c-lo); }
 .spin { animation: spin var(--dur, 5s) linear infinite; }

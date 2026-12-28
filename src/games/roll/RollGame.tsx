@@ -46,7 +46,7 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
   const [bursts, burst] = useBursts();
   const [results, setResults] = useState<Result[]>([]);
   const resultsRef = useRef<Result[]>([]);
-  const queued = useRef<Dir | null>(null);
+  const queued = useRef<Dir[]>([]);
   const shownAt = useRef(0);
   const gameStart = useRef(0);
   const finished = useRef(false);
@@ -124,7 +124,7 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
     (dir: Dir) => {
       if (phase !== "play") return;
       if (animRef.current) {
-        queued.current = dir;
+        if (queued.current.length < 3) queued.current.push(dir);
         return;
       }
       const from = dieRef.current;
@@ -145,7 +145,7 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
   const lostRef = useRef(lost);
   lostRef.current = lost;
 
-  // Time-based roll animation; the die lands, then any queued move goes.
+  // Time-based roll animation; the die lands, then the next queued move goes.
   const animKey = anim ? `${anim.from.x},${anim.from.y},${anim.dir},${moves}` : null;
   useEffect(() => {
     if (!animKey) return;
@@ -170,12 +170,11 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
         return;
       }
       if (a.to.y * b.n + a.to.x === b.gem && topOf(a.to.r) === b.want) {
-        queued.current = null;
+        queued.current = [];
         finishRef.current(true);
         return;
       }
-      const q = queued.current;
-      queued.current = null;
+      const q = queued.current.shift();
       if (q) rollRef.current(q);
     };
     raf = requestAnimationFrame(tick);
@@ -199,7 +198,7 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
       setBump(null);
       showing.current = [];
       setShownSteps(0);
-      queued.current = null;
+      queued.current = [];
       setPhase("play");
       setIndex(index + 1);
       return;
@@ -340,7 +339,7 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
             <defs>
               <linearGradient id="roll-beam" x1="0" y1="1" x2="0" y2="0">
                 <stop offset="0" stopColor="#ff8cc6" stopOpacity="0.75" />
-                <stop offset="1" stopColor="#ffd3ea" stopOpacity="0" />
+                <stop offset="1" stopColor="#ff8cc6" stopOpacity="0" />
               </linearGradient>
             </defs>
             <polygon points={plate(0.1, n + 0.1, -1)} className={s.under} />

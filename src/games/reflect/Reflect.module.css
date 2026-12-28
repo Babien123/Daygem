@@ -8,7 +8,7 @@
 /* ---------- the board: your shape's side in the room's violet, the mirror's side in ice ---------- */
 .board {
   --from: color-mix(in srgb, var(--room-a) 34%, var(--room)); --to: color-mix(in srgb, var(--c-a) 14%, var(--c-hi)); --dir: 90deg;
-  position: relative; perspective: 1100px; max-width: calc(var(--cols) * 92px); padding: 7px; border-radius: 22px;
+  position: relative; perspective: 1100px; max-width: calc(var(--cols) * 128px); padding: 7px; border-radius: 22px;
   background: linear-gradient(var(--dir), var(--from) 50%, var(--to) 50%);
   box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.6), inset 0 3px 8px -2px var(--room-lo), 0 5px 0 var(--room-lo);
   animation: in 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
@@ -30,13 +30,13 @@ button.cell:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 1px; z-i
 
 /* Blocks. */
 .cell:is([data-state="shape"], [data-state="fly"]), button.cell:is([data-state="paint"], [data-state="hit"], [data-state="extra"]) {
-  --a: #ffcb42; --b: #ee9610; --lo: #a65a08; --t: 255, 206, 96;
+  --a: #ffcb42; --b: #ee9610; --lo: #a65a08; --t: 255, 202, 80;
   background: radial-gradient(70% 60% at 32% 22%, rgb(var(--t)), transparent 70%), linear-gradient(170deg, var(--a), var(--b) 95%);
   box-shadow: inset 0 2px 0 rgb(var(--t)), inset 0 0 0 1px rgba(var(--t), 0.5), inset 0 -4px 5px -2px var(--lo), 0 3px 0 var(--lo), 0 7px 9px -3px color-mix(in srgb, var(--lo) 65%, transparent);
 }
 .cell[data-state="shape"] { animation: drop 380ms cubic-bezier(0.34, 1.6, 0.64, 1) calc(var(--i) * 30ms + 120ms) both; }
 @keyframes drop { from { transform: translateY(-40%) scale(0.5); opacity: 0; } }
-button.cell[data-state="paint"] { --a: #6cdaff; --b: #1c9cf0; --lo: #0a559a; --t: 150, 226, 255; animation: paint 300ms cubic-bezier(0.34, 1.9, 0.64, 1); }
+button.cell[data-state="paint"] { --a: #6cdaff; --b: #1c9cf0; --lo: #0a559a; --t: 144, 222, 255; animation: paint 300ms cubic-bezier(0.34, 1.9, 0.64, 1); }
 @keyframes paint { from { transform: scale(0.4) rotate(-14deg); } }
 
 /* After Check the shape swings over the mirror; when it lands every square shows how it went. */

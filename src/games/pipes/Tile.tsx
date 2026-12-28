@@ -91,12 +91,12 @@ export function TilePaint() {
           <stop offset="1" stopColor="#d5347f" />
         </radialGradient>
         <radialGradient id="pipes-pool" cx="0.5" cy="0.45" r="0.6">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.5" stopColor="#9ff4ff" />
-          <stop offset="1" stopColor="#19c3f0" />
+          <stop offset="0" stopColor="#74e4ff" />
+          <stop offset="0.5" stopColor="#4fd9fb" />
+          <stop offset="1" stopColor="#14b4ea" />
         </radialGradient>
         <radialGradient id="pipes-tank" cx="0.36" cy="0.28" r="0.85">
-          <stop offset="0" stopColor="#d6fcff" />
+          <stop offset="0" stopColor="#7ce5ff" />
           <stop offset="0.4" stopColor="#34d8f8" />
           <stop offset="1" stopColor="#0a8fd6" />
         </radialGradient>

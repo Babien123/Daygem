@@ -19,10 +19,25 @@ const soft = (by: number, f: Pt[]): string => {
   const cy = f.reduce((a, p) => a + p[1], 0) / f.length;
   return pts(...f.map(([x, y]): Pt => [cx + (x - cx) * by, cy + (y - cy) * by]));
 };
+/** The outline of such a shape with its edge, as one path: see-through paint has to cover it in one go. */
+const softPath = (by: number, r: number, f: Pt[]): string => {
+  const cx = f.reduce((a, p) => a + p[0], 0) / f.length;
+  const cy = f.reduce((a, p) => a + p[1], 0) / f.length;
+  const at = f.map(([x, y]): Pt => [cx + (x - cx) * by, cy + (y - cy) * by]);
+  return `${at
+    .map((p, i) => {
+      const q = at[(i + 1) % at.length]!;
+      const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      // Straight out from this side: the corners are given clockwise, so out is to the left of the way we walk.
+      const [ox, oy] = [((q[1] - p[1]) / d) * r, (-(q[0] - p[0]) / d) * r];
+      return `${i ? `A${r} ${r} 0 0 1 ` : "M"}${(p[0] + ox).toFixed(2)} ${(p[1] + oy).toFixed(2)}L${(q[0] + ox).toFixed(2)} ${(q[1] + oy).toFixed(2)}`;
+    })
+    .join("")}Z`;
+};
 const HULL = [P(0, 0, 1), P(1, 0, 1), P(1, 0, 0), P(1, 1, 0), P(0, 1, 0), P(0, 1, 1)];
 const SEAM = pts(...HULL);
 const BODY = soft(0.91, HULL);
-const TOP = soft(0.8, [P(0, 0, 1), P(1, 0, 1), P(1, 1, 1), P(0, 1, 1)]);
+const TOP = softPath(0.8, 1.3, [P(0, 0, 1), P(1, 0, 1), P(1, 1, 1), P(0, 1, 1)]);
 const LEFT = soft(0.8, [P(0, 1, 1), P(1, 1, 1), P(1, 1, 0), P(0, 1, 0)]);
 const RIGHT = soft(0.8, [P(1, 0, 1), P(1, 1, 1), P(1, 1, 0), P(1, 0, 0)]);
 const SHINE = `M${P(0.17, 0.72, 1).join(" ")}L${P(0.17, 0.19, 1).join(" ")}L${P(0.52, 0.19, 1).join(" ")}`;
@@ -50,7 +65,7 @@ export function CubePaint({ id, className, style }: { id: string; className?: st
 /** `left` and `right` give those two faces another <CubePaint> than the top. */
 export function Cube({ x, y, z, id, left = id, right = id, className, style, children }: { x: number; y: number; z: number; id: string; left?: string; right?: string; className?: string; style?: CSSProperties; children?: ReactNode }) {
   const [ox, oy] = P(x, y, z);
-  const [t, l, r] = [`url(#${id}-t)`, `url(#${left}-l)`, `url(#${right}-r)`];
+  const [l, r] = [`url(#${left}-l)`, `url(#${right}-r)`];
   return (
     <g transform={`translate(${ox} ${oy})`}>
       <g className={className} style={style}>
@@ -59,8 +74,9 @@ export function Cube({ x, y, z, id, left = id, right = id, className, style, chi
         <g strokeWidth="2.6" strokeLinejoin="round">
           <polygon points={RIGHT} fill={r} stroke={r} />
           <polygon points={LEFT} fill={l} stroke={l} />
-          <polygon points={TOP} fill={t} stroke={t} />
         </g>
+        <path d={TOP} className={c.top} />
+        <path d={TOP} fill={`url(#${id}-t)`} />
         <path d={SHINE} className={c.shine} />
         {children}
       </g>

@@ -138,8 +138,8 @@ export function Glass({ r, reveal }: { r: Round; reveal: boolean }) {
     <svg viewBox={`${box.x.toFixed(1)} ${box.y.toFixed(1)} ${box.w.toFixed(1)} ${box.h.toFixed(1)}`} className={s.svg} role="img" aria-label={`A ${r.label} cut by a flat sheet`}>
       <defs>
         <linearGradient id="slice-gold" x1="0.1" y1="0" x2="0.7" y2="1">
-          <stop offset="0" stopColor="#ffe680" />
-          <stop offset="1" stopColor="#ffb21f" />
+          <stop offset="0" stopColor="#ffce3c" />
+          <stop offset="1" stopColor="#ffa31a" />
         </linearGradient>
       </defs>
       {!reveal ? (
