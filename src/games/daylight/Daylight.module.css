@@ -20,7 +20,7 @@
   font-size: 15px; font-weight: 700; line-height: 1; animation: jump 520ms cubic-bezier(0.34, 1.6, 0.64, 1) both;
 }
 .clock b { font-family: var(--font-display); font-size: 27px; font-weight: 850; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-@keyframes jump { from { transform: scale(0.6) rotate(-4deg); opacity: 0; } }
+@keyframes jump { from { transform: scale(0.6) rotate(-4deg); opacity: 0; } 12% { opacity: 1; } }
 
 .globe { --ground: color-mix(in srgb, var(--land-a) 62%, var(--land-b)); position: relative; flex: none; width: min(96cqw, (100cqh - 158px) * 2.05); }
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -44,7 +44,7 @@
 .sun::before { content: ""; position: absolute; inset: -90%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 200, 80, 0.7), transparent 66%); }
 
 .card { display: grid; justify-items: center; gap: 3px; max-width: 100%; text-align: center; text-shadow: 0 2px 0 #8a2350, 0 4px 14px rgba(110, 14, 60, 0.75); animation: rise 380ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
-@keyframes rise { from { transform: translateY(22px) scale(0.7); opacity: 0; } 60% { opacity: 1; } }
+@keyframes rise { from { transform: translateY(22px) scale(0.7); opacity: 0; } 12% { opacity: 1; } }
 .name { font-family: var(--font-display); font-size: clamp(34px, 10cqw, 54px); font-weight: 850; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
 .country { font-size: 17px; font-weight: 700; line-height: 1.2; }
 

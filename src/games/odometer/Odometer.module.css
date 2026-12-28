@@ -12,7 +12,7 @@
 .rule span { font-size: 14px; font-weight: 650; }
 .rule em { font-size: 15px; font-style: normal; font-weight: 650; line-height: 1.2; }
 .rule strong { font-family: var(--font-display); font-weight: 850; font-size: clamp(25px, min(8cqw, 9cqh), 54px); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
-@keyframes ruleIn { from { transform: translateY(-34px) rotate(-5deg) scale(0.6); opacity: 0; } }
+@keyframes ruleIn { from { transform: translateY(-34px) rotate(-5deg) scale(0.6); opacity: 0; } 12% { opacity: 1; } }
 
 /* ---------- the counter: wheels in a brass frame ---------- */
 .gauge { --h: min(39cqh, calc((100cqw - 26px) / (var(--n) * 0.8 + 0.42)), 280px); position: relative; flex: none; }
@@ -41,14 +41,14 @@
 @keyframes rollOut { from { transform: none; opacity: 1; } to { transform: translateY(-88%) rotateX(75deg); opacity: 1; } }
 .pop { position: absolute; right: -14px; top: -22px; z-index: 5; padding: 5px 13px 7px; border-radius: 14px; background: var(--good-tile); box-shadow: var(--good-tile-shadow); color: #fff; font-family: var(--font-display); font-size: clamp(21px, 5cqw, 34px); font-weight: 850; line-height: 1; text-shadow: var(--ink-shadow); pointer-events: none; animation: pop 900ms var(--ease-out) both; }
 .pop[data-bad] { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); }
-@keyframes pop { 0% { opacity: 0; transform: translateY(20px) scale(0.4) rotate(6deg); } 18% { opacity: 1; transform: scale(1.18) rotate(6deg); } 32% { transform: scale(1) rotate(6deg); } 78% { opacity: 1; transform: rotate(6deg); } 100% { opacity: 0; transform: translateY(-16px) rotate(6deg); } }
+@keyframes pop { 0% { opacity: 0; transform: translateY(20px) scale(0.4) rotate(6deg); } 18% { opacity: 1; transform: scale(1.18) rotate(6deg); } 32% { transform: scale(1) rotate(6deg); } 78% { opacity: 1; transform: rotate(6deg); } 97% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px) rotate(6deg) scale(0.4); } }
 .drum[data-blank] > span { opacity: 0.3; }
 
 /* ---------- the numbers that rolled past ---------- */
 .history { flex: none; display: flex; justify-content: center; gap: 7px; min-height: 38px; max-width: 100%; }
 .past { display: grid; place-items: center; min-width: 44px; height: 38px; padding: 0 7px; border-radius: 12px; background: var(--panel); box-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.7), 0 3px 0 var(--room-lo); color: #fff; font-family: var(--font-display); font-size: 17px; font-weight: 750; text-shadow: var(--ink-shadow); }
 .past:last-child { animation: past 260ms cubic-bezier(0.34, 1.6, 0.64, 1); }
-@keyframes past { from { transform: translateY(-34px) scale(1.5); opacity: 0; } }
+@keyframes past { from { transform: translateY(-34px) scale(1.5); opacity: 0; } 12% { opacity: 1; } }
 .past[data-mark="hit"] { background: linear-gradient(180deg, var(--good-a), var(--good-b)); box-shadow: inset 0 1.5px 0 rgb(var(--good-t)), 0 3px 0 var(--good-lo); }
 .past[data-mark="miss"] { box-shadow: inset 0 0 0 3px var(--bad-a), 0 3px 0 var(--room-lo); }
 .past[data-mark="wrong"] { background: linear-gradient(180deg, var(--bad-a), var(--bad-b)); box-shadow: inset 0 1.5px 0 rgb(var(--bad-t)), 0 3px 0 var(--bad-lo); text-decoration: line-through; text-decoration-thickness: 2.5px; }

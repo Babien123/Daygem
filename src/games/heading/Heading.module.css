@@ -20,7 +20,7 @@
 .readout[data-tone] { text-shadow: var(--ink-shadow); }
 .readout[data-tone="good"] { --c-a: var(--good-a); --c-b: var(--good-b); --c-lo: var(--good-lo); --c-t: var(--good-t); }
 .readout[data-tone="bad"] { --c-a: var(--bad-a); --c-b: var(--bad-b); --c-lo: var(--bad-lo); --c-t: var(--bad-t); }
-@keyframes pop { from { transform: scale(0.6); opacity: 0; } }
+@keyframes pop { from { transform: scale(0.6); opacity: 0; } 12% { opacity: 1; } }
 .foot > button { width: 100%; max-width: 460px; }
 @media (min-width: 900px) {
   .table { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1.3fr) minmax(0, 1fr); gap: 34px; }

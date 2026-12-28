@@ -64,7 +64,7 @@
 @keyframes puff { 0% { opacity: 0; transform: translateY(14px) scale(0.5); } 30% { opacity: 0.75; } 100% { opacity: 0; transform: translateY(-46px) scale(1.5); } }
 @keyframes shiver { 0%, 100% { transform: rotate(-5deg); } 25% { transform: rotate(-1deg) scale(1.05); } 50% { transform: rotate(-8deg) scale(0.98); } 75% { transform: rotate(-3deg) scale(1.04); } }
 @keyframes ring { 0% { transform: scale(0.96); opacity: 0.95; } 100% { transform: scale(1.75); opacity: 0; } }
-@keyframes fly { from { transform: translate(0, 0) rotate(-60deg) scale(0.2); opacity: 0; } }
+@keyframes fly { from { transform: translate(0, 0) rotate(-60deg) scale(0.2); opacity: 0; } 12% { opacity: 1; } }
 @keyframes tick { from { transform: scale(1.5); } }
 @keyframes shake { 15% { transform: translateX(-9px) rotate(-1deg); } 38% { transform: translateX(7px) rotate(0.8deg); } 60% { transform: translateX(-5px); } 82% { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) { .fly { animation: show 1ms both; } @keyframes show { from { opacity: 0; } } }

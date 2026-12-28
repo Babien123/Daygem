@@ -10,7 +10,7 @@
 }
 /* Round the back is the tricky one: it says so in gold. */
 .badge[data-back] { background: var(--hero-tile); box-shadow: var(--hero-tile-shadow); text-shadow: var(--ink-shadow); }
-@keyframes badgeIn { from { transform: translateX(-50%) translateY(-20px) scale(0.8); opacity: 0; } }
+@keyframes badgeIn { from { transform: translateX(-50%) translateY(-20px) scale(0.8); opacity: 0; } 12% { opacity: 1; } }
 
 /* The cubes are lilac, a lighter shade of the room. */
 .lilac { --c-lo: #42209c; --c-t: 232, 220, 255; --c-a: #bfa4ff; --c-b: #8f63f2; }

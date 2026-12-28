@@ -50,7 +50,7 @@
   background: var(--good-tile); box-shadow: 0 0 0 5px #ffb91f, 0 5px 0 5px var(--good-lo); font-family: var(--font-display); font-weight: 850; font-size: min(12cqw, 15cqh); line-height: 0.8; text-shadow: var(--ink-shadow); animation: sign 360ms cubic-bezier(0.34, 1.8, 0.6, 1);
 }
 .sign[data-wrong] { background: var(--bad-tile); box-shadow: 0 0 0 5px var(--bad-lo), 0 5px 0 5px var(--bad-lo); }
-@keyframes sign { from { transform: scale(0.1) rotate(-60deg); opacity: 0; } }
+@keyframes sign { from { transform: scale(0.1) rotate(-60deg); opacity: 0; } 12% { opacity: 1; } }
 
 /* how long the pair stays up */
 .flipBar { position: absolute; left: 50%; bottom: clamp(14px, 5cqh, 34px); width: min(66cqw, 420px); height: 14px; margin-left: calc(min(66cqw, 420px) * -0.5); padding: 3px; border-radius: 99px; background: var(--well); box-shadow: var(--well-shadow); overflow: hidden; }
@@ -65,7 +65,7 @@
   animation: banner 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 .banner small { font-size: 15px; font-weight: 600; text-shadow: none; }
-@keyframes banner { from { transform: scale(0.6) rotate(-5deg); opacity: 0; } }
+@keyframes banner { from { transform: scale(0.6) rotate(-5deg); opacity: 0; } 12% { opacity: 1; } }
 @media (max-width: 640px) and (max-height: 760px) { .hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .card, .sign, .rays, .banner, .arena { animation: none !important; } .place { transition: none; } }
 

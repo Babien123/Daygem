@@ -5,7 +5,7 @@
 .board { display: grid; padding: clamp(10px, 3.4%, 20px); max-width: 640px; overflow: visible; }
 .grid { position: relative; display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2.6%, 16px); padding-bottom: 5px; }
 .tile { font-size: clamp(27px, 9cqmin, 52px); animation: fall 460ms cubic-bezier(0.34, 1.5, 0.64, 1) calc(var(--col) * 26ms) both; }
-@keyframes fall { from { transform: translateY(-46px) scale(0.7) rotate(-8deg); opacity: 0; } }
+@keyframes fall { from { transform: translateY(-46px) scale(0.7) rotate(-8deg); opacity: 0; } 12% { opacity: 1; } }
 .grid[data-over] .tile { opacity: 0.5; transform: scale(0.94); }
 /* A wire of light joins the numbers in the order you picked them, as on the cover. */
 .wire { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; overflow: visible; pointer-events: none; }

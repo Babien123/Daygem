@@ -61,5 +61,5 @@
 @keyframes wobble { from { transform: translateY(-3px) rotate(-5deg); } to { transform: translateY(3px) rotate(5deg); } }
 @keyframes spikes { from { transform: scale(0.94); } to { transform: scale(1.06); } }
 @keyframes shake { 15% { transform: translateX(-7px); } 38% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 82% { transform: translateX(2px); } }
-@keyframes fix { from { opacity: 0; transform: translateY(-14px) scale(0.8); } }
+@keyframes fix { from { opacity: 0; transform: translateY(-14px) scale(0.8); } 12% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .pill, .tag { transition: none; } }

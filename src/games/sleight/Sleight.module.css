@@ -17,7 +17,7 @@
   .row { --w: min((100cqw - 32px) / (var(--n) * 0.565 + 0.435), 29cqh); }
   .tile { --x: calc((var(--slot) - (var(--n) - 1) / 2) * var(--step) / 2); --y: calc((var(--low) - 0.5) * var(--w) * 1.49); }
 }
-@keyframes deal { from { transform: translateY(60cqh) rotate(26deg) scale(0.7); opacity: 0; } }
+@keyframes deal { from { transform: translateY(60cqh) rotate(26deg) scale(0.7); opacity: 0; } 12% { opacity: 1; } }
 .tile:not(:disabled) { cursor: pointer; }
 .tile:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 5px; }
 /* The one that goes right rides over, the one that goes left ducks under. */

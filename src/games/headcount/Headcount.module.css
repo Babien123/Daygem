@@ -7,7 +7,7 @@
   transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms; animation: arrive 460ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
 }
 .panel:nth-child(2) { animation-delay: 50ms; } .panel:nth-child(3) { animation-delay: 90ms; } .panel:nth-child(4) { animation-delay: 140ms; }
-@keyframes arrive { from { transform: scale(0.7); opacity: 0; } }
+@keyframes arrive { from { transform: scale(0.7); opacity: 0; } 12% { opacity: 1; } }
 .panel:disabled { cursor: default; }
 .panel:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 5px; }
 @media (hover: hover) { .panel:hover:not(:disabled) { transform: translateY(-4px); } }
@@ -45,7 +45,7 @@
 
 /* ---------- how many there were ---------- */
 .count { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 47cqw; font-weight: 850; line-height: 1; letter-spacing: -0.05em; color: #fff; text-shadow: 0 0.04em 0 var(--room-b), 0 0.085em 0 var(--room-lo), 0 0.1em 0.3em var(--room-lo); animation: count 420ms cubic-bezier(0.34, 1.7, 0.64, 1) 120ms both; }
-@keyframes count { from { transform: scale(0.2) rotate(-12deg); opacity: 0; } }
+@keyframes count { from { transform: scale(0.2) rotate(-12deg); opacity: 0; } 12% { opacity: 1; } }
 .panel[data-phase="reveal"] .crowd { opacity: 0.45; }
 .panel[data-state="answer"] { z-index: 2; animation: hop 560ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 .panel[data-state="answer"] .crowd { opacity: 0.8; }

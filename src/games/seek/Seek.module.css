@@ -13,7 +13,7 @@
 .marks line { stroke-linecap: round; }
 .grid { position: absolute; inset: 0; display: grid; grid-template: repeat(9, minmax(0, 1fr)) / repeat(9, minmax(0, 1fr)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
 .cell { display: grid; place-items: center; min-width: 0; min-height: 0; color: #fff; font-family: var(--font-display); font-weight: 750; font-size: 6.5cqw; line-height: 1; text-shadow: 0 0.06em 0 var(--room-lo), 0 0.1em 0.3em var(--room-lo); animation: in 380ms cubic-bezier(0.34, 1.6, 0.64, 1) var(--wait) backwards; transition: transform 140ms cubic-bezier(0.34, 1.6, 0.64, 1), opacity 500ms; }
-@keyframes in { from { opacity: 0; transform: scale(0.3) rotate(-30deg); } }
+@keyframes in { from { opacity: 0; transform: scale(0.3) rotate(-30deg); } 12% { opacity: 1; } }
 .cell[data-found] { font-weight: 850; text-shadow: var(--ink-shadow); animation: hop 420ms cubic-bezier(0.34, 1.6, 0.64, 1) var(--wait) backwards; }
 @keyframes hop { 40% { transform: translateY(-34%) scale(1.25); } }
 .cell[data-sel] { font-weight: 850; transform: scale(1.2); text-shadow: var(--ink-shadow); }

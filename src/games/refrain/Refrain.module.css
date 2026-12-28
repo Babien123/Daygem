@@ -81,7 +81,7 @@
 @keyframes stalk { from { transform: scaleY(0); } }
 @keyframes bow { 0%, 100% { transform: translateY(var(--up)); } 45% { transform: translateY(calc(var(--up) - 16px)) scale(1.18); } }
 @keyframes beat { to { transform: translateX(-50%) scale(1.5); } }
-@keyframes badge { from { opacity: 0; transform: translate(-50%, -14px) scale(0.6); } }
+@keyframes badge { from { opacity: 0; transform: translate(-50%, -14px) scale(0.6); } 12% { opacity: 1; } }
 @keyframes wrong { 20% { transform: translateX(-8px) rotate(-1deg); } 45% { transform: translateX(7px) rotate(1deg); } 70% { transform: translateX(-4px); } }
 @keyframes show { to { transform: translateY(-9px); } }
 @keyframes ready { 40% { transform: translateY(-9px); } }

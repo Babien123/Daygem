@@ -40,7 +40,7 @@
 /* ---------- the steps in small ---------- */
 .steps { flex: none; display: flex; flex-direction: column; gap: clamp(8px, 3cqh, 18px); }
 .thumb { position: relative; width: clamp(44px, 23cqh, 118px); padding: 5px; border-radius: 15px; background: var(--panel); box-shadow: inset 0 1px 0 rgba(var(--room-tint), 0.7), 0 3px 0 var(--room-lo); animation: thumbIn 420ms cubic-bezier(0.34, 1.6, 0.64, 1) backwards; }
-@keyframes thumbIn { from { transform: translateX(26px) scale(0.6); opacity: 0; } }
+@keyframes thumbIn { from { transform: translateX(26px) scale(0.6); opacity: 0; } 12% { opacity: 1; } }
 /* Phones that force dark pages repaint a drawing that fits in 64 x 64 px as if it were an icon. The empty space above and below makes these too tall for that (and must not catch taps). */
 .thumb svg { display: block; width: 100%; box-sizing: content-box; padding-block: 33px; margin-block: -33px; pointer-events: none; }
 .thumb span {

@@ -67,10 +67,10 @@
 .readout.readout { min-width: 1.45em; font-size: 50px; }
 .dir { margin: 0; display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 19px; font-weight: 750; text-shadow: var(--air-shadow); }
 .dir svg { width: 34px; height: 34px; animation: swing 640ms ease-out both; }
-@keyframes swing { from { transform: rotate(-200deg); opacity: 0; } }
+@keyframes swing { from { transform: rotate(-200deg); opacity: 0; } 12% { opacity: 1; } }
 /* The other way round: the same arrow in a mirror. */
 .dir[data-dir="-1"] svg { animation-name: swingBack; transform: scaleX(-1); }
-@keyframes swingBack { from { transform: scaleX(-1) rotate(-200deg); opacity: 0; } }
+@keyframes swingBack { from { transform: scaleX(-1) rotate(-200deg); opacity: 0; } 12% { opacity: 1; } }
 @media (min-width: 900px) {
   .side.side:last-child { gap: 26px; }
   .lamp { width: 44px; height: 44px; font-size: 22px; }

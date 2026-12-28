@@ -58,7 +58,7 @@
   .spill path { animation: run 620ms ease-in both; }
   @keyframes run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   .spill ellipse { animation: pool 420ms 480ms var(--ease-out) both; transform-box: fill-box; transform-origin: center; }
-  @keyframes pool { from { opacity: 0; transform: scale(0.3); } }
+  @keyframes pool { from { opacity: 0; transform: scale(0.3); } 12% { opacity: 1; } }
   .goal[data-reveal], .you { animation: come 460ms var(--ease-out) both; }
   @keyframes come { from { opacity: 0; } }
   /* On the line: the lamps swing. */

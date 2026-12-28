@@ -2,7 +2,7 @@
 
 /* A parking lot with one gate, on the right. */
 .lot { max-width: max(680px, 76vh); animation: enter 420ms var(--ease-out) both; }
-@keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } }
+@keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } 12% { opacity: 1; } }
 .lot[data-solved] { box-shadow: var(--board-shadow), 0 0 0 5px var(--good-a), 0 0 60px 2px var(--good-a); }
 .board {
   --cell: calc(100cqw / var(--size)); --g: clamp(2px, calc(var(--cell) * 0.045), 5px); container-type: inline-size;
@@ -39,7 +39,7 @@
   transition: translate 220ms cubic-bezier(0.3, 1.35, 0.5, 1), transform 140ms, box-shadow 140ms; touch-action: none; -webkit-tap-highlight-color: transparent;
   animation: park 480ms cubic-bezier(0.34, 1.5, 0.64, 1) var(--at, 0ms) backwards;
 }
-@keyframes park { from { opacity: 0; transform: scale(0.6); } }
+@keyframes park { from { opacity: 0; transform: scale(0.6); } 12% { opacity: 1; } }
 @media (hover: hover) { .block:hover:not(:disabled) { filter: brightness(1.08); } }
 .block[data-dragging] {
   transition: none; cursor: grabbing; z-index: 3; transform: scale(1.03);

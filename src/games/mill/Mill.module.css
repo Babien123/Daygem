@@ -27,7 +27,7 @@
 .layer { position: absolute; inset: 0; pointer-events: none; z-index: 1; container-type: size; }
 .piece { position: absolute; left: 0; top: 0; width: 13%; height: 13%; transform: translate(calc(var(--x) * 1cqw - 50%), calc(var(--y) * 1cqh - 57%)); transition: transform 380ms cubic-bezier(0.5, 0, 0.2, 1); }
 .disc { animation: drop 420ms cubic-bezier(0.4, 0, 0.6, 1) both; transition: transform 200ms cubic-bezier(0.34, 1.7, 0.6, 1); }
-@keyframes drop { 0% { transform: translateY(-120%) scale(1.25); opacity: 0; } 55% { transform: none; opacity: 1; } 72% { transform: translateY(-12%); } 100% { transform: none; } }
+@keyframes drop { 0% { transform: translateY(-120%) scale(1.25); opacity: 0; } 10% { opacity: 1; } 55% { transform: none; } 72% { transform: translateY(-12%); } 100% { transform: none; } }
 .piece::before { content: ""; position: absolute; inset: -7% -7% -14%; border-radius: 50%; opacity: 0; transition: opacity 160ms; }
 .piece[data-movable]::before { opacity: 1; box-shadow: 0 0 0 3px #ffcb3a, 0 0 16px 3px var(--you-b); }
 .piece[data-selected]::before { opacity: 1; box-shadow: 0 0 0 5px #ffcb3a, 0 0 26px 8px var(--you-a); }
@@ -38,7 +38,7 @@
 .piece[data-glad] .disc { animation: cheer 720ms calc(var(--k) * 80ms) cubic-bezier(0.3, 0, 0.5, 1) infinite; }
 @keyframes cheer { 0%, 100% { transform: none; } 45% { transform: translateY(-34%) scale(1.06); } 85% { transform: scale(1.08, 0.92); } }
 .piece[data-dying] .disc { animation: gone 560ms 160ms cubic-bezier(0.4, 0, 0.8, 0.6) both; }
-@keyframes gone { 0% { transform: none; opacity: 1; } 25% { transform: translateY(-20%) scale(1.15); opacity: 1; } 100% { transform: translate(60%, -90%) rotate(120deg) scale(0.3); opacity: 0; } }
+@keyframes gone { 0% { transform: none; opacity: 1; } 25% { transform: translateY(-20%) scale(1.15); opacity: 1; } 92% { opacity: 1; } 100% { transform: translate(60%, -90%) rotate(120deg) scale(0.15); opacity: 0; } }
 
 /* ---------- the pieces still to place ---------- */
 .hands { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; min-height: 42px; }

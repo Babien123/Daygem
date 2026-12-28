@@ -31,7 +31,7 @@
 .cube[data-open] .shadow { opacity: 0; }
 .ring { fill: none; stroke: #c3154a; stroke-width: 0.075; animation: ringIn 420ms cubic-bezier(0.34, 1.6, 0.6, 1) 900ms both; }
 .opt .ring { animation-delay: 0ms; }
-@keyframes ringIn { from { opacity: 0; transform: scale(0.6); } }
+@keyframes ringIn { from { opacity: 0; transform: scale(0.6); } 12% { opacity: 1; } }
 
 /* ---------- the nets ---------- */
 .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 12px; }

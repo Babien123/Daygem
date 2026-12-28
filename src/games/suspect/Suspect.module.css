@@ -9,7 +9,7 @@
 /* ---------- what the witness says ---------- */
 .card { position: relative; display: grid; justify-items: center; gap: 8px; padding: 9px 12px 12px; border-radius: 22px; box-shadow: 0 6px 0 #9a7b52, 0 16px 26px -8px var(--room-lo); animation: say 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .card::after { content: ""; position: absolute; left: 50%; top: 100%; width: 30px; height: 17px; margin: -1px 0 0 -15px; background: #9a7b52; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-@keyframes say { from { transform: translateY(12px) scale(0.86); opacity: 0; } }
+@keyframes say { from { transform: translateY(12px) scale(0.86); opacity: 0; } 12% { opacity: 1; } }
 /* White on its own violet tag: phones that force dark pages lighten dark letters, and those would drown on the cream. */
 .witness { display: inline-flex; align-items: center; gap: 7px; padding: 3px 14px 4px 8px; border-radius: 999px; background: linear-gradient(180deg, #7a63f5, #4a34cf); box-shadow: inset 0 1.5px 0 rgba(200, 188, 255, 0.8), 0 2.5px 0 #2f1d9c; color: #fff; font-family: var(--font-display); font-size: 16px; font-weight: 800; letter-spacing: -0.015em; }
 .witness svg { width: 22px; height: 22px; animation: look 4.2s ease-in-out infinite; }
@@ -36,7 +36,7 @@
   position: absolute; width: var(--w); aspect-ratio: 40 / 56; transform: translate(-50%, -50%) scale(var(--s, 1)); padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   animation: walkIn 420ms cubic-bezier(0.34, 1.5, 0.64, 1) var(--d) both; transition: opacity 260ms;
 }
-@keyframes walkIn { from { opacity: 0; transform: translate(-50%, -20%) scale(calc(var(--s, 1) * 0.5)); } }
+@keyframes walkIn { from { opacity: 0; transform: translate(-50%, -20%) scale(calc(var(--s, 1) * 0.5)); } 12% { opacity: 1; } }
 .fig { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 98%; transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 @media (hover: hover) { .person:hover:not(:disabled) .fig { transform: scale(1.16); } }
 .person:active:not(:disabled) .fig { transform: scale(0.94); }
@@ -60,7 +60,7 @@
 .brackets { position: absolute; left: -28%; top: -34%; width: 156%; height: 152%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; animation: close 420ms cubic-bezier(0.34, 1.5, 0.64, 1) 80ms both; }
 .brackets path:last-child { stroke: #ffc021; stroke-width: 3; }
 .brackets[data-good] path:last-child { stroke: #3fe6a6; }
-@keyframes close { from { transform: scale(1.7); opacity: 0; } }
+@keyframes close { from { transform: scale(1.7); opacity: 0; } 12% { opacity: 1; } }
 .cross { position: absolute; right: -12%; top: -8%; width: max(24px, 42%); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(180deg, var(--bad-a), var(--bad-b)); box-shadow: inset 0 0 0 2px #ff9fb2, 0 3px 0 var(--bad-lo); animation: say 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .cross svg { display: block; width: 100%; height: 100%; }
 

@@ -71,7 +71,7 @@
   .string { animation: come 300ms 700ms both; }
   .shapeWrap .plumb { animation: come 300ms 1300ms both; }
   .truth { animation: pop 460ms 1250ms cubic-bezier(0.34, 1.7, 0.6, 1) both; transform-box: fill-box; transform-origin: center; }
-  @keyframes pop { from { opacity: 0; transform: scale(0.2); } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.2); } 12% { opacity: 1; } }
   .ring { animation: ring 900ms 1300ms ease-out both; transform-box: fill-box; transform-origin: center; }
   @keyframes ring { from { opacity: 1; transform: scale(0.2); } to { opacity: 0; transform: scale(2); } }
   /* When it balances, everyone jumps up and down. */

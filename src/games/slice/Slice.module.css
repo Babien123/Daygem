@@ -9,7 +9,7 @@
 .name { left: 12px; top: 12px; padding: 6px 12px 7px; font-size: 14px; line-height: 1.1; }
 .name::first-letter { text-transform: uppercase; }
 .verdict { left: 50%; bottom: 14px; padding: 9px 16px 10px; font-family: var(--font-display); font-size: 17px; font-weight: 750; line-height: 1.1; white-space: nowrap; transform: translateX(-50%); text-shadow: var(--ink-shadow); animation: say 420ms cubic-bezier(0.34, 1.6, 0.64, 1) 1450ms both; }
-@keyframes say { from { transform: translateX(-50%) translateY(14px) scale(0.8); opacity: 0; } }
+@keyframes say { from { transform: translateX(-50%) translateY(14px) scale(0.8); opacity: 0; } 12% { opacity: 1; } }
 
 /* ---------- the glass ---------- */
 .shadow { fill: #a8420a; opacity: 0.32; }

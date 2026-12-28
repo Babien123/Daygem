@@ -38,12 +38,13 @@
   17% { transform: translateY(calc(-1.6 * var(--u))) scale(1.08) rotate(-4deg); }
   25% { transform: none; opacity: 1; }
   64% { transform: translateY(calc(-1 * var(--u))); opacity: 1; }
-  100% { transform: translate(calc(34 * var(--u)), calc(-9 * var(--u))) rotate(80deg) scale(0.55); opacity: 0; }
+  94% { opacity: 1; }
+  100% { transform: translate(calc(34 * var(--u)), calc(-9 * var(--u))) rotate(80deg) scale(0.2); opacity: 0; }
 }
 .tag { position: absolute; left: calc(50% + 15.5 * var(--u)); top: calc(10 * var(--u)); display: inline-flex; align-items: center; gap: 0.3em; height: 2.1em; padding: 0 0.8em 0 0.5em; border-radius: 0.76em; font-family: var(--font-display); font-size: max(17px, 3.3 * var(--u)); font-weight: 800; color: #fff; text-shadow: var(--ink-shadow); background: linear-gradient(180deg, var(--good-a), var(--good-b)); box-shadow: 0 4px 0 var(--good-lo); animation: tag var(--ms) linear both; }
 .tag[data-kind="lift"] { left: auto; right: calc(50% + 15.5 * var(--u)); background: linear-gradient(180deg, var(--near-a), var(--near-b)); box-shadow: 0 4px 0 var(--near-lo); }
 .tag svg { width: 1.18em; height: 1.18em; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-@keyframes tag { 0%, 5% { transform: scale(0.3); opacity: 0; } 17% { transform: scale(1.12); opacity: 1; } 24%, 78% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+@keyframes tag { 0%, 5% { transform: scale(0.3); opacity: 0; } 17% { transform: scale(1.12); opacity: 1; } 24%, 84% { transform: none; opacity: 1; } 97% { opacity: 1; } 100% { transform: scale(0.3); opacity: 0; } }
 
 /* The metal slides down into the foot and leaves the glass. */
 .sleeve { position: absolute; inset: 0 0 calc(6.8 * var(--u)); overflow: hidden; }
@@ -56,7 +57,7 @@
 
 .contents { position: absolute; left: 0; right: 0; bottom: calc(8.4 * var(--u)); display: flex; flex-direction: column-reverse; align-items: center; }
 .slot { position: relative; width: calc(9.8 * var(--u)); height: calc(9.9 * var(--u)); display: grid; place-items: center; animation: slot 420ms cubic-bezier(0.34, 1.6, 0.64, 1) var(--d) both; }
-@keyframes slot { from { transform: scale(0.4); opacity: 0; } }
+@keyframes slot { from { transform: scale(0.4); opacity: 0; } 12% { opacity: 1; } }
 .gem { width: 88%; height: auto; }
 /* What the questions were about: the first is marked on the right and the second on the left, so two gems in a row don't hide each other's marks. */
 .slot:has(.qmark) .gem { width: 104%; }
@@ -84,7 +85,7 @@
 .option.option[data-state="picked"] { animation: shake 440ms var(--ease-out); }
 .cross { position: absolute; right: 5px; top: 5px; z-index: 2; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--bad-lo); font-size: 14px; font-weight: 800; line-height: 1; color: #fff; }
 @keyframes shake { 20% { transform: translateX(-7%) rotate(-2deg); } 45% { transform: translateX(6%) rotate(1.5deg); } 70% { transform: translateX(-3%); } }
-@keyframes rise { from { transform: translateY(24px) scale(0.8); opacity: 0; } }
+@keyframes rise { from { transform: translateY(24px) scale(0.8); opacity: 0; } 12% { opacity: 1; } }
 @keyframes hop { 40% { transform: scale(1.12) rotate(-2deg); } }
 .chip { width: min(50px, 78%); aspect-ratio: 1; border-radius: 30%; box-shadow: 0 3px 0 var(--c-lo); }
 .option[data-dim] .chip { opacity: 0.6; mix-blend-mode: luminosity; }

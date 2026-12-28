@@ -1,6 +1,6 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .room { max-width: max(660px, 74vh); animation: enter 420ms var(--ease-out) both; }
-@keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } }
+@keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } 12% { opacity: 1; } }
 .room[data-solved] { box-shadow: var(--board-shadow), 0 0 0 5px var(--good-a), 0 0 60px 2px var(--good-a); }
 .board {
   --cell: calc(100cqw / var(--n)); container-type: inline-size; position: absolute; inset: 2.8% 2.8% 3.4%; display: grid; gap: clamp(3px, 0.8%, 5px);
@@ -39,7 +39,7 @@
 @media (hover: hover) { .cell:hover:not(:disabled) { filter: brightness(1.14); } }
 
 .lamp { width: 84%; height: 88%; overflow: visible; animation: on 380ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
-@keyframes on { from { transform: translateY(-30%) scale(0.4); opacity: 0; } }
+@keyframes on { from { transform: translateY(-30%) scale(0.4); opacity: 0; } 12% { opacity: 1; } }
 .cell[data-mark="1"]::after { content: ""; position: absolute; inset: -46%; z-index: -1; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, #ffca4e, transparent); opacity: 0.8; }
 .cell[data-mark="1"] { z-index: 2; }
 .handle { fill: none; stroke: #4a2fae; stroke-width: 2.6; stroke-linecap: round; }
@@ -56,7 +56,7 @@
 /* No lamp here. */
 .dot { width: 24%; aspect-ratio: 1; border-radius: 50%; background: rgb(var(--room-tint)); animation: dot 220ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
 .cell[data-lit] .dot { background: #a2500a; }
-@keyframes dot { from { transform: scale(0.2); opacity: 0; } }
+@keyframes dot { from { transform: scale(0.2); opacity: 0; } 12% { opacity: 1; } }
 .cell[data-flash] { animation: flash 1000ms var(--ease-out); z-index: 2; }
 @keyframes flash { 0%, 45% { box-shadow: 0 0 0 4px #ffcb3a, 0 0 22px 4px #ffcb3a; } }
 .board[data-solved] :is(.cell, .wall) { animation: hop 520ms cubic-bezier(0.34, 1.5, 0.64, 1) var(--at, 200ms); }

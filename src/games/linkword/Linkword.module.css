@@ -25,7 +25,7 @@
 .board[data-pos="start"] .clue { transform: rotate(5deg); }
 .board[data-pos="start"] .clue:nth-of-type(3) { transform: translateY(4cqh); }
 .board[data-pos="start"] .clue:nth-of-type(4) { transform: rotate(-5deg); }
-@keyframes hang { from { opacity: 0; transform: translateY(-30px) rotate(12deg) scale(0.8); } }
+@keyframes hang { from { opacity: 0; transform: translateY(-30px) rotate(12deg) scale(0.8); } 12% { opacity: 1; } }
 
 /* The gold plate you spell on. */
 .plate { position: absolute; left: 50%; top: var(--spell); display: flex; gap: 6px; padding: calc(var(--slot) * 0.17) calc(var(--slot) * 0.2) calc(var(--slot) * 0.2); border-radius: calc(var(--slot) * 0.38); background: var(--hero-tile); box-shadow: var(--hero-tile-shadow), 0 0 44px -4px var(--hero-a); transform: translate(-50%, -50%); }
@@ -45,10 +45,10 @@
 .board[data-solved="true"]::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(75% 70% at 50% 50%, rgba(var(--room-tint), 0.8), transparent); animation: glow 500ms var(--ease-out); }
 @keyframes glow { from { opacity: 0; } }
 .row { --f: min(calc((100cqw - 96px) / (var(--len) * 0.72)), 13.5cqh, 50px); position: relative; display: flex; font-family: var(--font-display); font-weight: 850; font-size: var(--f); line-height: 1; letter-spacing: 0.01em; text-shadow: var(--ink-shadow); animation: rowIn 420ms cubic-bezier(0.34, 1.4, 0.64, 1) calc(var(--i) * 110ms) backwards; }
-@keyframes rowIn { from { opacity: 0; transform: translateY(26px) scale(0.86); } }
+@keyframes rowIn { from { opacity: 0; transform: translateY(26px) scale(0.86); } 12% { opacity: 1; } }
 .half { position: relative; display: grid; place-items: center; height: 1.86em; padding: 0 0.26em 0.06em 0.6em; border-radius: 0.5em 0 0 0.5em; background: var(--tile); box-shadow: var(--tile-shadow); }
 .half[data-part="answer"] { padding: 0 0.6em 0.06em 0.26em; border-radius: 0 0.5em 0.5em 0; background: var(--hero-tile); box-shadow: var(--hero-tile-shadow); animation: lock 480ms cubic-bezier(0.34, 1.5, 0.64, 1) calc(var(--i) * 110ms + 90ms) backwards; }
-@keyframes lock { from { opacity: 0; transform: translateX(var(--from, 70px)); } }
+@keyframes lock { from { opacity: 0; transform: translateX(var(--from, 70px)); } 12% { opacity: 1; } }
 .row[data-pos="start"] .half[data-part="answer"] { --from: -70px; order: -1; padding: 0 0.26em 0.06em 0.6em; border-radius: 0.5em 0 0 0.5em; }
 .row[data-pos="start"] .half[data-part="clue"] { padding: 0 0.6em 0.06em 0.26em; border-radius: 0 0.5em 0.5em 0; }
 .check { position: absolute; right: -0.2em; top: -0.42em; width: 0.95em; height: 0.95em; min-width: 26px; min-height: 26px; animation: check 420ms cubic-bezier(0.34, 1.9, 0.6, 1) calc(var(--i) * 110ms + 380ms) backwards; }

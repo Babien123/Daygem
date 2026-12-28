@@ -68,7 +68,6 @@
   content: ""; position: absolute; inset: -6px; z-index: -1; border-radius: 24px; opacity: 0; pointer-events: none;
   padding: 4px; background: var(--gold);
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  transition: opacity 200ms;
 }
 
 .keycap {
@@ -94,7 +93,7 @@
   flex: none; margin-left: auto; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 15px; font-weight: 800; color: #fff;
   background: color-mix(in srgb, var(--opt-b, var(--room-lo)) 70%, #0b0430); box-shadow: inset 0 0 0 2px rgb(var(--opt-t, var(--room-tint))); animation: markIn 420ms cubic-bezier(0.34, 1.9, 0.6, 1) 80ms both;
 }
-@keyframes markIn { from { transform: scale(0) rotate(-90deg); opacity: 0; } }
+@keyframes markIn { from { transform: scale(0) rotate(-90deg); opacity: 0; } 12% { opacity: 1; } }
 
 /* ---------- buttons ---------- */
 .next, .quiet {
@@ -128,7 +127,7 @@
 .next:disabled::before { display: none; }
 .quiet:disabled { cursor: default; opacity: 0.5; }
 /* It comes up where the last button was: a quick second tap must not go through it and skip the answer. */
-@keyframes nextIn { from { pointer-events: none; transform: translateY(14px) scale(0.9); opacity: 0; } }
+@keyframes nextIn { from { pointer-events: none; transform: translateY(14px) scale(0.9); opacity: 0; } 12% { opacity: 1; } }
 
 /* ---------- board and controls ---------- */
 .duo { flex: 1 1 auto; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
@@ -191,7 +190,6 @@ button.tile:active:not(:disabled) { transform: translateY(4px) scale(0.98); box-
 .tile::after {
   content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; opacity: 0; pointer-events: none; padding: 4px; background: var(--gold);
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  transition: opacity 160ms;
 }
 .tile[data-on] { transform: translateY(-4px) scale(1.04); z-index: 1; }
 .tile[data-on]::after { opacity: 1; }

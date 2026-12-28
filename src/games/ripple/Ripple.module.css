@@ -58,13 +58,13 @@
   .lift { animation: come 600ms var(--ease-out) both; }
   @keyframes come { from { opacity: 0; } }
   .stone { animation: drop 480ms 300ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
-  @keyframes drop { from { opacity: 0; transform: scale(2.6); } }
+  @keyframes drop { from { opacity: 0; transform: scale(2.6); } 12% { opacity: 1; } }
   .splash { animation: splash 900ms 480ms ease-out both; }
   @keyframes splash { from { opacity: 1; transform: scale(0.3); } to { opacity: 0; transform: scale(2.2); } }
   .drop { animation: fly 700ms 480ms cubic-bezier(0.2, 0.7, 0.4, 1) both; }
   @keyframes fly { from { opacity: 1; transform: translate(0, 0) scale(1.3); } to { opacity: 0; transform: translate(var(--fly-x), var(--fly-y)) scale(0.4); } }
   .gap { animation: come 300ms 620ms both; }
   .mark[data-held] .casing, .mark[data-held] .aim { animation: aim 300ms cubic-bezier(0.34, 1.6, 0.6, 1) both; }
-  @keyframes aim { from { opacity: 0; transform: scale(1.8) rotate(-40deg); } }
+  @keyframes aim { from { opacity: 0; transform: scale(1.8) rotate(-40deg); } 12% { opacity: 1; } }
 }
 :global(html[data-still]) .puffs span { animation: none; }

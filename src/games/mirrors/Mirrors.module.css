@@ -1,6 +1,6 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .stage { max-width: max(660px, 74vh); animation: enter 420ms var(--ease-out) both; }
-@keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } }
+@keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } 12% { opacity: 1; } }
 .stage[data-solved] { box-shadow: var(--board-shadow), 0 0 0 5px var(--good-a), 0 0 60px 2px var(--good-a); }
 .board { position: absolute; inset: 1.4%; container-type: inline-size; user-select: none; -webkit-user-select: none; }
 
@@ -17,7 +17,7 @@
 
 /* ---------- where a mirror stands ---------- */
 .slot { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; animation: slotIn 420ms cubic-bezier(0.34, 1.6, 0.64, 1) var(--at) both; }
-@keyframes slotIn { from { transform: scale(0.4); opacity: 0; } }
+@keyframes slotIn { from { transform: scale(0.4); opacity: 0; } 12% { opacity: 1; } }
 .slot::before {
   content: ""; position: absolute; inset: 7% 7% 10%; border-radius: 24%; background: radial-gradient(90% 70% at 50% 0%, rgba(var(--room-tint), 0.8), transparent 75%), linear-gradient(180deg, var(--room-hi), var(--room) 90%);
   box-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.95), inset 0 0 0 1px rgba(var(--room-tint), 0.4), 0 3.5px 0 var(--room-lo), 0 7px 9px -2px var(--room-lo); transition: transform 120ms var(--ease-out);

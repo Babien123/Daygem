@@ -1,6 +1,6 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .stage { max-width: max(680px, 76vh); animation: enter 420ms var(--ease-out) both; }
-@keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } }
+@keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } 12% { opacity: 1; } }
 .stage[data-solved] { box-shadow: var(--board-shadow), 0 0 0 5px var(--good-a), 0 0 60px 2px var(--good-a); }
 .board { --cell: calc(100cqw / var(--across)); position: absolute; inset: 2.4% 2.8% 2.8% 2.4%; container-type: inline-size; display: grid; gap: clamp(2px, 0.7%, 5px); touch-action: none; user-select: none; -webkit-user-select: none; }
 
@@ -47,7 +47,7 @@
 .board[data-done] .cell[data-mark="1"] { animation: reveal 640ms cubic-bezier(0.34, 1.6, 0.64, 1) var(--at) both; box-shadow: inset 0 1.5px 0 rgb(var(--c-t)), inset 0 0 0 1px rgba(var(--c-t), 0.45), 0 max(2px, calc(var(--cell) * 0.08)) 0 var(--c-lo), 0 0 calc(var(--cell) * 0.6) color-mix(in srgb, var(--c-a) 70%, transparent); }
 @keyframes reveal { 40% { transform: scale(1.3) rotate(-6deg); } }
 .board[data-done] .cell[data-revealed] { animation-name: revealMiss; }
-@keyframes revealMiss { from { opacity: 0; transform: scale(0.4); } }
+@keyframes revealMiss { from { opacity: 0; transform: scale(0.4); } 12% { opacity: 1; } }
 
 @media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } }
 @media (prefers-reduced-motion: reduce) { .stage, .cell, .x, .clue { animation: none !important; } }

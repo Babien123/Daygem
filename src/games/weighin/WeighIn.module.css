@@ -28,7 +28,7 @@
 /* The one going down leans out over the edge: it slides in a little. */
 .block[data-side="left"][data-state="bigger"] { translate: 14% 0; }
 .block[data-side="right"][data-state="bigger"] { translate: -14% 0; }
-@keyframes drop { from { transform: translateY(-46cqh) rotate(-9deg); opacity: 0; } 35% { opacity: 1; } 78% { transform: translateY(0) scale(1.05, 0.93); } }
+@keyframes drop { from { transform: translateY(-46cqh) rotate(-9deg); opacity: 0; } 12% { opacity: 1; } 78% { transform: translateY(0) scale(1.05, 0.93); } }
 .block[data-side="right"] { --fling: 13deg; }
 .block[data-side="left"] { --fling: -13deg; }
 /* The heavy one lands, the light one is flung into the air. */
@@ -53,8 +53,8 @@
 .verdict b:first-child { text-align: right; }
 .verdict[data-open] b:first-child { animation: fromLeft 340ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
 .verdict[data-open] b:last-child { animation: fromRight 340ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
-@keyframes fromLeft { from { transform: translateX(26px) scale(0.5); opacity: 0; } }
-@keyframes fromRight { from { transform: translateX(-26px) scale(0.5); opacity: 0; } }
+@keyframes fromLeft { from { transform: translateX(26px) scale(0.5); opacity: 0; } 12% { opacity: 1; } }
+@keyframes fromRight { from { transform: translateX(-26px) scale(0.5); opacity: 0; } 12% { opacity: 1; } }
 .sign { width: calc(var(--b) * 0.36); animation: flip 360ms cubic-bezier(0.34, 1.7, 0.64, 1) both; }
 @keyframes flip { from { transform: scale(0.3) rotate(-140deg); } }
 

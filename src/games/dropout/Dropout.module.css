@@ -74,5 +74,5 @@
 @keyframes ask { 50% { transform: scale(1.025); } }
 @keyframes turn { to { transform: rotate(360deg); } }
 @keyframes shake { 15% { transform: translateX(-9px) rotate(-1deg); } 38% { transform: translateX(7px) rotate(0.8deg); } 60% { transform: translateX(-5px); } 82% { transform: translateX(3px); } }
-@keyframes tag { from { opacity: 0; transform: translate(-50%, 14px) scale(0.6); } }
+@keyframes tag { from { opacity: 0; transform: translate(-50%, 14px) scale(0.6); } 12% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .speaker { transition: none; } }

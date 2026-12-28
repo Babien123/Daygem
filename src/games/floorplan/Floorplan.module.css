@@ -3,7 +3,7 @@
 /* The house itself is the board: a thick slab of walls you look down into. */
 .plan { position: relative; border-radius: 4.2%/2.9%; container-type: inline-size; animation: land 520ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
 .plan::before { content: ""; position: absolute; inset: 0; transform: translateY(9px); border-radius: 12px; background: var(--room-lo); box-shadow: 0 24px 34px -10px var(--room-lo); }
-@keyframes land { from { opacity: 0; transform: translateY(-20px) scale(0.94); } }
+@keyframes land { from { opacity: 0; transform: translateY(-20px) scale(0.94); } 12% { opacity: 1; } }
 .svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; transition: opacity 300ms; }
 .plan[data-phase="intro"] .svg { opacity: 0.4; }
 
@@ -25,7 +25,7 @@
 .mark[data-state="wrong"] { opacity: 1; fill: #d31c40; }
 
 .obj { translate: var(--ox) var(--oy); animation: objIn 420ms cubic-bezier(0.34, 1.7, 0.64, 1) both; }
-@keyframes objIn { from { scale: 0.2; rotate: -20deg; opacity: 0; } }
+@keyframes objIn { from { scale: 0.2; rotate: -20deg; opacity: 0; } 12% { opacity: 1; } }
 /* Already asked about: the thing takes the floor's own colour. */
 .obj[data-tone="faded"] { opacity: 0.6; mix-blend-mode: luminosity; animation: none; }
 .objLabel { font-family: var(--font-display); font-weight: 850; fill: #fff; stroke: #5c2a05; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
@@ -69,7 +69,7 @@
   position: relative; display: grid; grid-template-columns: auto minmax(0, auto); align-items: center; justify-content: center; gap: 4px 14px; width: 100%; max-width: 420px; padding: 10px 18px 12px 14px; border-radius: 24px;
   background: var(--panel); box-shadow: var(--panel-shadow); animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
-@keyframes pop { from { transform: scale(0.8) translateY(10px); opacity: 0; } }
+@keyframes pop { from { transform: scale(0.8) translateY(10px); opacity: 0; } 12% { opacity: 1; } }
 .findIcon { grid-row: 1 / 3; width: 66px; height: 66px; animation: hey 520ms cubic-bezier(0.34, 1.7, 0.64, 1) 80ms both; }
 @keyframes hey { from { transform: scale(0.3) rotate(-30deg); } }
 .findText { font-family: var(--font-display); font-size: 19px; font-weight: 700; line-height: 1.15; text-align: left; align-self: end; }

@@ -5,7 +5,7 @@
 
 /* ---------- the ropes ---------- */
 .knot { animation: hang 420ms var(--ease-out) both; transition: opacity 300ms; transform-origin: 50% 0; }
-@keyframes hang { from { transform: translateY(-26px) scaleY(0.9); opacity: 0; } }
+@keyframes hang { from { transform: translateY(-26px) scaleY(0.9); opacity: 0; } 12% { opacity: 1; } }
 .rope .edge { stroke: #35137e; }
 .rope .body { stroke: #ff4a72; }
 .rope .shine { stroke: #ffb9c9; }

@@ -26,12 +26,12 @@
 .gone[data-ok="false"] { --hero-a: var(--bad-a); --hero-b: var(--bad-b); --hero-tint: var(--bad-t); animation-duration: 560ms; }
 .gone[data-said="no"] { animation-name: right; }
 .gone em { color: #fff; }
-@keyframes left { 0% { transform: none; opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(-118%, -8%) rotate(-26deg); opacity: 0; } }
-@keyframes right { 0% { transform: none; opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(118%, -8%) rotate(26deg); opacity: 0; } }
+@keyframes left { 0% { transform: none; opacity: 1; } 88% { opacity: 1; } 100% { transform: translate(-118%, -8%) rotate(-26deg); opacity: 0; } }
+@keyframes right { 0% { transform: none; opacity: 1; } 88% { opacity: 1; } 100% { transform: translate(118%, -8%) rotate(26deg); opacity: 0; } }
 
 .toast { position: absolute; left: 50%; bottom: 3.5cqh; z-index: 3; padding: 7px 19px 9px; border-radius: 16px; background: var(--good-tile); box-shadow: var(--good-tile-shadow); color: #fff; font-family: var(--font-display); font-size: clamp(20px, 5.4cqw, 34px); font-weight: 850; line-height: 1.05; white-space: nowrap; text-shadow: var(--ink-shadow); pointer-events: none; animation: toast 1000ms var(--ease-out) both; }
 .toast[data-ok="false"] { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); animation-duration: 1500ms; }
-@keyframes toast { 0% { opacity: 0; transform: translate(-50%, 24px) scale(0.5); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.12); } 26% { transform: translate(-50%, 0); } 78% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 8px); } }
+@keyframes toast { 0% { opacity: 0; transform: translate(-50%, 24px) scale(0.5); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.12); } 26% { transform: translate(-50%, 0); } 80% { opacity: 1; transform: translate(-50%, 0); } 97% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 8px) scale(0.4); } }
 .flash { position: absolute; inset: 0; z-index: 4; border-radius: inherit; box-shadow: inset 0 0 0 5px var(--good-a), inset 0 0 50px var(--good-a); opacity: 0; pointer-events: none; animation: flash 480ms ease-out; }
 .flash[data-ok="false"] { box-shadow: inset 0 0 0 5px var(--bad-a), inset 0 0 50px var(--bad-a); }
 @keyframes flash { from { opacity: 1; } }

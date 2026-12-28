@@ -8,7 +8,7 @@
 .secs { position: absolute; right: 5px; top: 5px; bottom: 5px; display: grid; place-items: center; min-width: 44px; padding: 0 8px; border-radius: 9px; background: var(--well); font-size: 16px; font-weight: 850; line-height: 1; color: #fff; }
 .clockFlash { position: absolute; left: 6px; top: 4px; bottom: 4px; display: grid; place-items: center; padding: 0 12px; border-radius: 9px; background: linear-gradient(180deg, #ee3e5c, #c4183a); box-shadow: inset 0 1px 0 rgb(var(--bad-t)); font-size: 15px; font-weight: 850; color: #fff; font-family: var(--font-display); animation: cf 1000ms var(--ease-out) forwards; }
 .clockFlash[data-good] { background: linear-gradient(180deg, #12a066, #08794a); box-shadow: inset 0 1px 0 rgb(var(--good-t)); }
-@keyframes cf { 0% { opacity: 0; scale: 1.8; } 15% { opacity: 1; scale: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cf { 0% { opacity: 0; scale: 1.8; } 15% { opacity: 1; scale: 1; } 80% { scale: 1; } 97% { opacity: 1; } 100% { opacity: 0; scale: 0.4; } }
 
 .end { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 14px; padding: 12px; }
 .fact {
@@ -18,7 +18,7 @@
 .fact[data-tone="good"] { background: var(--good-tile); box-shadow: var(--good-tile-shadow); }
 .fact[data-tone="bad"] { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); }
 .fact b { font-size: 62px; font-weight: 850; line-height: 0.95; letter-spacing: -0.04em; }
-@keyframes fact { from { transform: translateY(40px) scale(0.6) rotate(-6deg); opacity: 0; } }
+@keyframes fact { from { transform: translateY(40px) scale(0.6) rotate(-6deg); opacity: 0; } 12% { opacity: 1; } }
 @media (min-width: 900px) { .end { gap: 20px; } .fact { min-width: 170px; padding: 24px 28px 26px; font-size: 24px; border-radius: 30px; } .fact b { font-size: 96px; } }
 
 .burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 3; }

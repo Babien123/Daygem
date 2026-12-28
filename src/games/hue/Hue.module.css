@@ -5,7 +5,7 @@
 
 .slab { position: absolute; inset: 0; border-radius: 26px; background: var(--edge); box-shadow: 0 12px 0 var(--edge), 0 30px 30px -10px var(--room-lo); }
 .slab[data-shown] { animation: bloom 600ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
-@keyframes bloom { from { transform: scale(0.2) rotate(-8deg); opacity: 0; } }
+@keyframes bloom { from { transform: scale(0.2) rotate(-8deg); opacity: 0; } 12% { opacity: 1; } }
 .face { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; }
 /* A thin line of light around the face, which itself stays one flat colour. */
 .slab::after {
@@ -31,12 +31,12 @@
 }
 .medal[data-tone="near"] { --c-a: var(--near-a); --c-b: var(--near-b); --c-lo: var(--near-lo); --c-t: var(--near-t); }
 .medal[data-tone="bad"] { --c-a: var(--bad-a); --c-b: var(--bad-b); --c-lo: var(--bad-lo); --c-t: var(--bad-t); }
-@keyframes land { from { transform: translate(-50%, -50%) scale(0.3) rotate(-10deg); opacity: 0; } }
+@keyframes land { from { transform: translate(-50%, -50%) scale(0.3) rotate(-10deg); opacity: 0; } 12% { opacity: 1; } }
 .medal b { font-size: clamp(38px, 10vw, 56px); font-weight: 850; line-height: 1; letter-spacing: -0.03em; }
 .medal span { font-family: var(--font-display); font-size: 15px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
 
 .sliders { display: flex; flex-direction: column; gap: 12px; animation: rise 420ms var(--ease-out) both; }
-@keyframes rise { from { transform: translateY(16px); opacity: 0; } }
+@keyframes rise { from { transform: translateY(16px); opacity: 0; } 12% { opacity: 1; } }
 /* While you look at the colour nothing else colourful is on the screen, and the slab has the room of the sliders. */
 .side[data-phase="show"] { min-height: 74px; justify-content: center; align-items: center; text-align: center; }
 /* A class written twice (.side.side) wins over the kit's on the same element, whichever file loads last. */
@@ -62,7 +62,7 @@
 .range:focus-visible + .knob .focus { opacity: 1; }
 /* Where the real colour lies: a gold ring in the groove, right around your knob when you hit it. */
 .real { position: absolute; z-index: 3; left: 0; top: 1px; width: 44px; height: 48px; transform: translateX(calc((100cqw - 44px) * var(--v))); animation: real 460ms cubic-bezier(0.34, 1.7, 0.6, 1) 420ms both; }
-@keyframes real { from { opacity: 0; scale: 2; } }
+@keyframes real { from { opacity: 0; scale: 2; } 12% { opacity: 1; } }
 .short { display: none; }
 
 @media (min-width: 900px) { .sliders { gap: 20px; } .side.side:last-child, .side.side:last-child[data-phase="reveal"] { gap: 24px; } }

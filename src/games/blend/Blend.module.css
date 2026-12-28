@@ -58,10 +58,10 @@
 .dock { --well: linear-gradient(180deg, #ffbf45, #e07f12); }
 @media (prefers-reduced-motion: no-preference) {
   .dot > * { animation: dot 300ms cubic-bezier(0.34, 1.6, 0.6, 1) both; animation-delay: inherit; }
-  @keyframes dot { from { opacity: 0; transform: scale(0); } }
+  @keyframes dot { from { opacity: 0; transform: scale(0); } 12% { opacity: 1; } }
   .result { animation: fade 400ms 700ms var(--ease-out) both; }
   .gone { animation: label 420ms cubic-bezier(0.34, 1.5, 0.6, 1) both; }
-  @keyframes label { from { opacity: 0; transform: scale(0.8); } }
+  @keyframes label { from { opacity: 0; transform: scale(0.8); } 12% { opacity: 1; } }
   @keyframes fade { from { opacity: 0; } }
   /* Close: the lid of the jar pops. */
   .board:is([data-tier="perfect"], [data-tier="great"], [data-tier="good"]) .lid { animation: pop 640ms 700ms cubic-bezier(0.3, 0, 0.3, 1); }

@@ -9,7 +9,7 @@
 }
 .rack::before { content: ""; position: absolute; left: -4px; right: -4px; bottom: 0; height: calc(var(--u) * 0.44); border-radius: calc(var(--u) * 0.2); background: linear-gradient(180deg, var(--room-hi), var(--room)); box-shadow: var(--panel-shadow); }
 .n { width: var(--u); height: calc(var(--u) * 1.24); border-radius: calc(var(--u) * 0.22); font-size: calc(var(--u) * 0.72); font-weight: 850; letter-spacing: -0.05em; animation: stand 460ms cubic-bezier(0.34, 1.5, 0.64, 1) calc(var(--i) * 55ms) both; }
-@keyframes stand { from { transform: translateY(-60px) rotate(-10deg); opacity: 0; } }
+@keyframes stand { from { transform: translateY(-60px) rotate(-10deg); opacity: 0; } 12% { opacity: 1; } }
 .n[data-two] { font-size: calc(var(--u) * 0.56); }
 .slot { position: relative; width: calc(var(--u) * 0.74); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: var(--well); box-shadow: var(--well-shadow); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 /* A finger needs more room than the hole has. */
@@ -29,7 +29,7 @@
 
 /* ---------- what it must make ---------- */
 .goal { position: relative; flex: none; animation: arrive 480ms cubic-bezier(0.34, 1.6, 0.64, 1) 160ms both; }
-@keyframes arrive { from { transform: scale(0.5) rotate(-6deg); opacity: 0; } }
+@keyframes arrive { from { transform: scale(0.5) rotate(-6deg); opacity: 0; } 12% { opacity: 1; } }
 .pill {
   position: relative; display: flex; align-items: center; justify-content: center; gap: 0.2em; min-width: 2.7em; padding: 0.1em 0.42em 0.14em; border-radius: 0.44em; background: var(--hero-tile); box-shadow: var(--hero-tile-shadow), 0 0 44px -4px var(--hero-a);
   color: #fff; font-family: var(--font-display); font-size: clamp(56px, min(25cqh, 22cqw), 170px); line-height: 1; text-shadow: var(--ink-shadow);

@@ -75,7 +75,7 @@
 }
 .banner[data-mirror] { background: linear-gradient(180deg, #b04be6, #7a1fb0); box-shadow: inset 0 2px 0 rgb(230, 168, 255), 0 6px 0 #56137e, 0 0 0 4px #ffb91f, 0 20px 60px 0 var(--room-lo); text-shadow: 0 3px 0 #56137e; }
 .banner small { font-family: var(--font-sans); font-weight: 650; font-size: 16px; letter-spacing: 0; text-shadow: none; }
-@keyframes pop { from { transform: scale(0.6) rotate(-5deg); opacity: 0; } }
+@keyframes pop { from { transform: scale(0.6) rotate(-5deg); opacity: 0; } 12% { opacity: 1; } }
 @container (max-aspect-ratio: 1 / 1) { .arena { inset: 11cqh 12px 7cqh; } }
 @media (prefers-reduced-motion: reduce) { .beam, .orb, .wave, .banner, .lane, .streak { animation: none !important; } }
 

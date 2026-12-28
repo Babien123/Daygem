@@ -10,7 +10,7 @@
 .word > span { position: relative; display: grid; align-items: center; justify-items: end; padding: 0 3px 1px 6px; border-radius: 10px 0 0 10px; background: linear-gradient(180deg, #34bff0, #0b70c0); box-shadow: inset 0 1.5px 0 rgb(140, 216, 255), 0 3px 0 #063a66; }
 .word > span:last-child { justify-items: start; padding: 0 6px 1px 7px; border-radius: 0 10px 10px 0; background: linear-gradient(180deg, #ffb52e, #e06f0a); box-shadow: inset 0 1.5px 0 rgb(255, 196, 92), 0 3px 0 #7c3a04; }
 .word > span:first-child::after { content: ""; position: absolute; z-index: 1; right: -5px; top: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: #1a90d6; }
-@keyframes made { from { opacity: 0; transform: translateY(20px) scale(0.5); } }
+@keyframes made { from { opacity: 0; transform: translateY(20px) scale(0.5); } 12% { opacity: 1; } }
 .slot[data-kind="missed"] .word { opacity: 0.94; animation-delay: 0ms; }
 .slot[data-kind="missed"] { box-shadow: 0 0 0 2.5px var(--bad-a); }
 
@@ -33,7 +33,7 @@
   animation: deal 460ms cubic-bezier(0.34, 1.4, 0.64, 1) both; transition: transform 160ms cubic-bezier(0.34, 1.5, 0.64, 1);
 }
 .piece[data-side="R"] { --a: #ffbd38; --b: #e06a0a; --t: 255, 198, 96; --lo: #7c3604; }
-@keyframes deal { from { opacity: 0; transform: translateX(var(--from, -60px)) rotate(var(--turn, -7deg)); } }
+@keyframes deal { from { opacity: 0; transform: translateX(var(--from, -60px)) rotate(var(--turn, -7deg)); } 12% { opacity: 1; } }
 .piece[data-side="R"] { --from: 60px; --turn: 7deg; }
 .face { position: absolute; inset: 0; z-index: -1; border-radius: 17px 13px 13px 17px; background: radial-gradient(90% 80% at 50% 0%, rgba(var(--t), 0.95), transparent 75%), linear-gradient(180deg, var(--a), var(--b) 88%); box-shadow: inset 0 2px 0 rgb(var(--t)), inset 0 0 0 1px rgba(var(--t), 0.35); }
 .piece[data-side="R"] .face { border-radius: 13px 17px 17px 13px; --hole: radial-gradient(circle at 5px 50%, transparent 13px, red 13.7px); -webkit-mask: var(--hole); mask: var(--hole); }
@@ -62,7 +62,8 @@
   26% { transform: translate(var(--in), calc(var(--way) * (100% + var(--gap)))); }
   38% { transform: translate(var(--in), calc(var(--way) * (100% + var(--gap)))) scale(1.08); }
   56% { transform: translate(var(--in), calc(var(--way) * (100% + var(--gap)))); opacity: 1; }
-  100% { transform: translate(var(--off), calc(var(--way) * (100% + var(--gap)) - 90px)) scale(0.4); opacity: 0; }
+  94% { opacity: 1; }
+  100% { transform: translate(var(--off), calc(var(--way) * (100% + var(--gap)) - 90px)) scale(0.2); opacity: 0; }
 }
 
 /* Every half joined: the cover's rainbow rises over the board. */

@@ -1,6 +1,6 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .stage { max-width: max(660px, 74vh); animation: enter 420ms var(--ease-out) both; }
-@keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } }
+@keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } 12% { opacity: 1; } }
 .stage[data-solved] { box-shadow: var(--board-shadow), 0 0 0 5px var(--good-a), 0 0 60px 2px var(--good-a); }
 .board { --cell: calc(100cqw / var(--n)); position: absolute; inset: 2.4%; container-type: inline-size; display: grid; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 

@@ -65,7 +65,7 @@
 .plank:disabled { cursor: default; }
 .plank:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 3px; }
 .rung[data-kind="way"] .plank { --c-a: var(--near-a); --c-b: var(--near-b); --c-lo: var(--near-lo); --c-t: var(--near-t); animation: lay 420ms cubic-bezier(0.34, 1.4, 0.64, 1) calc((9 - var(--row)) * 80ms) both; }
-@keyframes lay { from { opacity: 0; transform: translateX(-30px) rotate(-3deg); } }
+@keyframes lay { from { opacity: 0; transform: translateX(-30px) rotate(-3deg); } 12% { opacity: 1; } }
 .rung[data-kind="way"] [data-changed] { padding: 0.08em 0.36em 0.14em; border-radius: 0.34em; background: var(--near-lo); }
 .more { font-family: var(--font-display); font-size: 14px; font-weight: 750; text-shadow: 0 1px 3px var(--hero-lo), 0 0 8px var(--hero-lo); }
 
@@ -83,7 +83,7 @@
 
 .toast { position: absolute; left: 50%; bottom: calc(100% + 6px); z-index: 4; padding: 10px 18px 12px; border-radius: 16px; font-family: var(--font-display); font-weight: 800; font-size: 17px; line-height: 1.1; white-space: nowrap; text-shadow: var(--ink-shadow); background: var(--near-tile); box-shadow: var(--near-tile-shadow); animation: toast 1400ms var(--ease-out) forwards; pointer-events: none; }
 .toast[data-kind="bad"] { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); }
-@keyframes toast { 0% { opacity: 0; transform: translate(-50%, 14px) scale(0.8); } 12%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -10px); } }
+@keyframes toast { 0% { opacity: 0; transform: translate(-50%, 14px) scale(0.8); } 12%, 86% { opacity: 1; transform: translate(-50%, 0); } 98% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -10px) scale(0.4); } }
 
 .side { position: relative; }
 .controls { display: flex; flex-direction: column; gap: 14px; transition: opacity 240ms, transform 240ms var(--ease-out); }

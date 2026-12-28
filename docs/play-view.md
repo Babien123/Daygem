@@ -22,6 +22,7 @@ Good ones to read, by kind: Outline (quiz with a picture), Echo (pads), Swarm (s
 - Phones that force dark pages turn light paint black, half see-through white too. Backgrounds, borders and shadows therefore stay under a brightness of 205 (0.299 r + 0.587 g + 0.114 b). Letters and flat fills in drawings may be white. `var(--white)` and `var(--film)` are pictures, and stay white. `node scripts/check-play-colors.mjs <id>` lists what breaks this.
 - The same phones take an SVG that fits in 64 x 64 px for an icon and turn its dark parts light. Unseen room beside it makes it a picture: `box-sizing: content-box; padding-inline: 33px; margin-inline: -33px`.
 - Never fade a coloured piece over another colour: halfway it is grey, brown or olive. Shrink it, or lay its own deep shade over it. Light mixes the same way, so gold over blue goes by coral and rose.
+- So what comes in is solid from the start and only its movement goes on: `@keyframes rise { from { transform: translateY(16px) scale(0.9); opacity: 0; } 12% { opacity: 1; } }`. What leaves shrinks or flies off, and is gone in the last few per cent.
 - Chosen is lifted with a gold ring. Right is green with a gold ring, wrong is red, close is amber. Against the computer you are gold and it is pink.
 
 ## Motion and speed

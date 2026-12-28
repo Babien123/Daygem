@@ -15,16 +15,16 @@
 .rails[data-who="risky"] { --a: var(--bad-a); --lo: var(--bad-b); }
 .rail { fill: var(--a); }
 .railLo { fill: var(--lo); }
-@keyframes build { 0% { transform: translateY(-70px); opacity: 0; } 50% { transform: none; opacity: 1; } 68% { transform: translateY(-7px); } 84% { transform: scaleY(0.88); } 100% { transform: none; } }
+@keyframes build { 0% { transform: translateY(-70px); opacity: 0; } 10% { opacity: 1; } 50% { transform: none; } 68% { transform: translateY(-7px); } 84% { transform: scaleY(0.88); } 100% { transform: none; } }
 @keyframes hover { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(-10px); } }
 
 /* A claimed plot: a field in the owner's colour, and somebody moves in. */
 .plot { transform-box: fill-box; transform-origin: center; animation: claim 460ms 160ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 [data-owner="you"] > .plot { fill: var(--you-a); stroke: rgb(var(--you-t)); stroke-width: 3; }
 [data-owner="ai"] > .plot { fill: var(--foe-b); stroke: var(--foe-a); stroke-width: 3; }
-@keyframes claim { from { transform: scale(0.2); opacity: 0; } }
+@keyframes claim { from { transform: scale(0.2); opacity: 0; } 12% { opacity: 1; } }
 .animal { transform-box: fill-box; transform-origin: 50% 100%; animation: arrive 620ms 260ms cubic-bezier(0.4, 0, 0.6, 1) both, graze 4.2s calc(1.2s + var(--k) * 0.55s) ease-in-out infinite; }
-@keyframes arrive { 0% { transform: translateY(-80px) scale(0.7); opacity: 0; } 50% { transform: none; opacity: 1; } 64% { transform: scale(1.14, 0.82); } 80% { transform: translateY(-9px) scale(0.97, 1.05); } 100% { transform: none; } }
+@keyframes arrive { 0% { transform: translateY(-80px) scale(0.7); opacity: 0; } 8% { opacity: 1; } 50% { transform: none; } 64% { transform: scale(1.14, 0.82); } 80% { transform: translateY(-9px) scale(0.97, 1.05); } 100% { transform: none; } }
 @keyframes graze { 0%, 74%, 100% { transform: none; } 80% { transform: scale(1.06, 0.92); } 87% { transform: translateY(-9px) scale(0.98, 1.04); } 95% { transform: scale(1.05, 0.94); } }
 .board[data-result="win"] .animal[data-who="you"], .board[data-result="loss"] .animal[data-who="ai"] { animation: cheer 700ms calc(var(--k) * 90ms) cubic-bezier(0.3, 0, 0.5, 1) infinite; }
 @keyframes cheer { 0%, 100% { transform: scale(1.1, 0.9); } 45% { transform: translateY(-22px) scale(1.02, 1.06); } }

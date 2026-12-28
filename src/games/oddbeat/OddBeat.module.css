@@ -81,5 +81,5 @@
 @keyframes count { from { transform: scale(1.5); } }
 @keyframes odd { from { transform: scale(0); } }
 @keyframes ray { from { opacity: 0.45; } }
-@keyframes what { from { opacity: 0; transform: translateY(16px) scale(0.7); } }
+@keyframes what { from { opacity: 0; transform: translateY(16px) scale(0.7); } 12% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .lever { transition: none; } }

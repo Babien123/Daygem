@@ -16,7 +16,7 @@
 }
 .panel[data-side="0"] { --from: -26%; --lean: -5deg; }
 .panel[data-side="1"] { --from: 26%; --lean: 5deg; }
-@keyframes deal { from { transform: translateX(var(--from)) rotate(var(--lean)); opacity: 0; } }
+@keyframes deal { from { transform: translateX(var(--from)) rotate(var(--lean)); opacity: 0; } 12% { opacity: 1; } }
 .panel svg { display: block; width: 100%; height: 100%; overflow: visible; }
 /* Gold round both when you were right. */
 .panel::after {
@@ -44,7 +44,7 @@
 }
 .pair[data-state] .badge { --a: var(--good-a); --b: var(--good-b); --lo: var(--good-lo); --t: var(--good-t); animation-name: tell; }
 .pair[data-state="bad"] .badge { --a: var(--bad-a); --b: var(--bad-b); --lo: var(--bad-lo); --t: var(--bad-t); }
-@keyframes turn { from { transform: scale(0.4); opacity: 0; } }
+@keyframes turn { from { transform: scale(0.4); opacity: 0; } 12% { opacity: 1; } }
 @keyframes tell { from { transform: scale(0.7) rotateY(90deg); } to { transform: scale(1.22); } }
 .badge svg, .btn svg { display: block; fill: none; stroke: #fff; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
 .badge svg { width: 100%; height: 100%; }

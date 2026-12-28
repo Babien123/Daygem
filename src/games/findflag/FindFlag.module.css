@@ -1,6 +1,6 @@
 /* The cover: four flags like cards on a table, the right one lifted and lit. */
 .card { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 104px; padding: 12px 16px 14px; text-align: center; animation: deal 440ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
-@keyframes deal { from { transform: translateY(20px) scale(0.92); opacity: 0; } }
+@keyframes deal { from { transform: translateY(20px) scale(0.92); opacity: 0; } 12% { opacity: 1; } }
 .card[data-correct="true"] { box-shadow: 0 6px 0 var(--good-lo), 0 0 0 4px var(--good-a), 0 0 44px -6px var(--good-a); }
 .card[data-correct="false"] { box-shadow: 0 6px 0 var(--bad-lo), 0 0 0 4px var(--bad-a), 0 0 44px -6px var(--bad-a); }
 .region { display: inline-flex; align-items: center; gap: 11px; font-size: 14.5px; font-weight: 700; line-height: 1; text-shadow: var(--ink-shadow); }
@@ -23,7 +23,7 @@
 .pick:active:not(:disabled) .flagBox { transform: translateY(5px) scale(0.97); }
 .pick > :nth-child(2) { position: absolute; left: 2px; top: 0; z-index: 2; --opt-b: var(--room); --opt-t: var(--room-tint); }
 .name { min-height: 34px; margin-top: 2px; font-family: var(--font-display); font-size: 16px; font-weight: 750; line-height: 1.08; text-align: center; text-wrap: balance; text-shadow: var(--air-shadow); animation: nameIn 300ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
-@keyframes nameIn { from { transform: translateY(-10px) scale(0.8); opacity: 0; } }
+@keyframes nameIn { from { transform: translateY(-10px) scale(0.8); opacity: 0; } 12% { opacity: 1; } }
 /* Room for the names from the start, so the flags stay put when they come. */
 .pick[data-state="idle"]::after { content: ""; height: 36px; flex: none; margin-top: 0; }
 .pick[data-state="answer"] { --frame: var(--good-a); --frame-lo: var(--good-lo); z-index: 2; }
@@ -37,7 +37,7 @@
   position: absolute; right: -13px; bottom: -15px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 18px; font-weight: 900; line-height: 1;
   background: linear-gradient(180deg, var(--frame), color-mix(in srgb, var(--frame) 40%, var(--frame-lo))); box-shadow: 0 0 0 3px var(--frame-lo), 0 6px 12px -2px var(--room-lo); animation: markIn 420ms cubic-bezier(0.34, 1.9, 0.6, 1) 120ms both;
 }
-@keyframes markIn { from { transform: scale(0) rotate(-90deg); opacity: 0; } }
+@keyframes markIn { from { transform: scale(0) rotate(-90deg); opacity: 0; } 12% { opacity: 1; } }
 
 @media (min-width: 900px) {
   .card { min-height: 128px; }
@@ -48,6 +48,6 @@
 @media (max-width: 640px) and (max-height: 779px) { .card { min-height: 74px; padding: 8px 14px; gap: 4px; } .country { font-size: 30px; } .country[data-long] { font-size: 23px; } .grid { min-height: 240px; gap: 6px 14px; } .pick { gap: 9px; } .name { min-height: 22px; font-size: 14px; } .pick[data-state="idle"]::after { height: 24px; } }
 @media (prefers-reduced-motion: no-preference) {
   .pick[data-state="idle"] { animation: land 460ms cubic-bezier(0.34, 1.4, 0.64, 1) var(--in) both; }
-  @keyframes land { from { transform: translateY(46px) rotate(9deg) scale(0.7); opacity: 0; } }
+  @keyframes land { from { transform: translateY(46px) rotate(9deg) scale(0.7); opacity: 0; } 12% { opacity: 1; } }
 }
 @media (prefers-reduced-motion: reduce) { .card, .name, .mark, .pick[data-state] .flagBox { animation: none; } }

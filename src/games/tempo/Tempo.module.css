@@ -86,7 +86,7 @@
 }
 @keyframes ring { 0% { transform: scale(0.35); opacity: 0.85; } 100% { transform: scale(1.7); opacity: 0; } }
 @keyframes blink { 0% { transform: scale(1.9); } 100% { transform: none; } }
-@keyframes stamp { from { transform: scale(1.7) rotate(-6deg); opacity: 0; } }
-@keyframes land { from { transform: translateY(-22px) scale(0.2); opacity: 0; } }
+@keyframes stamp { from { transform: scale(1.7) rotate(-6deg); opacity: 0; } 12% { opacity: 1; } }
+@keyframes land { from { transform: translateY(-22px) scale(0.2); opacity: 0; } 12% { opacity: 1; } }
 @keyframes fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rod { transform: none; transition: none; } }

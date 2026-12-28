@@ -13,7 +13,7 @@
   position: relative; display: grid; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); max-width: calc(var(--n) * 136px); border-radius: 18px;
   box-shadow: 0 0 0 6px #a82c14, 0 10px 0 5px #8c1f10; background: #a82c14; animation: in 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
 }
-@keyframes in { from { transform: scale(0.92); opacity: 0; } }
+@keyframes in { from { transform: scale(0.92); opacity: 0; } 12% { opacity: 1; } }
 .cell { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .cell::before {
   --a: #ff9c5e; --b: #ee6f3a;

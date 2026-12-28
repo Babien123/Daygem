@@ -28,7 +28,7 @@
 .pawn[data-sel]::before { content: ""; position: absolute; left: 9%; right: 9%; bottom: 3%; height: 40%; border-radius: 50%; box-shadow: inset 0 0 0 4px #ffcb3a, 0 0 16px 2px #ff9d1c; }
 .pawn[data-sel] .figure { transform: translateY(-15%) scale(1.12); }
 .pawn[data-dying] .figure { animation: topple 600ms 150ms cubic-bezier(0.3, 0, 0.8, 0.6) both; }
-@keyframes topple { 15% { transform: translate(6%, -10%) rotate(14deg); opacity: 1; } 100% { transform: translate(90%, -70%) rotate(190deg) scale(0.5); opacity: 0; } }
+@keyframes topple { 15% { transform: translate(6%, -10%) rotate(14deg); opacity: 1; } 90% { opacity: 1; } 100% { transform: translate(90%, -70%) rotate(190deg) scale(0.2); opacity: 0; } }
 .pawn[data-runner] .figure { animation: cheer 760ms cubic-bezier(0.3, 0, 0.5, 1) infinite; }
 @keyframes cheer { 0%, 100% { transform: scale(1.12, 0.9); } 45% { transform: translateY(-34%) scale(1.02, 1.08); } }
 .mark { width: 22px; height: 27px; flex: none; margin: -3px 0; }

@@ -21,7 +21,7 @@
   box-shadow: inset 0 1.5px 0 color-mix(in srgb, var(--heat-a) 78%, #ffe2a8), inset 0 0 0 1px color-mix(in srgb, var(--heat-a) 60%, transparent), 0 5px 0 color-mix(in srgb, var(--heat-b) 60%, var(--room-lo)), 0 14px 24px -6px var(--sea-lo);
   color: #fff; text-shadow: var(--ink-shadow); pointer-events: none; animation: toast 460ms cubic-bezier(0.34, 1.6, 0.64, 1) both;
 }
-@keyframes toast { from { transform: translateY(26px) scale(0.88); opacity: 0; } }
+@keyframes toast { from { transform: translateY(26px) scale(0.88); opacity: 0; } 12% { opacity: 1; } }
 .arrow { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--heat-b) 74%, var(--room-lo)); box-shadow: inset 0 2px 4px color-mix(in srgb, var(--heat-b) 50%, var(--room-lo)), 0 1px 0 var(--heat-a); }
 .arrow > span { display: block; width: 28px; height: 28px; animation: spin 720ms cubic-bezier(0.3, 1.5, 0.5, 1) 120ms both; }
 @keyframes spin { from { transform: rotate(-200deg) scale(0.4); } }
@@ -46,7 +46,7 @@
   position: absolute; left: 0; right: 0; bottom: calc(100% + 10px); z-index: 5; margin: 0; padding: 7px; list-style: none; display: grid; gap: 5px; border-radius: 22px; background: var(--panel);
   box-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.8), inset 0 0 0 1px rgba(var(--room-tint), 0.34), 0 5px 0 var(--room-lo), 0 22px 40px -8px var(--room-lo); animation: open 260ms cubic-bezier(0.34, 1.4, 0.64, 1) both; transform-origin: 50% 100%;
 }
-@keyframes open { from { transform: scale(0.94); opacity: 0; } }
+@keyframes open { from { transform: scale(0.94); opacity: 0; } 12% { opacity: 1; } }
 .pick {
   width: 100%; min-height: 40px; padding: 6px 14px; border: 0; border-radius: 14px; background: none; color: #fff; font-family: var(--font-display); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; text-align: left; cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;

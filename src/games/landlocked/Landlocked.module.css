@@ -6,7 +6,7 @@
 .board { min-height: 200px; }
 .board[data-frozen] { box-shadow: 0 6px 0 var(--bad-lo), 0 0 0 4px var(--bad-a), 0 0 44px -6px var(--bad-a); }
 .island { position: absolute; left: 6%; right: 6%; top: 50%; height: min(82%, 78vw); translate: 0 -50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 0 13%; text-align: center; animation: rise 420ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
-@keyframes rise { from { transform: translateY(24px) scale(0.72); opacity: 0; } 50% { opacity: 1; } }
+@keyframes rise { from { transform: translateY(24px) scale(0.72); opacity: 0; } 12% { opacity: 1; } }
 .island svg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; }
 .shallow { fill: #6fd4f6; stroke: #6fd4f6; stroke-width: 26; stroke-linejoin: round; opacity: 0.3; }
 .beach { stroke: #fff6d8; stroke-width: 2.5; vector-effect: non-scaling-stroke; }

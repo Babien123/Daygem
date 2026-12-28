@@ -10,7 +10,7 @@
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
   transition: transform 200ms cubic-bezier(0.34, 1.6, 0.64, 1), opacity 240ms, box-shadow 200ms; animation: step 480ms cubic-bezier(0.34, 1.45, 0.64, 1) both;
 }
-@keyframes step { from { transform: translateY(46px) scale(0.8); opacity: 0; } }
+@keyframes step { from { transform: translateY(46px) scale(0.8); opacity: 0; } 12% { opacity: 1; } }
 @media (hover: hover) { .tile:hover:not(:disabled) { transform: translateY(-4px) scale(1.015); } .tile:hover:not(:disabled) .light { opacity: 1; } }
 .tile:active:not(:disabled) { transform: translateY(5px) scale(0.98); }
 .tile:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 4px; }
@@ -39,7 +39,7 @@
 .tile[data-state="group"] { animation: hop 460ms cubic-bezier(0.34, 1.5, 0.64, 1); }
 @keyframes hop { 40% { transform: translateY(-7px); } }
 .stamp { position: absolute; right: 7px; top: 5%; padding: 5px 12px 6px; border-radius: 11px; background: var(--gold); box-shadow: inset 0 1.5px 0 #ffc659, 0 4px 0 #a85406; color: #fff; font-family: var(--font-display); font-size: min(4.3cqw, 19px); font-weight: 800; line-height: 1.1; text-shadow: 0 1px 2px #96440a, 0 0 6px #b85a10; rotate: 7deg; animation: stamp 320ms cubic-bezier(0.34, 1.6, 0.64, 1) 200ms both; }
-@keyframes stamp { from { transform: scale(2.4); opacity: 0; } }
+@keyframes stamp { from { transform: scale(2.4); opacity: 0; } 12% { opacity: 1; } }
 
 /* ---- why ---- */
 .side { gap: 10px !important; }

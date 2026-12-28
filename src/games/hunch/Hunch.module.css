@@ -15,12 +15,12 @@
 .handle, .rim { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .glass { position: absolute; left: 6%; top: 6%; width: 71.5%; height: 71.5%; border-radius: 50%; background: radial-gradient(circle at 38% 30%, var(--c-a), var(--c-b) 82%); display: grid; place-items: center; overflow: hidden; overflow: clip; }
 .drawing { width: 74%; height: 74%; overflow: visible; animation: focus 460ms cubic-bezier(0.34, 1.6, 0.64, 1); }
-@keyframes focus { from { transform: scale(0.3) rotate(-30deg); opacity: 0; } }
+@keyframes focus { from { transform: scale(0.3) rotate(-30deg); opacity: 0; } 12% { opacity: 1; } }
 .titles { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1.6cqh; }
 .kind { padding: 0.32em 0.8em 0.36em; border-radius: 99px; background: var(--gold); box-shadow: inset 0 1.5px 0 #ffc659, 0 4px 0 #a85406; color: #fff; font-size: max(12px, min(3.7cqw, 4.2cqh)); font-weight: 800; line-height: 1.1; text-shadow: 0 1px 2px #96440a, 0 0 6px #b85a10; }
 .who { color: #fff; font-family: var(--font-display); font-size: min(7.4cqw, 9cqh, 40px); font-weight: 800; line-height: 1.02; letter-spacing: -0.025em; text-wrap: balance; text-shadow: 0 2px 0 var(--room-lo); animation: who 380ms cubic-bezier(0.34, 1.6, 0.64, 1); }
 .who[data-long] { font-size: min(6.3cqw, 7.6cqh, 34px); }
-@keyframes who { from { transform: translateX(-18px) scale(0.8); opacity: 0; } }
+@keyframes who { from { transform: translateX(-18px) scale(0.8); opacity: 0; } 12% { opacity: 1; } }
 
 /* ---- the clues: worth less for each one, in another colour for each step down ---- */
 .clues { position: absolute; left: 3cqw; right: 3cqw; top: 28.5cqh; bottom: 3.5cqh; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 1.7cqh; }
