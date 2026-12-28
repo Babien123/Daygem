@@ -86,17 +86,23 @@ test("scrolling down does not turn the page, and a turned page starts at its top
 
 test("a shelf that scrolls sideways keeps the swipe until its end", async ({ page }) => {
   await page.goto("/profile");
-  const shelf = page.locator("#main *").filter({ visible: true });
-  const box = await shelf.evaluateAll((els) => {
-    const el = els.find((e) => /auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 200);
-    if (!el) return null;
-    el.scrollIntoView({ block: "center" });
-    el.setAttribute("data-shelf", "");
-    const r = el.getBoundingClientRect();
-    return { y: r.top + r.height / 2 };
-  });
-  expect(box).not.toBeNull();
-  await swipe(page, -200, { y: box!.y });
+  const parts = page.locator("#main *").filter({ visible: true });
+  // The shelves are filled a moment after the page is there, so look until one is.
+  let y: number | null = null;
+  await expect
+    .poll(async () => {
+      y = await parts.evaluateAll((els) => {
+        const el = els.find((e) => /auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 200);
+        if (!el) return null;
+        el.scrollIntoView({ block: "center" });
+        el.setAttribute("data-shelf", "");
+        const r = el.getBoundingClientRect();
+        return r.top + r.height / 2;
+      });
+      return y;
+    })
+    .not.toBeNull();
+  await swipe(page, -200, { y: y! });
   await expect.poll(() => page.locator("[data-shelf]").evaluate((el) => el.scrollLeft)).toBeGreaterThan(20);
   await settled(page, "/profile");
 });
