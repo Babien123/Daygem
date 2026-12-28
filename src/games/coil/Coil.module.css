@@ -1,11 +1,20 @@
 /* Swipe anywhere under the counters, not only on the board. */
 .room { touch-action: none; user-select: none; -webkit-user-select: none; }
-/* On a phone the board is all there is. On a computer it lies in the jungle. */
+/* On a phone leaves look out from behind the board. On a computer it lies in the jungle. */
 .wild { --ratio: 1; overflow: visible; background: none; box-shadow: none; }
 .wild::before, .wild::after, .leaves { display: none; }
 .leaves { position: absolute; top: 0; height: 100%; aspect-ratio: 1; overflow: visible; }
 .left { left: 0; }
 .right { right: 0; transform: scaleX(-1); }
+/* In front of the longest leaves. */
+.hint { position: relative; z-index: 1; }
+/* Its bottom tenth lies hidden behind the board. */
+.fringe { display: none; position: absolute; left: 0; width: 100%; aspect-ratio: 10; overflow: visible; }
+.above { top: 0; transform-origin: 50% 0; animation: sway 5.6s ease-in-out infinite alternate; }
+.below { bottom: 0; transform-origin: 50% 100%; animation: sway-below 6.4s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: skewX(-1.6deg); } to { transform: skewX(1.6deg); } }
+@keyframes sway-below { from { transform: scaleY(-1) skewX(1.6deg); } to { transform: scaleY(-1) skewX(-1.6deg); } }
+@container (max-aspect-ratio: 4 / 5) { .fringe { display: block; } }
 @container (min-aspect-ratio: 5 / 4) {
   .wild {
     overflow: clip; box-shadow: var(--board-shadow);
@@ -21,3 +30,4 @@
 /* On a streak the rim glows gold. */
 .heat { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 400ms; box-shadow: inset 0 0 0 4px #ffb91f, inset 0 0 34px -4px #ffb91f; }
 .heat[data-on] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .above { animation: none; } .below { animation: none; transform: scaleY(-1); } }
