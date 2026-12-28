@@ -31,8 +31,8 @@
 .scrim[data-done] .sub[data-flawless] { animation: sheen 1300ms cubic-bezier(.2, .8, .2, 1) 300ms both; }
 .actions { width: 100%; display: flex; flex-direction: column; gap: 6px; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.row > * { width: 100%; }
-.go { width: 100%; height: 56px; border-radius: 17px; font-size: 18px; }
+.row.row > * { width: 100%; }
+.go.go { width: 100%; height: 56px; border-radius: 17px; font-size: 18px; }
 @keyframes in { from { opacity: 0; } }
 @keyframes sheen { to { background-position: -40% 0, 0 0; } }
 @media (prefers-reduced-motion: reduce) {
