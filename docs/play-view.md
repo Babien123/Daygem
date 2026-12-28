@@ -53,3 +53,7 @@ Good ones to read, by kind: Outline (quiz with a picture), Echo (pads), Swarm (s
 
 - What puts a new round back to its question belongs in `useLayoutEffect`. In a `useEffect` the new round shows its right answer for a moment.
 - The build joins the style files in another order than `next dev`. `scripts/kit-weight.mjs` makes every shared class weigh less than a game's own, so a game's class wins in both. Write kit files as usual, and look at a build before calling a game done.
+
+## The next place on the leaderboard
+
+`GoalLine` in the top bar says "120 to 3rd place" when the next place is within reach, and turns gold when it is taken. The rules are in `src/platform/live-goal.ts`. It lies over the bar and takes no height. A game takes part by itself, as long as `GameHud` gets a `score` that grows during play. If that score can also fall with the state of the board, add the game to `UPS_AND_DOWNS`.
