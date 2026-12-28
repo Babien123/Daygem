@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
@@ -45,7 +45,7 @@ export function HeadcountGame({ seed, onFinish }: GameViewProps) {
   );
 
   // Round timeline: show → hidden → (timeout) reveal.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     roundStart.current = performance.now();
     go("show");

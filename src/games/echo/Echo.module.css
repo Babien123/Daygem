@@ -1,6 +1,6 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
-.board { max-width: 620px; padding: clamp(14px, 4%, 24px); display: grid; overflow: visible; }
+.board { max-width: 780px; padding: clamp(14px, 4%, 24px); display: grid; overflow: visible; }
 /* Light spills over the board from whichever jewel shines. */
 .board::after {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;

@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import beside from "@/games/headcount/beside.module.css";
 import { GameHud, scrollGameIntoView, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
@@ -26,7 +26,7 @@ export function HueGame({ seed, onFinish }: GameViewProps) {
   const r = rounds[round]!;
   const last = round === ROUNDS - 1;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (round === 0) gameStart.current = performance.now();
     setPhase("show");
     setMix(rounds[round]!.start);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { Scene } from "@/games/kit/Scene";
@@ -26,7 +26,7 @@ export function SwarmGame({ seed, onFinish }: GameViewProps) {
   const r = rounds[index]!;
   const guess = guessAt(v);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     setPhase("show");
     setTouched(false);

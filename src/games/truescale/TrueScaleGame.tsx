@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import m from "@/games/kit/MapBoard.module.css";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
@@ -49,7 +49,7 @@ export function TrueScaleGame({ seed, onFinish }: GameViewProps) {
     setPhase("reveal");
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     phaseRef.current = "size";
     setPhase("size");

@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import beside from "@/games/headcount/beside.module.css";
 import { GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
@@ -33,7 +33,7 @@ export function AfterimageGame({ seed, onFinish }: GameViewProps) {
   const [bursts, burst] = useBursts(12);
   const p = patterns[Math.min(attempt, patterns.length - 1)]![level - 1]!;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!gameStart.current) gameStart.current = performance.now();
     setHits([]);
     setMisses([]);

@@ -97,9 +97,11 @@ export type PadKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" |
 
 /**
  * Phone keypad. Digits 1-9, then [back or minus] 0 [ok]. With `minus`, a fifth row holds back and minus.
- * Also listens to the physical keyboard while enabled.
+ * Also listens to the physical keyboard while enabled. `rest` is a short pause between two questions: no presses,
+ * but the pad looks the same, so it doesn't blink after every answer.
  */
-export function NumberPad({ onKey, disabled, minus = false, okLabel = "✓" }: { onKey: (k: PadKey) => void; disabled?: boolean; minus?: boolean; okLabel?: string }) {
+export function NumberPad({ onKey, disabled: out, rest = false, minus = false, okLabel = "✓" }: { onKey: (k: PadKey) => void; disabled?: boolean; rest?: boolean; minus?: boolean; okLabel?: string }) {
+  const disabled = out || rest;
   const cb = useRef(onKey);
   cb.current = onKey;
   useEffect(() => {
@@ -124,7 +126,7 @@ export function NumberPad({ onKey, disabled, minus = false, okLabel = "✓" }: {
     cb.current(k);
   };
   return (
-    <div className={s.pad} data-disabled={disabled || undefined} data-minus={minus || undefined}>
+    <div className={s.pad} data-disabled={out || undefined} data-minus={minus || undefined}>
       {keys.map((k) => (
         <button
           key={k}

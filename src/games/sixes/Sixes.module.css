@@ -27,7 +27,8 @@
 .board[data-done] .cell { cursor: default; }
 .digit { animation: digit 340ms cubic-bezier(0.34, 1.8, 0.6, 1) both; }
 @keyframes digit { from { transform: translateY(-40%) scale(0.3) rotate(-14deg); opacity: 0; } }
-.cell[data-given] .digit { animation: none; }
+/* A wave mounts its squares anew. Their digits are old news and must not vanish and drop in again. */
+:is(.cell[data-given], .cell[data-wave]) .digit { animation: none; }
 /* A wrong digit bounces off. */
 .wrong { display: grid; place-items: center; width: 84%; aspect-ratio: 1; border-radius: 24%; background: var(--bad-tile); box-shadow: inset 0 1.5px 0 rgb(var(--bad-t)), 0 3px 0 var(--bad-lo); animation: wrong 720ms var(--ease-out) forwards; }
 @keyframes wrong { 0% { transform: scale(1.25); opacity: 1; } 12% { transform: translateX(-9%) rotate(-5deg); } 26% { transform: translateX(8%) rotate(4deg); } 40% { transform: translateX(-5%); } 58% { transform: none; opacity: 1; } 100% { opacity: 0; transform: translateY(60%) rotate(18deg) scale(0.7); } }

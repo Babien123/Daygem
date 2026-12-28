@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
 import { regionPath, seams } from "@/games/kit/grid-outline";
-import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed } from "@/games/kit/logic-kit";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, useSteady } from "@/games/kit/logic-kit";
 import { namedParts } from "@/games/kit/logic-parts";
 import { usePerfectPuzzleRun } from "@/games/kit/logic-run";
 import { formatTime } from "@/games/kit/logic-score";
@@ -47,6 +47,7 @@ function Warehouse({ l, round, rounds, total, wins, result, last, onDone, onNext
   const [noWay, setNoWay] = useState(false);
   const [bump, setBump] = useState(0);
   const done = !!result;
+  const side = useSteady(done);
   const elapsed = useElapsed();
   const canGiveUp = useAfter(120_000);
   const posRef = useRef(pos);
@@ -242,7 +243,7 @@ function Warehouse({ l, round, rounds, total, wins, result, last, onDone, onNext
         label="Warehouse"
         prompt={
           result ? (
-            <PointsLine points={result.points} parts={namedParts(result, ["hint", "hints"], result.moves <= result.par ? "on par" : `par (+${result.moves - result.par} steps)`)} multiplier={1} silent={result.solved} missText="Gave up" />
+            <PointsLine points={result.points} parts={namedParts(result, ["hint", "hints"], result.moves <= result.par ? "on par" : "par")} multiplier={1} silent={result.solved} missText="Gave up" />
           ) : (
             "Every crate onto a pad"
           )
@@ -316,7 +317,7 @@ function Warehouse({ l, round, rounds, total, wins, result, last, onDone, onNext
             {tone && <SolveBurst tone={tone} word={tone === "miss" ? "Gave up" : tone === "perfect" ? "On par!" : "Hauled"} />}
           </div>
         </div>
-        <div className={lk.side}>
+        <div className={lk.side} ref={side}>
           <div className={lk.facts}>
             <span className={lk.fact} data-good={onPad === l.goals.length || undefined}>
               <span className={lk.pips} aria-hidden>

@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
 import { sumPoints } from "@/games/kit/scoring";
@@ -60,7 +60,7 @@ export function TrailGame({ seed, onFinish }: GameViewProps) {
   const cells = layouts[level]!;
   const count = cells.length;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (level === 0) gameStart.current = performance.now();
     setPhase("look");
     setNext(1);

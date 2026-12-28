@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Beside } from "@/games/headcount/beside";
 import { GameHud } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
@@ -59,7 +59,7 @@ export function OddTileGame({ seed, onFinish }: GameViewProps) {
     [r.size],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!gameStart.current) gameStart.current = performance.now();
     askedAt.current = performance.now();
     setPicked(null);
