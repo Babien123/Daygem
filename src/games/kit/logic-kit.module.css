@@ -42,6 +42,8 @@
 }
 /* With mistakes beside it the clock is short of room. */
 @media (max-width: 640px) { .facts:has(.wrong) + .meter .meterWord { display: none; } }
+/* Just too tall to count as small: a little less air, so nothing has to scroll. */
+@media (max-width: 640px) and (max-height: 760px) { .side { gap: 11px !important; } .fact { min-height: 42px; } }
 /* A small phone: a single fact and what follows it (the clock, or the tools) share a row, so the board keeps its size. */
 @media (max-width: 640px) and (max-height: 700px) {
   .side { display: grid !important; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; gap: 10px !important; }
