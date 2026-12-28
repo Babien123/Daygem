@@ -1,6 +1,6 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; flex: 1 1 auto; }
 
-.board { container-type: size; flex: 1 1 0; min-height: 300px; max-height: 640px; }
+.board { container-type: size; flex: 1 1 0; min-height: 300px; max-height: max(640px, 72dvh); }
 /* Light from the middle, as on the cover. */
 .board::before { background: repeating-conic-gradient(from 4deg at 50% 50%, rgba(var(--room-tint), 0.2) 0 5deg, transparent 5deg 16.36deg); mask-image: radial-gradient(70% 70% at 50% 50%, #000 20%, transparent); }
 .board[data-result="right"]::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(64% 60% at 50% 50%, #ffb63c, #ff7ab8 55%, transparent); opacity: 0.6; animation: glow 420ms var(--ease-out); }
@@ -53,5 +53,7 @@
   .plank { max-height: 210px; border-radius: 30px; }
   .plank .key { left: 22px; }
 }
+/* The biggest screens: the planks are wide there, so the words grow with them. */
+@media (min-width: 1800px) and (min-height: 900px) { .list { inset: 62px 46px 46px; gap: 40px; --f: min(calc((50cqw - 150px) / (var(--chars) * 0.585)), 15cqh, 104px); } .plank { max-height: 280px; border-radius: 38px; } }
 @media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .list { inset: 38px 13px 15px; gap: 12px; } .tier { top: 9px; } }
 @media (prefers-reduced-motion: reduce) { .plank, .check, .twinkle { animation: none !important; } .circle g { transition: none; } }

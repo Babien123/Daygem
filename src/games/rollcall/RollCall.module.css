@@ -151,6 +151,6 @@
   .who svg { width: 118px; height: 118px; }
   .who span { font-size: 24px; max-width: 200px; }
 }
-@media (min-width: 1800px) and (min-height: 900px) { .game { max-width: 1420px; } .list { --biggest-orb: 236px; --biggest-name: 31px; } .label { font-size: 33px; min-height: 78px; } .badge { max-width: 52px; max-height: 52px; } }
+@media (min-width: 1800px) and (min-height: 900px) { .list { --biggest-orb: 236px; --biggest-name: 31px; } .label { font-size: 33px; min-height: 78px; } .badge { max-width: 52px; max-height: 52px; } }
 :global(html[data-still]) :is(.gap::before, .dashes, .rays, .body, .caret) { animation: none; }
 @media (prefers-reduced-motion: reduce) { .label, .emblem, .who span, .member *, .member::before, .member::after, .typed > span, .note, .verdict { animation: none !important; } }

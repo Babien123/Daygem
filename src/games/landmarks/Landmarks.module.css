@@ -95,6 +95,10 @@
   .opt, .country { height: 52px; min-height: 52px; }
   .country { font-size: 21px; }
 }
-@media (min-width: 1800px) and (min-height: 900px) { .game { max-width: 1420px; } }
+/* The biggest screens: the buttons are wide there, so the letters grow with them. */
+@media (min-width: 1800px) and (min-height: 900px) {
+  .options { gap: 21px; } .opt, .country { height: 92px; font-size: 28px; } .opt { padding: 12px 26px; border-radius: 26px; }
+  .cities .opt, .cities .opt[data-long] { padding: 12px 26px; font-size: 28px; } .country { font-size: 36px; }
+}
 @media (prefers-reduced-motion: reduce) { .card, .sight, .cloud, .sun::after, .postmark, .label, .opt[data-state="idle"], .country, .album > span { animation: none !important; } .board .gone { display: none; } }
 :global(html[data-still]) :is(.cloud, .sun::after) { animation: none; }

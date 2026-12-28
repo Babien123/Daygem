@@ -1,5 +1,5 @@
 /* The cover: a line-up of four alike, and the one that does not belong caught in the light. */
-.game { flex: 1 1 auto; width: 100%; max-width: 1120px; margin: 0 auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.game { flex: 1 1 auto; width: 100%; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
 .found { color: #ffe27a; }
 
 /* ---- the four ---- */
@@ -78,6 +78,6 @@
   .reason > :first-child { position: absolute; left: 14px; }
   .after { min-height: 66px; }
 }
-@media (min-width: 1800px) and (min-height: 900px) { .game { max-width: 1420px; } .closed, .game .reason { height: 88px; min-height: 88px; } .game .reason { font-size: 24px; } }
+@media (min-width: 1800px) and (min-height: 900px) { .closed, .game .reason { height: 88px; min-height: 88px; } .game .reason { font-size: 24px; } }
 @media (prefers-reduced-motion: reduce) { .tile, .body, .pupils, .stamp, .reason[data-state="idle"] { animation: none !important; } }
 :global(html[data-still]) :is(.body, .pupils) { animation: none; }
