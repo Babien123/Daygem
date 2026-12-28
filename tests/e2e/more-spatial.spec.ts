@@ -110,12 +110,12 @@ test("Inlay: fill every silhouette, by drag and by tap", async ({ page, isMobile
         const minY = Math.min(...pc.home.map((c) => c[1]));
         const w = Math.max(...pc.home.map((c) => c[0])) - minX + 1;
         const h = Math.max(...pc.home.map((c) => c[1])) - minY + 1;
-        // Layout box of the drawing (the quarter-turn animation may still be rotating it).
+        // One square, from the layout width (the quarter-turn animation may still be rotating the drawing,
+        // and its box is taller than the drawing itself). The drawing sits in the middle of its button.
         const pb = (await piece.boundingBox())!;
-        const [cw, ch] = await piece.locator("svg").evaluate((el) => [el.clientWidth, el.clientHeight]);
-        const svg = { x: pb.x + pb.width / 2 - cw! / 2, y: pb.y + pb.height / 2 - ch! / 2, width: cw!, height: ch! };
+        const sq = (await piece.locator("svg").evaluate((el) => el.clientWidth)) / w;
         const tb = (await target.boundingBox())!;
-        await page.mouse.move(svg.x + ((anchor[0] - minX + 0.5) / w) * svg.width, svg.y + ((anchor[1] - minY + 0.5) / h) * svg.height);
+        await page.mouse.move(pb.x + pb.width / 2 + (anchor[0] - minX + 0.5 - w / 2) * sq, pb.y + pb.height / 2 + (anchor[1] - minY + 0.5 - h / 2) * sq);
         await page.mouse.down();
         await page.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2, { steps: 8 });
         if (i === 0) await shot(page, "inlay-drag", isMobile);

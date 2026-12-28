@@ -95,7 +95,7 @@
 .tipGlow { animation-name: tipGlow; }
 .tipGap { fill: none; stroke: #ffcb3a; stroke-width: 4; animation-name: tipGap; }
 @keyframes tipPut { 0%, 30% { transform: translateY(-34px) scale(1.4); opacity: 0; } 38%, 94% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
-@keyframes tipOut { 0%, 46% { transform: none; opacity: 1; } 62%, 94% { transform: translateY(-46px) rotate(160deg) scale(0.5); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes tipOut { 0%, 46% { transform: none; } 62%, 94% { transform: translateY(-46px) rotate(160deg) scale(0); } 100% { transform: none; } }
 @keyframes tipGlow { 0%, 38% { opacity: 1; } 44%, 94% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes tipGap { 0%, 100% { transform: none; opacity: 1; } 15% { transform: scale(0.8); } 30% { transform: none; opacity: 1; } 36%, 95% { opacity: 0; } }
 :global(html[data-still]) :is(.halo, .gap, .pt[data-snare] .ghost, .tip *) { animation: none; }
