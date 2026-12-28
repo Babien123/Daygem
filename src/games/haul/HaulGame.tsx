@@ -335,7 +335,7 @@ function Warehouse({ l, round, rounds, total, wins, result, last, onDone, onNext
               </span>
             </span>
           </div>
-          <SpeedClock ms={parMs(l)} elapsed={elapsed} stoppedAt={result?.ms} />
+          <SpeedClock ms={parMs(l)} elapsed={elapsed} stoppedAt={result?.ms} lost={result && !result.solved} />
           {!done ? (
             <>
               <Tools>

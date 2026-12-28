@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type HueId, paint } from "@/components/play/palette";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
-import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, useSteady } from "@/games/kit/logic-kit";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, useSteady, useTight } from "@/games/kit/logic-kit";
 import { namedParts } from "@/games/kit/logic-parts";
 import { usePerfectPuzzleRun } from "@/games/kit/logic-run";
 import { formatTime, type PuzzleScore } from "@/games/kit/logic-score";
@@ -50,6 +50,8 @@ function Hearing({ c, round, rounds, total, wins, result, last, onDone, onNext }
   const side = useSteady(done);
   const elapsed = useElapsed();
   const canGiveUp = useAfter(120_000);
+  // Five people with a lot to say can be taller than a phone: the hint goes first, then the faces and the letters shrink a little.
+  const tight = useTight(5, canGiveUp);
   const wrongRef = useRef(0);
   const doneRef = useRef(false);
   const ready = verdict.every((v) => v !== null);
@@ -94,7 +96,7 @@ function Hearing({ c, round, rounds, total, wins, result, last, onDone, onNext }
   const marked = verdict.filter((v) => v !== null).length;
 
   return (
-    <div className={s.game} data-testid="liars" data-phase={done ? "done" : "play"} data-honest={c.honest.map((h) => (h ? 1 : 0)).join("")}>
+    <div className={s.game} data-testid="liars" data-tight={tight || undefined} data-phase={done ? "done" : "play"} data-honest={c.honest.map((h) => (h ? 1 : 0)).join("")}>
       <GameHud
         round={round}
         rounds={rounds}
@@ -117,15 +119,21 @@ function Hearing({ c, round, rounds, total, wins, result, last, onDone, onNext }
                   </span>
                   <div className={s.bubble}>
                     <q className={s.quote} aria-label={`${name(i)} says: ${statementText(c, st)}`}>
-                      {partsOf(st).map((p, j) =>
-                        typeof p === "string" ? (
-                          <span key={j}>{p}</span>
-                        ) : (
-                          <span key={j} className={s.chip} style={hue(p.who)}>
-                            {name(p.who)}
-                          </span>
-                        ),
-                      )}
+                      {partsOf(st).map((p, j, all) => {
+                        const after = all[j + 1];
+                        // The comma or full stop after a name stays with it, or it could open the next line.
+                        const mark = typeof after === "string" && /^[,.]/.test(after) ? after[0] : "";
+                        if (typeof p !== "string")
+                          return (
+                            <span key={j} className={s.glued}>
+                              <span className={s.chip} style={hue(p.who)}>
+                                {name(p.who)}
+                              </span>
+                              {mark}
+                            </span>
+                          );
+                        return <span key={j}>{j > 0 && /^[,.]/.test(p) ? p.slice(1) : p}</span>;
+                      })}
                     </q>
                     <div className={s.choice} role="group" aria-label={`Verdict for ${name(i)}`}>
                       <button type="button" className={s.pick} data-kind="honest" aria-pressed={v === true} disabled={done} onClick={() => set(i, true)} data-testid={`liars-honest-${i}`}>
@@ -172,7 +180,7 @@ function Hearing({ c, round, rounds, total, wins, result, last, onDone, onNext }
               </span>
             )}
           </div>
-          <SpeedClock ms={parMs(c)} elapsed={elapsed} stoppedAt={result?.ms} />
+          <SpeedClock ms={parMs(c)} elapsed={elapsed} stoppedAt={result?.ms} lost={result && !result.solved} />
           {!done ? (
             <>
               <button type="button" className={k.next} onClick={submit} disabled={!ready} data-testid="liars-check">

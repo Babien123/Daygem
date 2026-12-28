@@ -96,7 +96,8 @@ export function Burst({ k, big = false, color = "#ffc845" }: { k: number; big?: 
 export type PadKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "-" | "back" | "ok";
 
 /**
- * Phone keypad. Digits 1-9, then [back or minus] 0 [ok]. With `minus`, a fifth row holds back and minus.
+ * Phone keypad. Digits 1-9, then back, 0 and ok. With `minus` it is laid out as the pad beside a keyboard: back, minus and a
+ * tall ok in a column of their own, so it is no taller.
  * Also listens to the physical keyboard while enabled. `rest` is a short pause between two questions: no presses,
  * but the pad looks the same, so it doesn't blink after every answer.
  */
@@ -118,7 +119,7 @@ export function NumberPad({ onKey, disabled: out, rest = false, minus = false, o
     window.addEventListener("keydown", onDown);
     return () => window.removeEventListener("keydown", onDown);
   }, [disabled, minus]);
-  const keys: PadKey[] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", minus ? "-" : "back", "0", "ok"];
+  const keys: PadKey[] = minus ? ["1", "2", "3", "back", "4", "5", "6", "-", "7", "8", "9", "ok", "0"] : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "back", "0", "ok"];
   const label = (k: PadKey) => (k === "back" ? "⌫" : k === "ok" ? okLabel : k === "-" ? "±" : k);
   const press = (k: PadKey) => {
     if (disabled) return;
@@ -148,23 +149,6 @@ export function NumberPad({ onKey, disabled: out, rest = false, minus = false, o
           {label(k)}
         </button>
       ))}
-      {minus && (
-        <button
-          type="button"
-          className={`${s.key} ${s.wide}`}
-          data-k="back"
-          disabled={disabled}
-          onPointerDown={(e) => {
-            if (e.pointerType === "mouse" && e.button !== 0) return;
-            e.preventDefault();
-            press("back");
-          }}
-          onClick={(e) => e.detail === 0 && press("back")}
-          aria-label="Delete"
-        >
-          ⌫
-        </button>
-      )}
     </div>
   );
 }
