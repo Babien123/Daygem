@@ -32,7 +32,7 @@ export function ScaleDefs() {
         <linearGradient id="cw-post" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#c47a12" /><stop offset=".34" stopColor="#ffca54" /><stop offset=".62" stopColor="#fbb42c" /><stop offset="1" stopColor="#b5650a" /></linearGradient>
         <linearGradient id="cw-bowl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffca54" /><stop offset=".42" stopColor="#ffbd33" /><stop offset="1" stopColor="#c2700c" /></linearGradient>
         <radialGradient id="cw-inside" cx=".5" cy=".9" r=".8"><stop offset="0" stopColor="#e79a22" /><stop offset="1" stopColor="#a3590a" /></radialGradient>
-        <radialGradient id="cw-knob" cx=".36" cy=".3" r=".8"><stop offset="0" stopColor="#ffcb5a" /><stop offset=".5" stopColor="#ffbf38" /><stop offset="1" stopColor="#b5650a" /></radialGradient>
+        <radialGradient id="cw-knob" cx=".36" cy=".3" r=".8"><stop offset="0" stopColor="#ffc956" /><stop offset=".5" stopColor="#ffbf38" /><stop offset="1" stopColor="#b5650a" /></radialGradient>
         <radialGradient id="cw-ball" cx=".36" cy=".28" r=".82"><stop offset="0" stopColor="#8fdcff" /><stop offset=".3" stopColor="#7fd2ff" /><stop offset=".66" stopColor="#3fb0ff" /><stop offset="1" stopColor="#1b6fe0" /></radialGradient>
         <linearGradient id="cw-box" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffb79c" /><stop offset=".45" stopColor="#ff6b4a" /><stop offset="1" stopColor="#dc2f36" /></linearGradient>
         <linearGradient id="cw-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b8ec5a" /><stop offset="1" stopColor="#7ed321" /></linearGradient>

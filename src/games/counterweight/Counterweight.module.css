@@ -81,7 +81,7 @@
   /* Two scales side by side, just as big and on the same line. */
   .duo[data-count="1"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .duo[data-count="1"] > .clues { height: calc(min(100%, 640px) - 162px); min-height: 0; margin-bottom: 162px; }
-  .duo > .main { height: 100%; max-height: 640px; gap: 16px; }
+  .duo > .main { height: 100%; max-height: max(640px, 78vh); gap: 16px; }
   .duo > .clues, .clues[data-count="2"], .clues[data-count="3"] { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .clues[data-count="3"] > :last-child { width: 100%; }
   .clue { border-radius: 24px; }
@@ -125,6 +125,7 @@
   .wanted { animation: call 1.8s ease-in-out infinite; }
   @keyframes call { 50% { transform: translateY(-9%) scale(1.09); } }
 }
+:global(html[data-still]) .wanted { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .beam, .pan { transition: none; }
   .scale[data-swing] :is(.beam, .pan), .drop, .clue, .fact, .verdict, .tag { animation: none; }

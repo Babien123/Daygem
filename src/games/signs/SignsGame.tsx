@@ -1,16 +1,22 @@
 "use client";
 
+import type { HueId } from "@/components/play/palette";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
-import { Burst, SprintClock, useSprint } from "@/games/kit/numbersKit";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { ComboMeter } from "@/games/kit/Juice";
+import { Burst, SprintClock, SprintEnd, useSprint } from "@/games/kit/numbersKit";
+import { Orb } from "@/games/kit/Orb";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Attempt, createPuzzles, evaluate, type Op, OPS, scoreSolve, TIME_BY } from "./logic";
 import s from "./Signs.module.css";
 
 type Phase = "play" | "wrong" | "right" | "skipped";
+const NAMES: Record<Op, string> = { "+": "Plus", "−": "Minus", "×": "Times", "÷": "Divide" };
+const HUE: Record<Op, HueId> = { "+": "gold", "−": "teal", "×": "pink", "÷": "violet" };
 const KEYS: Record<string, Op> = { "+": "+", "-": "−", "*": "×", x: "×", X: "×", "/": "÷" };
 
 const fmt = (v: number | null) => (v === null ? "nothing" : Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/0+$/, ""));
@@ -153,14 +159,11 @@ export function SignsGame({ seed, difficulty = "normal", onFinish }: GameViewPro
           ) : phase === "right" && last ? (
             <PointsLine points={last.points} parts={last.how === "first" ? [`${70 + 15 * p.ops.length}`, `${last.speed} speed`] : ["half, second try"]} multiplier={last.multiplier} />
           ) : phase === "wrong" ? (
-            <span className={s.bad}>That makes {fmt(made)}</span>
+            <Miss silent>That makes {fmt(made)}</Miss>
           ) : phase === "skipped" ? (
-            <span className={s.bad}>
-              <MissSound />
-              Skipped
-            </span>
+            <Miss>Skipped</Miss>
           ) : streak >= 2 ? (
-            `${streak} first-try in a row`
+            <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
           ) : (
             "Fill in the signs"
           )
@@ -168,79 +171,88 @@ export function SignsGame({ seed, difficulty = "normal", onFinish }: GameViewPro
         score={sumPoints(done)}
       />
       <SprintClock left={sprint.left} total={TOTAL} />
-      <div className={s.stage} data-testid="signs-stage" data-phase={phase} data-answer={p.ops.join("")} data-shake={phase === "wrong" ? tries % 2 ? "a" : "b" : undefined}>
-        <Burst k={burst} big={p.ops.length >= 3} />
-        {!over ? (
-          <>
-            <div className={s.target} key={`t${index}`}>
-              <span className={s.make}>Make</span>
-              <span className={`${s.goal} num`}>{p.target}</span>
-            </div>
-            <div className={s.expr} data-len={p.nums.length} key={`e${index}`}>
-              {p.nums.map((n, i) => (
-                <Fragment key={i}>
-                  <span className={`${s.n} num`}>{n}</span>
-                  {i < p.ops.length && (
-                    <button
-                      type="button"
-                      className={s.slot}
-                      data-active={(phase === "play" && active === i) || undefined}
-                      data-filled={slots[i] !== null || undefined}
-                      data-state={phase === "right" ? "right" : phase === "wrong" ? "wrong" : phase === "skipped" ? "shown" : undefined}
-                      onClick={() => phase === "play" && setActive(i)}
-                      aria-label={`Sign ${i + 1}${slots[i] ? `: ${slots[i]}` : ""}`}
-                    >
-                      <span key={slots[i] ?? "q"}>{slots[i] ?? "?"}</span>
-                    </button>
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.stage}`} data-testid="signs-stage" data-phase={phase} data-answer={p.ops.join("")} data-shake={phase === "wrong" ? (tries % 2 ? "a" : "b") : undefined}>
+          {!over ? (
+            <>
+              <div className={s.rack} style={{ ["--n" as string]: p.nums.length }} key={`e${index}`}>
+                {p.nums.map((n, i) => (
+                  <Fragment key={i}>
+                    <span className={`${k.tile} ${s.n} num`} data-two={n > 9 || undefined} style={{ ["--i" as string]: i }}>
+                      {n}
+                    </span>
+                    {i < p.ops.length && (
+                      <button
+                        type="button"
+                        className={s.slot}
+                        style={{ ["--i" as string]: i }}
+                        data-active={(phase === "play" && active === i) || undefined}
+                        data-filled={slots[i] !== null || undefined}
+                        data-state={phase === "right" ? "right" : phase === "wrong" ? "wrong" : phase === "skipped" ? "shown" : undefined}
+                        onClick={() => phase === "play" && setActive(i)}
+                        aria-label={`Sign ${i + 1}${slots[i] ? `: ${slots[i]}` : ""}`}
+                      >
+                        {slots[i] ? (
+                          <span key={slots[i]} className={s.ball}>
+                            <Orb hue={phase === "wrong" ? "ruby" : phase === "right" ? "green" : HUE[slots[i]!]} label={slots[i]!} />
+                          </span>
+                        ) : (
+                          <span className={s.q}>?</span>
+                        )}
+                      </button>
+                    )}
+                  </Fragment>
+                ))}
+              </div>
+              <div className={s.goal} key={`t${index}`} data-right={phase === "right" || undefined}>
+                <span className={s.pill}>
+                  <i>=</i>
+                  <b className="num">{p.target}</b>
+                  {phase === "right" && <span className={s.tick}>✓</span>}
+                  {phase === "wrong" && (
+                    <span key={tries} className={s.made}>
+                      not {fmt(made)}
+                    </span>
                   )}
-                </Fragment>
-              ))}
-            </div>
-            <div className={s.caption}>
-              {phase === "wrong" ? (
-                <span className={s.madeBad}>= {fmt(made)}, not {p.target}</span>
-              ) : phase === "right" ? (
-                <span className={s.madeOk}>= {p.target} ✓</span>
-              ) : phase === "skipped" ? (
-                <span className={s.dim}>This was the only way</span>
-              ) : (
-                <span className={s.dim}>× and ÷ before + and −</span>
-              )}
-            </div>
-          </>
-        ) : (
-          <span className={s.final}>
-            {solved} solved · {done.filter((d) => d.how === "first").length} first try
-          </span>
-        )}
-      </div>
-      <div className={s.ops}>
-        {OPS.map((op) => (
-          <button
-            key={op}
-            type="button"
-            className={s.op}
-            data-op={op}
-            onPointerDown={(e) => {
-              if (e.pointerType === "mouse" && e.button !== 0) return;
-              e.preventDefault();
-              put(op);
-            }}
-            onClick={(e) => e.detail === 0 && put(op)}
-            disabled={over || phase !== "play"}
-            aria-label={{ "+": "Plus", "−": "Minus", "×": "Times", "÷": "Divide" }[op]}
-          >
-            {op}
-          </button>
-        ))}
-      </div>
-      <div className={s.footer}>
-        <button type="button" className={s.skip} onClick={skip} disabled={over || phase !== "play"}>
-          Skip
-        </button>
-        <p className={s.hint}>
-          Tap a gap to change it. <span className={s.keys}>Keys + − * / and Backspace.</span>
-        </p>
+                </span>
+                <Burst k={burst} big={p.ops.length >= 3} color="#ffc845" />
+              </div>
+              <p className={s.caption}>{phase === "skipped" ? "This was the only way" : "× and ÷ go before + and −"}</p>
+            </>
+          ) : (
+            <SprintEnd facts={[[solved, "solved"], [done.filter((d) => d.how === "first").length, "first try", "good"]]} />
+          )}
+        </div>
+        <div className={s.side}>
+          <div className={s.ops}>
+            {OPS.map((op) => (
+              <button
+                key={op}
+                type="button"
+                className={s.op}
+                data-op={op}
+                onPointerDown={(e) => {
+                  if (e.pointerType === "mouse" && e.button !== 0) return;
+                  e.preventDefault();
+                  put(op);
+                }}
+                onClick={(e) => e.detail === 0 && put(op)}
+                disabled={over || phase !== "play"}
+                aria-label={NAMES[op]}
+              >
+                <Orb hue={over ? "blue" : HUE[op]} label={op} />
+              </button>
+            ))}
+          </div>
+          <div className={s.foot}>
+            <button type="button" className={k.quiet} onClick={skip} disabled={over || phase !== "play"}>
+              Skip
+            </button>
+            <p className={k.hint}>
+              Tap a gap to change it.<span className={k.keys}> Keys + − * / and Backspace.</span>
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );
