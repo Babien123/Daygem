@@ -8,8 +8,7 @@ import type { DifficultyId, RoundOutcome } from "@/platform/types";
  */
 
 export const TILES = 9;
-/** Neighbours never share a hue family, so tiles are easy to tell apart. */
-/** Nine jewel colours (violet, amber, cyan / ruby, emerald, sapphire / citrine, pink, pearl). */
+/** Nine jewel colours (violet, amber, cyan / ruby, emerald, sapphire / citrine, pink, pearl). Neighbours never share a hue family, so tiles are easy to tell apart. */
 export const ECHO_COLORS = ["#8b5cf6", "#f59e0b", "#22d3ee", "#f43f5e", "#34d399", "#3b82f6", "#facc15", "#ec4899", "#dbe4ff"];
 /** Long enough that nobody runs out. */
 export const SEQUENCE_LENGTH = 60;

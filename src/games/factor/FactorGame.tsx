@@ -2,12 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
-import { Burst, SprintClock, useSprint } from "@/games/kit/numbersKit";
+import { ComboMeter } from "@/games/kit/Juice";
+import { Burst, SprintClock, SprintEnd, useSprint } from "@/games/kit/numbersKit";
+import { Orb } from "@/games/kit/Orb";
 import { PointsLine } from "@/games/kit/PointsLine";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Crack, createTargets, PENALTY_MS, PRIMES_BY, scoreCrack, TIME_BY } from "./logic";
+import { IceBlock, Shards } from "./Ice";
 import s from "./Factor.module.css";
 
 const NEXT_MS = 520;
@@ -24,7 +28,8 @@ export function FactorGame({ seed, difficulty = "normal", onFinish }: GameViewPr
   const [over, setOver] = useState(false);
   const [wrong, setWrong] = useState<{ p: number; n: number } | null>(null);
   const [flash, setFlash] = useState<{ key: number; text: string; good: boolean } | null>(null);
-  const [burst, setBurst] = useState(0);
+  /** The last block to burst, and the number that was on it. */
+  const [burst, setBurst] = useState({ n: 0, value: 0, big: false });
   const cracksRef = useRef<Crack[]>([]);
   const shownAt = useRef(0);
   const gameStart = useRef(0);
@@ -81,7 +86,7 @@ export function FactorGame({ seed, difficulty = "normal", onFinish }: GameViewPr
         cracksRef.current = [...cracksRef.current, c];
         setCracks(cracksRef.current);
         setSolved(true);
-        setBurst((b) => b + 1);
+        setBurst((b) => ({ n: b.n + 1, value: left, big: t.factors.length >= 4 }));
         if (index + 1 >= targets.length) setOver(true);
       } else sfx.hit(nextFound.length);
     },
@@ -90,8 +95,8 @@ export function FactorGame({ seed, difficulty = "normal", onFinish }: GameViewPr
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const k = Number(e.key);
-      if (k >= 1 && k <= primes.length) tap(primes[k - 1]!);
+      const n = Number(e.key);
+      if (n >= 1 && n <= primes.length) tap(primes[n - 1]!);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -111,73 +116,83 @@ export function FactorGame({ seed, difficulty = "normal", onFinish }: GameViewPr
           ) : solved && last ? (
             <PointsLine points={last.points} parts={[`${last.factors * 30 + 10} for ${last.factors} primes`, ...(last.speed ? [`${last.speed} speed`] : [])]} multiplier={last.multiplier} />
           ) : streak >= 2 ? (
-            `${streak} clean in a row`
+            <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
           ) : (
             "Split it into primes"
           )
         }
         score={sumPoints(cracks)}
-        timer={null}
       />
       <SprintClock left={sprint.left} total={TOTAL} flash={flash} />
-      <div className={s.stage} data-testid="factor-stage" data-n={t.n} data-left={left} data-factors={t.factors.join(",")} data-solved={solved || undefined}>
-        <Burst k={burst} big={t.factors.length >= 4} />
-        {!over ? (
-          <>
-            <div className={s.trail} key={`t${index}`}>
-              <span className={s.orig}>{t.n}</span>
-              <span className={s.eq}>=</span>
-              {found.flatMap((p, k) => [
-                ...(k > 0 ? [<span key={`x${k}`} className={s.times}>×</span>] : []),
-                <b key={k} className={s.chip}>
-                  {p}
-                </b>,
-              ])}
-              {!solved && found.length > 0 && <span className={s.times}>×</span>}
-              {solved && <span className={s.tick}>✓</span>}
-            </div>
-            <div className={s.bigWrap} data-shake={wrong ? (wrong.n % 2 ? "a" : "b") : undefined}>
-              {!solved ? (
-                <span key={`${index}-${found.length}`} className={`${s.big} num`} data-split={found.length > 0 || undefined}>
-                  {left}
-                </span>
-              ) : (
-                <span key={`done${index}`} className={`${s.big} ${s.done} num`}>
-                  {t.n}
-                </span>
-              )}
-            </div>
-          </>
-        ) : (
-          <span className={s.final}>
-            {cracks.length} cracked · {cracks.filter((c) => c.clean).length} clean
-          </span>
-        )}
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.stage}`} data-testid="factor-stage" data-n={t.n} data-left={left} data-factors={t.factors.join(",")} data-solved={solved || undefined}>
+          {!over ? (
+            <>
+              <div className={s.trail} key={`t${index}`} data-many={found.length > 4 || undefined}>
+                <b className="num">{t.n}</b>
+                <span className={s.sign}>=</span>
+                {found.flatMap((p, i) => [
+                  ...(i > 0 ? [<span key={`x${i}`} className={s.sign}>×</span>] : []),
+                  <span key={i} className={s.ball}>
+                    <Orb hue="gold" label={p} />
+                  </span>,
+                ])}
+                {!solved && <span className={s.gap}>{found.length > 0 && <span className={s.sign}>×</span>}?</span>}
+              </div>
+              <div className={s.block} data-shake={wrong ? (wrong.n % 2 ? "a" : "b") : undefined}>
+                {!solved ? (
+                  <span key={index} className={s.drop}>
+                    <span key={found.length} className={s.jolt} data-hit={found.length > 0 || undefined}>
+                      <IceBlock value={left} cracks={Math.min(7, found.length * 2)} />
+                    </span>
+                  </span>
+                ) : (
+                  <span key={`done${index}`} className={`${s.done} num`}>
+                    {t.n}
+                  </span>
+                )}
+                {burst.n > 0 && (
+                  <span key={`b${burst.n}`} className={s.debris}>
+                    <Shards value={burst.value} />
+                  </span>
+                )}
+                <Burst k={burst.n} big={burst.big} color="#ffc845" />
+              </div>
+            </>
+          ) : (
+            <SprintEnd facts={[[cracks.length, "cracked"], [cracks.filter((c) => c.clean).length, "clean", "good"]]} />
+          )}
+        </div>
+        <div className={s.side}>
+          <div className={s.primes} data-count={primes.length}>
+            {primes.map((p, i) => (
+              <button
+                key={p}
+                type="button"
+                className={s.prime}
+                data-wrong={wrong?.p === p || undefined}
+                onPointerDown={(e) => {
+                  if (e.pointerType === "mouse" && e.button !== 0) return;
+                  e.preventDefault();
+                  tap(p);
+                }}
+                onClick={(e) => e.detail === 0 && tap(p)}
+                disabled={over}
+                aria-label={`Prime ${p}`}
+              >
+                <Orb hue={over ? "indigo" : "gold"} label={p} />
+                {wrong?.p === p && (
+                  <span key={wrong.n} className={s.no}>
+                    <Orb hue="ruby" label={p} />
+                  </span>
+                )}
+                <span className={`${k.keycap} ${s.key}`}>{i + 1}</span>
+              </button>
+            ))}
+          </div>
+          <p className={`${k.hint} ${s.hint}`}>A prime that doesn&apos;t divide costs {PENALTY_MS / 1000} seconds. Clean cracks build the combo.</p>
+        </div>
       </div>
-      <div className={s.primes} data-count={primes.length}>
-        {primes.map((p, k) => (
-          <button
-            key={p}
-            type="button"
-            className={s.prime}
-            data-wrong={wrong?.p === p || undefined}
-            onPointerDown={(e) => {
-              if (e.pointerType === "mouse" && e.button !== 0) return;
-              e.preventDefault();
-              tap(p);
-            }}
-            onClick={(e) => e.detail === 0 && tap(p)}
-            disabled={over}
-            aria-label={`Prime ${p}`}
-          >
-            <span key={wrong?.p === p ? wrong.n : 0} className={s.face}>
-              {p}
-            </span>
-            <span className={s.key}>{k + 1}</span>
-          </button>
-        ))}
-      </div>
-      <p className={s.hint}>A prime that doesn&apos;t divide costs {PENALTY_MS / 1000} seconds. Clean cracks build the combo.</p>
     </div>
   );
 }

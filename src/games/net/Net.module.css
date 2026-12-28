@@ -1,60 +1,57 @@
-.game { --tint: #6cc2c9; width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
-.bad { color: var(--danger); font-weight: 600; }
-.play { display: flex; flex-direction: column; gap: var(--space-3); }
-.stage {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: var(--space-3) var(--space-4) var(--space-2);
-  border-radius: var(--radius-xl); border: 1px solid var(--line-1); transition: border-color 260ms, box-shadow 400ms;
-  background: radial-gradient(60% 70% at 50% 45%, rgba(108, 194, 201, 0.12), transparent 70%), var(--surface-inset);
-}
-.stage[data-result="right"] { border-color: rgba(79, 191, 139, 0.6); box-shadow: 0 0 40px -12px rgba(79, 191, 139, 0.55); }
-.stage[data-result="wrong"] { border-color: rgba(229, 103, 95, 0.5); }
-.cubeWrap { animation: land 560ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
-@keyframes land { from { transform: translateY(-18px) rotate(-6deg) scale(0.85); opacity: 0; } }
-.stage[data-result="right"] .cubeWrap { animation: hop 620ms cubic-bezier(0.34, 1.6, 0.64, 1); }
-@keyframes hop { 40% { transform: translateY(-12px) scale(1.06); } }
-.stage[data-result="wrong"] .cubeWrap { animation: shake 360ms var(--ease-out); }
-@keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-2px); } }
-.cube { display: block; width: clamp(104px, 17dvh, 170px); height: auto; overflow: visible; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.4)); }
-.caption { font-size: var(--text-xs); color: var(--text-3); }
+.game { width: 100%; display: flex; flex-direction: column; gap: 14px; }
 
-.options { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
-.opt {
-  position: relative; display: grid; place-items: center; padding: 6px; border-radius: var(--radius-lg); border: 1px solid var(--line-2);
-  background: var(--surface-1); cursor: pointer; animation: rise 340ms var(--ease-out) both; touch-action: manipulation;
-  transition: transform 140ms var(--ease-out), border-color 160ms, background 160ms, opacity 200ms;
+.stage { min-height: 180px; container-type: size; --s: min(35cqh, 27cqw); }
+.stage[data-result="right"] { box-shadow: inset 0 0 0 3px var(--good-a), inset 0 0 70px -10px var(--good-a), 0 6px 0 var(--good-lo), 0 0 44px -6px var(--good-a); }
+.stage[data-result="wrong"] { box-shadow: inset 0 0 0 3px var(--bad-a), inset 0 0 70px -14px var(--bad-a), 0 6px 0 var(--bad-lo), 0 0 44px -10px var(--bad-a); }
+.size { position: absolute; width: var(--s); height: 0; }
+.caption {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 7px 14px 8px; border-radius: 12px; white-space: nowrap; font-size: 14px; font-weight: 650;
+  background: var(--panel); box-shadow: inset 0 1px 0 rgba(var(--room-tint), 0.8), 0 3px 0 var(--room-lo);
 }
-@keyframes rise { from { transform: translateY(10px); opacity: 0; } }
-.opt:hover:not(:disabled) { border-color: var(--cat-spatial); background: #15181b; }
-.opt:active:not(:disabled) { transform: scale(0.97); }
-.opt:disabled { cursor: default; }
-.opt:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
-.net { display: block; width: 100%; max-width: 200px; aspect-ratio: 1; max-height: 19dvh; }
-.key { position: absolute; left: 10px; top: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
-.opt[data-state="answer"] { border-color: var(--success); background: #12241c; animation: glow 800ms var(--ease-out) 2; }
-@keyframes glow { 50% { box-shadow: 0 0 0 4px rgba(79, 191, 139, 0.35), 0 0 24px rgba(79, 191, 139, 0.4); } }
-.opt[data-state="picked"] { border-color: var(--danger); background: #2a1615; animation: shake 340ms var(--ease-out); }
-.opt[data-state="dim"] { opacity: 0.35; }
-.opt :global(.lit) { animation: ring 900ms ease-in-out 2; }
-@keyframes ring { 50% { stroke: #4fbf8b; } }
 
-.footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 46px; flex-wrap: wrap; }
-.hint { color: var(--text-3); font-size: var(--text-sm); flex: 1 1 220px; }
-.next { height: 44px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-md); background: var(--text-1); color: var(--text-inverse); font-weight: 600; cursor: pointer; margin-left: auto; }
-@media (hover: none) { .key { display: none; } }
+/* ---------- the cube: six squares hinged on each other ---------- */
+.cubeWrap { position: absolute; inset: 0 0 44px; animation: land 620ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
+@keyframes land { from { transform: translateY(-70px) rotate(-14deg) scale(0.7); opacity: 0; } 8% { opacity: 1; } }
+.cube { position: absolute; left: 50%; top: 50%; }
+.camera { position: absolute; transform-style: preserve-3d; transition: transform 900ms cubic-bezier(0.5, 0, 0.2, 1); }
+.square { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); transform-style: preserve-3d; }
+.camera > .square { left: calc(var(--s) / -2); top: calc(var(--s) / -2); }
+.square[data-hinged] { transform: var(--fold); transition: transform 640ms cubic-bezier(0.45, 0, 0.2, 1) calc(120ms + var(--depth) * 130ms); }
+.cube[data-open] .square[data-hinged] { transform: rotateX(0deg) rotateY(0deg); }
+.print { position: absolute; inset: -0.4px; width: calc(100% + 0.8px); height: calc(100% + 0.8px); overflow: visible; backface-visibility: hidden; }
+.inside { position: absolute; inset: 1%; border-radius: 10%; background: #e88aa0; transform: translateZ(-1px) rotateY(180deg); backface-visibility: hidden; visibility: hidden; }
+/* Only while it opens: shut, nobody sees them, and browsers draw planes this close through each other. */
+.cube[data-open] .inside { visibility: visible; transition: visibility 0s 160ms; }
+/* Light from the upper left: the front left side is a little darker than the top, the front right one more so. */
+.shade { fill: #7a0a3c; opacity: 0; transition: opacity 500ms 200ms; }
+.shade[data-side="0,1,0"] { opacity: 0.13; }
+.shade[data-side="1,0,0"] { opacity: 0.32; }
+.cube[data-open] .shade { opacity: 0; }
+.shadow { position: absolute; left: calc(var(--s) * -0.95); top: calc(var(--s) * 0.42); width: calc(var(--s) * 1.9); height: calc(var(--s) * 0.75); border-radius: 50%; background: radial-gradient(closest-side, var(--room-lo), transparent); opacity: 0.85; transition: opacity 300ms; }
+.cube[data-open] .shadow { opacity: 0; }
+.ring { fill: none; stroke: #c3154a; stroke-width: 0.075; animation: ringIn 420ms cubic-bezier(0.34, 1.6, 0.6, 1) 900ms both; }
+.opt .ring { animation-delay: 0ms; }
+@keyframes ringIn { from { opacity: 0; transform: scale(0.6); } 12% { opacity: 1; } }
 
-@media (min-width: 900px) and (min-height: 640px) {
-  .game { max-width: 960px; }
-  .play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--space-4); }
-  .cube { width: min(100%, 320px, 42dvh); }
-  .net { max-height: 30dvh; }
-  .options { gap: var(--space-3); }
+/* ---------- the nets ---------- */
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 12px; }
+.opt { justify-content: center; min-height: 0; padding: 11px 10px 12px; animation: rise 380ms cubic-bezier(0.34, 1.5, 0.64, 1) calc(120ms + var(--n) * 60ms) backwards; }
+@keyframes rise { from { transform: translateY(16px) scale(0.92); opacity: 0; } 12% { opacity: 1; } }
+.net { display: block; width: 100%; height: clamp(84px, 13.6dvh, 128px); overflow: visible; }
+.under { fill: var(--room-lo); fill-opacity: 0.5; }
+.key { position: absolute; left: 11px; top: 11px; }
+.foot { min-height: 54px; display: grid; align-items: center; text-align: center; }
+
+@media (min-width: 900px) {
+  .options { gap: 18px 16px; }
+  .opt { padding: 18px 14px 20px; }
+  .net { height: clamp(104px, 21dvh, 190px); }
+  .foot { margin-top: 4px; }
+  .foot p { font-size: 16px; }
+  .caption { bottom: 22px; font-size: 17px; padding: 9px 18px 10px; }
+  .cubeWrap { inset: 0 0 56px; }
 }
-@media (prefers-reduced-motion: reduce) { .cubeWrap, .opt, .opt :global(.lit) { animation: none !important; } }
-
-/* Short phones: the cube and all four nets on one screen. */
-@media (max-width: 640px) and (max-height: 760px) {
-  .game, .play { gap: 8px; }
-  .stage { padding: 6px var(--space-4) 4px; }
-  .cube { width: 13dvh; }
-  .net { max-height: 14.5dvh; }
-}
+@media (max-width: 640px) and (max-height: 779px) { .options { gap: 10px; } .opt { padding: 9px 8px 10px; } .foot { min-height: 48px; } .foot p { font-size: 13px; } .caption { bottom: 9px; } .cubeWrap { inset: 0 0 38px; } .stage { --s: min(36cqh, 27cqw); } }
+/* Without the caption the cube has the board to itself. */
+@media (max-width: 640px) and (max-height: 700px) { .caption { display: none; } .cubeWrap { inset: 0; } .stage { --s: min(45cqh, 27cqw); } }
+@media (prefers-reduced-motion: reduce) { .cubeWrap, .opt, .ring { animation: none; } .camera, .square[data-hinged], .shade { transition: none; } }

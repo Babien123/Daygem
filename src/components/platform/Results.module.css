@@ -60,7 +60,11 @@
 a.line:hover { background: var(--glass-2); }
 .up { display: inline-flex; align-items: center; gap: 3px; color: #7fe0b0 !important; }
 .up span:first-child { font-size: 10px; }
-.streakNote svg { color: #ffa45c; flex: none; }
+.longest { font-style: normal; }
+.lines:has(> :nth-child(2)) .longest { display: none; }
+.streakNote b { display: inline-block; }
+.streakNote b[data-grown] { animation: grown 520ms cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes grown { from { transform: translateY(70%) scale(0.7); opacity: 0; } }
 
 /* ---------- The shard card ---------- */
 .shard {
@@ -160,6 +164,25 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
   .shard[data-big] .shardArt { width: min(100%, 280px); height: auto; aspect-ratio: 1; }
   .shardText { align-items: center; text-align: center; }
   .shardTitle { font-size: 19px; }
+}
+
+/* ---------- Computers: the whole window. The cover, your place and the board, then what comes next. ---------- */
+@media (min-width: 1200px) {
+  :global(.page):has(> .results) { max-width: none; padding: 20px var(--wide-gutter) var(--space-16); }
+  .results { max-width: 2400px; }
+  /* The last row takes the board's extra height, so the buttons stay together at the top. */
+  .grid { grid-template-columns: min(23vw, 42dvh, 480px) minmax(0, 1fr) clamp(330px, 25vw, 480px); grid-template-rows: auto auto auto 1fr; gap: 16px clamp(24px, 2.6vw, 64px); }
+  .side { display: contents; }
+  .side > * { grid-column: 3; }
+  .main { grid-column: 2; grid-row: 1 / -1; }
+  .side > .poster, .results[data-daily] .side > .poster { display: block; grid-column: 1; grid-row: 1 / -1; width: 100%; align-self: start; --poster-radius: clamp(26px, 2vw, 38px); }
+  .stats { justify-content: center; padding: 0; gap: 28px; }
+  .stat b { font-size: 34px; }
+  .stat > span { font-size: 17px; }
+  .primary { height: 72px; font-size: 21px; }
+  .primary.next { height: 96px; }
+  .nextTile { width: 56px; height: 74px; }
+  .shardArt { width: 168px; height: 168px; }
 }
 
 /* A tap skips every reveal. */

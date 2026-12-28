@@ -1,12 +1,16 @@
 "use client";
 
-import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
+import m from "@/games/kit/MapBoard.module.css";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
-import type { Country } from "@/games/landmass/logic";
-import { formatArea } from "@/games/landmass/logic";
+import { Slab } from "@/games/kit/Slab";
+import k from "@/games/kit/Stage.module.css";
+import { useSize } from "@/games/kit/useSize";
+import { type Country as CountryShape, formatArea } from "@/games/landmass/logic";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { type Answer, createRounds, extentKm, type Round, ROUND_MS, ROUNDS, scoreScale, verdict } from "./logic";
+import { type Answer, createRounds, extentKm, ROUND_MS, ROUNDS, scoreScale, verdict } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./TrueScale.module.css";
 
@@ -45,7 +49,7 @@ export function TrueScaleGame({ seed, onFinish }: GameViewProps) {
     setPhase("reveal");
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     phaseRef.current = "size";
     setPhase("size");
@@ -104,102 +108,114 @@ export function TrueScaleGame({ seed, onFinish }: GameViewProps) {
   };
 
   const last = phase === "reveal" ? answers[answers.length - 1] : undefined;
-  // Both panels share one km scale, wide enough for the target at its largest.
+  // Both halves share one km scale, wide enough for the target at its largest.
   const E = Math.max(extentKm(round.ref), extentKm(round.target) * round.max) * 1.04;
 
   return (
-    <div className={s.game}>
+    <div className={m.game}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
-        prompt={phase === "size" ? `Make ${round.target.name} the right size` : last && verdict(last.err)}
+        prompt={
+          !last ? (
+            <>Make <b className={s.what}>{round.target.name}</b> the right size</>
+          ) : last.points > 0 ? (
+            <PointsLine silent points={last.points} parts={["for accuracy"]} multiplier={1} />
+          ) : (
+            <Miss silent>+0 · too far off</Miss>
+          )
+        }
         score={sumPoints(answers)}
         timer={phase === "size" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
 
-      <div className={s.panels} key={`p${index}`}>
-        <figure className={s.panel}>
-          <svg viewBox={`${-E} ${-E} ${E * 2} ${E * 2}`} className={s.svg} aria-hidden>
-            <Shape c={round.ref} scale={1} cls={s.ref} />
-          </svg>
+      <div className={`${k.stage} ${s.stage}`} key={`p${index}`}>
+        <figure className={s.half}>
+          <Drawing E={E}>{(km) => <Country c={round.ref} km={km} hue="gold" />}</Drawing>
           <figcaption className={s.cap}>
-            <span>{round.ref.name}</span>
-            <span className={s.capSub}>{phase === "reveal" ? formatArea(round.ref.area) : "true scale"}</span>
+            <b>{round.ref.name}</b> {last ? formatArea(round.ref.area) : "true size"}
           </figcaption>
         </figure>
 
-        <figure
-          className={s.panel}
-          data-active={phase === "size"}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-          aria-label={`Resize ${round.target.name}`}
-        >
-          <svg viewBox={`${-E} ${-E} ${E * 2} ${E * 2}`} className={s.svg} aria-hidden>
-            <Shape c={round.target} scale={scale} cls={s.guess} />
-            {phase === "reveal" && <Shape c={round.target} scale={1} cls={s.truth} />}
-          </svg>
+        <figure className={s.half} data-active={!last} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} aria-label={`Resize ${round.target.name}`}>
+          <Drawing E={E}>
+            {(km) => (
+              <>
+                <g className={s.guess} style={{ transform: `scale(${scale})` }}>
+                  <Country c={round.target} km={km / scale} hue="pink" />
+                </g>
+                {last ? <path d={round.target.d} transform={`scale(${round.target.unit})`} className={s.truth} /> : <Frame c={round.target} scale={scale} km={km} />}
+              </>
+            )}
+          </Drawing>
           <figcaption className={s.cap}>
-            <span className={s.accent}>{round.target.name}</span>
-            <span className={s.capSub}>{phase === "reveal" ? formatArea(round.target.area) : "drag to resize"}</span>
+            <b>{round.target.name}</b> {last ? formatArea(round.target.area) : "drag to resize"}
           </figcaption>
-          {phase === "size" && <span className={s.grip} aria-hidden>⤡</span>}
+          {last && (
+            <span className={`${m.verdict} ${s.verdict}`} data-tone={Math.abs(last.err) <= 0.1 ? "good" : Math.abs(last.err) <= 0.35 ? "near" : "bad"}>
+              {verdict(last.err)}
+            </span>
+          )}
         </figure>
       </div>
 
-      {phase === "size" ? (
-        <div className={s.controls}>
-          <input
-            type="range"
-            min={0}
-            max={STEPS}
-            value={toPos(scale)}
-            onChange={(e) => set(fromPos(Number(e.target.value)))}
-            className={s.range}
-            aria-label={`Size of ${round.target.name}`}
-          />
-          <div className={s.ends} aria-hidden>
-            <span>smaller</span>
-            <span>bigger</span>
+      <div className={s.controls}>
+        {last ? (
+          <p className={`${k.hint} ${s.fact}`}>
+            The dashed line is the real {round.target.name}: {fmtRatio(round.target.area / round.ref.area)} {round.ref.name}.
+          </p>
+        ) : (
+          <div className={s.slide}>
+            <span className={s.small} aria-hidden />
+            <input type="range" min={0} max={STEPS} value={toPos(scale)} onChange={(e) => set(fromPos(Number(e.target.value)))} className={k.range} style={{ "--v": toPos(scale) / STEPS } as CSSProperties} aria-label={`Size of ${round.target.name}`} />
+            <span className={s.large} aria-hidden />
           </div>
-          <button type="button" className={s.go} onClick={lockIn}>
+        )}
+        {last ? (
+          <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+            {index + 1 === ROUNDS ? "See results" : "Next"} <span aria-hidden>→</span>
+          </button>
+        ) : (
+          <button type="button" className={k.next} onClick={lockIn}>
             Lock in
           </button>
-        </div>
-      ) : (
-        last && <Result round={round} answer={last} onNext={next} isLast={index + 1 === ROUNDS} />
-      )}
+        )}
+      </div>
     </div>
   );
 }
 
-function Shape({ c, scale, cls }: { c: Country; scale: number; cls?: string }) {
+/** A square of 2E x 2E km with the country's middle in its own. Its children learn how many km a screen pixel is. */
+function Drawing({ E, children }: { E: number; children: (km: number) => ReactNode }) {
+  const [ref, size] = useSize();
   return (
-    <g className={cls} style={{ transform: `scale(${scale})` }}>
-      <path d={c.d} transform={`scale(${c.unit})`} vectorEffect="non-scaling-stroke" />
+    <svg ref={ref} viewBox={`${-E} ${-E} ${E * 2} ${E * 2}`} preserveAspectRatio="xMaxYMid meet" className={s.svg} aria-hidden>
+      {children((E * 2) / (Math.min(size.w, size.h) || 240))}
+    </svg>
+  );
+}
+
+function Country({ c, km, hue }: { c: CountryShape; km: number; hue: "gold" | "pink" }) {
+  return (
+    <g transform={`scale(${c.unit})`}>
+      <Slab d={c.d} u={km / c.unit} hue={hue} depth={9} />
     </g>
   );
 }
 
-function Result({ round, answer, onNext, isLast }: { round: Round; answer: Answer; onNext: () => void; isLast: boolean }) {
-  const good = Math.abs(answer.err) <= 0.1;
+/** The dashed frame with handles round what you are resizing. */
+function Frame({ c, scale, km }: { c: CountryShape; scale: number; km: number }) {
+  const [x0, y0, x1, y1] = c.box.map((v) => v * c.unit * scale) as [number, number, number, number];
+  const air = 12 * km;
+  const [l, t, r, b] = [x0 - air, y0 - air, x1 + air, y1 + air];
+  const half = 6.5 * km;
   return (
-    <div className={s.result}>
-      <div className={s.banner} data-good={good}>
-        <span className={s.bannerBig}>{verdict(answer.err)}</span>
-        <span className={s.bannerSub}>
-          The dashed outline is {round.target.name}&apos;s real size. It is {fmtRatio(round.target.area / round.ref.area)} {round.ref.name}.
-        </span>
-      </div>
-      <div className={s.resultRow}>
-        <span className={s.points}>{answer.points > 0 ? `+${answer.points}` : "+0"}</span>
-        <button type="button" className={s.next} onClick={onNext} ref={focusNoScroll}>
-          {isLast ? "See results" : "Next"} <span aria-hidden>→</span>
-        </button>
-      </div>
-    </div>
+    <g className={s.frame}>
+      <path d={`M${l} ${t}H${r}V${b}H${l}Z`} />
+      {[[l, t], [r, t], [l, b], [r, b]].map(([x, y], n) => (
+        <rect key={n} x={x! - half} y={y! - half} width={half * 2} height={half * 2} rx={3 * km} />
+      ))}
+    </g>
   );
 }
 

@@ -1,37 +1,27 @@
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fitBox, polyline, toMap, WORLD } from "@/games/kit/atlas";
-import { GameHud } from "@/games/kit/GameHud";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
+import { type Box, growTo, MapBoard, MapPin, Route } from "@/games/kit/MapBoard";
+import m from "@/games/kit/MapBoard.module.css";
 import { PointsLine } from "@/games/kit/PointsLine";
-import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
-import { useAnimatedViewBox } from "@/games/kit/useViewBox";
+import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, labelOf, ROUND_MS, ROUNDS, type Round, scoreAnswer } from "./logic";
 import s from "./Crossing.module.css";
 
 type Phase = "ask" | "reveal";
-const FULL: [number, number, number, number] = [0, 10, WORLD.width, WORLD.height - 20];
-const ASPECT = FULL[2] / FULL[3];
+const FULL: Box = [0, 10, WORLD.width, WORLD.height - 20];
 
-/** One path per country, with a state the CSS colours. */
-const Countries = memo(function Countries({ states }: { states: Record<string, string> }) {
-  return (
-    <g className={s.land}>
-      {WORLD.countries.map((c) => (
-        <path key={c.name} d={c.d} data-state={states[c.name]} />
-      ))}
-    </g>
-  );
-});
-
-function viewFor(r: Round): [number, number, number, number] {
-  if (r.line.kind !== "flight") return FULL;
+function viewFor(r: Round, aspect: number): Box {
+  if (r.line.kind !== "flight") return growTo(FULL, aspect);
   const pts = r.line.pts.map(toMap);
   // A route that wraps around the map edge needs the whole world.
-  for (let k = 1; k < pts.length; k++) if (Math.abs(pts[k]![0] - pts[k - 1]![0]) > WORLD.width / 2) return FULL;
-  const b = fitBox(pts, ASPECT, 0.14, 260);
-  return b[2] >= FULL[2] ? FULL : b;
+  for (let k = 1; k < pts.length; k++) if (Math.abs(pts[k]![0] - pts[k - 1]![0]) > WORLD.width / 2) return growTo(FULL, aspect);
+  const b = fitBox(pts, aspect, 0.14, 260);
+  return b[2] >= FULL[2] ? growTo(FULL, aspect) : b;
 }
 
 export function CrossingGame({ seed, onFinish }: GameViewProps) {
@@ -120,14 +110,12 @@ export function CrossingGame({ seed, onFinish }: GameViewProps) {
     return out;
   }, [phase, picked, r]);
 
-  const target = useMemo(() => viewFor(r), [r]);
-  const vb = useAnimatedViewBox(target, 700);
-  const unit = vb[2] / 100;
   const d = useMemo(() => polyline(r.line.pts), [r]);
   const ends = r.line.kind === "flight" ? [r.line.pts[0]!, r.line.pts[r.line.pts.length - 1]!].map(toMap) : [];
+  const also = r.line.yes.filter((n) => !r.options.includes(n)).slice(0, 4).map(labelOf).join(", ");
 
   return (
-    <div className={s.game}>
+    <div className={m.game}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
@@ -144,45 +132,63 @@ export function CrossingGame({ seed, onFinish }: GameViewProps) {
         timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
 
-      <div className={s.title} key={`l${index}`}>
-        <span className="eyebrow">{r.line.kind === "parallel" ? "Parallel" : r.line.kind === "meridian" ? "Meridian" : "Flight, shortest route"}</span>
-        <b>{r.line.label}</b>
-      </div>
+      <div className={k.duo}>
+        <MapBoard
+          sea="blue"
+          land="indigo"
+          className={s.board}
+          view={(aspect) => viewFor(r, aspect)}
+          ms={700}
+          states={states}
+          data-phase={phase}
+          svgProps={{ "aria-hidden": true, "data-testid": "crossing-map" }}
+          over={
+            <div className={`${m.place} ${s.title}`} key={`l${index}`}>
+              {r.line.kind === "parallel" ? "Parallel" : r.line.kind === "meridian" ? "Meridian" : "Flight, shortest route"} <b>{r.line.label}</b>
+            </div>
+          }
+        >
+          {(u) => (
+            <g key={index}>
+              <Route d={d} u={u} width={5} delay={240} colour="#ff8fd0" />
+              {ends.map(([x, y], n) => (
+                <MapPin key={n} x={x} y={y} u={u} tone="amber" delay={n * 700} dot />
+              ))}
+              {r.line.kind === "flight" && (
+                <g className={s.plane} style={{ offsetPath: `path("${d}")` }}>
+                  <path transform={`rotate(90) scale(${(u * 1.35).toFixed(4)})`} d="M0-13c1.6 0 2.4 2.2 2.4 5v3.4L12 2v3L2.4 2.2V8l3.2 2.6v2.2L0 11.2l-5.6 1.6v-2.2L-2.4 8V2.2L-12 5V2l9.6-6.6V-8c0-2.8.8-5 2.4-5Z" />
+                </g>
+              )}
+            </g>
+          )}
+        </MapBoard>
 
-      <div className={s.stage} data-phase={phase}>
-        <svg viewBox={vb.join(" ")} className={s.map} aria-hidden data-testid="crossing-map">
-          <Countries states={states} />
-          <path key={`p${index}`} d={d} className={s.line} pathLength={1} style={{ strokeWidth: unit * 0.5 }} />
-          {ends.map(([x, y], k) => (
-            <circle key={`${index}-${k}`} cx={x} cy={y} r={unit * 0.9} className={s.end} />
-          ))}
-        </svg>
-      </div>
-
-      <div className={s.options} key={`o${index}`}>
-        {r.options.map((n, k) => {
-          const state = phase === "ask" ? (picked.includes(n) ? "on" : "off") : states[n];
-          return (
-            <button key={n} type="button" className={s.opt} data-testid="crossing-opt" data-state={state} aria-pressed={picked.includes(n)} onClick={() => toggle(n)} disabled={phase !== "ask"} style={{ animationDelay: `${80 + k * 40}ms` }}>
-              <span className={s.key}>{k + 1}</span>
-              {labelOf(n)}
-              {phase === "reveal" && <span className={s.mark}>{r.answer.includes(n) ? "crosses" : "misses"}</span>}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className={s.footer}>
-        <span className={s.hint}>{phase === "ask" ? (picked.length ? `${picked.length} picked` : "Tap all that apply") : `It also crosses ${r.line.yes.filter((n) => !r.options.includes(n)).slice(0, 4).map(labelOf).join(", ") || "nothing else"}${r.line.yes.filter((n) => !r.options.includes(n)).length > 4 ? "…" : "."}`}</span>
-        {phase === "ask" ? (
-          <button type="button" className={s.next} onClick={check}>
-            Check
-          </button>
-        ) : (
-          <button type="button" className={s.next} onClick={next} autoFocus>
-            {index + 1 < ROUNDS ? "Next" : "See results"} →
-          </button>
-        )}
+        <div>
+          <div className={m.answers} data-many key={`o${index}`}>
+            {r.options.map((n, i) => {
+              const state = phase === "ask" ? (picked.includes(n) ? "on" : "off") : states[n];
+              return (
+                <button key={n} type="button" className={`${k.option} ${m.answer} ${s.opt}`} data-testid="crossing-opt" data-state={state} aria-pressed={picked.includes(n)} onClick={() => toggle(n)} disabled={phase !== "ask"} style={{ animationDelay: state === "off" ? `${80 + i * 40}ms` : undefined }}>
+                  <span className={`${k.keycap} ${m.cap} ${s.cap}`}>{i + 1}</span>
+                  {labelOf(n)}
+                  {phase === "reveal" && <small>{r.answer.includes(n) ? "crosses" : "misses"}</small>}
+                </button>
+              );
+            })}
+          </div>
+          <div className={m.foot}>
+            <p className={k.hint}>{phase === "ask" ? (picked.length ? `${picked.length} picked` : "Tap all that apply") : also ? `It also crosses ${also}.` : "It crosses nothing else."}</p>
+            {phase === "ask" ? (
+              <button type="button" className={k.next} onClick={check}>
+                Check
+              </button>
+            ) : (
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 < ROUNDS ? "Next" : "See results"} →
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

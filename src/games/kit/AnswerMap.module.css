@@ -1,20 +1,20 @@
+/* The same map colours as every geography game (--sea, --land ... in components/play/PlayShell.module.css). */
 .map {
-  margin: 0; padding: 8px; display: grid; gap: 6px;
-  border-radius: var(--radius-md); background: rgba(10, 10, 14, 0.88); border: 1px solid var(--line-2);
-  backdrop-filter: blur(6px); box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.9);
-  animation: pop 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  margin: 0; padding: 5px; display: grid; gap: 6px;
+  border-radius: 18px; background: var(--panel); box-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.9), inset 0 0 0 1px rgba(var(--room-tint), 0.45), 0 4px 0 var(--room-lo), 0 18px 28px -12px var(--room-lo);
+  animation: pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
   pointer-events: none;
 }
-@keyframes pop { from { transform: translateY(8px) scale(0.94); opacity: 0; } }
-.map svg { display: block; width: 100%; height: auto; aspect-ratio: 2; overflow: hidden; border-radius: 6px; background: #121218; }
-.land path { fill: #2a2a33; stroke: #0d0d12; stroke-width: 0.4; vector-effect: non-scaling-stroke; }
-.other { fill: color-mix(in oklab, var(--danger) 45%, #2a2a33); }
-.hit { fill: var(--cat-geography); filter: drop-shadow(0 0 6px var(--cat-geography)); animation: blink 900ms ease-in-out 2; }
-@keyframes blink { 50% { fill: #fff; } }
+@keyframes pop { from { transform: translateY(12px) scale(0.86); opacity: 0; } 12% { opacity: 1; } }
+.map svg { display: block; width: 100%; height: auto; aspect-ratio: 2; overflow: hidden; border-radius: 13px; background: var(--sea); }
+.land path { fill: var(--land); stroke: var(--land-line); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+.other { fill: var(--land-miss); stroke: #8c1230; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+.hit { fill: var(--land-hit); stroke: #a14a00; stroke-width: 1; vector-effect: non-scaling-stroke; animation: blink 700ms ease-in-out 3; }
+@keyframes blink { 50% { fill: #ff8a1f; } }
 .ring { fill: none; stroke: #fff; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
-.ringPulse { fill: none; stroke: var(--cat-geography); stroke-width: 2; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: pulse 1.2s ease-out infinite; }
-@keyframes pulse { from { transform: scale(0.5); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
-.pin { fill: #fff; stroke: #0d0d12; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.caption { font-size: 12px; line-height: 1.25; color: var(--text-2); text-align: center; }
-.caption b { color: var(--text-1); font-weight: 650; }
+.ringPulse { fill: none; stroke: var(--land-hit); stroke-width: 3; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: pulse 1.2s ease-out infinite; }
+@keyframes pulse { from { transform: scale(0.5); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+.pin { fill: #fff; stroke: #a14a00; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.caption { padding: 0 6px 3px; font-size: 13px; font-weight: 600; line-height: 1.25; color: #fff; text-align: center; }
+.caption b { font-weight: 750; }
 @media (prefers-reduced-motion: reduce) { .map, .hit, .ringPulse { animation: none; } .ringPulse { display: none; } }

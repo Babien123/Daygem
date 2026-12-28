@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
-import { type Burst as JuiceBurst, Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
+import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
+import { Scene } from "@/games/kit/Scene";
 import { comboMultiplier, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createLegs, fits, hitPoints, reelAt, reelLength, WRONG_PENALTY } from "./logic";
+import { Road } from "./Road";
 import s from "./Odometer.module.css";
 
 /** A tap this soon after the number changes still counts for the number before. */
@@ -20,15 +23,19 @@ interface LegScore {
   wrongs: number;
 }
 
-function Drum({ digit, dim }: { digit: number; dim: boolean }) {
+/** One wheel of the counter. It always rolls forward, from the digit that was on it: 9 goes on to 0. */
+function Drum({ digit, turn, blank, last }: { digit: number; turn: number; blank: boolean; last: boolean }) {
+  const [shown, setShown] = useState({ digit, from: digit, turn });
+  if (shown.turn !== turn) setShown({ digit, from: shown.digit, turn });
   return (
-    <span className={s.drum} data-dim={dim || undefined}>
-      <span className={s.strip} style={{ transform: `translateY(${-digit * 10}%)` }}>
-        {Array.from({ length: 10 }, (_, d) => (
-          <span key={d} className={s.digit}>
-            {d}
-          </span>
-        ))}
+    <span className={s.drum} data-blank={blank || undefined} data-last={last || undefined}>
+      {shown.turn !== 0 && (
+        <span key={`o${shown.turn}`} className={s.out}>
+          {shown.from}
+        </span>
+      )}
+      <span key={shown.turn} className={s.in}>
+        {shown.digit}
       </span>
     </span>
   );
@@ -44,6 +51,7 @@ export function OdometerGame({ seed, difficulty = "normal", onFinish }: GameView
   const [streak, setStreak] = useState(0);
   const [shake, setShake] = useState(0);
   const [bursts, addBurst] = useBursts();
+  const [pop, setPop] = useState<{ n: number; text: string; bad?: boolean } | null>(null);
   const scoresRef = useRef(scores);
   const marksRef = useRef<Record<string, Mark>>({});
   const streakRef = useRef(0);
@@ -140,15 +148,16 @@ export function OdometerGame({ seed, difficulty = "normal", onFinish }: GameView
       addScore(at.leg, (x) => ({ ...x, points: x.points + hp.points, hits: x.hits + 1 }));
       setStreakBoth(streakRef.current + 1);
       sfx.correct(Math.min(4, streakRef.current - 1));
-      addBurst({ x: 50, y: 42, tone: streakRef.current >= 5 ? "great" : "good", label: `+${hp.points}`, sparks: 12, spread: 70 } satisfies Omit<JuiceBurst, "id">);
+      addBurst({ x: 50, y: 50, tone: streakRef.current >= 5 ? "great" : "good", sparks: 14, spread: 120 });
+      setPop((x) => ({ n: (x?.n ?? 0) + 1, text: `+${hp.points}` }));
     } else {
       if (marksRef.current[key] === "wrong") return;
       setMark(key, "wrong");
       addScore(at.leg, (x) => ({ ...x, points: Math.max(0, x.points - WRONG_PENALTY), wrongs: x.wrongs + 1 }));
       setStreakBoth(0);
-      setShake((k) => k + 1);
+      setShake((n) => n + 1);
       sfx.wrong();
-      addBurst({ x: 50, y: 42, tone: "bad", label: `−${WRONG_PENALTY}`, sparks: 0 });
+      setPop((x) => ({ n: (x?.n ?? 0) + 1, text: `−${WRONG_PENALTY}`, bad: true }));
     }
   }, [legs, addBurst]);
 
@@ -165,6 +174,7 @@ export function OdometerGame({ seed, difficulty = "normal", onFinish }: GameView
   }, [hit]);
 
   const leg = legs[pos.leg]!;
+  const [rule, counting] = leg.label.split(" · ");
   const inGap = pos.index < 0 && !pos.done;
   const shownIndex = pos.done ? leg.values.length - 1 : Math.max(0, pos.index);
   const value = inGap ? leg.values[0]! : leg.values[shownIndex]!;
@@ -174,7 +184,7 @@ export function OdometerGame({ seed, difficulty = "normal", onFinish }: GameView
   const key = `${pos.leg}:${shownIndex}`;
   const mark = inGap ? null : (marks[key] ?? null);
   const match = !inGap && !pos.done && fits(leg.rule, value);
-  const history = inGap ? [] : leg.values.slice(Math.max(0, shownIndex - 6), shownIndex).map((v, k, arr) => ({ v, i: shownIndex - arr.length + k }));
+  const history = inGap ? [] : leg.values.slice(Math.max(0, shownIndex - 6), shownIndex).map((v, i, arr) => ({ v, i: shownIndex - arr.length + i }));
   const score = sumPoints(scores.map((x) => ({ points: x.points, quality: 0 })));
 
   return (
@@ -187,47 +197,56 @@ export function OdometerGame({ seed, difficulty = "normal", onFinish }: GameView
       data-match={match ? "1" : "0"}
       data-marked={mark ?? undefined}
     >
-      <GameHud round={pos.leg + 1} rounds={legs.length} label="Leg" prompt={pos.done ? "That's the end of the road" : leg.label} score={score} timer={null} />
-      <div className={s.stage} data-mark={mark ?? undefined}>
-        <Bursts bursts={bursts} />
-        <div className={s.progress} aria-hidden>
-          <span style={{ transform: `scaleX(${Math.min(1, elapsed / total)})` }} />
-        </div>
+      <GameHud round={pos.leg + 1} rounds={legs.length} label="Leg" prompt={pos.done ? "That's the end of the road" : <ComboMeter streak={streak} multiplier={comboMultiplier(Math.max(0, streak - 1))} />} score={score} />
+      <div className={`${k.stage} ${s.stage}`} data-mark={mark ?? undefined}>
+        <span className={s.sun} aria-hidden />
+        <Scene kind="hills" className={s.hills} />
         <div key={`r${pos.leg}`} className={s.rule} data-big={inGap || undefined}>
-          <span className="eyebrow">{inGap ? `Leg ${pos.leg + 1}` : "Hit on"}</span>
-          <strong>{leg.label}</strong>
+          <span>{inGap ? `Leg ${pos.leg + 1}` : "Hit on"}</span>
+          <strong>{rule}</strong>
+          {counting && <em>{counting}</em>}
         </div>
-        <div key={shake} className={s.meter} data-shake={shake > 0 || undefined} data-gap={inGap || undefined} aria-live="off" aria-label={`Counter ${value}`}>
-          {digits.map((d, i) => (
-            <Drum key={i} digit={d} dim={i < lead} />
-          ))}
+        <div className={s.gauge} style={{ ["--n" as string]: digits.length }}>
+          <div key={shake} className={s.meter} data-shake={shake > 0 || undefined} data-gap={inGap || undefined} aria-live="off" aria-label={`Counter ${value}`}>
+            {digits.map((d, i) => (
+              <Drum key={digits.length - i} digit={d} turn={pos.leg * 100_000 + Math.floor(value / 10 ** (digits.length - 1 - i))} blank={i < lead} last={i === digits.length - 1} />
+            ))}
+          </div>
+          <Bursts bursts={bursts} />
+          {pop && (
+            <span key={pop.n} className={s.pop} data-bad={pop.bad || undefined}>
+              {pop.text}
+            </span>
+          )}
         </div>
         <div className={s.history} aria-hidden>
           {history.map(({ v, i }) => (
-            <span key={i} className={`${s.past} num`} data-mark={marks[`${pos.leg}:${i}`] ?? undefined}>
+            <span key={`${pos.leg}-${i}`} className={`${s.past} num`} data-mark={marks[`${pos.leg}:${i}`] ?? undefined}>
               {v}
             </span>
           ))}
         </div>
+        <Road at={Math.min(1, elapsed / total)} stopped={pos.done} />
       </div>
-      <ComboMeter streak={streak} multiplier={comboMultiplier(Math.max(0, streak - 1))} />
-      <button
-        type="button"
-        className={s.hit}
-        data-testid="odometer-hit"
-        disabled={pos.done}
-        onPointerDown={(e) => {
-          if (e.pointerType === "mouse" && e.button !== 0) return;
-          e.preventDefault();
-          hit();
-        }}
-        onClick={(e) => {
-          if (e.detail === 0) hit();
-        }}
-      >
-        Hit
-        <span className={s.key}>Space</span>
-      </button>
+      <div className={s.foot}>
+        <button
+          type="button"
+          className={`${k.next} ${s.hit}`}
+          data-testid="odometer-hit"
+          disabled={pos.done}
+          onPointerDown={(e) => {
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            e.preventDefault();
+            hit();
+          }}
+          onClick={(e) => {
+            if (e.detail === 0) hit();
+          }}
+        >
+          Hit
+          <span className={`${k.keys} ${s.key}`}>Space</span>
+        </button>
+      </div>
     </div>
   );
 }

@@ -33,5 +33,7 @@
   .halo { animation: breathe 5s ease-in-out infinite; }
   @keyframes breathe { 0%, 100% { opacity: 0.7; scale: 0.96; } 50% { opacity: 1; scale: 1.06; } }
 }
+/* "Moving covers" is off in Settings. */
+:global(html[data-still]) .scene, :global(html[data-still]) .halo { animation: none !important; }
 @property --tx { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --ty { syntax: "<number>"; inherits: true; initial-value: 0; }

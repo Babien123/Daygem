@@ -1,51 +1,72 @@
-.game { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
-.stage {
-  position: relative; display: grid; place-items: center; width: min(100%, 420px, 52dvh); aspect-ratio: 1; margin: 0 auto; padding: 0;
-  border-radius: 50%; border: 1px solid var(--line-2); cursor: pointer; color: var(--text-1);
-  background: radial-gradient(60% 60% at 50% 40%, color-mix(in oklab, var(--cat-estimation) 12%, transparent), transparent 75%), var(--surface-inset);
-  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
-  transition: transform 120ms var(--ease-out), box-shadow 300ms, border-color 300ms;
-}
-.stage:active { transform: scale(0.985); }
-.stage[data-phase="ready"] { animation: breathe 2.4s ease-in-out infinite; }
-@keyframes breathe { 50% { box-shadow: 0 0 0 10px color-mix(in oklab, var(--cat-estimation) 8%, transparent); } }
+/* the reef */
+/* Written twice, a class outweighs the kit's .stage, whichever file the browser gets last. */
+.stage.stage { --light: rgba(var(--room-tint), 0.3); --miss: rgba(var(--room-tint), 0.3); background: linear-gradient(180deg, var(--room-a), var(--room-b) 58%, var(--room)); }
+.stage::before { display: none; }
+.ray { fill: #fff; fill-opacity: 0.1; }
+.rockFar { fill: var(--room); fill-opacity: 0.45; }
+.rock { fill: var(--room); }
+.weed { fill: #1fae84; }
+.coral { fill: none; stroke: #ff6f91; stroke-width: 6; stroke-linecap: round; }
+.coral[data-n="1"] { stroke: #ff9a3d; }
+.coral[data-n="2"] { stroke: #a47cff; }
+.sand { fill: #e9b14c; }
+.fish { fill: #ffb52e; }
+.fish[data-n="1"] { fill: #ff7d9a; }
+.bubble { fill: #fff; fill-opacity: 0.12; stroke: #fff; stroke-opacity: 0.55; stroke-width: 1; }
+
+.stage { display: block; width: 100%; padding: 0; border: 0; color: #fff; font: inherit; cursor: pointer; touch-action: manipulation; container-type: size; }
+.stage:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 4px; }
 .stage[data-phase="result"] { cursor: default; }
-.stage[data-tone="good"] { border-color: var(--success); box-shadow: 0 0 60px color-mix(in oklab, var(--success) 25%, transparent); }
-.stage[data-tone="ok"] { border-color: var(--warning); }
-.stage[data-tone="off"] { border-color: var(--danger); }
-.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.track { fill: none; stroke: var(--surface-3); stroke-width: 4; }
-.sweep { fill: none; stroke: var(--cat-estimation); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; transition: opacity 120ms linear; }
-.stage[data-tone="good"] .sweep { stroke: var(--success); }
-.center { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.target { font-family: var(--font-display); font-weight: 700; font-size: clamp(3rem, 2rem + 5vw, 5rem); line-height: 1; }
-.target small, .clock small { font-size: 0.4em; color: var(--text-3); margin-left: 4px; }
-.clock { font-family: var(--font-display); font-weight: 700; font-size: clamp(3rem, 2rem + 5vw, 5rem); line-height: 1; font-variant-numeric: tabular-nums; }
-.final { animation: land 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-@keyframes land { from { transform: scale(0.7); opacity: 0; } }
-.stage[data-tone="good"] .final { color: var(--success); }
-.stage[data-tone="ok"] .final { color: var(--warning); }
-.stage[data-tone="off"] .final { color: var(--danger); }
-.verdict { font-size: var(--text-lg); font-weight: 600; color: var(--text-2); }
-.cta { color: var(--text-3); font-size: var(--text-sm); }
-.dots { position: absolute; top: 50%; display: flex; gap: 8px; transform: translateY(-50%); }
-.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--cat-estimation); animation: dot 1s ease-in-out infinite; }
+.dial { --d: min(94cqw, calc(100cqh - 74px)); position: absolute; left: 50%; top: calc(50% - 26px); width: var(--d); height: var(--d); transform: translate(-50%, -50%); transition: transform 160ms var(--ease-out), top 260ms var(--ease-out); }
+.stage:active:not([data-phase="result"]) .dial { transform: translate(-50%, -50%) scale(0.98); }
+.stage[data-phase="result"] .dial { top: 50%; }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.shadow { fill: var(--room-lo); fill-opacity: 0.55; }
+.rim { fill: rgb(var(--room-tint)); }
+.groove { fill: none; stroke: var(--room); }
+.lights { fill: none; stroke: #ffc02c; stroke-width: 4.4; stroke-linecap: round; stroke-dasharray: 0.01 0.99; }
+.lens stop { stop-color: var(--room-a); }
+.lens stop:last-child { stop-color: var(--room-b); }
+.notch { fill: #fff; fill-opacity: 0.55; }
+.sweep g > circle { stroke-linecap: round; }
+.sweep g > .edge { stroke: #c95f04; }
+.sweep g > .gold { stroke: #ffc02c; }
+.sweep g > .shine { stroke: #fff3bf; }
+.sweep [data-tier="great"] > .edge { stroke: #067345; }
+.sweep [data-tier="great"] > .gold { stroke: #2fdc8c; }
+.sweep [data-tier="great"] > .shine { stroke: #d9ffec; }
+.sweep > .missing { stroke: #fff; stroke-opacity: 0.9; stroke-linecap: butt; }
+.sweep .extra { stroke: #ff3f68; stroke-linecap: butt; }
+.sweep [data-tier="great"] > .extra { stroke: #0fa868; }
+.sweep [data-tier="off"] > .extra { stroke: #ff7a1a; }
+.mark { fill: #fff; stroke: var(--room-lo); stroke-width: 2; stroke-linejoin: round; }
+.pulse { fill: none; stroke: rgb(var(--room-tint)); stroke-width: 9; opacity: 0; }
+/* the number in the middle */
+.center { position: absolute; inset: 0; display: grid; place-items: center; }
+.clock { display: flex; flex-direction: column; align-items: center; font-family: var(--font-display); font-weight: 850; font-size: calc(var(--d) * 0.27); line-height: 0.95; letter-spacing: -0.045em; text-shadow: 0 0.045em 0 var(--room-lo), 0 0.09em 0.2em var(--room-lo); }
+.clock small { margin-top: 0.15em; font-size: 0.24em; font-weight: 700; line-height: 1; letter-spacing: -0.01em; text-shadow: var(--ink-shadow); }
+.clock[data-long] { font-size: calc(var(--d) * 0.225); }
+.target { color: #ffdc5e; }
+.target small { color: #fff; }
+.dots { position: absolute; display: flex; gap: calc(var(--d) * 0.05); }
+.dots i { width: calc(var(--d) * 0.075); height: calc(var(--d) * 0.075); border-radius: 50%; background: radial-gradient(circle at 36% 30%, var(--hero-a), var(--hero-b) 85%); animation: dot 1s ease-in-out infinite; }
 .dots i:nth-child(2) { animation-delay: 160ms; }
 .dots i:nth-child(3) { animation-delay: 320ms; }
-@keyframes dot { 50% { transform: translateY(-6px); opacity: 0.4; } }
-.after { display: flex; flex-direction: column; gap: var(--space-5); align-items: center; animation: rise 360ms var(--ease-out) both; }
-@keyframes rise { from { transform: translateY(8px); opacity: 0; } }
-.line { position: relative; width: 100%; height: 6px; margin-top: 26px; border-radius: 3px; background: var(--surface-3); }
-.zone { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: color-mix(in oklab, var(--success) 45%, transparent); }
-.mark { position: absolute; top: -6px; width: 2px; height: 18px; transform: translateX(-1px); }
-.mark b { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; font-family: var(--font-mono); }
-.mark[data-kind="target"] { background: var(--success); }
-.mark[data-kind="target"] b { color: var(--success); }
-.mark[data-kind="you"] { background: var(--text-1); top: -2px; height: 10px; width: 10px; border-radius: 50%; transform: translateX(-5px); animation: slide 600ms var(--ease-out) both; }
-.mark[data-kind="you"] b { bottom: auto; top: 16px; color: var(--text-1); }
-@keyframes slide { from { left: 0; } }
-.next { height: 46px; min-width: 160px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius-md); background: linear-gradient(180deg, #ffffff, #dcdce4); color: var(--text-inverse); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 8px 24px -10px rgba(255, 255, 255, 0.35); transition: transform 120ms var(--ease-out); font-weight: 600; cursor: pointer; animation: nextIn 360ms var(--ease-out) 120ms both; }
-.next:hover { transform: translateY(-1px); }
-.next:active { transform: translateY(1px) scale(0.98); }
-@keyframes nextIn { from { transform: translateY(6px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .next { animation: none; } }
+@keyframes dot { 50% { transform: translateY(-50%) scale(0.72); } }
+.keys { display: none; }
+@media (hover: hover) { .keys { display: inline; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pulse { animation: pulse 2200ms ease-out infinite; transform-origin: 110px 110px; }
+  @keyframes pulse { 0% { opacity: 0.85; transform: scale(0.98); } 100% { opacity: 0; transform: scale(1.2); } }
+  .call[data-calm] { animation: none; }
+  .call { animation: call 1300ms ease-in-out infinite; }
+  @keyframes call { 50% { transform: translateY(3px) scale(0.96); } }
+  .final { animation: land 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  @keyframes land { from { transform: scale(0.7); opacity: 0; } 12% { opacity: 1; } }
+  /* Dead on: the bubbles race to the surface, and new ones come in from below. */
+  .stage:is([data-tier="perfect"], [data-tier="great"], [data-tier="good"]) .bubble { animation: rise 1500ms var(--late, 0ms) cubic-bezier(0.4, 0, 0.3, 1); }
+  .bubble[data-n="1"] { --late: 140ms; }
+  .bubble[data-n="2"] { --late: 260ms; }
+  @keyframes rise { 55% { transform: translateY(-190px); opacity: 0; } 56% { transform: translateY(90px); opacity: 0; } }
+}
+:global(html[data-still]) :is(.pulse, .call) { animation: none; }

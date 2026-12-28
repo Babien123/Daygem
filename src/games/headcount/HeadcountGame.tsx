@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { type Answer, ANSWER_WINDOW_MS, createRounds, currentStreak, PANELS, type Panel, ROUNDS, scoreAnswer, totalScore } from "./logic";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
-import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { Spark } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
-import { comboMultiplier } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
+import type { GameViewProps, RoundOutcome } from "@/platform/types";
+import { Beside } from "./beside";
+import { type Answer, ANSWER_WINDOW_MS, createRounds, currentStreak, type Dot, PANELS, type Panel, ROUNDS, scoreAnswer, totalScore } from "./logic";
 import s from "./Headcount.module.css";
 
 type Phase = "show" | "hidden" | "reveal";
@@ -44,7 +45,7 @@ export function HeadcountGame({ seed, onFinish }: GameViewProps) {
   );
 
   // Round timeline: show → hidden → (timeout) reveal.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     roundStart.current = performance.now();
     go("show");
@@ -76,8 +77,8 @@ export function HeadcountGame({ seed, onFinish }: GameViewProps) {
   // Keyboard: 1–4 or A–D.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const k = e.key.toLowerCase();
-      const i = "1234".indexOf(k) >= 0 ? "1234".indexOf(k) : "abcd".indexOf(k);
+      const key = e.key.toLowerCase();
+      const i = "1234".indexOf(key) >= 0 ? "1234".indexOf(key) : "abcd".indexOf(key);
       if (i >= 0 && i < PANELS) answer(i);
     };
     window.addEventListener("keydown", onKey);
@@ -101,33 +102,59 @@ export function HeadcountGame({ seed, onFinish }: GameViewProps) {
             : { key: `${index}-${phase}`, ms: phase === "show" ? round.showMs : ANSWER_WINDOW_MS, tone: phase === "hidden" ? "accent" : "neutral" }
         }
       />
-      <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
-
-      <div className={s.grid}>
-        {round.panels.map((panel, i) => (
-          <PanelButton
-            key={`${index}-${i}`}
-            panel={panel}
-            label={LABELS[i]!}
-            phase={phase}
-            isAnswer={i === round.answer}
-            isPick={i === pick}
-            won={!!last?.correct}
-            onPick={() => answer(i)}
-          />
-        ))}
-      </div>
-
-      <div className={s.footer} aria-live="polite">
-        {last ? (
-          <PointsLine points={last.points} parts={[`${last.base}`, `${last.bonus} speed`]} multiplier={last.multiplier} missText="+0 · combo lost" />
-        ) : streak >= 2 ? (
-          <span className={s.combo}>Combo × {Math.min(1.5, 1 + streak * 0.1).toFixed(1)}</span>
-        ) : (
-          <span className={s.hint}>Tap a panel · or press 1–4</span>
-        )}
+      <div className={k.duo}>
+        <div className={k.fit}>
+          <div className={s.grid}>
+            {round.panels.map((panel, i) => (
+              <PanelButton
+                key={`${index}-${i}`}
+                panel={panel}
+                label={LABELS[i]!}
+                phase={phase}
+                isAnswer={i === round.answer}
+                isPick={i === pick}
+                won={!!last?.correct}
+                onPick={() => answer(i)}
+              />
+            ))}
+          </div>
+        </div>
+        <Beside
+          alone
+          streak={streak}
+          hint={
+            <>
+              Tap the biggest crowd<span className={k.keys}> · or press A–D</span>
+            </>
+          }
+          result={last && <PointsLine points={last.points} parts={[`${last.base}`, `${last.bonus} speed`]} multiplier={last.multiplier} missText="+0 · combo lost" />}
+        />
       </div>
     </div>
+  );
+}
+
+/** Clothes, face and hair. All of them stand out just as much from the floor. */
+const PEOPLE = [
+  ["#ffc62e", "#ffdcb8", "#a8431a"],
+  ["#54d3ff", "#e8a878", "#5b2a8c"],
+  ["#fff3e2", "#ffd2a6", "#e0602a"],
+  ["#86ee9e", "#c98252", "#7a1f4a"],
+] as const;
+
+/** Someone in the crowd, head and shoulders, as on the cover. Just as big as the dot the round was built from. */
+function Person({ dot, i }: { dot: Dot; i: number }) {
+  const [shirt, face, hair] = PEOPLE[i % PEOPLE.length]!;
+  const { x, y, r } = dot;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${r})`}>
+      <g className={s.person} style={{ animationDelay: `${(i * 9) % 160}ms` }}>
+        <ellipse cy="1.02" rx="1.15" ry="0.3" fill="var(--room-lo)" opacity="0.6" />
+        <path d="M-1 0.98 V0.72 A1 0.86 0 0 1 1 0.72 V0.98 Q0 1.24 -1 0.98 Z" fill={shirt} />
+        <circle cy="-0.42" r="0.6" fill={face} />
+        <path d="M-0.62 -0.42 A0.62 0.64 0 0 1 0.62 -0.42 Q0.3 -0.72 -0.1 -0.68 Q-0.45 -0.64 -0.62 -0.42 Z" fill={hair} />
+      </g>
+    </g>
   );
 }
 
@@ -160,21 +187,30 @@ function PanelButton({
       disabled={revealed}
       aria-label={`Panel ${label}${revealed ? `, ${panel.count} dots` : ""}`}
     >
-      <svg viewBox="0 0 100 100" className={s.dots} aria-hidden key={`${panel.dots[0]?.x}:${panel.dots[0]?.y}`}>
-        {panel.dots.map((d, i) => (
-          <circle key={i} cx={d.x} cy={d.y} r={d.r} data-tone={i % 3} style={{ animationDelay: `${(i * 9) % 160}ms` }} />
-        ))}
-      </svg>
-      <span className={s.veil} aria-hidden />
+      <span className={s.floor} aria-hidden>
+        <svg viewBox="0 0 100 100" className={s.crowd}>
+          {panel.dots.map((d, i) => (
+            <Person key={i} dot={d} i={i} />
+          ))}
+        </svg>
+        <span className={s.curtain} data-side="left" />
+        <span className={s.curtain} data-side="right" />
+        <b className={s.letter}>{label}</b>
+      </span>
       <span className={s.label} aria-hidden>
         {label}
       </span>
       {revealed && (
-        <span className={`${s.count} num`} aria-hidden>
+        <b className={s.count} aria-hidden>
           {panel.count}
+        </b>
+      )}
+      {state === "wrong" && (
+        <span className={s.cross} aria-hidden>
+          ✕
         </span>
       )}
-      {revealed && isAnswer && won && <Spark tone="good" sparks={14} spread={80} />}
+      {revealed && isAnswer && won && <Spark tone="great" sparks={16} spread={110} />}
     </button>
   );
 }

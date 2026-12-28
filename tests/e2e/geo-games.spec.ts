@@ -46,7 +46,7 @@ test("Borders: tap a country's neighbours on the map, wrong taps cost a life", a
       const p = far && (await pointOn(page, far.name));
       if (p) {
         await page.mouse.click(p.x, p.y);
-        await expect(page.locator("[data-used]")).toHaveCount(1);
+        await expect(page.getByTestId("borders-count").locator("[data-lost]")).toHaveCount(1);
       }
     }
     for (const [k, n] of need.entries()) {
@@ -155,17 +155,19 @@ test("Borders: zoom in with the + button, drag doesn't count as a tap", async ({
   const map = page.getByTestId("borders-map");
   const before = await map.getAttribute("viewBox");
   await page.waitForTimeout(900);
-  const base = await map.getAttribute("viewBox");
+  const width = async () => Number((await map.getAttribute("viewBox"))!.split(" ")[2]);
+  const base = await width();
   await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect.poll(width).toBeLessThan(base * 0.7);
+  await page.waitForTimeout(800); // until the camera stands still
   const zoomed = await map.getAttribute("viewBox");
-  expect(Number(zoomed!.split(" ")[2])).toBeLessThan(Number(base!.split(" ")[2]) * 0.7);
   const b = (await map.boundingBox())!;
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
   await page.mouse.move(b.x + b.width / 2 + 80, b.y + b.height / 2 + 40, { steps: 6 });
   await page.mouse.up();
   expect(await map.getAttribute("viewBox")).not.toBe(zoomed);
-  await expect(page.locator("[data-used]")).toHaveCount(0);
+  await expect(page.getByTestId("borders-count").locator("[data-lost]")).toHaveCount(0);
   await expect(page.getByTestId("borders-count")).toContainText("0");
   await page.getByRole("button", { name: "Zoom out" }).click();
   expect(before).toBeTruthy();

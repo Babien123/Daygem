@@ -1,44 +1,76 @@
-.game { width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
-.wrap { position: relative; width: min(100% - 22px, 420px, 48dvh); margin: 0 auto; }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+/* A parking lot with one gate, on the right. */
+.lot { max-width: max(680px, 76vh); animation: enter 420ms var(--ease-out) both; }
+@keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } 12% { opacity: 1; } }
+.lot[data-solved] { box-shadow: var(--board-shadow), 0 0 0 5px var(--good-a), 0 0 60px 2px var(--good-a); }
 .board {
-  position: relative; aspect-ratio: 1; border-radius: 18px; background: radial-gradient(90% 90% at 50% 20%, #17201d, #0d0f10);
-  border: 1px solid var(--line-2); box-shadow: 0 0 0 6px #121417, 0 0 0 7px var(--line-1), 0 24px 50px -20px rgba(0, 0, 0, 0.9);
-  touch-action: none; user-select: none; -webkit-user-select: none; animation: enter 380ms var(--ease-out) both;
+  --cell: calc(100cqw / var(--size)); --g: clamp(2px, calc(var(--cell) * 0.045), 5px); container-type: inline-size;
+  position: absolute; left: 2.6%; top: 2.7%; width: 90.6%; aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none;
 }
-@keyframes enter { from { transform: translateY(8px) scale(0.98); opacity: 0; } }
-.board[data-solved] { box-shadow: 0 0 0 6px #121417, 0 0 0 7px rgba(127, 196, 166, 0.6), 0 0 70px -10px rgba(127, 196, 166, 0.6); }
-.slot { position: absolute; width: calc(100% / 6); height: calc(100% / 6); }
-.slot::after { content: ""; position: absolute; inset: 42%; border-radius: 50%; background: rgba(255, 255, 255, 0.06); }
+/* One sunken square per place. */
+.floor {
+  position: absolute; inset: 0; opacity: 0.75;
+  background: var(--well); box-shadow: var(--well-shadow); border-radius: calc(var(--cell) * 0.22);
+}
+.floor::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle, rgba(var(--room-tint), 0.5) 0 calc(var(--cell) * 0.045), transparent calc(var(--cell) * 0.055)) 0 0 / var(--cell) var(--cell);
+}
+/* The gate: light from outside, and arrows on the way out. */
 .exit {
-  position: absolute; right: -14px; width: 20px; top: calc(var(--exit-row) * 100% / 6 + 4px); height: calc(100% / 6 - 8px);
-  display: grid; place-items: center; border-radius: 0 8px 8px 0; background: #0d0f10; z-index: 0;
+  position: absolute; left: 100%; top: calc(var(--exit-row) * var(--cell)); width: calc(var(--cell) * 0.46); height: var(--cell); display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(90deg, var(--good-b), var(--good-a)); box-shadow: 0 0 calc(var(--cell) * 0.5) var(--good-a);
 }
-.exitArrow { color: var(--cat-logic); font-size: 22px; font-weight: 800; line-height: 1; animation: nudge 1.4s ease-in-out infinite; }
-@keyframes nudge { 50% { transform: translateX(3px); opacity: 0.6; } }
-.board::before {
-  content: ""; position: absolute; right: -8px; top: calc(var(--exit-row) * 100% / 6 + 4px); height: calc(100% / 6 - 8px); width: 9px; background: #0d0f10; z-index: 0;
+.exit::before { content: ""; position: absolute; right: 100%; top: 0; bottom: 0; width: calc(var(--cell) * 1.6); background: linear-gradient(90deg, transparent, var(--good-a)); opacity: 0.7; }
+.exit svg { width: calc(var(--cell) * 0.17); height: calc(var(--cell) * 0.28); margin-left: calc(var(--cell) * -0.03); clip-path: polygon(0 0, 36% 0, 100% 50%, 36% 100%, 0 100%, 60% 50%); }
+
+/* ---------- blocks ---------- */
+.block, .lane {
+  position: absolute; left: var(--g); top: var(--g); width: calc(var(--w) * var(--cell) - 2 * var(--g)); height: calc(var(--h) * var(--cell) - 2 * var(--g));
+  translate: calc(var(--x) * var(--cell)) calc(var(--y) * var(--cell));
 }
+/* How far the block you hold can go. */
+.lane { border-radius: calc(var(--cell) * 0.2); background: rgba(var(--room-tint), 0.3); box-shadow: inset 0 0 0 2px rgba(var(--room-tint), 0.55); }
 .block {
-  position: absolute; z-index: 1; padding: 0; border: 0; border-radius: 12px; cursor: grab; display: grid; place-items: center;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 92%, white), var(--c) 45%, color-mix(in srgb, var(--c) 70%, black));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 0 rgba(0, 0, 0, 0.22), 0 6px 14px -6px rgba(0, 0, 0, 0.8);
-  transition: left 200ms cubic-bezier(0.3, 1.4, 0.5, 1), top 200ms cubic-bezier(0.3, 1.4, 0.5, 1), filter 140ms, box-shadow 140ms;
-  touch-action: none; -webkit-tap-highlight-color: transparent;
+  z-index: 1; padding: 0; border: 0; border-radius: calc(var(--cell) * 0.2); cursor: grab; display: grid; place-items: center;
+  background: radial-gradient(90% 70% at 50% 0%, rgb(var(--c-t)), transparent 75%), linear-gradient(180deg, var(--c-a), var(--c-b) 90%);
+  box-shadow: inset 0 1.5px 0 rgb(var(--c-t)), inset 0 0 0 1px rgba(var(--c-t), 0.4), inset 0 -3px 5px -2px rgba(20, 0, 60, 0.3), 0 calc(var(--cell) * 0.075) 0 var(--c-lo), 0 calc(var(--cell) * 0.16) calc(var(--cell) * 0.16) -4px var(--room-lo);
+  transition: translate 220ms cubic-bezier(0.3, 1.35, 0.5, 1), transform 140ms, box-shadow 140ms; touch-action: none; -webkit-tap-highlight-color: transparent;
+  animation: park 480ms cubic-bezier(0.34, 1.5, 0.64, 1) var(--at, 0ms) backwards;
 }
-.block[data-dragging] { transition: none; cursor: grabbing; z-index: 3; filter: brightness(1.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 14px 26px -8px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(255, 255, 255, 0.5); }
-.block[data-stuck] { filter: saturate(0.75) brightness(0.88); }
-.block[data-gem] { z-index: 2; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 0 24px -4px rgba(127, 196, 166, 0.8); filter: none; }
-.block:focus-visible { outline: 2px solid #f4f4f6; outline-offset: 2px; }
+@keyframes park { from { opacity: 0; transform: scale(0.6); } 12% { opacity: 1; } }
+@media (hover: hover) { .block:hover:not(:disabled) { filter: brightness(1.08); } }
+.block[data-dragging] {
+  transition: none; cursor: grabbing; z-index: 3; transform: scale(1.03);
+  box-shadow: inset 0 1.5px 0 rgb(var(--c-t)), inset 0 0 0 1px rgba(var(--c-t), 0.4), 0 calc(var(--cell) * 0.1) 0 var(--c-lo), 0 0 0 4px #ffcb3a, 0 calc(var(--cell) * 0.26) calc(var(--cell) * 0.24) -4px var(--room-lo);
+}
+.block:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 2px; }
 .block:disabled { cursor: default; }
-.block[data-bump][data-horiz] { animation: bumpX 260ms var(--ease-out); }
-.block[data-bump]:not([data-horiz]) { animation: bumpY 260ms var(--ease-out); }
-@keyframes bumpX { 30% { transform: translateX(-4px); } 60% { transform: translateX(3px); } }
-@keyframes bumpY { 30% { transform: translateY(-4px); } 60% { transform: translateY(3px); } }
-.grip { width: 26%; max-width: 22px; height: 4px; border-radius: 3px; background: rgba(0, 0, 0, 0.22); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.22), 0 -6px 0 rgba(0, 0, 0, 0.22); }
-.block:not([data-horiz]) .grip { width: 4px; height: 22%; max-height: 22px; box-shadow: 6px 0 0 rgba(0, 0, 0, 0.22), -6px 0 0 rgba(0, 0, 0, 0.22); }
-.gem { width: 48%; height: 70%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); animation: shine 2.4s ease-in-out infinite; }
-@keyframes shine { 50% { filter: drop-shadow(0 0 6px rgba(233, 255, 245, 0.9)); } }
-.board[data-solved] .block[data-gem] { transition: left 700ms cubic-bezier(0.5, 0, 0.75, 0); opacity: 0; transition-property: left, opacity; transition-duration: 700ms, 400ms; transition-delay: 0ms, 450ms; }
-.board[data-done] .block:not([data-gem]) { animation: settle 700ms var(--ease-out) both; }
-@keyframes settle { 40% { filter: brightness(1.25); } }
-@media (prefers-reduced-motion: reduce) { .board, .exitArrow, .gem, .block { animation: none !important; } }
+/* Grooves to push against. A block that has nowhere to go shows them faintly. */
+.grip { --d: calc(var(--cell) * 0.13); width: calc(var(--cell) * 0.055); height: calc(var(--cell) * 0.32); border-radius: 9px; background: var(--c-lo); box-shadow: calc(var(--d) * -1) 0 0 var(--c-lo), var(--d) 0 0 var(--c-lo); opacity: 0.72; transition: opacity 200ms; }
+.block:not([data-horiz]) .grip { width: calc(var(--cell) * 0.32); height: calc(var(--cell) * 0.055); box-shadow: 0 calc(var(--d) * -1) 0 var(--c-lo), 0 var(--d) 0 var(--c-lo); }
+.block[data-stuck] .grip { opacity: 0.24; }
+.block[data-bump][data-horiz] { animation: bumpX 300ms var(--ease-out); }
+.block[data-bump]:not([data-horiz]) { animation: bumpY 300ms var(--ease-out); }
+@keyframes bumpX { 25% { transform: translateX(-6px); } 55% { transform: translateX(5px); } 80% { transform: translateX(-2px); } }
+@keyframes bumpY { 25% { transform: translateY(-6px); } 55% { transform: translateY(5px); } 80% { transform: translateY(-2px); } }
+
+/* The one to free. */
+.block[data-gem] { z-index: 2; }
+.block[data-gem]::before { content: ""; position: absolute; z-index: -1; inset: calc(var(--cell) * -0.22); border-radius: calc(var(--cell) * 0.4); background: radial-gradient(closest-side, var(--good-a), transparent); opacity: 0.8; }
+.gem { width: calc(var(--cell) * 0.72); height: calc(var(--cell) * 0.6); filter: drop-shadow(0 calc(var(--cell) * 0.04) 0 #046b48); }
+.board[data-solved] .block[data-gem] { transition: translate 700ms cubic-bezier(0.5, 0, 0.75, 0), opacity 300ms 420ms; opacity: 0; }
+.board[data-done] .block:not([data-gem]) { animation: hop 520ms cubic-bezier(0.34, 1.5, 0.64, 1) var(--at); }
+@keyframes hop { 40% { transform: translateY(-7px) scale(1.05); } }
+
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .exit svg { animation: out 1.3s ease-in-out infinite; }
+  .exit svg:nth-child(2) { animation-delay: 160ms; }
+  @keyframes out { 0%, 100% { opacity: 0.45; translate: -12% 0; } 45% { opacity: 1; translate: 22% 0; } }
+  .block[data-gem]::before { animation: glow 1.9s ease-in-out infinite; }
+  @keyframes glow { 50% { opacity: 0.35; transform: scale(0.94); } }
+}
+:global(html[data-still]) .exit svg, :global(html[data-still]) .block[data-gem]::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .lot, .block, .block[data-bump], .board[data-done] .block { animation: none !important; } .block { transition: none; } }

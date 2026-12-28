@@ -1,21 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { audioNow, freqOf, pluck, unlockAudio } from "@/games/kit/audio";
 import { GameHud } from "@/games/kit/GameHud";
+import { Spark } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { Bars, Glyph, Lamps, sound, SoundStart, Speaker } from "@/games/kit/sound-kit";
+import k from "@/games/kit/Stage.module.css";
+import { useSize } from "@/games/kit/useSize";
 import type { GameViewProps } from "@/platform/types";
+import { Land } from "./Land";
 import { type Answer, createRounds, degreeToSemis, LIVES, ROUNDS, scoreAnswer } from "./logic";
 import s from "./Contour.module.css";
 
 type Phase = "ready" | "listen" | "answer" | "result";
 const LEVELS = ["Big leaps", "Five notes", "Small steps", "Quick and close"];
 
-/** Points of a shape in a 100 x 60 box. */
-function shapePoints(shape: readonly number[], hi: number) {
+/** The staff behind the tune: five lines, as on paper. */
+const STAFF = [0, 1, 2, 3, 4];
+
+/** The notes of a shape as places on a card of w x h px. */
+function shapePoints(shape: readonly number[], hi: number, w: number, h: number) {
   const n = shape.length;
-  return shape.map((d, i) => ({ x: 10 + (i * 80) / (n - 1), y: 52 - (d / Math.max(4, hi)) * 44 }));
+  const [px, py] = [Math.max(24, w * 0.12), Math.max(24, h * 0.17)];
+  return shape.map((d, i) => ({ x: px + (i * (w - 2 * px)) / (n - 1), y: h - py - (d / Math.max(4, hi)) * (h - 2 * py) }));
 }
 
 export function ContourGame({ seed, onFinish }: GameViewProps) {
@@ -25,12 +34,12 @@ export function ContourGame({ seed, onFinish }: GameViewProps) {
   const [results, setResults] = useState<Answer[]>([]);
   const [picked, setPicked] = useState<number | null>(null);
   const [lit, setLit] = useState(-1);
-  const [playId, setPlayId] = useState(0);
   const resultsRef = useRef<Answer[]>([]);
   const askedAt = useRef(0);
   const gameStart = useRef(0);
   const finished = useRef(false);
   const timers = useRef<number[]>([]);
+  const [face, card] = useSize();
   const r = rounds[index]!;
   const lives = LIVES - results.filter((a) => !a.right).length;
   // All four shapes share one vertical scale, so heights compare honestly.
@@ -55,7 +64,6 @@ export function ContourGame({ seed, onFinish }: GameViewProps) {
       });
       const end = 80 + round.melody.length * round.noteMs;
       later(end, () => setLit(-1));
-      setPlayId((p) => p + 1);
       setPhase((p) => (p === "answer" || p === "result" ? p : "listen"));
       if (then === "answer")
         later(Math.max(0, end - 150), () =>
@@ -101,7 +109,10 @@ export function ContourGame({ seed, onFinish }: GameViewProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (phase === "ready" && (e.key === " " || e.key === "Enter")) return void play();
+      if (phase === "ready" && (e.key === " " || e.key === "Enter")) {
+        e.preventDefault();
+        return void play();
+      }
       const k = Number(e.key) - 1;
       if (k >= 0 && k < 4) answer(k);
       if (e.key.toLowerCase() === "r" && phase === "answer") void play(r, "answer");
@@ -111,6 +122,9 @@ export function ContourGame({ seed, onFinish }: GameViewProps) {
   });
 
   const res = phase === "result" ? results[index] : undefined;
+  // A dot as big as the card can carry.
+  const dot = Math.max(7, Math.min(13, card.h / 17, card.w / 22));
+  const drawn = card.w > 0;
 
   return (
     <div className={s.game} data-nofx>
@@ -120,60 +134,70 @@ export function ContourGame({ seed, onFinish }: GameViewProps) {
         label="Tune"
         prompt={res ? <PointsLine points={res.points} parts={["100 right", `${res.speed} speed`]} multiplier={res.mult} missText="Not that one" /> : phase === "ready" ? "Sound on" : "Which shape is it?"}
         score={sumPoints(results)}
-        timer={null}
+        lives={{ left: lives, total: LIVES }}
       />
-      <div className={s.bar}>
-        <span className={s.lives} role="img" aria-label={`${lives} lives`}>
-          {Array.from({ length: LIVES }, (_, i) => (
-            <span key={i} data-lost={i >= lives || undefined} />
-          ))}
-        </span>
-        <span className={s.notes} aria-hidden>
-          {r.melody.map((_, i) => (
-            <span key={`${playId}-${i}`} data-on={lit === i || undefined} data-past={lit > i || undefined} />
-          ))}
-        </span>
-        <span className={s.level}>{LEVELS[r.level]}</span>
-      </div>
-
-      <div className={s.grid} data-testid="contour-grid" data-answer={r.answer} data-phase={phase} data-result={res ? (res.right ? "right" : "wrong") : undefined}>
-        {r.options.map((shape, k) => {
-          const pts = shapePoints(shape, hi);
-          const isAnswer = k === r.answer;
-          const state = res ? (isAnswer ? "right" : k === picked ? "picked" : "dim") : undefined;
-          const path = pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
-          return (
-            <button key={`${index}-${k}`} type="button" className={s.card} data-state={state} data-testid={`contour-option-${k}`} disabled={phase !== "answer"} onClick={() => answer(k)}>
-              <span className={s.num}>{k + 1}</span>
-              <svg viewBox="0 0 100 60" className={s.svg} aria-hidden>
-                {[16, 30, 44].map((y) => (
-                  <line key={y} x1="4" x2="96" y1={y} y2={y} className={s.staff} />
-                ))}
-                <path d={path} className={s.line} pathLength={1} />
-                {pts.map((p, i) => (
-                  <circle key={i} cx={p.x} cy={p.y} r={state === "right" && lit === i ? 6 : 3.6} className={s.dot} data-on={(state === "right" && lit === i) || undefined} />
-                ))}
-              </svg>
-            </button>
-          );
-        })}
-      </div>
-
-      {phase === "ready" ? (
-        <button type="button" className={s.start} onClick={() => void play()} autoFocus>
-          <span className={s.icon} aria-hidden>
-            ♪
-          </span>
-          Tap to hear the first tune
-        </button>
-      ) : (
-        <div className={s.footer}>
-          <span className={s.hint}>Higher on the card is a higher note. Answer fast for a speed bonus.</span>
-          <button type="button" className={s.again} onClick={() => void play(r, "answer")} disabled={phase !== "answer"}>
-            ↺ Hear again
-          </button>
+      <div className={k.duo}>
+        <div className={s.board}>
+          <div className={`${s.grid} ${sound.wake}`} data-asleep={phase === "ready" || undefined} data-testid="contour-grid" data-answer={r.answer} data-phase={phase} data-result={res ? (res.right ? "right" : "wrong") : undefined}>
+            {r.options.map((shape, n) => {
+              const pts = shapePoints(shape, hi, card.w, card.h);
+              const isAnswer = n === r.answer;
+              const state = res ? (isAnswer ? "answer" : n === picked ? "picked" : "dim") : undefined;
+              const path = pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+              return (
+                <button key={n} type="button" className={`${k.option} ${s.card}`} style={{ "--n": n } as CSSProperties} data-state={state} data-testid={`contour-option-${n}`} aria-label={`Shape ${n + 1}`} disabled={phase !== "answer"} onClick={() => answer(n)}>
+                  {drawn && <Land pts={pts} n={n} w={card.w} h={card.h} />}
+                  <svg ref={n === 0 ? face : undefined} viewBox={`0 0 ${card.w || 1} ${card.h || 1}`} className={s.svg} aria-hidden>
+                    {STAFF.map((i) => (
+                      <line key={i} x1={14} x2={card.w - 14} y1={card.h * (0.2 + i * 0.15)} y2={card.h * (0.2 + i * 0.15)} className={s.staff} />
+                    ))}
+                    {drawn && (
+                      <g key={`${index}${state ?? ""}`}>
+                        <path d={path} className={s.edge} strokeWidth={dot * 1.15} transform={`translate(0 ${dot * 0.55})`} />
+                        <path d={path} className={s.line} strokeWidth={dot * 0.95} pathLength={1} />
+                        {pts.map((p, i) => (
+                          <g key={i} className={s.dot} data-on={(isAnswer && res && lit === i) || undefined} style={{ transformOrigin: `${p.x}px ${p.y}px`, "--i": i } as CSSProperties}>
+                            <circle cx={p.x} cy={p.y + dot * 0.4} r={dot * 1.08} className={s.edge} />
+                            <circle cx={p.x} cy={p.y} r={dot} fill="#fff" />
+                            <circle cx={p.x} cy={p.y} r={dot * 0.46} className={s.core} />
+                          </g>
+                        ))}
+                        {isAnswer && res && (
+                          <g className={s.comet} style={{ offsetPath: `path("${path}")` }}>
+                            <circle r={dot * 2.3} className={s.glow} />
+                            <circle r={dot * 1.3} fill="#fff" />
+                          </g>
+                        )}
+                      </g>
+                    )}
+                  </svg>
+                  <span className={`${k.keycap} ${s.num}`}>{n + 1}</span>
+                  {isAnswer && res?.right && <Spark tone="good" sparks={16} spread={110} />}
+                </button>
+              );
+            })}
+          </div>
+          {phase === "ready" && <SoundStart title="Tap to hear the first tune" note="Then pick the line that draws it. Higher is a higher note." onClick={() => void play()} />}
         </div>
-      )}
+
+        <div className={s.side}>
+          <div className={s.player}>
+            <Speaker beat={lit} />
+            <span className={s.meter}>
+              <Lamps total={r.melody.length} now={lit} done={Math.max(0, lit)} />
+              <Bars on={lit >= 0} count={7} />
+            </span>
+            <Speaker beat={lit} />
+          </div>
+          <div className={sound.row}>
+            <button type="button" className={k.quiet} onClick={() => void play(r, "answer")} disabled={phase !== "answer"}>
+              <Glyph name="again" size={20} /> Hear again
+            </button>
+            <span className={k.chip}>{LEVELS[r.level]}</span>
+          </div>
+          <p className={`${k.hint} ${s.hint}`}>Higher on the card is a higher note. Answer fast for a speed bonus.</p>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,26 +1,122 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { HUES } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { drawGem, fitCanvas, Floaters, GEM_COLORS, Particles } from "@/games/kit/arcade";
-import { drawBar, runLoop } from "@/games/kit/arcade-loop";
+import { fitCanvas, Floaters, gem, glow, Particles, stamp, sunglow } from "@/games/kit/arcade";
+import { runLoop } from "@/games/kit/arcade-loop";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { COLS, DIRS, type Dir, LanternSim, MAX_OIL, pilot, ROWS } from "./logic";
 import { sfx } from "@/platform/sfx";
 import a from "@/games/kit/ArcadeField.module.css";
+import { Cellar } from "./Cellar";
+import s from "./Lantern.module.css";
 
-/** Gems skip amber so they never look like an oil flask. */
-const PLAIN = GEM_COLORS.filter((c) => c !== "#f3cf6a" && c !== "#ef8a6b");
+const TAU = Math.PI * 2;
+/** One square of the maze, in the units the canvas is drawn in. */
+const CELL = 10;
+const W = COLS * CELL;
+const H = ROWS * CELL;
+const GOLD = HUES.gold;
+/** Gems skip gold and orange so they never look like an oil flask. */
+const PLAIN = [HUES.teal, HUES.lime, HUES.ice, HUES.green];
 
-/** Pixel layout of the maze inside the canvas (cells are square, the maze is centred, a strip at the bottom for the oil bar). */
-function layout(w: number, h: number) {
-  const bar = h * 0.045;
-  const cs = Math.min(w / COLS, (h - bar) / ROWS);
-  return { cs, ox: (w - cs * COLS) / 2, oy: (h - bar - cs * ROWS) / 2, bar };
+/**
+ * How the light falls: amber at the lantern, then coral and magenta, out to the violet of what you only remember.
+ * (Straight from amber to violet it would go grey on the way.)
+ */
+const FLOOR = ["#ffd06a", "#ff9c46", "#f4637a", "#b548cc", "#7647ea"];
+const WALL = ["#fffbe6", "#fff0c4", "#ffd6dc", "#e6c2ff", "#c3a9ff"];
+const FOOT = ["#c45a0c", "#b8420f", "#96205a", "#6a1f98", "#3d1c9c"];
+const FALL = [0, 0.34, 0.6, 0.82, 1];
+
+function lamp(g: CanvasRenderingContext2D) {
+  const gold = g.createLinearGradient(-0.7, 0, 0.7, 0);
+  gold.addColorStop(0, "#ffe9a0");
+  gold.addColorStop(0.45, GOLD.a);
+  gold.addColorStop(1, "#b8660a");
+  g.lineCap = g.lineJoin = "round";
+  // ring to carry it by
+  g.strokeStyle = GOLD.lo;
+  g.lineWidth = 0.24;
+  g.beginPath();
+  g.arc(0, -1.12, 0.26, 0, TAU);
+  g.stroke();
+  g.strokeStyle = GOLD.a;
+  g.lineWidth = 0.13;
+  g.stroke();
+  // glass
+  g.fillStyle = "rgba(255,246,208,0.55)";
+  g.beginPath();
+  g.roundRect(-0.56, -0.62, 1.12, 1.3, 0.22);
+  g.fill();
+  // frame
+  g.strokeStyle = GOLD.lo;
+  g.lineWidth = 0.2;
+  g.beginPath();
+  g.moveTo(-0.56, -0.55);
+  g.lineTo(-0.6, 0.6);
+  g.moveTo(0.56, -0.55);
+  g.lineTo(0.6, 0.6);
+  g.stroke();
+  g.strokeStyle = GOLD.a;
+  g.lineWidth = 0.1;
+  g.stroke();
+  // roof and foot
+  for (const [y, top, bottom, h] of [
+    [-0.92, 0.3, 0.74, 0.34],
+    [0.6, 0.7, 0.8, 0.32],
+  ] as const) {
+    g.fillStyle = GOLD.lo;
+    g.beginPath();
+    g.moveTo(-top - 0.05, y);
+    g.lineTo(top + 0.05, y);
+    g.lineTo(bottom + 0.05, y + h + 0.1);
+    g.lineTo(-bottom - 0.05, y + h + 0.1);
+    g.fill();
+    g.fillStyle = gold;
+    g.beginPath();
+    g.moveTo(-top, y);
+    g.lineTo(top, y);
+    g.lineTo(bottom, y + h);
+    g.lineTo(-bottom, y + h);
+    g.fill();
+  }
+}
+
+function flask(g: CanvasRenderingContext2D) {
+  const bottle = () => {
+    g.beginPath();
+    g.moveTo(-0.24, -0.78);
+    g.lineTo(-0.24, -0.34);
+    g.arc(0, 0.26, 0.66, -Math.PI * 0.64, Math.PI * 1.64, true);
+    g.lineTo(0.24, -0.78);
+    g.closePath();
+  };
+  g.lineJoin = "round";
+  g.strokeStyle = "#ffffff";
+  g.lineWidth = 0.3;
+  bottle();
+  g.stroke();
+  const oil = g.createLinearGradient(0, -0.6, 0, 0.9);
+  oil.addColorStop(0, "#ffe27a");
+  oil.addColorStop(1, "#ee7a0c");
+  g.fillStyle = oil;
+  g.fill();
+  g.fillStyle = "#a4480a";
+  g.beginPath();
+  g.roundRect(-0.3, -1.06, 0.6, 0.32, 0.1);
+  g.fill();
+  g.fillStyle = "rgba(255,255,255,0.9)";
+  g.beginPath();
+  g.ellipse(-0.28, 0.02, 0.1, 0.2, 0.6, 0, TAU);
+  g.fill();
 }
 
 export function LanternGame({ seed, onFinish }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const oilRef = useRef<HTMLSpanElement>(null);
   const simRef = useRef<LanternSim | null>(null);
   const [score, setScore] = useState(0);
   const [floor, setFloor] = useState(1);
@@ -38,35 +134,43 @@ export function LanternGame({ seed, onFinish }: GameViewProps) {
     simRef.current = sim;
     gameStart.current = performance.now();
     const fx = new Particles();
-    const floats = new Floaters();
+    const floats = new Floaters(0);
     const stopFit = fitCanvas(canvas);
     let wasStarted = false;
     let flicker = 0;
-    let glow = 0;
-    let fade = 0;
+    let flare = 0;
+    /** How far the view has opened again after the stairs, and how much of the light is left once the oil is gone. */
+    let opened = 1;
+    let ember = 1;
+    /** Squares you have seen: when, and the walls round them (made again when there are more). */
+    let mapped = -1;
+    let since = new Map<number, number>();
+    let walls = new Path2D();
 
     const stopLoop = runLoop((dt, now) => {
-      const { cs, ox, oy, bar } = layout(canvas.width, canvas.height);
-      const cx = (c: number) => ox + ((c % COLS) + 0.5) * cs;
-      const cy = (c: number) => oy + (Math.floor(c / COLS) + 0.5) * cs;
+      const cx = (c: number) => ((c % COLS) + 0.5) * CELL;
+      const cy = (c: number) => (Math.floor(c / COLS) + 0.5) * CELL;
       for (const e of sim.step(dt)) {
         if (e.kind === "gem") {
-          const col = PLAIN[e.cell % PLAIN.length]!;
-          fx.burst(cx(e.cell), cy(e.cell), 14, [col, "#ffffff"], { speed: cs * 4, size: cs * 0.09, shape: 1 });
-          floats.add(cx(e.cell), cy(e.cell) - cs * 0.6, `+${e.points}`, "#ffffff", cs * 0.5);
+          const hue = PLAIN[e.cell % PLAIN.length]!;
+          fx.burst(cx(e.cell), cy(e.cell), 16, [hue.a, "#ffffff"], { speed: 44, size: 1.1, shape: 1 });
+          floats.add(cx(e.cell), cy(e.cell) - 8, `+${e.points}`, "#ffffff", 7);
           sfx.coin();
         } else if (e.kind === "flask") {
-          fx.burst(cx(e.cell), cy(e.cell), 18, ["#f3cf6a", "#ef8a6b", "#ffffff"], { speed: cs * 4, size: cs * 0.08 });
-          floats.add(cx(e.cell), cy(e.cell) - cs * 0.6, "+oil", "#f3cf6a", cs * 0.5);
-          glow = 1;
+          fx.burst(cx(e.cell), cy(e.cell), 22, ["#ffe27a", HUES.orange.a, "#ffffff"], { speed: 48, size: 1.1 });
+          floats.add(cx(e.cell), cy(e.cell) - 8, "+oil", "#ffd84d", 8);
+          flare = 1;
           sfx.sparkle();
           setLow(false);
         } else if (e.kind === "stairs") {
-          fade = 1;
+          fx.ring(cx(sim.cell), cy(sim.cell), 22, "#9dffee", 54, 1);
           setBanner({ k: now, text: `Floor ${e.floor} done`, sub: `+${e.points}` });
           sfx.solved();
         } else if (e.kind === "floor") {
           setFloor(e.floor);
+          opened = 0;
+          mapped = -1;
+          since = new Map();
           sfx.whoosh();
         } else if (e.kind === "low") {
           setLow(true);
@@ -83,175 +187,169 @@ export function LanternGame({ seed, onFinish }: GameViewProps) {
       setScore(sim.score);
       canvas.dataset.pilot = String(pilot(sim) ?? "");
       canvas.dataset.floor = String(sim.floor.n);
+      if (oilRef.current) oilRef.current.style.transform = `scaleX(${Math.max(0, sim.oil / MAX_OIL).toFixed(3)})`;
       flicker += dt;
-      glow = Math.max(0, glow - dt * 1.5);
-      fade = sim.descend > 0 ? Math.min(1, fade + dt * 3) : Math.max(0, fade - dt * 2.5);
+      flare = Math.max(0, flare - dt * 1.5);
+      if (sim.over) ember = Math.max(0, ember - dt * 1.6);
+      if (sim.descend <= 0) opened = Math.min(1, opened + dt * 2.6);
 
       const f = sim.floor;
       const p = sim.pos;
-      const rad = sim.radius * (1 + 0.035 * Math.sin(flicker * 17) + 0.02 * Math.sin(flicker * 41));
+      const px = (p.x + 0.5) * CELL;
+      const py = (p.y + 0.5) * CELL;
+      const rad = Math.max(0.05, sim.radius * ember * (1 + flare * 0.3 + 0.035 * Math.sin(flicker * 17) + 0.02 * Math.sin(flicker * 41)));
+      const light = (c: number) => Math.max(0, Math.min(1, 1.15 - Math.hypot((c % COLS) - p.x, Math.floor(c / COLS) - p.y) / rad));
+
+      if (sim.seen.size !== mapped) {
+        mapped = sim.seen.size;
+        walls = new Path2D();
+        for (const c of sim.seen) {
+          if (!since.has(c)) since.set(c, now);
+          const x = (c % COLS) * CELL;
+          const y = Math.floor(c / COLS) * CELL;
+          const o = f.open[c]!;
+          for (const [i, x0, y0, x1, y1] of [
+            [0, x, y, x + CELL, y],
+            [1, x + CELL, y, x + CELL, y + CELL],
+            [2, x, y + CELL, x + CELL, y + CELL],
+            [3, x, y, x, y + CELL],
+          ] as const) {
+            if (o & DIRS[i].bit) continue;
+            walls.moveTo(x0, y0);
+            walls.lineTo(x1, y1);
+          }
+        }
+      }
+      const scale = canvas.width / W;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = "#050408";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      const light = (c: number) => {
-        const d = Math.hypot((c % COLS) - p.x, Math.floor(c / COLS) - p.y);
-        return Math.max(0, Math.min(1, 1.15 - d / rad));
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      const lit = (colors: readonly string[]) => {
+        const l = ctx.createRadialGradient(px, py, 0, px, py, rad * 1.15 * CELL);
+        FALL.forEach((at, i) => l.addColorStop(at, colors[i]!));
+        return l;
       };
-      const lit: number[] = [];
-      // Floor tiles: lit by distance, remembered ones faintly.
-      for (let c = 0; c < COLS * ROWS; c++) {
-        const l = sim.over ? 0 : light(c);
-        lit[c] = l;
-        const known = sim.seen.has(c);
-        if (!known && l <= 0) continue;
-        const x = ox + (c % COLS) * cs;
-        const y = oy + Math.floor(c / COLS) * cs;
-        // Solid colours (no alpha) so neighbouring tiles never leave seams.
-        ctx.fillStyle = l > 0 ? mix(MEM_FLOOR, LIT_FLOOR, 0.35 + l * 0.65) : MEM_FLOOR_S;
-        ctx.fillRect(x, y, cs + 0.5, cs + 0.5);
+
+      // The floor you have seen, each square dropping in as the light first reaches it. The rest stays under the clouds of the backdrop.
+      ctx.fillStyle = lit(FLOOR);
+      ctx.beginPath();
+      for (const [c, at] of since) {
+        const grown = Math.min(1, (now - at) / 260);
+        const size = CELL * (0.4 + 0.6 * (1 - (1 - grown) ** 3)) + 0.12;
+        ctx.rect(cx(c) - size / 2, cy(c) - size / 2, size, size);
       }
-      // Walls along closed sides.
-      ctx.lineCap = "square";
-      const wallW = Math.max(1.5, cs * 0.16);
-      for (let c = 0; c < COLS * ROWS; c++) {
-        const l = lit[c]!;
-        const known = sim.seen.has(c);
-        if (!known && l <= 0) continue;
-        const x = ox + (c % COLS) * cs;
-        const y = oy + Math.floor(c / COLS) * cs;
-        ctx.strokeStyle = l > 0 ? mix(MEM_WALL, LIT_WALL, 0.3 + l * 0.7) : MEM_WALL_S;
-        ctx.lineWidth = wallW;
-        ctx.beginPath();
-        const o = f.open[c]!;
-        if (!(o & DIRS[0].bit)) {
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + cs, y);
-        }
-        if (!(o & DIRS[1].bit)) {
-          ctx.moveTo(x + cs, y);
-          ctx.lineTo(x + cs, y + cs);
-        }
-        if (!(o & DIRS[2].bit)) {
-          ctx.moveTo(x, y + cs);
-          ctx.lineTo(x + cs, y + cs);
-        }
-        if (!(o & DIRS[3].bit)) {
-          ctx.moveTo(x, y);
-          ctx.lineTo(x, y + cs);
-        }
-        ctx.stroke();
-      }
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.09)";
+      ctx.beginPath();
+      for (const c of since.keys()) if (((c % COLS) + Math.floor(c / COLS)) % 2) ctx.rect(cx(c) - CELL / 2, cy(c) - CELL / 2, CELL, CELL);
+      ctx.fill();
+
       // Stairs down.
-      if (sim.seen.has(f.exit) || lit[f.exit]! > 0) {
+      if (sim.seen.has(f.exit)) {
         const x = cx(f.exit);
         const y = cy(f.exit);
-        const pulse = 0.6 + 0.4 * Math.sin(now / 300);
-        ctx.fillStyle = `rgba(95,208,176,${0.12 + pulse * 0.12})`;
-        ctx.beginPath();
-        ctx.arc(x, y, cs * 0.85, 0, Math.PI * 2);
-        ctx.fill();
-        for (let k = 0; k < 3; k++) {
-          ctx.fillStyle = k === 0 ? "#5fd0b0" : k === 1 ? "#3c9e84" : "#25695a";
-          ctx.fillRect(x - cs * 0.34 + k * cs * 0.06, y - cs * 0.3 + k * cs * 0.22, cs * (0.68 - k * 0.12), cs * 0.16);
-        }
-      }
-      // Flasks and gems (seen ones only; remembered ones faintly).
-      for (const c of f.flasks) {
-        if (sim.got.has(c) || (!sim.seen.has(c) && lit[c]! <= 0)) continue;
-        const x = cx(c);
-        const y = cy(c) + Math.sin(now / 500 + c) * cs * 0.04;
-        ctx.globalAlpha = 0.35 + 0.65 * Math.max(lit[c]!, 0.3);
-        ctx.shadowColor = "#f3cf6a";
-        ctx.shadowBlur = cs * 0.6;
-        ctx.fillStyle = "#f3cf6a";
-        ctx.beginPath();
-        ctx.arc(x, y + cs * 0.08, cs * 0.22, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillRect(x - cs * 0.07, y - cs * 0.28, cs * 0.14, cs * 0.2);
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#8a5a2b";
-        ctx.fillRect(x - cs * 0.09, y - cs * 0.34, cs * 0.18, cs * 0.08);
-        ctx.globalAlpha = 1;
-      }
-      for (const c of f.gems) {
-        if (sim.got.has(c) || (!sim.seen.has(c) && lit[c]! <= 0)) continue;
-        ctx.globalAlpha = 0.3 + 0.7 * lit[c]!;
-        drawGem(ctx, cx(c), cy(c) + Math.sin(now / 420 + c) * cs * 0.05, cs * 0.24, PLAIN[c % PLAIN.length]!);
-        ctx.globalAlpha = 1;
-      }
-
-      // Warm light around the lantern.
-      const px = ox + (p.x + 0.5) * cs;
-      const py = oy + (p.y + 0.5) * cs;
-      if (!sim.over) {
-        ctx.globalCompositeOperation = "lighter";
-        const g = ctx.createRadialGradient(px, py, 0, px, py, rad * cs);
-        g.addColorStop(0, `rgba(243,180,90,${0.22 + glow * 0.2})`);
-        g.addColorStop(1, "rgba(243,180,90,0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(px - rad * cs, py - rad * cs, rad * cs * 2, rad * cs * 2);
-        ctx.globalCompositeOperation = "source-over";
-      }
-      // The lantern, its flame leaning toward the stairs.
-      const s = cs * 0.34;
-      ctx.fillStyle = "#3a3048";
-      ctx.fillRect(px - s * 0.55, py + s * 0.2, s * 1.1, s * 0.35);
-      ctx.strokeStyle = "#8a7fb8";
-      ctx.lineWidth = Math.max(1, s * 0.12);
-      ctx.strokeRect(px - s * 0.5, py - s * 0.75, s, s * 0.95);
-      if (!sim.over) {
-        const lean = sim.lean;
-        const tipA = -Math.PI / 2 + Math.max(-1.1, Math.min(1.1, angleDiff(lean, -Math.PI / 2))) * 0.9;
-        const fl = s * (0.65 + 0.35 * (sim.oil / MAX_OIL)) * (1 + 0.08 * Math.sin(flicker * 23));
-        const bx = px;
-        const by = py - s * 0.05;
-        ctx.shadowColor = "#f3b45a";
-        ctx.shadowBlur = cs * 0.8;
-        ctx.fillStyle = "#f3cf6a";
-        ctx.beginPath();
-        ctx.moveTo(bx + Math.cos(tipA) * fl * 1.5, by + Math.sin(tipA) * fl * 1.5);
-        ctx.quadraticCurveTo(bx + Math.cos(tipA + 1.4) * fl * 0.55, by + Math.sin(tipA + 1.4) * fl * 0.55, bx, by + fl * 0.25);
-        ctx.quadraticCurveTo(bx + Math.cos(tipA - 1.4) * fl * 0.55, by + Math.sin(tipA - 1.4) * fl * 0.55, bx + Math.cos(tipA) * fl * 1.5, by + Math.sin(tipA) * fl * 1.5);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#fff6dc";
-        ctx.beginPath();
-        ctx.arc(bx + Math.cos(tipA) * fl * 0.3, by + Math.sin(tipA) * fl * 0.3, fl * 0.22, 0, Math.PI * 2);
-        ctx.fill();
-        // A faint wisp of light drifting off the flame tip shows the lean even when it is small.
-        ctx.globalAlpha = 0.5;
-        ctx.fillStyle = "#f3cf6a";
-        const wd = cs * (0.8 + ((now / 900) % 1) * 0.6);
-        ctx.beginPath();
-        ctx.arc(px + Math.cos(lean) * wd, py + Math.sin(lean) * wd, cs * 0.05, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      } else {
-        ctx.fillStyle = "rgba(200,200,220,0.35)";
-        for (let k = 0; k < 3; k++) {
+        glow(ctx, x, y, 13 + Math.sin(now / 300) * 1.4, HUES.teal.a, 1);
+        for (let i = 0; i < 3; i++) {
+          const wide = 7.6 - i * 1.5;
+          ctx.fillStyle = HUES.teal.lo;
           ctx.beginPath();
-          ctx.arc(px + Math.sin(now / 400 + k) * s * 0.3, py - s * (0.6 + k * 0.45) - ((now / 30) % (s * 0.4)), s * (0.12 + k * 0.05), 0, Math.PI * 2);
+          ctx.roundRect(x - wide / 2, y - 3.1 + i * 2.3, wide, 2.3, 0.5);
+          ctx.fill();
+          ctx.fillStyle = ["#c8fff6", "#5ff0de", "#22cfcd"][i]!;
+          ctx.beginPath();
+          ctx.roundRect(x - wide / 2, y - 3.1 + i * 2.3, wide, 1.6, 0.5);
           ctx.fill();
         }
       }
 
+      ctx.lineCap = "round";
+      ctx.save();
+      ctx.translate(0, 0.95);
+      ctx.strokeStyle = lit(FOOT);
+      ctx.lineWidth = 2;
+      ctx.stroke(walls);
+      ctx.restore();
+      ctx.strokeStyle = lit(WALL);
+      ctx.lineWidth = 1.7;
+      ctx.stroke(walls);
+
+      for (const c of f.flasks) {
+        if (sim.got.has(c) || !sim.seen.has(c)) continue;
+        const y = cy(c) + Math.sin(now / 500 + c) * 0.5;
+        sunglow(ctx, cx(c), y, 8.5, "#ffd76a", 0.95);
+        stamp(ctx, "lantern-flask", cx(c), y, 3.5, flask, 1.3);
+      }
+      for (const c of f.gems) {
+        if (sim.got.has(c) || !sim.seen.has(c)) continue;
+        const bright = 0.6 + 0.4 * light(c);
+        const hue = PLAIN[c % PLAIN.length]!;
+        ctx.globalAlpha = bright;
+        glow(ctx, cx(c), cy(c), 6.5, hue.a, 0.8);
+        gem(ctx, cx(c), cy(c) + Math.sin(now / 420 + c) * 0.5, 2.9, hue, Math.sin(now / 520 + c) * 0.2);
+        ctx.globalAlpha = 1;
+      }
+
+      // The lantern, its flame leaning toward the stairs and sparks blowing that way.
+      const size = 4.7;
+      if (!sim.over) {
+        glow(ctx, px, py, 13 + flare * 9, "#fff2b8", 0.9);
+        for (let i = 0; i < 3; i++) {
+          const run = (now / 900 + i / 3) % 1;
+          ctx.globalAlpha = Math.sin(run * Math.PI);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(px + Math.cos(sim.lean) * (6.5 + run * 9), py + Math.sin(sim.lean) * (6.5 + run * 9), 0.95 - run * 0.4, 0, TAU);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      stamp(ctx, "lantern-lamp", px, py, size, lamp, 1.5);
+      if (!sim.over) {
+        const tip = -Math.PI / 2 + Math.max(-1.1, Math.min(1.1, angleDiff(sim.lean, -Math.PI / 2))) * 0.9;
+        const long = size * (0.6 + 0.3 * (sim.oil / MAX_OIL)) * (1 + 0.08 * Math.sin(flicker * 23));
+        const by = py + size * 0.36;
+        for (const [color, part] of [
+          ["#ff7a1c", 1],
+          ["#ffc02e", 0.76],
+          ["#fffbe0", 0.44],
+        ] as const) {
+          const l = long * part;
+          const tx = px + Math.cos(tip) * l * 1.35;
+          const ty = by + Math.sin(tip) * l * 1.35;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.quadraticCurveTo(px + Math.cos(tip + 1.3) * l * 0.85, by + Math.sin(tip + 1.3) * l * 0.85, px, by + l * 0.24);
+          ctx.quadraticCurveTo(px + Math.cos(tip - 1.3) * l * 0.85, by + Math.sin(tip - 1.3) * l * 0.85, tx, ty);
+          ctx.fill();
+        }
+      } else {
+        // A last curl of smoke.
+        ctx.fillStyle = "#e2d3ff";
+        for (let i = 0; i < 3; i++) {
+          const run = (now / 1100 + i / 3) % 1;
+          ctx.globalAlpha = (1 - run) * 0.8;
+          ctx.beginPath();
+          ctx.arc(px + Math.sin(run * 5 + i) * 1.4, py - 5 - run * 9, 0.8 + run * 1.5, 0, TAU);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
       fx.update(dt);
       fx.draw(ctx);
+      // On the stairs the view closes round you, and opens again a floor down.
+      const iris = sim.descend > 0 ? Math.max(0, sim.descend / 0.9 - 0.12) : opened;
+      if (iris < 1) {
+        ctx.fillStyle = HUES.violet.mid;
+        ctx.beginPath();
+        ctx.rect(-2, -2, W + 4, H + 4);
+        ctx.arc(px, py, iris * iris * 170, 0, TAU, true);
+        ctx.fill("evenodd");
+      }
       floats.update(dt);
       floats.draw(ctx);
-      if (fade > 0) {
-        ctx.fillStyle = `rgba(5,4,8,${fade})`;
-        ctx.fillRect(0, 0, canvas.width, canvas.height - bar);
-      }
-      // Oil gauge.
-      const by2 = canvas.height - bar * 0.62;
-      drawBar(ctx, canvas.width * 0.14, by2, canvas.width * 0.72, bar * 0.32, sim.oil / MAX_OIL, "#f3cf6a");
-      ctx.fillStyle = "#f3cf6a";
-      ctx.font = `700 ${bar * 0.42}px system-ui, sans-serif`;
-      ctx.textAlign = "right";
-      ctx.textBaseline = "middle";
-      ctx.fillText("OIL", canvas.width * 0.12, by2 + bar * 0.16);
-      return !sim.over || fx.count > 0 || floats.list.length > 0;
+      return !sim.over || fx.count > 0 || floats.list.length > 0 || ember > 0;
     });
     return () => {
       stopLoop();
@@ -311,10 +409,15 @@ export function LanternGame({ seed, onFinish }: GameViewProps) {
         label="Floor"
         prompt={over ? <span className={a.bad}>The light is out</span> : low ? <span className={a.bad}>Oil low, find a flask</span> : started ? "Follow the flame" : "Find the stairs down"}
         score={score}
-        timer={null}
       />
+      <div className={s.oil} data-low={(low && !over) || undefined}>
+        <span className={s.name}>Oil</span>
+        <span className={s.tube}>
+          <span ref={oilRef} className={s.level} />
+        </span>
+      </div>
       <div
-        className={a.field}
+        className={`${a.room} ${s.room}`}
         onPointerDown={(e) => {
           e.preventDefault();
           try {
@@ -343,46 +446,36 @@ export function LanternGame({ seed, onFinish }: GameViewProps) {
           const sim = simRef.current;
           if (!d || !sim || d.moved) return;
           // A tap: walk toward where you tapped.
-          const canvas = canvasRef.current!;
-          const r = canvas.getBoundingClientRect();
-          const k = canvas.width / Math.max(1, r.width);
-          const { cs, ox, oy } = layout(canvas.width, canvas.height);
+          const r = canvasRef.current!.getBoundingClientRect();
           const p = sim.pos;
-          const px = (ox + (p.x + 0.5) * cs) / k + r.left;
-          const py = (oy + (p.y + 0.5) * cs) / k + r.top;
-          sim.queue(dirOf(e.clientX - px, e.clientY - py));
+          sim.queue(dirOf(e.clientX - (r.left + ((p.x + 0.5) / COLS) * r.width), e.clientY - (r.top + ((p.y + 0.5) / ROWS) * r.height)));
         }}
         onPointerCancel={() => (drag.current = null)}
       >
-        <canvas ref={canvasRef} className={a.canvas} data-testid="lantern-field" aria-label="Lantern. Walk the dark maze with arrow keys or swipes and find the stairs down before the oil runs out." />
-        {banner && (
-          <div key={banner.k} className={a.banner}>
-            <b>{banner.text}</b>
-            <small>{banner.sub}</small>
+        <div className={`${k.stage} ${a.field} ${a.world} ${s.walls}`}>
+          <div className={`${a.inner} ${s.stones}`}>
+            <Cellar />
           </div>
-        )}
-        {!started && !over && <span className={a.tapHint}>Swipe or use the arrow keys</span>}
+          <div className={`${a.inner} ${s.cellar}`}>
+            <canvas ref={canvasRef} className={a.canvas} data-testid="lantern-field" aria-label="Lantern. Walk the dark maze with arrow keys or swipes and find the stairs down before the oil runs out." />
+          </div>
+          {banner && (
+            <div key={banner.k} className={a.banner}>
+              <b>{banner.text}</b>
+              <small>{banner.sub}</small>
+            </div>
+          )}
+          {!started && !over && <span className={a.tapHint}>Swipe<span className={k.keys}> or use the arrow keys</span> to start</span>}
+        </div>
       </div>
-      <p className={a.hint}>The flame leans toward the stairs. Flasks of oil hide in dead ends.</p>
+      <p className={k.hint}>The flame leans toward the stairs. Flasks of oil hide in dead ends.</p>
     </div>
   );
 }
 
-const MEM_FLOOR: [number, number, number] = [20, 17, 31];
-const LIT_FLOOR: [number, number, number] = [62, 49, 40];
-const MEM_WALL: [number, number, number] = [62, 54, 104];
-const LIT_WALL: [number, number, number] = [236, 214, 170];
-function mix(a: [number, number, number], b: [number, number, number], k: number) {
-  const t = Math.max(0, Math.min(1, k));
-  return `rgb(${Math.round(a[0] + (b[0] - a[0]) * t)},${Math.round(a[1] + (b[1] - a[1]) * t)},${Math.round(a[2] + (b[2] - a[2]) * t)})`;
-}
-
-const MEM_FLOOR_S = mix(MEM_FLOOR, MEM_FLOOR, 0);
-const MEM_WALL_S = mix(MEM_WALL, MEM_WALL, 0);
-
-function angleDiff(a: number, b: number) {
-  let d = a - b;
-  while (d > Math.PI) d -= Math.PI * 2;
-  while (d < -Math.PI) d += Math.PI * 2;
+function angleDiff(from: number, to: number) {
+  let d = from - to;
+  while (d > Math.PI) d -= TAU;
+  while (d < -Math.PI) d += TAU;
   return d;
 }

@@ -20,6 +20,9 @@ export interface HueRound {
   start: Hsb;
 }
 
+/** The least brightness at which a hue is still a colour of its own: dark orange is brown and dark yellow is olive. */
+const clear = (h: number) => 0.6 + 0.24 * Math.exp(-(((h - 48) / 34) ** 2));
+
 export function createRounds(seed: string): HueRound[] {
   const rng = createRng(`hue:${seed}`);
   const hues: number[] = [];
@@ -32,8 +35,8 @@ export function createRounds(seed: string): HueRound[] {
       if (hues.every((o) => Math.min(Math.abs(o - h), 360 - Math.abs(o - h)) > 45)) break;
     }
     hues.push(h);
-    const target = { h, s: rng.range(0.35, 0.95), b: rng.range(0.45, 0.97) };
-    const start = { h: (h + rng.range(110, 250)) % 360, s: 0.5, b: 0.5 };
+    const target = { h, s: rng.range(0.52, 0.95), b: rng.range(clear(h), 0.97) };
+    const start = { h: (h + rng.range(110, 250)) % 360, s: 0.6, b: 0.72 };
     out.push({ target, start });
   }
   return out;

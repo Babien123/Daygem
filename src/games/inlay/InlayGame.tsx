@@ -1,6 +1,7 @@
 "use client";
 
-import { type CSSProperties, type PointerEvent as RPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent as RPointerEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { HueId } from "@/components/play/palette";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
@@ -9,30 +10,12 @@ import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { type Cell, createPuzzles, fit, key, type Puzzle, PUZZLES, type Result, rotateN, scorePuzzle, sizeOf } from "./logic";
+import { outline, Poly, PolyPaint } from "./Poly";
 import s from "./Inlay.module.css";
 
-export const COLORS = ["#8f80f5", "#4fb6c2", "#e0a85a", "#d9707f", "#6fbf8a", "#6d93e0", "#c58bd6"];
-
-/** One solid piece: inset squares joined across shared edges, so it reads as one cut tile. */
-export function PieceShape({ cells, color, inset = 0.06, ox = 0, oy = 0 }: { cells: readonly Cell[]; color: string; inset?: number; ox?: number; oy?: number }) {
-  const set = new Set(cells.map(([x, y]) => key(x, y)));
-  const w = 1 - 2 * inset;
-  return (
-    <g fill={color}>
-      {cells.map(([x, y]) => (
-        <g key={key(x, y)}>
-          <rect x={ox + x + inset} y={oy + y + inset} width={w} height={w} rx={0.12} />
-          {set.has(key(x + 1, y)) && <rect x={ox + x + 0.5} y={oy + y + inset} width={1} height={w} />}
-          {set.has(key(x, y + 1)) && <rect x={ox + x + inset} y={oy + y + 0.5} width={w} height={1} />}
-          {set.has(key(x + 1, y)) && set.has(key(x, y + 1)) && set.has(key(x + 1, y + 1)) && <rect x={ox + x + 0.5} y={oy + y + 0.5} width={1} height={1} />}
-        </g>
-      ))}
-      {cells.map(([x, y]) => (
-        <rect key={`h${key(x, y)}`} x={ox + x + 0.3} y={oy + y + 0.3} width={0.4} height={0.4} rx={0.08} fill="#ffffff" opacity={0.13} />
-      ))}
-    </g>
-  );
-}
+/** The colour of each piece. They all stand out from the green board, and next to each other. */
+const PIECES: readonly HueId[] = ["violet", "orange", "ice", "ruby", "gold", "orchid", "blue"];
+const hueOf = (id: number) => PIECES[id % PIECES.length]!;
 
 interface Placed {
   cells: Cell[];
@@ -57,6 +40,37 @@ interface Drag {
   from: Placed | null;
 }
 
+/**
+ * Two rows of pieces don't always fit in the tray, least of all when they are turned on end. Then they
+ * are drawn a little smaller, and stay that size for the rest of the puzzle.
+ */
+function useTrayFit(puzzle: number, turns: readonly number[], placed: ReadonlyMap<number, Placed>) {
+  const tray = useRef<HTMLDivElement>(null);
+  const size = useRef({ where: "", by: 1 });
+  const [resized, setResized] = useState(0);
+  useEffect(() => {
+    const onResize = () => setResized((n) => n + 1);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  useLayoutEffect(() => {
+    const el = tray.current;
+    if (!el) return;
+    const where = `${puzzle} ${window.innerWidth}x${window.innerHeight}`;
+    if (size.current.where !== where) size.current = { where, by: 1 };
+    const pieces = [...el.children] as HTMLElement[];
+    const draw = () => el.style.setProperty("--fit", String(size.current.by));
+    const tall = () => Math.max(...pieces.map((x) => x.offsetTop + x.offsetHeight)) - Math.min(...pieces.map((x) => x.offsetTop));
+    draw();
+    // The air round the pieces may stick out, the pieces themselves may not.
+    while (pieces.length && tall() > el.clientHeight + 8 && size.current.by > 0.55) {
+      size.current.by *= 0.95;
+      draw();
+    }
+  }, [puzzle, turns, placed, resized]);
+  return tray;
+}
+
 export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewProps) {
   const puzzles = useMemo(() => createPuzzles(seed, difficulty), [seed, difficulty]);
   const [bursts, burst] = useBursts();
@@ -72,6 +86,7 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
   const [selected, setSelected] = useState<number | null>(null);
   const [hover, setHover] = useState<Cell | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [took, setTook] = useState(0);
   if (shown !== index) {
     setShown(index);
     setTurns(p.pieces.map(() => 0));
@@ -82,6 +97,7 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
   }
 
   const boardRef = useRef<HTMLDivElement>(null);
+  const trayRef = useTrayFit(index, turns, placed);
   const dragRef = useRef<Drag | null>(null);
   const justDragged = useRef(false);
 
@@ -96,7 +112,9 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
   const finish = useCallback(
     (timedOut: boolean) => {
       if (phase !== "ask") return;
-      const res = scorePuzzle(p, timedOut ? Math.min(filled, p.shape.length - 1) : filled, quiz.elapsed(), quiz.streak());
+      const ms = quiz.elapsed();
+      const res = scorePuzzle(p, timedOut ? Math.min(filled, p.shape.length - 1) : filled, ms, quiz.streak());
+      setTook(ms);
       quiz.record({ ...res, correct: res.solved });
       dragRef.current = null;
       setDrag(null);
@@ -196,16 +214,14 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
   };
 
   const onTrayDown = (e: RPointerEvent<HTMLButtonElement>, id: number) => {
-    // Measure from the (untransformed) button and the svg's layout size, so a grab during the
-    // quarter-turn animation still lands under the finger.
+    // Measure from the (untransformed) button and the svg's layout width, so a grab during the
+    // quarter-turn animation still lands under the finger. (Its height has unseen room in it.)
     const b = e.currentTarget.getBoundingClientRect();
     const el = e.currentTarget.querySelector("svg")!;
-    const r = el.getBoundingClientRect();
-    const sw = el.clientWidth || r.width;
-    const sh = el.clientHeight || r.height;
     const [w, h] = sizeOf(cellsOf(id));
+    const cell = (el.clientWidth || el.getBoundingClientRect().width) / w;
     const clamp = (v: number, m: number) => Math.min(m, Math.max(0, v));
-    startDrag(e, id, clamp(((e.clientX - (b.left + b.width / 2)) / sw + 0.5) * w, w), clamp(((e.clientY - (b.top + b.height / 2)) / sh + 0.5) * h, h), null);
+    startDrag(e, id, clamp((e.clientX - (b.left + b.width / 2)) / cell + w / 2, w), clamp((e.clientY - (b.top + b.height / 2)) / cell + h / 2, h), null);
   };
   const onTrayClick = (id: number) => {
     if (justDragged.current || phase !== "ask") return;
@@ -274,7 +290,8 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
 
   const solvedView = phase === "reveal" && a?.solved;
   const missView = phase === "reveal" && !a?.solved;
-  const shapeCells = p.shape.map((k2) => k2.split(",").map(Number) as unknown as Cell);
+  const shapeCells = useMemo(() => p.shape.map((k2) => k2.split(",").map(Number) as unknown as Cell), [p]);
+  const recess = useMemo(() => outline(shapeCells, -0.07, 0.24), [shapeCells]);
 
   return (
     <div className={s.game} data-testid="inlay" data-phase={phase} data-round={index} data-solution={JSON.stringify(p.pieces.map((pc) => ({ id: pc.id, turns: pc.turns, home: pc.home })))}>
@@ -295,8 +312,10 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
         timer={phase === "ask" ? { key: `t${index}`, ms: p.ms } : null}
       />
 
-      <div className={s.play}>
+      <PolyPaint hues={PIECES} />
+      <div className={`${k.duo} ${s.duo}`}>
         <div className={`${k.stage} ${s.stage}`} data-tone={solvedView ? "right" : missView ? "wrong" : "idle"}>
+          <div className={`${k.fit} ${s.fit}`} style={{ "--ratio": p.cols / p.rows } as CSSProperties}>
           <div
             ref={boardRef}
             className={s.board}
@@ -307,26 +326,33 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
             data-cols={p.cols}
             data-rows={p.rows}
           >
-            <svg viewBox={`-0.1 -0.1 ${p.cols + 0.2} ${p.rows + 0.2}`} className={s.svg} aria-hidden>
-              <g className={s.silhouette} data-solved={solvedView || undefined}>
+            <svg viewBox={`0 0 ${p.cols} ${p.rows}`} className={s.svg} aria-hidden>
+              <g className={s.silhouette}>
+                <path d={recess} transform="translate(0 0.07)" className={s.lip} />
+                <path d={recess} className={s.hollow} />
+                <path d={recess} transform="translate(0 0.1)" clipPath="url(#inlay-hollow)" className={s.floor} />
+                <clipPath id="inlay-hollow">
+                  <path d={recess} />
+                </clipPath>
                 {shapeCells.map(([x, y]) => (
-                  <rect key={key(x, y)} x={x + 0.03} y={y + 0.03} width={0.94} height={0.94} rx={0.1} />
+                  <rect key={key(x, y)} x={x + 0.07} y={y + 0.07} width={0.86} height={0.86} rx={0.17} className={s.square} />
                 ))}
               </g>
-              {[...placed].map(([id, pl]) => (
-                <g key={id} className={s.placed}>
-                  <PieceShape cells={pl.cells} color={COLORS[id % COLORS.length]!} ox={pl.ox} oy={pl.oy} />
+              {(missView ? [] : [...placed]).map(([id, pl]) => (
+                <g key={id} className={s.placed} data-solved={solvedView || undefined} style={{ animationDelay: solvedView ? `${id * 70}ms` : undefined }}>
+                  <Poly cells={pl.cells} hue={hueOf(id)} ox={pl.ox} oy={pl.oy} />
                 </g>
               ))}
               {ghost && (
-                <g className={s.ghost} data-ok={ghost.ok || undefined}>
-                  <PieceShape cells={ghost.cells} color={ghost.ok ? COLORS[ghost.id % COLORS.length]! : "#e5675f"} ox={ghost.ox} oy={ghost.oy} />
+                <g className={s.ghost}>
+                  <Poly cells={ghost.cells} hue={ghost.ok ? hueOf(ghost.id) : "ruby"} ox={ghost.ox} oy={ghost.oy} flat />
+                  {!ghost.ok && <path d={outline(ghost.cells)} transform={`translate(${ghost.ox} ${ghost.oy})`} className={s.no} />}
                 </g>
               )}
               {missView &&
                 p.pieces.map((pc) => (
-                  <g key={`sol${pc.id}`} className={s.solution} style={{ animationDelay: `${pc.id * 90}ms` }}>
-                    <PieceShape cells={pc.home} color={COLORS[pc.id % COLORS.length]!} />
+                  <g key={`sol${pc.id}`} className={s.solution} style={{ animationDelay: `${200 + pc.id * 130}ms` }}>
+                    <Poly cells={pc.home} hue={hueOf(pc.id)} />
                   </g>
                 ))}
             </svg>
@@ -353,18 +379,26 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
               })}
             </div>
           </div>
+          </div>
           <Bursts bursts={bursts} />
         </div>
 
-        <div className={s.side}>
-          <p className={s.ask}>{phase === "ask" ? (selected !== null ? "Drop it in, or tap again to turn it." : "Drag a piece in. Tap a piece to turn it.") : a?.solved ? "Filled exactly." : "One way it fits:"}</p>
-          <div className={s.tray} data-testid="inlay-tray">
+        <div>
+          <p className={`${k.hint} ${s.ask}`}>
+            <span className={s.count} data-full={solvedView || undefined}>
+              <b>{filled}</b> of {p.shape.length}
+            </span>
+            {phase === "ask" ? (selected !== null ? "Drop it in, or tap again to turn it." : "Drag a piece in. Tap a piece to turn it.") : a?.solved ? "Filled exactly." : "One way it fits:"}
+          </p>
+          <div className={s.tray} ref={trayRef} data-testid="inlay-tray" data-count={p.pieces.length}>
             {p.pieces.map((pc) => {
               if (placed.has(pc.id)) return null;
               // While dragged out, keep its slot (hidden) so nothing reflows under the pointer.
               const away = !!drag?.moved && drag.id === pc.id;
               const cells = cellsOf(pc.id);
               const [w, h] = sizeOf(cells);
+              // The number hangs on the last square of the top row: there may be nothing in the corner itself.
+              const gap = w - 1 - Math.max(...cells.filter(([, y]) => y === 0).map(([x]) => x));
               return (
                 <button
                   key={pc.id}
@@ -380,45 +414,47 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
                   onPointerDown={(e) => onTrayDown(e, pc.id)}
                   onClick={() => onTrayClick(pc.id)}
                 >
-                  <svg viewBox={`0 0 ${w} ${h}`} style={{ width: `calc(var(--tc) * ${w})`, height: `calc(var(--tc) * ${h})` }} className={s.trayTurn} key={turns[pc.id]}>
-                    <PieceShape cells={cells} color={COLORS[pc.id % COLORS.length]!} />
+                  <svg viewBox={`0 0 ${w} ${h}`} style={{ width: `calc(var(--tc) * var(--fit, 1) * ${w})`, height: `calc(var(--tc) * var(--fit, 1) * ${h})` }} className={s.trayTurn} key={turns[pc.id]}>
+                    <Poly cells={cells} hue={hueOf(pc.id)} />
+                    <path d={outline(cells, 0)} className={s.picked} />
                   </svg>
-                  <span className={k.keycap}>{pc.id + 1}</span>
+                  <span className={`${k.keycap} ${s.num}`} style={{ "--gap": gap } as CSSProperties}>
+                    {pc.id + 1}
+                  </span>
                 </button>
               );
             })}
-            {phase === "ask" && placed.size === p.pieces.length && <span className={s.empty}>All pieces placed</span>}
+            {solvedView && <span className={`${k.read} ${s.done}`}>{(took / 1000).toFixed(1)} s</span>}
           </div>
-          {phase === "ask" && (
-            <div className={s.tools}>
-              <button type="button" className={s.tool} onClick={() => selected !== null && turn(selected)} disabled={selected === null} data-testid="inlay-turn">
-                ↻ Turn <span className={k.keycap}>R</span>
+          <div className={s.foot}>
+            {phase === "ask" ? (
+              <>
+                <button type="button" className={k.quiet} onClick={() => selected !== null && turn(selected)} disabled={selected === null} data-testid="inlay-turn">
+                  <span className={s.turnIcon} aria-hidden>
+                    ↻
+                  </span>
+                  Turn
+                  <span className={k.keycap}>R</span>
+                </button>
+                <button
+                  type="button"
+                  className={k.quiet}
+                  onClick={() => {
+                    setPlaced(new Map());
+                    sfx.back();
+                  }}
+                  disabled={!placed.size}
+                >
+                  Clear board
+                </button>
+              </>
+            ) : (
+              <button type="button" className={k.next} onClick={quiz.next} ref={focusNoScroll} data-testid="next">
+                {index + 1 < PUZZLES ? "Next puzzle" : "See results"} →
               </button>
-              <button
-                type="button"
-                className={s.tool}
-                onClick={() => {
-                  setPlaced(new Map());
-                  sfx.back();
-                }}
-                disabled={!placed.size}
-              >
-                Clear board
-              </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
-      </div>
-
-      <div className={s.footer}>
-        <span className={s.hint}>
-          <b className="num">{filled}</b> of {p.shape.length} squares filled
-        </span>
-        {phase === "reveal" && (
-          <button type="button" className={k.next} onClick={quiz.next} ref={focusNoScroll} data-testid="next">
-            {index + 1 < PUZZLES ? "Next puzzle" : "See results"} →
-          </button>
-        )}
       </div>
 
       {drag?.moved && (
@@ -433,7 +469,7 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
             height: sizeOf(drag.cells)[1] * drag.cell,
           }}
         >
-          <PieceShape cells={drag.cells} color={COLORS[drag.id % COLORS.length]!} />
+          <Poly cells={drag.cells} hue={hueOf(drag.id)} />
         </svg>
       )}
     </div>

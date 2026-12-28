@@ -12,7 +12,7 @@ export const COLORS = [
   { id: "red", label: "RED", ink: "#ff5a4e" },
   { id: "blue", label: "BLUE", ink: "#4f8dff" },
   { id: "green", label: "GREEN", ink: "#3fcf7f" },
-  { id: "yellow", label: "YELLOW", ink: "#ffd23f" },
+  { id: "yellow", label: "YELLOW", ink: "#ffce3a" },
 ] as const;
 export type ColorId = (typeof COLORS)[number]["id"];
 

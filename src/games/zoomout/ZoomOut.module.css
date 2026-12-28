@@ -1,57 +1,46 @@
-.game { width: 100%; max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
-.bad { color: var(--danger); font-weight: 600; }
-.combo { color: var(--accent-strong); font-weight: 650; }
-.stage { --tint: var(--cat-geography); height: clamp(240px, 46dvh, 440px); background: #0b1118; }
-@media (max-width: 640px) { .stage { height: clamp(210px, 38dvh, 330px); } }
-.stage[data-correct="true"] { border-color: color-mix(in oklab, var(--success) 60%, transparent); box-shadow: inset 0 0 60px -20px color-mix(in oklab, var(--success) 45%, transparent), 0 0 0 3px color-mix(in oklab, var(--success) 12%, transparent); }
-.stage[data-correct="false"] { border-color: color-mix(in oklab, var(--danger) 60%, transparent); box-shadow: inset 0 0 60px -20px color-mix(in oklab, var(--danger) 40%, transparent); }
-.stage::before { display: none; }
+/* The cover: a purple coast in a camera's viewfinder over a teal sea. */
+.purple { color: #d3b8ff; }
+.early { color: #ffd257; }
+.stage { min-height: 250px; --deep: color-mix(in srgb, var(--sea-hi) 58%, var(--sea-a)); background: var(--deep); }
+/* One flat colour, because the detailed square round the start brings its own piece of sea. The light lies on top. */
+.sea { fill: var(--deep); }
+.light { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(72% 72% at 50% 46%, transparent 42%, color-mix(in srgb, var(--sea-lo) 62%, transparent)); }
+.stage .patchEdge { fill: var(--land-lo); }
+.stage .hit { fill: #a374ff; stroke: #e2d2ff; stroke-width: 2.2; }
 
-/* Absolute box with explicit size: as a grid item the SVG would size from its width. */
-.map { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
-.sea { fill: #0a1018; }
-/* The lit country: a clear land colour that can never be mistaken for water. */
-.map g path[data-hit] { fill: #5a52a3; stroke: #0b0d11; }
-.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(90% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55)); }
+.finder { position: absolute; inset: 14px; pointer-events: none; }
+.finder svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.4; }
+.finder path { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.finder svg:nth-child(2) { scale: 0.62; }
+.finder svg:nth-child(3) { scale: 0.34; }
 
-.across {
-  position: absolute; left: 12px; bottom: 10px; display: inline-flex; flex-direction: column; gap: 3px; pointer-events: none;
-  font-family: var(--font-mono); font-size: 11px; color: var(--text-2); text-shadow: 0 1px 2px #000;
+.scale { display: grid; gap: 4px; padding: 7px 13px 9px; font-family: var(--font-display); font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.ruler { display: block; width: 64px; height: 7px; background: var(--white) 0 0 / 2px 100% no-repeat, var(--white) 100% 0 / 2px 100% no-repeat, var(--white) 0 100% / 100% 2px no-repeat; }
+/* What naming it is worth right now, running down with the camera. */
+.worth {
+  position: absolute; right: 12px; top: 12px; z-index: 2; display: flex; align-items: baseline; gap: 7px; padding: 7px 15px 8px; border-radius: 15px; pointer-events: none; background: var(--go); box-shadow: inset 0 1.5px 0 #ffc659, 0 4px 0 #96300a;
+  font-size: 14px; font-weight: 650; text-shadow: 0 1px 2px rgba(96, 24, 0, 0.75); animation: worthIn 420ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
 }
-.ruler { display: block; width: 64px; height: 6px; border: 1.5px solid var(--text-2); border-top: 0; }
+.worth b { min-width: 2.2em; font-family: var(--font-display); font-size: 21px; font-weight: 850; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-align: right; }
+@keyframes worthIn { from { transform: translateY(-14px) scale(0.8); opacity: 0; } 12% { opacity: 1; } }
 
-.nameTag {
-  position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 2;
-  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border-radius: var(--radius-pill);
-  font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); letter-spacing: -0.01em; white-space: nowrap;
-  background: rgba(14, 14, 18, 0.86); border: 1px solid color-mix(in oklab, var(--danger) 55%, transparent); backdrop-filter: blur(8px);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
-  animation: tagIn 480ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
-}
-.nameTag[data-correct] { border-color: color-mix(in oklab, var(--success) 60%, transparent); }
-.nameMark { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; background: var(--danger); color: #1a0806; }
-.nameTag[data-correct] .nameMark { background: var(--success); color: #04140b; }
-@keyframes tagIn { from { transform: translate(-50%, -10px) scale(0.9); opacity: 0; } }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+.opt { min-height: 56px; padding: 8px 14px; }
+.opt[data-state="idle"] { animation: rise 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+@keyframes rise { from { transform: translateY(22px) scale(0.92); opacity: 0; } 12% { opacity: 1; } }
+.optLabel { min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 900px) { .options { grid-template-columns: 1fr; gap: 13px; } .opt { min-height: 58px; font-size: 19px; } }
+@media (max-width: 640px) and (max-height: 779px) { .options { gap: 10px; } .opt { min-height: 46px; } }
 
-.options { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
-.opt { --tint: var(--cat-geography); min-height: 54px; animation: rise 340ms var(--ease-out) both; }
-.optLabel { min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
-@keyframes rise { from { transform: translateY(8px); opacity: 0; } }
-@media (max-width: 640px) {
-  .options { grid-template-columns: repeat(2, 1fr); }
-  .opt { min-height: 48px; padding: 6px 12px; font-size: var(--text-sm); }
+@media (prefers-reduced-motion: no-preference) {
+  .finder svg { animation: back 4.8s linear infinite; }
+  @keyframes back { 0% { scale: 1; opacity: 0; } 14% { opacity: 0.5; } 78% { opacity: 0.34; } 100% { scale: 0.12; opacity: 0; } }
 }
+:global(html[data-still]) .finder svg { animation: none; }
+@media (prefers-reduced-motion: reduce) { .worth, .opt[data-state="idle"] { animation: none; } }
 
-.footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 46px; flex-wrap: wrap; }
-.hint { color: var(--text-3); font-size: var(--text-sm); }
-@media (max-width: 640px) {
-  .footer[data-phase="reveal"] .hint { display: none; }
-  .next { width: 100%; justify-content: center; }
+/* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .options { gap: 9px; }
+  .opt { min-height: 49px; font-size: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .nameTag, .opt { animation: none; } }
-
-/* Phones: the name goes to the corner, away from the country in the middle. */
-@media (max-width: 640px) {
-  .nameTag { left: auto; right: 8px; top: auto; bottom: 8px; transform: none; padding: 4px 11px 4px 5px; font-size: var(--text-md); animation-name: tagInCorner; }
-}
-@keyframes tagInCorner { from { transform: translateY(8px) scale(0.9); opacity: 0; } }

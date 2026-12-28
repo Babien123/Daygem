@@ -3,8 +3,9 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
 import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
-import { PointsLine } from "@/games/kit/PointsLine";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import {
@@ -248,106 +249,124 @@ export function TumbleGame({ seed, onFinish }: GameViewProps) {
   const last = finds[finds.length - 1];
   const streak = last && comboLive ? streakAt(finds, last.at) : 0;
 
-  let prompt: ReactNode = <span className={s.ask}>Trace words. Don&apos;t let the well fill up.</span>;
-  if (phase === "overflow") prompt = <span className={s.bad}>The well overflowed</span>;
-  else if (phase === "survived") prompt = <span className={s.good}>You held out!</span>;
-  else if (flash?.kind === "good" && last) prompt = <PointsLine points={last.points} parts={[`${last.base} for ${last.word.length} letters`]} multiplier={last.multiplier} />;
-
   const valid = word.length >= 3 && isTumbleWord(word);
+  let prompt: ReactNode = "Trace words before the well fills up";
+  if (phase === "overflow") prompt = <Miss>The well overflowed</Miss>;
+  else if (phase === "survived") prompt = <span className={s.good}>You held out!</span>;
+  else if (word)
+    prompt = (
+      <span className={s.typed} data-valid={valid || undefined}>
+        {[...word].map((ch, i) => (
+          <span key={i} className={k.tile} data-tone={valid ? "good" : "near"}>
+            {ch}
+          </span>
+        ))}
+      </span>
+    );
+  else if (flash?.kind === "bad") prompt = <Miss key={flash.n}>{flash.text}</Miss>;
+  else if (flash && last) prompt = <PointsLine points={last.points} parts={[`${last.base} for ${last.word.length} letters`]} multiplier={last.multiplier} />;
+
   const danger = count >= COLS * ROWS - 6;
   const pts = path.map((id) => pos.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
+  // A bridge of light from each letter to the next. It stops short of the letters, so they stay easy to read.
+  const bridges = pts
+    .slice(1)
+    .map((b, i) => {
+      const a = pts[i]!;
+      const between = (t: number) => `${(a.col + (b.col - a.col) * t) * 10 + 5} ${(ROWS - a.row - (b.row - a.row) * t) * 10 - 5}`;
+      return `M${between(0.31)}L${between(0.69)}`;
+    })
+    .join("");
+  const tip = pts[pts.length - 1];
 
   return (
     <div className={s.game} data-testid="tumble" data-phase={phase === "play" ? "play" : "over"} data-hint={hint?.join(",") ?? ""} data-filled={count}>
       <GameHud round={finds.length} label="Words" prompt={prompt} score={sumPoints(finds) + bonus} timer={phase === "play" ? { key: "tumble", ms: TIME_MS, tone: "accent" } : null} />
 
-      <div className={s.entry} data-kind={flash?.kind} key={flash?.kind === "bad" ? flash.n : "e"}>
-        {word ? (
-          <span className={s.typed} data-valid={valid || undefined}>
-            {word}
-          </span>
-        ) : flash?.kind === "bad" ? (
-          <span className={s.say}>{flash.text}</span>
-        ) : (
-          <span className={s.placeholder}>{phase === "play" ? "Drag across letters, or tap them one by one" : "\u00a0"}</span>
-        )}
-      </div>
+      <div className={`${k.duo} ${s.play}`}>
+        <div className={k.fit} style={{ ["--ratio" as string]: 0.862 }}>
+          <div className={`${k.stage} ${s.well}`} data-danger={(danger && phase === "play") || undefined} data-phase={phase}>
+            {/* The fuller the well, the redder it gets at the top. */}
+            <span className={s.heat} style={{ opacity: Math.min(1, Math.max(0, (count - 20) / 18)) }} aria-hidden />
+            <span className={s.glass} aria-hidden />
+            <div ref={boardEl} className={s.grid} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+              <span className={s.rim} aria-hidden />
+              {board.map((c, col) =>
+                c.map((t, row) => {
+                  const sel = path.indexOf(t.id);
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className={s.tile}
+                      data-sel={sel >= 0 || undefined}
+                      data-valid={(sel >= 0 && valid) || undefined}
+                      data-new={newIds.has(t.id) || undefined}
+                      data-id={t.id}
+                      data-letter={t.ch}
+                      data-col={col}
+                      data-row={row}
+                      style={{ ["--col" as string]: col, ["--row" as string]: row, ["--fall" as string]: ROWS + 0.4 - row }}
+                      onClick={(e) => e.detail === 0 && press(t.id)}
+                      tabIndex={phase === "play" ? 0 : -1}
+                      aria-label={t.ch}
+                    >
+                      <span className={`${k.tile} ${s.face}`} data-tone={sel < 0 ? "hero" : valid ? "good" : "near"} data-on={sel >= 0 || undefined}>
+                        {t.ch}
+                      </span>
+                    </button>
+                  );
+                }),
+              )}
+              <svg className={s.trace} viewBox={`0 0 ${COLS * 10} ${ROWS * 10}`} preserveAspectRatio="none" data-valid={valid || undefined} aria-hidden>
+                <path d={bridges} className={s.halo} />
+                <path d={bridges} className={s.core} />
+                {tip && <circle cx={tip.col * 10 + 8.2} cy={(ROWS - tip.row) * 10 - 1.8} r="1.1" />}
+              </svg>
+              <Bursts bursts={bursts} />
+            </div>
+          </div>
+        </div>
 
-      <div className={s.wellWrap}>
-        <div
-          ref={boardEl}
-          className={s.well}
-          data-danger={danger || undefined}
-          data-over={phase !== "play" || undefined}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-        >
-          <span className={s.rim} aria-hidden />
-          <svg className={s.lines} viewBox={`0 0 ${COLS * 10} ${ROWS * 10}`} preserveAspectRatio="none" aria-hidden>
-            {pts.length > 1 && (
-              <polyline points={pts.map((p) => `${p.col * 10 + 5},${(ROWS - p.row) * 10 - 5}`).join(" ")} fill="none" stroke={valid ? "#5bd99a" : "#a8cf6e"} strokeOpacity="0.6" strokeWidth="6" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
+        {phase !== "play" ? (
+          <div className={s.over}>
+            <p className={s.sum}>
+              <b className="num">{finds.length}</b> word{finds.length === 1 ? "" : "s"}
+            </p>
+            {bonus > 0 && (
+              <p className={k.chip}>
+                Survival bonus <b className="num">+{bonus}</b>
+              </p>
             )}
-          </svg>
-          {board.map((c, col) =>
-            c.map((t, row) => {
-              const sel = path.indexOf(t.id);
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={s.tile}
-                  data-sel={sel >= 0 || undefined}
-                  data-valid={(sel >= 0 && valid) || undefined}
-                  data-new={newIds.has(t.id) || undefined}
-                  data-top={row >= ROWS - 1 || undefined}
-                  data-id={t.id}
-                  data-letter={t.ch}
-                  data-col={col}
-                  data-row={row}
-                  style={{ left: `${(col / COLS) * 100}%`, bottom: `${(row / ROWS) * 100}%` }}
-                  onClick={(e) => e.detail === 0 && press(t.id)}
-                  tabIndex={phase === "play" ? 0 : -1}
-                  aria-label={t.ch}
-                >
-                  <span className={s.face}>{t.ch}</span>
-                </button>
-              );
-            }),
-          )}
-          <Bursts bursts={bursts} />
-        </div>
-      </div>
-
-      {phase !== "play" ? (
-        <div className={s.over}>
-          <p className={s.overLine}>
-            <b>{finds.length}</b> word{finds.length === 1 ? "" : "s"}
-            {bonus ? (
-              <>
-                {" "}
-                · survival bonus <b>+{bonus}</b>
-              </>
-            ) : null}
-          </p>
-          <button type="button" className={s.primary} onClick={done} ref={focusNoScroll}>
-            See results
-          </button>
-        </div>
-      ) : (
-        <>
-          <ComboMeter streak={streak} multiplier={last?.multiplier ?? 1} />
-          <div className={s.controls}>
-            <button type="button" className={s.ghost} onClick={() => setPath([])} disabled={!path.length}>
-              Clear
-            </button>
-            <button type="button" className={s.enter} onClick={submit} disabled={path.length < 3}>
-              Enter
+            <button type="button" className={k.next} onClick={done} ref={focusNoScroll}>
+              See results <span aria-hidden>→</span>
             </button>
           </div>
-        </>
-      )}
+        ) : (
+          <div className={s.side}>
+            <ul className={s.found} aria-label="Words found">
+              {finds
+                .slice(-12)
+                .reverse()
+                .map((f) => (
+                  <li key={f.at} data-long={f.word.length >= 5 || undefined}>
+                    {f.word}
+                  </li>
+                ))}
+            </ul>
+            <ComboMeter streak={streak} multiplier={last?.multiplier ?? 1} />
+            <div className={s.controls}>
+              <button type="button" className={k.quiet} onClick={() => setPath([])} disabled={!path.length}>
+                Clear
+              </button>
+              <button type="button" className={`${k.next} ${s.enter}`} onClick={submit} disabled={path.length < 3}>
+                Enter
+              </button>
+            </div>
+            <p className={`${k.hint} ${s.hint}`}>Drag across letters that touch, or tap them one by one. Three to five letters.</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

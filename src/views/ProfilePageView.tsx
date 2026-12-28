@@ -5,7 +5,7 @@ import { ProfileView } from "@/components/platform/ProfileView";
 
 export function ProfilePageView() {
   return (
-    <div className="page you">
+    <div className="page you wide">
       <YouTabs />
       <ProfileView />
       <YouLinks />

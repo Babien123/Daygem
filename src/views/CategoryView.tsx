@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { CategoryChips } from "@/components/platform/CategoryChips";
 import { Poster } from "@/components/console/Poster";
+import { LightFace, lightHost, PlayMark } from "@/components/console/LightFace";
 import { useAmbient, useBright } from "@/components/console/ambient";
 import { CategoryProgress } from "@/components/platform/CategoryProgress";
 import { GameCard } from "@/components/platform/GameCard";
 import { Button } from "@/components/ui/Button";
-import { categoryPaint } from "@/components/ui/CategoryPicture";
-import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
+import { CategoryPicture, categoryPaint } from "@/components/ui/CategoryPicture";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LIVE_GAMES } from "@/games/registry";
 import { CATEGORIES } from "@/platform/categories";
@@ -43,14 +43,14 @@ export function CategoryView({ id }: { id: string }) {
   const mid = (fan.length - 1) / 2;
 
   return (
-    <div className="page" style={{ ...categoryPaint(cat.id as CategoryId), ["--tint" as string]: `var(--cat-${cat.id})` }}>
+    <div className="page wide" style={{ ...categoryPaint(cat.id as CategoryId), ["--tint" as string]: `var(--cat-${cat.id})` }}>
       <section className={s.hero} data-testid="category-hero">
         <div className={s.copy}>
           <Link href="/explore" className={s.back}>
             All games
           </Link>
           <span className={s.eyebrow}>
-            <CategoryGlyph category={cat.id as CategoryId} size={16} /> Category
+            <CategoryPicture id={cat.id as CategoryId} size={26} /> {games.length} games
           </span>
           <h1 className={s.title}>{cat.label}</h1>
           <p className={s.tagline}>{cat.tagline}</p>
@@ -62,12 +62,14 @@ export function CategoryView({ id }: { id: string }) {
           </ul>
           <div className={s.actions}>
             {first && (
-              <Button href={`/play/${first.id}?mode=practice`} variant="primary" size="lg" className={s.start}>
-                Start with {first.title}
+              <Button href={`/play/${first.id}?mode=practice`} variant="primary" size="lg" className={`${s.start} ${lightHost}`}>
+                <LightFace>
+                  <span className={s.startText}>Start with {first.title}</span> <PlayMark />
+                </LightFace>
               </Button>
             )}
             <span className={s.facts}>
-              {games.length} games · about {minutes} min to play them all
+              About {minutes} min to play them all
             </span>
           </div>
         </div>

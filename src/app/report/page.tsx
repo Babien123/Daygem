@@ -8,7 +8,7 @@ export default async function ReportPage({ searchParams }: { searchParams?: Prom
   const { week } = (await searchParams) ?? {};
   const n = Number(week);
   return (
-    <div className="page you">
+    <div className="page you wide">
       <LeagueLight />
       <ReportView week={Number.isInteger(n) && n > 0 ? n : undefined} />
     </div>

@@ -5,8 +5,9 @@ import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips
 import { GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
 import { DuelBanner, DuelFooter, DuelPrompt, DuelTally, duelStyles as d, useAiTurn, useDuelEndSound } from "@/games/kit/Duel";
+import { Disc } from "@/games/kit/DuelPieces";
 import type { GameViewProps } from "@/platform/types";
-import { ADJ, AI, aiMove, apply, closesMill, count, createSetup, EMPTY, MILLS, type Move, POINTS, QUIET_LIMIT, result, scoreGame, type Side, type State, steps, takeable, YOU } from "./logic";
+import { ADJ, AI, aiMove, apply, closesMill, count, createSetup, EMPTY, MILLS, type Move, PIECES, POINTS, QUIET_LIMIT, result, scoreGame, type Side, type State, steps, takeable, YOU } from "./logic";
 import { POS } from "./geometry";
 import { MILL_TIPS } from "./tips";
 import { sfx } from "@/platform/sfx";
@@ -24,6 +25,9 @@ interface View {
   /** Taken piece, drawn while it fades. */
   gone: { id: number; at: number; side: Side } | null;
 }
+
+/** The inlaid lines between the points. */
+const LINES = ADJ.flatMap((a, i) => a.filter((j) => j > i).map((j) => `M${POS[i]!.join(" ")}L${POS[j]!.join(" ")}`)).join("");
 
 /** The mill that a piece arriving on `to` closes, if any. */
 function millAt(board: number[], to: number): number[] | null {
@@ -162,7 +166,7 @@ export function MillGame({ seed, onFinish }: GameViewProps) {
     ? res === YOU ? (count(st, AI) < 3 ? "Down to two: you win" : "The computer is boxed in") : res === AI ? (count(st, YOU) < 3 ? "You're down to two" : "You have no move") : "Draw: no capture in 20 moves"
     : pending ? "Mill! Take a computer piece"
     : placing ? `Place a piece (${st.hand[YOU]} left)`
-    : sel !== null ? "Slide to a ringed point" : "Pick a piece to slide";
+    : sel !== null ? "Slide to a gold point" : "Pick a piece to slide";
 
   const youN = count(st, YOU);
   const aiN = count(st, AI);
@@ -171,14 +175,18 @@ export function MillGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={d.game}>
       {tips && <FirstTimeTips tips={MILL_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome?.result} turn={st.turn === YOU ? "you" : "ai"} text={prompt} />} score={outcome?.points ?? 0} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome?.result} turn={st.turn === YOU ? "you" : "ai"} text={prompt} />} score={outcome?.points ?? 0} />
       <DuelTally you={youN} ai={aiN} youLabel="Your pieces" aiLabel="Its pieces" turn={over ? "over" : st.turn === YOU ? "you" : "ai"} youMark={<span className={`${d.mark} ${d.markYou}`} />} aiMark={<span className={`${d.mark} ${d.markAi}`} />} bar={youN / (youN + aiN)} />
       <div className={d.boardWrap} ref={wrap}>
         <div className={s.board} data-testid="mill" data-turn={over ? "over" : st.turn === YOU ? "you" : "ai"} data-phase={pending ? "take" : placing ? "place" : "move"}>
           <svg className={s.lines} viewBox="0 0 100 100" aria-hidden>
-            {ADJ.flatMap((a, i) => a.filter((j) => j > i).map((j) => <line key={`${i}-${j}`} x1={POS[i]![0]} y1={POS[i]![1]} x2={POS[j]![0]} y2={POS[j]![1]} />))}
-            {glow && <polyline key={glow.join("-") + moves} className={s.glow} points={glow.map((i) => POS[i]!.join(",")).join(" ")} />}
+            <path className={s.grooves} d={LINES} />
+            <path className={s.inlay} d={LINES} />
+            {POS.map(([x, y], i) => (
+              <circle key={i} className={s.stud} cx={x} cy={y} r="2.3" />
+            ))}
             {v.last && v.last.from >= 0 && <line className={s.trail} x1={POS[v.last.from]![0]} y1={POS[v.last.from]![1]} x2={POS[v.last.to]![0]} y2={POS[v.last.to]![1]} />}
+            {glow && <polyline key={glow.join("-") + moves} className={s.glow} data-side={shown[glow[0]!] === YOU ? "you" : "ai"} points={glow.map((i) => POS[i]!.join(",")).join(" ")} />}
           </svg>
           {POS.map(([x, y], i) => {
             const t = targets.has(i);
@@ -213,23 +221,33 @@ export function MillGame({ seed, onFinish }: GameViewProps) {
                 data-movable={(!p.dying && !pending && !placing && yourTurn && movable.has(p.at)) || undefined}
                 data-selected={(!p.dying && sel === p.at && !pending) || undefined}
                 data-take={(!p.dying && takeTargets.has(p.at)) || undefined}
-                data-last={(!p.dying && v.last?.to === p.at && !pending) || undefined}
-                style={{ left: `${POS[p.at]![0]}%`, top: `${POS[p.at]![1]}%` }}
-              />
+                data-mill={(!p.dying && glow?.includes(p.at)) || undefined}
+                data-glad={(over && res === p.side) || undefined}
+                style={{ "--x": POS[p.at]![0], "--y": POS[p.at]![1], "--k": glow?.includes(p.at) ? glow.indexOf(p.at) : p.id % 7 } as React.CSSProperties}
+              >
+                <Disc side={p.side === YOU ? "you" : "ai"} className={s.disc} />
+              </span>
             ))}
           </div>
           <Bursts bursts={bursts} />
         </div>
         <DuelBanner result={outcome?.result} sub={over ? `${youN} pieces to ${aiN}` : undefined} />
       </div>
-      <div className={s.hands} aria-label={`To place: you ${st.hand[YOU]}, computer ${st.hand[AI]}`}>
+      <div className={`${d.extra} ${s.hands}`} aria-label={`To place: you ${st.hand[YOU]}, computer ${st.hand[AI]}`}>
         {movingPhase ? (
-          <span className={s.quiet}>{over ? "" : `No capture for ${st.quiet} of ${QUIET_LIMIT} moves`}</span>
+          <span className={s.quiet}>
+            {over ? "" : `No capture for ${st.quiet} of ${QUIET_LIMIT} moves`}
+            {!over && (
+              <i>
+                <b style={{ transform: `scaleX(${st.quiet / QUIET_LIMIT})` }} />
+              </i>
+            )}
+          </span>
         ) : (
           <>
-            <span className={s.hand}>{Array.from({ length: st.hand[YOU] + (pending && pending.from < 0 ? -1 : 0) }, (_, k) => <i key={k} data-side="you" />)}</span>
+            <Tray side="you" left={st.hand[YOU] - (pending && pending.from < 0 ? 1 : 0)} />
             <span className={s.handLabel}>to place</span>
-            <span className={s.hand}>{Array.from({ length: st.hand[AI] }, (_, k) => <i key={k} data-side="ai" />)}</span>
+            <Tray side="ai" left={st.hand[AI]} />
           </>
         )}
       </div>
@@ -243,5 +261,16 @@ export function MillGame({ seed, onFinish }: GameViewProps) {
         <TipsLink onOpen={() => setTips(true)} />
       </div>
     </div>
+  );
+}
+
+/** The pieces a side has not placed yet, in their hollows. */
+function Tray({ side, left }: { side: "you" | "ai"; left: number }) {
+  return (
+    <span className={s.tray} data-side={side}>
+      {Array.from({ length: PIECES }, (_, k) => (
+        <i key={k}>{k < left && <Disc side={side} className={s.small} />}</i>
+      ))}
+    </span>
   );
 }

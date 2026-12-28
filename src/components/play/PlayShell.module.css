@@ -1,0 +1,199 @@
+/*
+ * The room a game is played in. Everything inside reads its colours from here, so a game never names one of its
+ * own: it asks for "a panel", "a well", "the subject's colour". palette.ts gives the hues (from the game's cover):
+ *
+ *   --room-hi --room --room-lo      the room's hue: lit top, body, thick lower edge   --room-tint  "r, g, b" of its light
+ *   --room-a --room-b              the room's bright tile, light above, deep below
+ *   --hero-hi --hero --hero-lo --hero-tint --hero-a --hero-b   the same for the subject: what should catch the eye
+ *   --ans1-a/-b/-t … --ans4-a/-b/-t   the four answer tiles of a quiz
+ *   --you-a/-b/-lo/-t, --foe-a/-b/-lo/-t   the two sides of a duel
+ *   Materials made of them: --panel, --board, --well, --tile, --hero-tile, --good-tile, --bad-tile, --near-tile, --go
+ *
+ *   --basis   for the boxes between the page and the board: see .floor
+ *
+ *   --tint-like values ("r, g, b") are the light along an edge: rgba(var(--room-tint), 0.7)
+ *
+ * Paint (backgrounds, borders, shadows, not letters) stays under a brightness of 205 (0.299 r + 0.587 g + 0.114 b)
+ * and well above black. Phones that force dark pages turn anything lighter black, white films too.
+ */
+.play {
+  /* ---- Materials. Each has a --…-shadow that gives it its lit lip and its thick lower edge. ---- */
+  /* A panel: text, counters, a card, a second button. White text reads on it at any size. */
+  --panel: linear-gradient(168deg, var(--room-hi), var(--room) 62%);
+  --panel-line: rgba(var(--room-tint), 0.5);
+  --panel-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.8), inset 0 0 0 1px rgba(var(--room-tint), 0.3), 0 4px 0 var(--room-lo), 0 16px 24px -14px var(--room-lo);
+  /* A board: a panel with a lamp over it. Use .stage from games/kit/Stage.module.css, or these two. */
+  --board:
+    radial-gradient(82% 66% at 50% 36%, color-mix(in srgb, var(--room-a) 74%, transparent), transparent 78%),
+    linear-gradient(180deg, var(--room-hi), var(--room) 78%, color-mix(in srgb, var(--room) 84%, var(--room-lo)));
+  --board-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.42), inset 0 2px 0 rgba(var(--room-tint), 0.9), 0 6px 0 var(--room-lo), 0 28px 44px -20px var(--room-lo);
+  /* Sunk into a panel or a board: an empty slot, a track, a hole. */
+  --well: color-mix(in srgb, var(--room) 38%, var(--room-lo));
+  --well-shadow: inset 0 2px 5px color-mix(in srgb, var(--room-lo) 85%, transparent), inset 0 0 0 1px rgba(var(--room-tint), 0.22), 0 1px 0 rgba(var(--room-tint), 0.32);
+  /* Tiles: the bright pieces you press and move. In the room's hue, and in the subject's to stand out. */
+  --tile: radial-gradient(90% 80% at 50% 0%, rgb(var(--room-tint)), transparent 75%), linear-gradient(180deg, var(--room-a), var(--room-b) 88%);
+  --tile-shadow: inset 0 1.5px 0 rgb(var(--room-tint)), inset 0 0 0 1px rgba(var(--room-tint), 0.35), inset 0 -3px 5px -2px rgba(20, 0, 60, 0.3), 0 4px 0 var(--room-lo), 0 12px 16px -8px var(--room-lo);
+  --hero-tile: radial-gradient(90% 80% at 50% 0%, rgb(var(--hero-tint)), transparent 75%), linear-gradient(180deg, var(--hero-a), var(--hero-b) 88%);
+  --hero-tile-shadow: inset 0 1.5px 0 rgb(var(--hero-tint)), inset 0 0 0 1px rgba(var(--hero-tint), 0.35), inset 0 -3px 5px -2px rgba(20, 0, 60, 0.3), 0 4px 0 var(--hero-lo), 0 12px 16px -8px var(--room-lo);
+  /* Right, wrong and close: the same in every game. */
+  --good-a: #35dd97; --good-b: #0a9058; --good-lo: #045234; --good-t: 120, 236, 184;
+  --bad-a: #ff5f76; --bad-b: #d31c40; --bad-lo: #7c0a24; --bad-t: 255, 158, 180;
+  --near-a: #ffb52e; --near-b: #e67a10; --near-lo: #8a3c04; --near-t: 255, 198, 90;
+  --good-tile: radial-gradient(90% 80% at 50% 0%, rgb(var(--good-t)), transparent 75%), linear-gradient(180deg, var(--good-a), var(--good-b) 88%);
+  --good-tile-shadow: inset 0 1.5px 0 rgb(var(--good-t)), inset 0 0 0 1px rgba(var(--good-t), 0.4), 0 4px 0 var(--good-lo), 0 0 26px 2px var(--good-a);
+  --bad-tile: radial-gradient(90% 80% at 50% 0%, rgb(var(--bad-t)), transparent 75%), linear-gradient(180deg, var(--bad-a), var(--bad-b) 88%);
+  --bad-tile-shadow: inset 0 1.5px 0 rgb(var(--bad-t)), inset 0 0 0 1px rgba(var(--bad-t), 0.4), 0 4px 0 var(--bad-lo), 0 0 26px 0 var(--bad-a);
+  --near-tile: radial-gradient(90% 80% at 50% 0%, rgb(var(--near-t)), transparent 75%), linear-gradient(180deg, var(--near-a), var(--near-b) 88%);
+  --near-tile-shadow: inset 0 1.5px 0 rgb(var(--near-t)), inset 0 0 0 1px rgba(var(--near-t), 0.4), 0 4px 0 var(--near-lo), 0 0 22px 0 var(--near-a);
+  /* The one button to press (Next, Lock in): gold in every room. Use .next from games/kit/Stage.module.css, or these. */
+  --go: radial-gradient(90% 90% at 50% 0%, #ffc845, transparent 74%), linear-gradient(180deg, #ffa21f, #dd5208 92%);
+  --go-shadow: inset 0 1.5px 0 #ffc659, inset 0 0 0 1px rgba(255, 198, 90, 0.4), inset 0 -3px 5px -2px rgba(110, 20, 0, 0.4), 0 5px 0 #96300a, 0 16px 26px -8px rgba(255, 130, 20, 0.75);
+  /* The ring round what is chosen or right. */
+  --gold: linear-gradient(160deg, #ffcb3a, #ffb91f 45%, #ff981a);
+  /* Pure white paint for a flash or a highlight: a picture, because white as a colour turns black on those phones.
+     Shape it with a mask or fade it with opacity: background: var(--white); mask: radial-gradient(closest-side, #000, transparent). */
+  --white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='%23fff'/%3E%3C/svg%3E");
+  /* White letters on a bright tile, and on the open light behind the game. */
+  --ink-shadow: 0 1px 2px rgba(20, 0, 60, 0.6), 0 0 10px rgba(20, 0, 60, 0.25);
+  --air-shadow: 0 2px 14px color-mix(in srgb, var(--room-lo) 85%, transparent), 0 1px 2px color-mix(in srgb, var(--room-lo) 60%, transparent);
+  /* Maps look the same in every geography game: blue sea, green land, the answer in gold. */
+  --sea: radial-gradient(90% 90% at 50% 20%, #46a6f2, transparent 80%), linear-gradient(180deg, #2f86e4, #1c56bd);
+  --sea-line: #17489f; --land: #57c98d; --land-line: #1f7f6a; --land-hit: #ffc021; --land-miss: #ff5f76;
+
+  /* The site's tokens in this room's colours, so everything written with them follows. */
+  --tint: var(--hero-a);
+  --surface-0: var(--room-lo);
+  --surface-1: var(--room);
+  --surface-2: color-mix(in oklab, var(--room-hi) 90%, rgb(var(--room-tint)));
+  --surface-3: color-mix(in oklab, var(--room-hi) 74%, rgb(var(--room-tint)));
+  --surface-inset: var(--well);
+  --line-1: rgba(var(--room-tint), 0.3);
+  --line-2: rgba(var(--room-tint), 0.44);
+  --line-3: rgba(var(--room-tint), 0.64);
+  --glass: rgba(var(--room-tint), 0.26);
+  --glass-2: rgba(var(--room-tint), 0.34);
+  --glass-dark: var(--room);
+  --glass-line: rgba(var(--room-tint), 0.55);
+  --text-1: #fff;
+  --text-2: rgba(255, 255, 255, 0.96);
+  --text-3: rgba(255, 255, 255, 0.86);
+  --accent: var(--hero-a);
+  --accent-strong: color-mix(in oklab, var(--hero-a) 82%, #fff);
+  --accent-dim: color-mix(in srgb, var(--hero-a) 24%, transparent);
+  --accent-line: color-mix(in srgb, var(--hero-a) 70%, transparent);
+  --accent-glow: 0 0 0 1px var(--hero-a), 0 8px 32px -8px var(--hero-a);
+  --success: #3fe6a0;
+  --success-dim: rgba(63, 230, 160, 0.2);
+  --warning: #ffbe3c;
+  --danger: #ff6a80;
+  --danger-dim: rgba(255, 90, 115, 0.22);
+  --cat-geography: var(--hero-a); --cat-estimation: var(--hero-a); --cat-memory: var(--hero-a); --cat-reaction: var(--hero-a); --cat-logic: var(--hero-a);
+  --cat-knowledge: var(--hero-a); --cat-observation: var(--hero-a); --cat-strategy: var(--hero-a); --cat-arcade: var(--hero-a); --cat-spatial: var(--hero-a);
+  --cat-words: var(--hero-a); --cat-numbers: var(--hero-a); --cat-sound: var(--hero-a);
+  /* Numbers wear the display face here: its digits are all as wide, so counters stand still. */
+  --font-mono: var(--font-display);
+  --focus-ring: 0 0 0 2px var(--room-lo), 0 0 0 5px #ffcb3a;
+
+  --basis: 0px;
+  position: relative; isolation: isolate;
+  display: flex; flex-direction: column;
+  width: 100%; margin: 0 auto;
+  /* A big window gives a bigger board: the page widens with its height, so boards keep their shape. */
+  max-width: max(1160px, min(90vw, 146vh));
+  min-height: var(--play-h);
+  color: #fff;
+}
+.play :global(.num) { font-family: var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.play :global(.eyebrow) { font-size: 12px; font-weight: 650; letter-spacing: 0.01em; color: rgba(255, 255, 255, 0.9); }
+
+/* ---------- the bar ---------- */
+.bar { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; margin-bottom: 14px; }
+.round {
+  cursor: pointer; padding: 0; color: #fff; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px;
+  background: linear-gradient(180deg, var(--room-hi), var(--room)); border: 0;
+  box-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.75), inset 0 0 0 1px rgba(var(--room-tint), 0.3), 0 3px 0 var(--room-lo);
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.round:active { transform: translateY(2px) scale(0.96); }
+.title { font-family: var(--font-display); font-weight: 750; font-size: 19px; letter-spacing: -0.02em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 8px color-mix(in srgb, var(--room-lo) 70%, transparent); }
+.badge { display: contents; }
+/* Daily and duel wear the colour of the game's hero (the page's own badge is white, which some phones turn black). */
+.badge > [data-tone="accent"] {
+  color: #fff; border: 0; font-weight: 700; text-shadow: var(--ink-shadow); background: linear-gradient(180deg, var(--hero-a), var(--hero-b));
+  box-shadow: inset 0 1.5px 0 rgba(var(--hero-tint), 0.85), inset 0 0 0 1px rgba(var(--hero-tint), 0.35), 0 3px 0 var(--hero-lo);
+}
+
+/*
+ * The game gets all the height that is left, and stretches to it. The height is handed down, box by box, to the board:
+ * every box on the way has "flex: 1 1 var(--basis); min-height: 0", never a basis of auto. With auto the browser first
+ * measures what is inside, and a board that sizes its pieces after its own height (cqh, cqw) is then laid out again at
+ * two different heights for every tap. On a phone that took a tenth of a second and more.
+ */
+.floor { flex: 1 1 var(--basis); display: flex; flex-direction: column; min-height: 0; }
+.floor > * { flex: 1 1 var(--basis); min-height: 0; }
+/* A game that needs more than there is: the page gets as long as it takes (see PlayFloor). */
+.floor[data-grow] { --basis: auto; }
+/* No game has been fitted to windows as low as these (a phone held sideways, for one), so there the page always grows. */
+@media (max-height: 584px), (max-width: 899px) and (max-height: 639px) { .floor { --basis: auto; } }
+/* A game that has nothing to stretch stands in the middle of what is left, with its counters at the top. */
+.floor > * > :first-child, .floor > * > :last-child { margin-bottom: auto; }
+
+/* ---------- 3, 2, 1 ---------- */
+.countdown { flex: 1; display: grid; place-items: center; }
+.countdown > * { grid-area: 1 / 1; }
+.count {
+  font-size: clamp(9rem, 42vw, 17rem); font-weight: 800; line-height: 0.9; letter-spacing: -0.05em; color: #fff;
+  text-shadow: 0 0.035em 0 var(--room-b), 0 0.07em 0 var(--room-lo), 0 0.12em 0.3em color-mix(in srgb, var(--room-lo) 80%, transparent);
+  animation: count 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes count { 0% { opacity: 0; transform: scale(1.9); } 26% { opacity: 1; transform: scale(0.94); } 38% { transform: scale(1); } 78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.7); } }
+.wave { width: min(70vmin, 460px); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 10px var(--hero-a); opacity: 0; animation: wave 900ms var(--ease-out) 120ms both; }
+@keyframes wave { 0% { opacity: 0.9; transform: scale(0.35); } 100% { opacity: 0; transform: scale(1.7); } }
+
+.loading { flex: 1; display: grid; place-items: center; min-height: 40vh; color: rgba(255, 255, 255, 0.95); font-size: var(--text-md); font-weight: 600; }
+
+/* ---------- racing a ghost ---------- */
+.ghost { margin: 0 0 12px; padding: 8px 14px 12px; border-radius: 18px; background: var(--panel); box-shadow: var(--panel-shadow); }
+.ghostRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600; text-shadow: var(--ink-shadow); }
+.ghostRow b { font-size: 20px; font-weight: 800; }
+.ghostYou, .ghostName { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.ghostYou, .ghostLead { flex: none; }
+.ghostName { min-width: 0; }
+.ghostWho { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ghostLead {
+  padding: 4px 12px 5px; border-radius: 999px; font-family: var(--font-display); font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap;
+  background: linear-gradient(180deg, var(--c, var(--room-hi)), var(--d, var(--room))); box-shadow: inset 0 1.5px 0 rgba(var(--e, var(--room-tint)), 0.8), 0 2px 0 var(--f, var(--room-lo)); transition: box-shadow 200ms;
+}
+.ghost[data-lead="you"] .ghostLead { --c: var(--good-a); --d: var(--good-b); --e: var(--good-t); --f: var(--good-lo); }
+.ghost[data-lead="ghost"] .ghostLead { --c: var(--bad-a); --d: var(--bad-b); --e: var(--bad-t); --f: var(--bad-lo); }
+.ghosty { flex: none; fill: var(--foe-a); overflow: visible; animation: ghosty 2.4s ease-in-out infinite alternate; }
+.pupil { fill: var(--foe-lo); }
+.ghost[data-lead="ghost"] .ghosty { animation-duration: 0.7s; }
+@keyframes ghosty { from { transform: translateY(1.5px) rotate(4deg); } to { transform: translateY(-1.5px) rotate(-7deg); } }
+/* Two lanes to the finish: yours in gold, the ghost's under it. */
+.ghostTrack { position: relative; display: grid; gap: 3px; margin-top: 8px; padding: 3px; border-radius: 10px; background: var(--well); box-shadow: var(--well-shadow); }
+.lane { display: block; height: 7px; border-radius: 999px; overflow: hidden; }
+.ghostFill, .ghostFillYou { display: block; height: 100%; border-radius: inherit; transition: transform 220ms linear; }
+.ghostFill { background: linear-gradient(180deg, var(--foe-a), var(--foe-b)); }
+.ghostFillYou { background: linear-gradient(180deg, var(--you-a), var(--you-b)); }
+/* where the ghost's run ends */
+.ghostTrack::after { content: ""; position: absolute; top: 3px; bottom: 3px; left: calc(var(--goal) - 6px); width: 3px; border-radius: 2px; background: rgb(var(--room-tint)); }
+@media (min-width: 900px) {
+  .ghost { display: flex; align-items: center; gap: 16px; padding: 7px 18px 8px; }
+  .ghostRow { display: contents; }
+  .ghostYou, .ghostName { flex: none; order: 1; font-size: 15px; font-weight: 600; text-shadow: var(--ink-shadow); }
+  .ghostLead { order: 3; font-size: 14px; }
+  .ghostTrack { order: 2; flex: 1; margin: 0; }
+  .ghostName { order: 4; max-width: 240px; }
+}
+@media (max-height: 779px) and (max-width: 899px) { .ghost { padding: 5px 12px 8px; margin-bottom: 9px; } .ghostTrack { margin-top: 5px; } .lane { height: 5px; } }
+@media (max-height: 660px) and (max-width: 899px) { .ghost { padding: 4px 12px 6px; } .ghostTrack { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ghosty { animation: none; } }
+:global(html[data-still]) .ghosty { animation: none; }
+
+@media (prefers-reduced-motion: reduce) { .count { animation: countFade 1000ms linear both; } @keyframes countFade { 0%, 100% { opacity: 0; } 20%, 80% { opacity: 1; } } .wave { display: none; } }
+
+/* A low window on a computer, say a laptop with everything enlarged: the frame gives its air to the board. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .bar { margin-bottom: 6px; }
+}

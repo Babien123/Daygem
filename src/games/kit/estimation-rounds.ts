@@ -58,8 +58,8 @@ export function signedText(v: number, unit: string, neg: string, pos: string, di
   return `${a.toFixed(digits)}${unit} ${v < 0 ? neg : pos}`;
 }
 
-/** A pointer position in an SVG's own viewBox units (null if the SVG isn't laid out). */
-export function svgPoint(svg: SVGSVGElement | null, clientX: number, clientY: number): { x: number; y: number } | null {
+/** A pointer position in the units of an SVG, or of a turned group inside it (null if it isn't laid out). */
+export function svgPoint(svg: SVGGraphicsElement | null, clientX: number, clientY: number): { x: number; y: number } | null {
   const m = svg?.getScreenCTM();
   if (!svg || !m) return null;
   const p = new DOMPoint(clientX, clientY).matrixTransform(m.inverse());

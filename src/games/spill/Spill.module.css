@@ -1,41 +1,90 @@
-.board {
-  display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(var(--n), minmax(0, 1fr)); gap: 2px;
-  width: min(100%, 54dvh, 470px); aspect-ratio: 1; margin: 0 auto; padding: 6px; border-radius: var(--radius-xl);
-  border: 1px solid var(--line-2); background: #0d0e12;
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-.sq { min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 4px; cursor: default; filter: saturate(0.8) brightness(0.72); transition: filter 220ms, transform 160ms; }
+/* The cover: a flood of colour that runs over bright tiles. The board is drawn once; the pools lie on top of it and only they change. */
+.board { position: relative; border-radius: 26px; background: var(--board); box-shadow: var(--board-shadow); }
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+/* ---------- the six colours ---------- */
+.kind[data-k="0"] { --top: #f63f5e; --hi: #ff96a8; --lo: #a3113a; }
+.kind[data-k="1"] { --top: #fba61c; --hi: #ffc94a; --lo: #b35c06; }
+.kind[data-k="2"] { --top: #1fc78b; --hi: #86efc4; --lo: #057050; }
+.kind[data-k="3"] { --top: #33b0f7; --hi: #98daff; --lo: #0c5dab; }
+.kind[data-k="4"] { --top: #a469fb; --hi: #cdb0ff; --lo: #5a25b5; }
+.kind[data-k="5"] { --hi: #c3b9ea; --lo: #8f84c6; }
+.lo { fill: var(--lo); }
+.top { fill: var(--top); }
+.hi { fill: var(--hi); }
+.kind[data-k="5"] .top { fill: #f0ecff; }
+.shape { fill: var(--hi); stroke: var(--hi); stroke-width: 0.05; stroke-linejoin: round; opacity: 0.62; }
+.kind[data-k="5"] .shape { fill: #a99dda; stroke: #a99dda; }
+.lit { fill: none; stroke: #fff; stroke-width: 0.05; stroke-linecap: round; opacity: 0.5; }
+.hollow { fill: var(--room-lo); opacity: 0.75; }
+.rockMid { fill: #4f74dc; }
+.rockTop { fill: #86a6ff; }
+.rockLo { fill: #3354b4; }
+
+/* ---------- pools ---------- */
+.rim { fill: #fff; }
+.kind[data-side="ai"] .rim { fill: #ff9ad6; }
+.swells { fill: var(--hi); opacity: 0.2; }
+.waves { fill: none; stroke: #fff; stroke-width: 0.07; stroke-linecap: round; opacity: 0.6; }
+.spring { fill: none; stroke: #fff; stroke-width: 0.075; }
+.springDot { fill: #fff; }
+.kind[data-side="ai"] .spring { stroke: #ff9ad6; }
+.kind[data-side="ai"] .springDot { fill: #ff9ad6; }
+.kind[data-k="5"] .swells { opacity: 0.45; }
+.kind[data-k="5"] :is(.waves, .spring) { stroke: #9d90d4; }
+.kind[data-k="5"] .springDot { fill: #9d90d4; }
+.foam { fill: none; stroke: #fff; stroke-width: 0.6; opacity: 0; }
+
+/* The new colour washes out from the corner, with foam at its front. */
+.layer[data-flow] { animation: flow var(--ms) cubic-bezier(0.35, 0.3, 0.5, 1) backwards; }
+@keyframes flow { from { clip-path: circle(0% at var(--cx) var(--cy)); } to { clip-path: circle(var(--reach) at var(--cx) var(--cy)); } }
+.layer[data-flow] .foam { animation: foam var(--ms) cubic-bezier(0.35, 0.3, 0.5, 1) backwards; }
+@keyframes foam { 0% { r: 0px; opacity: 1; } 75% { opacity: 0.85; } 100% { r: var(--r); opacity: 0; } }
+.layer[data-won] .foam { animation: foam 1100ms 500ms ease-out 3; }
+.dropBody { fill: var(--hi); stroke: #fff; stroke-width: 0.07; }
+.dropGlint { fill: none; stroke: #fff; stroke-width: 0.06; stroke-linecap: round; }
+.drop { opacity: 0; animation: drop 560ms cubic-bezier(0.3, 0.6, 0.6, 1); }
+@keyframes drop { 0% { opacity: 0; transform: translate(0, 0) scale(0.2); } 14% { opacity: 1; } 50% { opacity: 1; transform: translate(var(--lean), -1.15px) scale(1); } 82% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--lean) * 1.8), 0.1px) scale(0.6); } }
+
+/* Your move: a ring spreads from your corner. */
+.pulse { position: absolute; left: 1%; top: 0.6%; width: 11.3%; height: 11.3%; border-radius: 34%; box-shadow: inset 0 0 0 3px rgb(var(--hero-tint)); pointer-events: none; animation: pulse 1700ms ease-out infinite; }
+@keyframes pulse { 0% { transform: scale(0.8); opacity: 0; } 20% { opacity: 1; } 70%, 100% { transform: scale(1.75); opacity: 0; } }
+:global(html[data-still]) .pulse { animation: none; opacity: 0; }
+
+/* ---------- squares to tap: over the drawing, with nothing of their own to see ---------- */
+.squares { position: absolute; display: grid; grid-template: repeat(11, minmax(0, 1fr)) / repeat(11, minmax(0, 1fr)); }
+.sq { min-width: 0; min-height: 0; padding: 0; border: 0; background: none; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .sq:not(:disabled) { cursor: pointer; }
-.sq[data-owner] { filter: none; border-radius: 2px; }
-.sq[data-owner="ai"] { filter: brightness(0.86); }
-.sq[data-preview] { filter: none; transform: scale(0.84); box-shadow: 0 0 0 2px #fffdf6; }
-.sq[data-fresh] { animation: soak 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-@keyframes soak { 0% { transform: scale(0.5); filter: brightness(1.7); } 100% { transform: none; } }
-.sq[data-rock] { filter: none; background: linear-gradient(160deg, #2a2d34, #121318); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); border-radius: 5px; }
+.preview { fill: #fff; fill-opacity: 0.3; stroke: #fff; stroke-width: 0.1; }
 
-.mark { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
-.mark[data-side="you"] { box-shadow: 0 0 0 2px #fffdf6; }
-.mark[data-side="ai"] { box-shadow: 0 0 0 2px #14161d, 0 0 0 3px #4b5672; }
+/* ---------- the colours to pick ---------- */
+.palette { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 560px; margin: 0 auto; padding-bottom: 9px; }
+.swatch { position: relative; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.swatch > * { pointer-events: none; }
+/* Phones that force dark pages repaint any drawing that fits in 64 x 64 px as if it were an icon. The empty space above makes these too tall for that. */
+.face, .mark { box-sizing: content-box; padding-top: 65px; margin-top: -65px; height: auto; pointer-events: none; }
+.face { display: block; width: 100%; transform-origin: 50% calc(100% - 30px); transition: transform 160ms cubic-bezier(0.34, 1.7, 0.6, 1); }
+.gain { position: absolute; left: 50%; bottom: -8px; translate: -50% 0; min-width: 38px; height: 25px; padding: 0 8px; display: grid; place-items: center; border-radius: 13px; background: linear-gradient(180deg, var(--room-hi), var(--room)); box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.9), 0 3px 0 var(--room-lo); font-family: var(--font-display); font-weight: 800; font-size: 16px; line-height: 1; font-variant-numeric: tabular-nums; }
+.gain[data-side] { font-size: 14px; }
+.gain[data-wait] { opacity: 0.6; }
+.swatch:disabled { cursor: default; }
+@media (hover: hover) { .swatch:hover:not(:disabled) .face { transform: translateY(-5px) scale(1.05); } }
+.swatch:active:not(:disabled) .face { transform: translateY(4px) scale(0.95); }
+.swatch:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 3px; border-radius: 16px; }
+.mark { border-radius: 0; }
+.keys { display: block; }
+@media (hover: none) { .keys { display: none; } }
 
-.palette { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); width: min(100%, 470px); margin: 0 auto; }
-.swatch {
-  position: relative; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  border: 1px solid color-mix(in oklab, var(--c) 60%, transparent); border-radius: var(--radius-md); cursor: pointer; padding: 0;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--c) 92%, white), var(--c)); color: #121318;
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.22), 0 8px 18px -10px var(--c); transition: transform 120ms var(--ease-out), opacity 160ms, filter 160ms;
-}
-.swatch:hover:not(:disabled), .swatch:focus-visible { transform: translateY(-2px); outline: none; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.22), 0 0 0 2px #fffdf6; }
-.swatch:active:not(:disabled) { transform: translateY(1px) scale(0.97); }
-.swatch:disabled { cursor: default; filter: saturate(0.4) brightness(0.45); box-shadow: none; }
-.swatch[data-tag="You"]:disabled { filter: saturate(0.6) brightness(0.6); box-shadow: inset 0 0 0 2px #fffdf6; }
-.glyph { font-size: 0.9rem; line-height: 1; opacity: 0.55; }
-.gain { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.swatch:disabled .gain { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-@media (max-width: 480px) { .board { width: 100%; padding: 4px; gap: 1.5px; } .swatch { height: 52px; } }
-@media (prefers-reduced-motion: reduce) { .sq[data-fresh] { animation: none; } }
+/* Short phones, when it's over: nothing left to pick, and the board needs the room. */
+@media (max-width: 640px) and (max-height: 779px) { .palette[data-over] { display: none; } }
 
-/* Short phones: the board and the colours on one screen. */
-@media (max-width: 640px) and (max-height: 760px) {
-  .board { width: min(100%, 48dvh); }
-  .swatch { height: 48px; }
-}
+/* ---------- the pictures in the first-time tips ---------- */
+.mini { width: 100%; max-width: 308px; height: auto; }
+.plate { fill: var(--room-hi); }
+.plateLo { fill: var(--room-lo); }
+.blink { animation: blink 1500ms ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0.25; } }
+.again { animation: again 3200ms ease-in-out infinite; }
+@keyframes again { 0%, 22% { clip-path: circle(0px at 0.5px 0.5px); } 60%, 100% { clip-path: circle(9px at 0.5px 0.5px); } }
+
+@media (prefers-reduced-motion: reduce) { .layer[data-flow], .layer .foam, .drop, .pulse, .blink, .again { animation: none; } .pulse { opacity: 0; } }

@@ -1,108 +1,110 @@
-.game {
-  width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  --ivory: #e9e6df;
-}
+.game { width: 100%; display: flex; flex-direction: column; gap: 14px; }
 
-.boardWrap {
-  position: relative;
-  width: 100%;
-  max-width: min(560px, 50dvh);
-  margin: 0 auto;
-  aspect-ratio: 1;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--line-2);
-  overflow: hidden;
+/* A cutting mat: thin lines both ways under the lamp. */
+.stage { min-height: 260px; }
+.stage::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.55;
   background:
-    radial-gradient(var(--line-1) 1px, transparent 1px) 0 0 / 16px 16px,
-    radial-gradient(80% 70% at 50% 40%, rgba(139, 124, 246, 0.05), transparent 70%),
-    var(--surface-inset);
+    repeating-linear-gradient(0deg, transparent 0 35px, rgba(var(--room-tint), 0.34) 35px 36px) 50% 50%,
+    repeating-linear-gradient(90deg, transparent 0 35px, rgba(var(--room-tint), 0.34) 35px 36px) 50% 50%;
+  mask-image: radial-gradient(80% 80% at 50% 45%, #000, transparent);
 }
-.board { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; -webkit-tap-highlight-color: transparent; user-select: none; }
+.stage[data-tone="perfect"] { box-shadow: inset 0 0 0 3.5px #ffb91f, inset 0 0 70px -8px #ffb91f, 0 6px 0 #96500a, 0 0 54px -2px #ffa21f; }
+.stage[data-tone="good"] { box-shadow: inset 0 0 0 3px var(--good-a), inset 0 0 70px -10px var(--good-a), 0 6px 0 var(--good-lo), 0 0 44px -6px var(--good-a); }
+.stage[data-tone="near"] { box-shadow: inset 0 0 0 3px var(--near-a), inset 0 0 60px -20px var(--near-a), 0 6px 0 var(--near-lo), 0 0 40px -12px var(--near-a); }
+.stage[data-tone="bad"] { box-shadow: inset 0 0 0 3px var(--bad-a), inset 0 0 70px -14px var(--bad-a), 0 6px 0 var(--bad-lo), 0 0 44px -10px var(--bad-a); }
+.board { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; touch-action: none; cursor: crosshair; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 .board[data-phase="reveal"] { cursor: default; }
 
-.shape {
-  fill: color-mix(in oklab, var(--cat-spatial) 22%, transparent);
-  stroke: color-mix(in oklab, var(--cat-spatial) 45%, var(--ivory));
-  stroke-width: 0.45;
-  stroke-linejoin: round;
-  animation: shapeIn 520ms var(--ease-out) both;
-  transform-origin: 50px 50px;
-}
-.shape[data-dim] { opacity: 0.35; animation: none; }
-@keyframes shapeIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+/* The toy: a hard shadow on the mat, a thick side, a lit rim. */
+.shade { fill: var(--room-lo); opacity: 0.4; }
+.side { fill: var(--c-lo); stroke: var(--c-lo); stroke-width: 0.5; stroke-linejoin: round; }
+.rim { fill: none; stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; opacity: 0.62; }
+.shape { transform-origin: 50px 50px; animation: land 620ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
+@keyframes land { 0% { opacity: 0; transform: translateY(-26px) scale(1.12) rotate(-5deg); } 8% { opacity: 1; } 55% { transform: translateY(0) scale(1.03, 0.95); } }
+.uncut { opacity: 0.55; }
 
-.cutLine { stroke: var(--accent-strong); stroke-width: 0.5; stroke-dasharray: 1.6 1.2; pointer-events: none; }
-.cutLine[data-valid="false"] { stroke: var(--text-3); }
+/* The cut: a white-hot thread with a warm glow, and two knobs to hold it by. */
+.cut { pointer-events: none; }
+.glow, .beam, .core { stroke-linecap: round; }
+.glow { stroke: #ffb347; stroke-width: 4.6; opacity: 0.34; }
+.beam { stroke: #ffd98a; stroke-width: 1.7; }
+.core { stroke: #fff; stroke-width: 0.8; }
+.cut[data-valid="false"] :is(.glow, .beam) { opacity: 0; }
+.cut[data-valid="false"] .core { stroke: rgb(var(--room-tint)); stroke-dasharray: 2 2.4; }
+.handle { pointer-events: auto; cursor: grab; }
 .handleHit { fill: transparent; }
-.handleDot { fill: var(--text-1); stroke: var(--accent); stroke-width: 0.6; pointer-events: none; }
-.handle { cursor: grab; }
+.handleRing { fill: rgba(255, 179, 71, 0.35); stroke: #ffd98a; stroke-width: 0.7; transform-box: fill-box; transform-origin: center; animation: breathe 1.3s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.22); opacity: 0.55; } }
+.handleDot { fill: #fff; stroke: #ff9a2a; stroke-width: 1; }
 
-.coach {
-  position: absolute; left: 50%; bottom: var(--space-3); transform: translateX(-50%);
-  padding: 5px 12px; border-radius: var(--radius-pill);
-  background: rgba(17, 17, 20, 0.82); border: 1px solid var(--line-1);
-  color: var(--text-2); font-size: var(--text-xs); white-space: nowrap; pointer-events: none;
-  animation: rise var(--dur-4) var(--ease-out) 400ms both;
-}
+.coach { pointer-events: none; animation: fadeIn 300ms 900ms both; }
+.coach line { stroke: #fff; stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.9; animation: drawn 2.6s ease-in-out 900ms infinite; }
+.coach circle { fill: #fff; stroke: #ffb347; stroke-width: 1.4; animation: finger 2.6s ease-in-out 900ms infinite; }
+@keyframes drawn { 0%, 12% { stroke-dashoffset: 1; opacity: 0.9; } 58%, 74% { stroke-dashoffset: 0; opacity: 0.9; } 90%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes finger { 0% { transform: none; opacity: 0; } 12% { transform: none; opacity: 1; } 58%, 74% { transform: translate(68px, -14px); opacity: 1; } 90%, 100% { transform: translate(68px, -14px); opacity: 0; } }
+@keyframes fadeIn { from { opacity: 0; } }
 
-/* Reveal: pieces slide apart */
-.piece { transition: transform 700ms var(--ease-out); }
-.piece polygon { stroke-width: 0.45; stroke-linejoin: round; }
-.piece[data-small="true"] polygon { fill: color-mix(in oklab, var(--accent) 34%, transparent); stroke: var(--accent-strong); }
-.piece[data-small="false"] polygon { fill: color-mix(in oklab, var(--ivory) 12%, transparent); stroke: var(--ivory); }
+/* Cut: a flash along the line, sparks, and the halves drop away from each other. */
+.piece { transition: transform 620ms cubic-bezier(0.3, 1.7, 0.5, 1); }
+.slash line { stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0; animation: slash 520ms ease-out; }
+@keyframes slash { 0% { opacity: 1; stroke-width: 5; } 30% { opacity: 1; } 100% { opacity: 0; stroke-width: 0.2; } }
+.sparks circle { fill: #ffe08a; opacity: 0; animation: spark 760ms cubic-bezier(0.15, 0.7, 0.3, 1) 60ms; }
+.sparks circle:nth-child(3n) { fill: #fff; }
+@keyframes spark { 0% { opacity: 1; transform: none; } 60% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)); } }
 .share {
-  font-family: var(--font-mono);
-  font-size: 5.2px;
-  font-weight: 600;
-  fill: var(--text-1);
-  paint-order: stroke;
-  stroke: rgba(9, 9, 11, 0.75);
-  stroke-width: 1.1px;
-  stroke-linejoin: round;
-  animation: rise var(--dur-3) var(--ease-out) 380ms both;
+  font-family: var(--font-display); font-size: 8.4px; font-weight: 850; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; text-anchor: middle; dominant-baseline: central;
+  fill: #fff; paint-order: stroke; stroke: #4a1608; stroke-width: 2px; stroke-linejoin: round; transform-box: fill-box; transform-origin: center;
+  animation: numberIn 460ms cubic-bezier(0.34, 1.7, 0.6, 1) 320ms both;
 }
-.ideal { stroke: rgba(244, 244, 246, 0.42); stroke-width: 0.35; stroke-dasharray: 0.8 1.2; pointer-events: none; animation: fadeIn 400ms var(--ease-out) 700ms both; }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes numberIn { from { opacity: 0; transform: scale(0.3); } 12% { opacity: 1; } }
+.extra { fill: url(#bs-stripes); stroke: #fff; stroke-width: 0.6; stroke-dasharray: 1.8 1.3; stroke-linejoin: round; animation: fadeIn 380ms 620ms both; }
+.stripeA { fill: #ff5f76; }
+.stripeB { fill: #ffd0d8; }
+.verdict {
+  position: absolute; left: 16px; top: 16px; padding: 8px 18px 9px; border-radius: 17px; color: #fff; font-family: var(--font-display); font-size: 23px; font-weight: 850; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; text-shadow: var(--ink-shadow); transform: rotate(-4deg);
+  background: var(--near-tile); box-shadow: var(--near-tile-shadow); pointer-events: none; animation: said 560ms cubic-bezier(0.34, 1.7, 0.6, 1) 200ms both;
+}
+.verdict[data-tone="good"] { background: var(--good-tile); box-shadow: var(--good-tile-shadow); }
+.verdict[data-tone="bad"] { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); }
+@keyframes said { 0% { opacity: 0; transform: translateY(14px) scale(0.4) rotate(-10deg); } 12% { opacity: 1; } 60% { transform: translateY(-2px) scale(1.14) rotate(-1deg); } }
 
-/* Bottom bar */
-.bar { min-height: 108px; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
-.hint { color: var(--text-3); font-size: var(--text-sm); min-height: 20px; text-align: center; }
-.combo { color: var(--accent-strong); font-family: var(--font-mono); }
-.go {
-  height: 48px; min-width: 200px; padding: 0 var(--space-8);
-  border: 0; border-radius: var(--radius-md);
-  background: var(--text-1); color: var(--text-inverse);
-  font-weight: 600; font-size: var(--text-lg); cursor: pointer;
-  transition: background-color var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
-}
-.go:hover:not(:disabled) { background: #fff; }
-.go:active:not(:disabled) { transform: scale(0.98); }
-.go:disabled { opacity: 0.35; cursor: not-allowed; }
+/* The area as a bar: the goal while you aim, what you got when it is cut. */
+.split { display: flex; flex-direction: column; gap: 9px; }
+.bar { position: relative; container-type: inline-size; height: 48px; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, var(--room-hi), var(--room)); box-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.7), 0 4px 0 var(--room-lo); isolation: isolate; }
+.barSmall, .barEdge { position: absolute; inset: 0; z-index: -1; transition: transform 700ms cubic-bezier(0.34, 1.4, 0.64, 1) 200ms; }
+.barSmall { transform-origin: left; transform: scaleX(var(--small)); background: linear-gradient(180deg, var(--room-a), var(--room-b)); }
+.barEdge { left: -2px; transform: translateX(calc(var(--small) * 100%)); }
+.barEdge::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: rgb(var(--room-tint)); }
+.split[data-cut] .barSmall { background: linear-gradient(180deg, var(--hero-a), var(--hero-b)); }
+.split[data-cut] .barEdge::before { background: rgb(var(--hero-tint)); }
+/* A number is never wider than its own part of the bar: it shrinks with it, and a sliver has no number at all. */
+.bar b { --part: var(--small); --big: 21px; position: absolute; top: 50%; left: min(15px, var(--part) * 13cqw); transform: translateY(-50%); font-size: min(var(--big), var(--part) * 24cqw); font-weight: 850; opacity: calc((var(--part) - 0.09) * 50); text-shadow: var(--ink-shadow); }
+.bar b + b { --part: calc(1 - var(--small)); left: auto; right: min(15px, var(--part) * 13cqw); }
+/* A gold notch where the edge should have ended up. */
+.goal { position: absolute; top: 0; bottom: 0; left: calc(var(--goal) * 100% - 2px); width: 4px; background: #ffb91f; opacity: 0; transition: opacity 200ms 700ms; }
+.goal::before { content: ""; position: absolute; left: -6px; top: 0; border: 8px solid transparent; border-top: 9px solid #ffb91f; border-bottom: 0; }
+.split[data-cut] .goal { opacity: 1; }
+.facts { margin: 0; display: flex; justify-content: space-between; gap: 14px; font-size: 14px; font-weight: 600; text-shadow: var(--air-shadow); }
+.facts b { margin-left: 4px; font-size: 17px; font-weight: 800; }
+.facts :last-child { margin-left: auto; }
+.hint { min-height: 20px; text-align: center; }
+.combo { font-family: var(--font-display); font-size: 17px; font-weight: 800; color: #ffe27a; }
 
-.result { width: 100%; display: flex; flex-direction: column; gap: var(--space-4); animation: rise var(--dur-3) var(--ease-out) both; }
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
-.facts > div { display: flex; flex-direction: column; gap: 4px; }
-.fact { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.02em; }
-.resultRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
-.next {
-  height: 44px; padding: 0 var(--space-6);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line-2);
-  background: var(--surface-2); color: var(--text-1);
-  font-weight: 550; cursor: pointer;
-  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+@media (min-width: 900px) {
+  .bar { height: 66px; border-radius: 20px; }
+  .bar b { --big: 28px; }
+  .facts { font-size: 16px; }
+  .facts b { font-size: 21px; }
+  .hint { font-size: 16px; min-height: 24px; }
+  .verdict { font-size: 28px; left: 24px; top: 24px; }
+  .share { font-size: 7px; }
 }
-.next:hover { background: var(--surface-3); border-color: var(--line-3); }
-
-@media (max-width: 640px) {
-  .fact { font-size: var(--text-xl); }
-  .next { flex: 1; }
-}
+@media (max-width: 640px) { .side { gap: 10px !important; } }
+@media (max-width: 640px) and (max-height: 779px) { .bar { height: 40px; } .facts { font-size: 13px; } .side { gap: 7px !important; } .split { gap: 6px; } .verdict { font-size: 18px; left: 10px; top: 11px; padding: 6px 13px 7px; } }
 @media (prefers-reduced-motion: reduce) {
-  .piece { transition: none; }
+  .shape, .share, .extra, .verdict, .handleRing { animation: none; }
+  .slash, .sparks, .coach circle { display: none; }
+  .coach line { animation: none; stroke-dashoffset: 0; }
+  .piece, .barSmall, .barEdge { transition: none; }
 }

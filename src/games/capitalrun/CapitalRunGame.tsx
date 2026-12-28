@@ -1,17 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { fitBox, toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { Lifted, MapBoard } from "@/games/kit/MapBoard";
+import m from "@/games/kit/MapBoard.module.css";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
-import { useAnimatedViewBox } from "@/games/kit/useViewBox";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRun, type Hop, HOP_MS, HOPS, scoreHop } from "./logic";
 import s from "./CapitalRun.module.css";
 
 type Phase = "ask" | "reveal";
+const SHAPE = new Map(WORLD.countries.map((c) => [c.name, c.d]));
 
 function viewFor(h: Hop, aspect: number, withNext: boolean): [number, number, number, number] {
   const [x0, y0, x1, y1] = h.from.country.box;
@@ -35,8 +38,6 @@ export function CapitalRunGame({ seed, onFinish }: GameViewProps) {
   const gameStart = useRef(0);
   const finished = useRef(false);
   const h = run[index]!;
-  const [aspect, setAspect] = useState(2);
-  useEffect(() => setAspect(window.matchMedia("(max-width: 640px)").matches ? 1.4 : 2), []);
 
   const pick = useCallback(
     (capital: string | null) => {
@@ -49,7 +50,7 @@ export function CapitalRunGame({ seed, onFinish }: GameViewProps) {
     [phase, h],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     askedAt.current = performance.now();
     setPhase("ask");
@@ -84,86 +85,102 @@ export function CapitalRunGame({ seed, onFinish }: GameViewProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, pick, next, h]);
 
-  const vb = useAnimatedViewBox(useMemo(() => viewFor(h, aspect, phase === "reveal"), [h, aspect, phase]), 800);
   const a = phase === "reveal" ? answers[index] : undefined;
+  const streak = streakOf(answers, (x) => x.correct);
   // The trip so far: every stop reached, plus this hop once it's revealed.
   const reached = run.slice(0, index + (phase === "reveal" ? 1 : 0)).map((x) => x.to);
   const stops = [run[0]!.from, ...reached];
   const route = stops.map((st) => toMap(st.country.c));
-  const visited = new Set(stops.map((st) => st.country.name));
-  const unit = vb[2] / 100;
+  const states = useMemo(() => Object.fromEntries(run.slice(0, index).map((x) => [x.from.country.name, "visited"])), [run, index]);
+  const here = route[route.length - 1]!;
 
   return (
-    <div className={s.game}>
+    <div className={m.game}>
       <GameHud
         round={index + 1}
         rounds={HOPS}
         label="Hop"
         prompt={
           phase === "ask" ? (
-            <>From <b>{h.from.capital}</b>, hop across a border</>
+            <>From <b className={s.from}>{h.from.capital}</b>, hop across a border</>
           ) : a?.correct ? (
             <PointsLine points={a.points} parts={["100 stop", `${a.speed} speed`]} multiplier={a.multiplier} />
           ) : (
-            <span className={s.bad}><MissSound />{a?.picked ? "No border there" : "Time's up"} · on to {h.to.capital}</span>
+            <Miss>{a?.picked ? "No border there" : "Time's up"} · on to {h.to.capital}</Miss>
           )
         }
         score={sumPoints(answers)}
         timer={phase === "ask" ? { key: `t${index}`, ms: HOP_MS } : null}
       />
-      <ComboMeter streak={streakOf(answers, (x) => x.correct)} multiplier={comboMultiplier(streakOf(answers, (x) => x.correct))} />
+      <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
 
-      <div className={s.stage} data-phase={phase}>
-        <svg viewBox={vb.join(" ")} className={s.map} aria-hidden>
-          {WORLD.countries.map((c) => (
-            <path
-              key={c.name}
-              d={c.d}
-              data-state={c.name === h.from.country.name ? "here" : phase === "reveal" && c.name === h.to.country.name ? (a?.correct ? "next" : "missed") : visited.has(c.name) ? "visited" : undefined}
-            />
-          ))}
-          <polyline points={route.map((p) => p.join(",")).join(" ")} className={s.route} style={{ strokeWidth: unit * 0.5 }} />
-          {route.map(([x, y], k) => (
-            <circle key={k} cx={x} cy={y} r={unit * (k === route.length - 1 ? 1.1 : 0.7)} className={s.stop} data-last={k === route.length - 1 || undefined} />
-          ))}
-          {phase === "reveal" && (
-            <text x={route[route.length - 1]![0]} y={route[route.length - 1]![1] - unit * 2.2} className={s.name} style={{ fontSize: unit * 3.2, strokeWidth: unit * 0.7 }} textAnchor="middle">
-              {h.to.capital}
-            </text>
+      <div className={k.duo}>
+        <MapBoard
+          sea="ember"
+          land="violet"
+          className={s.board}
+          view={(aspect) => viewFor(h, aspect, phase === "reveal")}
+          ms={800}
+          states={states}
+          data-phase={phase}
+          over={
+            <div className={m.place} key={`h${index}`}>
+              You're in <b>{h.from.capital}</b> {h.from.country.label}
+            </div>
+          }
+        >
+          {(u) => (
+            <>
+              <Lifted key={`f${index}`} d={SHAPE.get(h.from.country.name)!} u={u} hue="teal" lift={3} />
+              {phase === "reveal" && <Lifted key={`t${index}`} d={SHAPE.get(h.to.country.name)!} u={u} hue={a?.correct ? "good" : "near"} />}
+              <polyline points={route.map((p) => p.join(",")).join(" ")} className={m.routeUnder} strokeWidth={9 * u} />
+              <polyline points={route.map((p) => p.join(",")).join(" ")} className={s.route} />
+              {route.slice(0, -1).map(([x, y], n) => (
+                <circle key={n} cx={x} cy={y} r={u * 5.5} className={s.stop} />
+              ))}
+              {/* You, hopping from capital to capital. */}
+              <g className={s.you} style={{ transform: `translate(${here[0]}px, ${here[1]}px)` }}>
+                <g transform={`scale(${u * 1.15})`}>
+                  <ellipse rx="8" ry="3.4" className={m.pinShade} />
+                  <g key={reached.length} className={s.hop}>
+                    <path d="M0 0C-2.2-7-12-12.6-12-22.6A12 12 0 1 1 12-22.6C12-12.6 2.2-7 0 0Z" className={s.pin} />
+                    <path d="M0-29.8l2.1 4.4 4.8.6-3.5 3.3.9 4.8L0-19l-4.3 2.3.9-4.8-3.5-3.3 4.8-.6Z" className={s.star} />
+                  </g>
+                  {phase === "reveal" && (
+                    <text y={-42} className={m.name} key={`n${index}`}>
+                      {h.to.capital}
+                    </text>
+                  )}
+                </g>
+              </g>
+            </>
           )}
-        </svg>
-        <div className={s.here} key={`h${index}`}>
-          <span className="eyebrow">You're in</span>
-          <b>{h.from.capital}</b>
-          <span className={s.country}>{h.from.country.label}</span>
-        </div>
-        <ol className={s.trail} aria-label="Trip so far">
-          {Array.from({ length: HOPS }, (_, k) => (
-            <li key={k} data-state={k < answers.length ? (answers[k]!.correct ? "ok" : "bad") : k === index ? "now" : undefined} />
-          ))}
-        </ol>
-      </div>
+        </MapBoard>
 
-      <div className={s.options} key={`o${index}`}>
-        {h.options.map((o, k) => {
-          const state = phase === "ask" ? "idle" : o === h.to ? "answer" : o.capital === a?.picked ? "picked" : "dim";
-          return (
-            <button key={o.capital} type="button" className={s.opt} data-state={state} onClick={() => pick(o.capital)} disabled={phase !== "ask"} style={{ animationDelay: `${150 + k * 60}ms` }}>
-              <span className={s.key}>{k + 1}</span>
-              <span className={s.cap}>{o.capital}</span>
-              {phase === "reveal" && <span className={s.country}>{o.country.label}</span>}
-              {state === "answer" && a?.correct && <Spark tone={a.multiplier >= 1.3 ? "great" : "good"} />}
-            </button>
-          );
-        })}
-      </div>
-      <div className={s.footer}>
-        <span className={s.hint}>{phase === "ask" ? "Land borders only. Three of these are close, but not next door." : `${h.from.country.label} borders ${h.to.country.label}.`}</span>
-        {phase === "reveal" && (
-          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
-            {index + 1 < HOPS ? "Next hop" : "See results"} →
-          </button>
-        )}
+        <div>
+          <div className={m.answers} data-column key={`o${index}`}>
+            {h.options.map((o, n) => {
+              const state = phase === "ask" ? "idle" : o === h.to ? "answer" : o.capital === a?.picked ? "picked" : "dim";
+              return (
+                <button key={o.capital} type="button" className={`${k.option} ${m.answer} ${s.opt}`} data-state={state} onClick={() => pick(o.capital)} disabled={phase !== "ask"} style={{ animationDelay: phase === "ask" ? `${150 + n * 60}ms` : undefined }}>
+                  <span className={`${k.keycap} ${m.cap}`}>{n + 1}</span>
+                  <span>{o.capital}</span>
+                  {phase === "reveal" && <small>{o.country.label}</small>}
+                  {state === "answer" && a?.correct && <Spark tone={a.multiplier >= 1.3 ? "great" : "good"} />}
+                </button>
+              );
+            })}
+          </div>
+          <div className={m.foot}>
+            {phase === "ask" ? (
+              <p className={k.hint}>Land borders only. Three of these are close, but not next door.</p>
+            ) : (
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 < HOPS ? "Next hop" : "See results"} →
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

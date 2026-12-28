@@ -1,15 +1,23 @@
 "use client";
 
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { GameHud } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { Bursts, useBursts } from "@/games/kit/Juice";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
+import { BigTitle } from "@/games/pairs/toys";
+import toys from "@/games/pairs/toys.module.css";
+import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { GuestFigure, ItemIcon } from "./Art";
+import { Cafe, GuestFigure, Hands, ItemIcon } from "./Art";
 import { createRounds, type Item, ITEM_LABEL, LIVES, PLAN, perfectBonus, type Serve, scoreServe } from "./logic";
 import s from "./LastOrders.module.css";
 
 type Phase = "intro" | "order" | "gap" | "serve" | "feedback" | "bonus" | "over";
+const INTRO_MS = 1300;
+const orderMs = (per: number) => (per === 1 ? 1700 : 2500);
 
 export function LastOrdersGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
@@ -23,6 +31,7 @@ export function LastOrdersGame({ seed, onFinish }: GameViewProps) {
   const roundStartServes = useRef(0);
   const gameStart = useRef(0);
   const finished = useRef(false);
+  const [bursts, burst] = useBursts(4);
   const round = rounds[ri]!;
   const per = PLAN[ri]![1];
   const lives = LIVES - serves.filter((x) => !x.right).length;
@@ -37,13 +46,14 @@ export function LastOrdersGame({ seed, onFinish }: GameViewProps) {
     let ms = 0;
     let go: () => void = () => {};
     if (phase === "intro") {
-      ms = 1300;
+      ms = INTRO_MS;
       go = () => {
         setStep(0);
         setPhase("order");
+        sfx.pop();
       };
     } else if (phase === "order") {
-      ms = per === 1 ? 1700 : 2500;
+      ms = orderMs(per);
       go = () => setPhase("gap");
     } else if (phase === "gap") {
       ms = 320;
@@ -51,6 +61,7 @@ export function LastOrdersGame({ seed, onFinish }: GameViewProps) {
         if (step + 1 < round.guests.length) {
           setStep(step + 1);
           setPhase("order");
+          sfx.pop();
         } else {
           roundStartServes.current = servesRef.current.length;
           setStep(0);
@@ -74,6 +85,7 @@ export function LastOrdersGame({ seed, onFinish }: GameViewProps) {
         if (clean) {
           setBonuses((b) => [...b, perfectBonus(round.guests.length)]);
           setPhase("bonus");
+          sfx.levelUp();
         } else if (ri + 1 < rounds.length) {
           setRi(ri + 1);
           setPhase("intro");
@@ -112,9 +124,10 @@ export function LastOrdersGame({ seed, onFinish }: GameViewProps) {
       servesRef.current = [...servesRef.current, sv];
       setServes(servesRef.current);
       setPhase("feedback");
+      if (sv.right) burst({ x: 58, y: 72, tone: sv.multiplier > 1.5 ? "great" : "good", sparks: 14, spread: 110 });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [step, round],
+    [step, round, burst],
   );
 
   const toggle = useCallback(
@@ -123,14 +136,15 @@ export function LastOrdersGame({ seed, onFinish }: GameViewProps) {
       const next = picked.includes(item) ? picked.filter((x) => x !== item) : [...picked, item];
       setPicked(next);
       if (next.length >= per) serve(next);
+      else sfx.toggle(next.length > picked.length);
     },
     [phase, picked, per, serve],
   );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const k = Number(e.key);
-      if (phase === "serve" && k >= 1 && k <= round.menu.length) toggle(round.menu[k - 1]!);
+      const n = Number(e.key);
+      if (phase === "serve" && n >= 1 && n <= round.menu.length) toggle(round.menu[n - 1]!);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -139,98 +153,118 @@ export function LastOrdersGame({ seed, onFinish }: GameViewProps) {
   const score = sumPoints(serves) + bonuses.reduce((a, b) => a + b, 0);
   const last = serves[serves.length - 1];
   const serving = phase === "serve" || phase === "feedback";
-  const guest = phase === "order" ? round.guests[step]! : serving ? guestAt(step) : null;
+  const ordering = phase === "order" || phase === "gap";
+  const guest = ordering ? round.guests[step]! : serving ? guestAt(step) : null;
+  const seat = `${ordering ? "o" : "s"}${ri}-${step}`;
+  const leaves = phase === "gap" ? "order" : phase === "feedback" ? (last?.right ? "happy" : "sad") : undefined;
+  const mood = phase === "feedback" ? (last?.right ? "happy" : "sad") : phase === "order" ? "talk" : "idle";
 
   let prompt: ReactNode = "Remember who orders what";
   if (phase === "intro") prompt = `${round.guests.length} guests · ${per === 1 ? "one item each" : "two items each"}`;
   else if (phase === "serve") prompt = per === 1 ? "What did they order?" : `Pick both items (${picked.length}/2)`;
-  else if (phase === "feedback" && last)
-    prompt = last.right ? (
-      <PointsLine points={last.points} parts={["100 served"]} multiplier={last.multiplier} />
-    ) : (
-      <span className={s.bad}>
-        <MissSound />
-        Wrong order
-      </span>
-    );
+  else if (phase === "feedback" && last) prompt = last.right ? <PointsLine points={last.points} parts={["100 served"]} multiplier={last.multiplier} /> : <Miss>Wrong order</Miss>;
   else if (phase === "bonus") prompt = <span className={s.good}>Perfect round +{bonuses[bonuses.length - 1]}</span>;
   else if (phase === "over") prompt = lives <= 0 ? "The café is closed" : "Last orders served!";
 
   return (
     <div className={s.game} data-testid="lastorders" data-phase={phase}>
-      <GameHud round={ri + 1} rounds={rounds.length} prompt={prompt} score={score} timer={phase === "order" ? { key: `o${ri}-${step}`, ms: per === 1 ? 1700 : 2500 } : null} />
-      <div className={s.lives} aria-label={`${lives} of ${LIVES} lives left`}>
-        {Array.from({ length: LIVES }, (_, k) => (
-          <span key={k} data-on={k < lives || undefined} />
-        ))}
-      </div>
-      <div className={s.stage} data-mode={serving ? "serve" : "order"}>
-        {phase === "intro" && (
-          <div className={s.card} key={`i${ri}`}>
-            <span className={s.eyebrow}>Round {ri + 1}</span>
-            <span className={s.big}>{round.guests.length} guests</span>
-            <span className={s.sub}>{per === 1 ? "One item each" : "Two items each"}</span>
-          </div>
-        )}
-        {guest && (phase === "order" || serving) && (
-          <div
-            className={s.guest}
-            key={`${phase === "order" ? "o" : "s"}${ri}-${step}`}
-            data-testid={serving ? "lastorders-guest" : undefined}
-            data-want={guest.wants.join(",")}
-          >
-            <GuestFigure shape={guest.shape} colour={guest.colour} size={120} mood={phase === "feedback" ? (last?.right ? "happy" : "sad") : "idle"} />
-            {phase === "order" && (
-              <div className={s.bubble}>
-                {guest.wants.map((w) => (
-                  <span key={w} className={s.order}>
-                    <ItemIcon item={w} size={44} />
-                    <span>{ITEM_LABEL[w]}</span>
+      <GameHud round={ri + 1} rounds={rounds.length} prompt={prompt} score={score} timer={phase === "order" ? { key: `o${ri}-${step}`, ms: orderMs(per) } : null} lives={{ left: lives, total: LIVES }} />
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.room}`} data-phase={phase}>
+          <Cafe />
+          {guest && (
+            // The guest stays the same element from arriving to leaving, so walking out follows on from walking in.
+            <div key={seat} className={s.guest} data-leaves={leaves} data-testid={serving ? "lastorders-guest" : undefined} data-want={guest.wants.join(",")}>
+              <GuestFigure shape={guest.shape} colour={guest.colour} mood={mood} className={s.body} />
+              {phase !== "gap" && (
+                <div className={`${toys.cream} ${s.bubble}`} data-says={phase === "order" ? "order" : phase === "serve" ? "ask" : last?.right ? "thanks" : "wrong"}>
+                  <svg viewBox="0 0 40 30" className={s.tail} aria-hidden>
+                    <path d="M40 0 Q26 22 2 29 Q12 16 12 0 Z" fill="#ffe3b4" />
+                  </svg>
+                  {phase === "serve" ? (
+                    <span className={s.ask} aria-hidden>?</span>
+                  ) : phase === "feedback" && last?.right ? (
+                    <svg viewBox="0 0 100 100" className={s.heart} aria-hidden>
+                      <path d="M50 88 C20 66 7 50 10 32 C13 14 38 8 50 28 C62 8 87 14 90 32 C93 50 80 66 50 88 Z" fill="#f03a55" />
+                      <path d="M24 38 Q23 27 33 24" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity="0.8" />
+                    </svg>
+                  ) : (
+                    guest.wants.map((w) => (
+                      <span key={w} className={s.order}>
+                        <ItemIcon item={w} />
+                        <b>{ITEM_LABEL[w]}</b>
+                      </span>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+          <div className={s.counter}>
+            {serving && (
+              <div className={s.served} aria-hidden>
+                {Array.from({ length: per }, (_, n) => (
+                  <span key={n} className={s.plate} data-wrong={(phase === "feedback" && picked[n] && !guest?.wants.includes(picked[n]!)) || undefined}>
+                    {picked[n] && <ItemIcon item={picked[n]!} className={s.dish} />}
                   </span>
                 ))}
               </div>
             )}
-            {phase === "feedback" && !last?.right && (
-              <div className={s.bubble} data-wrong>
-                {guest.wants.map((w) => (
-                  <span key={w} className={s.order}>
-                    <ItemIcon item={w} size={36} />
-                    <span>{ITEM_LABEL[w]}</span>
-                  </span>
-                ))}
-              </div>
+            {(ordering || serving) && (
+              <span className={s.sign}>
+                Guest {step + 1} of {round.guests.length}
+              </span>
             )}
-            {serving && <span className={s.queue}>Guest {step + 1} of {round.guests.length}</span>}
           </div>
-        )}
-        {phase === "gap" && <div className={s.door} aria-hidden />}
-        {phase === "bonus" && (
-          <div className={s.card} key="bonus">
-            <span className={s.big}>Perfect round</span>
-            <span className={s.sub}>+{bonuses[bonuses.length - 1]} bonus</span>
+          {guest && (
+            <div key={`h${seat}`} className={s.guest} data-leaves={leaves} aria-hidden>
+              <Hands colour={guest.colour} mood={mood} />
+            </div>
+          )}
+          <Bursts bursts={bursts} />
+          {phase === "intro" && (
+            <BigTitle key={ri} ms={INTRO_MS} sub={per === 1 ? "One item each" : "Two items each"}>
+              {round.guests.length} guests
+            </BigTitle>
+          )}
+          {phase === "bonus" && (
+            <BigTitle won sub="Perfect round">
+              +{bonuses[bonuses.length - 1]}
+            </BigTitle>
+          )}
+          {phase === "over" && <BigTitle sub={lives <= 0 ? "Three wrong orders" : "All rounds done"}>{serves.filter((x) => x.right).length} served</BigTitle>}
+        </div>
+        <div className={`${s.side} ${beside.roomy}`}>
+          <div className={s.menu} data-active={serving || undefined} data-wide={round.menu.length === 7 || round.menu.length === 8 || undefined} aria-hidden={!serving || undefined}>
+            {round.menu.map((item, n) => {
+              const on = serving && picked.includes(item);
+              const state = phase === "feedback" ? (guest?.wants.includes(item) ? "answer" : on ? "picked" : "dim") : on ? "on" : "idle";
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  className={`${k.tile} ${s.item}`}
+                  data-item={item}
+                  data-state={state}
+                  data-tone={state === "answer" ? "good" : state === "picked" ? "bad" : undefined}
+                  data-on={state === "on" || state === "answer" || undefined}
+                  onClick={() => toggle(item)}
+                  disabled={phase !== "serve"}
+                  tabIndex={serving ? 0 : -1}
+                  style={{ "--d": `${n * 32}ms` } as CSSProperties}
+                >
+                  <ItemIcon item={item} className={s.icon} />
+                  <span className={s.itemLabel}>{ITEM_LABEL[item]}</span>
+                  <span className={`${k.keycap} ${s.key}`}>{n + 1}</span>
+                </button>
+              );
+            })}
           </div>
-        )}
-        {phase === "over" && (
-          <div className={s.card}>
-            <span className={s.big}>{serves.filter((x) => x.right).length} served</span>
-            <span className={s.sub}>{lives <= 0 ? "Three wrong orders" : "All rounds done"}</span>
-          </div>
-        )}
+          <p className={`${k.hint} ${beside.hint}`}>
+            They come back in a different order.<span className={k.keys}> Keys 1–{round.menu.length} work too.</span>
+          </p>
+        </div>
       </div>
-      <div className={s.menu} data-active={phase === "serve" || undefined} aria-hidden={!serving || undefined}>
-        {round.menu.map((item, k) => {
-          const on = picked.includes(item);
-          const state = phase === "feedback" ? (guest?.wants.includes(item) ? "answer" : on ? "picked" : "dim") : on ? "on" : "idle";
-          return (
-            <button key={item} type="button" className={s.item} data-item={item} data-state={state} onClick={() => toggle(item)} disabled={phase !== "serve"} tabIndex={serving ? 0 : -1}>
-              <ItemIcon item={item} size={36} />
-              <span className={s.itemLabel}>{ITEM_LABEL[item]}</span>
-              <span className={s.key}>{k + 1}</span>
-            </button>
-          );
-        })}
-      </div>
-      <p className={s.hint}>They come back in a different order. Keys 1–{round.menu.length} work too.</p>
     </div>
   );
 }

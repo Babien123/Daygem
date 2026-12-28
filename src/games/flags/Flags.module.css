@@ -1,28 +1,43 @@
-.game { width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); overflow-x: clip; }
-.bad { color: var(--danger); font-weight: 600; }
-.stage { --tint: var(--cat-geography); height: clamp(210px, 38dvh, 360px); }
-.stage[data-correct="true"] { border-color: color-mix(in oklab, var(--success) 60%, transparent); animation: ok 500ms var(--ease-out); }
-.stage[data-correct="false"] { border-color: color-mix(in oklab, var(--danger) 60%, transparent); animation: bad 420ms var(--ease-out); }
-@keyframes ok { from { box-shadow: inset 0 0 0 3px var(--success), inset 0 0 60px color-mix(in oklab, var(--success) 25%, transparent); } }
-@keyframes bad { from { box-shadow: inset 0 0 0 3px var(--danger); } }
-.theme { position: absolute; left: 14px; top: 12px; z-index: 2; font-family: var(--font-mono); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--cat-geography); }
-.tier { position: absolute; right: 14px; top: 16px; z-index: 2; display: flex; gap: 4px; }
-.tier span { width: 16px; height: 4px; border-radius: 2px; background: var(--surface-3); }
-.tier span[data-on="true"] { background: var(--cat-geography); }
-.flagBox { position: absolute; inset: 15% 10% 11%; animation: flagIn 380ms cubic-bezier(0.34, 1.4, 0.64, 1) both; transition: inset 320ms var(--ease-out); }
-/* After a miss the flag slides left to make room for the map. */
-.stage[data-map] .flagBox { inset: 15% 42% 11% 5%; }
-@keyframes flagIn { from { transform: perspective(700px) rotateY(-28deg) scale(0.82); opacity: 0; } }
-.answerMap { position: absolute; right: 3%; top: 50%; translate: 0 -50%; width: 36%; padding: 5px; z-index: 3; animation-delay: 120ms; }
-.note { margin: 0; min-height: 1.6em; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--text-2); font-size: var(--text-sm); }
-.mini { height: 1.3em; width: auto; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); }
-.options { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
-.opt { --tint: var(--cat-geography); animation: up 300ms var(--ease-out) both; }
-.optLabel { line-height: 1.2; }
-@keyframes up { from { transform: translateY(10px); opacity: 0; } }
-@media (max-width: 640px) {
-  .stage { height: clamp(180px, 33dvh, 300px); }
-  .opt { min-height: 54px; font-size: var(--text-sm); padding: 8px 12px; }
+/* The cover: a flag on a golden pole, in the wind. */
+.stage { --pole: clamp(12px, 3.4cqw, 17px); container-type: size; min-height: 220px; background: linear-gradient(180deg, #1f5fe6, #3a8cf4 52%, #63b8f2); }
+/* Light falling through the sky, in the flag stripes of the cover. */
+.stage.stage::before { mask-image: none; background: repeating-linear-gradient(118deg, rgba(var(--room-tint), 0.16) 0 44px, transparent 44px 118px); }
+.stage[data-correct="true"] { box-shadow: 0 6px 0 var(--good-lo), 0 0 0 4px var(--good-a), 0 0 44px -6px var(--good-a); }
+.stage[data-correct="false"] { box-shadow: 0 6px 0 var(--bad-lo), 0 0 0 4px var(--bad-a), 0 0 44px -6px var(--bad-a); }
+.stage .hills { --room: #22ad84; --room-lo: #0b7a62; height: 34%; min-height: 0; }
+
+.pole {
+  position: absolute; left: 7%; top: 54px; bottom: -8px; width: var(--pole); border-radius: 6px 6px 0 0;
+  background: linear-gradient(90deg, #ffc93e, #f39c14 46%, #9a4a04); box-shadow: 6px 0 14px -4px rgba(8, 24, 110, 0.5);
 }
-@media (max-width: 640px) and (max-height: 760px) { .stage { height: max(170px, 30dvh); } }
-@media (prefers-reduced-motion: reduce) { .flagBox, .stage[data-correct], .opt { animation: none; } }
+.pole::before {
+  content: ""; position: absolute; left: 50%; top: calc(var(--pole) * -1.3); width: calc(var(--pole) * 1.9); aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ffcb3a, #f7a419 48%, #a04c04); box-shadow: 0 3px 0 #7c3802;
+}
+/* The rings that hold the cloth. */
+.pole::after { content: ""; position: absolute; left: -3px; right: -4px; top: calc(5cqh + 2px); height: 7px; border-radius: 4px; background: linear-gradient(90deg, #ffc93e, #b45c08); box-shadow: 0 2px 0 #7c3802; }
+.hung { position: absolute; left: 100%; top: 0; width: min(80cqw, 640px); height: calc(100cqh - 54px - 13cqh); transform-origin: 0 0; transition: transform 420ms cubic-bezier(0.34, 1.3, 0.64, 1); }
+/* After a miss the flag makes room for the map. */
+.stage[data-map] .hung { transform: scale(0.6); }
+.answerMap { position: absolute; right: 3.5%; bottom: 14px; z-index: 3; width: min(62%, 420px); animation-delay: 160ms; }
+
+.theme { position: absolute; right: 12px; top: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 10px; padding: 6px 13px 7px; border-radius: 13px; font-size: 14px; font-weight: 700; line-height: 1; background: linear-gradient(180deg, var(--room-hi), var(--room)); box-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.85), 0 3px 0 var(--room-lo); }
+.tier { display: inline-flex; gap: 5px; }
+.tier i { width: 8px; height: 8px; border-radius: 26%; rotate: 45deg; background: var(--room-lo); box-shadow: inset 0 0 0 1px rgba(var(--room-tint), 0.5); }
+.tier i[data-on] { background: linear-gradient(135deg, #ffcb3a, #ff8f1a); }
+
+.note { min-height: 26px; display: flex; align-items: center; justify-content: center; gap: 9px; text-align: center; }
+.mini { flex: none; height: 22px; width: auto; border-radius: 3px; box-shadow: 0 0 0 2px var(--room-a); }
+.opt { min-height: 66px; font-size: 18px; text-wrap: balance; }
+
+@media (min-width: 900px) {
+  .stage { min-height: 320px; }
+  .pole { left: 8%; top: 52px; }
+  .note { font-size: 16px; }
+  .opt { min-height: min(92px, 11.5dvh); font-size: 23px; }
+}
+@media (max-width: 640px) and (max-height: 779px) { .stage { min-height: 180px; } .pole { top: 36px; } .hung { height: calc(100cqh - 36px - 9cqh); } .opt { min-height: 48px; font-size: 16px; } .note { min-height: 22px; font-size: 13px; } .theme { padding: 4px 10px 5px; font-size: 13px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hung { animation: raise 620ms cubic-bezier(0.3, 1.2, 0.5, 1) both; }
+  @keyframes raise { from { translate: 0 42%; opacity: 0; } 10% { opacity: 1; } }
+}

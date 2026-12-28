@@ -1,20 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fitBox, greatCirclePath, toMap, WORLD } from "@/games/kit/atlas";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { greatCirclePath, toMap } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { fitPins, MapBoard, MapPins, Route, worldBox } from "@/games/kit/MapBoard";
+import m from "@/games/kit/MapBoard.module.css";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
-import { useAnimatedViewBox } from "@/games/kit/useViewBox";
-import { WorldMap } from "@/games/kit/WorldMap";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, ll, ROUND_MS, ROUNDS, scoreAnswer } from "./logic";
 import s from "./Nearer.module.css";
 
 type Phase = "ask" | "reveal";
-const WORLD_VIEW: [number, number, number, number] = [0, 20, WORLD.width, WORLD.height - 40];
-const ASPECT = WORLD.width / (WORLD.height - 40);
 
 export function NearerGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
@@ -38,7 +37,7 @@ export function NearerGame({ seed, onFinish }: GameViewProps) {
     [phase, r],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     askedAt.current = performance.now();
     setPhase("ask");
@@ -74,90 +73,88 @@ export function NearerGame({ seed, onFinish }: GameViewProps) {
   }, [phase, pick, next]);
 
   const a = phase === "reveal" ? answers[index] : undefined;
-  const pts = [r.from, ...r.options].map((c) => toMap(ll(c)));
-  const target = useMemo(
-    () => (phase === "reveal" ? fitBox([toMap(ll(r.from)), toMap(ll(r.options[0])), toMap(ll(r.options[1]))], ASPECT, 0.22, 90) : WORLD_VIEW),
-    [phase, r],
-  );
-  const vb = useAnimatedViewBox(target, 650);
-  const unit = vb[2] / 100;
+  const streak = streakOf(answers, (x) => x.correct);
+  const from = toMap(ll(r.from));
+  const spots = r.options.map((o) => toMap(ll(o)));
 
   return (
-    <div className={s.game}>
+    <div className={m.game}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
         prompt={
           phase === "ask" ? (
-            <>Which is closer to <b>{r.from.name}</b>?</>
+            <>Which is closer to <b className={s.from}>{r.from.name}</b>?</>
           ) : a?.correct ? (
             <PointsLine points={a.points} parts={["100 right", `${a.speed} speed`]} multiplier={a.multiplier} />
           ) : (
-            <span className={s.bad}><MissSound />{a?.picked === null ? "Time's up" : "Not this time"} · {r.options[r.answer].name} is closer</span>
+            <Miss>{a?.picked === null ? "Time's up" : "Not this time"} · {r.options[r.answer].name} is closer</Miss>
           )
         }
         score={sumPoints(answers)}
         timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
-      <ComboMeter streak={streakOf(answers, (x) => x.correct)} multiplier={comboMultiplier(streakOf(answers, (x) => x.correct))} />
+      <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
 
-      <div className={s.stage} data-phase={phase}>
-        <WorldMap viewBox={vb}>
-          {phase === "reveal" &&
-            r.options.map((o, k) => (
-              <path
-                key={`${index}-${k}`}
-                d={greatCirclePath(ll(r.from), ll(o))}
-                className={s.route}
-                data-win={k === r.answer || undefined}
-                pathLength={1}
-                style={{ strokeWidth: unit * 0.55 }}
+      <div className={k.duo}>
+        <MapBoard
+          sea="violet"
+          land="indigo"
+          className={s.board}
+          view={(aspect, size) => (phase === "reveal" ? fitPins([from, ...spots], size) : worldBox(aspect, from))}
+          data-phase={phase}
+          over={
+            <div className={m.place} data-at="bottom" key={`f${index}`}>
+              From <b>{r.from.name}</b> {r.from.country}
+            </div>
+          }
+        >
+          {(u, box) => (
+            <>
+              {phase === "reveal" &&
+                r.options.map((o, n) => {
+                  const d = greatCirclePath(ll(r.from), ll(o));
+                  return (
+                    <Route key={`${index}-${n}`} d={d} u={u} width={n === r.answer ? 6 : 4} delay={250 + n * 120} colour={n === r.answer ? "#5df5b4" : "#ff7f92"} />
+                  );
+                })}
+              <MapPins
+                u={u}
+                box={box}
+                pins={[
+                  ...(phase === "reveal" ? spots.map(([x, y], n) => ({ id: `${index}-p${n}`, x, y, tone: n === r.answer ? ("good" as const) : ("bad" as const), delay: 500 + n * 120, label: r.options[n]!.name })) : []),
+                  { id: `${index}-from`, x: from[0], y: from[1], tone: "gold", size: 1.15, ring: true, label: phase === "reveal" ? r.from.name : undefined },
+                ]}
               />
-            ))}
-          {pts.map(([x, y], k) => (
-            <g key={`${index}-${k}`} className={s.pin} data-kind={k === 0 ? "from" : phase === "reveal" ? (k - 1 === r.answer ? "win" : "lose") : "hidden"}>
-              <circle cx={x} cy={y} r={unit * 2.6} className={s.halo} />
-              <circle cx={x} cy={y} r={unit * 0.95} />
-            </g>
-          ))}
-          {phase === "reveal" &&
-            [r.from, ...r.options].map((c, k) => {
-              const [x, y] = pts[k]!;
+            </>
+          )}
+        </MapBoard>
+
+        <div>
+          <div className={m.answers} data-column key={`o${index}`}>
+            {r.options.map((o, n) => {
+              const state = phase === "ask" ? "idle" : n === r.answer ? "answer" : n === a?.picked ? "picked" : "dim";
               return (
-                <text key={`${index}-t${k}`} x={x} y={y - unit * 2.6} className={s.name} style={{ fontSize: unit * 2.8, strokeWidth: unit * 2.8 * 0.22 }} textAnchor="middle">
-                  {c.name}
-                </text>
+                <button key={o.name} type="button" className={`${k.option} ${m.answer}`} data-state={state} onClick={() => pick(n as 0 | 1)} disabled={phase !== "ask"} style={{ animationDelay: phase === "ask" ? `${120 + n * 70}ms` : undefined }}>
+                  <span className={`${k.keycap} ${m.cap}`}>{n === 0 ? "←" : "→"}</span>
+                  <span>{o.name}</span>
+                  <small>{o.country}</small>
+                  {phase === "reveal" && <span className={m.fact}>{r.km[n]!.toLocaleString("en-US")} km</span>}
+                  {state === "answer" && a?.correct && <Spark tone={a.multiplier >= 1.3 ? "great" : "good"} />}
+                </button>
               );
             })}
-        </WorldMap>
-        <div className={s.from} key={`f${index}`}>
-          <span className="eyebrow">From</span>
-          <b>{r.from.name}</b>
-          <span className={s.country}>{r.from.country}</span>
+          </div>
+          <div className={m.foot}>
+            {phase === "ask" ? (
+              <p className={k.hint}>Straight line over the globe, not along the flat map.</p>
+            ) : (
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 < ROUNDS ? "Next" : "See results"} →
+              </button>
+            )}
+          </div>
         </div>
-      </div>
-
-      <div className={s.options} key={`o${index}`}>
-        {r.options.map((o, k) => {
-          const state = phase === "ask" ? "idle" : k === r.answer ? "answer" : k === a?.picked ? "picked" : "dim";
-          return (
-            <button key={o.name} type="button" className={s.opt} data-state={state} onClick={() => pick(k as 0 | 1)} disabled={phase !== "ask"} style={{ animationDelay: `${120 + k * 70}ms` }}>
-              <span className={s.key}>{k === 0 ? "←" : "→"}</span>
-              <span className={s.city}>{o.name}</span>
-              <span className={s.country}>{o.country}</span>
-              {phase === "reveal" && <span className={`${s.km} num`}>{r.km[k]!.toLocaleString("en-US")} km</span>}
-              {state === "answer" && a?.correct && <Spark tone={a.multiplier >= 1.3 ? "great" : "good"} />}
-            </button>
-          );
-        })}
-      </div>
-      <div className={s.footer}>
-        <span className={s.hint}>{phase === "ask" ? "Straight line over the globe, not along the flat map." : `Great-circle routes from ${r.from.name}.`}</span>
-        {phase === "reveal" && (
-          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
-            {index + 1 < ROUNDS ? "Next" : "See results"} →
-          </button>
-        )}
       </div>
     </div>
   );

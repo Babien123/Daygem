@@ -13,7 +13,7 @@ export const VIEW_W = 160;
 export const VIEW_H = 100;
 
 export type Colour = "violet" | "gold" | "teal";
-export const COLOUR_HEX: Record<Colour, string> = { violet: "#a98bff", gold: "#e8b04f", teal: "#4fd1c5" };
+export const COLOUR_HEX: Record<Colour, string> = { violet: "#8f63ff", gold: "#ffb21f", teal: "#2cc9bd" };
 
 export interface Dot {
   x: number;
@@ -56,6 +56,12 @@ const PLAN: readonly Plan[] = [
   { n: 160, showMs: 1200, colours: 2, clustered: false, violetScale: 0.7, share: [38, 62] },
 ];
 
+/** The grid the dots are dealt on: columns, then rows. A few cells stay empty. */
+export function gridFor(n: number): [cols: number, rows: number] {
+  const cols = Math.ceil(Math.sqrt((n * VIEW_W) / VIEW_H) * 1.15);
+  return [cols, Math.ceil((n * 1.15) / cols)];
+}
+
 export function createRounds(seed: string): Round[] {
   const rng = createRng(`blend:${seed}`);
   return PLAN.map((p, index) => {
@@ -66,8 +72,7 @@ export function createRounds(seed: string): Round[] {
     if (violet * 2 === p.n) violet += percent > 50 ? 1 : -1;
     const n = p.n;
     // Jittered grid cells, so no two dots overlap.
-    const cols = Math.ceil(Math.sqrt((n * VIEW_W) / VIEW_H) * 1.15);
-    const rows = Math.ceil((n * 1.15) / cols);
+    const [cols, rows] = gridFor(n);
     const cw = (VIEW_W - 8) / cols;
     const ch = (VIEW_H - 8) / rows;
     const cells = rng.shuffle(Array.from({ length: cols * rows }, (_, k) => k)).slice(0, n);

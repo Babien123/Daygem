@@ -4,11 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnswerMap } from "@/games/kit/AnswerMap";
 import { GameHud } from "@/games/kit/GameHud";
 import { CITIES } from "@/games/pinpoint/logic";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
-import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
+import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, ROUND_MS, ROUNDS, scoreAnswer } from "./logic";
+import { Capitol } from "./Capitol";
 import s from "./Capitals.module.css";
 
 /** Where Capitals' country names differ from the map's. */
@@ -30,6 +32,7 @@ export function CapitalsGame({ seed, theme, onFinish }: GameViewProps) {
   const shownAt = useRef(0);
   const gameStart = useRef(0);
   const finished = useRef(false);
+  const [bursts, burst] = useBursts();
   const r = rounds[index]!;
 
   const pick = useCallback(
@@ -39,8 +42,10 @@ export function CapitalsGame({ seed, theme, onFinish }: GameViewProps) {
       answersRef.current = [...answersRef.current, a];
       setAnswers(answersRef.current);
       setPhase("reveal");
+      // Fireworks over the capitol.
+      if (a.right) [[50, 44], [20, 34], [80, 26]].forEach(([x, y], i) => window.setTimeout(() => burst({ x: x!, y: y!, tone: i ? "accent" : "great", sparks: 16, spread: i ? 64 : 110 }), 60 + i * 170));
     },
-    [phase, r],
+    [phase, r, burst],
   );
   // The round timer is set when the round starts; it must call the latest pick, not the one from that
   // render (whose phase is still the previous round's "reveal", so the timeout would silently do nothing).
@@ -50,14 +55,16 @@ export function CapitalsGame({ seed, theme, onFinish }: GameViewProps) {
   useEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     shownAt.current = performance.now();
-    setPhase("ask");
     const id = window.setTimeout(() => pickRef.current(null), ROUND_MS);
     return () => window.clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
 
   const next = useCallback(() => {
-    if (index + 1 < ROUNDS) return setIndex(index + 1);
+    if (index + 1 < ROUNDS) {
+      // Together, so the next country never shows with its answer already out.
+      setPhase("ask");
+      return setIndex(index + 1);
+    }
     if (finished.current) return;
     finished.current = true;
     const all = answersRef.current;
@@ -72,8 +79,8 @@ export function CapitalsGame({ seed, theme, onFinish }: GameViewProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const k = Number(e.key);
-      if (phase === "ask" && k >= 1 && k <= 4) pick(r.options[k - 1]!);
+      const n = Number(e.key);
+      if (phase === "ask" && n >= 1 && n <= 4) pick(r.options[n - 1]!);
       if (phase === "reveal" && e.key === "Enter") next();
     };
     window.addEventListener("keydown", onKey);
@@ -82,6 +89,8 @@ export function CapitalsGame({ seed, theme, onFinish }: GameViewProps) {
 
   const a = phase === "reveal" ? answers[index] : undefined;
   const trapped = a && !a.right && a.picked === r.country.trap;
+  const streak = streakOf(answers, (x) => x.right);
+  const state = a ? (a.right ? "right" : "wrong") : "ask";
 
   return (
     <div className={s.game}>
@@ -94,43 +103,64 @@ export function CapitalsGame({ seed, theme, onFinish }: GameViewProps) {
           ) : a?.right ? (
             <PointsLine points={a.points} parts={["100 right", `${a.speed} speed`]} multiplier={a.multiplier} />
           ) : (
-            <span className={s.bad}><MissSound />{a?.picked ? "Wrong" : "Time's up"} · it's {r.country.capital}</span>
+            <Miss>
+              {a?.picked ? "Wrong" : "Time's up"} · it&apos;s {r.country.capital}
+            </Miss>
           )
         }
         score={sumPoints(answers)}
         timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
-      <ComboMeter streak={streakOf(answers, (x) => x.right)} multiplier={comboMultiplier(streakOf(answers, (x) => x.right))} />
-      <div className={s.card} key={`c${index}`} data-correct={a ? a.right : undefined} data-testid="capitals-card" data-answer={r.country.capital}>
-        <span className={s.region}>{REGION[r.country.region]}</span>
-        <span className={s.country}>{r.country.name}</span>
-        <span className={s.tier} role="img" aria-label={`Difficulty ${r.country.tier} of 3`}>
-          {[1, 2, 3].map((t) => (
-            <span key={t} data-on={t <= r.country.tier} />
-          ))}
-        </span>
-        {phase === "reveal" && a && !a.right && (
-          <AnswerMap answer={MAP_NAME[r.country.name] ?? r.country.name} pin={capitalPin(r.country.name, r.country.capital)} className={s.answerMap} testId="capitals-answer-map" />
-        )}
-        {phase === "reveal" && (
-          <span className={s.note}>
-            {a?.right ? `${r.country.capital} it is.` : trapped ? `${a!.picked} is famous, but the capital is ${r.country.capital}.` : `The capital of ${r.country.name} is ${r.country.capital}.`}
+
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.board}`} data-state={state} data-correct={a ? a.right : undefined} data-testid="capitals-card" data-answer={r.country.capital}>
+          <span className={s.glow} aria-hidden />
+          <Capitol state={state} />
+          <div className={s.head} key={`c${index}`}>
+            <span className={s.region}>
+              {REGION[r.country.region]}
+              <span className={s.tier} role="img" aria-label={`Difficulty ${r.country.tier} of 3`}>
+                {[1, 2, 3].map((t) => (
+                  <svg key={t} viewBox="-10 -10 20 20" data-on={t <= r.country.tier || undefined} aria-hidden>
+                    <path d="M0-9L2.6-3.4L8.6-2.8L4.1 1.4L5.4 7.4L0 4.3L-5.4 7.4L-4.1 1.4L-8.6-2.8L-2.6-3.4Z" />
+                  </svg>
+                ))}
+              </span>
+            </span>
+            <b style={{ ["--len" as string]: Math.max(...r.country.name.split(" ").map((w) => w.length), Math.ceil(r.country.name.length / 2)) }}>{r.country.name}</b>
+          </div>
+          {phase === "reveal" && a && !a.right && (
+            <AnswerMap
+              answer={MAP_NAME[r.country.name] ?? r.country.name}
+              pin={capitalPin(r.country.name, r.country.capital)}
+              className={s.map}
+              testId="capitals-answer-map"
+              caption={trapped ? `${a.picked} is famous, but not the capital` : undefined}
+            />
+          )}
+          {/* The plate at the foot of the steps: it turns when the answer is out. */}
+          <span key={`p${index}${phase}`} className={`${k.tile} ${s.plate}`} data-tone={a ? "good" : undefined}>
+            {a ? r.country.capital : "?"}
           </span>
-        )}
+          <Bursts bursts={bursts} />
+        </div>
+
+        <div className={s.side}>
+          <div className={s.options} key={`o${index}`}>
+            {r.options.map((o, i) => {
+              const st = phase === "ask" ? "idle" : o === r.country.capital ? "answer" : o === a?.picked ? "picked" : "dim";
+              return (
+                <button key={o} type="button" className={`${k.option} ${s.opt}`} data-state={st} onClick={() => pick(o)} disabled={phase !== "ask"} style={{ ["--i" as string]: i }}>
+                  <span className={k.keycap}>{i + 1}</span>
+                  {o}
+                </button>
+              );
+            })}
+          </div>
+          <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
+          <p className={`${k.hint} ${s.hint}`}>Watch out for famous cities that aren&apos;t capitals.</p>
+        </div>
       </div>
-      <div className={s.options} key={`o${index}`}>
-        {r.options.map((o, k) => {
-          const state = phase === "ask" ? "idle" : o === r.country.capital ? "answer" : o === a?.picked ? "picked" : "dim";
-          return (
-            <button key={o} type="button" className={s.opt} data-state={state} onClick={() => pick(o)} disabled={phase !== "ask"} style={{ animationDelay: `${120 + k * 50}ms` }}>
-              <span className={s.key}>{k + 1}</span>
-              {o}
-              {state === "answer" && a?.right && <Spark tone={a.multiplier >= 1.3 ? "great" : "good"} />}
-            </button>
-          );
-        })}
-      </div>
-      <p className={s.hint}>Watch out for famous cities that aren&apos;t capitals. Keys 1–4 work too.</p>
     </div>
   );
 }

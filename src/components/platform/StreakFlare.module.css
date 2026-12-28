@@ -1,0 +1,9 @@
+.flare { position: relative; display: inline-grid; place-items: center; flex: none; font-style: normal; pointer-events: none; }
+/* On top, so the words under it don't need a layer of their own (they could blink while it burns). */
+.flare { z-index: 1; }
+/* Room for the tall flame over the headline. */
+.flare[data-big] { display: grid; margin: 30px auto 14px; }
+.ring { position: absolute; left: 50%; bottom: 0; width: 280px; height: 46px; margin-left: -140px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 150, 60, 0.55), rgba(255, 110, 30, 0.16) 55%, transparent); opacity: 0; }
+.flare[data-lit] .ring { opacity: 0.55; animation: pool 1500ms ease-out both; }
+@keyframes pool { from { opacity: 0; transform: scale(0.3); } 18% { opacity: 1; transform: scale(1.25); } to { opacity: 0.55; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .flare .ring { animation: none !important; } }

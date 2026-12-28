@@ -1,56 +1,80 @@
-.game { width: 100%; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
-.bad { color: var(--danger); font-weight: 600; }
-.strip {
-  display: flex; justify-content: center; gap: clamp(10px, 3vw, 28px);
-  padding: clamp(14px, 3vw, 24px); border-radius: var(--radius-xl); border: 1px solid var(--line-1);
-  background: radial-gradient(80% 100% at 50% 0%, color-mix(in oklab, var(--cat-spatial) 9%, transparent), transparent 70%), var(--surface-inset);
-}
-.frame { position: relative; width: clamp(88px, 24vw, 170px); animation: in 380ms var(--ease-out) both; }
-@keyframes in { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
-.stepNo { position: absolute; left: -4px; top: -6px; z-index: 3; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); border: 1px solid var(--line-2); font-family: var(--font-mono); font-size: 11px; color: var(--text-2); }
-.sheetArea { position: relative; aspect-ratio: 1; perspective: 600px; }
-.ghost { position: absolute; border: 1px dashed rgba(255, 255, 255, 0.08); border-radius: 4px; }
-.paper { position: absolute; background: linear-gradient(160deg, #f3f1ec, #d9d5cc); border-radius: 3px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
-.thick { box-shadow: 2px 2px 0 #b9b4a9, 4px 4px 0 #9d988e, 0 10px 20px rgba(0, 0, 0, 0.4); }
-.flap { position: absolute; transform-style: preserve-3d; animation: flip 750ms cubic-bezier(0.55, 0.05, 0.3, 1) both; z-index: 2; }
+.game { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+
+.stage { min-height: 190px; container-type: size; display: grid; place-items: center; }
+.stage[data-tone="right"] { box-shadow: inset 0 0 0 3px var(--good-a), inset 0 0 70px -10px var(--good-a), 0 6px 0 var(--good-lo), 0 0 44px -6px var(--good-a); }
+.stage[data-tone="wrong"] { box-shadow: inset 0 0 0 3px var(--bad-a), inset 0 0 70px -14px var(--bad-a), 0 6px 0 var(--bad-lo), 0 0 44px -10px var(--bad-a); }
+/* The sheet, and beside it the steps in small. */
+.table { --size: min(80cqh, calc(100cqw - 150px)); display: flex; align-items: center; gap: clamp(18px, 7cqw, 60px); }
+.sheetArea { position: relative; flex: none; width: var(--size); height: var(--size); perspective: calc(var(--size) * 3); }
+.ghost { position: absolute; inset: 0; border: 2px dashed rgba(var(--room-tint), 0.4); border-radius: 8px; }
+
+/* ---------- paper: cream on the front, coral on the back ---------- */
+.sheetPaper { fill: #fff3e6; }
+.sheetPaper[data-back], .face[data-back] .sheetPaper { fill: #ff7d86; }
+.shade { fill: #d2447a; fill-opacity: 0.1; }
+.face { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.paper { position: absolute; border-radius: 5px; box-shadow: 0 3px 0 #e79ab0, 0 16px 26px -6px var(--room-lo); }
+.paper[data-layers="2"] { box-shadow: 0 3px 0 #e0597a, 0 6px 0 #e79ab0, 0 18px 28px -4px var(--room-lo); }
+.paper[data-layers="4"] { box-shadow: 0 3px 0 #e0597a, 0 6px 0 #e79ab0, 0 9px 0 #e0597a, 0 12px 0 #e79ab0, 0 24px 30px -4px var(--room-lo); }
+.flap { position: absolute; z-index: 2; transform-style: preserve-3d; animation: flip 750ms cubic-bezier(0.55, 0.05, 0.3, 1) 350ms both; }
 @keyframes flip { to { transform: var(--flip); } }
-.flapFront, .flapBack { position: absolute; inset: 0; border-radius: 3px; backface-visibility: hidden; }
-.flapFront { background: linear-gradient(160deg, #f3f1ec, #d9d5cc); }
-.flapBack { background: linear-gradient(160deg, #cfcabf, #bdb8ad); transform: rotateY(180deg); }
-.flap[style*="rotateX"] .flapBack { transform: rotateX(180deg); }
-.crease { position: absolute; z-index: 4; pointer-events: none; }
-.crease[data-axis="v"] { width: 0; border-left: 2px dashed var(--cat-spatial); transform: translateX(-1px); animation: fadeOut 300ms ease 1s forwards; }
-.crease[data-axis="h"] { height: 0; border-top: 2px dashed var(--cat-spatial); transform: translateY(-1px); animation: fadeOut 300ms ease 1s forwards; }
-@keyframes fadeOut { to { opacity: 0.25; } }
-.punch { position: absolute; z-index: 5; width: 16%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: #0d0d11; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.8), 0 0 0 2px var(--cat-spatial); animation: punch 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-@keyframes punch { from { transform: translate(-50%, -50%) scale(0); } }
-.optionsHead { text-align: center; color: var(--text-2); font-size: var(--text-md); min-height: 1.4em; }
-.options { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
-@media (max-width: 560px) { .options { grid-template-columns: repeat(2, 1fr); } }
-.opt {
-  position: relative; padding: clamp(8px, 2vw, 14px); border-radius: var(--radius-lg); border: 1px solid var(--line-2);
-  background: var(--surface-1); cursor: pointer; animation: rise 360ms var(--ease-out) both;
-  transition: transform 140ms var(--ease-out), border-color 160ms, background 160ms, opacity 200ms;
+.sheetArea[data-open] .flap { animation: unflip 520ms cubic-bezier(0.45, 0, 0.25, 1) both; }
+@keyframes unflip { from { transform: var(--flip); } }
+.flapFront, .flapBackX, .flapBackY { backface-visibility: hidden; }
+.flapBackY { transform: rotateY(180deg); }
+.flapBackX { transform: rotateX(180deg); }
+.crease { position: absolute; inset: 0; z-index: 4; overflow: visible; pointer-events: none; }
+.crease line { stroke: var(--hero-b); stroke-width: 0.07; stroke-dasharray: 0.2 0.14; stroke-linecap: round; animation: fadeOut 260ms ease 700ms forwards; }
+@keyframes fadeOut { to { opacity: 0; } }
+
+/* Light comes through the holes. */
+.sheetHole { fill: #14b8b4; }
+.holeEdge { fill: #076672; }
+.punch { animation: punch 420ms cubic-bezier(0.34, 1.8, 0.6, 1) 260ms both; }
+@keyframes punch { from { transform: scale(0); } }
+.ring { fill: none; stroke: #fff; stroke-width: 0.1; animation: ring 560ms ease-out both; }
+@keyframes ring { 0% { transform: scale(2.6); opacity: 0; } 45% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
+.crumb { fill: #ff7d86; stroke: #fff3e6; stroke-width: 0.05; animation: crumb 900ms cubic-bezier(0.3, 0, 0.7, 1) 260ms both; }
+@keyframes crumb { 0% { transform: none; } 30% { transform: translate(0.35px, -0.7px) scale(0.9); opacity: 1; } 100% { transform: translate(1px, 2.4px) scale(0.6); opacity: 0; } }
+
+/* ---------- the steps in small ---------- */
+.steps { flex: none; display: flex; flex-direction: column; gap: clamp(8px, 3cqh, 18px); }
+.thumb { position: relative; width: clamp(44px, 23cqh, 118px); padding: 5px; border-radius: 15px; background: var(--panel); box-shadow: inset 0 1px 0 rgba(var(--room-tint), 0.7), 0 3px 0 var(--room-lo); animation: thumbIn 420ms cubic-bezier(0.34, 1.6, 0.64, 1) backwards; }
+@keyframes thumbIn { from { transform: translateX(26px) scale(0.6); opacity: 0; } 12% { opacity: 1; } }
+/* Phones that force dark pages repaint a drawing that fits in 64 x 64 px as if it were an icon. The empty space above and below makes these too tall for that (and must not catch taps). */
+.thumb svg { display: block; width: 100%; box-sizing: content-box; padding-block: 33px; margin-block: -33px; pointer-events: none; }
+.thumb span {
+  position: absolute; left: -9px; top: -7px; display: grid; place-items: center; width: 23px; height: 23px; border-radius: 9px; background: var(--hero-tile); box-shadow: 0 2px 0 var(--hero-lo);
+  font-family: var(--font-display); font-size: 14px; font-weight: 850; line-height: 1; text-shadow: var(--ink-shadow);
 }
-@keyframes rise { from { transform: translateY(10px); opacity: 0; } }
-.opt:hover:not(:disabled) { border-color: var(--cat-spatial); transform: translateY(-2px); }
-.opt:disabled { cursor: default; }
-.key { position: absolute; left: 8px; top: 6px; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 6px; font-family: var(--font-mono); font-size: 10px; font-weight: 500; color: var(--text-3); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line-2); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.5); }
-.opt[data-state="answer"] { border-color: var(--success); background: color-mix(in oklab, var(--success) 14%, var(--surface-1)); box-shadow: 0 0 24px color-mix(in oklab, var(--success) 20%, transparent); }
-.opt[data-state="picked"] { border-color: var(--danger); background: color-mix(in oklab, var(--danger) 14%, var(--surface-1)); }
-.opt[data-state="dim"] { opacity: 0.35; }
-.sheet { display: block; width: 100%; aspect-ratio: 1; }
-.sheetPaper { fill: #ecebe6; }
-.sheetCrease { stroke: rgba(0, 0, 0, 0.18); stroke-width: 0.03; stroke-dasharray: 0.12 0.1; }
-.sheetHole { fill: #0d0d11; }
-.next { align-self: center; height: 46px; min-width: 160px; padding: 0 var(--space-6); border: 0; border-radius: var(--radius-md); background: linear-gradient(180deg, #ffffff, #dcdce4); color: var(--text-inverse); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 8px 24px -10px rgba(255, 255, 255, 0.35); transition: transform 120ms var(--ease-out); font-weight: 600; cursor: pointer; animation: nextIn 360ms var(--ease-out) 120ms both; }
-.next:hover { transform: translateY(-1px); }
-.next:active { transform: translateY(1px) scale(0.98); }
-@keyframes nextIn { from { transform: translateY(6px); opacity: 0; } }
-@media (hover: none) { .key { display: none; } }
-@media (prefers-reduced-motion: reduce) { .opt[data-state], .next { animation: none; } }
-/* Short phone screens: smaller answer sheets so all four fit without scrolling. */
-@media (max-width: 560px) and (max-height: 760px) {
-  .game { gap: var(--space-3); }
-  .options { width: min(100%, 40dvh); margin-inline: auto; gap: var(--space-2); }
+.thumbGhost { fill: rgba(var(--room-tint), 0.14); stroke: rgba(var(--room-tint), 0.55); stroke-width: 0.07; stroke-dasharray: 0.3 0.2; }
+.thumbFlap { fill: #ffb3a8; stroke: var(--hero-b); stroke-width: 0.09; stroke-dasharray: 0.28 0.18; }
+.thumbArrow path { fill: none; stroke: var(--hero-lo); stroke-width: 0.34; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- the answers ---------- */
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 12px; }
+.opt { justify-content: center; min-height: 0; padding: 11px 10px 12px; animation: rise 380ms cubic-bezier(0.34, 1.5, 0.64, 1) var(--late) backwards; }
+@keyframes rise { from { transform: translateY(16px) scale(0.92); opacity: 0; } 12% { opacity: 1; } }
+.sheet { display: block; height: clamp(80px, 12.6dvh, 132px); aspect-ratio: 1; overflow: visible; }
+.sheetUnder { fill: var(--room-lo); fill-opacity: 0.42; }
+.sheetCrease { stroke: #e58aa8; stroke-width: 0.05; stroke-dasharray: 0.16 0.12; }
+.key { position: absolute; left: 11px; top: 11px; }
+.foot { min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.foot > button { width: 100%; }
+
+@media (min-width: 900px) {
+  .options { gap: 18px 16px; }
+  .sheet { height: clamp(112px, 20dvh, 190px); }
+  .opt { padding: 16px 12px 17px; }
+  .foot { min-height: 92px; gap: 12px; }
+  .foot p { font-size: 16px; }
+  .thumb span { width: 28px; height: 28px; font-size: 17px; }
+}
+/* Short phones: the four sheets in one row, so the folding keeps its room. */
+@media (max-width: 640px) and (max-height: 779px) { .options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .opt { padding: 7px 7px 8px; min-width: 0; } .sheet { width: 100%; height: auto; } .foot { min-height: 68px; gap: 5px; } .foot p { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .flap, .sheetArea[data-open] .flap, .punch, .ring, .crumb, .thumb, .opt { animation-duration: 1ms; } }
+
+/* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .foot { min-height: 58px; }
 }
