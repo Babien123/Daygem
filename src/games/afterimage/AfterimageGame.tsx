@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
 import { sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
+import { BigTitle } from "@/games/pairs/toys";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createPatterns, gridFor, LIVES, type LevelResult, scoreLevel, SHOW_MS, STRIKES_PER_LEVEL } from "./logic";
 import { sfx } from "@/platform/sfx";
@@ -13,16 +15,6 @@ type Phase = "ready" | "show" | "recall" | "cleared" | "failed" | "over";
 const LEAD_MS = 650;
 
 const cellPos = (cell: number, size: number) => ({ x: (((cell % size) + 0.5) / size) * 100, y: ((Math.floor(cell / size) + 0.5) / size) * 100 });
-
-/** A small cut gem: the life icon (Daygem). */
-function LifeGem({ on }: { on: boolean }) {
-  return (
-    <svg viewBox="0 0 24 22" className={s.life} data-on={on} aria-hidden>
-      <path d="M6 1h12l5 6.5L12 21 1 7.5z" className={s.gemBody} />
-      <path d="M1 7.5h22M6 1l3 6.5L12 21l3-13.5L18 1M9 7.5h6" className={s.gemFacets} />
-    </svg>
-  );
-}
 
 export function AfterimageGame({ seed, onFinish }: GameViewProps) {
   const patterns = useMemo(() => createPatterns(seed), [seed]);
@@ -99,7 +91,7 @@ export function AfterimageGame({ seed, onFinish }: GameViewProps) {
           sfx.levelUp();
           const res = scoreLevel(p, misses.length, true);
           record(res);
-          burst({ x: 50, y: 50, tone: misses.length === 0 ? "great" : "good", label: misses.length === 0 ? `Flawless +${res.points}` : `+${res.points}`, sparks: 0 });
+          burst({ x: 50, y: 50, tone: misses.length === 0 ? "great" : "good", sparks: 22, spread: 170 });
           setPhase("cleared");
         }
         return;
@@ -119,76 +111,88 @@ export function AfterimageGame({ seed, onFinish }: GameViewProps) {
   );
 
   const cleared = results.filter((r) => r.cleared).length;
+  const last = results[results.length - 1];
   const prompt =
     phase === "ready" ? "Watch" : phase === "show" ? "Remember" : phase === "recall" ? `Tap the ${p.tiles.length} tiles · ${p.tiles.length - hits.length} left` : phase === "cleared" ? "Perfect recall" : phase === "failed" ? "Three misses · life lost" : "Out of lives";
 
   return (
     <div className={s.game}>
-      <GameHud round={level} label="Level" prompt={prompt} score={sumPoints(results)} timer={phase === "show" ? { key: `s${level}-${attempt}`, ms: SHOW_MS, tone: "accent" } : null} />
-      <div className={s.status}>
-        <div className={s.lives} role="img" aria-label={`${lives} lives left`}>
-          {Array.from({ length: LIVES }, (_, i) => (
-            <LifeGem key={i} on={i < lives} />
-          ))}
-        </div>
-        <div className={s.strikes} aria-label={`${misses.length} of ${STRIKES_PER_LEVEL} misses`}>
-          {Array.from({ length: STRIKES_PER_LEVEL }, (_, i) => (
-            <span key={i} className={s.strike} data-on={i < misses.length}>
-              <span aria-hidden>✕</span>
-            </span>
-          ))}
-        </div>
-      </div>
-      <div className={s.board} data-phase={phase} data-testid="afterimage-board" key={`${level}-${attempt}`}>
-        {phase === "ready" && (
-          <div className={s.banner} aria-hidden>
-            <span className={s.bannerLevel}>{attempt > 0 ? "Try again" : `Level ${level}`}</span>
-            <span className={s.bannerSub}>
-              {level > 1 && attempt === 0 && gridFor(level) !== gridFor(level - 1) ? `Bigger grid · ${p.size}×${p.size}` : `${p.tiles.length} tiles`}
-            </span>
+      <GameHud
+        round={level}
+        label="Level"
+        prompt={prompt}
+        score={sumPoints(results)}
+        timer={phase === "show" ? { key: `s${level}-${attempt}`, ms: SHOW_MS, tone: "accent" } : null}
+        lives={{ left: lives, total: LIVES }}
+      />
+      <div className={k.duo}>
+        <div className={k.fit}>
+          <div className={`${k.stage} ${s.board}`} data-phase={phase} data-testid="afterimage-board">
+            <div className={s.grid} key={`${level}-${attempt}`} style={{ "--n": p.size } as CSSProperties}>
+              {Array.from({ length: p.size * p.size }, (_, cell) => {
+                const inPattern = p.tiles.includes(cell);
+                const state = misses.includes(cell)
+                  ? "miss"
+                  : hits.includes(cell)
+                    ? "hit"
+                    : phase === "show" && inPattern
+                      ? "lit"
+                      : (phase === "failed" || phase === "over") && inPattern
+                        ? "missed"
+                        : phase === "cleared"
+                          ? "rest"
+                          : "off";
+                return (
+                  <button
+                    key={cell}
+                    type="button"
+                    className={s.tile}
+                    data-state={state}
+                    data-pattern={inPattern || undefined}
+                    onPointerDown={(e) => {
+                      e.preventDefault();
+                      tap(cell);
+                    }}
+                    aria-label={`Tile ${cell + 1}`}
+                    style={{ "--d": `${((cell % p.size) + Math.floor(cell / p.size)) * 28}ms` } as CSSProperties}
+                  >
+                    <span className={s.inner}>
+                      <span className={s.front} />
+                      <span className={s.back} />
+                    </span>
+                  </button>
+                );
+              })}
+              <Bursts bursts={bursts} />
+            </div>
+            {phase === "ready" && (
+              <BigTitle ms={LEAD_MS} sub={level > 1 && attempt === 0 && gridFor(level) !== gridFor(level - 1) ? `Bigger grid · ${p.size}×${p.size}` : `${p.tiles.length} tiles`}>
+                {attempt > 0 ? "Try again" : `Level ${level}`}
+              </BigTitle>
+            )}
+            {phase === "cleared" && last && (
+              <BigTitle ms={900} won sub={last.strikes === 0 && "Flawless"}>
+                +{last.points}
+              </BigTitle>
+            )}
           </div>
-        )}
-        <div className={s.grid} style={{ gridTemplateColumns: `repeat(${p.size}, 1fr)` }}>
-          {Array.from({ length: p.size * p.size }, (_, cell) => {
-            const inPattern = p.tiles.includes(cell);
-            const state = misses.includes(cell)
-              ? "miss"
-              : hits.includes(cell)
-                ? "hit"
-                : phase === "show" && inPattern
-                  ? "lit"
-                  : (phase === "failed" || phase === "over") && inPattern
-                    ? "missed"
-                    : phase === "cleared"
-                      ? "rest"
-                      : "off";
-            return (
-              <button
-                key={cell}
-                type="button"
-                className={s.tile}
-                data-state={state}
-                data-pattern={inPattern || undefined}
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  tap(cell);
-                }}
-                aria-label={`Tile ${cell + 1}`}
-                style={{ ["--d" as string]: `${((cell % p.size) + Math.floor(cell / p.size)) * 28}ms` }}
-              >
-                <span className={s.inner}>
-                  <span className={s.front} />
-                  <span className={s.back} />
-                </span>
-              </button>
-            );
-          })}
-          <Bursts bursts={bursts} />
+        </div>
+        <div className={s.side}>
+          <div className={s.found} aria-hidden>
+            {p.tiles.map((tile, i) => (
+              <span key={tile} className={s.mini} data-on={i < hits.length || undefined} />
+            ))}
+          </div>
+          <div className={s.strikes} role="img" aria-label={`${misses.length} of ${STRIKES_PER_LEVEL} misses`}>
+            {Array.from({ length: STRIKES_PER_LEVEL }, (_, i) => (
+              <span key={i} className={s.strike} data-on={i < misses.length || undefined} />
+            ))}
+          </div>
+          <p className={k.hint}>
+            {cleared > 0 ? `${cleared} level${cleared === 1 ? "" : "s"} cleared · ` : ""}Three wrong taps in a level costs a life. The grid grows as you go.
+          </p>
         </div>
       </div>
-      <p className={s.hint}>
-        {cleared > 0 ? `${cleared} level${cleared === 1 ? "" : "s"} cleared · ` : ""}Three wrong taps in a level costs a life. The grid grows as you go.
-      </p>
     </div>
   );
 }

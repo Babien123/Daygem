@@ -1,10 +1,11 @@
 "use client";
 
-import { Spark } from "@/games/kit/Juice";
-
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
+import { Spark } from "@/games/kit/Juice";
+import { NumberPad, type PadKey } from "@/games/kit/numbersKit";
 import { sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createNumbers, diff, type Level, scoreAnswer, showMs } from "./logic";
 import { sfx } from "@/platform/sfx";
@@ -13,6 +14,9 @@ import s from "./Digits.module.css";
 type Phase = "show" | "type" | "right" | "wrong";
 const NEXT_MS = 1100;
 const OVER_MS = 2400;
+
+/** At most five cards in a row, and rows as even as they get: 7 cards stand 4 + 3, not 5 + 2. */
+const perRow = (n: number) => Math.ceil(n / Math.ceil(n / 5));
 
 export function DigitsGame({ seed, onFinish }: GameViewProps) {
   const numbers = useMemo(() => createNumbers(seed), [seed]);
@@ -30,7 +34,11 @@ export function DigitsGame({ seed, onFinish }: GameViewProps) {
     if (level === 0) gameStart.current = performance.now();
     setPhase("show");
     setTyped("");
-    const id = window.setTimeout(() => setPhase("type"), showMs(number.length));
+    sfx.flip();
+    const id = window.setTimeout(() => {
+      setPhase("type");
+      sfx.whoosh();
+    }, showMs(number.length));
     return () => window.clearTimeout(id);
   }, [level, number]);
 
@@ -65,7 +73,17 @@ export function DigitsGame({ seed, onFinish }: GameViewProps) {
     else sfx.wrong();
   }, [phase, typed, number]);
 
+  const type = (key: PadKey) => {
+    if (phase !== "type") return;
+    if (key === "ok") submit();
+    else if (key === "back") setTyped((v) => v.slice(0, -1));
+    else setTyped((v) => (v.length < number.length ? v + key : v));
+  };
+
   const lastPoints = levels[levels.length - 1]?.points ?? 0;
+  const done = phase === "right" || phase === "wrong";
+  const result = done ? diff(number, typed) : [];
+  const cols = perRow(number.length);
   return (
     <div className={s.game}>
       <GameHud
@@ -76,61 +94,68 @@ export function DigitsGame({ seed, onFinish }: GameViewProps) {
         timer={phase === "show" ? { key: `s${level}`, ms: showMs(number.length), tone: "accent" } : null}
       />
 
-      <div className={s.stage} data-phase={phase}>
-        {phase === "right" && <Spark tone="good" sparks={16} spread={110} />}
-        {phase === "show" && (
-          <div className={s.number} key={`n${level}`} aria-label={`Number: ${number}`}>
-            {number.split("").map((d, i) => (
-              <span key={i} className={s.digit} style={{ animationDelay: `${i * 35}ms` }}>
-                {d}
-              </span>
-            ))}
-          </div>
-        )}
-        {phase === "type" && (
-          <form
-            className={s.form}
-            onSubmit={(e) => {
-              e.preventDefault();
-              submit();
-            }}
-          >
-            <input
-              ref={inputRef}
-              className={s.input}
-              value={typed}
-              onChange={(e) => setTyped(e.target.value.replace(/[^\d ]/g, ""))}
-              inputMode="numeric"
-              autoComplete="off"
-              aria-label="Your answer"
-              placeholder={"•".repeat(number.length)}
-            />
-            <button type="submit" className={s.go} disabled={!typed.trim()}>
-              Submit
-            </button>
-          </form>
-        )}
-        {(phase === "right" || phase === "wrong") && (
-          <div className={s.compare}>
-            <div className={s.row}>
-              <span className={s.rowLabel}>Number</span>
-              <span className={`${s.mono} num`}>{number}</span>
-            </div>
-            <div className={s.row}>
-              <span className={s.rowLabel}>You</span>
-              <span className={`${s.mono} num`}>
-                {diff(number, typed).map((d, i) => (
-                  <span key={i} data-ok={d.ok}>
-                    {d.digit}
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.stage}`} data-phase={phase}>
+          <div className={s.room}>
+            {/* One place per digit. The number stands in them, falls apart, and yours goes in the same places. */}
+            <div className={s.cards} style={{ "--cols": cols, "--rows": Math.ceil(number.length / cols) } as CSSProperties} key={level} data-phase={phase} {...(phase === "show" ? { role: "img", "aria-label": `Number: ${number}` } : {})}>
+              {number.split("").map((d, i) => {
+                const mine = typed[i];
+                const state = done ? (result[i]?.ok ? "ok" : "no") : phase === "type" && i === typed.length ? "next" : undefined;
+                return (
+                  <span key={i} className={s.place} data-state={state} style={{ "--i": i } as CSSProperties}>
+                    {phase === "show" ? (
+                      <span className={s.card} data-shown>
+                        {d}
+                      </span>
+                    ) : (
+                      <>
+                        {phase === "type" && (
+                          <span className={s.dust} aria-hidden>
+                            {Array.from({ length: 7 }, (_, n) => (
+                              <i key={n} />
+                            ))}
+                          </span>
+                        )}
+                        {(mine !== undefined || done) && <span className={s.card}>{mine ?? "–"}</span>}
+                        {state === "no" && <b className={s.fix}>{d}</b>}
+                      </>
+                    )}
                   </span>
-                ))}
-              </span>
+                );
+              })}
             </div>
-            <span className={s.verdict} data-ok={phase === "right"}>
-              {phase === "right" ? `+${lastPoints} · next: ${number.length + 1} digits` : `You remembered ${number.length - 1} digits`}
-            </span>
+            {/* The places are what you see; this is what you type in. No keyboard slides up on phones: the pad is there. */}
+            {phase === "type" && (
+              <input
+                ref={inputRef}
+                className={s.input}
+                value={typed}
+                onChange={(e) => setTyped(e.target.value.replace(/\D/g, "").slice(0, number.length))}
+                inputMode="none"
+                autoComplete="off"
+                aria-label="Your answer"
+              />
+            )}
           </div>
-        )}
+          <p className={s.verdict} aria-live={done ? "polite" : "off"}>
+            {phase === "right" ? (
+              <>
+                <b>+{lastPoints}</b> next: {number.length + 1} digits
+              </>
+            ) : phase === "wrong" ? (
+              `You remembered ${number.length - 1} digits`
+            ) : phase === "type" ? (
+              `${typed.length} of ${number.length}`
+            ) : (
+              `${number.length} digits`
+            )}
+          </p>
+          {phase === "right" && <Spark tone="good" sparks={18} spread={170} />}
+        </div>
+        <div className={s.pad}>
+          <NumberPad onKey={type} disabled={phase !== "type"} />
+        </div>
       </div>
     </div>
   );
