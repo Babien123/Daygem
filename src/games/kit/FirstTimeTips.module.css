@@ -14,4 +14,5 @@
 .next { height: 52px; padding: 0 28px; border: 0; border-radius: 17px; background: var(--go); box-shadow: var(--go-shadow); color: #fff; font-family: var(--font-display); font-weight: 750; font-size: 18px; text-shadow: 0 1px 2px rgba(96, 24, 0, 0.75); cursor: pointer; transition: transform 140ms var(--ease-out); }
 .next:active { transform: translateY(4px) scale(0.985); }
 .next:focus-visible, .skip:focus-visible, .link:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 4px; border-radius: 17px; }
-.link { background: none; border: 0; padding: 4px 6px; color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(var(--room-tint), 0.8); text-underline-offset: 4px; cursor: pointer; font-size: 14px; text-shadow: var(--air-shadow); }
+/* The line under it is painted: WebKit loses an underline when the letters have two shadows. */
+.link { background: linear-gradient(rgba(var(--room-tint), 0.8) 0 0) 50% calc(100% - 3px) / calc(100% - 12px) 1.5px no-repeat; border: 0; padding: 4px 6px; color: #fff; font-weight: 600; cursor: pointer; font-size: 14px; text-shadow: var(--air-shadow); }

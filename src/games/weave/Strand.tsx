@@ -74,10 +74,13 @@ export function Strand({ letters, lifted, apart, onTap }: { letters: string; lif
       });
     };
     const step = (now: number) => {
-      const dt = Math.min(0.032, Math.max(0, (now - before) / 1000)) / 2;
+      // A slow computer draws fewer pictures of the same fall, never a slower one: the time between two is walked in small steps.
+      const time = Math.min(0.3, Math.max(0, (now - before) / 1000));
+      const turns = Math.max(1, Math.ceil(time / 0.016));
+      const dt = time / turns;
       before = now;
       let moving = false;
-      for (let turn = 0; turn < 2; turn++)
+      for (let turn = 0; turn < turns; turn++)
         for (let j = 0; j < n + 2; j++) {
           if (wait.current[j]! > 0) {
             wait.current[j]! -= dt;

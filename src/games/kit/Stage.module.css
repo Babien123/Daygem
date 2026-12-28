@@ -160,7 +160,8 @@
 
 .fit { flex: 1 1 0; min-width: 0; min-height: 250px; container-type: size; display: grid; place-items: center; }
 .duo > .fit { min-height: 250px; }
-.fit > * { aspect-ratio: var(--ratio, 1); width: min(100cqw, 100cqh * var(--ratio, 1)); }
+/* The height is said out loud as well: from a shape alone, Safari doesn't let what is inside be "100% high", and the board grows past its place. */
+.fit > * { aspect-ratio: var(--ratio, 1); width: min(100cqw, 100cqh * var(--ratio, 1)); height: min(100cqh, 100cqw / (var(--ratio, 1))); }
 .foot { min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
 .keys { display: none; }
 @media (hover: hover) { .keys { display: inline; } }
