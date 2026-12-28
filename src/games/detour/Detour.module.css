@@ -19,7 +19,7 @@
 .route { fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.1 25; pointer-events: none; animation: walk 1100ms linear infinite; }
 .route[data-side="you"] { stroke: #ffd45e; }
 .route[data-side="ai"] { stroke: var(--foe-a); }
-@keyframes walk { to { stroke-dashoffset: -25.1; } }
+@keyframes walk { from { stroke-dashoffset: 25.1; } to { stroke-dashoffset: 0; } }
 :global(html[data-still]) .route { animation: none; }
 
 /* ---------- planks: yours gold, the computer's in its colour, the two from the start pale ---------- */

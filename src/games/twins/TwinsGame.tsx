@@ -143,9 +143,10 @@ export function TwinsGame({ seed, onFinish }: GameViewProps) {
         >
           <svg width="0" height="0" className={s.paints} aria-hidden>
             <defs>
-              {SHADES.map(([hi, lo], i) => (
+              {/* The light shade lies flat under these: a light stop in a gradient turns black on phones that force dark pages. */}
+              {SHADES.map(([, lo], i) => (
                 <linearGradient key={i} id={`twins-ink${i}`} x1="0" y1="0" x2="0.7" y2="1">
-                  <stop offset="0" stopColor={hi} />
+                  <stop offset="0" stopColor={INKS[i]} stopOpacity="0" />
                   <stop offset="0.5" stopColor={INKS[i]} />
                   <stop offset="1" stopColor={lo} />
                 </linearGradient>
@@ -159,7 +160,7 @@ export function TwinsGame({ seed, onFinish }: GameViewProps) {
               <span key={side} className={s.place} data-side={side} data-now={hitNow ? "hit" : wrongNow ? "false" : undefined}>
                 {f ? (
                   <span key={k} className={s.card}>
-                    <SymbolArt sym={f[side]} paint={`url(#twins-ink${f[side].ink})`} />
+                    <SymbolArt sym={f[side]} under={SHADES[f[side].ink]![0]} paint={`url(#twins-ink${f[side].ink})`} />
                   </span>
                 ) : (
                   <span className={s.back} />
@@ -177,7 +178,7 @@ export function TwinsGame({ seed, onFinish }: GameViewProps) {
           </span>
           {res && (
             <Fragment key={`fx${res.n}`}>
-              {res.call.kind === "hit" && <Sparks x={50} y={50} color="#7dffc0" count={18} spread={150} />}
+              {res.call.kind === "hit" && <Sparks x={50} y={50} color="#5dffc0" count={18} spread={150} />}
               {res.call.kind !== "hit" && <span className={s.flash} aria-hidden />}
               <FloatText
                 x={50}

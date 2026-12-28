@@ -371,7 +371,7 @@ export function FloorplanGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
 
-        <div className={`${s.side} ${beside.roomy}`}>
+        <div className={`${s.side} ${beside.large}`}>
           {phase === "ask" || phase === "feedback" ? (
             <div className={s.find} key={`f${hi}-${ai}`}>
               <ObjectIcon id={obj} className={s.findIcon} />

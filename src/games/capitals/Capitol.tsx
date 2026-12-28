@@ -97,7 +97,7 @@ export function Capitol({ state }: { state: "ask" | "right" | "wrong" }) {
       <path d="M90 265L150 234.5" stroke="#ffc8a0" strokeWidth="2.2" strokeLinecap="round" />
       <path d="M112 261L150 242L188 261Z" fill="#4a29bb" />
       <path d="M90 263H210V272H90Z M86 342H214V352H86Z M76 352H224V362H76Z M66 362H234V400H66Z" fill="#5230c6" />
-      <path d="M86 342.700H214M76 352.700H224M66 362.700H234" stroke="#b79bff" strokeWidth="1.5" />
+      <path d="M86 342.7H214M76 352.7H224M66 362.7H234" stroke="#b79bff" strokeWidth="1.5" />
       {/* the dome */}
       <rect x="108" y="206" width="84" height="32" fill="url(#capitals-dome)" />
       <g fill="#4322b0">
@@ -117,7 +117,7 @@ export function Capitol({ state }: { state: "ask" | "right" | "wrong" }) {
       <path d="M103 203H197V212H103Z" fill="#4a29bb" />
       <path d="M103 203H197" stroke="#ffc8a0" strokeWidth="1.8" />
       <rect x="140" y="116" width="20" height="20" fill="url(#capitals-dome)" />
-      <path d="M137 117.500H163V113H159A9 10 0 0 0 141 113H137Z" fill="#5230c6" />
+      <path d="M137 117.5H163V113H159A9 10 0 0 0 141 113H137Z" fill="#5230c6" />
       <path d="M150 106V84" stroke="#e6d8ff" strokeWidth="3" strokeLinecap="round" />
       <g className={s.star}>
         <path d={star(150, 78, 31, 13.5)} fill="#a8480a" stroke="#a8480a" strokeWidth="2" strokeLinejoin="round" />

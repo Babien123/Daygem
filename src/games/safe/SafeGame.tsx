@@ -277,7 +277,7 @@ export function SafeGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
 
-        <div className={`${s.side} ${beside.roomy}`}>
+        <div className={`${s.side} ${beside.large}`}>
           {/* One lamp for each number in the combination. */}
           <div className={s.lamps} aria-hidden>
             {safe.stops.map((_, i) => {

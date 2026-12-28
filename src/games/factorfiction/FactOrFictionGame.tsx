@@ -1,16 +1,41 @@
 "use client";
 
 import { type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { paint } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { KnowledgeBurst } from "@/games/kit/knowledge-burst";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
+import { Miss } from "@/games/kit/PointsLine";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
+import { comboLevel, sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
-import { type Answer, compactRounds, createDeck, scoreCard, SPRINT_MS, WRONG_MS } from "./logic";
+import { type Answer, type Card, compactRounds, createDeck, scoreCard, SPRINT_MS, WRONG_MS } from "./logic";
+import { Drawing, hueOf, pictureOf } from "./Picture";
+import { Seal } from "./Seal";
 import s from "./FactOrFiction.module.css";
 
 type Phase = "ask" | "right" | "wrong" | "over";
 const SWIPE_PX = 70;
+/** How far a card leans to its side when it was tapped there and not dragged. */
+const LEAN_PX = 30;
+const RING = 2 * Math.PI * 19;
+
+const hue = (card: Card | undefined) => (card ? paint(hueOf(pictureOf(card.text))) : undefined);
+
+/** The face of a card: its picture and the statement. */
+function Face({ card, children }: { card: Card; children?: ReactNode }) {
+  return (
+    <>
+      <span className={s.art}>
+        <Drawing of={pictureOf(card.text)} className={s.drawing} />
+      </span>
+      <span className={s.text} data-len={card.text.length > 66 ? "long" : card.text.length > 38 ? "mid" : "short"}>
+        {card.text}
+      </span>
+      {children}
+    </>
+  );
+}
 
 export function FactOrFictionGame({ seed, onFinish }: GameViewProps) {
   const deck = useMemo(() => createDeck(seed), [seed]);
@@ -19,11 +44,15 @@ export function FactOrFictionGame({ seed, onFinish }: GameViewProps) {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [left, setLeft] = useState(SPRINT_MS);
   const [drag, setDrag] = useState(0);
+  const [held, setHeld] = useState(false);
+  const [bursts, burst] = useBursts();
   const answersRef = useRef<Answer[]>([]);
   const shownAt = useRef(0);
   const startAt = useRef(0);
   const finished = useRef(false);
   const dragFrom = useRef<number | null>(null);
+  /** Where the last card stood when it was let go: it flies on from there. */
+  const from = useRef(0);
   const card = deck[index]!;
 
   const finish = useCallback(() => {
@@ -40,11 +69,25 @@ export function FactOrFictionGame({ seed, onFinish }: GameViewProps) {
       const a = scoreCard(card, said, performance.now() - shownAt.current, streakOf(answersRef.current, (x) => x.right));
       answersRef.current = [...answersRef.current, a];
       setAnswers(answersRef.current);
-      setDrag(0);
+      setHeld(false);
+      if (a.right) {
+        const lean = said ? LEAN_PX : -LEAN_PX;
+        from.current = Math.abs(dragNow.current) > LEAN_PX ? dragNow.current : lean;
+        setDrag(from.current);
+        sfx.correct(comboLevel(a.multiplier));
+        burst({ x: said ? 88 : 12, y: 92, tone: a.multiplier >= 1.5 ? "great" : "good", sparks: 14, spread: 90 });
+      } else {
+        // It has to be read now, so it goes back to the middle.
+        setDrag(0);
+        sfx.wrong();
+        if (streakOf(answersRef.current.slice(0, -1), (x) => x.right) >= 2) burst({ x: 50, y: 8, tone: "bad", label: "Combo lost", sparks: 0 });
+      }
       setPhase(a.right ? "right" : "wrong");
     },
-    [phase, card],
+    [phase, card, burst],
   );
+  const dragNow = useRef(0);
+  dragNow.current = drag;
 
   // The sprint clock: one timeout for the end, an interval for the seconds display.
   const finishRef = useRef(finish);
@@ -67,8 +110,10 @@ export function FactOrFictionGame({ seed, onFinish }: GameViewProps) {
       () => {
         if (finished.current) return;
         if (index + 1 >= deck.length) return finishRef.current();
+        if (phase === "wrong") from.current = 0;
         setIndex(index + 1);
         setPhase("ask");
+        setDrag(0);
         shownAt.current = performance.now();
       },
       phase === "right" ? 260 : WRONG_MS,
@@ -88,6 +133,7 @@ export function FactOrFictionGame({ seed, onFinish }: GameViewProps) {
   const onDown = (e: ReactPointerEvent) => {
     if (phase !== "ask") return;
     dragFrom.current = e.clientX;
+    setHeld(true);
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
   };
   const onMove = (e: ReactPointerEvent) => {
@@ -97,6 +143,7 @@ export function FactOrFictionGame({ seed, onFinish }: GameViewProps) {
   const onUp = () => {
     if (dragFrom.current === null) return;
     dragFrom.current = null;
+    setHeld(false);
     if (drag > SWIPE_PX) answer(true);
     else if (drag < -SWIPE_PX) answer(false);
     else setDrag(0);
@@ -106,77 +153,106 @@ export function FactOrFictionGame({ seed, onFinish }: GameViewProps) {
   const shown = phase === "ask" ? undefined : last;
   const streak = streakOf(answers, (x) => x.right);
   const secs = Math.ceil(left / 1000);
+  const right = answers.filter((a) => a.right).length;
+  const gone = index > 0 ? { card: deck[index - 1]!, answer: answers[index - 1]! } : null;
 
-  let prompt: ReactNode = "Fact or fiction?";
-  if (phase === "over") prompt = <span className={s.good}>Time! {answers.filter((a) => a.right).length} right</span>;
-  else if (shown?.right) prompt = <PointsLine points={shown.points} parts={["100 right", `${shown.speed} speed`]} multiplier={shown.multiplier} />;
-  else if (shown)
-    prompt = (
-      <span className={s.bad}>
-        <MissSound />
-        Nope · it&apos;s {card.truth ? "a fact" : "fiction"}
+  let said: ReactNode = "Fact or fiction?";
+  if (phase === "over") said = <b className={s.time}>Time!</b>;
+  else if (shown && !shown.right) said = <Miss silent>Nope · it&apos;s {card.truth ? "a fact" : "fiction"}</Miss>;
+  const prompt = (
+    <span className={s.prompt}>
+      <span className={s.clock} data-low={secs <= 10 || undefined} aria-hidden>
+        <svg viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="19" fill="var(--room-lo)" stroke="var(--room-b)" strokeWidth="6" />
+          <circle cx="24" cy="24" r="19" fill="none" stroke={secs <= 10 ? "#ff5470" : "#ffd257"} strokeWidth="6" strokeLinecap="round" strokeDasharray={`${(RING * left) / SPRINT_MS} ${RING}`} transform="rotate(-90 24 24)" />
+        </svg>
+        <b className="num">{secs}</b>
       </span>
-    );
+      {said}
+    </span>
+  );
 
-  const tilt = Math.max(-1, Math.min(1, drag / 160));
-  const lean = drag > 24 ? "fact" : drag < -24 ? "fiction" : undefined;
+  // 0 while the card lies still, 1 when it is far enough out to be let go.
+  const pull = phase === "ask" ? Math.min(1, Math.max(0, (Math.abs(drag) - 14) / (SWIPE_PX - 14))) : 0;
+  const side = drag > 0;
+
+  const button = (said: boolean) => (
+    <button
+      type="button"
+      className={`${k.option} ${s.btn} ${said ? s.fact : s.fiction}`}
+      data-kind={said ? "fact" : "fiction"}
+      data-state={phase === "wrong" ? (said === card.truth ? "answer" : "picked") : "idle"}
+      data-lean={(pull > 0.3 && side === said) || (phase === "right" && last?.said === said) || undefined}
+      onClick={() => answer(said)}
+      disabled={phase !== "ask"}
+    >
+      <span className={k.keycap} aria-hidden>
+        {said ? "→" : "←"}
+      </span>
+      <svg className={s.sign} viewBox="0 0 48 48" aria-hidden>
+        <circle cx="24" cy="26" r="21" fill={said ? "var(--good-lo)" : "var(--bad-lo)"} />
+        <circle cx="24" cy="23" r="21" fill="#fff" />
+        <path d={said ? "M14.500 23.5L21.500 30.5L34 16.5" : "M16.500 15.5L31.500 30.5M31.500 15.5L16.500 30.5"} fill="none" stroke={said ? "var(--good-b)" : "var(--bad-b)"} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      {said ? "Fact" : "Fiction"}
+      <span className={s.pile} aria-hidden>
+        {answers
+          .flatMap((a, i) => (a.right && a.said === said ? [i] : []))
+          .slice(-9)
+          .map((i) => (
+            <i key={i} style={hue(deck[i])} />
+          ))}
+      </span>
+    </button>
+  );
 
   return (
     <div className={s.game} data-testid="factorfiction" data-phase={phase} data-truth={phase === "ask" ? String(card.truth) : ""}>
       <GameHud round={index + 1} label="Card" prompt={prompt} score={sumPoints(answers)} timer={{ key: "sprint", ms: SPRINT_MS }} />
-      <div className={s.meta}>
-        <span className={s.clock} data-low={secs <= 10 || undefined}>
-          <span className="num">{secs}</span>s
-        </span>
-        <span className={s.streak} data-hot={streak >= 3 || undefined} key={streak}>
-          {streak >= 2 ? `${streak} in a row` : "\u00a0"}
-        </span>
-      </div>
-      <div className={s.table}>
-        <span className={s.under} aria-hidden />
-        <div
-          key={`c${index}`}
-          className={s.card}
-          data-state={phase === "ask" ? lean ?? "idle" : phase === "over" ? "idle" : shown?.right ? "right" : "wrong"}
-          data-said={shown ? (shown.said ? "fact" : "fiction") : undefined}
-          data-tier={card.tier}
-          style={{ "--dx": `${drag}px`, "--rot": `${tilt * 8}deg` } as CSSProperties}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-        >
-          <span className={s.stampFact} aria-hidden style={{ opacity: lean === "fact" ? Math.min(1, (drag - 24) / 60) : 0 }}>
-            Fact
-          </span>
-          <span className={s.stampFiction} aria-hidden style={{ opacity: lean === "fiction" ? Math.min(1, (-drag - 24) / 60) : 0 }}>
-            Fiction
-          </span>
-          <span className={s.text}>{card.text}</span>
-          {shown && (
-            <span className={s.verdict} data-truth={card.truth}>
-              {card.truth ? "Fact" : "Fiction"}
-            </span>
+      <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
+
+      <div className={`${k.wings} ${s.wings}`}>
+        <div className={s.deck}>
+          <span key={`b${index}`} className={s.under} data-deep style={hue(deck[index + 2])} aria-hidden />
+          <span className={s.under} style={hue(deck[index + 1])} aria-hidden />
+          <div
+            key={`c${index}`}
+            className={s.card}
+            data-state={phase === "right" || phase === "wrong" ? phase : "idle"}
+            data-first={index === 0 || undefined}
+            data-held={held || undefined}
+            data-over={phase === "over" || undefined}
+            style={{ ...hue(card), "--dx": `${drag}px`, "--rot": `${Math.max(-1, Math.min(1, drag / 160)) * 9}deg`, "--pull": pull } as CSSProperties}
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+          >
+            {pull > 0 && <span className={s.wash} data-fact={side || undefined} aria-hidden />}
+            <Face card={card}>{phase === "wrong" && <span className={s.why}>{card.why}</span>}</Face>
+            {pull > 0 && <Seal truth={side} className={s.promise} />}
+            {(phase === "right" || phase === "wrong") && <Seal truth={card.truth} className={s.seal} />}
+          </div>
+          {gone && (
+            <div key={`g${index}`} className={`${s.card} ${s.gone}`} data-side={gone.answer.said ? "fact" : "fiction"} data-right={gone.answer.right || undefined} style={{ ...hue(gone.card), "--dx": `${from.current}px` } as CSSProperties} aria-hidden>
+              <Face card={gone.card} />
+              <Seal truth={gone.card.truth} className={s.seal} />
+            </div>
           )}
-          {shown && (!shown.right || card.tier === 3) && <span className={s.why}>{card.why}</span>}
-          {shown?.right && <KnowledgeBurst color={card.truth ? "#4fbf8b" : "#c7b66a"} sparks={12} />}
+          {phase === "over" && (
+            <div className={s.final}>
+              <b className="num">{right}</b>
+              right
+            </div>
+          )}
+          <Bursts bursts={bursts} />
         </div>
+        {button(false)}
+        {button(true)}
       </div>
-      <div className={s.buttons}>
-        <button type="button" className={s.btn} data-kind="fiction" onClick={() => answer(false)} disabled={phase !== "ask"}>
-          <span className={s.arrow} aria-hidden>
-            ←
-          </span>
-          Fiction
-        </button>
-        <button type="button" className={s.btn} data-kind="fact" onClick={() => answer(true)} disabled={phase !== "ask"}>
-          Fact
-          <span className={s.arrow} aria-hidden>
-            →
-          </span>
-        </button>
-      </div>
-      <p className={s.hint}>Swipe the card or tap. Arrow keys (or F and T) work too.</p>
+      <p className={`${k.hint} ${s.hint}`}>
+        Swipe the card or tap.<span className={k.keys}> Arrow keys (or F and T) work too.</span>
+      </p>
     </div>
   );
 }

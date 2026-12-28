@@ -128,7 +128,7 @@ export function QuartetsGame({ seed, onFinish }: GameViewProps) {
               </div>
             ))}
             {words.length > 0 && (
-              <div className={s.grid} data-testid="quartets-grid">
+              <div data-testid="quartets-grid">
                 {words.map((w, i) => {
                   const on = picked.includes(w);
                   return (

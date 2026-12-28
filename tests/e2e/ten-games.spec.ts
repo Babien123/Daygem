@@ -121,7 +121,8 @@ test("Stack: drop blocks until one misses", async ({ page, isMobile }) => {
   const board = page.getByTestId("stack-board");
   for (let i = 0; i < 60; i++) {
     if (await page.getByTestId("final-score").isVisible()) break;
-    await board.dispatchEvent("pointerdown").catch(() => {});
+    // The game may end right before the tap: then the board is gone, and waiting for it would use up the test's time.
+    await board.dispatchEvent("pointerdown", {}, { timeout: 1000 }).catch(() => {});
     if (i === 3) await shot(page, "stack-play", isMobile);
     await page.waitForTimeout(260 + ((i * 97) % 300));
   }

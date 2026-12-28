@@ -44,7 +44,6 @@ export function CounterweightGame({ seed, difficulty = "normal", onFinish }: Gam
     if (index === 0) gameStart.current = performance.now();
     roundStart.current = performance.now();
     phaseRef.current = "think";
-    setPhase("think");
     // After a result the page may sit scrolled down; start each puzzle from the top.
     if (index > 0) scrollGameIntoView(rootRef.current);
     const id = window.setTimeout(() => choose(null), round.timeMs);
@@ -63,8 +62,11 @@ export function CounterweightGame({ seed, difficulty = "normal", onFinish }: Gam
 
   const next = useCallback(() => {
     if (phaseRef.current !== "reveal") return;
-    if (index + 1 < ROUNDS) setIndex(index + 1);
-    else if (!finished.current) {
+    if (index + 1 < ROUNDS) {
+      // Together, or the next puzzle is on screen for a moment with its answer showing.
+      setPhase("think");
+      setIndex(index + 1);
+    } else if (!finished.current) {
       finished.current = true;
       const all = answersRef.current;
       onFinish({ perfect: all.every((a) => a.correct),
