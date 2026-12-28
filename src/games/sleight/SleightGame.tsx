@@ -1,11 +1,13 @@
 "use client";
 
-import { Spark } from "@/games/kit/Juice";
-
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Beside } from "@/games/headcount/beside";
 import { GameHud } from "@/games/kit/GameHud";
+import { Spark } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
-import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
+import toys from "@/games/pairs/toys.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { ANSWER_MS, type Answer, createRounds, ROUNDS, scoreAnswer, STEP_PAUSE_MS } from "./logic";
 import { sfx } from "@/platform/sfx";
@@ -14,6 +16,30 @@ import s from "./Sleight.module.css";
 type Phase = "show" | "cover" | "shuffle" | "pick" | "reveal";
 const FLIP_MS = 420;
 const REVEAL_MS = 1700;
+
+/** The shape of a card and the space between two, in card widths. The same numbers stand in the CSS. */
+const TALL = 1.36;
+const GAP = 0.13;
+
+/**
+ * How a card gets from slot a to slot b: a bow to its own left, so that two that trade places pass each other, and a
+ * trail that lags behind it. In % of the card, for the row (`w`) and for the two rows of a standing phone (`t`).
+ */
+function path(a: number, b: number): CSSProperties {
+  const bow = 0.2 + Math.abs(b - a) * 0.055;
+  const vars: Record<string, string> = {};
+  for (const [name, dx, dy] of [
+    ["w", (b - a) * (1 + GAP), 0],
+    ["t", ((b - a) * (1 + GAP)) / 2, ((b % 2) - (a % 2)) * (TALL + GAP)],
+  ] as const) {
+    const far = Math.hypot(dx, dy) || 1;
+    vars[`--ox-${name}`] = `${((dy / far) * bow * TALL * 100).toFixed(1)}%`;
+    vars[`--oy-${name}`] = `${((-dx / far) * bow * 100).toFixed(1)}%`;
+    vars[`--lx-${name}`] = `${(-dx * 14).toFixed(1)}%`;
+    vars[`--ly-${name}`] = `${((-dy / TALL) * 14).toFixed(1)}%`;
+  }
+  return vars as CSSProperties;
+}
 
 export function SleightGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
@@ -26,7 +52,7 @@ export function SleightGame({ seed, onFinish }: GameViewProps) {
   };
   // slotOf[tileId] = where that tile currently sits. Tile `round.start` holds the gem.
   const [slotOf, setSlotOf] = useState<number[]>([]);
-  const [arcs, setArcs] = useState<Record<number, number>>({}); // tileId → signed slot distance of the current move
+  const [arcs, setArcs] = useState<Record<number, readonly [number, number]>>({}); // tileId → from and to slot of the current move
   const [stepNo, setStepNo] = useState(0);
   const [pickSlot, setPickSlot] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
@@ -71,14 +97,14 @@ export function SleightGame({ seed, onFinish }: GameViewProps) {
     round.steps.forEach((step, k) => {
       at(t0 + k * (round.swapMs + STEP_PAUSE_MS), () => {
         const next = current.slice();
-        const moves: Record<number, number> = {};
+        const moves: Record<number, readonly [number, number]> = {};
         for (const [a, b] of step) {
           const ta = current.indexOf(a);
           const tb = current.indexOf(b);
           next[ta] = b;
           next[tb] = a;
-          moves[ta] = b - a;
-          moves[tb] = a - b;
+          moves[ta] = [a, b];
+          moves[tb] = [b, a];
         }
         current = next;
         setSlotOf(next);
@@ -151,7 +177,7 @@ export function SleightGame({ seed, onFinish }: GameViewProps) {
         timer={phase === "pick" ? { key: `p${index}`, ms: ANSWER_MS, tone: "accent" } : null}
       />
 
-      <div className={s.stage}>
+      <div className={`${k.stage} ${s.table}`}>
         <div
           className={s.row}
           data-phase={phase}
@@ -160,73 +186,99 @@ export function SleightGame({ seed, onFinish }: GameViewProps) {
         >
           {slotOf.map((slot, id) => {
             const hasGem = id === round.start;
-            const move = arcs[id] ?? 0;
+            const move = arcs[id];
             const state = phase === "reveal" ? (hasGem ? "gem" : slot === pickSlot ? "wrong" : "other") : undefined;
             return (
               <button
                 key={id}
                 type="button"
                 className={s.tile}
-                style={{ "--slot": slot } as CSSProperties}
+                style={{ "--slot": slot, "--low": slot % 2, "--id": id } as CSSProperties}
                 onClick={() => answer(slot)}
                 disabled={phase !== "pick"}
                 data-state={state}
+                data-dir={move ? (move[1] > move[0] ? "over" : "under") : undefined}
                 data-picked={phase === "reveal" && slot === pickSlot}
                 aria-label={`Tile ${slot + 1}`}
               >
-            {state === "gem" && last?.correct && <Spark tone="good" sparks={12} spread={60} />}
-                <span
-                  key={move ? `m${stepNo}` : "still"}
-                  className={s.arc}
-                  data-dir={move > 0 ? "up" : move < 0 ? "down" : undefined}
-                  style={{ "--dist": Math.abs(move) } as CSSProperties}
-                >
+                <span key={move ? `m${stepNo}` : "still"} className={s.arc} style={move && path(...move)}>
                   <span className={s.flip} data-up={faceUp}>
-                    <span className={s.front}>{hasGem && <Gem />}</span>
-                    <span className={s.back} />
+                    <span className={s.front} data-gem={hasGem || undefined}>
+                      {hasGem ? <Gem /> : <Diamond hollow />}
+                    </span>
+                    <span className={s.back}>
+                      <Diamond />
+                    </span>
+                  </span>
+                  <span className={`${k.keycap} ${s.key}`} aria-hidden>
+                    {slot + 1}
                   </span>
                 </span>
-                <span className={s.key} aria-hidden>
-                  {slot + 1}
-                </span>
+                {state === "gem" && last?.correct && <Spark tone="great" sparks={16} spread={110} />}
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className={s.footer} aria-live="polite">
-        {last ? (
-          <PointsLine points={last.points} parts={[`${last.base}`, `${last.bonus} speed`]} multiplier={last.multiplier} missText={pickSlot === null ? "+0 · no answer" : "+0 · combo lost"} />
-        ) : phase === "pick" ? (
-          <span className={s.hint}>Tap the tile with the gem · or press 1–{round.tiles}</span>
-        ) : streak >= 2 ? (
-          <span className={s.combo}>Combo × {comboMultiplier(streak).toFixed(1)}</span>
-        ) : (
-          <span className={s.hint}>
-            {round.steps.length} moves{round.steps.some((st) => st.length > 1) ? ", some at the same time" : ""}
-          </span>
-        )}
-      </div>
+      <Beside
+        streak={streak}
+        hint={
+          phase === "pick" ? (
+            <>
+              Tap the card with the gem<span className={k.keys}> · or press 1–{round.tiles}</span>
+            </>
+          ) : (
+            `${round.steps.length} moves${round.steps.some((st) => st.length > 1) ? ", some at the same time" : ""}`
+          )
+        }
+        result={last && <PointsLine points={last.points} parts={[`${last.base}`, `${last.bonus} speed`]} multiplier={last.multiplier} missText={pickSlot === null ? "+0 · no answer" : "+0 · combo lost"} />}
+      />
     </div>
   );
 }
 
+/** The mark on the back of a card, or only its outline: nothing here. */
+function Diamond({ hollow }: { hollow?: boolean }) {
+  return (
+    <svg viewBox="0 0 60 60" className={`${s.emblem} ${toys.keeps}`} aria-hidden>
+      {hollow ? (
+        <path d="M30 9 L48 30 L30 51 L12 30 Z" fill="none" stroke="rgb(var(--hero-tint))" strokeWidth="3" strokeLinejoin="round" opacity="0.5" />
+      ) : (
+        <>
+          <path d="M30 3 L54 30 L30 57 L6 30 Z" fill="rgb(var(--hero-tint))" opacity="0.5" />
+          <path d="M30 13 L45 30 L30 47 L15 30 Z" fill="#fff" opacity="0.88" />
+          <path d="M30 13 L45 30 H15 Z" fill="rgb(var(--hero-tint))" opacity="0.6" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** The gem from the cover. */
 function Gem() {
   return (
-    <svg viewBox="0 0 40 40" className={s.gem} aria-hidden>
+    <svg viewBox="-58 -62 116 124" className={`${s.gem} ${toys.keeps}`} aria-hidden>
       <defs>
-        <radialGradient id="sleight-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#a597ff" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#a597ff" stopOpacity="0" />
+        <radialGradient id="sleight-glow">
+          <stop offset="0" stopColor="#4fd8ff" stopOpacity="0.75" />
+          <stop offset="0.5" stopColor="#4fb8ff" stopOpacity="0.32" />
+          <stop offset="1" stopColor="#4fb8ff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <circle cx="20" cy="21" r="19" fill="url(#sleight-glow)" />
-      <path d="M20 8 L31 17 L20 33 L9 17 Z" fill="#8b7cf6" />
-      <path d="M20 8 L31 17 L20 19 Z" fill="#b8adff" />
-      <path d="M20 8 L9 17 L20 19 Z" fill="#a597ff" />
-      <path d="M9 17 L20 19 L20 33 Z" fill="#6f60e0" />
-      <path d="M31 17 L20 19 L20 33 Z" fill="#5b4dcc" />
+      <circle r="78" fill="url(#sleight-glow)" />
+      <g transform="translate(0 -5)">
+        <path d="M-46 -14 L-27 -40 L-16 -14 Z" fill="#7fe9ff" />
+        <path d="M-27 -40 L27 -40 L16 -14 L-16 -14 Z" fill="#e6fdff" />
+        <path d="M27 -40 L46 -14 L16 -14 Z" fill="#35b4f0" />
+        <path d="M-46 -14 L-16 -14 L0 50 Z" fill="#2fa8ee" />
+        <path d="M-16 -14 L16 -14 L0 50 Z" fill="#62d4ff" />
+        <path d="M16 -14 L46 -14 L0 50 Z" fill="#1565c8" />
+        <path d="M-46 -14 L-27 -40 L27 -40 L46 -14 L0 50 Z" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinejoin="round" />
+        <path d="M-20 -34 L-8 -34 L-14 -20 Z" fill="#fff" opacity="0.9" />
+      </g>
+      <path className={s.glint} d="M38 -52 L41 -41 L52 -38 L41 -35 L38 -24 L35 -35 L24 -38 L35 -41 Z" fill="#fff" />
+      <path className={s.glint} d="M-34 14 L-32 22 L-24 24 L-32 26 L-34 34 L-36 26 L-44 24 L-36 22 Z" fill="#fff" />
     </svg>
   );
 }

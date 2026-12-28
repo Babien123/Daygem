@@ -1,136 +1,69 @@
-.game { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
-.meter { display: flex; justify-content: center; gap: 5px; flex-wrap: wrap; }
-.meter span { width: 16px; height: 5px; border-radius: 3px; background: var(--surface-3); transition: background 200ms, transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-.meter span[data-on] { background: var(--cat-memory); transform: scaleY(1.4); box-shadow: 0 0 8px rgba(201, 139, 217, 0.6); }
-
-.stage {
-  position: relative;
-  padding: clamp(10px, 3vw, 18px);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--line-1);
-  background: radial-gradient(80% 60% at 50% 0%, rgba(201, 139, 217, 0.12), transparent 70%), var(--surface-inset);
-  isolation: isolate;
-}
-.stage[data-phase="clear"] { border-color: rgba(79, 191, 139, 0.45); transition: border-color 200ms; }
-
+/* The cards lie straight on the coloured light, as big as they can be: the long side of the board follows the screen's. */
+.table { --cols: var(--long); --rows: var(--short); --ratio: calc(var(--cols) * 0.84 / var(--rows)); position: relative; container-type: size; }
+@container (orientation: portrait) { .table { --cols: var(--short); --rows: var(--long); } }
 .grid {
-  --cols: 4;
-  --rows: 3;
-  display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: clamp(6px, 2vw, 10px);
-  width: 100%;
-  max-width: min(470px, calc((100dvh - 300px) * var(--cols) / var(--rows)));
-  min-width: min(100%, 260px);
-  margin: 0 auto;
-  perspective: 900px;
+  --cell: calc(100cqh / var(--rows)); --edge: calc(var(--cell) * 0.045); --round: calc(var(--cell) * 0.13);
+  position: absolute; inset: 0; display: grid; grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr)); gap: calc(var(--cell) * 0.1) calc(var(--cell) * 0.085); padding: 4px 4px calc(var(--edge) + 4px);
+  transition: opacity 320ms;
 }
+.grid:is([data-phase="intro"], [data-phase="clear"], [data-phase="over"]) { opacity: 0.32; }
+/* Behind the big words the toys take their card's own colour. (Half see-through on their own they turn grey.) */
+.grid:is([data-phase="clear"], [data-phase="over"]) .toy { mix-blend-mode: luminosity; }
+.grid[data-phase="timeout"] { animation: comeBack 1500ms ease-in both; }
+@keyframes comeBack { 0%, 70% { opacity: 0.32; } }
 
 .card {
-  position: relative;
-  aspect-ratio: 1;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  animation: deal 460ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--d) * 45ms) both;
+  position: relative; min-width: 0; padding: 0; border: 0; border-radius: var(--round); background: none; cursor: pointer; perspective: 900px;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; animation: deal 520ms cubic-bezier(0.34, 1.4, 0.64, 1) calc(var(--d) * 420ms) both;
 }
 .card:disabled { cursor: default; }
-.card:focus-visible { outline: none; }
-.card:focus-visible .flip { box-shadow: var(--focus-ring); }
-@keyframes deal { from { transform: translateY(14px) scale(0.7); opacity: 0; } }
+.card:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 4px; }
+@keyframes deal { from { transform: translateY(70cqh) rotate(24deg) scale(0.7); opacity: 0; } }
 
-.flip {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-lg);
-  transform-style: preserve-3d;
-  transition: transform 420ms cubic-bezier(0.34, 1.3, 0.64, 1);
-}
+.flip { position: absolute; inset: 0; display: block; border-radius: inherit; transform-style: preserve-3d; transition: transform 380ms cubic-bezier(0.34, 1.25, 0.64, 1); }
+/* The peek runs over the board as a wave. */
+.grid:is([data-phase="peek"], [data-phase="hide"], [data-phase="timeout"]) .flip { transition-delay: calc(var(--d) * 260ms); }
 .card[data-open] .flip { transform: rotateY(180deg); }
-.grid[data-phase="hide"] .flip { transition-delay: calc(var(--d) * 45ms); }
-.grid[data-phase="play"] .card:not(:disabled):hover .flip { translate: 0 -2px; }
-.grid[data-phase="play"] .card:not(:disabled):active .flip { scale: 0.95; }
-
-.back, .front {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  border-radius: inherit;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
+.back, .front { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .back {
-  color: rgba(255, 255, 255, 0.5);
-  border: 1px solid rgba(201, 139, 217, 0.35);
-  background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.12), transparent 42%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.035) 0 6px, transparent 6px 12px),
-    linear-gradient(160deg, #3b2a48, #22192c);
-  box-shadow: inset 0 -8px 16px -10px rgba(0, 0, 0, 0.7), 0 8px 18px -12px rgba(0, 0, 0, 0.9);
+  background: radial-gradient(90% 74% at 50% 0%, rgb(var(--room-tint)), transparent 76%), linear-gradient(180deg, var(--room-a), var(--room-b) 86%);
+  box-shadow: inset 0 2px 0 rgb(var(--room-tint)), inset 0 0 0 1.5px rgba(var(--room-tint), 0.4), inset 0 -4px 8px -3px rgba(20, 0, 60, 0.3), 0 var(--edge) 0 var(--room-lo), 0 calc(var(--edge) * 3) 18px -6px var(--room-lo);
+  transition: transform 140ms var(--ease-out);
 }
-.backMark { width: 38%; height: 38%; filter: drop-shadow(0 0 6px rgba(201, 139, 217, 0.5)); }
-.front {
-  transform: rotateY(180deg);
-  border: 1px solid var(--line-3);
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), transparent 50%), var(--surface-2);
-  box-shadow: inset 0 -8px 16px -10px rgba(0, 0, 0, 0.6), 0 8px 18px -12px rgba(0, 0, 0, 0.9);
-  transition: background 300ms, border-color 300ms, box-shadow 300ms;
-}
-.glyph { width: 62%; height: 62%; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45)); }
-
-.card[data-matched] .front {
-  border-color: var(--c);
-  background: radial-gradient(80% 80% at 50% 40%, var(--ctint), transparent 75%), var(--surface-2);
-  box-shadow: 0 0 0 1px var(--cglow), 0 0 24px -6px var(--c);
-}
-.card[data-matched] .glyph { animation: win 520ms cubic-bezier(0.34, 1.7, 0.6, 1); }
-@keyframes win { 40% { transform: scale(1.22) rotate(-6deg); } }
-.grid[data-phase="clear"] .card .front { animation: wave 640ms var(--ease-out) calc(var(--d) * 60ms) both; }
-@keyframes wave { 45% { transform: rotateY(180deg) scale(1.08); box-shadow: 0 0 30px -4px var(--c); } }
-.grid[data-phase="timeout"] .card:not([data-matched]) .front, .grid[data-phase="over"] .card:not([data-matched]) .front { opacity: 0.55; }
-
-.card[data-wrong] .flip { animation: shake 380ms var(--ease-out); }
-.card[data-wrong] .front { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger), 0 0 22px -6px var(--danger); }
-@keyframes shake { 25% { translate: -5px 0; } 50% { translate: 4px 0; } 75% { translate: -2px 0; } }
-
-.burst { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.burst span {
-  position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%;
-  background: var(--c); box-shadow: 0 0 10px var(--c);
-  animation: spark 620ms var(--ease-out) forwards;
-}
-@keyframes spark {
-  from { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; }
-  to { transform: rotate(var(--a)) translateY(-150%) translateY(-30px) scale(0.2); opacity: 0; }
+/* The fine line inside the edge of a playing card. */
+.back::after { content: ""; position: absolute; inset: 7% 9%; border-radius: calc(var(--round) * 0.6); box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.55); }
+.emblem { width: 48%; height: auto; }
+@media (hover: hover) { .card:hover:not(:disabled) .back { transform: translateY(-5px) rotate(-1deg); } }
+.front { transform: rotateY(180deg); background: var(--well); box-shadow: 0 var(--edge) 0 var(--room-lo), 0 calc(var(--edge) * 3) 18px -6px var(--room-lo); }
+.paper { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px rgba(var(--hero-tint), 0.7); transition: opacity 320ms 380ms; }
+.toy { position: relative; width: 72%; height: auto; }
+/* The ring: gold round a pair, red round a slip. */
+.front::after {
+  content: ""; position: absolute; inset: -4px; border-radius: calc(var(--round) + 4px); padding: 4px; opacity: 0; background: var(--gold); transition: opacity 180ms;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 
-.overlay {
-  position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
-  border-radius: inherit; background: rgba(9, 9, 11, 0.72); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-  animation: fade 260ms var(--ease-out) both;
-}
-.overlay > * { animation: pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.overlay > *:nth-child(2) { animation-delay: 90ms; }
-.overlay > *:nth-child(3) { animation-delay: 160ms; }
-.overlay[data-kind="clear"] .big { color: var(--success); text-shadow: 0 0 24px rgba(79, 191, 139, 0.5); }
-@keyframes fade { from { opacity: 0; } }
-@keyframes pop { from { transform: scale(0.8); opacity: 0; } }
-.eyebrow { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--cat-memory); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
-.big { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 1.2rem + 2.6vw, 2.6rem); line-height: 1.05; letter-spacing: var(--tracking-display); }
-.sub { color: var(--text-2); }
-.bonusRow { display: flex; gap: var(--space-4); color: var(--text-2); font-size: var(--text-md); }
-.bonusRow b { color: var(--text-1); font-family: var(--font-mono); }
+/* A pair: the cards leap, then the paper melts away and only the pieces are left, out of the way of what is still to be found. */
+.card[data-matched] { z-index: 2; transform: scale(0.9); animation: leap 760ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+@keyframes leap { 0% { transform: none; } 32% { transform: translateY(-12%) scale(1.17) rotate(-4deg); } 58% { transform: scale(0.98) rotate(2deg); } }
+.card[data-matched] .front::after { opacity: 0.32; animation: ring 1300ms ease-in; }
+@keyframes ring { 0%, 55% { opacity: 1; } }
+.card[data-matched] .paper { opacity: 0; }
+.card[data-wrong] { animation: shake 460ms var(--ease-out) 160ms; }
+.card[data-wrong] .front::after { opacity: 1; background: linear-gradient(180deg, var(--bad-a), var(--bad-b)); }
+@keyframes shake { 18% { transform: translateX(-7%) rotate(-2.5deg); } 42% { transform: translateX(6%) rotate(2deg); } 66% { transform: translateX(-4%); } 84% { transform: translateX(2%); } }
 
-.footer { min-height: 48px; display: flex; align-items: center; justify-content: center; text-align: center; }
-.hint { color: var(--text-3); font-size: var(--text-sm); }
-.bad { color: var(--danger); font-size: var(--text-sm); font-weight: 600; animation: pop 260ms var(--ease-out); }
-
+/* ---------- the pairs you have found ---------- */
+.side { text-align: center; }
+.tray { align-self: center; width: min(100%, calc(var(--n) * 50px)); display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
+/* A class written twice (.nook.nook) wins over the kit's on the same element, whichever file loads last. */
+.nook.nook { aspect-ratio: 1; border-radius: 28%; }
+.won { width: 72%; height: auto; animation: drop 460ms cubic-bezier(0.34, 1.7, 0.64, 1) 260ms both; }
+@keyframes drop { from { transform: translateY(-190%) scale(0) rotate(-60deg); } 40% { transform: translateY(-150%) scale(1.6) rotate(-24deg); } }
+@media (min-width: 900px) { .tray { width: calc(var(--n) * 38px); grid-template-columns: repeat(calc(var(--n) / 2), minmax(0, 1fr)); gap: 12px; } }
 @media (prefers-reduced-motion: reduce) {
-  .card, .card[data-matched] .glyph, .grid[data-phase="clear"] .card .front, .card[data-wrong] .flip, .burst span, .overlay > * { animation: none; }
-  .flip { transition-duration: 0ms; }
+  .card, .card[data-matched], .card[data-matched] .front::after, .card[data-wrong], .won, .grid[data-phase="timeout"] { animation: none; }
+  .flip { transition-duration: 1ms; }
 }

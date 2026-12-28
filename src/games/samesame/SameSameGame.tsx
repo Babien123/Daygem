@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { paint } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
 import { ComboChip, FloatGain, SprintClock, useSprintClock } from "@/games/kit/observation-fx";
+import { Miss } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
+import kit from "@/games/kit/Stage.module.css";
 import { comboLevel, sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { type Call, CHANGE_TEXT, createCards, GAME_MS, PENALTY_MS, scoreCall } from "./logic";
@@ -14,6 +17,16 @@ interface Shown {
   k: number;
   ok: boolean;
   points: number;
+}
+
+/** The strokes of the three signs, in a 100 x 100 box. */
+const SIGNS = { ask: "M37 40 Q37 27 50 27 Q64 27 64 40 Q64 49 50 55 V60 M50 74 V74.1", same: "M30 40 H70 M30 60 H70", diff: "M30 40 H70 M30 60 H70 M60 24 L40 76" };
+function Sign({ kind }: { kind: keyof typeof SIGNS }) {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden>
+      <path d={SIGNS[kind]} />
+    </svg>
+  );
 }
 
 export function SameSameGame({ seed, onFinish }: GameViewProps) {
@@ -109,7 +122,12 @@ export function SameSameGame({ seed, onFinish }: GameViewProps) {
     <div className={s.panel} data-side={side}>
       <svg viewBox="0 0 100 100" role="img" aria-label={side === 0 ? "Left pattern" : "Right pattern"}>
         <PanelArt items={side === 0 ? card.left : card.right} />
-        {reveal && <circle cx={card.at!.x} cy={card.at!.y} r={card.at!.r} className={s.ring} data-ok={shown.ok || undefined} />}
+        {reveal && (
+          <g className={s.ring}>
+            <circle cx={card.at!.x} cy={card.at!.y} r={card.at!.r + 1} />
+            <circle cx={card.at!.x} cy={card.at!.y} r={card.at!.r + 1} />
+          </g>
+        )}
       </svg>
     </div>
   );
@@ -120,43 +138,41 @@ export function SameSameGame({ seed, onFinish }: GameViewProps) {
         round={calls.filter((c) => c.right).length}
         label="Right"
         prompt={
-          over ? "Time!" : shown && !shown.ok ? <span className={s.bad}>{card.same ? "They were the same" : CHANGE_TEXT[card.change!]}</span> : streak >= 2 ? <ComboChip streak={streak} mult={Math.min(1.5, 1 + streak * 0.1)} /> : "Same, or different?"
+          over ? "Time!" : shown && !shown.ok ? <Miss silent>{card.same ? "They were the same" : CHANGE_TEXT[card.change!]}</Miss> : streak >= 2 ? <ComboChip streak={streak} mult={Math.min(1.5, 1 + streak * 0.1)} /> : "Same, or different?"
         }
         score={sumPoints(calls)}
       />
       <SprintClock left={clock.left} total={GAME_MS} flash={flash} />
-      <div key={k} className={s.pair} data-testid="samesame-pair" data-same={String(card.same)} data-state={shown ? (shown.ok ? "ok" : "bad") : undefined}>
-        {panel(0)}
-        {panel(1)}
-        {shown?.ok && <FloatGain key={`g${k}`} x={50} y={44} text={`+${shown.points}`} />}
+      <div className={s.area}>
+        <div key={k} className={s.pair} data-testid="samesame-pair" data-same={String(card.same)} data-state={shown ? (shown.ok ? "ok" : "bad") : undefined}>
+          {panel(0)}
+          {panel(1)}
+          <span key={shown ? "told" : "ask"} className={s.badge}>
+            <Sign kind={!shown ? "ask" : card.same ? "same" : "diff"} />
+          </span>
+          {shown?.ok && <FloatGain key={`g${k}`} x={50} y={42} text={`+${shown.points}`} tone="big" />}
+        </div>
       </div>
       <div className={s.buttons}>
-        <button
-          type="button"
-          className={s.btn}
-          data-kind="same"
-          onPointerDown={(e) => {
-            e.preventDefault();
-            call(true);
-          }}
-          onClick={(e) => e.detail === 0 && call(true)}
-        >
-          <span className={s.key} aria-hidden>← S</span>
-          Same
-        </button>
-        <button
-          type="button"
-          className={s.btn}
-          data-kind="diff"
-          onPointerDown={(e) => {
-            e.preventDefault();
-            call(false);
-          }}
-          onClick={(e) => e.detail === 0 && call(false)}
-        >
-          <span className={s.key} aria-hidden>D →</span>
-          Different
-        </button>
+        {([true, false] as const).map((same) => (
+          <button
+            key={String(same)}
+            type="button"
+            className={`${kit.tile} ${s.btn}`}
+            style={paint(same ? "ice" : "amber")}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              call(same);
+            }}
+            onClick={(e) => e.detail === 0 && call(same)}
+          >
+            <span className={`${kit.keycap} ${s.key}`} data-side={same ? "left" : "right"} aria-hidden>
+              {same ? "← S" : "D →"}
+            </span>
+            <Sign kind={same ? "same" : "diff"} />
+            {same ? "Same" : "Different"}
+          </button>
+        ))}
       </div>
     </div>
   );
