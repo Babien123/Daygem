@@ -87,7 +87,8 @@
 .option[data-state="answer"]::after { opacity: 1; }
 @keyframes answerIn { 0% { transform: scale(0.94); } 40% { transform: scale(1.07) rotate(-0.8deg); } 100% { transform: scale(1); } }
 .option[data-state="picked"] { --opt-a: var(--bad-a); --opt-b: var(--bad-b); --opt-t: var(--bad-t); animation: shake 440ms var(--ease-out); }
-.option[data-state="dim"] { opacity: 0.42; transform: scale(0.965); }
+/* The ones that were not it sink into the room. Its own colour half gone over another colour would only turn grey. */
+.option[data-state="dim"] { --opt-a: var(--room-a); --opt-b: var(--room-b); --opt-t: var(--room-tint); opacity: 0.62; transform: scale(0.965); }
 @keyframes shake { 15% { transform: translateX(-9px) rotate(-1deg); } 38% { transform: translateX(7px) rotate(0.8deg); } 60% { transform: translateX(-5px); } 82% { transform: translateX(3px); } }
 .mark {
   flex: none; margin-left: auto; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 15px; font-weight: 800; color: #fff;
@@ -192,7 +193,11 @@ button.tile:active:not(:disabled) { transform: translateY(4px) scale(0.98); box-
 }
 .tile[data-on] { transform: translateY(-4px) scale(1.04); z-index: 1; }
 .tile[data-on]::after { opacity: 1; }
-.tile[data-dim] { opacity: 0.42; transform: scale(0.94); }
+/* Out of play: pushed down flat in its own deep colour (half see-through it would turn grey over the room). */
+.tile[data-dim] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-lo) 38%, var(--c-b)), color-mix(in srgb, var(--c-b) 82%, var(--c-a)));
+  box-shadow: inset 0 3px 6px rgba(10, 0, 40, 0.26), inset 0 0 0 1px rgba(var(--c-t), 0.3); transform: translateY(4px) scale(0.93); color: rgba(255, 255, 255, 0.62); text-shadow: none;
+}
 .slot { position: relative; display: grid; place-items: center; border-radius: 18px; background: var(--well); box-shadow: var(--well-shadow); }
 
 /* ---------- setting a number ---------- */
