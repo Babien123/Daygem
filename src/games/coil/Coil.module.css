@@ -1,0 +1,7 @@
+/* Swipe anywhere under the counters, not only on the board. */
+.room { touch-action: none; user-select: none; -webkit-user-select: none; }
+/* 18 x 18 squares. */
+.board::before { background: repeating-conic-gradient(rgba(var(--room-tint), 0.17) 0 25%, transparent 0 50%) 0 0 / calc(100% / 9) calc(100% / 9); mask-image: none; }
+/* On a streak the rim glows gold. */
+.heat { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 400ms; box-shadow: inset 0 0 0 4px #ffb91f, inset 0 0 34px -4px #ffb91f; }
+.heat[data-on] { opacity: 1; }

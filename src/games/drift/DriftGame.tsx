@@ -1,29 +1,31 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { HUES } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
+import { fitCanvas, Floaters, glow, orb, Particles, Shake, slab } from "@/games/kit/arcade";
+import { hurtFlash, roundRect, runLoop, toWorld } from "@/games/kit/arcade-loop";
+import a from "@/games/kit/ArcadeField.module.css";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { createGates, DriftSim, GATE_H, H, ORB_R, ORB_Y, speedAt, W } from "./logic";
+import { createGates, DriftSim, type Gate, GATE_H, H, ORB_R, ORB_Y, speedAt, W } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./Drift.module.css";
 
-interface Spark {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  hue: number;
-}
+const GOLD = HUES.gold;
+/** A new colour of gate for every ten you pass. */
+const TENS = [HUES.violet, HUES.indigo, HUES.blue, HUES.ice, HUES.teal, HUES.green];
+/** Light rushing past: where each streak runs, how far apart, and how much faster than the gates. */
+const STREAKS = Array.from({ length: 18 }, (_, i) => ({ x: (i * 37.7 + 3) % 100, from: (i * 61) % 190, pace: 0.9 + ((i * 29) % 10) / 11, wide: 0.35 + (i % 3) * 0.22 }));
 
 export function DriftGame({ seed, onFinish }: GameViewProps) {
   const gates = useMemo(() => createGates(seed), [seed]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
   const simRef = useRef<DriftSim | null>(null);
   const roundsRef = useRef<RoundOutcome[]>([]);
   const [score, setScore] = useState(0);
   const [passed, setPassed] = useState(0);
-  const [pop, setPop] = useState<{ n: number; text: string; clean: boolean } | null>(null);
   const [milestone, setMilestone] = useState<{ n: number; gates: number } | null>(null);
   const [streak, setStreak] = useState(0);
   const [over, setOver] = useState(false);
@@ -36,38 +38,72 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
     const sim = new DriftSim(gates);
     simRef.current = sim;
     gameStart.current = performance.now();
-    const trail: { x: number }[] = [];
-    const sparks: Spark[] = [];
-    let shake = 0;
-    // Juice: a light ring where each gate was passed, a run of clean passes that warms the orb to gold, and a flash every 10 gates.
-    const rings: { x: number; y: number; life: number; hue: number; w: number }[] = [];
+    const fx = new Particles();
+    const floats = new Floaters();
+    const shake = new Shake();
+    const stopFit = fitCanvas(canvas);
+    /** Where the light has been, with how far the gates had fallen then, so the ribbon hangs still in the shaft and drifts away below. */
+    const trail: { x: number; at: number }[] = [];
+    const rings: { x: number; life: number; color: string; w: number }[] = [];
+    /** Gates taken through the middle stay gold as they fall away. */
+    const golden = new Set<number>();
+    let hit = -1;
     let clean = 0;
-    let flash = 0;
-    let raf = 0;
-    let last = performance.now();
+    let pulse = 0;
     let total = 0;
 
-    const resize = () => {
-      const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(r.width * dpr);
-      canvas.height = Math.round(r.height * dpr);
+    /** The ribbon fades out toward the bottom of the shaft. */
+    const fade = (color: string) => {
+      const l = ctx.createLinearGradient(0, ORB_Y, 0, H - 1);
+      l.addColorStop(0, color);
+      l.addColorStop(1, `${color}00`);
+      return l;
     };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
+    const RIBBON = [
+      { stroke: fade("#ff6a2a"), width: 6.2, alpha: 0.4 },
+      { stroke: fade("#ffb02e"), width: 3.8, alpha: 0.95 },
+      { stroke: fade("#fff6d0"), width: 1.3, alpha: 1 },
+    ];
 
-    const burst = (x: number, y: number, n: number, hue: number, speed = 40) => {
-      for (let i = 0; i < n; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const v = speed * (0.4 + Math.random());
-        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, life: 1, hue });
+    const drawGate = (g: Gate, y: number) => {
+      const past = g.index < sim.next;
+      const hue = g.index === hit ? HUES.ruby : golden.has(g.index) ? GOLD : TENS[Math.min(TENS.length - 1, Math.floor(g.index / 10))]!;
+      const left = g.cx - g.gap / 2;
+      const right = g.cx + g.gap / 2;
+      const mid = y + GATE_H / 2;
+      if (!past) {
+        // The two ends light up the opening, and a gold thread marks how much of it counts as the middle.
+        glow(ctx, left - 2, mid, 11, hue.a, 0.75);
+        glow(ctx, right + 2, mid, 11, hue.a, 0.75);
+        glow(ctx, g.cx, mid, g.gap * 0.32, GOLD.a, 0.5);
+        ctx.fillStyle = "#ffdb6a";
+        roundRect(ctx, g.cx - g.gap * 0.15, mid - 0.45, g.gap * 0.3, 0.9, 0.45);
+        ctx.fill();
       }
+      ctx.globalAlpha = past ? 0.55 : 1;
+      for (const [from, to] of [
+        [-8, left],
+        [right, W + 8],
+      ] as const) {
+        ctx.fillStyle = "rgba(86,6,56,0.34)";
+        roundRect(ctx, from, y + 2, to - from, GATE_H, GATE_H / 2);
+        ctx.fill();
+        slab(ctx, from, y, to - from, GATE_H, GATE_H / 2, hue, 0.95);
+        ctx.fillStyle = "rgba(255,255,255,0.6)";
+        roundRect(ctx, from, y + 0.7, to - from - (to === left ? 2.6 : 0) + (from === right ? -2.6 : 0), 0.62, 0.31);
+        ctx.save();
+        if (from === right) ctx.translate(2.6, 0);
+        ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(to === left ? left - GATE_H / 2 : right + GATE_H / 2, mid - 0.4, 1.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     };
 
-    const frame = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
-      last = now;
+    const stopLoop = runLoop((dt, now) => {
       for (const e of sim.step(dt)) {
         if (e.kind === "pass") {
           total += e.points;
@@ -76,80 +112,63 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
           setPassed(sim.next);
           clean = e.clean ? clean + 1 : 0;
           setStreak(clean);
-          if (e.clean) setPop({ n: now, text: clean >= 3 ? `Clean ×${clean}` : "Clean +20", clean: true });
-          if (e.clean) sfx.coin();
-          else sfx.hit(sim.next);
-          rings.push({ x: e.gate.cx, y: ORB_Y, life: 1, hue: e.clean ? (clean >= 5 ? 42 : 150) : 285, w: e.gate.gap });
+          pulse = 1;
+          if (e.clean) {
+            golden.add(e.gate.index);
+            sfx.coin();
+          } else sfx.hit(sim.next);
+          const hue = e.clean ? GOLD : TENS[Math.min(TENS.length - 1, Math.floor(e.gate.index / 10))]!;
+          rings.push({ x: e.gate.cx, life: 1, color: hue.a, w: e.gate.gap });
+          floats.add(Math.max(14, Math.min(W - 14, sim.x)), ORB_Y - 13, `+${e.points}`, e.clean ? "#ffe27a" : "#ffffff", e.clean ? 9 : 6.5);
+          fx.burst(e.gate.cx, ORB_Y, e.clean ? 20 : 8, e.clean ? ["#ffe27a", "#ffffff", GOLD.a] : [hue.a, "#ffffff"], { speed: e.clean ? 62 : 38, size: 1.2, gravity: 60, shape: e.clean ? 1 : 0 });
+          if (e.clean) shake.add(0.16);
           if (sim.next % 10 === 0) {
-            flash = 1;
             sfx.levelUp();
+            fx.ring(sim.x, ORB_Y, 26, "#ffe27a", 78, 1.2);
             setMilestone({ n: now, gates: sim.next });
           }
-          burst(e.gate.cx, ORB_Y, e.clean ? 16 : 8, e.clean ? 150 : 285, e.clean ? 55 : 35);
         } else {
-          burst(sim.x, ORB_Y, 40, 15, 80);
-          burst(sim.x, ORB_Y, 18, 42, 120);
-          rings.push({ x: sim.x, y: ORB_Y, life: 1, hue: 0, w: 30 });
+          hit = e.gate.index;
+          fx.burst(sim.x, ORB_Y, 34, ["#ffe27a", "#ffffff", "#ff8a3a"], { speed: 84, size: 1.5, gravity: 70, shape: 1 });
+          fx.ring(sim.x, ORB_Y, 22, HUES.ruby.a, 70, 1.2);
           clean = 0;
           setStreak(0);
-          shake = 1;
+          shake.add(1);
+          hurtFlash(fieldRef.current);
           sfx.thud();
           setOver(true);
         }
       }
       // Exposed for automated playtests.
       canvas.dataset.gap = String(gates[sim.next]?.cx.toFixed(1) ?? "");
-      trail.push({ x: sim.x });
-      if (trail.length > 14) trail.shift();
+      if (!sim.over) trail.push({ x: sim.x, at: sim.fallen });
+      while (trail.length && sim.fallen - trail[0]!.at > H - ORB_Y + 3) trail.shift();
 
       // Draw, in field units.
-      const sx = canvas.width / W;
-      const sy = canvas.height / H;
+      const scale = canvas.width / W;
+      const [ox, oy] = shake.offset(dt, 2.6);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (shake > 0) {
-        ctx.translate((Math.random() - 0.5) * 14 * shake, (Math.random() - 0.5) * 14 * shake);
-        shake = Math.max(0, shake - dt * 2.2);
-      }
-      ctx.scale(sx, sy);
+      ctx.setTransform(scale, 0, 0, scale, ox * scale, oy * scale);
 
-      // Speed lines.
+      // The faster it goes, the longer the light streaks past.
       const fast = Math.min(1, (speedAt(sim.t) - 30) / 48);
-      ctx.strokeStyle = `rgba(255,255,255,${0.05 + fast * 0.07})`;
-      ctx.lineWidth = 0.4;
-      for (let i = 0; i < 9; i++) {
-        const x = 6 + i * 11;
-        const off = (sim.fallen * 1.6 + i * 37) % (H + 30);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = `rgba(255,196,228,${0.3 + fast * 0.25})`;
+      for (const l of STREAKS) {
+        const y = ((sim.fallen * l.pace + l.from) % 190) - 30;
+        ctx.lineWidth = l.wide;
         ctx.beginPath();
-        ctx.moveTo(x, off - 30);
-        ctx.lineTo(x, off - 18 + fast * 10);
+        ctx.moveTo(l.x, y);
+        ctx.lineTo(l.x, y - 7 - fast * 17);
         ctx.stroke();
       }
 
-      // Gates.
       for (let i = Math.max(0, sim.next - 2); i < sim.next + 5 && i < gates.length; i++) {
-        const g = gates[i]!;
         const y = sim.gateY(i);
-        if (y < -10 || y > H + 10) continue;
-        const left = g.cx - g.gap / 2;
-        const right = g.cx + g.gap / 2;
-        const done = i < sim.next;
-        const hue = 285 - Math.min(120, i * 2);
-        ctx.shadowColor = `hsla(${hue}, 90%, 65%, ${done ? 0.2 : 0.8})`;
-        ctx.shadowBlur = done ? 0 : 10;
-        ctx.fillStyle = done ? "rgba(255,255,255,0.08)" : `hsl(${hue}, 70%, 62%)`;
-        roundRect(ctx, -2, y, left + 2, GATE_H, 1.6);
-        roundRect(ctx, right, y, W - right + 2, GATE_H, 1.6);
-        ctx.shadowBlur = 0;
-        // Gap markers.
-        if (!done) {
-          ctx.fillStyle = "rgba(255,255,255,0.9)";
-          ctx.fillRect(left - 0.6, y, 0.6, GATE_H);
-          ctx.fillRect(right, y, 0.6, GATE_H);
-        }
+        if (y > -10 && y < H + 10) drawGate(gates[i]!, y);
       }
 
-      // Pass rings.
       for (let i = rings.length - 1; i >= 0; i--) {
         const r = rings[i]!;
         r.life -= dt * 2.4;
@@ -157,69 +176,64 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
           rings.splice(i, 1);
           continue;
         }
-        const k = 1 - r.life;
-        ctx.strokeStyle = `hsla(${r.hue}, 90%, 70%, ${r.life * 0.8})`;
-        ctx.lineWidth = 0.8 * r.life + 0.2;
+        ctx.globalAlpha = r.life;
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = 1.5 * r.life + 0.3;
         ctx.beginPath();
-        ctx.ellipse(r.x, r.y, r.w * 0.35 + k * r.w * 0.6, 3 + k * 6, 0, 0, Math.PI * 2);
+        ctx.ellipse(r.x, ORB_Y, r.w * 0.35 + (1 - r.life) * r.w * 0.8, 3 + (1 - r.life) * 9, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
-      if (flash > 0) {
-        ctx.fillStyle = `rgba(255, 214, 120, ${flash * 0.16})`;
-        ctx.fillRect(-4, -4, W + 8, H + 8);
-        flash = Math.max(0, flash - dt * 2);
-      }
+      ctx.globalAlpha = 1;
 
-      // Trail and light.
       if (!sim.over) {
-        trail.forEach((p, k) => {
-          const a = k / trail.length;
-          ctx.fillStyle = clean >= 5 ? `rgba(255, 190, 80, ${a * 0.4})` : `rgba(255, 220, 140, ${a * 0.25})`;
-          ctx.beginPath();
-          ctx.arc(p.x, ORB_Y + (trail.length - k) * 1.3, ORB_R * a, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        const glowR = ORB_R * (3.2 + Math.min(5, clean) * 0.35);
-        const grd = ctx.createRadialGradient(sim.x, ORB_Y, 0, sim.x, ORB_Y, glowR);
-        grd.addColorStop(0, "rgba(255,240,200,0.55)");
-        grd.addColorStop(1, "rgba(255,200,120,0)");
-        ctx.fillStyle = grd;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "butt";
         ctx.beginPath();
-        ctx.arc(sim.x, ORB_Y, glowR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#fff6dc";
-        ctx.beginPath();
-        ctx.arc(sim.x, ORB_Y, ORB_R, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Sparks.
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const p = sparks[i]!;
-        p.life -= dt * 1.6;
-        if (p.life <= 0) {
-          sparks.splice(i, 1);
-          continue;
+        for (const p of trail) ctx.lineTo(p.x, ORB_Y + sim.fallen - p.at);
+        for (const r of RIBBON) {
+          ctx.globalAlpha = r.alpha;
+          ctx.strokeStyle = r.stroke;
+          ctx.lineWidth = r.width;
+          ctx.stroke();
         }
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.vy += 60 * dt;
-        ctx.fillStyle = `hsla(${p.hue}, 90%, 68%, ${p.life})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 0.9 * p.life + 0.3, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = 1;
+        const hot = Math.min(5, clean);
+        glow(ctx, sim.x, ORB_Y, ORB_R * (4.4 + hot * 0.45 + pulse), "#ffb63c", 0.9);
+        // Rays, once you keep hitting the middle.
+        if (clean >= 3) {
+          ctx.save();
+          ctx.translate(sim.x, ORB_Y);
+          ctx.rotate(now / 900);
+          ctx.fillStyle = "#ffe9a0";
+          for (let i = 0; i < 10; i++) {
+            ctx.rotate(Math.PI / 5);
+            const reach = ORB_R * (1.9 + (i % 2) * 0.45);
+            ctx.beginPath();
+            ctx.moveTo(-0.4, -ORB_R * 1.35);
+            ctx.lineTo(0, -reach);
+            ctx.lineTo(0.4, -ORB_R * 1.35);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        orb(ctx, sim.x, ORB_Y, ORB_R * (1.06 + pulse * 0.22), GOLD);
+        if (Math.random() < dt * (10 + hot * 7)) fx.burst(sim.x, ORB_Y + 3, 1, ["#ffe27a", "#ffb02e"], { speed: 9, size: 0.7, up: -26, decay: 1.5 });
       }
+      pulse = Math.max(0, pulse - dt * 4.5);
 
-      if (!sim.over || sparks.length || rings.length || shake > 0) raf = requestAnimationFrame(frame);
-    };
-    raf = requestAnimationFrame(frame);
+      fx.update(dt);
+      fx.draw(ctx);
+      floats.update(dt);
+      floats.draw(ctx);
+      return !sim.over || fx.count > 0 || rings.length > 0 || shake.t > 0;
+    });
     return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
+      stopLoop();
+      stopFit();
     };
   }, [gates]);
 
-  // Steering: pointer anywhere over the field, or arrow keys.
+  // Steering: pointer anywhere around the field, or arrow keys.
   useEffect(() => {
     const keys = new Set<string>();
     const onDown = (e: KeyboardEvent) => {
@@ -247,9 +261,7 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
 
   const steer = (e: React.PointerEvent) => {
     const sim = simRef.current;
-    const r = canvasRef.current?.getBoundingClientRect();
-    if (!sim || !r) return;
-    sim.target = ((e.clientX - r.left) / r.width) * W;
+    if (sim && canvasRef.current) sim.target = toWorld(e, canvasRef.current, W, H).x;
   };
 
   useEffect(() => {
@@ -259,7 +271,7 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
       finished.current = true;
       const all = roundsRef.current;
       onFinish({
-        score: all.reduce((a, r) => a + r.points, 0),
+        score: all.reduce((sum, r) => sum + r.points, 0),
         rounds: all.length ? all : [{ points: 0, quality: 0 }],
         durationMs: Math.round(performance.now() - gameStart.current),
       });
@@ -268,44 +280,28 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
   }, [over, onFinish]);
 
   return (
-    <div className={s.game}>
-      <GameHud round={passed} label="Gates" prompt={over ? <span className={s.bad}>Crashed</span> : passed === 0 ? "Steer through the gaps" : "Faster now…"} score={score} />
-      <div className={s.field} data-over={over || undefined}>
-        <canvas
-          ref={canvasRef}
-          className={s.canvas}
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture?.(e.pointerId);
-            steer(e);
-          }}
-          onPointerMove={steer}
-          data-testid="drift-field"
-          aria-label="Drift field. Move your finger or mouse left and right to steer."
-        />
-        {streak >= 3 && !over && (
-          <span className={s.streak} data-hot={streak >= 5 || undefined} aria-hidden>
-            Clean ×{streak}
-          </span>
-        )}
-        {milestone && (
-          <span key={milestone.n} className={s.milestone}>
-            {milestone.gates} gates!
-          </span>
-        )}
-        {pop && (
-          <span key={pop.n} className={s.pop} data-hot={streak >= 5 || undefined}>
-            {pop.text}
-          </span>
-        )}
+    <div className={a.game}>
+      <GameHud
+        round={passed}
+        label="Gates"
+        prompt={over ? <span className={a.bad}>Crashed</span> : streak >= 2 ? <span className={a.good}>Clean ×{streak}</span> : passed === 0 ? "Steer through the gaps" : "Aim for the gold"}
+        score={score}
+      />
+      <div className={`${a.room} ${s.room}`} onPointerDown={steer} onPointerMove={steer}>
+        <div ref={fieldRef} className={`${k.stage} ${a.field} ${s.shaft}`}>
+          <canvas ref={canvasRef} className={a.canvas} data-testid="drift-field" aria-label="Drift field. Move your finger or mouse left and right to steer." />
+          <span className={s.heat} data-on={(streak >= 5 && !over) || undefined} aria-hidden />
+          {milestone && !over && (
+            <div key={milestone.n} className={a.banner}>
+              <b>{milestone.gates} gates!</b>
+              <small>Faster now</small>
+            </div>
+          )}
+        </div>
       </div>
-      <p className={s.hint}>Move your finger or mouse to steer (or ← →). Through the middle of a gap: Clean, double points.</p>
+      <p className={k.hint}>
+        Move your finger or mouse to steer. Through the gold middle of a gap you get double.<span className={k.keys}> On a keyboard: ← →.</span>
+      </p>
     </div>
   );
-}
-
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  if (w <= 0) return;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, Math.min(r, w / 2));
-  ctx.fill();
 }

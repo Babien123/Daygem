@@ -1,24 +1,58 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { HUES, type Hue } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { drawGem, fitCanvas, Floaters, GEM_COLORS, Particles, Shake } from "@/games/kit/arcade";
-import { hurtFlash, runLoop } from "@/games/kit/arcade-loop";
+import { fitCanvas, Floaters, gem, glow, orb, Particles, Shake, spikes, stamp } from "@/games/kit/arcade";
+import { hurtFlash, roundRect, runLoop } from "@/games/kit/arcade-loop";
+import k from "@/games/kit/Stage.module.css";
+import { Tail } from "@/games/kit/tail";
 import type { GameViewProps } from "@/platform/types";
-import { anchorPos, BRITTLE_T, GrappleSim, H, LIVES, pilot, PR, START_Y, W } from "./logic";
+import { type AnchorKind, anchorPos, BRITTLE_T, GrappleSim, H, LIVES, pilot, PR, START_Y, W } from "./logic";
 import { sfx } from "@/platform/sfx";
 import a from "@/games/kit/ArcadeField.module.css";
+import s from "./Grapple.module.css";
 
+const TAU = Math.PI * 2;
+const GOLD = HUES.gold;
 /** Plain gems never use gold, so a gold gem always stands out. */
-const PLAIN = GEM_COLORS.filter((c) => c !== "#ffcf3e");
+const PLAIN = [HUES.teal, HUES.pink, HUES.ice, HUES.green, HUES.ruby];
+const ANCHOR: Record<AnchorKind, Hue> = { plain: HUES.violet, brittle: HUES.orange, drift: HUES.green };
 
-const ANCHOR_COL = { plain: "#a497ff", brittle: "#ef8a6b", drift: "#5fd0b0" } as const;
-
-/** Seeded-looking but static crystal walls along both sides, drawn with parallax. */
+/** The rock along both sides, always the same: a number from 0 to 1 for each ledge. */
 function wallShape(i: number) {
-  const s = Math.sin(i * 12.9898) * 43758.5453;
-  return s - Math.floor(s);
+  const n = Math.sin(i * 12.9898) * 43758.5453;
+  return n - Math.floor(n);
 }
+/** Two walls of rock, the far one slower and deeper, both lit along the edge. */
+const ROCK = [
+  { pace: 0.4, step: 19, out: 9, more: 9, fill: "#1f52d4", rim: "rgba(150,194,255,0.35)" },
+  { pace: 0.75, step: 15, out: 3, more: 7, fill: "#3b78f4", rim: "rgba(214,232,255,0.8)" },
+];
+
+/** A cut crystal, taller than wide, lit from the left. */
+const crystal = (hue: Hue) => (g: CanvasRenderingContext2D) => {
+  const face = (color: string, ...p: number[]) => {
+    g.fillStyle = color;
+    g.beginPath();
+    for (let i = 0; i < p.length; i += 2) g.lineTo(p[i]!, p[i + 1]!);
+    g.fill();
+  };
+  face(hue.a, 0, -1, 0.72, 0, 0, 1, -0.72, 0);
+  face("#ffffff", 0, -1, -0.72, 0, -0.16, -0.12);
+  face(`rgb(${hue.tint})`, 0, -1, 0.72, 0, -0.16, -0.12);
+  face(hue.b, 0.72, 0, 0, 1, -0.16, -0.12);
+  g.strokeStyle = "#ffffff";
+  g.lineWidth = 0.09;
+  g.lineJoin = "round";
+  g.beginPath();
+  g.moveTo(0, -1);
+  g.lineTo(0.72, 0);
+  g.lineTo(0, 1);
+  g.lineTo(-0.72, 0);
+  g.closePath();
+  g.stroke();
+};
 
 export function GrappleGame({ seed, onFinish }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -42,40 +76,44 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
     const fx = new Particles();
     const floats = new Floaters();
     const shake = new Shake();
-    const trail: { x: number; y: number }[] = [];
+    const tail = new Tail(420);
     const stopFit = fitCanvas(canvas);
     let pulse = 0;
-    let red = 0;
     let lastMark = 0;
     let shownFrozen = true;
+    // The mist: solid at the bottom edge, gone at the top of its waves.
+    const mist = ctx.createLinearGradient(0, H - 30, 0, H);
+    mist.addColorStop(0, "#ff76b600");
+    mist.addColorStop(0.45, "#ff76b699");
+    mist.addColorStop(1, "#ff9ecb");
 
     const stopLoop = runLoop((dt, now) => {
       for (const e of sim.step(dt)) {
         if (e.kind === "gem") {
-          const col = e.gold ? "#f3cf6a" : PLAIN[sim.gemsTaken % PLAIN.length]!;
-          fx.burst(e.x, e.y, e.gold ? 22 : 12, [col, "#ffffff"], { speed: 50, shape: 1, size: 0.9 });
-          floats.add(e.x, e.y - 6, `+${e.points}`, e.gold ? "#f3cf6a" : "#ffffff", e.gold ? 6 : 4.6);
+          const hue = e.gold ? GOLD : PLAIN[sim.gemsTaken % PLAIN.length]!;
+          fx.burst(e.x, e.y, e.gold ? 26 : 16, [hue.a, "#ffffff"], { speed: 56, shape: 1, size: 1.2 });
+          fx.ring(e.x, e.y, e.gold ? 18 : 10, hue.a, 40, 0.8);
+          floats.add(e.x, e.y - 6, `+${e.points}`, e.gold ? "#ffe27a" : "#ffffff", e.gold ? 8 : 6);
           if (e.gold) sfx.sparkle();
           else sfx.coin();
         } else if (e.kind === "snap") {
-          fx.ring(e.x, e.y, 14, "#d8d0ff", 40, 0.6);
+          fx.ring(e.x, e.y, 18, "#e0d2ff", 52, 0.9);
           pulse = 1;
           sfx.pop();
         } else if (e.kind === "crack") {
-          fx.burst(e.x, e.y, 18, ["#ef8a6b", "#f3cf6a", "#ffffff"], { speed: 60, shape: 1, gravity: 90, size: 1.1 });
+          fx.burst(e.x, e.y, 24, [HUES.orange.a, GOLD.a, "#ffffff"], { speed: 66, shape: 1, gravity: 90, size: 1.4 });
           shake.add(0.3);
           sfx.flip();
         } else if (e.kind === "bounce") {
-          fx.burst(e.x, e.y, 5, "#c9c1ff", { speed: 25, size: 0.6 });
+          fx.burst(e.x, e.y, 8, ["#ffffff", HUES.blue.a], { speed: 32, size: 0.8 });
           sfx.tap();
         } else if (e.kind === "spike" || e.kind === "fall") {
-          if (e.kind === "spike") fx.burst(e.x, e.y, 26, ["#ef6b6b", "#ffffff"], { speed: 70, shape: 1, gravity: 40 });
+          if (e.kind === "spike") fx.burst(e.x, e.y, 28, [HUES.ruby.a, "#ffffff"], { speed: 74, shape: 1, gravity: 40, size: 1.3 });
           shake.add(0.8);
-          red = 1;
           sfx.wrong();
           hurtFlash(fieldRef.current);
           setLives(sim.lives);
-          trail.length = 0;
+          tail.clear();
         } else if (e.kind === "over") {
           setOver(true);
         }
@@ -96,189 +134,179 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
       canvas.dataset.frozen = sim.frozen ? "1" : "0";
       canvas.dataset.height = String(Math.floor(sim.best));
 
-      trail.push({ x: sim.x, y: sim.y });
-      if (trail.length > 14) trail.shift();
+      tail.push(sim.x, sim.y, now);
       pulse = Math.max(0, pulse - dt * 4);
 
-      const sx = canvas.width / W;
-      const sy = canvas.height / H;
+      const scale = canvas.width / W;
       const [ox, oy] = shake.offset(dt, 2);
       const cam = sim.camY;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      const alt = Math.min(1, sim.best / 3000);
-      const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      bg.addColorStop(0, alt > 0.5 ? "#141a2e" : "#151226");
-      bg.addColorStop(1, "#07060b");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(sx, 0, 0, sy, ox * sx, oy * sy);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(scale, 0, 0, scale, ox * scale, oy * scale);
 
-      // Parallax crystal walls.
-      for (const side of [0, 1]) {
-        for (let layer = 0; layer < 2; layer++) {
-          const par = layer ? 0.75 : 0.4;
-          const off = cam * par;
-          const i0 = Math.floor(off / 16) - 1;
-          ctx.fillStyle = layer ? "rgba(36,30,62,0.95)" : "rgba(24,20,42,0.9)";
-          for (let i = i0; i < i0 + 12; i++) {
-            const r = wallShape(i * 7 + side * 31 + layer * 101);
-            const y = i * 16 - off;
-            const depth = (layer ? 5 : 9) + r * (layer ? 6 : 8);
-            const x0 = side ? W : 0;
-            const dir = side ? -1 : 1;
-            ctx.beginPath();
-            ctx.moveTo(x0, y - 2);
-            ctx.lineTo(x0 + dir * depth, y + 8 + r * 4);
-            ctx.lineTo(x0, y + 18);
-            ctx.closePath();
-            ctx.fill();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ROCK.forEach((r, layer) => {
+        const off = cam * r.pace;
+        const first = Math.floor(off / r.step) - 1;
+        for (const side of [0, 1]) {
+          const edge = side ? W : 0;
+          const into = side ? -1 : 1;
+          ctx.beginPath();
+          for (let i = first; i <= first + Math.ceil(H / r.step) + 3; i++) {
+            const depth = i % 2 ? r.out * 0.25 : r.out + wallShape(i * 7 + side * 31 + layer * 101) * r.more;
+            ctx.lineTo(edge + into * depth, i * r.step - off);
           }
+          ctx.strokeStyle = r.rim;
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+          ctx.lineTo(edge - into * 4, H + 40);
+          ctx.lineTo(edge - into * 4, -40);
+          ctx.fillStyle = r.fill;
+          ctx.fill();
         }
-      }
+      });
       ctx.save();
       ctx.translate(0, -cam);
 
-      // Height marks every 100 m.
-      ctx.font = "700 3px Bricolage Grotesque, system-ui, sans-serif";
+      // A line across the shaft every 100 m.
+      ctx.font = "750 4.4px Bricolage Grotesque, system-ui, sans-serif";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       for (let m = Math.max(1, Math.floor((START_Y - PR - (cam + H)) / 100)); m * 100 <= START_Y - PR - cam + 100; m++) {
         const y = START_Y - PR - m * 100;
-        ctx.fillStyle = "rgba(244,241,255,0.06)";
-        ctx.fillRect(0, y - 0.15, W, 0.3);
-        ctx.fillStyle = "rgba(244,241,255,0.28)";
-        ctx.fillText(`${m * 100} m`, 2, y - 2.2);
+        ctx.strokeStyle = "rgba(200,222,255,0.55)";
+        ctx.lineWidth = 0.4;
+        ctx.setLineDash([2.4, 2.4]);
+        ctx.beginPath();
+        ctx.moveTo(12, y);
+        ctx.lineTo(W - 12, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#e6efff";
+        ctx.fillText(`${m * 100} m`, 13, y - 3.6);
       }
       if (sim.floor || cam + H > START_Y) {
-        ctx.fillStyle = "#2a2446";
-        ctx.fillRect(0, START_Y, W, 30);
-        ctx.fillStyle = "#a497ff";
-        ctx.fillRect(0, START_Y, W, 0.6);
+        ctx.fillStyle = HUES.blue.mid;
+        roundRect(ctx, -4, START_Y, W + 8, 40, 3);
+        ctx.fill();
+        ctx.fillStyle = HUES.blue.b;
+        roundRect(ctx, -4, START_Y, W + 8, 7, 3);
+        ctx.fill();
+        ctx.fillStyle = "#b8d3ff";
+        roundRect(ctx, -4, START_Y, W + 8, 1.1, 0.5);
+        ctx.fill();
       }
 
-      // Shards.
-      for (const s of sim.shaft.spikes) {
-        if (s.y < cam - 10 || s.y > cam + H + 10) continue;
-        ctx.save();
-        ctx.translate(s.x, s.y);
-        ctx.shadowColor = "#ef6b6b";
-        ctx.shadowBlur = 6;
-        for (let k = 0; k < 5; k++) {
-          ctx.rotate((Math.PI * 2) / 5);
-          ctx.fillStyle = k % 2 ? "#b8463e" : "#ef6b6b";
-          ctx.beginPath();
-          ctx.moveTo(-s.r * 0.35, 0);
-          ctx.lineTo(0, -s.r * 1.25);
-          ctx.lineTo(s.r * 0.35, 0);
-          ctx.fill();
-        }
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#3a1c1f";
-        ctx.beginPath();
-        ctx.arc(0, 0, s.r * 0.45, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+      for (const sp of sim.shaft.spikes) {
+        if (sp.y < cam - 10 || sp.y > cam + H + 10) continue;
+        glow(ctx, sp.x, sp.y, sp.r * 2.7, HUES.ruby.a, 0.75);
+        spikes(ctx, sp.x, sp.y, sp.r * 1.35, HUES.ruby, now / 1500 + sp.x, 9);
       }
-      // Gems.
       sim.shaft.gems.forEach((g, i) => {
         if (sim.taken.has(i) || g.y < cam - 10 || g.y > cam + H + 10) return;
-        const bob = Math.sin(now / 400 + i) * 0.8;
-        ctx.shadowColor = g.gold ? "#f3cf6a" : "#a497ff";
-        ctx.shadowBlur = 8;
-        drawGem(ctx, g.x, g.y + bob, g.gold ? 3 : 2.4, g.gold ? "#f3cf6a" : PLAIN[i % PLAIN.length]!);
-        ctx.shadowBlur = 0;
+        const y = g.y + Math.sin(now / 400 + i) * 0.8;
+        const hue = g.gold ? GOLD : PLAIN[i % PLAIN.length]!;
+        glow(ctx, g.x, y, g.gold ? 10 : 7.5, hue.a, 0.75);
+        gem(ctx, g.x, y, g.gold ? 3.9 : 3.1, hue, Math.sin(now / 520 + i) * 0.2);
       });
 
-      // Anchors.
+      // Crystals to hook on to. The one a press would grab has a ring turning round it and a dotted line to you.
       const tgt = sim.rope === null && !sim.spent ? sim.target() : -1;
       sim.shaft.anchors.forEach((an, i) => {
-        if (an.y < cam - 10 || an.y > cam + H + 10 || sim.broken.has(i)) return;
+        if (an.y < cam - 12 || an.y > cam + H + 12 || sim.broken.has(i)) return;
         const p = anchorPos(an, sim.t);
-        const col = ANCHOR_COL[an.kind];
+        const hue = ANCHOR[an.kind];
+        const held = sim.rope === i;
         if (an.kind === "drift") {
-          ctx.strokeStyle = "rgba(95,208,176,0.15)";
-          ctx.lineWidth = 0.5;
+          ctx.strokeStyle = "rgba(120,236,184,0.45)";
+          ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(Math.max(8, an.x - an.amp), an.y);
           ctx.lineTo(Math.min(92, an.x + an.amp), an.y);
           ctx.stroke();
         }
         if (i === tgt) {
-          const r = 5 + Math.sin(now / 120) * 0.8;
-          ctx.strokeStyle = "rgba(244,241,255,0.55)";
-          ctx.lineWidth = 0.5;
+          ctx.strokeStyle = "rgba(255,255,255,0.55)";
+          ctx.lineWidth = 0.7;
+          ctx.setLineDash([0.1, 2.6]);
+          ctx.lineDashOffset = now / 90;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.moveTo(sim.x, sim.y);
+          ctx.lineTo(p.x, p.y);
           ctx.stroke();
+          ctx.setLineDash([]);
         }
-        let shakeX = 0;
-        if (an.kind === "brittle" && sim.rope === i) shakeX = Math.sin(now / 20) * 0.5 * (sim.crack / BRITTLE_T);
-        // A hexagonal crystal ring with a bright core: something to hook on to.
-        const cx = p.x + shakeX;
-        ctx.shadowColor = col;
-        ctx.shadowBlur = i === sim.rope ? 14 : 7;
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        for (let k = 0; k < 6; k++) {
-          const t = (k / 6) * Math.PI * 2 + Math.PI / 6;
-          ctx.lineTo(cx + Math.cos(t) * 2.8, p.y + Math.sin(t) * 2.8);
-        }
-        ctx.closePath();
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#f4f1ff";
-        ctx.beginPath();
-        ctx.arc(cx, p.y, 0.9, 0, Math.PI * 2);
-        ctx.fill();
-        if (an.kind === "brittle") {
-          ctx.strokeStyle = "rgba(255,230,200,0.8)";
-          ctx.lineWidth = 0.35;
+        const wobble = an.kind === "brittle" && held ? Math.sin(now / 20) * 0.7 * (sim.crack / BRITTLE_T) : 0;
+        glow(ctx, p.x, p.y, held ? 15 : 10.5, hue.a, held ? 1 : 0.7);
+        if (i === tgt || held) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(now / 700);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = held ? 1.2 : 0.9;
+          ctx.setLineDash([3.4, 1.85]);
           ctx.beginPath();
-          ctx.moveTo(cx - 2.2, p.y - 1.4);
-          ctx.lineTo(cx - 1, p.y - 0.2);
-          ctx.lineTo(cx - 1.6, p.y + 1.6);
-          ctx.moveTo(cx + 2.4, p.y + 0.6);
-          ctx.lineTo(cx + 1.2, p.y + 0.2);
+          ctx.arc(0, 0, 6.7 + Math.sin(now / 120) * 0.35, 0, TAU);
+          ctx.stroke();
+          ctx.restore();
+        }
+        stamp(ctx, `grapple${an.kind}`, p.x + wobble, p.y, held ? 5.2 : 4.5, crystal(hue), 1.1, Math.sin(now / 900 + i) * 0.12);
+        if (an.kind === "brittle") {
+          // Cracked from the start, and more so the longer you hang there.
+          ctx.strokeStyle = HUES.orange.lo;
+          ctx.lineWidth = 0.55;
+          ctx.beginPath();
+          ctx.moveTo(p.x + wobble - 1.4, p.y - 2.6);
+          ctx.lineTo(p.x + wobble + 0.3, p.y - 0.8);
+          ctx.lineTo(p.x + wobble - 0.8, p.y + 0.8);
+          ctx.lineTo(p.x + wobble + 0.7, p.y + 2.6);
           ctx.stroke();
         }
       });
 
-      // Tether.
+      // The tether: a beam with light running up it.
       if (sim.rope !== null) {
         const p = anchorPos(sim.shaft.anchors[sim.rope]!, sim.t);
-        ctx.strokeStyle = "rgba(216,208,255,0.9)";
-        ctx.lineWidth = 0.7;
-        ctx.shadowColor = "#a497ff";
-        ctx.shadowBlur = 6;
+        const line = (color: string, width: number) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          ctx.moveTo(sim.x, sim.y);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        };
+        line("rgba(190,156,255,0.5)", 3.4);
+        line("#e9deff", 1.3);
+        ctx.setLineDash([0.1, 6]);
+        ctx.lineDashOffset = -now / 22;
+        line("#ffffff", 2.4);
+        ctx.setLineDash([]);
+      }
+
+      tail.draw(ctx, "#ff8a3a", PR * 1.35, 0.7);
+      tail.draw(ctx, "#ffd76a", PR * 0.8, 0.95);
+      const blink = sim.invuln > 0 ? 0.55 + 0.45 * Math.sin(now / 50) : 1;
+      if (!sim.over) {
+        ctx.globalAlpha = blink;
+        glow(ctx, sim.x, sim.y, PR * (4.6 + pulse * 2), "#ffc24d", 0.95);
+        ctx.save();
+        ctx.translate(sim.x, sim.y);
+        ctx.rotate(now / 1100);
+        ctx.strokeStyle = "#ffeeb8";
+        ctx.lineWidth = 0.5;
         ctx.beginPath();
-        ctx.moveTo(sim.x, sim.y);
-        ctx.lineTo(p.x, p.y);
+        for (let i = 0; i < 8; i++) {
+          const at = (i / 8) * TAU;
+          const far = PR * (i % 2 ? 1.95 : 2.35) * (1 + pulse * 0.3);
+          ctx.moveTo(Math.cos(at) * PR * 1.55, Math.sin(at) * PR * 1.55);
+          ctx.lineTo(Math.cos(at) * far, Math.sin(at) * far);
+        }
         ctx.stroke();
-        ctx.shadowBlur = 0;
+        ctx.restore();
+        orb(ctx, sim.x, sim.y, PR * (1.12 + pulse * 0.25), GOLD);
+        ctx.globalAlpha = 1;
       }
-      // Player: a comet of light.
-      for (let i = 0; i < trail.length; i++) {
-        const t = trail[i]!;
-        ctx.globalAlpha = (i / trail.length) * 0.35;
-        ctx.fillStyle = "#c9c1ff";
-        ctx.beginPath();
-        ctx.arc(t.x, t.y, PR * (0.4 + (i / trail.length) * 0.6), 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = sim.invuln > 0 ? 0.5 + 0.5 * Math.sin(now / 50) : 1;
-      ctx.shadowColor = "#ffffff";
-      ctx.shadowBlur = 12 + pulse * 10;
-      ctx.fillStyle = "#f4f1ff";
-      ctx.beginPath();
-      ctx.arc(sim.x, sim.y, PR * (1 + pulse * 0.25), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#a497ff";
-      ctx.beginPath();
-      ctx.arc(sim.x - 0.7, sim.y - 0.7, PR * 0.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
 
       fx.update(dt);
       fx.draw(ctx);
@@ -286,19 +314,24 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
       floats.draw(ctx);
       ctx.restore();
 
-      // The rising mist at the bottom: brighter when it climbs faster.
-      const mist = ctx.createLinearGradient(0, H - 26, 0, H);
-      const k = Math.min(1, sim.rise / 10);
-      mist.addColorStop(0, "rgba(240,143,184,0)");
-      mist.addColorStop(1, `rgba(240,143,184,${0.12 + k * 0.28})`);
+      // The mist follows you up: higher and thicker the faster it climbs.
+      const push = Math.min(1, sim.rise / 10);
       ctx.fillStyle = mist;
-      ctx.fillRect(0, H - 26, W, 26);
-      if (red > 0) {
-        red = Math.max(0, red - dt * 3);
-        ctx.fillStyle = `rgba(239,107,107,${red * 0.2})`;
-        ctx.fillRect(0, 0, W, H);
+      for (let layer = 0; layer < 2; layer++) {
+        ctx.save();
+        ctx.translate(0, 13 - push * 12 - layer * 4);
+        ctx.globalAlpha = layer ? 0.55 : 0.85;
+        ctx.beginPath();
+        ctx.moveTo(-6, H + 16);
+        for (let x = -6; x <= W + 4; x += 4) ctx.lineTo(x, H - 20 + Math.sin(x / (9 + layer * 5) + now / (900 - layer * 260)) * 2.6);
+        ctx.strokeStyle = "rgba(255,214,234,0.8)";
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+        ctx.lineTo(W + 4, H + 16);
+        ctx.fill();
+        ctx.restore();
       }
-      return !sim.over || fx.count > 0;
+      return !sim.over || fx.count > 0 || shake.t > 0;
     });
     return () => {
       stopLoop();
@@ -315,7 +348,7 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
   const release = () => simRef.current?.releaseHold();
 
   useEffect(() => {
-    const isKey = (k: string) => k === " " || k === "ArrowUp" || k === "Enter";
+    const isKey = (key: string) => key === " " || key === "ArrowUp" || key === "Enter";
     const down = (e: KeyboardEvent) => {
       if (!isKey(e.key)) return;
       e.preventDefault();
@@ -347,15 +380,15 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={a.game} data-testid="grapple">
-      <GameHud round={height} label="Metres" prompt={over ? <span className={a.bad}>Out of lives</span> : height < 60 ? "Hold to grab, let go to fly" : "Keep climbing"} score={score} />
-      <div className={a.lives} aria-label={`${lives} lives left`}>
-        {Array.from({ length: LIVES }, (_, i) => (
-          <span key={i} className={a.life} data-on={i < lives} />
-        ))}
-      </div>
+      <GameHud
+        round={height}
+        label="Metres"
+        prompt={over ? <span className={a.bad}>Out of lives</span> : height < 60 ? "Hold to grab, let go" : "Keep climbing"}
+        score={score}
+        lives={{ left: lives, total: LIVES }}
+      />
       <div
-        ref={fieldRef}
-        className={a.field}
+        className={`${a.room} ${s.room}`}
         onPointerDown={(e) => {
           e.preventDefault();
           try {
@@ -368,16 +401,22 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
         onPointerUp={release}
         onPointerCancel={release}
       >
-        <canvas ref={canvasRef} className={a.canvas} data-testid="grapple-field" aria-label="Grapple. Hold to tether to the nearest crystal above you, let go to fly." />
-        {banner && (
-          <div key={banner.k} className={a.banner}>
-            <b>{banner.text}</b>
-            <small>{banner.sub}</small>
-          </div>
-        )}
-        {frozen && !over && <span className={a.tapHint}>Hold to grab the crystal</span>}
+        <div ref={fieldRef} className={`${k.stage} ${a.field} ${s.shaft}`}>
+          {/* The light changes as you climb. */}
+          <span className={s.high} style={{ opacity: Math.min(1, height / 1800) }} aria-hidden />
+          <canvas ref={canvasRef} className={a.canvas} data-testid="grapple-field" aria-label="Grapple. Hold to tether to the nearest crystal above you, let go to fly." />
+          {banner && !over && (
+            <div key={banner.k} className={a.banner}>
+              <b>{banner.text}</b>
+              <small>{banner.sub}</small>
+            </div>
+          )}
+          {frozen && !over && <span className={a.tapHint}>Hold to grab the crystal</span>}
+        </div>
       </div>
-      <p className={a.hint}>The tether pulls you up and lets go at the crystal. Amber crystals crack.</p>
+      <p className={k.hint}>
+        The tether pulls you up and lets go at the crystal. Orange crystals crack.<span className={k.keys}> On a keyboard: hold Space.</span>
+      </p>
     </div>
   );
 }
