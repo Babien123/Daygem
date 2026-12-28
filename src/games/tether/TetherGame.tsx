@@ -73,9 +73,10 @@ function paint(ctx: CanvasRenderingContext2D, v: View, orbTrail: { x: number; y:
   const flick = tell && Math.floor(now / 50) % 2 === 0;
   const edge = tell ? (flick ? "#fff4c4" : GOLD.a) : on ? "#8ff6f0" : "#ff8fa2";
   if (tell) sunglow(ctx, orb.x, orb.y, r * 1.9, GOLD.a, 0.85);
-  else glow(ctx, orb.x, orb.y, r * 1.75, on ? TEAL.a : RED.a, on ? 0.85 : 0.5);
-  ctx.globalAlpha = tell ? 0.55 : on ? 0.42 : 0.2;
-  ctx.fillStyle = tell ? "#ffb52e" : on ? "#22cfcd" : RED.b;
+  else glow(ctx, orb.x, orb.y, r * 1.75, on ? TEAL.a : "#8f6bff", on ? 0.85 : 0.75);
+  // Red that lets the teal through is grey, so the lens is a solid rose while you are outside it.
+  ctx.globalAlpha = tell ? 0.55 : on ? 0.42 : 0.95;
+  ctx.fillStyle = tell ? "#ffb52e" : on ? "#22cfcd" : "#c2387f";
   circle(orb.x, orb.y, r);
   ctx.fill();
   ctx.globalAlpha = 1;
