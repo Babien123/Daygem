@@ -15,13 +15,14 @@
 /* ---------- the board, together with .stage from Stage.module.css ---------- */
 .board { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 /* The ring has the answer's colour, the light inside it is the room's own: green over pink and gold over violet turn grey.
-   A miss glows red, but not on a teal, ice or green board, where red is mud: there --miss is the board's own shade. */
+   A miss glows red, but not on a teal, ice or green board (.cool), where red is mud: there it is the board's own shade. */
 .board::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 260ms; box-shadow: inset 0 0 0 4px var(--tone, transparent), inset 0 0 70px -6px var(--light, rgba(var(--room-tint), 0.85)); }
 .board[data-tier]::after { opacity: 1; }
 .board[data-tier="perfect"] { --tone: #ffb91f; }
 .board[data-tier="great"], .board[data-tier="good"] { --tone: var(--good-a); }
 .board[data-tier="off"] { --tone: var(--near-a); }
 .board[data-tier="miss"] { --tone: var(--bad-a); --light: var(--miss, var(--bad-a)); }
+.cool { --miss: var(--room-lo); }
 /* A drawing that fills the board: the pointer finds it anywhere on the board, and scenery may run out to the edges. */
 .svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
 .svg[data-press] { cursor: crosshair; touch-action: none; }

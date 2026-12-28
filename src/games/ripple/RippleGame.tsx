@@ -256,7 +256,7 @@ export function RippleGame({ seed, onFinish }: GameViewProps) {
     <div className={ui.game} data-testid="ripple">
       <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={flow.score} timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null} />
       <div className={ui.split}>
-        <div ref={boardRef} className={`${k.stage} ${ui.board}`} data-tier={res?.tier} data-testid="ripple-stage" data-phase={phase} data-x={r.x} data-y={r.y}>
+        <div ref={boardRef} className={`${k.stage} ${ui.board} ${ui.cool}`} data-tier={res?.tier} data-testid="ripple-stage" data-phase={phase} data-x={r.x} data-y={r.y}>
           {res?.tier === "perfect" && <span className={ui.flash} />}
           <svg viewBox={viewBox} className={ui.svg} aria-hidden>
             <Shore turn={turn} />

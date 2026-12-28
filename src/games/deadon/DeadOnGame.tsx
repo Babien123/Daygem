@@ -148,7 +148,7 @@ export function DeadOnGame({ seed, onFinish }: GameViewProps) {
       <div className={ui.split}>
         <button
           type="button"
-          className={`${k.stage} ${ui.board} ${s.stage}`}
+          className={`${k.stage} ${ui.board} ${ui.cool} ${s.stage}`}
           data-phase={phase}
           data-tier={tier}
           data-testid="deadon-stage"

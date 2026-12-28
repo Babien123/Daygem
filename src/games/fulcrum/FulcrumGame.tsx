@@ -210,7 +210,7 @@ export function FulcrumGame({ seed, onFinish }: GameViewProps) {
       <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={flow.score} timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null} />
       <div className={ui.split}>
         <div
-          className={`${k.stage} ${ui.board}`}
+          className={`${k.stage} ${ui.board} ${ui.cool}`}
           data-tier={res?.tier}
           data-testid="fulcrum-stage"
           data-phase={phase}

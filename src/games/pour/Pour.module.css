@@ -34,11 +34,12 @@
 .you path { fill: #ff5575; stroke: #fff; stroke-width: 1.8; stroke-linejoin: round; }
 .you:is([data-tier="perfect"], [data-tier="great"], [data-tier="good"]) path { fill: #1fce7a; }
 .you[data-tier="off"] path { fill: #ffa81f; }
-.press { bottom: 9px; }
+/* A class written twice outweighs the kit's .note, whichever file the browser gets last. */
+.press.press { bottom: 9px; }
 .keys { display: none; }
 @media (hover: hover) { .keys { display: inline; } }
 @media (prefers-reduced-motion: no-preference) {
-  .press { animation: press 1300ms ease-in-out infinite; }
+  .press.press { animation: press 1300ms ease-in-out infinite; }
   @keyframes press { 50% { transform: translateY(3px) scale(0.96); } }
   .spill path { animation: run 620ms ease-in both; }
   @keyframes run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -48,4 +49,4 @@
   @keyframes come { from { opacity: 0; } }
 }
 @media (prefers-reduced-motion: reduce) { .bubble, .splash { animation: none; } }
-:global(html[data-still]) .press { animation: none; }
+:global(html[data-still]) .press.press { animation: none; }

@@ -212,7 +212,7 @@ export function SwellGame({ seed, onFinish }: GameViewProps) {
       <div className={ui.split}>
         <div
           ref={boardRef}
-          className={`${k.stage} ${ui.board}`}
+          className={`${k.stage} ${ui.board} ${ui.cool}`}
           data-tier={settled ? res.tier : undefined}
           data-testid="swell-stage"
           data-phase={phase}
