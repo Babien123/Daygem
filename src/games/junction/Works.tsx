@@ -58,7 +58,7 @@ export function Wheels() {
 /** None where the two switches stand in front of the belt. */
 const CRATES = [[-67, 19, 1], [-90, 15, 0], [-116, 18, 2], [-140, 14, 1], [167, 19, 2], [190, 15, 1], [216, 18, 0], [240, 14, 2]] as const;
 const WOOD = [["#c98bff", "#a35cf0", "#ecc9ff"], ["#a88cff", "#7f5cf2", "#d9ccff"], ["#ef8ad6", "#d25cb8", "#ffc6ee"]] as const;
-/** A crate of gems, stamped with the shape of what is in it. */
+/** A crate of gems, with one stamped on it. */
 function Crate({ x, size, wood }: { x: number; size: number; wood: 0 | 1 | 2 }) {
   const [face, side, rim] = WOOD[wood];
   const u = size / 10;
