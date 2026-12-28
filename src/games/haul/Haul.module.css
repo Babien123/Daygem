@@ -87,3 +87,6 @@
 }
 :global(html[data-still]) .pad:not([data-full]) { animation: none; }
 @media (prefers-reduced-motion: reduce) { .hall, .crate, .player, .ball, .hintArrow, .warn { animation: none !important; } .hintArrow { opacity: 0; } .actor { transition: none; } }
+
+/* A drawing this small counts as an icon on phones that force dark pages, and its dark parts would turn light. Unseen room beside it makes it a picture; taps go through. */
+.box { box-sizing: content-box; padding-inline: 33px; margin-inline: -33px; pointer-events: none; }
