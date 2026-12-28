@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fitBox, polyline, toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { type Box, growTo, MapBoard, MapPin } from "@/games/kit/MapBoard";
+import { type Box, growTo, MapBoard, MapPin, Route } from "@/games/kit/MapBoard";
 import m from "@/games/kit/MapBoard.module.css";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
@@ -149,9 +149,8 @@ export function CrossingGame({ seed, onFinish }: GameViewProps) {
           }
         >
           {(u) => (
-            <g key={index} style={{ ["--delay" as string]: "240ms" }}>
-              <path d={d} className={m.routeUnder} />
-              <path d={d} className={`${m.route} ${s.line}`} pathLength={1} />
+            <g key={index}>
+              <Route d={d} u={u} width={5} delay={240} colour="#ff8fd0" />
               {ends.map(([x, y], n) => (
                 <MapPin key={n} x={x} y={y} u={u} tone="amber" delay={n * 700} dot />
               ))}

@@ -1,4 +1,2 @@
 /* The cover's night globe: violet sea, a gold pin where you start, a green and a red one where the lines land. */
 .from { color: #ffdc5e; }
-.route { stroke: #ff7f92; }
-.route[data-win] { stroke: #5df5b4; stroke-width: 6; }

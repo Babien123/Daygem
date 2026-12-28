@@ -3,15 +3,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnswerMap } from "@/games/kit/AnswerMap";
 import { GameHud } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { ComboMeter, Spark } from "@/games/kit/Juice";
+import m from "@/games/kit/MapBoard.module.css";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
+import { Scene } from "@/games/kit/Scene";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { Flag, flagRatio, flagSrc, preloadFlags } from "./Flag";
+import { flagRatio, flagSrc, preloadFlags } from "./Flag";
 import { type Answer, createRounds, ROUND_MS, ROUNDS, scoreAnswer } from "./logic";
 import { atlasNameFor } from "./mapName";
 import { themeLabel } from "./themes";
+import { WavingFlag } from "./WavingFlag";
 import s from "./Flags.module.css";
 
 export function FlagsGame({ seed, theme, onFinish }: GameViewProps) {
@@ -80,7 +83,7 @@ export function FlagsGame({ seed, theme, onFinish }: GameViewProps) {
   const streak = streakOf(answers, (x) => x.right);
 
   return (
-    <div className={s.game}>
+    <div className={m.game}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
@@ -90,7 +93,7 @@ export function FlagsGame({ seed, theme, onFinish }: GameViewProps) {
           ) : a?.right ? (
             <PointsLine points={a.points} parts={["100 right", `${a.speed} speed`]} multiplier={a.multiplier} />
           ) : (
-            <span className={s.bad}><MissSound />{a?.picked ? "Wrong" : "Time's up"} · it's {r.country.name}</span>
+            <Miss>{a?.picked ? "Wrong" : "Time's up"} · it&apos;s {r.country.name}</Miss>
           )
         }
         score={sumPoints(answers)}
@@ -98,41 +101,50 @@ export function FlagsGame({ seed, theme, onFinish }: GameViewProps) {
       />
       <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
 
-      <div className={`${k.stage} ${s.stage}`} data-correct={a ? a.right : undefined} data-map={mapName ? true : undefined} data-testid="flags-stage" data-answer={r.country.c}>
-        <span className={s.theme}>{themeLabel(theme)}</span>
-        <span className={s.tier} role="img" aria-label={`Difficulty ${r.country.t} of 3`}>
-          {[1, 2, 3].map((t) => (
-            <span key={t} data-on={t <= r.country.t} />
-          ))}
-        </span>
-        <div className={s.flagBox} key={`f${index}`}>
-          <Flag code={r.country.c} label={phase === "reveal" ? `Flag of ${r.country.name}` : "Mystery flag"} testId="flags-flag" />
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.stage}`} data-correct={a ? a.right : undefined} data-map={mapName ? true : undefined} data-testid="flags-stage" data-answer={r.country.c}>
+          <Scene kind="hills" className={s.hills} />
+          <span className={s.theme}>
+            {themeLabel(theme)}
+            <span className={s.tier} role="img" aria-label={`Difficulty ${r.country.t} of 3`}>
+              {[1, 2, 3].map((t) => (
+                <i key={t} data-on={t <= r.country.t || undefined} />
+              ))}
+            </span>
+          </span>
+          <div className={s.pole}>
+            <div className={s.hung} key={`f${index}`}>
+              <WavingFlag code={r.country.c} label={phase === "reveal" ? `Flag of ${r.country.name}` : "Mystery flag"} gust={!!a?.right} testId="flags-flag" />
+            </div>
+          </div>
+          {mapName && <AnswerMap answer={mapName} className={s.answerMap} testId="flags-answer-map" />}
         </div>
-        {mapName && <AnswerMap answer={mapName} className={s.answerMap} testId="flags-answer-map" />}
-      </div>
 
-      <p className={s.note} aria-live="polite">
-        {phase === "reveal" && a?.right && <>{r.country.name} it is.</>}
-        {phase === "reveal" && picked && !a?.right && (
-          <>
-            <img className={s.mini} src={flagSrc(picked.c)} alt="" style={{ aspectRatio: flagRatio(picked.c) }} />
-            That one is {picked.name}{r.lookalike.includes(picked.c) ? ", easy to mix up." : "."}
-          </>
-        )}
-        {phase === "reveal" && a && !a.picked && <>Too slow. That was {r.country.name}.</>}
-      </p>
-
-      <div className={s.options} key={`o${index}`}>
-        {r.options.map((o, n) => {
-          const state = phase === "ask" ? "idle" : o.c === r.country.c ? "answer" : o.c === a?.picked ? "picked" : "dim";
-          return (
-            <button key={o.c} type="button" className={`${k.option} ${s.opt}`} data-state={state} data-code={o.c} onClick={() => pick(o.c)} disabled={phase !== "ask"} style={{ animationDelay: `${120 + n * 50}ms` }}>
-              <span className={k.keycap}>{n + 1}</span>
-              <span className={s.optLabel}>{o.name}</span>
-              {state === "answer" && a?.right && <Spark tone={a.multiplier >= 1.3 ? "great" : "good"} />}
-            </button>
-          );
-        })}
+        <div>
+          <p className={`${k.hint} ${s.note}`} aria-live="polite">
+            {phase === "reveal" && a?.right && <>{r.country.name} it is.</>}
+            {phase === "reveal" && picked && !a?.right && (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className={s.mini} src={flagSrc(picked.c)} alt="" style={{ aspectRatio: flagRatio(picked.c) }} />
+                <span>That one is {picked.name}{r.lookalike.includes(picked.c) ? ", easy to mix up." : "."}</span>
+              </>
+            )}
+            {phase === "reveal" && a && !a.picked && <>Too slow. That was {r.country.name}.</>}
+          </p>
+          <div className={m.answers} data-column key={`o${index}`}>
+            {r.options.map((o, n) => {
+              const state = phase === "ask" ? "idle" : o.c === r.country.c ? "answer" : o.c === a?.picked ? "picked" : "dim";
+              return (
+                <button key={o.c} type="button" className={`${k.option} ${m.answer} ${s.opt}`} data-state={state} data-code={o.c} onClick={() => pick(o.c)} disabled={phase !== "ask"} style={{ animationDelay: `${120 + n * 50}ms` }}>
+                  <span className={`${k.keycap} ${m.cap}`}>{n + 1}</span>
+                  {o.name}
+                  {state === "answer" && a?.right && <Spark tone={a.multiplier >= 1.3 ? "great" : "good"} />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );

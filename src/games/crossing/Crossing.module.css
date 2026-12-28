@@ -1,6 +1,5 @@
 /* The cover: a blue globe, a plane on its arc, the countries underneath lit up in amber. */
 .title { pointer-events: none; }
-.line { stroke: #ff8fd0; stroke-width: 5; }
 .board.board path[data-state="picked"] { fill: #ffae2c; }
 .board.board path[data-state="crossed"] { fill: #b9812f; }
 .board.board path[data-state="hit"] { fill: #2ecf8c; }

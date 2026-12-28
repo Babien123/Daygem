@@ -47,6 +47,7 @@ export function CodebreakGame({ seed, difficulty = "normal", onFinish }: GameVie
       round={run.index + 1}
       rounds={puzzle.secrets.length}
       total={run.total}
+      wins={run.wins}
       result={run.results[run.index]}
       last={run.last}
       onDone={run.record}
@@ -62,7 +63,7 @@ interface Row {
   wasted: boolean;
 }
 
-function Code({ config, secret, pool, round, rounds, total, result, last, onDone, onNext }: { config: Config; secret: number[]; pool: number[][]; round: number; rounds: number; total: number; result?: Score; last: boolean; onDone: (r: Score) => void; onNext: () => void }) {
+function Code({ config, secret, pool, round, rounds, total, wins, result, last, onDone, onNext }: { config: Config; secret: number[]; pool: number[][]; round: number; rounds: number; total: number; wins: boolean[]; result?: Score; last: boolean; onDone: (r: Score) => void; onNext: () => void }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [cur, setCur] = useState<(number | null)[]>(() => Array(config.slots).fill(null));
   const [cursor, setCursor] = useState(0);
@@ -170,6 +171,7 @@ function Code({ config, secret, pool, round, rounds, total, result, last, onDone
           )
         }
         score={total}
+        wins={wins}
       />
       <div className={k.duo}>
         <div className={`${k.stage} ${s.board}`} style={{ ["--rows" as string]: config.maxGuesses }}>

@@ -59,8 +59,9 @@ test("Fuse: a dud and a blown bomb", async ({ page }) => {
   await expect(live).toBeVisible({ timeout: 8000 });
   await live.dispatchEvent("pointerdown");
   await expect(page.getByText("Too early")).toBeVisible();
-  // Leave the rest: they blow, and three of them end the run early.
-  await expect(page.getByTestId("lives")).toHaveAttribute("data-left", "2", { timeout: 15_000 });
+  // Leave the rest: they blow, and three of them end the run early. Two can blow in the same moment
+  // (3 lives straight to 1), so any loss will do.
+  await expect(page.getByTestId("lives")).toHaveAttribute("data-left", /^[0-2]$/, { timeout: 15_000 });
   await finalScore(page, 40_000);
 });
 

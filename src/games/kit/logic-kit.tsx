@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
+import { formatTime } from "./logic-score";
 import { sumPoints } from "./scoring";
 import k from "./logic-kit.module.css";
 
@@ -39,7 +40,8 @@ export function usePuzzleRun<R extends RoundOutcome>(count: number, onFinish: Ga
       durationMs: Math.round(performance.now() - (gameStart.current ?? performance.now())),
     });
   }, [index, count, onFinish]);
-  return { index, results, record, next, total: sumPoints(results), last: index + 1 >= count };
+  // wins: for GameHud, which is mounted anew with every puzzle and would forget its gold gems.
+  return { index, results, record, next, total: sumPoints(results), wins: results.map((r) => r.points > 0), last: index + 1 >= count };
 }
 
 /** True once `ms` have passed since mount (e.g. to offer "Give up"). */
@@ -68,8 +70,40 @@ export function useClock(stopped: boolean) {
   return { shownMs: now, elapsed };
 }
 
+/** Time since the puzzle was opened. Nothing redraws for it: the clock that shows it is SpeedClock. */
+export function useElapsed() {
+  const start = useRef(0);
+  useEffect(() => {
+    start.current = performance.now();
+  }, []);
+  return useCallback(() => Math.max(0, performance.now() - start.current), []);
+}
+
+/** The speed bonus running out, with the time on it. It ticks by itself, so the board beside it never redraws. `stoppedAt` = solved. */
+export function SpeedClock({ ms, elapsed, stoppedAt }: { ms: number; elapsed: () => number; stoppedAt?: number }) {
+  const [now, setNow] = useState(0);
+  const done = stoppedAt !== undefined;
+  useEffect(() => {
+    if (done) return;
+    const id = window.setInterval(() => setNow(elapsed()), 250);
+    return () => window.clearInterval(id);
+  }, [done, elapsed]);
+  return (
+    <SpeedMeter
+      ms={ms}
+      frozen={done}
+      label={
+        <>
+          <span className={k.meterWord}>Speed bonus </span>
+          {formatTime(stoppedAt ?? now)}
+        </>
+      }
+    />
+  );
+}
+
 /** A thin bar that drains over the puzzle's par time: the speed bonus running out. Freezes when solved. */
-export function SpeedMeter({ ms, frozen, label = "Speed bonus" }: { ms: number; frozen: boolean; label?: string }) {
+export function SpeedMeter({ ms, frozen, label = "Speed bonus" }: { ms: number; frozen: boolean; label?: ReactNode }) {
   return (
     <div className={k.meter} data-frozen={frozen || undefined}>
       <span className={k.meterLabel}>{label}</span>

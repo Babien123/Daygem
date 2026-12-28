@@ -1,56 +1,122 @@
 "use client";
 
 import { geoCircle, geoPath } from "d3-geo";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
+import { ALL_LAND, LandBase, mapGrid, MapPin, mapPaint } from "@/games/kit/MapBoard";
+import m from "@/games/kit/MapBoard.module.css";
+import { Miss } from "@/games/kit/PointsLine";
+import { Scene } from "@/games/kit/Scene";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
-import wm from "@/games/kit/WorldMap.module.css";
+import k from "@/games/kit/Stage.module.css";
+import { Moon, Sun } from "@/games/kit/SunMoon";
+import { useSize } from "@/games/kit/useSize";
 import { mapProjection } from "@/games/pinpoint/logic";
 import { comboLevel, sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { type Answer, type Card, createMoments, formatUtc, GAME_MS, MOMENT_MS, PENALTY_MS, scoreCall, simUtc, subsolarPoint } from "./logic";
+import { type Answer, type Card, CITIES, createMoments, formatUtc, GAME_MS, MOMENT_MS, PENALTY_MS, scoreCall, simUtc, subsolarPoint } from "./logic";
 import s from "./Daylight.module.css";
 
-/** The map's own box, trimmed to the top of the globe (the bottom stops short of Antarctica). */
-const VIEW: [number, number, number, number] = [0, 34, WORLD.width, WORLD.height - 34];
-/** Map units → percent of the stage box. */
-const pctX = (x: number) => ((x - VIEW[0]) / VIEW[2]) * 100;
-const pctY = (y: number) => ((y - VIEW[1]) / VIEW[3]) * 100;
 const pathGen = geoPath(mapProjection());
 const SPHERE = pathGen({ type: "Sphere" }) ?? "";
-/** Night, then the three twilights: each band a little darker toward the middle of the night. */
-const BANDS = [90, 84, 78, 72];
+const GRID = mapGrid();
+const [[X0, Y0], [X1, Y1]] = pathGen.bounds({ type: "Sphere" });
+const [W, H] = [X1 - X0, Y1 - Y0];
+const VIEW = `${X0} ${Y0} ${W} ${H}`;
+/** Map units to percent of the globe. */
+const pctX = (x: number) => ((x - X0) / W) * 100;
+const pctY = (y: number) => ((y - Y0) / H) * 100;
 
-const Land = memo(function Land() {
+/** Antarctica's coast, roughly: the map data stops short of it, and a whole globe looks bare without. */
+const ICE = [
+  [-180, -78], [-160, -78], [-148, -76.5], [-132, -74.5], [-118, -74], [-102, -73], [-92, -72.5], [-78, -73], [-70, -70], [-66, -66.5], [-58, -63.5], [-61, -67], [-61, -72], [-59, -75], [-46, -78], [-34, -78], [-22, -74.5], [-10, -71.2],
+  [8, -70], [28, -69.4], [40, -68.4], [52, -66.8], [66, -67.8], [73, -69.6], [84, -67], [96, -66], [112, -66.2], [130, -66.2], [144, -67.2], [158, -69.5], [170, -72.4], [167, -77.4], [180, -78], [180, -82], [180, -86], [180, -90], [-180, -90], [-180, -86], [-180, -82],
+].map(([lon, lat], n) => `${n ? "L" : "M"}${toMap([lon!, lat!]).map((v) => v.toFixed(1)).join(" ")}`).join("") + "Z";
+
+/** The lights of the world: every city in the game, and a few smaller towns round it, each a dot on one path. */
+const LIGHTS = CITIES.flatMap((c, n) => {
+  const [x, y] = toMap([c.lon, c.lat]);
+  const towns = c.tier === 1 ? 3 : 2;
+  return [[x, y] as const, ...Array.from({ length: towns }, (_, i) => [x + Math.cos(n * 2.4 + i * 2.1) * (5 + ((n + i) % 3) * 3), y + Math.sin(n * 2.4 + i * 2.1) * (4 + ((n + i) % 3) * 2)] as const)];
+}).map(([x, y]) => `M${x.toFixed(1)} ${y.toFixed(1)}h0`).join("");
+
+/** The whole world in daylight, on a thick golden plate. Drawn once. */
+const DayWorld = memo(function DayWorld({ u }: { u: number }) {
+  const id = useId();
   return (
-    <g className={`${wm.land} ${s.land}`}>
-      {WORLD.countries.map((c) => (
-        <path key={c.name} d={c.d} />
-      ))}
-    </g>
+    <svg viewBox={VIEW} className={s.layer} role="img" aria-label="World map with the night side shaded">
+      <defs>
+        <linearGradient id={`${id}r`} x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stopColor="#ffcb40" />
+          <stop offset="1" stopColor="#f09a16" />
+        </linearGradient>
+        <radialGradient id={`${id}s`} cx="0.5" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#4cc4f8" />
+          <stop offset="1" stopColor="#1c78de" />
+        </radialGradient>
+      </defs>
+      <path d={SPHERE} className={s.cast} transform={`translate(0 ${20 * u})`} />
+      <path d={SPHERE} className={s.side} transform={`translate(0 ${9 * u})`} />
+      <path d={SPHERE} fill={`url(#${id}s)`} stroke={`url(#${id}r)`} className={s.rim} />
+      <path d={GRID} className={m.grid} />
+      <LandBase u={u} />
+      <path d={ICE} className={s.ice} />
+      <g className={m.land}>
+        {WORLD.countries.map((c) => (
+          <path key={c.name} d={c.d} />
+        ))}
+      </g>
+    </svg>
   );
 });
 
-function NightLayer({ utc }: { utc: number }) {
+/** The same world by night, with its lights on. Drawn once too; only the shape it is cut to moves. */
+const NightWorld = memo(function NightWorld() {
+  const id = useId();
+  return (
+    <svg viewBox={VIEW} className={s.layer} aria-hidden>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3a30c4" />
+          <stop offset="1" stopColor="#2c239e" />
+        </linearGradient>
+      </defs>
+      <path d={SPHERE} fill={`url(#${id})`} />
+      <path d={ALL_LAND} className={s.nightLand} />
+      <path d={ICE} className={s.nightIce} />
+      <path d={LIGHTS} className={s.glow} />
+      <path d={LIGHTS} className={s.light} />
+    </svg>
+  );
+});
+
+/** Where the night lies at this minute, with the dusk along its edge, the sun where it stands overhead and the moon opposite. */
+function Night({ utc, u }: { utc: number; u: number }) {
+  const id = useId();
   const [lon, lat] = subsolarPoint(utc);
-  const anti: [number, number] = [lon + 180, -lat];
+  const night = geoCircle().center([lon + 180, -lat]).radius(89.9).precision(2)();
   const sun = toMap([lon, lat]);
+  const moon = toMap([((lon + 360) % 360) - 180, -lat]);
+  const at = ([x, y]: [number, number]) => ({ left: `${pctX(x)}%`, top: `${pctY(y)}%` });
   return (
     <>
-      <circle cx={sun[0]} cy={sun[1]} r={110} fill="url(#daylight-glow)" className={s.sunGlow} />
-      <g className={s.night}>
-        {BANDS.map((r) => (
-          <path key={r} d={pathGen(geoCircle().center(anti).radius(r === 90 ? 89.9 : r).precision(2)()) ?? ""} />
+      <svg width="0" height="0" className={s.shape} aria-hidden>
+        <clipPath id={id} clipPathUnits="objectBoundingBox">
+          <path d={pathGen(night) ?? ""} transform={`scale(${1 / W} ${1 / H}) translate(${-X0} ${-Y0})`} />
+        </clipPath>
+      </svg>
+      <div className={s.night} style={{ clipPath: `url(#${id})` }}>
+        <NightWorld />
+      </div>
+      <svg viewBox={VIEW} className={s.layer} aria-hidden>
+        {[16, 9, 3].map((w) => (
+          <path key={w} d={pathGen({ type: "LineString", coordinates: night.coordinates[0]! }) ?? ""} strokeWidth={w * u} className={s.dusk} data-w={w} />
         ))}
-      </g>
-      <g transform={`translate(${sun[0].toFixed(1)} ${sun[1].toFixed(1)})`} className={s.sun}>
-        <circle r={7} />
-        {Array.from({ length: 8 }, (_, i) => (
-          <line key={i} x1={0} y1={-10} x2={0} y2={-14} transform={`rotate(${i * 45})`} />
-        ))}
-      </g>
+      </svg>
+      <span className={s.sun} style={at(sun)}><Sun /></span>
+      <span className={s.moon} style={at(moon)}><Moon stars={false} /></span>
     </>
   );
 }
@@ -83,7 +149,7 @@ export function DaylightGame({ seed, onFinish }: GameViewProps) {
     let raf = 0;
     let last = 0;
     const step = (now: number) => {
-      if (now - last > 50) {
+      if (now - last > 160) {
         last = now;
         setRealMs(Math.max(0, now - momentStart.current));
       }
@@ -152,20 +218,22 @@ export function DaylightGame({ seed, onFinish }: GameViewProps) {
   const right = answers.filter((a) => a.correct).length;
   const clock = formatUtc(utc);
   const pin = flash ? toMap([flash.card.city.lon, flash.card.city.lat]) : null;
+  const [globe, size] = useSize();
+  const u = W / (size.w || 340);
 
   return (
-    <div className={s.game} data-testid="daylight" data-frozen={frozen || undefined}>
+    <div className={m.game} data-testid="daylight" data-frozen={frozen || undefined}>
       <GameHud
         round={right}
         label="Right"
         prompt={
           frozen && flash ? (
-            <span className={s.bad}>
+            <Miss silent>
               {flash.card.city.name}: {flash.card.day ? "the sun is up" : "it's night"}
-            </span>
+            </Miss>
           ) : streak >= 2 ? (
             <span className={s.combo} key={streak}>
-              {streak} in a row · × {comboMultiplier(streak).toFixed(1)}
+              {streak} in a row · <b>×{comboMultiplier(streak).toFixed(1)}</b>
             </span>
           ) : (
             "Is the sun up there?"
@@ -175,48 +243,36 @@ export function DaylightGame({ seed, onFinish }: GameViewProps) {
         timer={{ key: "run", ms: GAME_MS }}
       />
 
-      <div className={s.stage} data-frozen={frozen || undefined}>
-        <svg viewBox={VIEW.join(" ")} className={s.map} role="img" aria-label="World map with the night side shaded">
-          <defs>
-            <radialGradient id="daylight-glow">
-              <stop offset="0" stopColor="#f6cf6b" stopOpacity="0.22" />
-              <stop offset="1" stopColor="#f6cf6b" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <path d={SPHERE} className={s.edge} />
-          <Land />
-          <NightLayer utc={utc} />
-          {pin && flash && (
-            <g key={flash.n} transform={`translate(${pin[0].toFixed(1)} ${pin[1].toFixed(1)})`} className={s.pin} data-ok={flash.ok || undefined} data-hold={frozen || undefined}>
-              <circle r={14} className={s.pinRing} />
-              <circle r={4} className={s.pinDot} />
-            </g>
-          )}
-        </svg>
-        <span className={s.clock} key={`c${momentIdx}`} data-testid="daylight-clock">
-          <span className={s.date}>{clock.date}</span>
-          <b className={s.time}>{clock.time}</b>
-          <span className={s.utc}>UTC</span>
-        </span>
-        {frozen && flash && pin && (
-          <span className={s.pinLabel} style={{ left: `${Math.min(86, Math.max(14, pctX(pin[0])))}%`, top: `${pctY(pin[1])}%` }} data-below={pctY(pin[1]) < 25 || undefined}>
-            {flash.card.city.name}
+      <div className={`${k.wings} ${s.wings}`}>
+        <div className={`${k.stage} ${s.sky}`} data-frozen={frozen || undefined}>
+          <div className={s.stars} />
+          <Scene kind="city" className={s.town} />
+          <span className={s.clock} key={`c${momentIdx}`} data-testid="daylight-clock">
+            <span>{clock.date}</span>
+            <b>{clock.time}</b>
+            <span>UTC</span>
           </span>
-        )}
-        <Bursts bursts={bursts} />
-      </div>
+          <div className={s.globe} ref={globe} style={GLOBE}>
+            <DayWorld u={u} />
+            <Night utc={utc} u={u} />
+            {pin && flash && (
+              <svg viewBox={VIEW} className={s.layer} key={flash.n} data-out={flash.ok || undefined} aria-hidden>
+                <MapPin x={pin[0]} y={pin[1]} u={u} tone={flash.ok ? "good" : "bad"} ring label={flash.ok ? undefined : flash.card.city.name} box={[X0, Y0, W, H]} />
+              </svg>
+            )}
+            <Bursts bursts={bursts} />
+          </div>
+          <div className={s.card} key={`${momentIdx}-${cardPos}`} data-testid="daylight-card" data-answer={card.day ? "day" : "night"} data-city={card.city.name}>
+            <b className={s.name}>{card.city.name}</b>
+            <span className={s.country}>{card.city.country}</span>
+          </div>
+        </div>
 
-      <div className={s.card} key={`${momentIdx}-${cardPos}`} data-testid="daylight-card" data-answer={card.day ? "day" : "night"} data-city={card.city.name}>
-        <b className={s.name}>{card.city.name}</b>
-        <span className={s.country}>{card.city.country}</span>
-      </div>
-
-      <div className={s.options}>
         {[true, false].map((day) => (
           <button
             key={String(day)}
             type="button"
-            className={s.opt}
+            className={`${k.option} ${s.opt}`}
             data-kind={day ? "day" : "night"}
             data-testid={day ? "daylight-day" : "daylight-night"}
             data-state={frozen && flash ? (day === flash.card.day ? "answer" : "picked") : "idle"}
@@ -226,8 +282,8 @@ export function DaylightGame({ seed, onFinish }: GameViewProps) {
             }}
             onClick={(e) => e.detail === 0 && call(day)}
           >
-            <span className={s.key}>{day ? "←" : "→"}</span>
-            <Icon day={day} />
+            <span className={k.keycap}>{day ? "←" : "→"}</span>
+            {day ? <Sun className={s.icon} /> : <Moon className={s.icon} />}
             {day ? "Day" : "Night"}
           </button>
         ))}
@@ -236,17 +292,4 @@ export function DaylightGame({ seed, onFinish }: GameViewProps) {
   );
 }
 
-function Icon({ day }: { day: boolean }) {
-  return day ? (
-    <svg viewBox="0 0 24 24" className={s.icon} aria-hidden>
-      <circle cx="12" cy="12" r="4.5" fill="currentColor" />
-      {Array.from({ length: 8 }, (_, i) => (
-        <line key={i} x1="12" y1="2.5" x2="12" y2="5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" transform={`rotate(${i * 45} 12 12)`} />
-      ))}
-    </svg>
-  ) : (
-    <svg viewBox="0 0 24 24" className={s.icon} aria-hidden>
-      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor" />
-    </svg>
-  );
-}
+const GLOBE: CSSProperties = { ...mapPaint("blue", "green"), aspectRatio: `${W} / ${H}` };
