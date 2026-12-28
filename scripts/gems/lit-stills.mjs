@@ -2,7 +2,8 @@
  * Bright versions of the seven league stones, for coloured backgrounds: node scripts/gems/lit-stills.mjs
  * The rendered stills (render-stills.cjs) are made for a near-black page and look almost black on a lit one. Here
  * each stone's own light and shade is kept, but painted from a deep tone of its colour up to white.
- * Writes public/gems/<id>-lit.webp (512) and <id>-lit-96.webp.
+ * Writes <id>-lit.webp (512), -lit-256 and -lit-96 for the whole stone, and <id>-lit-<0|1|2>-256 and -96 for one with
+ * that many of its three pieces: the pieces won are solid, the rest is the same stone as thin, see-through glass.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -18,6 +19,19 @@ const TONES = {
   sapphire: ["#1230b4", "#3f7bff", "#b4d4ff"],
   ruby: ["#9c0632", "#ff3560", "#ffb3c0"],
   diamond: ["#5aa2d8", "#b4e6ff", "#f2fcff"],
+};
+/** How solid the missing pieces are. */
+const GLASS = 0.68;
+/** And how much white is mixed in, so a violet stone still shows on a violet page. */
+const FROST = 0.22;
+/** The pieces won so far, cut along the same lines as in the renders (640 x 640). */
+const PIECES = {
+  1: { won: "M0,0 H258 V132 L318,165 V472 L0,640Z", cut: "M258,128 L318,165 V472" },
+  2: { won: "M0,0 H400 V132 L432,185 L420,215 L468,310 L445,365 L320,472 L0,640Z", cut: "M398,128 L432,185 L420,215 L468,310 L445,365 L320,472" },
+};
+const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640">${body}</svg>`;
+const write = async (png, name, sizes) => {
+  for (const px of sizes) await sharp(png).resize(px, px).webp({ quality: px > 96 ? 84 : 86 }).toFile(path.join(dir, `${name}${px === 512 ? "" : `-${px}`}.webp`));
 };
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
@@ -43,7 +57,22 @@ for (const [id, tones] of Object.entries(TONES)) {
     for (let c = 0; c < 3; c++) data[i * 4 + c] = Math.round(stops[k][c] + (stops[k + 1][c] - stops[k][c]) * f);
   }
   const img = sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } });
-  await img.clone().resize(512, 512).webp({ quality: 84 }).toFile(path.join(dir, `${id}-lit.webp`));
-  await img.clone().resize(96, 96).webp({ quality: 86 }).toFile(path.join(dir, `${id}-lit-96.webp`));
+  const png = await img.png().toBuffer();
+  await write(png, `${id}-lit`, [512, 256, 96]);
+  for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) data[i + c] += Math.round((255 - data[i + c]) * FROST);
+  const pale = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
+    .composite([{ input: Buffer.from([255, 255, 255, Math.round(255 * GLASS)]), raw: { width: 1, height: 1, channels: 4 }, tile: true, blend: "dest-in" }])
+    .png()
+    .toBuffer();
+  await write(pale, `${id}-lit-0`, [256, 96]);
+  for (const [n, { won, cut }] of Object.entries(PIECES)) {
+    const only = (d) => sharp(png).composite([{ input: Buffer.from(svg(`<path d="${d}" fill="#fff"/>`)), blend: "dest-in" }]).png().toBuffer();
+    // The bright edge where the next piece will go, kept inside the stone.
+    const edge = await sharp(Buffer.from(svg(`<path d="${cut}" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>`)))
+      .composite([{ input: png, blend: "dest-in" }])
+      .png()
+      .toBuffer();
+    await write(await sharp(pale).composite([{ input: await only(won) }, { input: edge }]).png().toBuffer(), `${id}-lit-${n}`, [256, 96]);
+  }
 }
 console.log(fs.readdirSync(dir).filter((f) => f.includes("lit")).map((f) => `${f} ${fs.statSync(path.join(dir, f)).size}`).join("\n"));
