@@ -1,10 +1,14 @@
 "use client";
 
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { GameHud } from "@/games/kit/GameHud";
-import { Glyph, GLYPH_HEX } from "@/games/kit/memory-glyphs";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { Spark } from "@/games/kit/Juice";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
+import { BigTitle, Toy } from "@/games/pairs/toys";
+import toys from "@/games/pairs/toys.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { ANSWER_MS, type Choice, createScenes, PERFECT_SCENE, type Question, QUESTIONS_PER_SCENE, type Reply, scoreReply } from "./logic";
@@ -17,20 +21,18 @@ const RIGHT_MS = 750;
 const WRONG_MS = 1600;
 const REVEAL_MS = 1900;
 const OVER_MS = 1300;
-const NEUTRAL = "#c9c9d1";
 
-function ChoiceFace({ c }: { c: Choice }) {
+/** An answer's picture. What the question already told you is filled in: "What colour was the star?" shows four stars. */
+function ChoiceFace({ c, q }: { c: Choice; q: Question }) {
   if (c.count >= 0) return <span className={s.count}>{c.count}</span>;
-  if (c.shape && c.colour) return <Glyph shape={c.shape} colour={GLYPH_HEX[c.colour]} className={s.optGlyph} />;
-  if (c.shape) return <Glyph shape={c.shape} colour={NEUTRAL} className={s.optGlyph} />;
-  if (c.colour)
-    return (
-      <>
-        <span className={s.swatch} style={{ background: GLYPH_HEX[c.colour] }} />
-        <span className={s.optLabel}>{c.colour}</span>
-      </>
-    );
-  return null;
+  return (
+    <>
+      <span className={`${toys.cream} ${s.chip}`}>
+        <Toy shape={c.shape ?? q.shape ?? "circle"} colour={c.colour ?? q.colour ?? "plain"} className={s.chipToy} />
+      </span>
+      {!c.shape && c.colour && <span className={s.optLabel}>{c.colour}</span>}
+    </>
+  );
 }
 
 function choiceLabel(c: Choice) {
@@ -150,8 +152,8 @@ export function SnapshotGame({ seed, onFinish }: GameViewProps) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (phaseRef.current !== "ask" || q.kind === "where") return;
-      const k = Number(e.key);
-      if (k >= 1 && k <= q.options.length) replyRef.current(k - 1);
+      const n = Number(e.key);
+      if (n >= 1 && n <= q.options.length) replyRef.current(n - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -178,6 +180,8 @@ export function SnapshotGame({ seed, onFinish }: GameViewProps) {
   else if (phase === "reveal") prompt = `${sceneRight} of ${scene.questions.length} right`;
   else if (phase === "over") prompt = "That's a wrap";
 
+  const perfect = sceneRight === scene.questions.length;
+
   return (
     <div className={s.game} data-testid="snapshot" data-phase={phase} data-kind={q.kind} data-answer={q.answer} data-scene={si} data-q={qi}>
       <GameHud
@@ -188,114 +192,138 @@ export function SnapshotGame({ seed, onFinish }: GameViewProps) {
         score={score}
         timer={phase === "show" ? { key: `s${si}`, ms: scene.showMs, tone: "accent" } : phase === "ask" ? { key: `q${si}-${qi}`, ms: ANSWER_MS } : null}
       />
+      <div className={k.duo}>
+        <div className={k.fit}>
+          <div className={`${k.stage} ${s.frame}`} data-phase={phase} data-won={(phase === "reveal" && perfect) || undefined} style={{ "--cols": scene.cols, "--rows": scene.rows, "--ratio": scene.cols / scene.rows } as CSSProperties}>
+            <div className={s.grid} key={`g${si}`} role="group" aria-label="Scene">
+              {scene.cells.map((c, i) => {
+                const where = asking && q.kind === "where";
+                const state =
+                  phase === "feedback" && q.kind === "where"
+                    ? i === q.answer
+                      ? "answer"
+                      : i === picked
+                        ? "wrong"
+                        : undefined
+                    : asking && q.kind === "what" && i === q.cell
+                      ? "focus"
+                      : phase === "reveal" && subjects.has(i)
+                        ? "subject"
+                        : undefined;
+                const showHere = showItems || (phase === "feedback" && q.kind === "where" && i === q.answer);
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    className={s.cell}
+                    data-state={state}
+                    data-open={showHere || undefined}
+                    data-live={(phase === "ask" && where) || undefined}
+                    data-testid="snapshot-cell"
+                    data-cell={i}
+                    disabled={!(phase === "ask" && where)}
+                    style={{ "--d": `${(Math.floor(i / scene.cols) + (i % scene.cols)) * 40}ms` } as CSSProperties}
+                    onClick={() => reply(i)}
+                    aria-label={`Spot ${i + 1}`}
+                  >
+                    <span className={s.lid} />
+                    <span className={`${toys.cream} ${s.print}`} data-dim={(phase === "reveal" && c !== null && !subjects.has(i)) || undefined}>
+                      {c && showHere && <Toy shape={c.shape} colour={c.colour} className={s.toy} />}
+                    </span>
+                    {state === "focus" && <span className={s.focusMark}>?</span>}
+                    {state === "answer" && last?.right && <Spark tone="great" sparks={12} spread={70} />}
+                  </button>
+                );
+              })}
+            </div>
+            {/* What you see in a camera: four corners round the picture. */}
+            <svg className={s.finder} aria-hidden>
+              {["tl", "tr", "bl", "br"].map((c) => (
+                <path key={c} data-c={c} d="M3 26 V13 Q3 3 13 3 H26" />
+              ))}
+            </svg>
+            {phase === "shutter" && (
+              <svg viewBox="-50 -50 100 100" preserveAspectRatio="xMidYMid slice" className={s.shutter} style={{ animationDuration: `${SHUTTER_MS}ms` }} aria-hidden>
+                <defs>
+                  <linearGradient id="snap-blade" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#ff8ba2" />
+                    <stop offset="0.5" stopColor="#e2315f" />
+                    <stop offset="1" stopColor="#9a1238" />
+                  </linearGradient>
+                </defs>
+                {/* Six blades that slide in to the middle and out again. */}
+                {Array.from({ length: 6 }, (_, i) => (
+                  <g key={i} transform={`rotate(${i * 60})`}>
+                    <path d="M0 0 L-90 -52 L-90 80 L46 80 Z" fill="url(#snap-blade)" stroke="#ffc2cd" strokeWidth="0.7" className={s.blade} style={{ animationDuration: `${SHUTTER_MS}ms` }} />
+                  </g>
+                ))}
+              </svg>
+            )}
+            {phase === "intro" && (
+              <BigTitle key={`i${si}`} ms={INTRO_MS} sub={`${(scene.showMs / 1000).toFixed(1)} seconds to look`}>
+                {scene.cells.filter(Boolean).length} things
+              </BigTitle>
+            )}
+          </div>
+        </div>
 
-      <div className={s.frame} data-phase={phase}>
-        <span className={s.corner} data-c="tl" />
-        <span className={s.corner} data-c="tr" />
-        <span className={s.corner} data-c="bl" />
-        <span className={s.corner} data-c="br" />
-        <div className={s.grid} key={`g${si}`} style={{ "--cols": scene.cols, "--rows": scene.rows } as CSSProperties} role="group" aria-label="Scene">
-          {scene.cells.map((c, i) => {
-            const where = asking && q.kind === "where";
-            const state =
-              phase === "feedback" && q.kind === "where"
-                ? i === q.answer
-                  ? "answer"
-                  : i === picked
-                    ? "wrong"
-                    : undefined
-                : asking && q.kind === "what" && i === q.cell
-                  ? "focus"
-                  : phase === "reveal" && subjects.has(i)
-                    ? "subject"
-                    : undefined;
-            const showHere = showItems || (phase === "feedback" && q.kind === "where" && i === q.answer);
-            return (
-              <button
-                key={i}
-                type="button"
-                className={s.cell}
-                data-state={state}
-                data-testid="snapshot-cell"
-                data-cell={i}
-                disabled={!(phase === "ask" && where)}
-                style={{ "--d": `${(Math.floor(i / scene.cols) + (i % scene.cols)) * 40}ms` } as CSSProperties}
-                onClick={() => reply(i)}
-                aria-label={`Spot ${i + 1}`}
-              >
-                {c && showHere && (
-                  <span className={s.item} data-dim={phase === "reveal" && !subjects.has(i) ? true : undefined}>
-                    <Glyph shape={c.shape} colour={GLYPH_HEX[c.colour]} className={s.glyph} />
+        <div className={`${s.side} ${beside.roomy}`}>
+          <div className={s.question} aria-live="polite">
+            {asking ? (
+              <span className={s.qText} key={`q${si}-${qi}`}>
+                {q.kind !== "what" && (
+                  <span className={`${toys.cream} ${s.qChip}`}>
+                    <Toy shape={q.shape ?? "circle"} colour={q.colour ?? "plain"} className={s.chipToy} />
                   </span>
                 )}
-                {state === "focus" && <span className={s.focusMark}>?</span>}
-              </button>
-            );
-          })}
-        </div>
-        {phase === "shutter" && <span className={s.flash} aria-hidden />}
-        {phase === "intro" && (
-          <div className={s.overlay} key={`i${si}`}>
-            <span className={s.eyebrow}>
-              Scene {si + 1} of {scenes.length}
-            </span>
-            <span className={s.big}>{scene.cells.filter(Boolean).length} things</span>
-            <span className={s.sub}>{(scene.showMs / 1000).toFixed(1)} seconds to look</span>
+                {q.text}
+              </span>
+            ) : phase === "reveal" ? (
+              <span className={s.qText} data-tone={perfect ? "good" : undefined}>
+                {perfect ? `Perfect scene +${PERFECT_SCENE}` : "Here's how it looked"}
+              </span>
+            ) : (
+              <p className={`${k.hint} ${beside.hint}`}>{phase === "show" ? "Shapes, colours, places" : phase === "over" ? `${replies.filter((r) => r.right).length} of ${replies.length} right` : " "}</p>
+            )}
           </div>
-        )}
-      </div>
 
-      <div className={s.question} aria-live="polite">
-        {asking ? (
-          <span className={s.qText} key={`q${si}-${qi}`}>
-            {(q.kind === "colour" || q.kind === "countShape") && q.shape && <Glyph shape={q.shape} colour={NEUTRAL} className={s.qGlyph} />}
-            {(q.kind === "shape" || q.kind === "countColour") && q.colour && <span className={s.qSwatch} style={{ background: GLYPH_HEX[q.colour] }} />}
-            {q.kind === "where" && q.shape && q.colour && <Glyph shape={q.shape} colour={GLYPH_HEX[q.colour]} className={s.qGlyph} />}
-            {q.text}
-          </span>
-        ) : phase === "reveal" ? (
-          <span className={s.qText} data-tone={sceneRight === scene.questions.length ? "good" : undefined}>
-            {sceneRight === scene.questions.length ? `Perfect scene +${PERFECT_SCENE}` : "Here's how it looked"}
-          </span>
-        ) : (
-          <span className={s.hint}>{phase === "show" ? "Shapes, colours, places" : phase === "over" ? `${replies.filter((r) => r.right).length} of ${replies.length} right` : " "}</span>
-        )}
-      </div>
+          <div className={s.options} data-hidden={!asking || q.kind === "where" || undefined}>
+            {(asking && q.kind !== "where" ? q.options : [0, 1, 2, 3].map(() => null)).map((c, n) => {
+              const state = phase === "feedback" && c ? (n === q.answer ? "answer" : n === picked ? "picked" : "dim") : undefined;
+              return (
+                <button
+                  key={`${si}-${qi}-${n}`}
+                  type="button"
+                  className={`${k.tile} ${s.opt}`}
+                  data-state={state}
+                  data-tone={state === "answer" ? "good" : state === "picked" ? "bad" : undefined}
+                  data-on={state === "answer" || undefined}
+                  data-dim={state === "dim" || undefined}
+                  data-testid="snapshot-option"
+                  data-index={n}
+                  disabled={phase !== "ask" || !c}
+                  onClick={() => reply(n)}
+                  aria-label={c ? choiceLabel(c) : undefined}
+                  tabIndex={c ? 0 : -1}
+                  style={{ "--d": `${n * 45}ms` } as CSSProperties}
+                >
+                  {c && <ChoiceFace c={c} q={q} />}
+                  {c && <span className={`${k.keycap} ${s.key}`}>{n + 1}</span>}
+                </button>
+              );
+            })}
+          </div>
 
-      <div className={s.options} data-hidden={!asking || q.kind === "where" || undefined}>
-        {(asking && q.kind !== "where" ? q.options : [0, 1, 2, 3].map(() => null)).map((c, k) => {
-          const state = phase === "feedback" && c ? (k === q.answer ? "answer" : k === picked ? "wrong" : "dim") : undefined;
-          return (
-            <button
-              key={`${si}-${qi}-${k}`}
-              type="button"
-              className={s.opt}
-              data-state={state}
-              data-testid="snapshot-option"
-              data-index={k}
-              disabled={phase !== "ask" || !c}
-              onClick={() => reply(k)}
-              aria-label={c ? choiceLabel(c) : undefined}
-              tabIndex={c ? 0 : -1}
-            >
-              {c && <ChoiceFace c={c} />}
-              {c && <span className={s.key}>{k + 1}</span>}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className={s.footer}>
-        {phase === "feedback" && last?.right ? (
-          <PointsLine points={last.points} parts={["100", `${last.speed} speed`]} multiplier={last.multiplier} />
-        ) : phase === "feedback" && last ? (
-          <span className={s.bad}>
-            <MissSound />
-            {picked === null ? "Out of time" : "Not quite"}
-          </span>
-        ) : asking && q.kind === "where" ? (
-          <span className={s.hint}>Tap the spot</span>
-        ) : null}
+          <div className={k.foot}>
+            {phase === "feedback" && last?.right ? (
+              <PointsLine points={last.points} parts={["100", `${last.speed} speed`]} multiplier={last.multiplier} />
+            ) : phase === "feedback" && last ? (
+              <Miss>{picked === null ? "Out of time" : "Not quite"}</Miss>
+            ) : asking && q.kind === "where" ? (
+              <p className={`${k.hint} ${beside.hint}`}>Tap the spot</p>
+            ) : null}
+          </div>
+        </div>
       </div>
     </div>
   );

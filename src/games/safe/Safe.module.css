@@ -1,62 +1,81 @@
-.game { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
-.bad { color: var(--danger); font-weight: 600; }
-.good { color: var(--success); font-weight: 700; }
-.stage { --tint: var(--cat-memory); display: grid; place-items: center; min-height: clamp(320px, 50dvh, 420px); padding: var(--space-4); }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.good { color: #ffd84a; font-weight: 800; }
 
-.card { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; animation: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.eyebrow { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--cat-memory); letter-spacing: 0.08em; text-transform: uppercase; }
-.big { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 1.2rem + 2.6vw, 2.6rem); line-height: 1.05; }
-.sub { color: var(--text-2); }
-@keyframes pop { from { transform: scale(0.85); opacity: 0; } }
-
-.vault { --size: min(330px, 80vw); position: relative; width: var(--size); aspect-ratio: 1; perspective: 1400px; animation: fadeIn 280ms var(--ease-out) both; }
-@media (max-height: 760px) { .vault { --size: min(290px, 76vw); } }
-@keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } }
+/* ---------- the safe ---------- */
+/* A class written twice (.stage.stage) wins over the kit's on the same element, whichever file loads last. */
+.stage.stage { container-type: size; display: grid; place-items: center; overflow: visible; }
+.stage.stage:has([data-open]) { box-shadow: var(--board-shadow), 0 0 0 5px #ffb91f, 0 0 60px 4px #ffa21f; }
+.vault { position: relative; width: 90cqmin; height: 90cqmin; perspective: 960cqmin; /* far off, so the open door grows no taller than the wall */ transition: opacity 260ms; animation: arrive 460ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.stage[data-phase="intro"] .vault { opacity: 0.4; }
+@keyframes arrive { from { transform: scale(0.86); opacity: 0; } }
 .inside {
-  position: absolute; inset: 0; border-radius: 26px; display: flex; align-items: center; justify-content: center; gap: 10px;
-  background: radial-gradient(circle at 50% 55%, rgba(201, 139, 217, 0.35), transparent 60%), #0b0a0f;
-  box-shadow: inset 0 0 0 1px var(--line-2), inset 0 20px 40px rgba(0, 0, 0, 0.8);
+  position: absolute; inset: 0; border-radius: 8cqmin; overflow: hidden; overflow: clip;
+  background: radial-gradient(circle at 50% 58%, #ffb51f, #dc6f08 42%, var(--room-lo) 88%); box-shadow: inset 0 3px 10px 2px var(--room-lo), 0 2px 0 rgba(var(--room-tint), 0.55);
 }
+.treasure { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rays { transform-origin: 50% 59%; animation: turn 16s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+.loot { transform-origin: 50% 90%; transform: scale(0.8); transition: transform 600ms cubic-bezier(0.34, 1.6, 0.64, 1) 620ms; }
+.vault[data-open] .loot { transform: none; }
+/* Steel in the room's blue, on hinges to the left. */
 .door {
-  position: absolute; inset: 0; border-radius: 26px; display: grid; place-items: center; transform-origin: 0 50%;
-  background: linear-gradient(150deg, #34313f, #1e1c25 55%, #17161c);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 0 0 1px #0b0a0e, 0 30px 50px -24px rgba(0, 0, 0, 0.95);
+  position: absolute; inset: 0; border-radius: 8cqmin; display: grid; place-items: center; transform-origin: 0 50%;
+  background: radial-gradient(70% 60% at 50% 12%, rgba(var(--room-tint), 0.85), transparent 75%), linear-gradient(165deg, #5d9dff, #2b68e2 48%, #1d4cbe);
+  box-shadow: inset 0 3px 0 rgb(var(--room-tint)), inset 0 0 0 2px rgba(var(--room-tint), 0.5), inset 0 -6px 12px -4px rgba(20, 0, 60, 0.3), 0 1.6cqmin 0 var(--room-lo), 0 24px 30px -10px var(--room-lo);
   transition: transform 900ms cubic-bezier(0.6, 0, 0.2, 1) 250ms;
 }
-.vault[data-open] .door { transform: rotateY(-72deg); }
-.bolt { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #77728a, #2a2833); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
-.bolt[data-p="tl"] { top: 14px; left: 14px; }
-.bolt[data-p="tr"] { top: 14px; right: 14px; }
-.bolt[data-p="bl"] { bottom: 14px; left: 14px; }
-.bolt[data-p="br"] { bottom: 14px; right: 14px; }
+/* The line pressed into the steel, inside the edge. */
+.door::before { content: ""; position: absolute; inset: 3.4cqmin; border-radius: 5.4cqmin; box-shadow: inset 0 2px 0 rgba(16, 52, 148, 0.6), inset 0 0 0 1px rgba(16, 52, 148, 0.4), 0 1.5px 0 rgba(var(--room-tint), 0.55); }
+.vault[data-open] .door { transform: rotateY(-104deg); }
+.bolt { position: absolute; width: 4.4cqmin; height: 4.4cqmin; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #a9ccff, #4b86ee 50%, #1b4bbb); box-shadow: 0 2px 0 #133c9f; }
+.bolt[data-p="tl"] { top: 6.6cqmin; left: 6.6cqmin; }
+.bolt[data-p="tr"] { top: 6.6cqmin; right: 6.6cqmin; }
+.bolt[data-p="bl"] { bottom: 6.6cqmin; left: 6.6cqmin; }
+.bolt[data-p="br"] { bottom: 6.6cqmin; right: 6.6cqmin; }
 
-.dialWrap { width: 86%; aspect-ratio: 1; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* ---------- the dial ---------- */
+.dialWrap { position: relative; width: 82%; aspect-ratio: 1; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; }
 .dialWrap[data-active] { cursor: grab; }
 .dialWrap[data-active]:active { cursor: grabbing; }
-.dial { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.7)); }
+.dial { position: absolute; inset: -3% 0 0; width: 100%; height: 103%; display: block; overflow: visible; }
 .face { transition-property: transform; transition-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
-.num { font-family: var(--font-mono); font-size: 13px; font-weight: 600; fill: #d9d5e4; }
-.pointer { fill: #8f8aa0; transition: fill 160ms, filter 160ms; }
-.pointer[data-glow] { fill: var(--cat-memory); filter: drop-shadow(0 0 6px #c98bd9); }
-.dialWrap[data-active] .pointer { fill: #e6c2ef; }
-.mark { fill: var(--success); stroke: #0e0d12; stroke-width: 1.5; animation: markIn 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-box: fill-box; }
-.mark[data-tone="missed"] { fill: var(--danger); }
-@keyframes markIn { from { opacity: 0; } }
+.num { font-family: var(--font-display); font-size: 17px; font-weight: 800; fill: #fff; letter-spacing: -0.02em; }
+.pointer { transform-box: view-box; transform-origin: 0 -98px; }
+.ping { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+.pointer[data-stopped] { animation: here 420ms cubic-bezier(0.34, 1.7, 0.64, 1); }
+.pointer[data-stopped] .ping { animation: ping 620ms ease-out both; }
+@keyframes here { 35% { transform: scale(1.5); } }
+@keyframes ping { from { transform: scale(0.6); opacity: 0.95; } to { transform: scale(3); opacity: 0; } }
+.mark { transform-box: fill-box; transform-origin: 50% 50%; animation: markIn 380ms cubic-bezier(0.34, 1.8, 0.64, 1) both; }
+@keyframes markIn { from { transform: scale(0); } }
 
-.panel { min-height: 120px; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
-.pips { display: flex; gap: 7px; min-height: 10px; }
-.pips span { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-3); transition: background 200ms; }
-.pips span[data-state="now"] { background: var(--cat-memory); }
-.pips span[data-state="right"] { background: var(--success); }
-.pips span[data-state="near"] { background: var(--warning); }
-.pips span[data-state="wrong"] { background: var(--danger); }
-.dir { margin: 0; color: var(--text-2); font-weight: 600; animation: pop 220ms var(--ease-out) both; }
-.dir span { color: var(--cat-memory); font-size: 1.2em; }
-.controls { display: flex; align-items: center; gap: var(--space-2); }
-.step { justify-content: center; width: 56px; min-height: 52px; padding: 0; font-size: 1.5rem; }
-.readout { min-width: 64px; text-align: center; font-size: 1.9rem; font-weight: 700; color: var(--text-1); }
-.setBtn { justify-content: center; min-height: 52px; padding: 0 22px; margin-left: var(--space-2); --tint: var(--cat-memory); }
-.hint { margin: 0; text-align: center; color: var(--text-3); font-size: var(--text-sm); }
-.after { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
-@media (max-width: 400px) { .step { width: 50px; } .readout { min-width: 52px; font-size: 1.6rem; } .setBtn { padding: 0 16px; margin-left: 0; } }
-@media (prefers-reduced-motion: reduce) { .card, .vault, .dir, .mark { animation: none; } .door { transition: none; } }
+/* ---------- beside it ---------- */
+.side { text-align: center; align-items: center; }
+.lamps { display: flex; justify-content: center; gap: 12px; }
+.lamp { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--well); box-shadow: var(--well-shadow); color: #fff; font-family: var(--font-display); font-size: 18px; font-weight: 850; line-height: 1; transition: transform 260ms cubic-bezier(0.34, 1.8, 0.64, 1); }
+.lamp[data-state] { --a: #ffc53a; --b: #ea7c08; --t: 255, 198, 90; transform: scale(1.08); background: radial-gradient(circle at 38% 26%, rgb(var(--t)), var(--a) 34%, var(--b)); box-shadow: 0 3px 0 color-mix(in srgb, var(--b) 60%, var(--room-lo)), 0 0 20px 1px var(--a); }
+.lamp[data-state="good"] { --a: var(--good-a); --b: var(--good-b); --t: var(--good-t); }
+.lamp[data-state="near"] { --a: var(--near-a); --b: var(--near-b); --t: var(--near-t); }
+.lamp[data-state="bad"] { --a: var(--bad-a); --b: var(--bad-b); --t: var(--bad-t); }
+.controls { min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 14px 18px; }
+.controls[data-done] { flex-direction: column; }
+.set { display: flex; align-items: center; gap: 8px; }
+.readout.readout { min-width: 1.45em; font-size: 50px; }
+.dir { margin: 0; display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 19px; font-weight: 750; text-shadow: var(--air-shadow); }
+.dir svg { width: 34px; height: 34px; animation: swing 640ms ease-out both; }
+@keyframes swing { from { transform: rotate(-200deg); opacity: 0; } }
+/* The other way round: the same arrow in a mirror. */
+.dir[data-dir="-1"] svg { animation-name: swingBack; transform: scaleX(-1); }
+@keyframes swingBack { from { transform: scaleX(-1) rotate(-200deg); opacity: 0; } }
+@media (min-width: 900px) {
+  .side.side:last-child { gap: 26px; }
+  .lamp { width: 44px; height: 44px; font-size: 22px; }
+  .controls { min-height: 150px; flex-direction: column; }
+  .set { gap: 16px; }
+  .readout.readout { font-size: 84px; }
+  .dir { font-size: 24px; }
+  .dir svg { width: 46px; height: 46px; }
+}
+@media (max-width: 640px) and (max-height: 700px) { .side.side:last-child { gap: 7px; } .lamp { width: 28px; height: 28px; font-size: 15px; } .controls { min-height: 50px; } .readout.readout { font-size: 40px; } }
+:global(html[data-still]) .rays { animation: none; }
+@media (prefers-reduced-motion: reduce) { .vault, .rays, .mark, .dir svg, .pointer[data-stopped], .pointer[data-stopped] .ping { animation: none; } .door, .loot { transition: none; } }

@@ -10,7 +10,7 @@ const PATHS: Record<(typeof SHAPES)[number], string> = {
 };
 /** Where the marking sits, so it lands inside each outline. */
 const CENTRE: Record<(typeof SHAPES)[number], number> = { circle: 50, square: 50, triangle: 62, star: 54, heart: 42, diamond: 50 };
-const INK = "#10121a";
+const INK = "#1c1470";
 
 export function IconArt({ icon, id }: { icon: Icon; id: string }) {
   const shape = SHAPES[icon.shape]!;
@@ -22,7 +22,7 @@ export function IconArt({ icon, id }: { icon: Icon; id: string }) {
     return <path d={d} fill="none" stroke={color} strokeWidth={11} strokeLinejoin="round" transform="translate(50 50) scale(0.86) translate(-50 -50)" />;
   return (
     <>
-      <path d={d} fill={color} stroke="rgba(0,0,0,0.35)" strokeWidth={2} strokeLinejoin="round" />
+      <path d={d} fill={color} stroke={INK} strokeOpacity={0.4} strokeWidth={2} strokeLinejoin="round" />
       {mark === "dot" && <circle cx={50} cy={cy} r={12} fill={INK} />}
       {mark === "stripe" && (
         <>

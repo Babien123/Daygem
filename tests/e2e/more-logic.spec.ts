@@ -149,7 +149,8 @@ test("Haul: step, undo, then follow the hints home", async ({ page, isMobile }) 
       await expect(page.getByTestId("haul-moves")).toHaveText("0");
       await expect(board).toHaveAttribute("data-player", before!);
     }
-    for (let i = 0; i < 80 && (await game.getAttribute("data-phase")) === "play"; i++) {
+    // One hint is one step. The last warehouse can be 89 steps long, one time in a hundred.
+    for (let i = 0; i < 160 && (await game.getAttribute("data-phase")) === "play"; i++) {
       await page.getByTestId("haul-hint").click();
       if (l === 0 && i === 2) await shot(page, "haul-play", isMobile);
     }

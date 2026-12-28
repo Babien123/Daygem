@@ -1,5 +1,5 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-.stage { max-width: 660px; animation: enter 420ms var(--ease-out) both; }
+.stage { max-width: max(660px, 74vh); animation: enter 420ms var(--ease-out) both; }
 @keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } }
 .stage[data-solved] { box-shadow: var(--board-shadow), 0 0 0 5px var(--good-a), 0 0 60px 2px var(--good-a); }
 .board {
@@ -54,6 +54,7 @@
   .keyLeft { font-size: 14px; }
   .side { gap: 18px !important; }
 }
+@media (min-width: 1300px) and (min-height: 860px) { .pad { gap: 18px; } .key { min-height: 104px; border-radius: 26px; } .keyDigit { font-size: 46px; } .keyLeft { font-size: 17px; } .side { gap: 24px !important; } }
 /* On a phone the digits come first, right under the board. What is left and the clock share a row. */
 @media (max-width: 899px) {
   .side { display: grid !important; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
