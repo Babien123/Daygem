@@ -11,6 +11,7 @@ import { CoilSim, type Dir, DV, G, STREAK_WINDOW } from "./logic";
 import { sfx } from "@/platform/sfx";
 import a from "@/games/kit/ArcadeField.module.css";
 import s from "./Coil.module.css";
+import { Jungle } from "./Jungle";
 
 /** One square, in the 100 units the board is wide. */
 const S = 100 / G;
@@ -282,9 +283,12 @@ export function CoilGame({ seed, onFinish }: GameViewProps) {
         onPointerUp={() => (swipe.current = null)}
         onPointerCancel={() => (swipe.current = null)}
       >
-        <div ref={fieldRef} className={`${k.stage} ${a.field} ${a.square} ${s.board}`}>
-          <canvas ref={canvasRef} className={a.canvas} data-testid="coil-field" aria-label="Coil board. Swipe or use the arrow keys to steer." />
-          <span className={s.heat} data-on={(streak >= 5 && !over) || undefined} aria-hidden />
+        <div ref={fieldRef} className={`${k.stage} ${a.field} ${a.world} ${s.wild}`}>
+          <Jungle />
+          <div className={`${a.inner} ${s.board}`}>
+            <canvas ref={canvasRef} className={a.canvas} data-testid="coil-field" aria-label="Coil board. Swipe or use the arrow keys to steer." />
+            <span className={s.heat} data-on={(streak >= 5 && !over) || undefined} aria-hidden />
+          </div>
           {banner && !over && (
             <div key={banner.k} className={a.banner}>
               <b>{banner.text}</b>

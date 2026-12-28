@@ -83,9 +83,12 @@ export function Scene({ kind, className }: { kind: SceneKind; className?: string
   return (
     <svg className={`${s.scene} ${className ?? ""}`} viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" aria-hidden>
       {LAYERS[kind].map((d, i) => (
-        <path key={i} className={s.layer} data-depth={i} data-water={kind === "waves" || undefined} d={d} />
+        <g key={i} className={s.row} data-depth={i} data-water={kind === "waves" || undefined}>
+          <path className={s.layer} data-depth={i} d={d} />
+          {/* The windows belong to their own row: the houses in front hide them, and they move along. */}
+          {kind === "city" && CITY[i]?.lit.map(([x, y]) => <rect key={`${x}-${y}`} className={s.window} x={x} y={y} width="3" height="4.5" rx="0.6" />)}
+        </g>
       ))}
-      {kind === "city" && CITY.map(({ lit }, i) => lit.map(([x, y]) => <rect key={`${i}-${x}-${y}`} className={s.window} x={x} y={y} width="3" height="4.5" rx="0.6" />))}
     </svg>
   );
 }

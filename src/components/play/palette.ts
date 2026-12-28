@@ -149,6 +149,8 @@ export function playPaint(gameId: string, category: CategoryId): CSSProperties {
     "--hero-hi": x.hi, "--hero": x.mid, "--hero-lo": x.lo, "--hero-tint": x.tint, "--hero-a": x.a, "--hero-b": x.b,
     "--bloom": WARM.includes(room) ? "#ffcb4a" : "#34e39a",
     "--heat-light": heatIn(room),
+    // Lives are red hearts, but in a red room they would drown: there they are pearl.
+    ...(["ruby", "ember", "orange", "pink"].includes(room) ? { "--heart": "#fff0f4", "--heart-t": "#ffffff", "--heart-lo": p.lo } : { "--heart": "#ff4a68", "--heart-t": "#ff9eb4", "--heart-lo": "#8c0f2c" }),
   };
   // A duel: you against the computer.
   for (const [who, h] of [["you", "amber"], ["foe", WARM.includes(room) ? "ice" : "pink"]] as const) {

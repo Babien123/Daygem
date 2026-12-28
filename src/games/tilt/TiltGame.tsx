@@ -11,6 +11,7 @@ import type { GameViewProps } from "@/platform/types";
 import { CELL, DURATION, H, HR, MR, pilot, SINK_T, TiltSim, W, WT } from "./logic";
 import { sfx } from "@/platform/sfx";
 import a from "@/games/kit/ArcadeField.module.css";
+import { Table } from "./Table";
 import s from "./Tilt.module.css";
 
 const TAU = Math.PI * 2;
@@ -41,6 +42,7 @@ export function TiltGame({ seed, onFinish }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const trayRef = useRef<HTMLDivElement>(null);
   const baseRef = useRef<HTMLSpanElement>(null);
+  const looseRef = useRef<SVGGElement>(null);
   const clockRef = useRef<HTMLSpanElement>(null);
   const ouchRef = useRef<HTMLSpanElement>(null);
   const knobRef = useRef<HTMLSpanElement>(null);
@@ -130,6 +132,8 @@ export function TiltGame({ seed, onFinish }: GameViewProps) {
       const flip = still ? 0 : sim.pause > 0 && sim.pause < 0.3 ? (1 - sim.pause / 0.3) * 90 : -90 * (1 - entered) ** 2;
       if (trayRef.current) trayRef.current.style.transform = `perspective(900px) rotateX(${(-sim.ty * 11).toFixed(2)}deg) rotateY(${(sim.tx * 11 + flip).toFixed(2)}deg)`;
       if (baseRef.current) baseRef.current.style.transform = `translate(${(-sim.tx * 6).toFixed(1)}px, ${(10 - sim.ty * 6).toFixed(1)}px)`;
+      // On a computer the marbles on the table roll a little with it.
+      if (looseRef.current) looseRef.current.style.transform = `translate(${(sim.tx * 1.7).toFixed(2)}px, ${(sim.ty * 1.7).toFixed(2)}px)`;
       if (clockRef.current) clockRef.current.style.transform = `scaleX(${(sim.started ? sim.left / DURATION : 1).toFixed(4)})`;
 
       const scale = canvas.width / (W * (1 + OVER * 2));
@@ -405,6 +409,11 @@ export function TiltGame({ seed, onFinish }: GameViewProps) {
         onPointerUp={endStick}
         onPointerCancel={endStick}
       >
+        <div className={`${k.stage} ${a.field} ${a.world} ${s.table}`}>
+          <div className={a.inner}>
+            <Table marbles={looseRef} className={s.loose} />
+          </div>
+        </div>
         <div ref={trayRef} className={`${a.field} ${s.tray}`} style={{ "--face-hi": face.a, "--face": face.b, "--face-lo": face.lo, "--face-tint": face.tint } as React.CSSProperties}>
           <span ref={baseRef} className={s.base} />
           <span className={s.face} />

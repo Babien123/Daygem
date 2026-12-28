@@ -1,9 +1,12 @@
 /* Steer anywhere under the counters. */
 .room { min-height: 300px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: ew-resize; }
-/* A tall hall of glass: light falling in from above, and a lit tube round three sides for the ball to ring against. */
+/* A tall hall of glass with light falling in from above. On a computer the hall goes on to both sides. */
 .hall { background: var(--room); }
 .hall::before { display: none; }
-.hall::after { box-shadow: inset 0 3px 0 #8fd2ff, inset 3px 0 0 #6fb6ff, inset -3px 0 0 #6fb6ff, inset 0 0 22px 2px rgba(110, 190, 255, 0.75); }
+/* A lit tube round three sides of the field, for the ball to ring against. */
+.tube { border-radius: 26px; }
+.tube::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 3px 0 #8fd2ff, inset 3px 0 0 #6fb6ff, inset -3px 0 0 #6fb6ff, inset 0 0 22px 2px rgba(110, 190, 255, 0.75); }
+.pipes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .sky {
   position: absolute; inset: 0; border-radius: inherit; animation: sky 1100ms ease-out both;
   background:

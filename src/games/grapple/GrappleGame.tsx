@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HUES, type Hue } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, gem, glow, orb, Particles, Shake, spikes, stamp } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, gem, glow, orb, Particles, Shake, spikes, stamp, wideView } from "@/games/kit/arcade";
 import { hurtFlash, roundRect, runLoop } from "@/games/kit/arcade-loop";
 import k from "@/games/kit/Stage.module.css";
 import { Tail } from "@/games/kit/tail";
@@ -24,11 +24,12 @@ function wallShape(i: number) {
   const n = Math.sin(i * 12.9898) * 43758.5453;
   return n - Math.floor(n);
 }
-/** Two walls of rock, the far one slower and deeper, both lit along the edge. */
-const ROCK = [
-  { pace: 0.4, step: 19, out: 9, more: 9, fill: "#1f52d4", rim: "rgba(150,194,255,0.35)" },
-  { pace: 0.75, step: 15, out: 3, more: 7, fill: "#3b78f4", rim: "rgba(214,232,255,0.8)" },
-];
+/** The rock further in: slower and deeper, lit along the edge. */
+const FAR = { pace: 0.4, step: 19, out: 9, more: 9 };
+/** The cliffs you climb between. They come round again every ten ledges. */
+const CLIFF = { pace: 0.75, step: 15, out: 3, more: 7, ledges: 10 };
+const LAP = CLIFF.step * CLIFF.ledges;
+const STONE = ["#2f69e6", "#3b78f4", "#4784fb", "#3470ec", "#5590ff"];
 
 /** A cut crystal, taller than wide, lit from the left. */
 const crystal = (hue: Hue) => (g: CanvasRenderingContext2D) => {
@@ -54,9 +55,60 @@ const crystal = (hue: Hue) => (g: CanvasRenderingContext2D) => {
   g.stroke();
 };
 
+/** One cliff, painted once: facets of rock from its edge at x = 0 out to x = -out, with crystals growing in it. The other cliff is turned round. */
+function paintCliff(side: number, out: number, scale: number): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = Math.ceil((out + 12) * scale);
+  c.height = Math.round(LAP * scale);
+  const g = c.getContext("2d")!;
+  g.setTransform(side ? -scale : scale, 0, 0, scale, side ? 12 * scale : out * scale, 0);
+  const luck = (i: number, col: number, salt: number) => wallShape((((i % CLIFF.ledges) + CLIFF.ledges) % CLIFF.ledges) * 13.7 + col * 5.3 + salt + side * 31);
+  const edge = (i: number) => (i % 2 ? CLIFF.out * 0.25 : CLIFF.out + luck(i, 0, 101) * CLIFF.more);
+  const at = (i: number, col: number): [number, number] => (col ? [-(col * 17 - 9) + (luck(i, col, 1) - 0.5) * 9, (i + (luck(i, col, 2) - 0.5) * 0.6) * CLIFF.step] : [edge(i), i * CLIFF.step]);
+  const cols = Math.ceil((out + 12) / 17) + 1;
+  g.lineJoin = "round";
+  g.lineWidth = 0.35;
+  for (let i = -2; i < CLIFF.ledges + 2; i++)
+    for (let col = 0; col < cols; col++) {
+      const [p, q, r, s1] = [at(i, col), at(i, col + 1), at(i + 1, col), at(i + 1, col + 1)];
+      for (const [n, tri] of [[p, q, r], [q, r, s1]].entries()) {
+        g.fillStyle = g.strokeStyle = STONE[Math.floor(luck(i, col, 7 + n * 3) * STONE.length)]!;
+        g.beginPath();
+        for (const [x, y] of tri) g.lineTo(x, y);
+        g.closePath();
+        g.fill();
+        g.stroke();
+      }
+    }
+  g.strokeStyle = "#d6e8ff";
+  g.lineWidth = 0.7;
+  g.beginPath();
+  for (let i = -2; i < CLIFF.ledges + 2; i++) g.lineTo(edge(i), i * CLIFF.step);
+  g.stroke();
+  // Crystals in the rock, in threes. Never at the edge: those would look like something to grab.
+  for (let i = 0; i < CLIFF.ledges; i++)
+    for (let col = 1; col < cols; col++) {
+      if (luck(i, col, 19) < 0.86) continue;
+      const [x, y] = at(i, col);
+      const hue = [HUES.pink, HUES.teal, HUES.violet, HUES.orange][Math.floor(luck(i, col, 23) * 4)]!;
+      for (const wrap of [-LAP, 0, LAP]) {
+        glow(g, x, y + wrap, 10, hue.a, 0.55);
+        for (const [dx, tall, lean] of [[-2.6, 3.4, -0.5], [2.8, 3, 0.6], [0, 4.6, 0]] as const) {
+          g.save();
+          g.translate(x + dx, y + wrap - tall * 0.4);
+          g.rotate(lean);
+          g.scale(tall, tall);
+          crystal(hue)(g);
+          g.restore();
+        }
+      }
+    }
+  return c;
+}
+
 export function GrappleGame({ seed, onFinish }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const fieldRef = useRef<HTMLDivElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
   const simRef = useRef<GrappleSim | null>(null);
   const [score, setScore] = useState(0);
   const [height, setHeight] = useState(0);
@@ -81,6 +133,7 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
     let pulse = 0;
     let lastMark = 0;
     let shownFrozen = true;
+    let cliffs: { size: string; art: HTMLCanvasElement[] } = { size: "", art: [] };
     // The mist: solid at the bottom edge, gone at the top of its waves.
     const mist = ctx.createLinearGradient(0, H - 30, 0, H);
     mist.addColorStop(0, "#ff76b600");
@@ -111,7 +164,7 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
           if (e.kind === "spike") fx.burst(e.x, e.y, 28, [HUES.ruby.a, "#ffffff"], { speed: 74, shape: 1, gravity: 40, size: 1.3 });
           shake.add(0.8);
           sfx.wrong();
-          hurtFlash(fieldRef.current);
+          hurtFlash(worldRef.current);
           setLives(sim.lives);
           tail.clear();
         } else if (e.kind === "over") {
@@ -137,34 +190,35 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
       tail.push(sim.x, sim.y, now);
       pulse = Math.max(0, pulse - dt * 4);
 
-      const scale = canvas.width / W;
+      const { scale, side: beside } = wideView(canvas, W, H);
       const [ox, oy] = shake.offset(dt, 2);
       const cam = sim.camY;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(scale, 0, 0, scale, ox * scale, oy * scale);
+      ctx.setTransform(scale, 0, 0, scale, (beside + ox) * scale, oy * scale);
 
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
-      ROCK.forEach((r, layer) => {
-        const off = cam * r.pace;
-        const first = Math.floor(off / r.step) - 1;
-        for (const side of [0, 1]) {
-          const edge = side ? W : 0;
-          const into = side ? -1 : 1;
-          ctx.beginPath();
-          for (let i = first; i <= first + Math.ceil(H / r.step) + 3; i++) {
-            const depth = i % 2 ? r.out * 0.25 : r.out + wallShape(i * 7 + side * 31 + layer * 101) * r.more;
-            ctx.lineTo(edge + into * depth, i * r.step - off);
-          }
-          ctx.strokeStyle = r.rim;
-          ctx.lineWidth = 0.6;
-          ctx.stroke();
-          ctx.lineTo(edge - into * 4, H + 40);
-          ctx.lineTo(edge - into * 4, -40);
-          ctx.fillStyle = r.fill;
-          ctx.fill();
-        }
+      const off = cam * FAR.pace;
+      const first = Math.floor(off / FAR.step) - 1;
+      for (const side of [0, 1]) {
+        const edge = side ? W : 0;
+        const into = side ? -1 : 1;
+        ctx.beginPath();
+        for (let i = first; i <= first + Math.ceil(H / FAR.step) + 3; i++) ctx.lineTo(edge + into * (i % 2 ? FAR.out * 0.25 : FAR.out + wallShape(i * 7 + side * 31) * FAR.more), i * FAR.step - off);
+        ctx.strokeStyle = "rgba(150,194,255,0.35)";
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+        ctx.lineTo(edge - into * 4, H + 40);
+        ctx.lineTo(edge - into * 4, -40);
+        ctx.fillStyle = "#1f52d4";
+        ctx.fill();
+      }
+      const size = `${canvas.width}x${canvas.height}`;
+      if (cliffs.size !== size) cliffs = { size, art: [0, 1].map((side) => paintCliff(side, beside + 4, scale)) };
+      const from = -((((cam * CLIFF.pace) % LAP) + LAP) % LAP);
+      cliffs.art.forEach((art, side) => {
+        for (let y = from; y < H + 4; y += LAP) ctx.drawImage(art, side ? W - 12 : -beside - 4, y, beside + 16, LAP);
       });
       ctx.save();
       ctx.translate(0, -cam);
@@ -188,13 +242,13 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
       }
       if (sim.floor || cam + H > START_Y) {
         ctx.fillStyle = HUES.blue.mid;
-        roundRect(ctx, -4, START_Y, W + 8, 40, 3);
+        roundRect(ctx, -beside - 4, START_Y, W + beside * 2 + 8, 40, 3);
         ctx.fill();
         ctx.fillStyle = HUES.blue.b;
-        roundRect(ctx, -4, START_Y, W + 8, 7, 3);
+        roundRect(ctx, -beside - 4, START_Y, W + beside * 2 + 8, 7, 3);
         ctx.fill();
         ctx.fillStyle = "#b8d3ff";
-        roundRect(ctx, -4, START_Y, W + 8, 1.1, 0.5);
+        roundRect(ctx, -beside - 4, START_Y, W + beside * 2 + 8, 1.1, 0.5);
         ctx.fill();
       }
 
@@ -322,12 +376,12 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
         ctx.translate(0, 13 - push * 12 - layer * 4);
         ctx.globalAlpha = layer ? 0.55 : 0.85;
         ctx.beginPath();
-        ctx.moveTo(-6, H + 16);
-        for (let x = -6; x <= W + 4; x += 4) ctx.lineTo(x, H - 20 + Math.sin(x / (9 + layer * 5) + now / (900 - layer * 260)) * 2.6);
+        ctx.moveTo(-beside - 6, H + 16);
+        for (let x = -beside - 6; x <= W + beside + 4; x += 4) ctx.lineTo(x, H - 20 + Math.sin(x / (9 + layer * 5) + now / (900 - layer * 260)) * 2.6);
         ctx.strokeStyle = "rgba(255,214,234,0.8)";
         ctx.lineWidth = 0.6;
         ctx.stroke();
-        ctx.lineTo(W + 4, H + 16);
+        ctx.lineTo(W + beside + 4, H + 16);
         ctx.fill();
         ctx.restore();
       }
@@ -401,10 +455,12 @@ export function GrappleGame({ seed, onFinish }: GameViewProps) {
         onPointerUp={release}
         onPointerCancel={release}
       >
-        <div ref={fieldRef} className={`${k.stage} ${a.field} ${s.shaft}`}>
+        <div ref={worldRef} className={`${k.stage} ${a.field} ${a.world} ${s.shaft}`}>
           {/* The light changes as you climb. */}
           <span className={s.high} style={{ opacity: Math.min(1, height / 1800) }} aria-hidden />
-          <canvas ref={canvasRef} className={a.canvas} data-testid="grapple-field" aria-label="Grapple. Hold to tether to the nearest crystal above you, let go to fly." />
+          <div className={a.inner}>
+            <canvas ref={canvasRef} className={`${a.canvas} ${a.wide}`} data-testid="grapple-field" aria-label="Grapple. Hold to tether to the nearest crystal above you, let go to fly." />
+          </div>
           {banner && !over && (
             <div key={banner.k} className={a.banner}>
               <b>{banner.text}</b>

@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { HUES, type Hue } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, gem, glow, Particles, Shake } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, gem, glow, Particles, Shake, wideView } from "@/games/kit/arcade";
 import { hurtFlash, runLoop } from "@/games/kit/arcade-loop";
-import { Scene } from "@/games/kit/Scene";
+import { Horizon } from "@/games/kit/Horizon";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
-import { FlutterSim, H, MR, MX, PILLAR_W, speedAt, W } from "./logic";
+import { FlutterSim, H, MR, MX, PILLAR_W, type Pillar, speedAt, W } from "./logic";
 import { sfx } from "@/platform/sfx";
 import a from "@/games/kit/ArcadeField.module.css";
 import s from "./Flutter.module.css";
@@ -16,7 +16,10 @@ import s from "./Flutter.module.css";
 /** The crystals change colour for every ten you get past. */
 const TENS = [HUES.violet, HUES.blue, HUES.teal, HUES.pink, HUES.indigo, HUES.green];
 const FLOOR = H - 6;
-const STARS = Array.from({ length: 34 }, (_, i) => ({ x: (i * 37.1 + 5) % 100, y: (i * 23.3 + 4) % 92, r: 0.22 + ((i * 7) % 5) * 0.09 }));
+/** Over the field, and on both sides of it for a computer. */
+const STARS = Array.from({ length: 130 }, (_, i) => ({ x: Math.round((((i * 137.1 + 105) % 380) - 140) * 10) / 10, y: Math.round(((i * 23.3 + 4) % 92) * 10) / 10, r: 0.22 + ((i * 7) % 5) * 0.09 }));
+/** How far before the field the crystals begin to grow. */
+const GROW = 15;
 
 /** One wing of the butterfly, seen from above with the head up, in the cover's own numbers (about 90 out from the body). */
 const WING: [string, number[]][] = [
@@ -30,7 +33,7 @@ const WING_RIM = [4, -6, 22, -64, 70, -58, 84, -22, 56, 6, 62, 40, 24, 50, 4, 2]
 
 export function FlutterGame({ seed, onFinish }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const fieldRef = useRef<HTMLDivElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
   const simRef = useRef<FlutterSim | null>(null);
   const fxRef = useRef<Particles | null>(null);
   const flapAt = useRef(0);
@@ -57,6 +60,9 @@ export function FlutterGame({ seed, onFinish }: GameViewProps) {
     let flown = 0;
     const trail: { y: number; at: number }[] = [];
     let lit = 0;
+    /** The crystals on the screen and which one each is, counted from the start. A wide screen still shows the ones you have left behind. */
+    const row: { p: Pillar; n: number }[] = [];
+    let planted = 0;
     const stopFit = fitCanvas(canvas);
 
     const ribbon = ["#7fe0ff", "#ffffff"].map((color) => {
@@ -120,7 +126,7 @@ export function FlutterGame({ seed, onFinish }: GameViewProps) {
         } else if (e.kind === "crash") {
           fx.burst(MX, sim.y, 36, ["#ffffff", "#7fe0ff", "#b79bff", "#ff9ad0"], { speed: 78, shape: 1, gravity: 90, size: 1.5 });
           shake.add(0.9);
-          hurtFlash(fieldRef.current);
+          hurtFlash(worldRef.current);
           sfx.thud();
           setOver(true);
         }
@@ -132,37 +138,42 @@ export function FlutterGame({ seed, onFinish }: GameViewProps) {
       flown += ran;
       for (const p of dust.list) p.x -= ran;
 
-      const scale = canvas.width / W;
+      const { scale, side: beside } = wideView(canvas, W, H);
       const [ox, oy] = shake.offset(dt, 2);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(scale, 0, 0, scale, ox * scale, oy * scale);
+      ctx.setTransform(scale, 0, 0, scale, (beside + ox) * scale, oy * scale);
 
-      const first = sim.passed - sim.pillars.filter((p) => p.passed).length;
       lit = Math.max(0, lit - dt * 3);
-      sim.pillars.forEach((p, i) => {
-        if (p.x > W + 14 || p.x + PILLAR_W < -14) return;
+      for (const p of sim.pillars) if (!row.some((c) => c.p === p)) row.push({ p, n: planted++ });
+      // The game forgets a crystal once it has left the field. From there on it slides away here.
+      for (const c of row) if (!sim.pillars.includes(c.p)) c.p.x -= ran;
+      while (row.length && row[0]!.p.x < -beside - PILLAR_W - 14) row.shift();
+      for (const { p, n } of row) {
+        // They grow out of the roof and the floor just before the field, so a wide screen shows you no more of what is coming than a phone does.
+        const grown = 1 - (1 - Math.max(0, Math.min(1, (W + GROW - p.x) / GROW))) ** 3;
+        if (!grown) continue;
         const gy = sim.gapCenter(p);
-        const hue = TENS[Math.floor((first + i) / 10) % TENS.length]!;
-        const bright = first + i === sim.passed - 1 ? lit : 0;
-        crystal(p.x, gy - p.gapH / 2, 1, hue, bright);
-        crystal(p.x, gy + p.gapH / 2, -1, hue, bright);
+        const hue = TENS[Math.floor(n / 10) % TENS.length]!;
+        const bright = n === sim.passed - 1 ? lit : 0;
+        crystal(p.x, -8 + (gy - p.gapH / 2 + 8) * grown, 1, hue, bright);
+        crystal(p.x, H + 8 + (gy + p.gapH / 2 - H - 8) * grown, -1, hue, bright);
         if (p.gem && !p.gemTaken) {
           const y = gy + Math.sin(now / 250 + p.phase) * 1.2;
-          glow(ctx, p.x + PILLAR_W / 2, y, 11, HUES.gold.a, 0.85);
-          gem(ctx, p.x + PILLAR_W / 2, y, 3.9, HUES.gold, Math.sin(now / 500 + p.phase) * 0.2);
+          glow(ctx, p.x + PILLAR_W / 2, y, 11 * grown, HUES.gold.a, 0.85);
+          gem(ctx, p.x + PILLAR_W / 2, y, 3.9 * grown, HUES.gold, Math.sin(now / 500 + p.phase) * 0.2);
         }
-      });
+      }
 
       // The crystal floor slides by underneath.
       ctx.fillStyle = HUES.orchid.b;
-      ctx.fillRect(-4, FLOOR, W + 8, 12);
-      for (let x = -((flown * 1) % 16) - 16; x < W + 16; x += 16) {
+      ctx.fillRect(-beside - 4, FLOOR, W + beside * 2 + 8, 12);
+      for (let x = -(flown % 16) - 16 * Math.ceil(beside / 16 + 1); x < W + beside + 16; x += 16) {
         poly(HUES.orchid.a, [x, FLOOR, x + 9, FLOOR, x + 5, H + 4]);
         poly(HUES.orchid.hi, [x + 9, FLOOR, x + 16, FLOOR, x + 13, H + 4]);
       }
       ctx.fillStyle = `rgb(${HUES.orchid.tint})`;
-      ctx.fillRect(-4, FLOOR, W + 8, 0.7);
+      ctx.fillRect(-beside - 4, FLOOR, W + beside * 2 + 8, 0.7);
 
       if (!sim.over) {
         const since = (now - flapAt.current) / 1000;
@@ -295,34 +306,39 @@ export function FlutterGame({ seed, onFinish }: GameViewProps) {
           flap();
         }}
       >
-        <div ref={fieldRef} className={`${k.stage} ${a.field}`}>
-          <svg className={s.sky} viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden>
-            <defs>
-              <radialGradient id="flutter-halo">
-                <stop offset="0.3" stopColor="#ffaae2" stopOpacity="0.85" />
-                <stop offset="1" stopColor="#ff9ae0" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="flutter-moon" cx="0.36" cy="0.32" r="0.8">
-                <stop offset="0" stopColor="#ffb65c" stopOpacity="0" />
-                <stop offset="0.5" stopColor="#ffb65c" stopOpacity="0.3" />
-                <stop offset="1" stopColor="#ffa648" stopOpacity="0.95" />
-              </radialGradient>
-            </defs>
-            {STARS.map((p, i) => (
-              <circle key={i} cx={p.x} cy={p.y} r={p.r} fill="#ffffff" opacity={0.4 + (i % 4) * 0.15} />
-            ))}
-            <circle cx="70" cy="42" r="38" fill="url(#flutter-halo)" />
-            {/* A flat light disc with the shade on top: dark phones turn light gradients black, never flat fills. */}
-            <circle cx="70" cy="42" r="14" fill="#fff4cc" />
-            <circle cx="70" cy="42" r="14" fill="url(#flutter-moon)" />
-            <g fill="#f5a94e" opacity="0.4">
-              <circle cx="65" cy="37" r="2.6" />
-              <circle cx="75" cy="46" r="3.4" />
-              <circle cx="67" cy="49" r="1.6" />
-            </g>
-          </svg>
-          <Scene kind="peaks" />
-          <canvas ref={canvasRef} className={a.canvas} data-testid="flutter-field" aria-label="Flutter. Tap to flap through the gaps." />
+        <div ref={worldRef} className={`${k.stage} ${a.field} ${a.world} ${s.night}`}>
+          <div className={`${a.inner} ${s.back}`}>
+            <svg className={s.sky} viewBox="0 0 100 140" aria-hidden>
+              <defs>
+                <radialGradient id="flutter-halo">
+                  <stop offset="0.3" stopColor="#ffa6e2" stopOpacity="0.75" />
+                  <stop offset="1" stopColor="#ff9ae0" stopOpacity="0" />
+                </radialGradient>
+                {/* Shade over a flat light disc: phones that force dark pages repaint light gradients. */}
+                <radialGradient id="flutter-moon" cx="0.36" cy="0.32" r="0.8">
+                  <stop offset="0.2" stopColor="#ffb040" stopOpacity="0" />
+                  <stop offset="1" stopColor="#ff9a34" stopOpacity="0.85" />
+                </radialGradient>
+              </defs>
+              {STARS.map((p, i) => (
+                <circle key={i} cx={p.x} cy={p.y} r={p.r} fill="#ffffff" opacity={0.4 + (i % 4) * 0.15} />
+              ))}
+              <g className={s.moon}>
+                <circle cx="70" cy="42" r="38" fill="url(#flutter-halo)" />
+                <circle cx="70" cy="42" r="14" fill="#fff0c0" />
+                <circle cx="70" cy="42" r="14" fill="url(#flutter-moon)" />
+                <g fill="#f5a94e" opacity="0.4">
+                  <circle cx="65" cy="37" r="2.6" />
+                  <circle cx="75" cy="46" r="3.4" />
+                  <circle cx="67" cy="49" r="1.6" />
+                </g>
+              </g>
+            </svg>
+          </div>
+          <Horizon kind="peaks" />
+          <div className={a.inner}>
+            <canvas ref={canvasRef} className={`${a.canvas} ${a.wide}`} data-testid="flutter-field" aria-label="Flutter. Tap to flap through the gaps." />
+          </div>
           {tens > 0 && !over && (
             <div key={tens} className={a.banner}>
               <b>{tens} pillars!</b>
