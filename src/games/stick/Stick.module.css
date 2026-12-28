@@ -1,0 +1,12 @@
+/* Tap anywhere under the counters. */
+.room { min-height: 300px; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+/* A round hall of ice with the wheel in its light. */
+.hall {
+  background:
+    radial-gradient(circle at 50% 33%, rgba(150, 226, 255, 0.85), transparent 46%), radial-gradient(60% 30% at 8% 92%, rgba(150, 120, 255, 0.6), transparent),
+    radial-gradient(60% 30% at 94% 78%, rgba(60, 214, 220, 0.5), transparent), linear-gradient(180deg, #0f86cc, #0a68b4 60%, #0a5fae);
+}
+.hall::before { background: repeating-radial-gradient(circle at 50% 33%, transparent 0 34px, rgba(var(--room-tint), 0.26) 34px 35.5px); mask-image: radial-gradient(80% 70% at 50% 33%, #000, transparent); }
+/* Words in the space between the wheel and the next pin. */
+.hall .low { top: 66%; }
+.hall .tip { bottom: 24%; }
