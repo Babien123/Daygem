@@ -1,4 +1,5 @@
 import { type Drawing, Sticker } from "@/games/pairs/toys";
+import toys from "@/games/pairs/toys.module.css";
 import type { ObjectId } from "./logic";
 
 export const OBJECT_LABEL: Record<ObjectId, string> = {
@@ -202,7 +203,7 @@ export const ObjectArt = ({ id }: { id: ObjectId }) => <Sticker drawing={THINGS[
 
 export function ObjectIcon({ id, className }: { id: ObjectId; className?: string }) {
   return (
-    <svg viewBox="-4 -4 108 112" className={className} aria-hidden style={{ overflow: "visible" }}>
+    <svg viewBox="-4 -4 108 112" className={`${toys.keeps} ${className ?? ""}`} aria-hidden style={{ overflow: "visible" }}>
       <ObjectArt id={id} />
     </svg>
   );

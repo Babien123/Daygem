@@ -1,11 +1,13 @@
 "use client";
 
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { GameHud } from "@/games/kit/GameHud";
 import { Burst, ComboChip, FloatGain, SprintClock, useSprintClock } from "@/games/kit/observation-fx";
 import { sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
 import { Toy } from "@/games/pairs/toys";
+import toys from "@/games/pairs/toys.module.css";
 import { comboLevel, sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { COLOR_NAMES, createRounds, describe, type Find, GAME_MS, type Icon, MARKS, PENALTY_MS, scoreFind, SHAPES } from "./logic";
@@ -20,7 +22,7 @@ function Piece({ icon }: { icon: Icon }) {
 function Glass({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
   return (
     <span className={`${s.glass} ${className ?? ""}`} style={style}>
-      <svg viewBox="0 0 120 120" aria-hidden>
+      <svg viewBox="0 0 120 120" className={toys.keeps} aria-hidden>
         <defs>
           <linearGradient id="lookout-gold" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="80" y2="100">
             <stop offset="0" stopColor="#ffcb4a" />
@@ -120,7 +122,7 @@ export function LookoutGame({ seed, onFinish }: GameViewProps) {
       />
       <SprintClock left={clock.left} total={GAME_MS} flash={flash} />
       <div className={s.play}>
-        <div className={s.wanted} key={`w${at}`} data-testid="lookout-target" data-describe={describe(r.target)}>
+        <div className={`${s.wanted} ${beside.roomy}`} key={`w${at}`} data-testid="lookout-target" data-describe={describe(r.target)}>
           <Glass>
             <Piece icon={r.target} />
           </Glass>
@@ -159,7 +161,7 @@ export function LookoutGame({ seed, onFinish }: GameViewProps) {
             )}
           </div>
         </div>
-        <p className={`${k.hint} ${s.help}`}>Same shape, same colour, same marking. Tilt doesn't matter. A wrong tap costs 2 seconds.</p>
+        <p className={`${k.hint} ${beside.hint} ${beside.roomy} ${s.help}`}>Same shape, same colour, same marking. Tilt doesn't matter. A wrong tap costs 2 seconds.</p>
       </div>
     </div>
   );

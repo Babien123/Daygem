@@ -45,7 +45,7 @@ export function SuspectGame({ seed, onFinish }: GameViewProps) {
               const broke = picked && !last?.correct && !fits(picked, c);
               return (
                 <span key={c.trait} className={s.chip} data-broke={broke || undefined} style={{ "--d": `${120 + i * 90}ms` } as CSSProperties}>
-                  <ClueIcon {...c} />
+                  <ClueIcon {...c} className={toys.keeps} />
                   {c.text}
                 </span>
               );
@@ -79,7 +79,7 @@ export function SuspectGame({ seed, onFinish }: GameViewProps) {
                   aria-label={`Person ${i + 1}`}
                   style={{ left: `${p.x}%`, top: `${p.y}%`, zIndex: Math.round(p.y), "--s": p.scale, "--d": `${(i * 23) % 260}ms`, "--b": `${-((i * 37) % 24) / 10}s` } as CSSProperties}
                 >
-                  <svg viewBox="0 0 40 56" className={s.fig} aria-hidden>
+                  <svg viewBox="0 0 40 56" className={`${s.fig} ${toys.keeps}`} aria-hidden>
                     <Figure {...p} mood={state === "answer" ? "caught" : state === "picked" ? "cross" : "calm"} />
                   </svg>
                   {state === "answer" && <Brackets good={last?.correct} />}

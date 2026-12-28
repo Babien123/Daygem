@@ -1,9 +1,10 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
 /* ---------- the board ---------- */
-.stage { padding: 3.4cqmin; overflow: visible; touch-action: none; user-select: none; -webkit-user-select: none; }
-.stage[data-phase="done"] { box-shadow: var(--board-shadow), 0 0 0 5px #ffb91f, 0 0 60px 4px #ffa21f; }
-.stage[data-phase="fail"] { animation: shake 420ms var(--ease-out); }
+/* A class written twice (.stage.stage) wins over the kit's on the same element, whichever file loads last. */
+.stage.stage { padding: 3.4cqmin; overflow: visible; touch-action: none; user-select: none; -webkit-user-select: none; }
+.stage.stage[data-phase="done"] { box-shadow: var(--board-shadow), 0 0 0 5px #ffb91f, 0 0 60px 4px #ffa21f; }
+.stage.stage[data-phase="fail"] { animation: shake 420ms var(--ease-out); }
 @keyframes shake { 20% { transform: translateX(-9px) rotate(-0.6deg); } 45% { transform: translateX(7px) rotate(0.5deg); } 72% { transform: translateX(-4px); } }
 .board { position: relative; width: 100%; height: 100%; display: grid; grid-template: repeat(5, 1fr) / repeat(5, 1fr); transition: opacity 260ms; }
 .stage[data-phase="intro"] .board { opacity: 0.4; }
@@ -12,7 +13,7 @@
 @keyframes appear { from { transform: scale(0.4) rotate(-10deg); opacity: 0; } }
 /* The tile gives way a little under the gem, and lights up. */
 .cell > span[data-under] { --c-a: var(--hero-a); --c-b: var(--room-b); --c-t: var(--hero-tint); transform: translateY(4%) scale(0.95); }
-.cell[data-home] > span { --c-a: #ffb51f; --c-b: #e2700c; --c-t: 255, 214, 110; --c-lo: #8f3a04; }
+.cell[data-home] > span { --c-a: #ffb51f; --c-b: #e2700c; --c-t: 255, 198, 86; --c-lo: #8f3a04; }
 
 .home, .token { position: absolute; left: 0; top: 0; width: 20%; height: 20%; display: grid; place-items: center; pointer-events: none; transform: translate(calc(var(--c) * 100%), calc(var(--r) * 100%)); }
 .home svg { width: 62%; height: 62%; margin-top: -8%; overflow: visible; }
@@ -53,7 +54,7 @@
 .arrow { width: 58%; height: 58%; display: block; }
 .side { text-align: center; align-items: center; }
 .tape { width: 100%; height: 42px; display: flex; justify-content: center; align-items: center; gap: 5px; }
-.slot { width: min(42px, calc((100% - (var(--n) - 1) * 5px) / var(--n))); aspect-ratio: 1; border-radius: 27%; }
+.slot.slot { width: min(42px, calc((100% - (var(--n) - 1) * 5px) / var(--n))); aspect-ratio: 1; border-radius: 27%; }
 .slot > span { position: absolute; inset: 0; border-radius: inherit; animation: pop 300ms cubic-bezier(0.34, 1.7, 0.64, 1) both; }
 @keyframes pop { from { transform: scale(0.3) translateY(-30%); opacity: 0; } }
 /* First the wrong arrow in red, then the right one lands on top of it. */
@@ -63,33 +64,33 @@
 
 /* As on a keyboard: up on top, the other three in a row under it. */
 .pad { display: grid; grid-template-columns: repeat(3, 78px); gap: 11px 10px; }
-.key { height: 62px; border-radius: 20px; }
-.key[data-dir="up"] { grid-area: 1 / 2; }
-.key[data-dir="left"] { grid-area: 2 / 1; }
-.key[data-dir="down"] { grid-area: 2 / 2; }
-.key[data-dir="right"] { grid-area: 2 / 3; }
+.key.key { height: 62px; border-radius: 20px; }
+.key.key[data-dir="up"] { grid-area: 1 / 2; }
+.key.key[data-dir="left"] { grid-area: 2 / 1; }
+.key.key[data-dir="down"] { grid-area: 2 / 2; }
+.key.key[data-dir="right"] { grid-area: 2 / 3; }
 .key .arrow { width: 34px; height: 34px; filter: drop-shadow(0 2px 0 var(--c-lo)); }
-.key { transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out), opacity 240ms; }
-.key[data-idle] { opacity: 0.5; transform: translateY(3px); }
+.key.key { transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out), opacity 240ms; }
+.key.key[data-idle] { opacity: 0.5; transform: translateY(3px); }
 @media (min-width: 900px) {
-  .side { gap: 22px; }
+  .side.side:last-child { gap: 22px; }
   .pad { grid-template-columns: repeat(3, 104px); gap: 15px 13px; }
-  .key { height: 88px; border-radius: 25px; }
+  .key.key { height: 88px; border-radius: 25px; }
   .key .arrow { width: 46px; height: 46px; }
   .tape { height: 52px; }
 }
 /* No room for two rows of arrows: all four side by side. */
 @media (max-width: 640px) and (max-height: 760px) {
   .pad { grid-template-columns: repeat(4, 1fr); gap: 9px; width: 100%; }
-  .key { height: 54px; }
-  .key[data-dir="left"] { grid-area: 1 / 1; }
-  .key[data-dir="down"] { grid-area: 1 / 3; }
-  .key[data-dir="right"] { grid-area: 1 / 4; }
+  .key.key { height: 54px; }
+  .key.key[data-dir="left"] { grid-area: 1 / 1; }
+  .key.key[data-dir="down"] { grid-area: 1 / 3; }
+  .key.key[data-dir="right"] { grid-area: 1 / 4; }
   .tape { height: 34px; }
-  .side { gap: 9px; }
+  .side.side:last-child { gap: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stage[data-phase="fail"], .cell, .home[data-lit] svg, .shade, .gem, .token[data-bump] .gem, .route polyline, .slot > span { animation: none; }
+  .stage.stage[data-phase="fail"], .cell, .home[data-lit] svg, .shade, .gem, .token[data-bump] .gem, .route polyline, .slot > span { animation: none; }
   .token, .token[data-rewinding] { transition-duration: 1ms; }
   .cue svg { animation: none; }
 }

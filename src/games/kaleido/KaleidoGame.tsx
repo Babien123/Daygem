@@ -6,6 +6,7 @@ import { GameHud } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
 import { useObsRounds } from "@/games/kit/observation-rounds";
 import k from "@/games/kit/Stage.module.css";
+import toys from "@/games/pairs/toys.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { createBoards, ROUNDS } from "./logic";
 import { GlassDefs, TileShape } from "./Tile";
@@ -53,7 +54,7 @@ export function KaleidoGame({ seed, onFinish }: GameViewProps) {
                     style={{ "--d": `${Math.round(ring * 60)}ms` } as CSSProperties}
                   >
                     <span className={s.pane}>
-                      <svg viewBox="0 0 10 10" aria-hidden>
+                      <svg viewBox="0 0 10 10" className={toys.keeps} aria-hidden>
                         <TileShape tile={t} />
                       </svg>
                     </span>
@@ -69,12 +70,14 @@ export function KaleidoGame({ seed, onFinish }: GameViewProps) {
                 <span className={s.mirror} data-flat aria-hidden />
               </>
             ) : (
-              <svg viewBox="-10 -10 20 20" className={s.pin} aria-hidden>
-                <circle r="9" fill="#ffb01f" stroke="#a34a00" strokeWidth="1" />
-                {[0, 90, 180, 270].map((a) => (
-                  <path key={a} d="M0 0 Q1 -6.4 6 -5.4 Q4.6 -1.6 0 0 Z" fill="#fff" transform={`rotate(${a})`} />
-                ))}
-              </svg>
+              <span className={s.pin} aria-hidden>
+                <svg viewBox="-10 -10 20 20" className={toys.keeps}>
+                  <circle r="9" fill="#ffb01f" stroke="#a34a00" strokeWidth="1" />
+                  {[0, 90, 180, 270].map((a) => (
+                    <path key={a} d="M0 0 Q1 -6.4 6 -5.4 Q4.6 -1.6 0 0 Z" fill="#fff" transform={`rotate(${a})`} />
+                  ))}
+                </svg>
+              </span>
             )}
           </div>
         </div>

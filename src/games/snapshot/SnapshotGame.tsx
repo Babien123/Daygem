@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { GameHud } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
@@ -266,7 +267,7 @@ export function SnapshotGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
 
-        <div className={s.side}>
+        <div className={`${s.side} ${beside.roomy}`}>
           <div className={s.question} aria-live="polite">
             {asking ? (
               <span className={s.qText} key={`q${si}-${qi}`}>
@@ -282,7 +283,7 @@ export function SnapshotGame({ seed, onFinish }: GameViewProps) {
                 {perfect ? `Perfect scene +${PERFECT_SCENE}` : "Here's how it looked"}
               </span>
             ) : (
-              <p className={k.hint}>{phase === "show" ? "Shapes, colours, places" : phase === "over" ? `${replies.filter((r) => r.right).length} of ${replies.length} right` : " "}</p>
+              <p className={`${k.hint} ${beside.hint}`}>{phase === "show" ? "Shapes, colours, places" : phase === "over" ? `${replies.filter((r) => r.right).length} of ${replies.length} right` : " "}</p>
             )}
           </div>
 
@@ -319,7 +320,7 @@ export function SnapshotGame({ seed, onFinish }: GameViewProps) {
             ) : phase === "feedback" && last ? (
               <Miss>{picked === null ? "Out of time" : "Not quite"}</Miss>
             ) : asking && q.kind === "where" ? (
-              <p className={k.hint}>Tap the spot</p>
+              <p className={`${k.hint} ${beside.hint}`}>Tap the spot</p>
             ) : null}
           </div>
         </div>

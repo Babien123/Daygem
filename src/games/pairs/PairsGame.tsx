@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { GameHud } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
@@ -254,7 +255,7 @@ export function PairsGame({ seed, onFinish }: GameViewProps) {
                   >
                     <span className={s.flip}>
                       <span className={s.back} aria-hidden>
-                        <svg viewBox="0 0 60 60" className={s.emblem}>
+                        <svg viewBox="0 0 60 60" className={`${s.emblem} ${toys.keeps}`}>
                           <path d="M30 3 L54 30 L30 57 L6 30 Z" fill="rgb(var(--room-tint))" opacity="0.5" />
                           <path d="M30 13 L45 30 L30 47 L15 30 Z" fill="#fff" opacity="0.85" />
                           <path d="M30 13 L45 30 H15 Z" fill="rgb(var(--room-tint))" opacity="0.55" />
@@ -288,7 +289,7 @@ export function PairsGame({ seed, onFinish }: GameViewProps) {
             )}
           </div>
         </div>
-        <div className={s.side}>
+        <div className={`${s.side} ${beside.roomy}`}>
           <div className={s.tray} data-full={found === total || undefined} style={{ "--n": total } as CSSProperties} aria-hidden>
             {board.symbols.map((_, n) => {
               const got = tray[n] === undefined ? undefined : board.symbols[tray[n]!]!;
@@ -305,7 +306,7 @@ export function PairsGame({ seed, onFinish }: GameViewProps) {
             ) : phase === "play" && feedback?.kind === "slip" ? (
               <Miss key={feedback.key}>Slip: you had seen that one. Combo lost.</Miss>
             ) : (
-              <p className={k.hint} key={feedback?.key}>
+              <p className={`${k.hint} ${beside.hint}`} key={feedback?.key}>
                 {phase === "play" && feedback?.kind === "explore"
                   ? "Two new cards, no penalty"
                   : phase === "peek"

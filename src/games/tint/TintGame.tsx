@@ -7,6 +7,7 @@ import { Bursts, useBursts } from "@/games/kit/Juice";
 import { FloatGain, SprintClock } from "@/games/kit/observation-fx";
 import { sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
+import toys from "@/games/pairs/toys.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createLevels, type Find, type Level, scoreFind, SETTINGS, tileColors } from "./logic";
 import { sfx } from "@/platform/sfx";
@@ -151,7 +152,7 @@ const Grid = memo(function Grid({ lv, colours: { base, odd, deep }, over, wrong,
           }}
           aria-label={`Tile ${cell + 1}`}
         >
-          <svg viewBox="0 0 100 100" aria-hidden>
+          <svg viewBox="0 0 100 100" className={toys.keeps} aria-hidden>
             <rect y="11" width="100" height="97" rx="19" fill={deep} />
             <rect y="7" width="100" height="95" rx="19" fill={side} />
             <rect width="100" height="97" rx="19" fill={cell === lv.odd ? odd : base} />
@@ -179,7 +180,7 @@ function Tray({ finds, shades }: { finds: Find[]; shades: Shades[] }) {
         return (
           <span key={f ? `f${f.level}` : `e${i}`} className={s.chip} data-full={f ? true : undefined}>
             {c && (
-              <svg viewBox="0 0 20 20">
+              <svg viewBox="0 0 20 20" className={toys.keeps}>
                 <rect width="20" height="20" rx="5.5" fill={c.base} />
                 <path d="M20 5.5 V14.5 Q20 20 14.5 20 H5.5 Q2.8 20 1.4 18.4 L18.4 1.4 Q20 2.8 20 5.5 Z" fill={c.odd} />
               </svg>

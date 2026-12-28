@@ -1,8 +1,9 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; user-select: none; -webkit-user-select: none; }
 
 /* Stained glass in a frame. Nothing is cut off at its edge, so the misfit can jump out of it (and with contain the page does not grow). */
-.board { --u: 1cqmin; overflow: visible; contain: layout; border-radius: calc(5.4 * var(--u)); }
-.board[data-won] { box-shadow: var(--board-shadow), 0 0 0 5px #ffb91f, 0 0 60px 4px #ffa21f; }
+/* A class written twice (.board.board) wins over the kit's on the same element, whichever file loads last. */
+.board.board { --u: 1cqmin; overflow: visible; contain: layout; border-radius: calc(5.4 * var(--u)); }
+.board.board[data-won] { box-shadow: var(--board-shadow), 0 0 0 5px #ffb91f, 0 0 60px 4px #ffa21f; }
 .grid { position: absolute; inset: calc(3 * var(--u)); display: grid; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); gap: calc(0.7 * var(--u)); }
 .tile { position: relative; min-width: 0; padding: 0; border: 0; border-radius: calc(9 * var(--u) / var(--n)); background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1); animation: open 620ms cubic-bezier(0.34, 1.3, 0.64, 1) var(--d) both; }
 /* The board opens from its middle, and every pane turns into place, like a kaleidoscope. */
@@ -17,7 +18,8 @@
 .mirror { position: absolute; left: 50%; top: calc(-1.5 * var(--u)); bottom: calc(-1.5 * var(--u)); width: calc(0.8 * var(--u)); translate: -50% 0; border-radius: 9px; background: linear-gradient(180deg, transparent, rgb(var(--room-tint)) 18%, rgb(var(--room-tint)) 82%, transparent); pointer-events: none; animation: shine 2.6s ease-in-out infinite; }
 .mirror[data-flat] { rotate: 90deg; }
 @keyframes shine { 0%, 100% { opacity: 0.62; } 50% { opacity: 1; } }
-.pin { position: absolute; left: 50%; top: 50%; width: calc(7 * var(--u)); height: calc(7 * var(--u)); margin: calc(-3.5 * var(--u)) 0 0 calc(-3.5 * var(--u)); overflow: visible; pointer-events: none; animation: pin 7s linear infinite; }
+.pin { position: absolute; left: 50%; top: 50%; width: calc(7 * var(--u)); height: calc(7 * var(--u)); margin: calc(-3.5 * var(--u)) 0 0 calc(-3.5 * var(--u)); pointer-events: none; animation: pin 7s linear infinite; }
+.pin svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes pin { to { transform: rotate(360deg); } }
 .board[data-reveal] :is(.mirror, .pin) { opacity: 0; animation: none; }
 

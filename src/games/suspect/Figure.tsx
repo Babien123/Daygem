@@ -127,7 +127,7 @@ export function Figure({ coat, hat, glasses, bag, skin, flip, mood = "calm" }: {
 }
 
 /** A clue as a little picture: the coat, the hat, the glasses or the bag, struck through when the witness says "no". */
-export function ClueIcon({ trait, value }: { trait: "coat" | "hat" | "glasses" | "bag"; value: Coat | Hat | boolean }) {
+export function ClueIcon({ trait, value, className }: { trait: "coat" | "hat" | "glasses" | "bag"; value: Coat | Hat | boolean; className?: string }) {
   const no = value === false || value === "none";
   let box = "7 28 26 28";
   let art: ReactNode;
@@ -143,7 +143,7 @@ export function ClueIcon({ trait, value }: { trait: "coat" | "hat" | "glasses" |
     art = <BagArt />;
   }
   return (
-    <svg viewBox="0 0 40 40" aria-hidden>
+    <svg viewBox="0 0 40 40" className={className} aria-hidden>
       <rect width="40" height="40" rx="11" fill="#fff1d6" />
       <svg x="4.5" y="4.5" width="31" height="31" viewBox={box}>
         {art}

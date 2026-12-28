@@ -1,5 +1,6 @@
 import { type ReactNode, useId } from "react";
 import { type Drawing, rounded, Sticker } from "@/games/pairs/toys";
+import toys from "@/games/pairs/toys.module.css";
 import type { Item, Shape } from "./logic";
 import s from "./LastOrders.module.css";
 
@@ -31,7 +32,7 @@ export function GuestFigure({ shape, colour, size, mood = "idle", className }: {
   const y = shape === "triangle" ? 62 : shape === "star" ? 53 : 48;
   const d = BODY[shape];
   return (
-    <svg viewBox="-4 -4 108 114" width={size} height={size} className={className} aria-hidden style={{ overflow: "visible" }}>
+    <svg viewBox="-4 -4 108 114" width={size} height={size} className={`${toys.keeps} ${className ?? ""}`} aria-hidden style={{ overflow: "visible" }}>
       <defs>
         <linearGradient id={`${id}b`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={deep} stopOpacity="0" />
@@ -267,7 +268,7 @@ const DISHES: Record<Item, Drawing> = {
 
 export function ItemIcon({ item, size, className }: { item: Item; size?: number; className?: string }) {
   return (
-    <svg viewBox="-6 -6 112 114" width={size} height={size} className={className} aria-hidden style={{ overflow: "visible" }}>
+    <svg viewBox="-6 -6 112 114" width={size} height={size} className={`${toys.keeps} ${className ?? ""}`} aria-hidden style={{ overflow: "visible" }}>
       <Sticker drawing={DISHES[item]} shadow="#6b2206" />
     </svg>
   );

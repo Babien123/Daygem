@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, type PointerEvent as RPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { paint } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
@@ -212,7 +213,7 @@ export function SeenItGame({ seed, onFinish }: GameViewProps) {
             </BigTitle>
           )}
         </div>
-        <div className={s.side}>
+        <div className={`${s.side} ${beside.roomy}`}>
           <div className={s.buttons}>
             {buttons.map(({ kind, seen, label, key, Icon }) => {
               const mine = phase === "result" && said === seen;
@@ -251,7 +252,7 @@ export function SeenItGame({ seed, onFinish }: GameViewProps) {
             ) : phase === "result" && last ? (
               <Miss>{lives > 0 ? `${lives} ${lives === 1 ? "life" : "lives"} left` : "No lives left"}</Miss>
             ) : (
-              <p className={k.hint}>
+              <p className={`${k.hint} ${beside.hint}`}>
                 {phase === "over" ? `${answers.filter((a) => a.right).length} of ${answers.length} right` : "Swipe the card, or tap below"}
               </p>
             )}

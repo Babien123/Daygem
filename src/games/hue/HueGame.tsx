@@ -1,10 +1,12 @@
 "use client";
 
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { GameHud, scrollGameIntoView, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
+import toys from "@/games/pairs/toys.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createRounds, describe, type Hsb, type HueResult, ROUNDS, scoreGuess, SHOW_MS, toCss } from "./logic";
 import s from "./Hue.module.css";
@@ -108,7 +110,7 @@ export function HueGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
 
-        <div className={s.side} data-phase={phase}>
+        <div className={`${s.side} ${beside.roomy}`} data-phase={phase}>
           {phase !== "show" && (
             <div className={s.sliders}>
               <Slider
@@ -126,7 +128,7 @@ export function HueGame({ seed, onFinish }: GameViewProps) {
               <Slider label="Brightness" value={mix.b} target={target?.b} max={1} step={0.005} track={[{ ...mix, b: 0 }, { ...mix, b: 1 }]} knob={mix} disabled={phase !== "mix"} onChange={(v) => set({ b: v })} />
             </div>
           )}
-          {phase === "show" && <p className={k.hint}>Look closely. It goes away, and then you mix it back with three sliders.</p>}
+          {phase === "show" && <p className={`${k.hint} ${beside.hint}`}>Look closely. It goes away, and then you mix it back with three sliders.</p>}
           {phase === "mix" && (
             <button type="button" className={`${k.next} ${s.go}`} onClick={submit}>
               Lock in
@@ -137,7 +139,7 @@ export function HueGame({ seed, onFinish }: GameViewProps) {
               <button type="button" className={`${k.next} ${s.go}`} onClick={next} ref={focusNoScroll}>
                 {last ? "See results" : "Next colour"} →
               </button>
-              <p className={k.hint}>
+              <p className={`${k.hint} ${beside.hint}`}>
                 ΔE {res?.dE.toFixed(1)}
                 <span className={s.explain}> · 1–2 is barely visible, 10 is clearly different</span>
                 {/* On a low phone the medal is only the number, and what was off is told here. */}
@@ -166,6 +168,21 @@ function Slab({ colour, testId, shown, children }: { colour: Hsb; testId?: strin
   );
 }
 
+/** The colours along a slider. On a canvas, because phones that force dark pages turn light gradients in CSS and SVG dark, and then you couldn't trust it. */
+function Track({ colours }: { colours: Hsb[] }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const stops = colours.map(toCss).join("|");
+  useLayoutEffect(() => {
+    const canvas = ref.current!;
+    const ctx = canvas.getContext("2d")!;
+    const paint = ctx.createLinearGradient(0, 0, canvas.width, 0);
+    stops.split("|").forEach((c, i, all) => paint.addColorStop(i / (all.length - 1), c));
+    ctx.fillStyle = paint;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }, [stops]);
+  return <canvas ref={ref} width={300} height={1} className={s.paint} aria-hidden />;
+}
+
 function Slider({
   label,
   value,
@@ -188,29 +205,20 @@ function Slider({
   disabled: boolean;
   onChange: (v: number) => void;
 }) {
-  const id = useId();
   return (
     <label className={s.slider}>
       <span className={s.name}>{label}</span>
       <span className={s.groove}>
-        <svg className={s.paint} aria-hidden>
-          <defs>
-            <linearGradient id={id}>
-              {track.map((c, i) => (
-                <stop key={i} offset={i / (track.length - 1)} stopColor={toCss(c)} />
-              ))}
-            </linearGradient>
-          </defs>
-          <rect width="100%" height="100%" fill={`url(#${id})`} />
-        </svg>
+        <Track colours={track} />
         <input type="range" min={0} max={max} step={step} value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} className={s.range} aria-label={label} />
-        <svg className={s.knob} viewBox="0 0 44 48" style={{ "--v": value / max } as CSSProperties} aria-hidden>
+        <svg className={`${s.knob} ${toys.keeps}`} viewBox="0 0 44 48" style={{ "--v": value / max } as CSSProperties} aria-hidden>
+          <circle cx="22" cy="22" r="23" className={s.focus} />
           <circle cx="22" cy="26" r="20" fill="#261f8c" />
           <circle cx="22" cy="22" r="20" fill="#fff" />
           <circle cx="22" cy="22" r="13.5" fill={toCss(knob)} />
         </svg>
         {target !== undefined && (
-          <svg className={s.real} viewBox="0 0 44 48" style={{ "--v": target / max } as CSSProperties} aria-hidden>
+          <svg className={`${s.real} ${toys.keeps}`} viewBox="0 0 44 48" style={{ "--v": target / max } as CSSProperties} aria-hidden>
             <circle cx="22" cy="22" r="17.5" fill="none" stroke="#5c2a05" strokeWidth="9" />
             <circle cx="22" cy="22" r="17.5" fill="none" stroke="#ffcb3a" strokeWidth="5" />
           </svg>

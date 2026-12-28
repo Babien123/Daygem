@@ -1,12 +1,14 @@
 "use client";
 
 import { type CSSProperties, type PointerEvent as RPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
 import { BigTitle } from "@/games/pairs/toys";
+import toys from "@/games/pairs/toys.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Attempt, createRoutes, type Dir, failedRewind, LENGTHS, LIVES, rewindOf, scoreRewind, SIZE, TAPELESS_FROM } from "./logic";
@@ -32,7 +34,7 @@ function Arrow({ dir }: { dir: Dir }) {
 
 /** The house the gem walks home to, standing on its tile. */
 const Home = () => (
-  <svg viewBox="0 0 100 100" aria-hidden>
+  <svg viewBox="0 0 100 100" className={toys.keeps} aria-hidden>
     <path d="M22 46 H78 V84 Q78 90 72 90 H28 Q22 90 22 84 Z" fill="#6f0f22" transform="translate(0 6)" />
     <path d="M22 46 H78 V84 Q78 90 72 90 H28 Q22 90 22 84 Z" fill="#ffe7c4" />
     <path d="M22 46 H78 V58 H22 Z" fill="#e8a56a" opacity="0.6" />
@@ -45,7 +47,7 @@ const Home = () => (
 
 /** The ice gem from the cover: a tall kite with five faces. */
 const Gem = () => (
-  <svg viewBox="0 0 100 110" aria-hidden>
+  <svg viewBox="0 0 100 110" className={toys.keeps} aria-hidden>
     <path d="M50 3 L88 38 L50 107 L12 38 Z" fill="#3fc3ff" />
     <path d="M50 3 L30 38 H12 Z" fill="#c9f6ff" />
     <path d="M50 3 L70 38 H30 Z" fill="#f2fdff" />
@@ -270,7 +272,7 @@ export function RewindGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
 
-        <div className={s.side}>
+        <div className={`${s.side} ${beside.roomy}`}>
           <div className={s.tape} aria-hidden style={{ "--n": len } as CSSProperties}>
             {tapeVisible || typing
               ? Array.from({ length: len }, (_, n) => {
@@ -327,7 +329,7 @@ export function RewindGame({ seed, onFinish }: GameViewProps) {
             ) : phase === "fail" ? (
               <Miss>{`The way back was ${ARROW[answer[progress]!]}. ${livesRef.current > 0 ? `${livesRef.current} ${livesRef.current === 1 ? "life" : "lives"} left.` : "No lives left."}`}</Miss>
             ) : (
-              <p className={k.hint}>
+              <p className={`${k.hint} ${beside.hint}`}>
                 {phase === "input" ? `Last hop first, reversed · ${progress} of ${len}` : phase === "over" ? `${attempts.filter((a) => a.clean).length} of ${LENGTHS.length} levels` : "Remember every hop"}
                 {phase !== "over" && <span className={k.keys}> · Arrow keys work too</span>}
               </p>

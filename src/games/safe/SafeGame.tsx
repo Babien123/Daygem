@@ -1,6 +1,7 @@
 "use client";
 
 import { type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { focusNoScroll, GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
 import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
@@ -276,7 +277,7 @@ export function SafeGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
 
-        <div className={s.side}>
+        <div className={`${s.side} ${beside.roomy}`}>
           {/* One lamp for each number in the combination. */}
           <div className={s.lamps} aria-hidden>
             {safe.stops.map((_, i) => {
@@ -327,7 +328,7 @@ export function SafeGame({ seed, onFinish }: GameViewProps) {
             )}
           </div>
           {phase !== "done" && (
-            <p className={k.hint} style={{ visibility: phase === "input" && si === 0 ? undefined : "hidden" }}>
+            <p className={`${k.hint} ${beside.hint}`} style={{ visibility: phase === "input" && si === 0 ? undefined : "hidden" }}>
               Drag the dial round, or use − and +. Then Set.
             </p>
           )}

@@ -1,8 +1,9 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
 /* Clear water: bright at the surface, deeper blue toward the bottom, so the white darts stand out everywhere. */
-.arena { --u: 1cqmin; border-radius: calc(6 * var(--u)); background: radial-gradient(80% 44% at 50% 0%, #2fb4ea, transparent 78%), linear-gradient(180deg, #1c8fd8, #0c6cba 62%, #0b61aa); }
-.arena[data-done="right"] { box-shadow: var(--board-shadow), 0 0 0 5px #ffb91f, 0 0 60px 4px #ffa21f; }
+/* A class written twice (.arena.arena) wins over the kit's on the same element, whichever file loads last. */
+.arena.arena { --u: 1cqmin; border-radius: calc(6 * var(--u)); background: radial-gradient(80% 44% at 50% 0%, #2fb4ea, transparent 78%), linear-gradient(180deg, #1c8fd8, #0c6cba 62%, #0b61aa); }
+.arena.arena[data-done="right"] { box-shadow: var(--board-shadow), 0 0 0 5px #ffb91f, 0 0 60px 4px #ffa21f; }
 .svg { position: relative; display: block; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 
 /* ---------- the sea ---------- */

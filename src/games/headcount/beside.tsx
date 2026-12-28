@@ -13,7 +13,7 @@ import s from "./beside.module.css";
  */
 export function Beside({ children, hint, result, streak }: { children?: ReactNode; hint: ReactNode; result?: ReactNode; streak?: number }) {
   return (
-    <div className={s.side}>
+    <div className={`${s.side} ${s.roomy}`}>
       {children}
       <div className={s.line} aria-live="polite">
         {result || <p className={`${k.hint} ${s.hint}`}>{hint}</p>}

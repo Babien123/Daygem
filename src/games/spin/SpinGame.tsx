@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { focusNoScroll, GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
 import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
 import { SHAPE_LABEL } from "@/games/kit/memory-glyphs";
@@ -307,7 +308,7 @@ export function SpinGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
 
-        <div className={s.side}>
+        <div className={`${s.side} ${beside.roomy}`}>
           {phase === "turn" ? (
             <div className={s.moves}>
               {board.moves.map((m, i) => (
@@ -346,7 +347,7 @@ export function SpinGame({ seed, onFinish }: GameViewProps) {
               </button>
             </>
           ) : (
-            <p className={`${k.hint} ${s.tip}`}>
+            <p className={`${k.hint} ${beside.hint} ${s.tip}`}>
               <Corner className={s.tipCorner} />
               The pink corner turns with the board.
             </p>

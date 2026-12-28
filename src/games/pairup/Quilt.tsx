@@ -1,3 +1,5 @@
+import toys from "@/games/pairs/toys.module.css";
+
 /** The patches of each palette, in the same order as in logic.ts: the colour and the edge under it. They all stand out on a green tile. */
 const GOLD = ["#ffc629", "#a85f02"], BLUE = ["#3d8bff", "#123c9e"], RED = ["#ff4a60", "#98103a"], CREAM = ["#fff1d0", "#b98a55"];
 const PATCHES = [
@@ -27,7 +29,7 @@ export function Quilt({ cells, k, palette }: { cells: number[]; k: number; palet
   const at = (c: number) => cells.flatMap((x, i) => (x === c ? [i] : []));
   const sewn = cells.flatMap((x, i) => (x ? [i] : []));
   return (
-    <svg viewBox="0 0 100 100" aria-hidden>
+    <svg viewBox="0 0 100 100" className={toys.keeps} aria-hidden>
       <path d={squares(at(0), k, 0.02)} fill="var(--lo)" opacity="0.56" />
       {PATCHES[palette]!.map(([paint, edge], c) => (
         <g key={paint}>

@@ -7,6 +7,7 @@ import { Spark } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
+import toys from "@/games/pairs/toys.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { ANSWER_MS, type Answer, createRounds, ROUNDS, scoreAnswer, STEP_PAUSE_MS } from "./logic";
 import { sfx } from "@/platform/sfx";
@@ -240,7 +241,7 @@ export function SleightGame({ seed, onFinish }: GameViewProps) {
 /** The mark on the back of a card, or only its outline: nothing here. */
 function Diamond({ hollow }: { hollow?: boolean }) {
   return (
-    <svg viewBox="0 0 60 60" className={s.emblem} aria-hidden>
+    <svg viewBox="0 0 60 60" className={`${s.emblem} ${toys.keeps}`} aria-hidden>
       {hollow ? (
         <path d="M30 9 L48 30 L30 51 L12 30 Z" fill="none" stroke="rgb(var(--hero-tint))" strokeWidth="3" strokeLinejoin="round" opacity="0.5" />
       ) : (
@@ -257,7 +258,7 @@ function Diamond({ hollow }: { hollow?: boolean }) {
 /** The gem from the cover. */
 function Gem() {
   return (
-    <svg viewBox="-58 -62 116 124" className={s.gem} aria-hidden>
+    <svg viewBox="-58 -62 116 124" className={`${s.gem} ${toys.keeps}`} aria-hidden>
       <defs>
         <radialGradient id="sleight-glow">
           <stop offset="0" stopColor="#4fd8ff" stopOpacity="0.75" />

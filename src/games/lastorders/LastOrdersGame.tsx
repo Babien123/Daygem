@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
@@ -233,7 +234,7 @@ export function LastOrdersGame({ seed, onFinish }: GameViewProps) {
           )}
           {phase === "over" && <BigTitle sub={lives <= 0 ? "Three wrong orders" : "All rounds done"}>{serves.filter((x) => x.right).length} served</BigTitle>}
         </div>
-        <div className={s.side}>
+        <div className={`${s.side} ${beside.roomy}`}>
           <div className={s.menu} data-active={serving || undefined} data-wide={round.menu.length === 7 || round.menu.length === 8 || undefined} aria-hidden={!serving || undefined}>
             {round.menu.map((item, n) => {
               const on = serving && picked.includes(item);
@@ -259,7 +260,7 @@ export function LastOrdersGame({ seed, onFinish }: GameViewProps) {
               );
             })}
           </div>
-          <p className={k.hint}>
+          <p className={`${k.hint} ${beside.hint}`}>
             They come back in a different order.<span className={k.keys}> Keys 1–{round.menu.length} work too.</span>
           </p>
         </div>

@@ -74,7 +74,7 @@
 
 /* What the round gave, under the table: on a computer in one line, so that the cards get the height. */
 .game > :last-child { --line: 54px; display: flex; flex-direction: column; }
-@media (min-width: 900px) { .game > :last-child { flex-direction: row; justify-content: center; gap: 44px; min-height: 58px; } }
+@media (min-width: 900px) { .game > :last-child { --between: 44px; flex-direction: row; justify-content: center; min-height: 58px; } }
 @media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } }
 :global(html[data-still]) .glint { animation: none; }
 @media (prefers-reduced-motion: reduce) { .tile, .tile[data-dir] .arc, .tile[data-state] .arc, .gem, .row[data-phase="show"] .gem, .glint { animation: none; } .tile[data-dir] .arc::before, .tile[data-dir] .arc::after { display: none; } }

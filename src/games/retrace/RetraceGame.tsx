@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, type PointerEvent as RPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
@@ -249,7 +250,7 @@ export function RetraceGame({ seed, onFinish }: GameViewProps) {
             <svg key={`b${li}-${ti}`} viewBox="0 0 100 100" className={s.svg} aria-hidden>
               <defs>
                 {/* One bead per state: a light spot up to the left, deep below. */}
-                {Object.entries({ idle: ["#d9c6ff", "#7c48e6", "#41189f"], on: ["#ffe3f4", "#ff4fb0", "#b0106f"], good: ["#d8ffe6", "#2cc47c", "#077045"], answer: ["#fff3c2", "#ffb52e", "#b85c04"], wrong: ["#ffd0d6", "#f0304f", "#8f0d2a"] }).map(([id, [hi, mid, lo]]) => (
+                {Object.entries({ idle: ["#c9b2ff", "#7c48e6", "#41189f"], on: ["#ffa9dc", "#ff4fb0", "#b0106f"], good: ["#8aefb6", "#2cc47c", "#077045"], answer: ["#ffc85a", "#ffb52e", "#b85c04"], wrong: ["#ffa3af", "#f0304f", "#8f0d2a"] }).map(([id, [hi, mid, lo]]) => (
                   <radialGradient key={id} id={`rt-${id}`} cx="0.35" cy="0.28" r="0.85">
                     <stop offset="0" stopColor={hi} />
                     <stop offset="0.42" stopColor={mid} />
@@ -328,7 +329,7 @@ export function RetraceGame({ seed, onFinish }: GameViewProps) {
             )}
           </div>
         </div>
-        <div className={s.side}>
+        <div className={`${s.side} ${beside.roomy}`}>
           {/* One bead for every dot on the path: how far it has come. */}
           <div className={s.count} aria-hidden>
             {path.map((_, n) => (
@@ -341,7 +342,7 @@ export function RetraceGame({ seed, onFinish }: GameViewProps) {
             ) : phase === "fail" ? (
               <Miss>{livesRef.current > 0 ? `Wrong dot. ${livesRef.current} ${livesRef.current === 1 ? "life" : "lives"} left, here's a new path.` : "Wrong dot. That was your last life."}</Miss>
             ) : (
-              <p className={k.hint}>
+              <p className={`${k.hint} ${beside.hint}`}>
                 {phase === "draw"
                   ? drawn.length === 0
                     ? "Start at the glowing dot. Drag, or tap dot by dot."

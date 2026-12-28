@@ -1,7 +1,7 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
 /* On a phone: what the witness says, the crowd, the points. On a computer the crowd fills the left side. */
-.play { --line: 96px; flex: 1 1 auto; display: grid; grid-template: auto minmax(250px, 1fr) auto / minmax(0, 1fr); gap: 12px; min-height: 0; }
+.play { --line: 96px; --between: 14px; flex: 1 1 auto; display: grid; grid-template: auto minmax(250px, 1fr) auto / minmax(0, 1fr); gap: 12px; min-height: 0; }
 .play > :last-child { display: flex; flex-direction: column; }
 .wrap { container-type: size; }
 
@@ -23,11 +23,12 @@
 @keyframes shake { 25% { transform: translateX(-6px) rotate(-2deg); } 50% { transform: translateX(5px) rotate(1.5deg); } 75% { transform: translateX(-3px); } }
 
 /* ---------- the crowd ---------- */
-.scene {
+/* A class written twice (.scene.scene) wins over the kit's on the same element, whichever file loads last. */
+.scene.scene {
   --w: min(92cqw / var(--cols), 60cqh / var(--rows)); height: 100%; overflow: visible; contain: layout;
   background: radial-gradient(70% 46% at 50% 58%, rgba(154, 160, 255, 0.95), transparent 78%), linear-gradient(180deg, #5047e4, #6a6cf6 58%, #5148de);
 }
-.scene[data-won] { box-shadow: var(--board-shadow), 0 0 0 5px #ffb91f, 0 0 60px 4px #ffa21f; }
+.scene.scene[data-won] { box-shadow: var(--board-shadow), 0 0 0 5px #ffb91f, 0 0 60px 4px #ffa21f; }
 .lamps { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; }
 .person {
   position: absolute; width: var(--w); aspect-ratio: 40 / 56; transform: translate(-50%, -50%) scale(var(--s, 1)); padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
@@ -65,7 +66,7 @@
   .wrap { grid-area: 1 / 1 / 5 / 2; min-height: 360px; max-height: max(640px, 78vh); }
   .card { grid-area: 2 / 2; gap: 14px; justify-self: center; width: min(100%, 340px); padding: 18px 20px 22px; border-radius: 30px; }
   .card::after { left: -1px; top: 50%; width: 22px; height: 40px; margin: -20px 0 0 -20px; clip-path: polygon(100% 0, 100% 100%, 0 50%); background: inherit; background-size: 100% 300px; background-position: 0 50%; }
-  .play > :last-child { grid-area: 3 / 2; gap: 14px; }
+  .play > :last-child { grid-area: 3 / 2; }
   .witness { font-size: 22px; gap: 10px; }
   .witness svg { width: 30px; height: 30px; }
   .clues { flex-direction: column; align-self: stretch; justify-self: stretch; gap: 10px; }

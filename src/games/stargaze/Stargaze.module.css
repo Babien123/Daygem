@@ -2,7 +2,8 @@
 
 /* The sky is a square, with a strip of hills under it. On a phone the strip is higher: what to look for lies on it. */
 .fit { --ratio: 0.735; }
-.board {
+/* A class written twice (.board.board) wins over the kit's on the same element, whichever file loads last. */
+.board.board {
   --u: calc(min(100cqw, 100cqh * var(--ratio)) / 100);
   border-radius: calc(6 * var(--u));
   background:

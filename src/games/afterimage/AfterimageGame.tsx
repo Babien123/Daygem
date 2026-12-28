@@ -1,10 +1,12 @@
 "use client";
 
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
 import { sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
+import { White } from "@/games/kit/White";
 import { BigTitle } from "@/games/pairs/toys";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createPatterns, gridFor, LIVES, type LevelResult, scoreLevel, SHOW_MS, STRIKES_PER_LEVEL } from "./logic";
@@ -158,7 +160,10 @@ export function AfterimageGame({ seed, onFinish }: GameViewProps) {
                   >
                     <span className={s.inner}>
                       <span className={s.front} />
-                      <span className={s.back} />
+                      <span className={s.back}>
+                        <White className={s.hot} />
+                        {state === "miss" && <White className={s.cross} />}
+                      </span>
                     </span>
                   </button>
                 );
@@ -177,7 +182,7 @@ export function AfterimageGame({ seed, onFinish }: GameViewProps) {
             )}
           </div>
         </div>
-        <div className={s.side}>
+        <div className={`${s.side} ${beside.roomy}`}>
           <div className={s.found} aria-hidden>
             {p.tiles.map((tile, i) => (
               <span key={tile} className={s.mini} data-on={i < hits.length || undefined} />
@@ -185,10 +190,12 @@ export function AfterimageGame({ seed, onFinish }: GameViewProps) {
           </div>
           <div className={s.strikes} role="img" aria-label={`${misses.length} of ${STRIKES_PER_LEVEL} misses`}>
             {Array.from({ length: STRIKES_PER_LEVEL }, (_, i) => (
-              <span key={i} className={s.strike} data-on={i < misses.length || undefined} />
+              <span key={i} className={s.strike} data-on={i < misses.length || undefined}>
+                <White className={s.cross} />
+              </span>
             ))}
           </div>
-          <p className={k.hint}>
+          <p className={`${k.hint} ${beside.hint}`}>
             {cleared > 0 ? `${cleared} level${cleared === 1 ? "" : "s"} cleared · ` : ""}Three wrong taps in a level costs a life. The grid grows as you go.
           </p>
         </div>

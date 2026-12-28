@@ -7,6 +7,7 @@ import { Spark } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
+import toys from "@/games/pairs/toys.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { GlyphIcon } from "./Glyph";
 import { type Answer, createRounds, ROUND_MS, ROUNDS, type Round, scoreAnswer } from "./logic";
@@ -122,7 +123,7 @@ export function OddTileGame({ seed, onFinish }: GameViewProps) {
                   aria-label={`Tile ${i + 1}`}
                 >
                   <span className={s.face}>
-                    <svg viewBox="0 0 24 24" aria-hidden>
+                    <svg viewBox="0 0 24 24" className={toys.keeps} aria-hidden>
                       <g transform="translate(0 1.3)" opacity="0.8">
                         <g transform={t.transform}>
                           <GlyphIcon glyph={r.glyph} color="var(--lo)" />

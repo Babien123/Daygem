@@ -1,3 +1,9 @@
+/*
+ * For drawings that can get small. Phones that force dark pages take an SVG of 64 px or less (both ways, with its padding) for an icon,
+ * and turn its dark and middle colours over. Room at the sides makes the box wider than that, and the margins give it back.
+ * Taps go through to the button, so the extra room doesn't take them from what lies beside it.
+ */
+.toy, .keeps { box-sizing: content-box; padding-inline: 33px; margin-inline: -33px; pointer-events: none; }
 .toy { display: block; overflow: visible; }
 
 /* A light card for a symbol to lie on. It is a picture, not a colour: phones that force dark pages turn light paint black. */

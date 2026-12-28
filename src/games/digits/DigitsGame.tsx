@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { GameHud } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
 import { NumberPad, type PadKey } from "@/games/kit/numbersKit";
@@ -153,7 +154,7 @@ export function DigitsGame({ seed, onFinish }: GameViewProps) {
           </p>
           {phase === "right" && <Spark tone="good" sparks={18} spread={170} />}
         </div>
-        <div className={s.pad}>
+        <div className={`${s.pad} ${beside.roomy}`}>
           <NumberPad onKey={type} disabled={phase !== "type"} />
         </div>
       </div>

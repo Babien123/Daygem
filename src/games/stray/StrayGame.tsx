@@ -13,6 +13,9 @@ import { type Answer, createRounds, KIND_TEXT, pick, ROUND_MS, ROUNDS, scoreAnsw
 import { Dart, Sea } from "./Sea";
 import s from "./Stray.module.css";
 
+/** Far enough from the edge that the ring round the stray is seen whole. */
+const inside = (v: number) => Math.min(SIZE - 14, Math.max(14, v));
+
 export function StrayGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
   const [index, setIndex] = useState(0);
@@ -58,16 +61,22 @@ export function StrayGame({ seed, onFinish }: GameViewProps) {
     const t0 = performance.now();
     let last = t0;
     let raf = 0;
+    let pull = 0;
     const frame = (now: number) => {
       const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
       last = now;
       const t = Math.max(0, now - t0) / 1000;
+      if (settled.current) pull = Math.min(1, pull + dt * 5);
       r.agents.forEach((a, i) => {
         const p = pos.current[i]!;
         const n = step(r, { ...a, x: p.x, y: p.y }, i === r.stray, t, dt);
-        p.x = n.x;
-        p.y = n.y;
-        nodes.current[i]?.setAttribute("transform", `translate(${n.x.toFixed(2)} ${n.y.toFixed(2)}) rotate(${((n.dir * 180) / Math.PI).toFixed(1)})`);
+        // After the answer the stray swims on but is held inside the board, and doesn't come in again on the other side.
+        const held = settled.current && i === r.stray;
+        if (!held || Math.abs(n.x - p.x) < SIZE / 2) p.x = n.x;
+        if (!held || Math.abs(n.y - p.y) < SIZE / 2) p.y = n.y;
+        const x = held ? p.x + (inside(p.x) - p.x) * pull : p.x;
+        const y = held ? p.y + (inside(p.y) - p.y) * pull : p.y;
+        nodes.current[i]?.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((n.dir * 180) / Math.PI).toFixed(1)})`);
       });
       raf = requestAnimationFrame(frame);
     };
@@ -114,7 +123,7 @@ export function StrayGame({ seed, onFinish }: GameViewProps) {
     const right = who === r.stray;
     settle(right, who);
     const a = resultsRef.current[resultsRef.current.length - 1]!;
-    setFx({ x: p.x, y: p.y, text: right ? `+${a.points}` : "Not that one" });
+    setFx({ x: inside(p.x), y: inside(p.y), text: right ? `+${a.points}` : "Not that one" });
   };
 
   const res = answer ? results[index] : undefined;

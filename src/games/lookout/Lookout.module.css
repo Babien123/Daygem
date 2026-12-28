@@ -6,8 +6,9 @@
 @keyframes card { from { transform: scale(0.6) rotate(-8deg); opacity: 0; } }
 .what { font-family: var(--font-display); font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; text-shadow: var(--air-shadow); }
 .what::first-letter { text-transform: uppercase; }
-.fit { grid-area: field; }
-.help { grid-area: help; text-align: center; }
+/* A class written twice (.fit.fit) wins over the kit's on the same element, whichever file loads last. */
+.fit.fit { grid-area: field; }
+.help.help { grid-area: help; text-align: center; }
 
 .glass { --size: 88px; position: relative; flex: none; display: block; width: var(--size); height: var(--size); }
 .glass > svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -15,9 +16,11 @@
 .piece { width: 100%; height: auto; }
 
 /* The glass may stick out over the edge. With contain the page does not grow from it. */
-.field { overflow: visible; contain: layout; }
+.field.field { overflow: visible; contain: layout; }
 .crowd { position: absolute; inset: 1.5%; }
 .icon { position: absolute; display: grid; place-items: center; transform: translate(-50%, -50%) rotate(var(--tilt)); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; animation: pop 340ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+/* The button is round for its red ring; this square makes the corners count as well. */
+.icon::before { content: ""; position: absolute; inset: 0; }
 .icon .piece { width: 88%; transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes pop { from { transform: translate(-50%, -50%) rotate(calc(var(--tilt) - 60deg)) scale(0.2); opacity: 0; } }
 .icon:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 2px; }
@@ -34,11 +37,11 @@
 
 @media (min-width: 900px) {
   .play { grid-template: "field wanted" minmax(0, 1.4fr) "field help" minmax(0, 1fr) / minmax(0, 1.55fr) minmax(320px, 1fr); gap: 0 30px; }
-  .fit { height: 100%; min-height: 360px; max-height: 640px; align-self: center; }
+  .fit.fit { height: 100%; min-height: 360px; max-height: max(640px, 78vh); align-self: center; }
   .wanted { flex-direction: column; justify-content: flex-end; gap: 20px; padding-bottom: 26px; }
   .wanted .glass { --size: clamp(150px, 27dvh, 240px); }
   .what { font-size: 30px; text-align: center; }
-  .help { max-width: 330px; justify-self: center; font-size: 16px; }
+  .help.help { justify-self: center; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .play { gap: 7px; } .glass { --size: 62px; } .what { font-size: 18px; } .help { font-size: 12.5px; line-height: 1.3; } }
+@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .play { gap: 7px; } .glass { --size: 62px; } .what { font-size: 18px; } .help.help { font-size: 12.5px; line-height: 1.3; } }
 @media (prefers-reduced-motion: reduce) { .icon, .wanted, .field[data-over] .icon[data-answer] { animation: none; } .found { display: none; } }

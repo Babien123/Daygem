@@ -56,7 +56,8 @@
 /* ---------- the pairs you have found ---------- */
 .side { text-align: center; }
 .tray { align-self: center; width: min(100%, calc(var(--n) * 50px)); display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
-.nook { aspect-ratio: 1; border-radius: 28%; }
+/* A class written twice (.nook.nook) wins over the kit's on the same element, whichever file loads last. */
+.nook.nook { aspect-ratio: 1; border-radius: 28%; }
 .won { width: 72%; height: auto; animation: drop 460ms cubic-bezier(0.34, 1.7, 0.64, 1) 260ms both; }
 @keyframes drop { from { transform: translateY(-160%) scale(1.7) rotate(-40deg); opacity: 0; } }
 @media (min-width: 900px) { .tray { width: calc(var(--n) * 38px); grid-template-columns: repeat(calc(var(--n) / 2), minmax(0, 1fr)); gap: 12px; } }

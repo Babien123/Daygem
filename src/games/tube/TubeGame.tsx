@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { focusNoScroll, GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
 import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
@@ -235,11 +236,8 @@ export function TubeGame({ seed, onFinish }: GameViewProps) {
   else if (asking) prompt = `Question ${qi + 1} of ${QUESTIONS}`;
   else if (revealed) prompt = clean ? <span className={s.won}>Clean tube +{CLEAN_BONUS}</span> : "Here is what was inside";
 
-  // Visible stack for the reveal, and which slots the questions pointed at.
-  const marks = new Map<number, { n: number; right: boolean }>();
-  tube.questions.forEach((qq, n) => {
-    if (qq.slot >= 0) marks.set(qq.slot, { n: n + 1, right: tubeAnswers[n]?.right ?? false });
-  });
+  // For the opened tube: which gem each question was about, and how it went.
+  const marks = tube.questions.map((qq, n) => ({ slot: qq.slot, n: n + 1, right: tubeAnswers[n]?.right ?? false }));
 
   return (
     <div className={s.game} ref={rootRef} data-testid="tube" data-phase={phase} data-tube={ti} data-answer={asking ? String(q.answer) : undefined} data-qtype={asking ? q.answerType : undefined}>
@@ -267,15 +265,18 @@ export function TubeGame({ seed, onFinish }: GameViewProps) {
               )}
               <div className={s.contents} aria-hidden={!revealed}>
                 {revealed &&
-                  tube.stack.map((g, i) => {
-                    const m = marks.get(i);
-                    return (
-                      <div key={i} className={s.slot} style={{ "--d": `${(tube.stack.length - i) * 55 + 180}ms` } as CSSProperties} data-mark={m ? (m.right ? "right" : "wrong") : undefined}>
-                        <Gem id={g} className={s.gem} />
-                        {m && <span className={s.qmark}>Q{m.n}</span>}
-                      </div>
-                    );
-                  })}
+                  tube.stack.map((g, i) => (
+                    <div key={i} className={s.slot} style={{ "--d": `${(tube.stack.length - i) * 55 + 180}ms` } as CSSProperties}>
+                      <Gem id={g} className={s.gem} />
+                      {marks
+                        .filter((m) => m.slot === i)
+                        .map((m) => (
+                          <span key={m.n} className={s.qmark} data-tone={m.right ? "good" : "bad"} data-side={m.n % 2 === 0 ? "left" : "right"}>
+                            Q{m.n}
+                          </span>
+                        ))}
+                    </div>
+                  ))}
               </div>
               <div className={s.sleeve} data-open={revealed || undefined}>
                 <TubeMetal />
@@ -301,7 +302,7 @@ export function TubeGame({ seed, onFinish }: GameViewProps) {
           <Bursts bursts={bursts} />
         </div>
 
-        <div className={s.side}>
+        <div className={`${s.side} ${beside.roomy}`}>
           {asking ? (
             <>
               <p className={s.question} key={`q${ti}-${qi}`}>
@@ -357,7 +358,7 @@ export function TubeGame({ seed, onFinish }: GameViewProps) {
               </button>
             </>
           ) : (
-            <p className={`${k.hint} ${s.tip}`}>{phase === "play" || phase === "intro" ? "You only see a gem as it goes in or comes out." : "Two questions about what is inside."}</p>
+            <p className={`${k.hint} ${beside.hint} ${s.tip}`}>{phase === "play" || phase === "intro" ? "You only see a gem as it goes in or comes out." : "Two questions about what is inside."}</p>
           )}
         </div>
       </div>

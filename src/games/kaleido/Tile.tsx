@@ -13,9 +13,9 @@ export function GlassDefs() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden>
       <defs>
-        {GLASS.map(([light, deep], i) => (
+        {GLASS.map(([, deep], i) => (
           <linearGradient key={i} id={`kaleido-glass-${i}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="10">
-            <stop offset="0" stopColor={light} />
+            <stop offset="0" stopColor={deep} stopOpacity="0" />
             <stop offset="1" stopColor={deep} />
           </linearGradient>
         ))}
@@ -37,12 +37,16 @@ function outline(tile: Tile): string {
   return "M5 1.9 A3.1 3.1 0 1 1 4.99 1.9 Z";
 }
 
-/** One tile's shape (nothing for an empty tile), as SVG elements in a 10 x 10 box. Needs GlassDefs on the page. */
+/**
+ * One tile's shape (nothing for an empty tile), as SVG elements in a 10 x 10 box. Needs GlassDefs on the page.
+ * The light colour is a flat fill and only the deep one is a gradient: phones that force dark pages turn light gradients nearly black.
+ */
 export function TileShape({ tile }: { tile: Tile }) {
   if (tile.shape === 0) return null;
   const d = outline(tile);
   return (
     <>
+      <path d={d} fill={GLASS[tile.color]![0]} />
       <path d={d} fill={`url(#kaleido-glass-${tile.color})`} />
       <path d={d} fill="none" stroke={GLASS[tile.color]![2]} strokeWidth="0.42" strokeLinejoin="round" opacity="0.8" />
     </>

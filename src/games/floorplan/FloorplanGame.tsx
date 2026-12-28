@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { focusNoScroll, GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
 import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
@@ -369,7 +370,7 @@ export function FloorplanGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
 
-        <div className={s.side}>
+        <div className={`${s.side} ${beside.roomy}`}>
           {phase === "ask" || phase === "feedback" ? (
             <div className={s.find} key={`f${hi}-${ai}`}>
               <ObjectIcon id={obj} className={s.findIcon} />
@@ -391,7 +392,7 @@ export function FloorplanGame({ seed, onFinish }: GameViewProps) {
               </button>
             </>
           ) : (
-            <p className={k.hint}>{moves > 0 ? "Watch closely: some things get picked up again and moved." : "Remember which room each thing is left in."}</p>
+            <p className={`${k.hint} ${beside.hint}`}>{moves > 0 ? "Watch closely: some things get picked up again and moved." : "Remember which room each thing is left in."}</p>
           )}
         </div>
       </div>

@@ -1,5 +1,5 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-.fit { max-height: 700px; }
+.fit { max-height: max(700px, 76vh); }
 
 /* The board follows the screen: 8 across and 5 down, or on a phone 5 across and 8 down with the same tiles in the same order. */
 .board { --cols: var(--long); --rows: var(--short); --ratio: calc(var(--cols) / var(--rows)); position: relative; container-type: size; }
@@ -54,7 +54,8 @@
 @keyframes hop { 45% { transform: translateY(-14%) scale(1.14); } }
 
 .under { min-height: 44px; display: grid; place-items: center; text-align: center; }
-@media (min-width: 900px) { .under p { font-size: 17px; } }
+@media (min-width: 900px) { .under p { font-family: var(--font-display); font-size: 19px; font-weight: 700; } }
+@media (min-width: 1700px) and (min-height: 860px) { .under p { font-size: 26px; } }
 @media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } .under { min-height: 36px; } .under p { font-size: 13px; } }
 :global(html[data-still]) .cell[data-first] .face { animation: none; }
 @media (prefers-reduced-motion: reduce) { .cell, .cell[data-look], .face, .cell[data-first] .face, .dots circle { animation: none; } }
