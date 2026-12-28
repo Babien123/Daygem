@@ -54,7 +54,7 @@
 /* Side by side where there is room, so the bars stay long and close together. */
 @media (min-width: 900px) {
   .set { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr); gap: 26px; }
-  .board, .xylophone { min-height: 0; height: 100%; max-height: 640px; align-self: center; }
+  .board, .xylophone { min-height: 0; height: 100%; max-height: max(640px, 78vh); align-self: center; }
   .xylophone { padding: 20px 26px; }
   .note { flex-basis: min(96px, 17cqw); --ball: min(60px, 84%); }
   .beam { display: none; }

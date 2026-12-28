@@ -34,6 +34,7 @@
 .actions > :last-child { font-size: 18px; }
 .actions > :only-child { grid-column: 1 / -1; }
 .actions > [data-on] { background: linear-gradient(180deg, var(--room-a), var(--room-b)); }
+.hint { text-align: center; }
 @media (max-width: 899px) { .hint { display: none; } }
 @media (min-width: 900px) {
   .result { width: 136px; }

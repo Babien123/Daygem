@@ -13,7 +13,7 @@
 /* As big as they can be in the space there is. 34px a row is the name under each. */
 .stack {
   --cols: var(--tc); --rows: var(--tr); --gap: clamp(8px, 2.6cqw, 22px);
-  --cone: min(236px, calc((100cqw - var(--gap) * (var(--cols) - 1)) / var(--cols)), calc((100cqh - (var(--gap) + 34px) * var(--rows)) / var(--rows)));
+  --cone: min(max(236px, 40cqh), calc((100cqw - var(--gap) * (var(--cols) - 1)) / var(--cols)), calc((100cqh - (var(--gap) + 34px) * var(--rows)) / var(--rows)));
   display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: var(--gap); width: calc(var(--cone) * var(--cols) + var(--gap) * (var(--cols) - 1) + 2px);
 }
 @container (min-aspect-ratio: 1/1) { .stack { --cols: var(--sc); --rows: var(--sr); } }
@@ -31,7 +31,7 @@
 .icon { position: absolute; left: 50%; top: calc(var(--cone) / 2); width: calc(var(--cone) * 0.25); height: calc(var(--cone) * 0.25); transform: translate(-50%, -50%); filter: drop-shadow(0 2px 0 var(--c-lo)); pointer-events: none; }
 .icon svg { display: block; }
 .ring { fill: none; stroke: rgb(var(--c-t)); stroke-width: 4; opacity: 0; }
-.name { display: flex; align-items: center; justify-content: center; gap: 8px; height: 34px; font-family: var(--font-display); font-size: clamp(16px, calc(var(--cone) * 0.12), 21px); font-weight: 800; letter-spacing: -0.02em; text-shadow: var(--air-shadow); }
+.name { display: flex; align-items: center; justify-content: center; gap: 8px; height: 34px; font-family: var(--font-display); font-size: clamp(16px, calc(var(--cone) * 0.12), 28px); font-weight: 800; letter-spacing: -0.02em; text-shadow: var(--air-shadow); }
 
 .speaker[data-state="dim"] { opacity: 0.5; transform: scale(0.94); }
 /* The gold ring round the one that fell silent, broken like the gap it left. */

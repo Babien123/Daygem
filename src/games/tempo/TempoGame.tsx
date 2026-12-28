@@ -124,6 +124,7 @@ export function TempoGame({ seed, onFinish }: GameViewProps) {
   }, [phase, tap, next]);
 
   const res = phase === "result" ? results[index] : undefined;
+  const perfect = res?.beats.filter((b) => b.points === 100).length ?? 0;
   const hits = phase === "ready" ? 0 : taps.length;
   /*
    * The pendulum swings with the four clicks: it leaves one side on a click and is at the other on the next. Then it comes
@@ -147,7 +148,7 @@ export function TempoGame({ seed, onFinish }: GameViewProps) {
         rounds={ROUNDS}
         prompt={
           res ? (
-            <PointsLine points={res.points} parts={[`${res.beats.filter((b) => b.points === 100).length} perfect beats`]} multiplier={1} missText="No beats, no points" />
+            <PointsLine points={res.points} parts={[perfect === 1 ? "1 perfect beat" : `${perfect} perfect beats`]} multiplier={1} missText="No beats, no points" />
           ) : phase === "tap" ? (
             "Keep the beat going"
           ) : phase === "count" ? (
