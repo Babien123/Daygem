@@ -1,42 +1,20 @@
 /**
- * THE DAILY POOL. The only list that decides which games can appear in the Daily Set.
- * Every other live game stays playable in Explore (and can show up on a theme day).
+ * THE DAILY POOL: the games Gustav has approved as dailies (his list, 2026-12-28). The Daily Set, the
+ * automatic rotation and the admin page's "Fill the coming week" only use these.
+ * Every other live game stays playable in Games.
  *
- * To change it: add or remove ids below. Keep at least two geography and two memory games,
- * because those two categories get a slot every day (SITE.dailyFeatured). Order doesn't matter.
- *
- * Suggested first pool (20 games, 2026-12-16): the quick, clear, replayable ones, leaning on what
- * playtests liked (grow-the-sequence memory, red-to-green reaction, hot/cold and true-size geography).
- * Sound games are left out of the daily for now because many people play with the sound off.
+ * To change it, edit this list and FIXED_DAILY.rotation (fixed-daily.ts), which holds the order; a unit
+ * test checks that they name the same games. Keep at least two geography and two memory games,
+ * because those two categories get a slot every day (SITE.dailyFeatured).
  */
 export const DAILY_POOL: readonly string[] = [
   // Geography slot (one every day)
-  "landmass",
-  "warmer",
-  "truescale",
-  "outline",
-  "borders",
-  "continental",
+  "shaperush", "outline", "flags", "flagrush",
   // Memory slot (one every day)
-  "echo",
-  "hue",
-  "afterimage",
-  "lastorders",
-  // Third slot rotates through these
-  "flinch",
-  "sweetspot",
-  "thread",
-  "crowns",
-  "blackout",
-  "freehand",
-  "bisect",
-  "quartets",
-  "linkword",
-  "tint",
-  "earlier",
-  "quickfire",
-  "stack",
-  "split",
-  "exactchange",
-  "imposter",
+  "afterimage", "echo", "retrace",
+  // Third slot: reaction, spatial, estimation, arcade
+  "pop", "flinch", "snap", "whack", "arrows", "fuse", "tether",
+  "freehand", "bisect",
+  "deadon", "angle", "tick",
+  "stack", "stick", "drift", "orbit",
 ];

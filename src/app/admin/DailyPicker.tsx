@@ -1,6 +1,5 @@
-import { gameById, LIVE_GAMES } from "@/games/registry";
+import { DAILY_GAMES, gameById, LIVE_GAMES } from "@/games/registry";
 import { type GameStats, suggestWeek } from "@/platform/auto-fill";
-import { DAILY_POOL } from "@/platform/daily-pool";
 import { newGameIds } from "@/platform/new-games";
 import { CATEGORIES } from "@/platform/categories";
 import { pickFor } from "@/platform/daily-picks";
@@ -18,7 +17,7 @@ const dayLabel = (iso: string) => new Intl.DateTimeFormat("en-GB", { weekday: "s
 
 const SOURCE: Record<string, string> = {
   picked: "Picked here",
-  fixed: "Fixed list (code)",
+  fixed: "Approved games",
   theme: "Theme day",
   rotation: "Automatic rotation",
 };
@@ -40,11 +39,10 @@ export function weekSuggestion(today: string, stats?: ReadonlyMap<string, GameSt
   return suggestWeek({
     start,
     days: FILL_DAYS,
-    games: LIVE_GAMES,
+    games: DAILY_GAMES,
     known: (d) => (d < start ? gamesForPuzzle(puzzleNumberFor(d)) : pickFor(d)),
     locked: (d) => !!pickFor(d),
     stats,
-    dailyPool: DAILY_POOL,
     newGames: newGameIds(today),
   });
 }
@@ -62,7 +60,7 @@ export function DailyPicker({ today, days = 9, message, stats }: { today: string
     <section id="daily" className={s.dailySection}>
       <h2 className={s.h2}>Daily Set</h2>
       <p className={s.muted}>
-        Pick the three games for any coming day. Days you don&apos;t pick follow {FIXED_DAILY.enabled ? "the fixed list in src/platform/fixed-daily.ts" : "the automatic rotation"}. Changing today
+        Pick the three games for any coming day. Days you don&apos;t pick follow {FIXED_DAILY.enabled ? "the approved daily games, in turn" : "the automatic rotation"}. Changing today
         moves today&apos;s set for everyone: results already played in a game you swap out stop counting on today&apos;s boards.
       </p>
       {message && <p className={s.notice} data-testid="daily-pick-message">{MESSAGES[message] ?? message}</p>}
@@ -120,8 +118,8 @@ function FillWeek({ today, stats }: { today: string; stats?: ReadonlyMap<string,
         <div>
           <b>Fill the coming week</b>
           <p className={s.muted}>
-            A suggestion for the next {FILL_DAYS} days: geography, then memory, then a quick game from another category. No game twice in two weeks, no sound or long
-            games, and games players finish and come back to first{stats?.size ? "" : " (once there are play numbers)"}. Days that are already picked stay as they are.
+            A suggestion for the next {FILL_DAYS} days: only approved daily games: geography, then memory, then one from another category, with the longest possible gap before a
+            game comes back. Games players finish and come back to go first{stats?.size ? "" : " (once there are play numbers)"}. Days that are already picked stay as they are.
           </p>
         </div>
         <button type="submit" disabled={!open.length}>
