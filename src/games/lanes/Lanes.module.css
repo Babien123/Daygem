@@ -50,7 +50,7 @@
 .key { position: absolute; left: 50%; bottom: 14px; display: none; place-items: center; width: 34px; height: 34px; margin-left: -17px; border-radius: 11px; font-family: var(--font-display); font-size: 17px; font-weight: 800; background: linear-gradient(180deg, var(--c-a), var(--c-b)); box-shadow: inset 0 1.5px 0 rgb(var(--c-t)), 0 3px 0 var(--c-lo); text-shadow: var(--ink-shadow); }
 @media (hover: hover) { .key { display: grid; } }
 .fx { position: absolute; left: 50%; bottom: var(--hit); width: 0; height: 0; pointer-events: none; z-index: 3; }
-.ring { position: absolute; left: -48px; top: -30px; width: 96px; height: 60px; border-radius: 50%; border: 6px solid rgb(var(--c-t)); opacity: 0; }
+.ring { position: absolute; left: -48px; top: -30px; width: 96px; height: 60px; border-radius: 50%; box-shadow: inset 0 0 0 6px rgb(var(--c-t)); opacity: 0; }
 .burst { position: absolute; left: -62px; top: -62px; width: 124px; height: 124px; overflow: visible; opacity: 0; filter: drop-shadow(0 0 7px var(--c-a)); }
 .word { position: absolute; left: 0; bottom: 38px; translate: -50% 0; white-space: nowrap; font-family: var(--font-display); font-size: 19px; font-weight: 800; letter-spacing: -0.01em; text-shadow: 0 2px 0 var(--c-lo), 0 0 9px var(--c-lo); opacity: 0; }
 .fx[data-j="miss"] .word { color: #ffc3cd; text-shadow: 0 2px 0 #7d0826, 0 0 9px #7d0826; }
