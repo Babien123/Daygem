@@ -48,6 +48,8 @@ test("a full daily run is scored and saved, and can be played again for a better
   const saved = await page.evaluate((id) => (JSON.parse(localStorage.getItem("ff:v1:results")!) as { gameId: string; mode: string; score: number }[]).filter((r) => r.gameId === id), game);
   expect(saved).toHaveLength(2);
   expect(saved.filter((r) => r.mode === "daily").map((r) => r.score)).toEqual([Math.max(value, second)]);
+  // A better run than the first turns the page gold; one that isn't leaves it alone.
+  await expect(page.getByTestId("record-light")).toHaveCount(second > value ? 1 : 0);
   // From the results, the next run starts straight away.
   await page.getByRole("button", { name: "Play again" }).click();
   await expect(page.getByTestId("round")).toHaveText(/^1 \//, { timeout: 10_000 });

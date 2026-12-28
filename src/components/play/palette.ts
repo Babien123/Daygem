@@ -188,12 +188,27 @@ export function skyOf(gameId: string, category: CategoryId): string {
   return `#${[1, 3, 5].map((i) => Math.round(at(a, i) * 0.65 + at(hi, i) * 0.35).toString(16).padStart(2, "0")).join("")}`;
 }
 
+/** Amber fills the results page with panels, and as large still fields it reads as brown. There it burns more orange, and stays bright to the bottom. */
+const HONEY: Hue = { hi: "#bf5806", mid: "#ad4c08", lo: "#7a2c06", tint: "255, 206, 104", a: "#ffb02e", b: "#d9600a" };
+
+/** The room as the results page paints it. */
+export function resultsRoom(gameId: string, category: CategoryId): Hue {
+  const [room] = huesOf(gameId, category);
+  return room === "amber" ? HONEY : HUES[room];
+}
+
 /** What is yours on the results: the subject's hue, except that gold and amber turn brown under white text. Those burn orange, or violet in a warm room. */
-export function yoursPaint(gameId: string, category: CategoryId): CSSProperties {
+function yoursPaint(gameId: string, category: CategoryId): CSSProperties {
   const [room, subject] = huesOf(gameId, category);
   const warm = ["ruby", "ember", "orange", "amber", "gold", "pink"].includes(room);
   const c = HUES[subject === "gold" || subject === "amber" ? (warm ? "violet" : "orange") : subject];
   return { "--yours-hi": c.hi, "--yours": c.mid, "--yours-lo": c.lo, "--yours-tint": c.tint } as CSSProperties;
+}
+
+/** Everything the results page is painted with. */
+export function resultsPaint(gameId: string, category: CategoryId): CSSProperties {
+  const p = resultsRoom(gameId, category);
+  return { ...playPaint(gameId, category), "--room-hi": p.hi, "--room": p.mid, "--room-lo": p.lo, "--room-tint": p.tint, "--room-a": p.a, "--room-b": p.b, ...yoursPaint(gameId, category) } as CSSProperties;
 }
 
 /** The colours as CSS variables, for the element a game is played in (PlayShell). */

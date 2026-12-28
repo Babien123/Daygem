@@ -9,7 +9,7 @@ import { RankView, type RankVariant } from "@/components/results/RankView";
 import { type RankedRun, usePlacement } from "@/components/results/usePlacement";
 import { RateGame } from "@/components/rating/RateGame";
 import { Button } from "@/components/ui/Button";
-import { HUES, huesOf, playPaint, yoursPaint } from "@/components/play/palette";
+import { resultsPaint, resultsRoom } from "@/components/play/palette";
 import { AchievementBadge } from "@/components/ui/Glyphs";
 import { LightFace, lightHost } from "@/components/console/LightFace";
 import { CIcon } from "@/components/console/icons";
@@ -37,6 +37,7 @@ import { SERVER_SYNC } from "@/platform/server-sync";
 import { DuelReplay, ownTimeline } from "./DuelReplay";
 import { RangeTabs } from "./GameBoard";
 import { NameForm } from "./NameForm";
+import { RecordLight } from "./RecordLight";
 import { ScoreCountUp } from "./ScoreCountUp";
 import { ShareSheet } from "./ShareSheet";
 import { StreakCelebration } from "./StreakCelebration";
@@ -83,7 +84,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
   }, []);
 
   // The bar at the top takes the room's colour while the result is up.
-  const room = HUES[huesOf(game.id, game.category)[0]];
+  const room = resultsRoom(game.id, game.category);
   useLayoutEffect(() => {
     const html = document.documentElement;
     html.dataset.room = "";
@@ -301,7 +302,8 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
       data-tone={tone}
       data-daily={forgeInfo ? true : undefined}
       data-skip={skip || undefined}
-      style={{ ...playPaint(game.id, game.category), ...yoursPaint(game.id, game.category), ["--c" as string]: `var(--cat-${game.category})`, ["--glow" as string]: forgeInfo?.gem.glow ?? "#8b7cf6" }}
+      data-record={isBest || undefined}
+      style={{ ...resultsPaint(game.id, game.category), ["--c" as string]: `var(--cat-${game.category})`, ["--glow" as string]: forgeInfo?.gem.glow ?? "#8b7cf6" }}
       data-testid="results"
       onPointerDown={(e) => {
         if (!(e.target as HTMLElement).closest("a,button,[role=dialog]")) setSkip(true);
@@ -311,6 +313,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
         {game.title} finished. {fmt(result.score)} points, {correct} of {result.rounds.length} correct{isBest ? ", a personal best" : ""}.
       </h1>
       <span className={s.room} aria-hidden />
+      {isBest && <RecordLight />}
 
 
       <div className={s.top}>
@@ -361,11 +364,12 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
           )}
 
           <section className={s.stats} aria-label="Your score">
-            <div className={s.stat} data-best={isBest || undefined}>
+            <div className={s.stat}>
               <b data-testid="final-score" data-score={result.score} aria-hidden>
                 <ScoreCountUp value={result.score} durationMs={700} sound />
               </b>
-              <span>{isBest ? "points · new best" : "points"}</span>
+              <span className={s.unit}>points</span>
+              {isBest && <span className={s.newBest}>New best</span>}
             </div>
             <div className={s.stat}>
               <b className="num">

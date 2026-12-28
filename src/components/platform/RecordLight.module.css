@@ -1,0 +1,35 @@
+/* Paint stays under a brightness of 205, so browsers that force dark pages leave the gold alone. Only transform and opacity move. */
+.light { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.light > i { position: absolute; opacity: 0; }
+/* The gold bursts out from behind the place, fills the screen and is drawn back in. It never fades: half gold over
+   half teal or blue is grey. Its rays turn a little all the while. Drawn small and blown up, so it costs a slow computer little. */
+.gold, .rays { left: 50%; top: 42%; width: 60vmax; height: 60vmax; margin: -30vmax 0 0 -30vmax; border-radius: 50%; transform: scale(4); will-change: transform; }
+.gold {
+  background: radial-gradient(closest-side, #f7a51c, #e2820c 34%, #cc6208 70%, #cc6208 97%, transparent);
+  animation: gold 3300ms 1300ms both;
+}
+.rays {
+  background: repeating-conic-gradient(rgba(255, 196, 58, 0.62) 0 7deg, transparent 10deg 21deg, rgba(255, 196, 58, 0.62) 24deg);
+  -webkit-mask: radial-gradient(closest-side, #000 6%, transparent 62%); mask: radial-gradient(closest-side, #000 6%, transparent 62%);
+  animation: rays 3300ms 1300ms both;
+}
+@keyframes gold {
+  0% { opacity: 1; transform: scale(0); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  24%, 66% { transform: scale(4); animation-timing-function: cubic-bezier(.6, 0, .5, 1); }
+  100% { opacity: 1; transform: scale(0); }
+}
+@keyframes rays {
+  0% { opacity: 1; transform: scale(0) rotate(-14deg); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  24% { transform: scale(4) rotate(0deg); animation-timing-function: linear; }
+  66% { transform: scale(4) rotate(9deg); animation-timing-function: cubic-bezier(.6, 0, .5, 1); }
+  100% { opacity: 1; transform: scale(0) rotate(18deg); }
+}
+.spark {
+  bottom: -20px; border-radius: 50%;
+  background: radial-gradient(closest-side, #ffcf4a 35%, rgba(255, 176, 32, 0.6) 55%, transparent);
+  animation: spark 2s cubic-bezier(.2, .6, .5, 1) both;
+}
+@keyframes spark { 0% { opacity: 0; transform: none; } 12%, 60% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--drift), -92vh) scale(0.4); } }
+
+/* Less motion: the gold comes and goes, nothing else. */
+@media (prefers-reduced-motion: reduce) { .rays, .spark { display: none; } .gold { animation-name: glow; } @keyframes glow { 0%, 100% { opacity: 0; } 20%, 66% { opacity: 1; } } }
