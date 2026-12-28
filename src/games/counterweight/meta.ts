@@ -7,7 +7,7 @@ export const counterweightMeta: GameMeta = {
   category: "logic",
   durationSec: 120,
   howToPlay: [
-    "Every scale at the top is perfectly balanced. Use them to work out what each shape weighs, measured in circles.",
+    "Every scale but the last is perfectly balanced. Use them to work out what each shape weighs, measured in circles.",
     "Then pick how many circles balance the last scale. There is always exactly one right answer.",
     "A right answer scores 100, plus a speed bonus that grows the faster you solve it. Right answers in a row build a combo, up to × 1.5.",
     "Five puzzles, from one shape to three that depend on each other.",

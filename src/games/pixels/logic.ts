@@ -1,3 +1,4 @@
+import type { HueId } from "@/components/play/palette";
 import { createRng, type Rng } from "@/platform/rng";
 import type { DifficultyId } from "@/platform/types";
 import { type PuzzleScore, scorePuzzle } from "@/games/kit/logic-score";
@@ -11,7 +12,8 @@ import { type Picture, PICTURES_10, PICTURES_8 } from "./pictures";
  */
 
 export const SIZES_BY: Record<DifficultyId, number[]> = { easy: [5, 5, 6], normal: [5, 7, 8], hard: [7, 8, 10] };
-const PALETTE = ["#7fc4a6", "#9fc0f2", "#f2b07a", "#b9a7f5", "#f2a0b4", "#f0d77a", "#8fd0c7"];
+/** What a finished critter turns into: hues that stand out from the ice blue board. */
+const PALETTE: readonly HueId[] = ["lime", "violet", "orange", "orchid", "pink", "gold", "ember"];
 
 export interface Puzzle {
   n: number;
@@ -19,7 +21,7 @@ export interface Puzzle {
   cells: number[];
   rows: number[][];
   cols: number[][];
-  color: string;
+  color: HueId;
   /** "a rocket" for hand-drawn pictures, null for generated ones. */
   name: string | null;
 }
@@ -168,7 +170,7 @@ function goodShape(n: number, cells: readonly number[]): boolean {
   return true;
 }
 
-function make(n: number, cells: number[], color: string, name: string | null): Puzzle {
+function make(n: number, cells: number[], color: HueId, name: string | null): Puzzle {
   const { rows, cols } = cluesOf(n, cells);
   return { n, cells, rows, cols, color, name };
 }
