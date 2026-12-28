@@ -48,7 +48,7 @@
 /* ---------- a hit ---------- */
 .fx { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .fx [data-tone="good"] { color: #fff; }
-.ring { position: absolute; left: calc(var(--x) - var(--rx)); top: calc(var(--y) - var(--ry)); width: calc(var(--rx) * 2); height: calc(var(--ry) * 2); border-radius: 50%; border: 5px solid var(--c); opacity: 0; animation: ring 520ms var(--ease-out); }
+.ring { position: absolute; left: calc(var(--x) - var(--rx)); top: calc(var(--y) - var(--ry)); width: calc(var(--rx) * 2); height: calc(var(--ry) * 2); border-radius: 50%; box-shadow: inset 0 0 0 5px var(--c); opacity: 0; animation: ring 520ms var(--ease-out); }
 @keyframes ring { from { transform: scale(0.9); opacity: 1; } to { transform: scale(2.3); opacity: 0; } }
 .flash, .blast, .rays { position: absolute; left: calc(var(--x) - var(--rx) * 1.7); top: calc(var(--y) - var(--rx) * 2.7); width: calc(var(--rx) * 3.4); aspect-ratio: 1; border-radius: 50%; opacity: 0; }
 .flash { background: var(--white); mask: radial-gradient(closest-side, #000 12%, transparent); animation: flash 240ms var(--ease-out); }
