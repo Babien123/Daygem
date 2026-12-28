@@ -1,6 +1,14 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; text-align: center; }
 .ink { color: #ffdc5e; font-weight: 850; }
 .stage { flex: 1 1 0; min-height: 200px; container-type: size; display: grid; place-items: center; }
+.stage::before { display: none; }
+/* See Workshop.tsx. */
+.light, .type { position: absolute; z-index: -1; height: 100%; aspect-ratio: 1; overflow: visible; pointer-events: none; }
+.light { top: 0; left: 50%; transform: translateX(-50%); }
+.type { bottom: 0; }
+.west { left: 0; }
+.east { right: 0; }
+@container (max-aspect-ratio: 6 / 5) { .type { height: 46cqh; } }
 /* Coloured light from the corners, like on the cover. Only hues that mix with violet: yellow would go brown. */
 .lamps { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(70% 80% at 0% 0%, #4f8dff, transparent), radial-gradient(70% 80% at 100% 0%, #ff5a8c, transparent), radial-gradient(60% 70% at 0% 100%, #1fb6d8, transparent), radial-gradient(60% 70% at 100% 100%, #d04cff, transparent); opacity: 0.6; }
 

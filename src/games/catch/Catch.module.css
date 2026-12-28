@@ -1,11 +1,13 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-.room { flex: 1 1 0; min-height: 320px; container-type: size; display: grid; place-items: center; }
+/* See Night.tsx. */
+.room { flex: 1 1 0; min-height: 320px; container-type: size; display: grid; place-items: center; background: linear-gradient(180deg, #3a34c8, #5f55ee 46%, #a56af2 84%); }
+.room::before { display: none; }
+.night { position: absolute; z-index: -1; top: 0; left: 50%; height: 100%; aspect-ratio: 1; transform: translateX(-50%); overflow: visible; pointer-events: none; }
 /* Never so wide that the lanes drift apart. */
-.field { width: min(100cqw, 168cqh); height: 100cqh; container-type: size; user-select: none; -webkit-user-select: none; touch-action: none; }
+.field { position: relative; width: min(100cqw, 168cqh); height: 100cqh; container-type: size; user-select: none; -webkit-user-select: none; touch-action: none; }
 /* On a streak the edges catch fire. */
-.field::after { content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 3.5px #ffb91f, inset 0 0 26px -4px #ffb91f; transition: opacity 400ms; }
-.field[data-heat]::after { opacity: 1; }
-.far { opacity: 0.6; }
+.room::after { content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 3.5px #ffb91f, inset 0 0 26px -4px #ffb91f; transition: opacity 400ms; }
+.room[data-heat]::after { opacity: 1; }
 .lanes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .edges line { stroke: #c3c8ff; stroke-width: 2; stroke-dasharray: 2 11; stroke-linecap: round; opacity: 0.6; }
 .beam { opacity: 0; transition: opacity 160ms; }

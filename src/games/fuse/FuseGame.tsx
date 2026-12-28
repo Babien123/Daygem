@@ -9,6 +9,7 @@ import { comboMultiplier, sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
+import { Fireworks } from "./Fireworks";
 import s from "./Fuse.module.css";
 import { type Bomb, createBombs, type Cut, DURATION_MS, LIVES, scoreCut, SLOTS } from "./logic";
 
@@ -212,7 +213,8 @@ export function FuseGame({ seed, onFinish }: GameViewProps) {
         timer={over ? null : { key: "fuse", ms: DURATION_MS, tone: "accent" }}
         lives={{ left: lives, total: LIVES }}
       />
-      <div className={s.room}>
+      <div className={`${k.stage} ${s.room}`}>
+        <Fireworks />
         <div className={`${k.stage} ${s.board}`} ref={boardRef} data-testid="fuse-board" data-over={over ?? undefined}>
           <svg width="0" height="0" className={s.paints} aria-hidden>
             <defs>

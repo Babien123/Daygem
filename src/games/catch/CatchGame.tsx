@@ -6,13 +6,13 @@ import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
 import { ComboChip, FloatText, Sparks } from "@/games/kit/ReactionFx";
 import { compactRounds } from "@/games/kit/reaction-kit";
 import { comboMultiplier, sumPoints } from "@/games/kit/scoring";
-import { Scene } from "@/games/kit/Scene";
 import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { DropArt } from "./Art";
 import { type Catch, CATCH_Y, createDrops, type Drop, DURATION_MS, LANES, LIVES, scoreDrop } from "./logic";
 import s from "./Catch.module.css";
+import { Night } from "./Night";
 
 /** Drops keep falling past the catcher line to the bottom; the animation spans this much of the field. */
 const TOP = -0.1;
@@ -198,9 +198,9 @@ export function CatchGame({ seed, onFinish }: GameViewProps) {
         timer={over ? null : { key: "catch", ms: DURATION_MS, tone: "accent" }}
         lives={{ left: lives, total: LIVES }}
       />
-      <div className={s.room}>
-        <div className={`${k.stage} ${s.field}`} ref={fieldRef} data-testid="catch-field" data-lane={lane} data-over={over ?? undefined} data-heat={st >= 5 || undefined}>
-          <Scene kind="peaks" className={s.far} />
+      <div className={`${k.stage} ${s.room}`} data-heat={st >= 5 || undefined}>
+        <Night />
+        <div className={s.field} ref={fieldRef} data-testid="catch-field" data-lane={lane} data-over={over ?? undefined}>
           <svg className={s.lanes} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
             <defs>
               <linearGradient id="catch-shaft" x1="0" y1="0" x2="0" y2="1">

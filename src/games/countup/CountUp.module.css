@@ -4,7 +4,11 @@
 .find b { min-width: 58px; height: 50px; padding: 0 12px; border-radius: 16px; font-size: 32px; animation: next 260ms cubic-bezier(0.34, 1.9, 0.6, 1); }
 @keyframes next { from { transform: scale(0.5) rotate(-14deg); } }
 
-.room { --ratio: 0.77; min-height: 280px; }
+/* See Hive.tsx. */
+.home { flex: 1 1 0; min-height: 290px; container-type: size; display: flex; padding: 10px; background: linear-gradient(180deg, #f08a1e, #e2720f); }
+.home::before { display: none; }
+.hive { position: absolute; z-index: -1; top: 0; left: 50%; height: 100%; aspect-ratio: 1; transform: translateX(-50%); overflow: visible; pointer-events: none; }
+.room { --ratio: 0.77; min-height: 0; }
 .board { container-type: size; border-radius: 30px; }
 .grid { position: absolute; inset: clamp(10px, 2.6cqmin, 18px); display: grid; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); gap: clamp(7px, 1.9cqmin, 13px); user-select: none; -webkit-user-select: none; --fs: 17cqmin; }
 .grid [data-tone="gold"]:not(button *) { font-size: 26px; }

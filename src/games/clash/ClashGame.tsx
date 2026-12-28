@@ -10,6 +10,7 @@ import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Card, type ColorId, COLORS, createCards, scoreTap, type Tap, TIME_MS } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./Clash.module.css";
+import { Workshop } from "./Workshop";
 
 const ink = (id: ColorId) => COLORS.find((c) => c.id === id)!;
 /** The same ink deep down: the outline that keeps a yellow word readable on white, and the thick edge of its button. */
@@ -131,6 +132,7 @@ export function ClashGame({ seed, onFinish }: GameViewProps) {
       />
       <div className={`${k.stage} ${s.stage}`}>
         <span className={s.lamps} aria-hidden />
+        <Workshop />
         {!over && (
           <>
             <span className={`${s.card} ${s.pile}`} style={{ "--tilt": "6deg" } as CSSProperties} aria-hidden />
@@ -149,7 +151,7 @@ export function ClashGame({ seed, onFinish }: GameViewProps) {
         {flash && !over && (
           <div className={s.fx} key={`f${flash.n}`} aria-hidden>
             {flash.ok ? <Sparks x={50} y={50} color={gone ? ink(gone.ink).ink : "#fff"} count={streak >= 5 ? 18 : 12} spread={streak >= 5 ? 170 : 130} /> : <span className={s.flash} />}
-            <FloatText x={50} y={13} text={flash.ok ? `+${flash.pts}` : `it was ${gone?.ink}`} tone={flash.ok ? "gold" : "bad"} />
+            <FloatText x={50} y={18} text={flash.ok ? `+${flash.pts}` : `it was ${gone?.ink}`} tone={flash.ok ? "gold" : "bad"} />
           </div>
         )}
         {over && (

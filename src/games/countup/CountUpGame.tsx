@@ -11,6 +11,7 @@ import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { boardBonus, createBoards, layoutAt, scoreTap, SPECS, type Tap } from "./logic";
 import s from "./CountUp.module.css";
+import { Hive } from "./Hive";
 
 type Phase = "intro" | "play" | "clear" | "over";
 /** The loud board: a tile's colour means nothing there, and that is the point. Teal stays out: it marks what you have found. */
@@ -159,83 +160,86 @@ export function CountUpGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={s.game} ref={rootRef}>
       <GameHud round={bi + 1} rounds={SPECS.length} label="Board" prompt={prompt} score={sumPoints(rounds)} />
-      <div className={`${k.fit} ${s.room}`}>
-        <div className={`${k.stage} ${s.board}`}>
-          <div
-            className={s.grid}
-            key={board.style === "shuffle" ? `${bi}-${found}` : bi}
-            data-testid="countup-board"
-            data-board={bi}
-            data-next={next}
-            data-phase={phase}
-            data-style={board.style}
-            data-size={board.size}
-            style={{ "--n": board.size } as CSSProperties}
-          >
-            {/* The holes in the tray, then the trail over them, then the tiles: the trail never lies over a number you still look for. */}
-            <span className={s.holes} aria-hidden>
-              {layout.map((n) => (
-                <i key={n} />
-              ))}
-            </span>
-            {trail.length > 0 && (
-              <svg className={s.trail} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-                {trail.map((n, age) => {
-                  const from = spot(n - 1);
-                  const to = spot(n);
-                  return <line key={n} x1={from.x} y1={from.y} x2={to.x} y2={to.y} opacity={1 - age * 0.3} vectorEffect="non-scaling-stroke" />;
-                })}
-              </svg>
-            )}
-            {layout.map((n, pos) => {
-              const c = board.cells[n - 1]!;
-              const done = n <= found;
-              const loud = board.style === "noisy";
-              return (
-                <button
-                  key={n}
-                  type="button"
-                  className={s.cell}
-                  data-n={n}
-                  data-done={done || undefined}
-                  data-wrong={wrong?.n === n ? wrong.k : undefined}
-                  onPointerDown={(e) => {
-                    e.preventDefault();
-                    tap(n, pos);
-                  }}
-                  disabled={phase !== "play"}
-                  style={{ "--d": `${(pos % 7) * 26 + Math.floor(pos / board.size) * 34}ms` } as CSSProperties}
-                >
-                  <span className={`${k.tile} ${s.tile}`} key={wrong?.n === n ? `w${wrong.k}` : "t"} data-tone={done ? "hero" : undefined} style={done ? undefined : paint(loud ? LOUD[c.ink]! : "amber")}>
-                    <span className={`${s.num} num`} style={loud && !done ? { transform: `scale(${c.scale}) rotate(${c.tilt}deg)` } : undefined}>
-                      {n}
+      <div className={`${k.stage} ${s.home}`}>
+        <Hive />
+        <div className={`${k.fit} ${s.room}`}>
+          <div className={`${k.stage} ${s.board}`}>
+            <div
+              className={s.grid}
+              key={board.style === "shuffle" ? `${bi}-${found}` : bi}
+              data-testid="countup-board"
+              data-board={bi}
+              data-next={next}
+              data-phase={phase}
+              data-style={board.style}
+              data-size={board.size}
+              style={{ "--n": board.size } as CSSProperties}
+            >
+              {/* The holes in the tray, then the trail over them, then the tiles: the trail never lies over a number you still look for. */}
+              <span className={s.holes} aria-hidden>
+                {layout.map((n) => (
+                  <i key={n} />
+                ))}
+              </span>
+              {trail.length > 0 && (
+                <svg className={s.trail} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+                  {trail.map((n, age) => {
+                    const from = spot(n - 1);
+                    const to = spot(n);
+                    return <line key={n} x1={from.x} y1={from.y} x2={to.x} y2={to.y} opacity={1 - age * 0.3} vectorEffect="non-scaling-stroke" />;
+                  })}
+                </svg>
+              )}
+              {layout.map((n, pos) => {
+                const c = board.cells[n - 1]!;
+                const done = n <= found;
+                const loud = board.style === "noisy";
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    className={s.cell}
+                    data-n={n}
+                    data-done={done || undefined}
+                    data-wrong={wrong?.n === n ? wrong.k : undefined}
+                    onPointerDown={(e) => {
+                      e.preventDefault();
+                      tap(n, pos);
+                    }}
+                    disabled={phase !== "play"}
+                    style={{ "--d": `${(pos % 7) * 26 + Math.floor(pos / board.size) * 34}ms` } as CSSProperties}
+                  >
+                    <span className={`${k.tile} ${s.tile}`} key={wrong?.n === n ? `w${wrong.k}` : "t"} data-tone={done ? "hero" : undefined} style={done ? undefined : paint(loud ? LOUD[c.ink]! : "amber")}>
+                      <span className={`${s.num} num`} style={loud && !done ? { transform: `scale(${c.scale}) rotate(${c.tilt}deg)` } : undefined}>
+                        {n}
+                      </span>
                     </span>
-                  </span>
-                </button>
-              );
-            })}
-            {fx.map((f) => (
-              <Fragment key={f.id}>
-                {f.ok && <Sparks x={f.x} y={f.y} color="#5cffe6" count={10} spread={62} />}
-                <FloatText x={f.x} y={f.y - 6} text={f.text} tone={f.ok ? "gold" : "bad"} />
-              </Fragment>
-            ))}
+                  </button>
+                );
+              })}
+              {fx.map((f) => (
+                <Fragment key={f.id}>
+                  {f.ok && <Sparks x={f.x} y={f.y} color="#5cffe6" count={10} spread={62} />}
+                  <FloatText x={f.x} y={f.y - 6} text={f.text} tone={f.ok ? "gold" : "bad"} />
+                </Fragment>
+              ))}
+            </div>
+            {phase === "intro" && (
+              <div className={s.banner} key={`i${bi}`}>
+                <small>
+                  Board {bi + 1} of {SPECS.length}
+                </small>
+                1 to {board.count}
+                <small>{board.style === "noisy" ? "Ignore the colours" : board.style === "shuffle" ? "It reshuffles after every tap" : "Tap them in order"}</small>
+              </div>
+            )}
+            {phase === "clear" && clearInfo && (
+              <div className={s.banner} data-clean={clearInfo.clean || undefined} key={`c${bi}`}>
+                <span className="num">{(clearInfo.ms / 1000).toFixed(1)} s</span>
+                <small>{clearInfo.clean ? `Clean board · +${clearInfo.bonus}` : `Cleared · +${clearInfo.bonus}`}</small>
+              </div>
+            )}
           </div>
-          {phase === "intro" && (
-            <div className={s.banner} key={`i${bi}`}>
-              <small>
-                Board {bi + 1} of {SPECS.length}
-              </small>
-              1 to {board.count}
-              <small>{board.style === "noisy" ? "Ignore the colours" : board.style === "shuffle" ? "It reshuffles after every tap" : "Tap them in order"}</small>
-            </div>
-          )}
-          {phase === "clear" && clearInfo && (
-            <div className={s.banner} data-clean={clearInfo.clean || undefined} key={`c${bi}`}>
-              <span className="num">{(clearInfo.ms / 1000).toFixed(1)} s</span>
-              <small>{clearInfo.clean ? `Clean board · +${clearInfo.bonus}` : `Cleared · +${clearInfo.bonus}`}</small>
-            </div>
-          )}
         </div>
       </div>
       <div className={s.status}>

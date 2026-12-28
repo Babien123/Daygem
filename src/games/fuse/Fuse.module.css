@@ -1,7 +1,10 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; text-align: center; }
 .green { color: #7dffc0; font-weight: 850; }
-.room { flex: 1 1 0; min-height: 320px; container-type: size; display: grid; place-items: center; }
-.board { width: min(100cqw, 150cqh); height: min(100cqh, 150cqw); padding: clamp(10px, 3cqmin, 18px); user-select: none; -webkit-user-select: none; }
+/* See Fireworks.tsx. */
+.room { flex: 1 1 0; min-height: 320px; container-type: size; display: grid; place-items: center; background: linear-gradient(180deg, #3a2fc4, #6a4cf0 52%, #c45fe0 88%); }
+.room::before { display: none; }
+.night { position: absolute; z-index: -1; top: 0; left: 50%; height: 100%; aspect-ratio: 1; transform: translateX(-50%); overflow: visible; pointer-events: none; }
+.board { width: min(100cqw - 20px, 138cqh); height: min(100cqh - 20px, 150cqw); padding: clamp(10px, 3cqmin, 18px); user-select: none; -webkit-user-select: none; }
 .paints { position: absolute; }
 .grid { height: 100%; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: clamp(9px, 2.6cqmin, 16px); }
 
