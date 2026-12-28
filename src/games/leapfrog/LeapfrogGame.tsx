@@ -4,11 +4,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips";
 import { GameHud } from "@/games/kit/GameHud";
 import { DuelBanner, DuelFooter, DuelPrompt, DuelTally, duelStyles as d, useAiTurn, useDuelEndSound } from "@/games/kit/Duel";
+import { Bursts, useBursts } from "@/games/kit/Juice";
+import { White } from "@/games/kit/White";
 import type { GameViewProps } from "@/platform/types";
 import { AI, aiMove, apply, type Board, count, createSetup, EMPTY, type Move, movesFor, N, scoreGame, type Side, YOU } from "./logic";
 import { LEAPFROG_TIPS } from "./tips";
 import { sfx } from "@/platform/sfx";
 import s from "./Leapfrog.module.css";
+
+/** One hop over one stone; a move that takes three stones is three of them. */
+const HOP_MS = 330;
 
 interface State {
   board: Board;
@@ -27,6 +32,7 @@ export function LeapfrogGame({ seed, onFinish }: GameViewProps) {
   const [sel, setSel] = useState<number | null>(null);
   const [moves, setMoves] = useState(0);
   const [captured, setCaptured] = useState(0);
+  const [bursts, burst] = useBursts();
   const start = useRef(0);
   const finished = useRef(false);
 
@@ -54,8 +60,14 @@ export function LeapfrogGame({ seed, onFinish }: GameViewProps) {
     for (const t of m.taken) ids[t] = -1;
     setSt({ board: apply(from.board, m), ids, turn: from.turn === YOU ? AI : YOU, last: m, gone });
     sfx.whoosh();
-    m.taken.forEach((_, k) => window.setTimeout(() => sfx.pop(), 200 + k * 110));
-  }, []);
+    // Each stone pops as the jumper comes over it.
+    m.taken.forEach((t, k) =>
+      window.setTimeout(() => {
+        sfx.pop();
+        burst({ x: ((t % N) + 0.5) * (100 / N), y: (Math.floor(t / N) + 0.5) * (100 / N), tone: from.turn === YOU ? "great" : "bad", sparks: 10, spread: 52, label: k > 0 && from.turn === YOU ? `×${k + 1}` : undefined });
+      }, HOP_MS * (k + 0.5)),
+    );
+  }, [burst]);
 
   const tap = (i: number) => {
     if (st.turn !== YOU || over) return;
@@ -76,7 +88,7 @@ export function LeapfrogGame({ seed, onFinish }: GameViewProps) {
   useAiTurn(st.turn === AI && !over, () => {
     const m = aiMove(st.board, setup.aiSeed, "normal");
     if (m) go(st, m);
-  }, 700, st.board);
+  }, 500 + HOP_MS * (st.last?.taken.length ?? 1), st.board);
 
   const finish = useCallback(() => {
     if (finished.current || !outcome) return;
@@ -97,7 +109,7 @@ export function LeapfrogGame({ seed, onFinish }: GameViewProps) {
       <GameHud
         round={moves}
         label="Moves"
-        prompt={<DuelPrompt over={over} result={outcome?.result} turn={st.turn === YOU ? "you" : "ai"} text={over ? (winner === YOU ? "The computer is stuck" : "You have no jump left") : sel !== null ? "Tap a ringed square" : "Pick a stone to hop"} />}
+        prompt={<DuelPrompt over={over} result={outcome?.result} turn={st.turn === YOU ? "you" : "ai"} text={over ? (winner === YOU ? "The computer is stuck" : "You have no jump left") : sel !== null ? "Tap a gold ring" : "Pick a stone to hop"} />}
         score={outcome?.points ?? 0}
       />
       <DuelTally
@@ -106,51 +118,56 @@ export function LeapfrogGame({ seed, onFinish }: GameViewProps) {
         youLabel="Your jumps"
         aiLabel="Its jumps"
         turn={over ? "over" : st.turn === YOU ? "you" : "ai"}
-        youMark={<span className={`${d.mark} ${d.markYou}`} />}
-        aiMark={<span className={`${d.mark} ${d.markAi}`} />}
+        youMark={<i className={s.mark} data-side="you" />}
+        aiMark={<i className={s.mark} data-side="ai" />}
         bar={yourJumps + aiJumps ? yourJumps / (yourJumps + aiJumps) : winner === YOU ? 1 : 0}
       />
       <div className={d.boardWrap}>
         <div className={s.board} data-testid="leapfrog" data-turn={over ? "over" : st.turn === YOU ? "you" : "ai"} data-selected={sel ?? undefined}>
-          {st.board.map((v, i) => {
-            const r = Math.floor(i / N);
-            const c = i % N;
-            const land = landings.has(i);
-            const can = movable.has(i);
-            return (
-              <button
-                key={i}
-                type="button"
-                className={s.sq}
-                data-cell={i}
-                data-dark={(r + c) % 2 === 1 || undefined}
-                data-movable={can || undefined}
-                data-selected={sel === i || undefined}
-                data-landing={land || undefined}
-                data-trail={(st.last && (st.last.from === i || st.last.taken.includes(i))) || undefined}
-                disabled={!can && !land}
-                onClick={() => tap(i)}
-                aria-label={land ? `Hop here, takes ${landings.get(i)!.taken.length}` : v === YOU ? (can ? "Your stone, can hop" : "Your stone") : v === AI ? "Computer stone" : "Empty"}
-              >
-                {land && <span className={s.ring}>{landings.get(i)!.taken.length > 1 ? `×${landings.get(i)!.taken.length}` : ""}</span>}
-              </button>
-            );
-          })}
-          <div className={s.layer} aria-hidden>
-            {pieces.map((p) => (
-              <span
-                key={p.id}
-                className={s.stone}
-                data-side={p.side === YOU ? "you" : "ai"}
-                data-dying={p.dying || undefined}
-                data-hop={st.last?.to === p.at && !p.dying ? "" : undefined}
-                data-movable={(!p.dying && movable.has(p.at)) || undefined}
-                data-selected={(!p.dying && sel === p.at) || undefined}
-                style={{ transform: `translate(${(p.at % N) * 100}%, ${Math.floor(p.at / N) * 100}%)` }}
-              >
-                <i />
-              </span>
-            ))}
+          <div className={s.field}>
+            {st.board.map((v, i) => {
+              const land = landings.has(i);
+              const can = movable.has(i);
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={s.sq}
+                  data-cell={i}
+                  data-movable={can || undefined}
+                  data-selected={sel === i || undefined}
+                  data-landing={land || undefined}
+                  data-trail={(st.last && (st.last.from === i || st.last.taken.includes(i))) || undefined}
+                  disabled={!can && !land}
+                  onClick={() => tap(i)}
+                  aria-label={land ? `Hop here, takes ${landings.get(i)!.taken.length}` : v === YOU ? (can ? "Your stone, can hop" : "Your stone") : v === AI ? "Computer stone" : "Empty"}
+                >
+                  {land && <span className={s.ring}>{landings.get(i)!.taken.length > 1 ? `×${landings.get(i)!.taken.length}` : ""}</span>}
+                </button>
+              );
+            })}
+            <div className={s.layer} aria-hidden>
+              {pieces.map((p) => {
+                const hops = st.last?.to === p.at && !p.dying ? st.last.taken.length : 0;
+                return (
+                  <span
+                    key={p.id}
+                    className={s.stone}
+                    data-side={p.side === YOU ? "you" : "ai"}
+                    data-dying={p.dying || undefined}
+                    data-hop={hops ? "" : undefined}
+                    data-selected={(!p.dying && sel === p.at) || undefined}
+                    data-glad={(over && p.side === winner) || undefined}
+                    style={{ transform: `translate(${(p.at % N) * 100}%, ${Math.floor(p.at / N) * 100}%)`, "--hops": hops || 1, "--k": p.dying ? st.last!.taken.indexOf(p.at) : p.id % 7 } as React.CSSProperties}
+                  >
+                    <i>
+                      <White className={s.glint} />
+                    </i>
+                  </span>
+                );
+              })}
+            </div>
+            <Bursts bursts={bursts} />
           </div>
         </div>
         <DuelBanner result={outcome?.result} sub={over ? (winner === YOU ? `You kept ${count(st.board, YOU)} stones` : "No jump on your turn") : undefined} />

@@ -46,4 +46,10 @@
 @keyframes win { 0% { opacity: 0; transform: scale(1.4); } 35% { opacity: 1; transform: scale(1); } 65% { transform: scale(1.09); } 100% { opacity: 1; transform: scale(1); } }
 .frame[data-turn="ai"] .col { cursor: wait; }
 @media (max-width: 480px) { .grid { border-radius: 22px; box-shadow: 0 7px 0 var(--hero-lo), 0 26px 34px -16px var(--room-lo); } }
+/* the little rack in the tips */
+.miniRack { fill: var(--hero); }
+.miniLo { fill: var(--hero-lo); }
+.miniHole { fill: var(--room-lo); }
+.miniStone { fill: var(--hero-a); }
+.miniWin { fill: none; stroke: #ffcb3a; stroke-width: 3; }
 @media (prefers-reduced-motion: reduce) { .disc[data-anim], .ghost, .head > .disc { animation: none; } .win { animation: none; } }

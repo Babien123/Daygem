@@ -1,0 +1,9 @@
+/* Hold anywhere under the counters, not only on the shaft. */
+.room { min-height: 300px; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+/* Light falling down a deep shaft. */
+.shaft::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: none; mask-image: none; opacity: 1;
+  background: linear-gradient(180deg, rgba(var(--room-tint), 0.6), transparent 80%); clip-path: polygon(36% 0, 64% 0, 84% 100%, 16% 100%);
+}
+/* Higher up the rock is lit violet, then pink. */
+.high { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, #c04ae0, #6f3ff0 70%); transition: opacity 600ms linear; }
