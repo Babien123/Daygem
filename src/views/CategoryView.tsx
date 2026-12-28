@@ -7,6 +7,7 @@ import { useAmbient, useBright } from "@/components/console/ambient";
 import { CategoryProgress } from "@/components/platform/CategoryProgress";
 import { GameCard } from "@/components/platform/GameCard";
 import { Button } from "@/components/ui/Button";
+import { categoryPaint } from "@/components/ui/CategoryPicture";
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LIVE_GAMES } from "@/games/registry";
@@ -42,7 +43,7 @@ export function CategoryView({ id }: { id: string }) {
   const mid = (fan.length - 1) / 2;
 
   return (
-    <div className="page" style={{ ["--tint" as string]: `var(--cat-${cat.id})` }}>
+    <div className="page" style={{ ...categoryPaint(cat.id as CategoryId), ["--tint" as string]: `var(--cat-${cat.id})` }}>
       <section className={s.hero} data-testid="category-hero">
         <div className={s.copy}>
           <Link href="/explore" className={s.back}>
@@ -61,7 +62,7 @@ export function CategoryView({ id }: { id: string }) {
           </ul>
           <div className={s.actions}>
             {first && (
-              <Button href={`/play/${first.id}?mode=practice`} variant="primary" size="lg">
+              <Button href={`/play/${first.id}?mode=practice`} variant="primary" size="lg" className={s.start}>
                 Start with {first.title}
               </Button>
             )}
