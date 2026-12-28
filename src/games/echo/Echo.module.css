@@ -25,21 +25,29 @@
   position: absolute; inset: 0; border-radius: inherit;
   background: radial-gradient(90% 74% at 50% 0%, rgb(var(--c-t)), transparent 76%), linear-gradient(180deg, var(--c-a), var(--c-b) 86%);
   box-shadow: inset 0 2px 0 rgb(var(--c-t)), inset 0 0 0 1.5px rgba(var(--c-t), 0.4), inset 0 -4px 8px -3px rgba(20, 0, 60, 0.4), 0 8px 0 var(--c-lo), 0 20px 20px -10px var(--room-lo);
-  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 260ms;
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* The jewel with its light off: its own deep colour, laid over it. Fading the jewel itself would let the board through, and turn half of them brown. */
+.face::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 260ms;
+  background: linear-gradient(180deg, var(--c-b), color-mix(in srgb, var(--c-b) 40%, var(--c-lo)) 90%); box-shadow: inset 0 2px 0 rgba(var(--c-t), 0.45), inset 0 0 0 1.5px rgba(var(--c-t), 0.2);
 }
 .face::after {
   content: ""; position: absolute; inset: 22%; border-radius: 24%;
   background: linear-gradient(155deg, rgba(var(--c-t), 0.95), rgba(var(--c-t), 0.15) 62%, rgba(var(--c-t), 0.5));
   box-shadow: inset 0 0 0 1.5px rgba(var(--c-t), 0.55);
-  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 260ms;
 }
 @media (hover: hover) { .grid[data-phase="repeat"] .tile:hover .face { transform: translateY(-4px); } }
 /* While one shines the others step back, so there is never a doubt which. */
-.grid[data-phase="watch"] .face { opacity: 0.86; }
-.grid[data-shining] .tile:not([data-lit="true"]) .face { opacity: 0.66; transform: scale(0.92); transition-duration: 160ms, 70ms; }
+.grid[data-phase="watch"] .face::before { opacity: 0.45; }
+.grid[data-shining] .tile:not([data-lit="true"]) .face { transform: scale(0.92); transition-duration: 160ms; }
+.grid[data-shining] .tile:not([data-lit="true"]) .face::before { opacity: 1; transition-duration: 70ms; }
+.grid[data-shining] .tile:not([data-lit="true"]) .face::after { opacity: 0.3; transition-duration: 160ms, 70ms; }
 
 .tile[data-lit="true"] { z-index: 2; }
-.tile[data-lit="true"] .face { opacity: 1; transform: translateY(3px) scale(1.09); transition-duration: 90ms, 40ms; }
+.tile[data-lit="true"] .face { transform: translateY(3px) scale(1.09); transition-duration: 90ms; }
+.grid .tile[data-lit="true"] .face::before { opacity: 0; transition-duration: 40ms; }
 .tile[data-lit="true"] .face::after { transform: scale(1.12); }
 
 /* The shine itself: white-hot in the middle, a ring in the jewel's colour that runs out over the board. */
@@ -57,9 +65,13 @@
 @keyframes wave { 40% { transform: translateY(-10px) scale(1.1) rotate(3deg); filter: brightness(1.35); } }
 
 /* Over: the board sinks, the wrong jewel turns red, the right one keeps calling in gold. */
-:is(.grid[data-phase="over"], .grid[data-phase="retry"]) .face { opacity: 0.34; transform: scale(0.9); transition-delay: calc(var(--d) * 40ms); }
+:is(.grid[data-phase="over"], .grid[data-phase="retry"]) .face { transform: scale(0.88); transition-delay: calc(var(--d) * 40ms); }
+:is(.grid[data-phase="over"], .grid[data-phase="retry"]) .face::before { opacity: 1; transition-delay: calc(var(--d) * 40ms); }
+:is(.grid[data-phase="over"], .grid[data-phase="retry"]) .face::after { opacity: 0.12; }
 .tile[data-state="wrong"] { --c-a: var(--bad-a) !important; --c-b: var(--bad-b) !important; --c-lo: var(--bad-lo) !important; --c-t: var(--bad-t) !important; animation: shake 420ms var(--ease-out); }
-.grid .tile[data-state] .face { opacity: 1; transform: none; }
+.grid .tile[data-state] .face { transform: none; }
+.grid .tile[data-state] .face::before { opacity: 0; }
+.grid .tile[data-state] .face::after { opacity: 1; }
 .tile[data-state="answer"] { z-index: 2; animation: call 900ms ease-in-out infinite; }
 .tile[data-state="answer"]::after {
   content: ""; position: absolute; inset: -8px; border-radius: 32px; padding: 5px; background: var(--gold);

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HUES } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, gem, glow, Particles, stamp } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, gem, glow, Particles, stamp, sunglow } from "@/games/kit/arcade";
 import { runLoop } from "@/games/kit/arcade-loop";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
@@ -276,7 +276,7 @@ export function LanternGame({ seed, onFinish }: GameViewProps) {
       for (const c of f.flasks) {
         if (sim.got.has(c) || !sim.seen.has(c)) continue;
         const y = cy(c) + Math.sin(now / 500 + c) * 0.5;
-        glow(ctx, cx(c), y, 8.5, "#ffd76a", 0.95);
+        sunglow(ctx, cx(c), y, 8.5, "#ffd76a", 0.95);
         stamp(ctx, "lantern-flask", cx(c), y, 3.5, flask, 1.3);
       }
       for (const c of f.gems) {

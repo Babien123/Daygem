@@ -63,5 +63,10 @@
   @keyframes call { 50% { transform: translateY(3px) scale(0.96); } }
   .final { animation: land 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
   @keyframes land { from { transform: scale(0.7); opacity: 0; } }
+  /* Dead on: the bubbles race to the surface, and new ones come in from below. */
+  .stage:is([data-tier="perfect"], [data-tier="great"], [data-tier="good"]) .bubble { animation: rise 1500ms var(--late, 0ms) cubic-bezier(0.4, 0, 0.3, 1); }
+  .bubble[data-n="1"] { --late: 140ms; }
+  .bubble[data-n="2"] { --late: 260ms; }
+  @keyframes rise { 55% { transform: translateY(-190px); opacity: 0; } 56% { transform: translateY(90px); opacity: 0; } }
 }
 :global(html[data-still]) :is(.pulse, .call) { animation: none; }

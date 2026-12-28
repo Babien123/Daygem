@@ -37,7 +37,7 @@
 .speck { left: var(--x); bottom: -2vh; width: var(--w); height: var(--w); border-radius: 50%; background: rgb(var(--room-tint)); opacity: 0; }
 .speck:nth-child(3n) { background: rgb(var(--hero-tint)); }
 /* A streak warms the room from below. */
-.heat { inset: 30% -20% -20%; opacity: 0; transition: opacity 700ms var(--ease-out); background: radial-gradient(60% 70% at 50% 100%, var(--heat-light), color-mix(in srgb, var(--heat-light) 50%, transparent) 45%, transparent 74%); }
+.heat { inset: 30% -20% -20%; opacity: 0; transition: opacity 700ms var(--ease-out); background: var(--heat-light); }
 /* What just happened, as light. */
 .bloom { left: 50%; top: 46%; width: 130vmax; height: 130vmax; margin: -65vmax 0 0 -65vmax; border-radius: 50%; opacity: 0; background: var(--good-light); }
 .bloom[data-tone="near"] { background: var(--near-light); }

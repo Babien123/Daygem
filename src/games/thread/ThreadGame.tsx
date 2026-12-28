@@ -244,7 +244,7 @@ function Board({ p, round, rounds, total, wins, result, last, onDone, onNext }: 
               )}
             </span>
           </div>
-          <SpeedClock ms={parMs(n)} elapsed={elapsed} stoppedAt={result ? (result.ms ?? elapsed()) : undefined} />
+          <SpeedClock ms={parMs(n)} elapsed={elapsed} stoppedAt={result ? (result.ms ?? elapsed()) : undefined} lost={phase === "skipped"} />
           {!result ? (
             <>
               <Tools>
