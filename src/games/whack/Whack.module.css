@@ -61,15 +61,15 @@
 .blast { background: radial-gradient(closest-side, #ffc845 0 22%, #ff7a2e 48%, #e0263f 74%, transparent); animation: blast 460ms var(--ease-out); }
 @keyframes blast { 0% { transform: scale(0.3); opacity: 1; } 55% { opacity: 0.95; } 100% { transform: scale(1.75); opacity: 0; } }
 .piece { position: absolute; left: var(--x); top: calc(var(--y) - var(--rx) * 0.9); opacity: 0; animation: drift 720ms linear; }
-@keyframes drift { 0% { opacity: 1; } 72% { opacity: 1; } 100% { transform: translateX(calc(var(--dx) * var(--rx) * 1.7)); opacity: 0; } }
+@keyframes drift { 0% { opacity: 1; } 100% { transform: translateX(calc(var(--dx) * var(--rx) * 1.7)); opacity: 1; } }
 .piece i { display: block; width: calc(var(--rx) * 0.42 * var(--s)); height: calc(var(--rx) * 0.56 * var(--s)); margin: calc(var(--rx) * -0.28) 0 0 calc(var(--rx) * -0.21); background: var(--c); clip-path: polygon(50% 0, 100% 42%, 50% 100%, 0 42%); animation: toss 720ms both; }
 .piece[data-lit] i { background: var(--white); }
 .piece[data-round] i { clip-path: circle(); }
 .piece[data-round][data-lit] i { background: #ffc845; }
 @keyframes toss {
   0% { transform: translateY(0) rotate(0) scale(1.2); animation-timing-function: cubic-bezier(0.2, 0.8, 0.5, 1); }
-  42% { transform: translateY(calc(var(--up) * var(--rx) * -1.7)) rotate(calc(var(--turn) * 0.5)) scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
-  100% { transform: translateY(calc(var(--rx) * 0.9)) rotate(var(--turn)) scale(0.6); }
+  42% { transform: translateY(calc(var(--up) * var(--rx) * -0.8)) rotate(calc(var(--turn) * 0.5)) scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  100% { transform: translateY(calc(var(--rx) * 0.9)) rotate(var(--turn)) scale(0); }
 }
 .hint { text-align: center; }
 @media (hover: none) { .hint { display: none; } }

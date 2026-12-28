@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HUES } from "@/components/play/palette";
-import { fitCanvas, glow, orb as ball, Particles } from "@/games/kit/arcade";
+import { fitCanvas, glow, orb as ball, Particles, sunglow } from "@/games/kit/arcade";
 import a from "@/games/kit/ArcadeField.module.css";
 import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
 import k from "@/games/kit/Stage.module.css";
@@ -28,6 +28,8 @@ const clampView = (v: number) => Math.max(0, Math.min(100, v));
 const TEAL = HUES.teal;
 const GOLD = HUES.gold;
 const RED = HUES.ruby;
+/** The orb's streak from its thin end to the orb. Solid colours, since gold half seen over teal is olive. */
+const STREAK = ["#e0489f", "#ff5f7e", "#ff7d52", "#ff9a3c", "#ffb52e"];
 
 interface View {
   orb: { x: number; y: number };
@@ -70,9 +72,11 @@ function paint(ctx: CanvasRenderingContext2D, v: View, orbTrail: { x: number; y:
   // The ring: lit while you are inside it, red when you are not, flickering gold just before the orb darts off.
   const flick = tell && Math.floor(now / 50) % 2 === 0;
   const edge = tell ? (flick ? "#fff4c4" : GOLD.a) : on ? "#8ff6f0" : "#ff8fa2";
-  glow(ctx, orb.x, orb.y, r * 1.75, tell ? GOLD.a : on ? TEAL.a : RED.a, on || tell ? 0.85 : 0.5);
-  ctx.globalAlpha = on ? 0.42 : 0.2;
-  ctx.fillStyle = on ? "#22cfcd" : RED.b;
+  if (tell) sunglow(ctx, orb.x, orb.y, r * 1.9, GOLD.a, 0.85);
+  else glow(ctx, orb.x, orb.y, r * 1.75, on ? TEAL.a : "#8f6bff", on ? 0.85 : 0.75);
+  // Red that lets the teal through is grey, so the lens is a solid rose while you are outside it.
+  ctx.globalAlpha = tell ? 0.55 : on ? 0.42 : 0.95;
+  ctx.fillStyle = tell ? "#ffb52e" : on ? "#22cfcd" : "#c2387f";
   circle(orb.x, orb.y, r);
   ctx.fill();
   ctx.globalAlpha = 1;
@@ -105,12 +109,10 @@ function paint(ctx: CanvasRenderingContext2D, v: View, orbTrail: { x: number; y:
   for (let i = 0; i < orbTrail.length; i += 2) {
     const p = orbTrail[i]!;
     const f = i / orbTrail.length;
-    ctx.globalAlpha = f * 0.5;
-    ctx.fillStyle = GOLD.a;
-    circle(p.x, p.y, r * 0.38 * (0.2 + f * 0.8));
+    ctx.fillStyle = STREAK[Math.floor(f * STREAK.length)]!;
+    circle(p.x, p.y, r * 0.38 * (0.1 + f * 0.9));
     ctx.fill();
   }
-  ctx.globalAlpha = 1;
 
   // The tether: a live wire from your sight to the orb. It thickens as the multiplier grows.
   if (on) {
@@ -132,7 +134,7 @@ function paint(ctx: CanvasRenderingContext2D, v: View, orbTrail: { x: number; y:
     ctx.globalAlpha = 1;
   }
   const beat = tell ? 1 + 0.16 * Math.sin(now / 28) : 1;
-  glow(ctx, orb.x, orb.y, r * 1.2 * beat, "#ffc845", 0.7 + charge * 0.3);
+  glow(ctx, orb.x, orb.y, r * 1.2 * beat, "#fffbe6", 0.6 + charge * 0.3);
   ball(ctx, orb.x, orb.y, r * 0.46 * beat, GOLD);
 
   fx.draw(ctx);

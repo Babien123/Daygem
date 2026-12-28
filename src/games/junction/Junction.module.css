@@ -35,10 +35,10 @@
 .gem { position: absolute; left: 0; top: 0; width: 10%; aspect-ratio: 1; z-index: 4; pointer-events: none; transform: translate(calc(var(--x, 50) * 1cqw), calc(var(--y, -5) * 1cqh)) translate(-50%, -50%); }
 .gem svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
 .gem[data-color="0"] { --c: #27dbb4; }
-.gem[data-color="1"] { --c: #ffbb2b; }
+.gem[data-color="1"] { --c: #ffbb2b; --wake: #ff7d52 30%, #e14bb0 68%; }
 .gem[data-color="2"] { --c: #ff5a84; }
-/* the light it leaves behind it in the pipe */
-.tail { position: absolute; left: 22%; right: 22%; bottom: 50%; height: 190%; border-radius: 99px 99px 0 0; transform-origin: 50% 100%; transform: rotate(var(--turn, 0deg)); background: linear-gradient(transparent, var(--c)); opacity: 0.85; }
+/* The light it leaves behind it in the pipe. Behind the gold gem it cools by coral and rose: gold straight into violet is brown. */
+.tail { position: absolute; left: 22%; right: 22%; bottom: 50%; height: 190%; border-radius: 99px 99px 0 0; transform-origin: 50% 100%; transform: rotate(var(--turn, 0deg)); background: linear-gradient(0deg, var(--c), var(--wake, var(--c) 0%), transparent); opacity: 0.85; }
 
 .switch {
   position: absolute; width: max(52px, 17cqw); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; z-index: 3; cursor: pointer; translate: -50% -50%;

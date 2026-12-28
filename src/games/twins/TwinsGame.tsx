@@ -182,7 +182,7 @@ export function TwinsGame({ seed, onFinish }: GameViewProps) {
               {res.call.kind !== "hit" && <span className={s.flash} aria-hidden />}
               <FloatText
                 x={50}
-                y={15}
+                y={20}
                 text={res.call.kind === "hit" ? `+${res.call.points} · ${Math.round(res.call.ms)} ms` : res.call.kind === "false" ? "not twins · −30" : "missed a twin"}
                 tone={res.call.kind === "hit" ? "gold" : "bad"}
               />
