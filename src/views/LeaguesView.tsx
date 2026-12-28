@@ -135,7 +135,7 @@ function Group() {
                   ? "Bottom of the group. Quartz is the first tier, so you can't drop lower."
                   : `Relegation zone: climb ${places(you.rank - (GROUP_SIZE - MOVE_ZONE))} to stay in ${TIERS[league.tier]}.`
                 : `Safe. ${places(you.rank - MOVE_ZONE)} from promotion.`}
-          {last && last.moved !== "idle" && (
+          {last?.rank && last.moved !== "idle" && (
             <span className={s.lastWeek}>
               {" "}
               Last {unit}: #{last.rank} in {TIERS[last.tier]}
