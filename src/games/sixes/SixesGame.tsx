@@ -215,7 +215,7 @@ function Grid({ p, round, rounds, total, wins, result, last, onDone, onNext }: {
               )}
             </span>
           </div>
-          <SpeedClock ms={parMs(p)} elapsed={elapsed} stoppedAt={result?.ms} />
+          <SpeedClock ms={parMs(p)} elapsed={elapsed} stoppedAt={result?.ms} lost={result && !result.solved} />
           {!done ? (
             <>
               <div className={s.pad}>

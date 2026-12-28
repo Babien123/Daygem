@@ -6,7 +6,8 @@
 .light { inset: 0; width: 100%; height: 100%; }
 .reef { left: 50%; bottom: 0; height: 44cqh; aspect-ratio: 1; transform: translateX(-50%); overflow: visible; }
 /* On a streak the edges of the board catch fire. */
-.board::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 3px #ffb91f, inset 0 0 90px -10px #ffa21f; transition: opacity 400ms; }
+/* Gold, then coral, then pink: gold that fades straight into a blue board goes grey on the way. */
+.board::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 3px #ffb91f, inset 0 0 20px 1px #ff7d52, inset 0 0 90px -4px #ee4bb2; transition: opacity 400ms; }
 .board[data-heat]::after { opacity: 1; }
 .stray { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 4px var(--bad-a), inset 0 0 70px -10px var(--bad-a); animation: stray 420ms var(--ease-out) forwards; }
 @keyframes stray { to { opacity: 0; } }

@@ -83,6 +83,13 @@
   .float { animation: float 3.4s ease-out calc(var(--i) * 670ms) infinite; }
   .arrows path { animation: push 760ms ease-in-out calc(var(--i) * 110ms) infinite alternate; }
   .arrows[data-way="drag"] path { animation-duration: 1500ms; }
+  /* Right: the lamps flash and the loudspeakers thump. */
+  .board[data-result="right"] .ray { animation: flash 260ms ease-in-out 6 alternate; }
+  .board[data-result="right"] .ray[data-n="1"] { animation-delay: 90ms; }
+  .board[data-result="right"] .ray[data-n="2"] { animation-delay: 180ms; }
+  @keyframes flash { to { fill-opacity: 0.36; } }
+  .board[data-result="right"] :is(.cone, .cap) { animation: thump 260ms ease-out 5; transform-box: fill-box; transform-origin: center; }
+  @keyframes thump { 20% { transform: scale(1.18); } }
 }
 @keyframes hitLeft { 0%, 14% { transform: translate(34px, 104px) rotate(35deg); } }
 @keyframes hitRight { 0%, 14% { transform: translate(266px, 104px) scaleX(-1) rotate(35deg); } }
@@ -94,3 +101,4 @@
 @keyframes float { 0% { opacity: 0; transform: translateY(30px) scale(0.5) rotate(-12deg); } 22% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-120px) scale(1) rotate(14deg); } }
 @keyframes push { from { transform: translateX(-4px); } to { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .stick, .beat { transition: none; } .float { opacity: 1; } }
+:global(html[data-still]) .float { animation: none; opacity: 1; }

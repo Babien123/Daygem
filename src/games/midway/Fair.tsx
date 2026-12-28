@@ -77,7 +77,7 @@ export function Fair() {
             <path d={`M-900 8${"q75 48 150 0".repeat(12)}`} className={s.wire} />
             {BULBS.map((lamp) => (
               <g key={lamp.key} transform={`translate(${lamp.x} ${lamp.y})`}>
-                <circle cy={5} r={8.5} className={s.shine} />
+                <circle cy={5} r={8.5} className={s.shine} data-n={lamp.n} />
                 <circle cy={5} r={3.7} className={s.lamp} data-n={lamp.n} />
               </g>
             ))}

@@ -350,10 +350,10 @@ function Archipelago({ p, round, rounds, total, wins, result, last, onDone, onNe
               </span>
             </span>
           </div>
-          <SpeedClock ms={parMs(p)} elapsed={elapsed} stoppedAt={result?.ms} />
+          <SpeedClock ms={parMs(p)} elapsed={elapsed} stoppedAt={result?.ms} lost={result && !result.solved} />
           {!done ? (
             <>
-              <Tools>
+              <Tools className={lk.roomy}>
                 <Tool icon="clear" onClick={clear} disabled={counts.every((c) => c === 0)}>
                   Clear all
                 </Tool>

@@ -26,5 +26,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .arrows { animation: nudge 1100ms ease-in-out infinite alternate; }
   @keyframes nudge { from { opacity: 0.45; } to { opacity: 1; } }
+  /* The right size: the flowers open. */
+  .flower { transform-box: fill-box; transform-origin: 50% 100%; }
+  .board:is([data-tier="perfect"], [data-tier="great"], [data-tier="good"]) .flower { animation: bloom 460ms cubic-bezier(0.34, 1.6, 0.5, 1) 4 alternate; }
+  .board .flower[data-n="1"] { animation-delay: 90ms; }
+  .board .flower[data-n="2"] { animation-delay: 180ms; }
+  @keyframes bloom { to { transform: scale(2.3); } }
 }
 :global(html[data-still]) .arrows { animation: none; }

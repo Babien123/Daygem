@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HUES } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, glow, orb, Particles, Shake, slab, wideView } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, glow, orb, Particles, Shake, slab, sunglow, wideView } from "@/games/kit/arcade";
 import { hurtFlash, roundRect, runLoop, toWorld } from "@/games/kit/arcade-loop";
 import a from "@/games/kit/ArcadeField.module.css";
 import k from "@/games/kit/Stage.module.css";
@@ -84,7 +84,7 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
         // The two ends light up the opening, and a gold thread marks how much of it counts as the middle.
         glow(ctx, left - 2, mid, 11, hue.a, 0.75);
         glow(ctx, right + 2, mid, 11, hue.a, 0.75);
-        glow(ctx, g.cx, mid, g.gap * 0.32, GOLD.a, 0.5);
+        sunglow(ctx, g.cx, mid, g.gap * 0.36, GOLD.a, 0.42);
         ctx.fillStyle = "#ffdb6a";
         roundRect(ctx, g.cx - g.gap * 0.15, mid - 0.45, g.gap * 0.3, 0.9, 0.45);
         ctx.fill();
@@ -193,9 +193,9 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
           rings.splice(i, 1);
           continue;
         }
-        ctx.globalAlpha = r.life;
+        ctx.globalAlpha = Math.min(1, r.life * 3);
         ctx.strokeStyle = r.color;
-        ctx.lineWidth = 1.5 * r.life + 0.3;
+        ctx.lineWidth = 1.9 * r.life;
         ctx.beginPath();
         ctx.ellipse(r.x, ORB_Y, r.w * 0.35 + (1 - r.life) * r.w * 0.8, 3 + (1 - r.life) * 9, 0, 0, Math.PI * 2);
         ctx.stroke();
@@ -215,7 +215,7 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
         }
         ctx.globalAlpha = 1;
         const hot = Math.min(5, clean);
-        glow(ctx, sim.x, ORB_Y, ORB_R * (4.4 + hot * 0.45 + pulse), "#ffb63c", 0.9);
+        sunglow(ctx, sim.x, ORB_Y, ORB_R * (4.6 + hot * 0.45 + pulse), "#ffb63c", 0.9);
         // Rays, once you keep hitting the middle.
         if (clean >= 3) {
           ctx.save();

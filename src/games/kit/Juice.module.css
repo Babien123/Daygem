@@ -1,6 +1,6 @@
 /* ---------- bursts ---------- */
 .burst { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 5; --c: var(--hero-a); --l: rgb(var(--hero-tint)); --e: var(--hero-lo); }
-.burst[data-tone="good"] { --c: #3df0a2; --l: #8df0c4; --e: var(--good-lo); }
+.burst[data-tone="good"] { --c: #3df0a2; --l: #86eec0; --e: var(--good-lo); }
 .burst[data-tone="great"] { --c: #ffcb4a; --l: #ff9d2e; --e: #a34a00; }
 .burst[data-tone="bad"] { --c: #ff8296; --e: var(--bad-lo); }
 .ring {

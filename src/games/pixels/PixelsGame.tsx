@@ -295,7 +295,7 @@ function Board({ p, round, rounds, total, wins, result, last, onDone, onNext }: 
               )}
             </span>
           </div>
-          <SpeedClock ms={parMs(n)} elapsed={elapsed} stoppedAt={result?.ms} />
+          <SpeedClock ms={parMs(n)} elapsed={elapsed} stoppedAt={result?.ms} lost={result && !result.solved} />
           {!done ? (
             <>
               <Tools>
