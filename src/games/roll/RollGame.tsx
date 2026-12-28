@@ -1,25 +1,31 @@
 "use client";
 
-import { type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
+import { Bursts, useBursts } from "@/games/kit/Juice";
 import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { Scene } from "@/games/kit/Scene";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
-import { iso, pts } from "@/games/kit/spatial-iso";
+import { faceMatrix, iso, pts } from "@/games/kit/spatial-iso";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { DieSvg, Gem, GemPad, Pips, Wall } from "./Art";
-import { BOARDS, createBoards, type Die, type Dir, DIR_VEC, type Result, scoreBoard, step, topOf } from "./logic";
+import { Crate, DieSvg, Gem, GemPad, Pips } from "./Art";
+import { BOARDS, createBoards, type Die, type Dir, DIR_VEC, DIRS, type Result, scoreBoard, step, topOf } from "./logic";
 import s from "./Roll.module.css";
 
 const A = 30;
 const ROLL_MS = 190;
+/** The game's own slower rolls when it shows the way. */
+const SHOW_MS = 330;
 type Phase = "play" | "won" | "reveal";
-const ARROWS: { dir: Dir; label: string; glyph: string }[] = [
-  { dir: "west", label: "Roll up-left", glyph: "↖" },
-  { dir: "north", label: "Roll up-right", glyph: "↗" },
-  { dir: "south", label: "Roll down-left", glyph: "↙" },
-  { dir: "east", label: "Roll down-right", glyph: "↘" },
+const PAD: { dir: Dir; label: string; key: string }[] = [
+  { dir: "west", label: "Roll up-left", key: "←" },
+  { dir: "north", label: "Roll up-right", key: "↑" },
+  { dir: "south", label: "Roll down-left", key: "↓" },
+  { dir: "east", label: "Roll down-right", key: "→" },
 ];
+const ANGLE: Record<Dir, number> = { east: 33, south: 147, west: 213, north: 327 };
 const KEYS: Record<string, Dir> = { ArrowUp: "north", ArrowRight: "east", ArrowDown: "south", ArrowLeft: "west", w: "north", d: "east", s: "south", a: "west" };
 
 export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProps) {
@@ -31,7 +37,13 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
   const [die, setDie] = useState<Die>(b.start);
   const [moves, setMoves] = useState(0);
   const [anim, setAnim] = useState<{ from: Die; to: Die; dir: Dir; t: number } | null>(null);
-  const [bump, setBump] = useState(0);
+  const [bump, setBump] = useState<{ id: number; dir: Dir } | null>(null);
+  /** The squares the die has stood on, in order. */
+  const [trail, setTrail] = useState<number[]>([]);
+  /** Time was up: the steps the game still has to show, and how many it has done. */
+  const showing = useRef<Dir[]>([]);
+  const [shownSteps, setShownSteps] = useState(0);
+  const [bursts, burst] = useBursts();
   const [results, setResults] = useState<Result[]>([]);
   const resultsRef = useRef<Result[]>([]);
   const queued = useRef<Dir | null>(null);
@@ -53,13 +65,14 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
       setResults(resultsRef.current);
       if (solved) {
         sfx.solved();
+        burst({ x: 50, y: 45, tone: "great", sparks: 26, spread: 1.5 });
         setPhase("won");
       } else {
         sfx.timeUp();
         setPhase("reveal");
       }
     },
-    [phase, b],
+    [phase, b, burst],
   );
   const finishRef = useRef(finishBoard);
   finishRef.current = finishBoard;
@@ -77,6 +90,36 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
     return () => window.clearTimeout(id);
   }, [phase]);
 
+  const go = useCallback((from: Die, to: Die, dir: Dir) => {
+    sfx.flip();
+    setTrail((l) => [...(l.length ? l : [from.y * b.n + from.x]), to.y * b.n + to.x]);
+    setAnim({ from, to, dir, t: 0 });
+  }, [b.n]);
+
+  // Out of time: the die goes back and rolls the shortest way itself.
+  const showNext = useCallback(() => {
+    const dir = showing.current.shift();
+    if (!dir) return;
+    const to = step(dieRef.current, dir, b.n, walls);
+    if (to) go(dieRef.current, to, dir);
+    setShownSteps((k) => k + 1);
+  }, [b.n, walls, go]);
+  const showNextRef = useRef(showNext);
+  showNextRef.current = showNext;
+  const lost = phase === "reveal" && results[index]?.solved === false;
+  useEffect(() => {
+    if (!lost) return;
+    const id = window.setTimeout(() => {
+      setAnim(null);
+      setTrail([]);
+      setDie(b.start);
+      dieRef.current = b.start;
+      showing.current = [...b.solution];
+      showNextRef.current();
+    }, 700);
+    return () => window.clearTimeout(id);
+  }, [lost, b]);
+
   const roll = useCallback(
     (dir: Dir) => {
       if (phase !== "play") return;
@@ -88,26 +131,29 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
       const to = step(from, dir, b.n, walls);
       if (!to) {
         sfx.back();
-        setBump((k) => k + 1);
+        setBump((o) => ({ id: (o?.id ?? 0) + 1, dir }));
         return;
       }
-      sfx.flip();
       setMoves((m) => m + 1);
-      setAnim({ from, to, dir, t: 0 });
+      go(from, to, dir);
     },
-    [phase, b.n, walls],
+    [phase, b.n, walls, go],
   );
   const rollRef = useRef(roll);
   rollRef.current = roll;
+
+  const lostRef = useRef(lost);
+  lostRef.current = lost;
 
   // Time-based roll animation; the die lands, then any queued move goes.
   const animKey = anim ? `${anim.from.x},${anim.from.y},${anim.dir},${moves}` : null;
   useEffect(() => {
     if (!animKey) return;
     const start = performance.now();
+    const ms = showing.current.length || lostRef.current ? SHOW_MS : ROLL_MS;
     let raf = 0;
     const tick = () => {
-      const t = Math.min(1, Math.max(0, performance.now() - start) / ROLL_MS);
+      const t = Math.min(1, Math.max(0, performance.now() - start) / ms);
       if (t < 1) {
         setAnim((a) => (a ? { ...a, t } : a));
         raf = requestAnimationFrame(tick);
@@ -119,6 +165,10 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
       setDie(a.to);
       dieRef.current = a.to;
       sfx.place();
+      if (lostRef.current) {
+        showNextRef.current();
+        return;
+      }
       if (a.to.y * b.n + a.to.x === b.gem && topOf(a.to.r) === b.want) {
         queued.current = null;
         finishRef.current(true);
@@ -136,6 +186,7 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
     if (phase !== "play" || anim) return;
     sfx.whoosh();
     setDie(b.start);
+    setTrail([]);
   };
 
   const next = useCallback(() => {
@@ -144,6 +195,10 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
       setDie(nb.start);
       setMoves(0);
       setAnim(null);
+      setTrail([]);
+      setBump(null);
+      showing.current = [];
+      setShownSteps(0);
       queued.current = null;
       setPhase("play");
       setIndex(index + 1);
@@ -204,17 +259,20 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
   const r = phase === "reveal" ? results[index] : undefined;
   const shown = anim ? anim.from : die;
   const P = (x: number, y: number, z: number) => iso(x, y, z, A);
+  const mid = (c: number) => P((c % n) + 0.5, Math.floor(c / n) + 0.5, 0);
   const n = b.n;
   const won = phase !== "play" && results[index]?.solved === true;
+  const home = !anim && die.y * n + die.x === b.gem && topOf(die.r) === b.want;
 
-  // Painter's order: walls and the die by depth.
-  const items: { key: number; node: ReactNode }[] = b.walls.map((c) => ({ key: (c % n) + Math.floor(c / n), node: <Wall key={`w${c}`} x={c % n} y={Math.floor(c / n)} A={A} /> }));
+  // Painter's order: crates and the die by depth.
+  const items: { key: number; node: ReactNode }[] = b.walls.map((c) => ({ key: (c % n) + Math.floor(c / n), node: <Crate key={`w${c}`} x={c % n} y={Math.floor(c / n)} A={A} /> }));
   const dieDepth = anim ? Math.max(anim.from.x + anim.from.y, anim.to.x + anim.to.y) + 0.5 : shown.x + shown.y + 0.5;
+  const [bx, by] = bump ? P(DIR_VEC[bump.dir][0], DIR_VEC[bump.dir][1], 0) : [0, 0];
   items.push({
     key: dieDepth,
     node: (
-      <g key="die" className={won ? s.dieWon : undefined}>
-        <DieSvg x={shown.x} y={shown.y} r={shown.r} dir={anim ? DIR_VEC[anim.dir] : null} t={anim?.t ?? 0} A={A} />
+      <g key="die" className={s.die} data-won={won || undefined} data-bump={bump ? bump.id % 2 : undefined} style={{ "--bx": `${bx * 0.16}px`, "--by": `${by * 0.16}px` } as CSSProperties}>
+        <DieSvg x={shown.x} y={shown.y} r={shown.r} dir={anim ? DIR_VEC[anim.dir] : null} t={anim ? anim.t * anim.t * (3 - 2 * anim.t) : 0} A={A} />
       </g>
     ),
   });
@@ -222,11 +280,16 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
   const gx = b.gem % n;
   const gy = Math.floor(b.gem / n);
   const gemCovered = !anim && die.x === gx && die.y === gy;
+  const open = phase === "play" && !anim ? DIRS.filter((d) => step(die, d, n, walls)) : [];
 
-  const minX = -n * A - 6;
-  const minY = -A * 1.9;
-  const w = 2 * n * A + 12;
-  const h = n * A + A * 1.9 + 8;
+  const rim = 0.16;
+  const side = (z0: number, z1: number, inset: number) => {
+    const [lo, hi] = [-rim + inset, n + rim - inset];
+    return { left: pts(P(lo, hi, z0), P(hi, hi, z0), P(hi, hi, z1), P(lo, hi, z1)), right: pts(P(hi, lo, z0), P(hi, hi, z0), P(hi, hi, z1), P(hi, lo, z1)) };
+  };
+  const grass = side(0, -0.3, 0);
+  const soil = side(-0.3, -0.62, 0.1);
+  const plate = (from: number, to: number, z: number) => pts(P(from, from, z), P(to, from, z), P(to, to, z), P(from, to, z));
 
   return (
     <div className={s.game} data-wide>
@@ -239,30 +302,30 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
             r.solved ? (
               <PointsLine points={r.points} parts={["100 home", `${r.tidy} par`, `${r.speed} speed`]} multiplier={r.multiplier} silent />
             ) : (
-              <span className={s.bad}>
+              <>
                 <MissSound />
                 Time&apos;s up
-              </span>
+              </>
             )
           ) : phase === "won" ? (
-            <span className={s.good}>On the gem!</span>
+            <span className={s.yes}>On the gem!</span>
           ) : (
             <span className={s.ask}>
-              Gem needs <Face n={b.want} /> on top
+              Gem needs <Face n={b.want} hot /> on top
             </span>
           )
         }
         score={sumPoints(results)}
         timer={phase === "play" ? { key: `t${index}`, ms: b.ms } : null}
       />
-      <div className={s.play}>
-        <div className={s.stage} data-phase={phase} data-won={won || undefined}>
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.stage}`} data-tone={won ? "right" : lost ? "wrong" : undefined}>
+          <Scene kind="hills" className={s.hills} />
           <svg
             ref={svgRef}
             key={`b${index}`}
-            viewBox={`${minX} ${minY} ${w} ${h}`}
+            viewBox={`${-(n + 0.4) * A} ${-A * 1.9} ${(2 * n + 0.8) * A} ${(n + 3) * A}`}
             className={s.board}
-            data-bump={bump ? bump % 2 : undefined}
             data-testid="roll-board"
             data-phase={phase}
             data-x={die.x}
@@ -274,66 +337,113 @@ export function RollGame({ seed, difficulty = "normal", onFinish }: GameViewProp
             role="img"
             aria-label={`A ${n} by ${n} board. The die shows ${topOf(die.r)} on top.`}
           >
+            <defs>
+              <linearGradient id="roll-beam" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" stopColor="#ff8cc6" stopOpacity="0.75" />
+                <stop offset="1" stopColor="#ffd3ea" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <polygon points={plate(0.1, n + 0.1, -1)} className={s.under} />
+            <polygon points={soil.left} className={s.soilL} />
+            <polygon points={soil.right} className={s.soilR} />
+            <polygon points={grass.left} className={s.grassL} />
+            <polygon points={grass.right} className={s.grassR} />
+            <polygon points={plate(-rim, n + rim, 0)} className={s.grass} />
             {Array.from({ length: n * n }, (_, c) => {
               const x = c % n;
               const y = Math.floor(c / n);
-              return <polygon key={c} points={pts(P(x, y, 0), P(x + 1, y, 0), P(x + 1, y + 1, 0), P(x, y + 1, 0))} className={s.tile} data-alt={(x + y) % 2 || undefined} />;
+              return <rect key={c} x="-0.5" y="-0.5" width="1" height="1" rx="0.09" transform={faceMatrix([x + 0.5, y + 0.5, 0], [0.97, 0, 0], [0, 0.97, 0], A)} className={s.square} data-alt={(x + y) % 2 || undefined} />;
             })}
-            <polygon points={pts(P(0, n, 0), P(n, n, 0), P(n, n, -0.25), P(0, n, -0.25))} className={s.edgeL} />
-            <polygon points={pts(P(n, 0, 0), P(n, n, 0), P(n, n, -0.25), P(n, 0, -0.25))} className={s.edgeR} />
-            {!gemCovered && <GemPad x={gx} y={gy} want={b.want} A={A} />}
+            <GemPad x={gx} y={gy} want={b.want} A={A} />
+            {trail.length > 1 && <polyline points={pts(...trail.map(mid))} className={s.trail} data-shown={lost || undefined} />}
+            {open.map((d) => {
+              const v = DIR_VEC[d];
+              return (
+                <g key={d} transform={faceMatrix([die.x + 0.5 + v[0], die.y + 0.5 + v[1], 0], [v[0], v[1], 0], [-v[1], v[0], 0], A)}>
+                  <path d="M-0.24 0H0.23M0.03 -0.2L0.23 0L0.03 0.2" className={s.way} />
+                </g>
+              );
+            })}
+            {!anim && trail.length > 1 && <ellipse key={trail.length} cx={mid(die.y * n + die.x)[0]} cy={mid(die.y * n + die.x)[1]} rx={A} ry={A / 2} className={s.dust} />}
             {items.map((it) => it.node)}
-            {(!gemCovered || won) && <Gem x={gx} y={gy} A={A} won={won} />}
-            {won && (
-              <g transform={`translate(${P(gx + 0.5, gy + 0.5, 1.2)[0]} ${P(gx + 0.5, gy + 0.5, 1.2)[1]})`} className={s.burst}>
-                <ellipse rx="30" ry="15" className={s.wave} />
-                {Array.from({ length: 12 }, (_, k) => (
-                  <line key={k} x1="0" y1="-18" x2="0" y2="-34" transform={`rotate(${k * 30})`} />
-                ))}
-              </g>
+            {!gemCovered && <polygon points={pts(P(gx + 0.06, gy + 0.94, 0), P(gx + 0.94, gy + 0.94, 0), P(gx + 0.94, gy + 0.06, 0), P(gx + 0.94, gy + 0.06, 1.7), P(gx + 0.06, gy + 0.94, 1.7))} className={s.beam} />}
+            {(!gemCovered || won) && (
+              <Gem x={gx} y={gy} A={A} className={won ? s.gemWon : s.gem}>
+                <path d="M15 -15Q15.5 -9.5 21 -9Q15.5 -8.5 15 -3Q14.5 -8.5 9 -9Q14.5 -9.5 15 -15Z" className={s.spark} />
+              </Gem>
             )}
           </svg>
+          <Bursts bursts={bursts} />
         </div>
         <div className={s.side}>
-          <div className={s.stats}>
-            <span>
-              <b className="num" data-testid="roll-moves">
-                {moves}
-              </b>{" "}
-              rolls · par {b.par}
-            </span>
-            <span className={s.now}>
-              on top now <Face n={topOf(die.r)} />
-            </span>
+          <div className={s.facts}>
+            <div className={s.fact} data-home={(phase === "play" && !anim && topOf(die.r) === b.want) || home || undefined}>
+              <Face n={topOf(die.r)} hot />
+              <span>on top now</span>
+            </div>
+            <div className={s.fact} data-want>
+              <Face n={b.want} hot />
+              <span>the gem needs</span>
+            </div>
+            <div className={s.fact}>
+              <b data-testid="roll-moves">{moves}</b>
+              <span>rolls · par {b.par}</span>
+            </div>
           </div>
           {phase === "reveal" ? (
-            <button type="button" className={s.next} onClick={next} autoFocus>
-              {index + 1 < BOARDS ? "Next board" : "See results"} →
-            </button>
+            <div className={s.after}>
+              {r?.solved ? (
+                <p className={k.hint}>{`Done in ${r.moves} ${r.moves === 1 ? "roll" : "rolls"}. Par was ${b.par}.`}</p>
+              ) : (
+                <div className={s.path} role="img" aria-label={`The way in ${b.par}: ${b.solution.map((d) => PAD.find((q) => q.dir === d)!.label.slice(5)).join(", ")}`}>
+                  {b.solution.map((d, i) => (
+                    <span key={i} data-done={i < shownSteps || undefined}>
+                      <Arrow dir={d} />
+                    </span>
+                  ))}
+                </div>
+              )}
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 < BOARDS ? "Next board" : "See results"} →
+              </button>
+            </div>
           ) : (
             <div className={s.pad}>
-              {ARROWS.map((a) => (
-                <button key={a.dir} type="button" className={s.arrow} data-dir={a.dir} aria-label={a.label} disabled={phase !== "play"} onPointerDown={(e) => (e.preventDefault(), roll(a.dir))} onClick={(e) => e.detail === 0 && roll(a.dir)}>
-                  {a.glyph}
+              {PAD.map((q) => (
+                <button key={q.dir} type="button" className={`${k.tile} ${s.arrow}`} data-dir={q.dir} aria-label={q.label} disabled={phase !== "play"} onPointerDown={(e) => (e.preventDefault(), roll(q.dir))} onClick={(e) => e.detail === 0 && roll(q.dir)}>
+                  <Arrow dir={q.dir} />
+                  <span className={`${k.keycap} ${s.key}`}>{q.key}</span>
                 </button>
               ))}
-              <button type="button" className={s.reset} onClick={reset} disabled={phase !== "play" || (die === b.start && !anim)}>
-                ↺ Start again
+              <button type="button" className={s.reset} aria-label="Start again" onClick={reset} disabled={phase !== "play" || (die === b.start && !anim)}>
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path d="M5.5 12a6.5 6.5 0 1 0 2.3 -5" />
+                  <path d="M8.6 2.600L7.6 7.200L12.2 7.9" />
+                </svg>
               </button>
             </div>
           )}
-          <p className={s.hint}>{phase === "reveal" ? (r?.solved ? `Done in ${r.moves} rolls. Par was ${b.par}.` : `Par was ${b.par}: ${b.solution.map((d) => ARROWS.find((a) => a.dir === d)!.glyph).join(" ")}`) : "Swipe the board or tap a square next to the die. Opposite faces add to 7."}</p>
+          <p className={`${k.hint} ${s.tip}`}>Swipe the board or tap a square next to the die. Opposite faces add to 7.</p>
         </div>
       </div>
     </div>
   );
 }
 
-function Face({ n }: { n: number }) {
+function Face({ n, hot }: { n: number; hot?: boolean }) {
   return (
-    <svg viewBox="-0.6 -0.6 1.2 1.2" className={s.face} aria-label={`${n}`} role="img">
-      <rect x="-0.5" y="-0.5" width="1" height="1" rx="0.16" fill="#f6f3ec" />
-      <Pips n={n} />
+    <svg viewBox="-0.55 -0.55 1.1 1.18" className={s.face} aria-label={`${n}`} role="img">
+      <rect x="-0.5" y="-0.42" width="1" height="1" rx="0.24" fill="#9b83dd" />
+      <rect x="-0.5" y="-0.5" width="1" height="1" rx="0.24" fill="#fff" />
+      <Pips n={n} fill={hot ? "#ee2c82" : undefined} rim="#e8dcff" r={0.105} />
+    </svg>
+  );
+}
+
+function Arrow({ dir }: { dir: Dir }) {
+  return (
+    <svg viewBox="0 0 40 40" className={s.glyph} aria-hidden>
+      <path d="M7 20H31M21 9L32 20L21 31" transform={`rotate(${ANGLE[dir]} 20 20)`} />
     </svg>
   );
 }
