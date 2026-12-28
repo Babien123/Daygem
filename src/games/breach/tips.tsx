@@ -21,7 +21,7 @@ function Mini({ cells, dots = [], hits = [] }: { cells: string; dots?: number[];
 }
 
 export const BREACH_TIPS: Tip[] = [
-  { title: "Step forward", body: "Tap a pawn, then a glowing square. Pawns move one step forward: straight or diagonal.", art: <Mini cells={"........a....y.."} dots={[8, 9, 10]} /> },
+  { title: "Step forward", body: "Tap a pawn, then a glowing square. Pawns move one step forward: straight or diagonal.", art: <Mini cells={"........a....y.."} dots={[9, 10]} hits={[8]} /> },
   { title: "Capture on the diagonal", body: "An enemy diagonally ahead can be taken. One straight ahead just blocks you, so don't walk into a wall.", art: <Mini cells={"....aa....y....."} dots={[]} hits={[5]} /> },
   { title: "Break through", body: "First pawn to the far row wins. Keep a few pawns home to stop runners, and use today's rocks as cover.", art: <Mini cells={"a.a.....r.....y."} /> },
 ];

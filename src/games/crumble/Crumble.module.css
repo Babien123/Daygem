@@ -1,25 +1,61 @@
+/* The cover: a floor of ice blocks over deep water. Every tile you leave breaks and sinks, and the lake shows. */
 .board {
-  position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 0;
-  width: min(100%, 60dvh, 500px); aspect-ratio: 1; margin: 0 auto; padding: 6px; border-radius: var(--radius-xl);
-  background: radial-gradient(80% 80% at 50% 50%, #08090c, #050507);
-  border: 1px solid var(--line-2); box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.9), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  position: relative; overflow: hidden; isolation: isolate; border-radius: 28px; padding: 2.4%;
+  background: radial-gradient(62% 62% at 50% 50%, #2aa2f2, #1b6fe0 60%, #1a52c4);
+  box-shadow: inset 0 0 0 3px var(--room-hi), inset 0 4px 0 3px rgba(var(--room-tint), 0.7), inset 0 0 44px 6px #123a9e, 0 8px 0 var(--room-lo), 0 30px 40px -18px var(--room-lo);
 }
-.tile { position: relative; display: grid; place-items: center; margin: 3px; padding: 0; border: 0; border-radius: 8px; cursor: default;
-  background: linear-gradient(160deg, #2b303d, #1f232d); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 4px 0 #12141a, 0 6px 10px -2px rgba(0, 0, 0, 0.6);
-  transition: background 140ms, transform 140ms; }
-.tile[data-gone] { background: transparent; box-shadow: none; pointer-events: none; }
-.tile[data-falling] { animation: fall 640ms cubic-bezier(0.5, 0, 0.9, 0.5) both; background: linear-gradient(160deg, #2b303d, #1f232d); box-shadow: 0 4px 0 #12141a; }
-@keyframes fall { 0% { transform: none; opacity: 1; } 18% { transform: translate(1px, 1px) rotate(-2deg); } 30% { transform: translate(-1px, 0) rotate(3deg); } 100% { transform: translateY(28%) scale(0.35) rotate(18deg); opacity: 0; filter: brightness(0.3); } }
-.tile[data-target] { cursor: pointer; background: linear-gradient(160deg, color-mix(in oklab, var(--cat-strategy) 34%, #2b303d), #232733); }
-.tile[data-target]:hover, .tile[data-target]:focus-visible { outline: none; transform: translateY(-2px); background: linear-gradient(160deg, color-mix(in oklab, var(--cat-strategy) 55%, #2b303d), #2a2f3d); }
-.tile[data-path] { background: linear-gradient(160deg, color-mix(in oklab, var(--cat-strategy) 45%, #2b303d), #262a36); }
-.dot { width: 20%; height: 20%; border-radius: 50%; background: #c6cde0; box-shadow: 0 0 10px var(--cat-strategy); animation: pulse 1500ms var(--d, 0ms) ease-in-out infinite; }
-@keyframes pulse { 50% { transform: scale(1.35); opacity: 0.6; } }
-.piece { position: absolute; left: 6px; top: 6px; width: calc((100% - 12px) / 7); height: calc((100% - 12px) / 7); display: grid; place-items: center; pointer-events: none; transition: transform 420ms cubic-bezier(0.5, 0, 0.2, 1); z-index: 2; }
-.piece i { width: 62%; height: 62%; border-radius: 50%; display: block; }
-.piece[data-side="you"] i { background: radial-gradient(65% 65% at 35% 30%, #fffdf6, #e4ddca 60%, #b9b19b); box-shadow: 0 0 0 3px rgba(242, 239, 230, 0.15), 0 8px 16px -4px rgba(0, 0, 0, 0.9), 0 0 22px rgba(242, 239, 230, 0.25); }
-.piece[data-side="ai"] i { background: radial-gradient(65% 65% at 35% 30%, #9aa7c7, #4b5672 60%, #262c3b); box-shadow: 0 0 0 3px rgba(147, 163, 200, 0.2), 0 8px 16px -4px rgba(0, 0, 0, 0.9); }
-.piece[data-stuck] i { animation: stuck 700ms ease-in-out infinite; }
-@keyframes stuck { 25% { transform: translateX(-6%); } 75% { transform: translateX(6%); } }
-.board[data-turn="over"] .piece[data-stuck] i { box-shadow: 0 0 0 3px #e5675f, 0 0 26px rgba(229, 103, 95, 0.6); }
-@media (max-width: 480px) { .board { width: 100%; } .tile { margin: 2px; border-radius: 6px; } }
+.water { position: absolute; inset: 2.4%; width: 95.2%; height: 95.2%; overflow: visible; z-index: -1; }
+.ring { fill: none; stroke: #7fd2ff; stroke-width: 0.35; opacity: calc(0.75 - var(--k) * 0.12); transform-box: fill-box; transform-origin: center; animation: swell 4.8s calc(var(--k) * -0.9s) ease-in-out infinite; }
+@keyframes swell { 50% { transform: scale(1.07); } }
+.wave { fill: none; stroke: #a9e2ff; stroke-width: 0.55; stroke-linecap: round; opacity: 0.85; animation: bob 2.6s calc(var(--k) * -0.4s) ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateX(1px); } }
+:global(html[data-still]) .ring, :global(html[data-still]) .wave { animation: none; }
+
+.floor { position: relative; width: 100%; height: 100%; display: grid; grid-template: repeat(7, minmax(0, 1fr)) / repeat(7, minmax(0, 1fr)); }
+.tile {
+  --top: #5cb8ee; --top2: #3795dc; --lip: #97d8fc; --side: #1d5db8;
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; margin: 1.5px 1.5px 5px; padding: 0; border: 0; border-radius: 10px; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(118deg, transparent 22%, var(--lip) 22.5% 34%, transparent 34.5% 40%, var(--lip) 40.5% 44%, transparent 44.5%) 0 0 / 100% 100% no-repeat, linear-gradient(170deg, var(--top), var(--top2));
+  background-blend-mode: soft-light, normal;
+  box-shadow: inset 0 1.5px 0 var(--lip), inset 0 0 0 1px rgba(151, 216, 252, 0.5), 0 5px 0 var(--side), 0 9px 8px -1px #12409c;
+  transition: transform 160ms cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+.tile[data-alt] { --top: #52aeea; --top2: #308bd6; }
+.tile[data-gone] { background: none; box-shadow: none; pointer-events: none; }
+/* Where you can slide: clear, bright ice with a gold drop. */
+.tile[data-target] { --top: #93d9fd; --top2: #58bff4; --lip: #9edaff; --side: #2678cf; cursor: pointer; }
+.tile[data-path] { --top: #ffbe3c; --top2: #ff9a26; --lip: #ffc85a; --side: #c4620e; }
+.tile[data-path] .dot { background: var(--you-b); }
+@media (hover: hover) { .tile[data-target]:hover { transform: translateY(-3px); } }
+.tile[data-target]:active { transform: translateY(3px); }
+.tile:focus-visible { outline: 3px solid #ffcb3a; outline-offset: -1px; }
+.dot { width: 30%; height: 30%; border-radius: 50%; background: var(--you-a); box-shadow: inset 0 2px 0 rgb(var(--you-t)), 0 2px 0 var(--you-lo); animation: pulse 1500ms var(--d, 0ms) ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.25); } }
+
+/* The tile you leave: it cracks, comes apart in four and sinks. */
+.breaking { position: absolute; inset: 0 0 -5px; pointer-events: none; }
+.breaking i { position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(170deg, #5cb8ee, #3795dc 82%, #1d5db8 83%); animation: sink 820ms 200ms cubic-bezier(0.5, 0, 0.8, 0.5) both, crack 200ms linear both; }
+.breaking i:nth-of-type(1) { clip-path: polygon(0 0, 56% 0, 44% 46%, 0 58%); --x: -26%; --y: -8%; --r: -38deg; }
+.breaking i:nth-of-type(2) { clip-path: polygon(58% 0, 100% 0, 100% 44%, 46% 46%); --x: 26%; --y: -4%; --r: 46deg; }
+.breaking i:nth-of-type(3) { clip-path: polygon(0 60%, 44% 48%, 58% 100%, 0 100%); --x: -18%; --y: 30%; --r: 30deg; }
+.breaking i:nth-of-type(4) { clip-path: polygon(46% 48%, 100% 46%, 100% 100%, 60% 100%); --x: 22%; --y: 34%; --r: -52deg; }
+@keyframes crack { 25% { transform: translate(-2%, 1%); } 50% { transform: translate(2%, -1%); } 75% { transform: translate(-1%, 0); } }
+@keyframes sink { 0% { transform: none; opacity: 1; } 45% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.3); opacity: 0; } }
+/* the rings it leaves in the water */
+.breaking u { position: absolute; inset: 14%; border-radius: 50%; box-shadow: inset 0 0 0 2px #9edaff, 0 0 0 5px rgba(127, 210, 255, 0.5); opacity: 0; animation: splash 900ms 640ms ease-out; }
+@keyframes splash { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
+
+/* The skid mark across the ice. */
+.skid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.skid line { stroke: #dff5ff; stroke-width: 4.4; stroke-linecap: round; animation: skid 1000ms ease-out both; }
+@keyframes skid { from { opacity: 0.8; } to { opacity: 0; } }
+
+.piece { position: absolute; left: 0; top: 0; width: calc(100% / 7); height: calc(100% / 7); display: grid; place-items: center; pointer-events: none; transition: transform 420ms cubic-bezier(0.5, 0, 0.2, 1); z-index: 2; }
+.puck { width: 74%; height: 74%; margin-top: -9%; }
+.board[data-turn="you"] .piece[data-side="you"] .puck, .board[data-turn="ai"] .piece[data-side="ai"] .puck { animation: ready 1300ms ease-in-out infinite; }
+@keyframes ready { 50% { transform: translateY(-7%); } }
+/* Nowhere to go: the piece shivers in a red ring. */
+.piece[data-stuck] .puck { border-radius: 50%; box-shadow: 0 0 0 4px var(--bad-a), 0 0 26px 6px var(--bad-a); animation: shiver 420ms ease-in-out infinite; }
+@keyframes shiver { 25% { transform: translateX(-7%) rotate(-4deg); } 75% { transform: translateX(7%) rotate(4deg); } }
+@media (max-width: 480px) { .board { border-radius: 22px; } .tile { margin: 1px 1px 4px; border-radius: 8px; box-shadow: inset 0 1.5px 0 var(--lip), inset 0 0 0 1px rgba(151, 216, 252, 0.5), 0 4px 0 var(--side), 0 7px 6px -1px #12409c; } .breaking { bottom: -4px; } .breaking i { border-radius: 8px; } }
+@media (prefers-reduced-motion: reduce) { .piece { transition: none; } .dot, .puck, .ring, .breaking i, .breaking u, .skid line { animation: none !important; } .breaking, .skid { display: none; } }

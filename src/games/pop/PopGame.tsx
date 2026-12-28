@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type HueId, paint } from "@/components/play/palette";
 import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
+import { White } from "@/games/kit/White";
 import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
@@ -141,7 +142,9 @@ export function PopGame({ seed, onFinish }: GameViewProps) {
             <svg className={s.timer} viewBox="0 0 100 100" aria-hidden>
               <circle cx="50" cy="50" r="46" pathLength="100" style={{ animationDuration: `${target.lifeMs}ms` }} />
             </svg>
-            <span className={s.bubble} />
+            <span className={s.bubble}>
+              <White className={s.shine} />
+            </span>
           </button>
         )}
         <Bursts bursts={bursts} />
