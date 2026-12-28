@@ -23,11 +23,11 @@ export const PENALTY_MS = 3_000;
 export const DIFFS = [3, 3, 4, 4, 5] as const;
 
 /** Hue wheel: neighbours look alike, three steps apart never do. */
-export const WHEEL = ["#e5484d", "#f08a3c", "#f5cf4a", "#46b06c", "#2fb6b0", "#4d86e8", "#9a6cf0", "#ec6fb0"] as const;
-export const WHITE = "#f3f1ea";
-export const LIT = "#f7d66a";
-export const DARK = "#243049";
-export const LEAF = ["#2b7a43", "#327f3c"] as const;
+export const WHEEL = ["#f53a4c", "#ff8a1f", "#ffcb2b", "#2ccf7a", "#14c4c4", "#2f7dff", "#8f54ff", "#ff5cab"] as const;
+export const WHITE = "#fff4df";
+export const LIT = "#ffe07a";
+export const DARK = "#2843b0";
+export const LEAF = ["#0f9a52", "#1f9f3f"] as const;
 
 export type Kind = "sun" | "cloud" | "bird" | "balloon" | "kite" | "house" | "roof" | "chimney" | "door" | "window" | "trunk" | "crown" | "pine" | "fruit" | "car" | "flower" | "mailbox" | "pond";
 export type Op = "color" | "remove" | "size";
@@ -135,7 +135,7 @@ function colorFor(rng: Rng, kind: Kind): string {
     case "cloud":
       return WHITE;
     case "bird":
-      return "#1d2233";
+      return "#ffffff";
     case "window":
       return rng.next() < 0.5 ? LIT : DARK;
     case "crown":
@@ -143,11 +143,11 @@ function colorFor(rng: Rng, kind: Kind): string {
       return rng.pick(LEAF);
     case "trunk":
     case "chimney":
-      return "#7a4e33";
+      return "#a55f2c";
     case "fruit":
       return WHEEL[0];
     case "pond":
-      return "#4d86e8";
+      return "#2f8dff";
     case "house":
       return rng.pick([WHITE, WHEEL[2], WHEEL[4], WHEEL[7], WHEEL[5]]);
     default:
@@ -164,9 +164,9 @@ export function sceneAt(seed: string, level: number): Scene {
     parts.push({ id: parts.length, kind, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, s, color, hx, hy, hr, ops: OPS[kind] });
   };
   const dusk = rng.next() < 0.4;
-  const sky: [string, string] = dusk ? ["#2c2a63", "#d9866c"] : ["#3567b0", "#93c0ea"];
-  const ground = dusk ? "#4d7a4c" : "#6db35a";
-  const hills = dusk ? "#3c6342" : "#57a04f";
+  const sky: [string, string] = dusk ? ["#6b3df0", "#ff9468"] : ["#2478f5", "#84c9ff"];
+  const ground = dusk ? "#37b06a" : "#62cc4c";
+  const hills = dusk ? "#1f8f74" : "#35b25a";
 
   // Sky: sun, clouds, birds, maybe a balloon or a kite.
   const sunLeft = rng.next() < 0.5;

@@ -1,29 +1,43 @@
 import type { Tip } from "@/games/kit/FirstTimeTips";
-import { SPILL_COLOURS as C } from "./palette";
+import { regionPath } from "@/games/kit/grid-outline";
+import { AI, YOU } from "./logic";
+import { PoolShape, Tiles } from "./Pools";
+import s from "./Spill.module.css";
 
-/** A 5x4 strip of squares; `mine` cells are outlined as your patch. */
-function Mini({ cells, mine = [], theirs = [] }: { cells: number[]; mine?: number[]; theirs?: number[] }) {
+const COLUMNS = 7;
+const before = [3, 2, 2, 0, 4, 1, 5, 3, 2, 1, 0, 4, 0, 1, 0, 4, 2, 2, 5, 3, 3, 1, 0, 4, 2, 1, 5, 0];
+
+interface MiniProps {
+  cells?: number[];
+  mine: number[];
+  theirs?: number[];
+  colour: number;
+  foe?: number;
+  /** Squares outlined as yours to take. */
+  next?: number[];
+  /** Lets the new colour run out over the old one, again and again. */
+  flow?: { from: number[]; colour: number };
+}
+
+/** Seven by four squares of the board. */
+function Mini({ cells = before, mine, theirs = [], colour, foe = 0, next, flow }: MiniProps) {
+  const owners = (you: number[]) => cells.map((_, i) => (you.includes(i) ? YOU : theirs.includes(i) ? AI : 0));
+  const pool = (you: number[], k: number, swell?: number) => <PoolShape side="you" colour={k} owner={owners(you)} columns={COLUMNS} spring={0} swell={swell} />;
   return (
-    <svg viewBox="0 0 132 106" width="132" height="106">
-      {cells.map((k, i) => {
-        const x = 4 + (i % 5) * 25;
-        const y = 4 + Math.floor(i / 5) * 25;
-        return (
-          <g key={i}>
-            <rect x={x} y={y} width="23" height="23" rx="4" fill={k < 0 ? "#0b0c0f" : C[k]} opacity={mine.includes(i) || theirs.includes(i) ? 1 : 0.55} />
-            {mine.includes(i) && <rect x={x + 2} y={y + 2} width="19" height="19" rx="3" fill="none" stroke="#fffdf6" strokeWidth="2" />}
-            {theirs.includes(i) && <rect x={x + 2} y={y + 2} width="19" height="19" rx="3" fill="none" stroke="#1a1d26" strokeWidth="2.5" />}
-          </g>
-        );
-      })}
+    <svg viewBox="-0.35 -0.35 7.7 4.85" className={s.mini} aria-hidden>
+      <rect x="-0.3" y="-0.1" width="7.6" height="4.55" rx="0.5" className={s.plateLo} />
+      <rect x="-0.3" y="-0.3" width="7.6" height="4.55" rx="0.5" className={s.plate} />
+      <Tiles colours={cells} columns={COLUMNS} />
+      {theirs.length > 0 && <PoolShape side="ai" colour={foe} owner={owners([])} columns={COLUMNS} spring={27} />}
+      {flow && pool(flow.from, flow.colour)}
+      {next && <path d={regionPath(COLUMNS, cells.map((_, i) => (next.includes(i) ? 1 : 0)), 1, 0.03, 0.26, 0.2)} className={`${s.preview} ${s.blink}`} />}
+      <g className={flow && s.again}>{pool(mine, colour, flow && 5)}</g>
     </svg>
   );
 }
 
-const before = [3, 2, 2, 0, 4, 3, 2, 1, 0, 4, 1, 2, 2, 4, 4, 0, 1, 3, 4, 1];
-const after = before.map((k, i) => ([0, 1, 2, 5, 6, 11, 12].includes(i) ? 2 : k));
 export const SPILL_TIPS: Tip[] = [
-  { title: "Pick a colour", body: "Your patch (outlined, top-left) turns the colour you pick and soaks up every touching square of that colour.", art: <Mini cells={before} mine={[0, 5]} /> },
-  { title: "Flood along", body: "Pick jade and every touching jade square joins you, and the squares touching those, and so on. The buttons show how many you'd gain.", art: <Mini cells={after} mine={[0, 1, 2, 5, 6, 11, 12]} /> },
-  { title: "Block and cut off", body: "You can't pick the computer's colour, and it can't pick yours. Grab the gaps between rocks to wall it in. Over half the board wins.", art: <Mini cells={[2, 2, -1, 4, 4, 2, 2, -1, 4, 4, 2, 2, 0, 4, 4, 3, 1, -1, 4, 4]} mine={[0, 1, 5, 6, 10, 11]} theirs={[3, 4, 8, 9, 13, 14, 18, 19]} /> },
+  { title: "Pick a colour", body: "Your pool (white edge, top left) turns the colour you pick and soaks up every touching square of that colour.", art: <Mini mine={[0, 7]} colour={3} next={[1, 2, 8]} /> },
+  { title: "Flood along", body: "Pick jade and every touching jade square joins you, and the squares touching those, and so on. The buttons show how many you'd gain.", art: <Mini mine={[0, 7, 1, 2, 8]} colour={2} flow={{ from: [0, 7], colour: 3 }} /> },
+  { title: "Block and cut off", body: "You can't pick the computer's colour, and it can't pick yours. Grab the gaps between rocks to wall it in. Over half the board wins.", art: <Mini cells={[2, 2, 2, -1, 4, 4, 4, 2, 2, 2, -1, 1, 4, 4, 2, 2, 2, 2, 5, 4, 4, 3, 2, 1, -1, 3, 0, 4]} mine={[0, 1, 2, 7, 8, 9, 14, 15, 16, 17, 22]} theirs={[4, 5, 6, 12, 13, 19, 20, 27]} colour={2} foe={4} /> },
 ];

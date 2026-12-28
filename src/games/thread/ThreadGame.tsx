@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
-import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, usePuzzleRun } from "@/games/kit/logic-kit";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, usePuzzleRun, useSteady } from "@/games/kit/logic-kit";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import k from "@/games/kit/Stage.module.css";
 import { Tool, Tools } from "@/games/kit/Tools";
@@ -58,6 +58,7 @@ function Board({ p, round, rounds, total, wins, result, last, onDone, onNext }: 
   const elapsed = useElapsed();
   const canSkip = useAfter(SKIP_AFTER_MS);
   const phase = !result ? "play" : result.ms === null ? "skipped" : "solved";
+  const side = useSteady(!!result);
 
   const commit = (next: number[]) => {
     if (next.length > pathRef.current.length) sfx.select(next.length);
@@ -227,7 +228,7 @@ function Board({ p, round, rounds, total, wins, result, last, onDone, onNext }: 
             {result && <SolveBurst tone={phase === "solved" ? "good" : "miss"} word={phase === "solved" ? "Threaded" : "One way"} />}
           </div>
         </div>
-        <div className={lk.side}>
+        <div className={lk.side} ref={side}>
           <div className={lk.facts}>
             <span className={lk.fact} data-good={phase === "solved" || undefined}>
               <span className={lk.bar} aria-hidden>

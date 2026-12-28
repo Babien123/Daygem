@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
@@ -89,7 +89,7 @@ export function BlocksGame({ seed, difficulty = "normal", onFinish }: GameViewPr
     [phase, r, ROUND_MS, burst],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     shownAt.current = performance.now();
     setPhase("ask");

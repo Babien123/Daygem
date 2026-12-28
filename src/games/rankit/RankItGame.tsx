@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type HueId, paint } from "@/components/play/palette";
 import { FLAG_COUNTRIES } from "@/games/flags/data";
 import { flagRatio, flagSrc } from "@/games/flags/Flag";
@@ -88,7 +88,7 @@ export function RankItGame({ seed, onFinish }: GameViewProps) {
     if (res.perfect) burst({ x: 55, y: 50, tone: "great", sparks: 34, spread: 220 });
   }, [index, burst]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     const id = window.setTimeout(lock, ROUND_MS);
     return () => window.clearTimeout(id);

@@ -184,7 +184,7 @@ export function SolveGame({ seed, difficulty = "normal", onFinish }: GameViewPro
           </svg>
         </div>
         <div className={s.side}>
-          <NumberPad onKey={onKey} disabled={over || phase !== "ask"} minus={difficulty === "hard"} />
+          <NumberPad onKey={onKey} disabled={over || phase === "wrong"} rest={phase === "right"} minus={difficulty === "hard"} />
           <p className={`${k.hint} ${s.hint}`}>
             <span className={k.keys}>Type with your number keys, Enter sends.</span>
           </p>

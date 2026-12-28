@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { HUES, type Hue } from "@/components/play/palette";
+import { HUES } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
 import { fitCanvas, Floaters, gem, glow, Particles, Shake, stamp } from "@/games/kit/arcade";
 import { hurtFlash, runLoop } from "@/games/kit/arcade-loop";
@@ -12,36 +12,9 @@ import type { GameViewProps } from "@/platform/types";
 import { createCourse, HopperSim, PX, sawY, SIZE, speedAt, VH, VW } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./Hopper.module.css";
+import { drawGround, drawLand, drawLava, LAND_LEN, LANDS, type View } from "./scenery";
 
 const TAU = Math.PI * 2;
-
-function mix(from: string, to: string, t: number) {
-  const pa = [1, 3, 5].map((n) => parseInt(from.slice(n, n + 2), 16));
-  const pb = [1, 3, 5].map((n) => parseInt(to.slice(n, n + 2), 16));
-  return `rgb(${pa.map((v, i) => Math.round(v + (pb[i]! - v) * t)).join(",")})`;
-}
-
-/** A new land every 600 metres: its own sky, hills behind and ground to run on. */
-const land = (name: string, sky: Hue, ground: Hue, jewel: Hue) => ({
-  name,
-  sky: [mix(sky.hi, sky.a, 0.25), sky.a] as const,
-  haze: mix(sky.a, sky.b, 0.18),
-  far: mix(sky.a, sky.b, 0.45),
-  near: mix(sky.b, sky.mid, 0.35),
-  light: `rgb(${sky.tint})`,
-  sun: sky.a,
-  ground,
-  jewel,
-});
-const LANDS = [
-  land("Lagoon", HUES.teal, HUES.green, HUES.violet),
-  land("Aurora", HUES.indigo, HUES.violet, HUES.pink),
-  land("Dusk", HUES.pink, HUES.orchid, HUES.violet),
-  land("Ember", HUES.orange, HUES.amber, HUES.violet),
-  land("Gold", HUES.amber, HUES.teal, HUES.violet),
-];
-const LAND_LEN = 6000;
-const CLOUDS = Array.from({ length: 7 }, (_, i) => ({ x: i * 41, y: (i * 37) % 100, size: 0.7 + ((i * 13) % 7) / 9 }));
 
 /** The runner: a lime cube with a face. In the air its mouth is open. */
 const cube = (air: boolean) => (g: CanvasRenderingContext2D) => {
@@ -142,21 +115,6 @@ function sawBlade(g: CanvasRenderingContext2D) {
   g.fill();
 }
 
-function cloud(g: CanvasRenderingContext2D) {
-  g.fillStyle = "#ffffff";
-  g.beginPath();
-  g.roundRect(-1, 0, 2, 0.42, 0.21);
-  g.fill();
-  for (const [x, y, r] of [
-    [-0.38, 0.03, 0.34],
-    [0.2, -0.05, 0.46],
-  ] as const) {
-    g.beginPath();
-    g.arc(x, y, r, 0, TAU);
-    g.fill();
-  }
-}
-
 export function HopperGame({ seed, onFinish }: GameViewProps) {
   const course = useMemo(() => createCourse(seed), [seed]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -190,48 +148,6 @@ export function HopperGame({ seed, onFinish }: GameViewProps) {
     let reached = 0;
     let before = 0;
     const stopFit = fitCanvas(canvas);
-
-    /** Sky, sun, clouds and hills of one land, from `from` to `to` across the view. */
-    const drawLand = (n: number, from: number, to: number, top: number, now: number) => {
-      const l = LANDS[n % LANDS.length]!;
-      ctx.save();
-      if (from > 0 || to < VW) {
-        ctx.beginPath();
-        ctx.rect(from, -top - 4, to - from, VH + top + 8);
-        ctx.clip();
-      }
-      const sky = ctx.createLinearGradient(0, -top, 0, 66);
-      sky.addColorStop(0, l.sky[0]);
-      sky.addColorStop(1, l.sky[1]);
-      ctx.fillStyle = sky;
-      ctx.fillRect(-4, -top - 4, VW + 8, VH + top + 8);
-      const sunY = Math.min(24, 8 + (VH - 40 - top) * 0.2) - top * 0.35;
-      glow(ctx, 116, sunY, 46, "#ffffff", 0.35);
-      ctx.fillStyle = l.light;
-      ctx.beginPath();
-      ctx.arc(116, sunY, 13, 0, TAU);
-      ctx.fill();
-      ctx.globalAlpha = 0.3;
-      for (const c of CLOUDS) {
-        const x = ((((c.x - sim.d * 0.07 * c.size - now / 900) % 230) + 230) % 230) - 35;
-        stamp(ctx, "hopper-cloud", x, -top + 9 + c.y * 0.01 * (top + 34), 12 * c.size, cloud, 1.1);
-      }
-      ctx.globalAlpha = 1;
-      const hills = (color: string, base: number, pace: number, a1: number, w1: number, a2: number, w2: number) => {
-        const off = sim.d * pace;
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(-4, VH + 4);
-        for (let x = -4; x <= VW + 4; x += 4) ctx.lineTo(x, base + Math.sin((x + off) / w1) * a1 + Math.sin((x + off) / w2) * a2);
-        ctx.lineTo(VW + 4, VH + 4);
-        ctx.fill();
-      };
-      // Under a phone's tall sky the hills stand higher.
-      hills(l.haze, 32 - top * 0.42, 0.06, 11, 37, 4, 14);
-      hills(l.far, 44 - top * 0.2, 0.12, 9, 30, 3, 11);
-      hills(l.near, 59 - top * 0.05, 0.3, 6, 22, 2, 9);
-      ctx.restore();
-    };
 
     const stopLoop = runLoop((dt, now) => {
       for (const e of sim.step(dt)) {
@@ -293,48 +209,38 @@ export function HopperGame({ seed, onFinish }: GameViewProps) {
 
       const ran = sim.d - before;
       before = sim.d;
-      const scale = canvas.width / VW;
-      const top = canvas.height / scale - VH;
+      // A phone shows more sky and deeper ground, a computer more of the way you came. Never more of what is ahead.
+      const scale = Math.min(canvas.width / VW, canvas.height / VH);
+      const spare = canvas.height / scale - VH;
+      const deep = Math.min(26, spare * 0.3);
+      const view: View = { left: canvas.width / scale - VW, top: spare - deep, deep, w: VW, h: VH };
+      const { left, top } = view;
       const [ox, oy] = shake.offset(dt, 2.4);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(scale, 0, 0, scale, ox * scale, (top + oy) * scale);
+      ctx.setTransform(scale, 0, 0, scale, (left + ox) * scale, (top + oy) * scale);
 
       // The next land begins behind a curtain of light that you run through.
-      const border = n > 0 ? n * LAND_LEN + VW - sim.d : -99;
-      if (border > 0) drawLand(n - 1, -4, border, top, now);
-      drawLand(n, Math.max(-4, border), VW + 4, top, now);
-      if (border > -8) {
+      const border = n > 0 ? n * LAND_LEN + VW - sim.d : -999;
+      if (border > -left) drawLand(ctx, n - 1, view, -left - 4, border, sim.d, now);
+      drawLand(ctx, n, view, Math.max(-left - 4, border), VW + 4, sim.d, now);
+      if (border > -left - 8) {
         for (const [wide, alpha] of [
           [7, 0.3],
           [2.4, 0.8],
         ] as const) {
           ctx.fillStyle = `rgba(255,255,255,${alpha})`;
-          ctx.fillRect(border - wide / 2, -top - 4, wide, VH + top + 8);
+          ctx.fillRect(border - wide / 2, -top - 4, wide, VH + top + deep + 8);
         }
       }
 
-      // Lava waits at the bottom of the gaps.
-      for (const [y, pace, color, rim] of [
-        [80.5, 420, HUES.orange.a, "#ffe9a8"],
-        [83.5, -330, HUES.ember.a, "#ffc27a"],
-      ] as const) {
-        ctx.beginPath();
-        ctx.moveTo(-6, VH + 4);
-        for (let x = -6; x <= VW + 4; x += 4) ctx.lineTo(x, y + Math.sin((x + sim.d) / 5.4 + now / pace) * 1.1);
-        ctx.strokeStyle = rim;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-        ctx.lineTo(VW + 6, VH + 4);
-        ctx.fillStyle = color;
-        ctx.fill();
-      }
+      drawLava(ctx, sim.d, view, now);
 
       // Ground and ledges, in the colours of the land they lie in.
       for (const p of sim.course.platforms) {
         const x0 = p.x0 - sim.d;
         const x1 = p.x1 - sim.d;
-        if (x1 < -5) continue;
+        if (x1 < -left - 5) continue;
         if (x0 > VW + 5) break;
         const g = LANDS[Math.floor(Math.max(0, p.x0 - VW) / LAND_LEN) % LANDS.length]!.ground;
         if (p.ledge) {
@@ -353,34 +259,12 @@ export function HopperGame({ seed, onFinish }: GameViewProps) {
           ctx.fill();
           continue;
         }
-        const body = ctx.createLinearGradient(0, p.top, 0, VH + 2);
-        body.addColorStop(0, g.b);
-        body.addColorStop(1, g.mid);
-        ctx.fillStyle = body;
-        ctx.beginPath();
-        ctx.roundRect(x0, p.top, x1 - x0, VH - p.top + 30, [3, 3, 0, 0]);
-        ctx.fill();
-        // Stones set in it, so you see how fast it goes by.
-        ctx.fillStyle = "rgba(255,255,255,0.14)";
-        for (let at = p.x0 + 6; at < p.x1 - 8; at += 11) {
-          const down = 7.5 + ((at * 7) % 8);
-          ctx.beginPath();
-          ctx.roundRect(at - sim.d, p.top + down, 5, 2, 1);
-          ctx.fill();
-        }
-        ctx.fillStyle = g.a;
-        ctx.beginPath();
-        ctx.roundRect(x0, p.top, x1 - x0, 4.4, [3, 3, 1.5, 1.5]);
-        ctx.fill();
-        ctx.fillStyle = `rgb(${g.tint})`;
-        ctx.beginPath();
-        ctx.roundRect(x0 + 0.6, p.top, x1 - x0 - 1.2, 1.1, 0.55);
-        ctx.fill();
+        drawGround(ctx, p, sim.d, view);
       }
 
       for (const sp of sim.course.spikes) {
         const x = sp.x - sim.d;
-        if (x < -10) continue;
+        if (x < -left - 10) continue;
         if (x > VW + 10) break;
         glow(ctx, x + sp.w / 2, sp.top - 3, 10, HUES.ruby.a, 0.8);
         ctx.fillStyle = HUES.ruby.b;
@@ -403,7 +287,7 @@ export function HopperGame({ seed, onFinish }: GameViewProps) {
       }
       for (const sw of sim.course.saws) {
         const x = sw.x - sim.d;
-        if (x < -10) continue;
+        if (x < -left - 10) continue;
         if (x > VW + 10) break;
         const y = sawY(sw, sim.t);
         if (sw.amp > 0.5) {
@@ -421,7 +305,7 @@ export function HopperGame({ seed, onFinish }: GameViewProps) {
       for (const c of sim.course.picks) {
         if (c.taken) continue;
         const x = c.x - sim.d;
-        if (x < -6) continue;
+        if (x < -left - 6) continue;
         if (x > VW + 6) break;
         if (c.kind === "coin") {
           ctx.save();

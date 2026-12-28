@@ -56,7 +56,7 @@
 .hourglass[data-running] .stream { opacity: 1; }
 @keyframes drain { to { transform: translateY(36px); } }
 @keyframes fill { from { transform: translateY(26px); } to { transform: translateY(-14px); } }
-@keyframes drip { to { stroke-dashoffset: -7.6; } }
+@keyframes drip { from { stroke-dashoffset: 7.6; } }
 
 /* How far apart the two are: wide in the first round, a hair's breadth in the last. */
 .line { position: relative; height: 54px; flex: none; }

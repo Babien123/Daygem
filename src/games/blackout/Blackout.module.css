@@ -19,11 +19,12 @@
   box-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.75), inset 0 0 0 1.5px rgba(var(--room-tint), 0.26), 0 6px 0 var(--room-lo), 0 14px 14px -6px var(--room-lo);
   transition: transform 120ms var(--ease-out);
 }
+/* The light grows out of the bulb and shrinks back into it. A fade would pass through brown on the way. */
 .lit {
-  position: absolute; inset: 0; border-radius: inherit; opacity: 0; background: var(--hero-tile);
-  box-shadow: inset 0 2px 0 rgb(var(--hero-tint)), inset 0 0 0 1.5px rgba(var(--hero-tint), 0.5), inset 0 -4px 7px -3px rgba(110, 30, 0, 0.4), 0 6px 0 var(--hero-lo); transition: opacity 200ms calc(var(--dist) * 55ms);
+  position: absolute; inset: 0; border-radius: inherit; clip-path: circle(0%); background: var(--hero-tile);
+  box-shadow: inset 0 2px 0 rgb(var(--hero-tint)), inset 0 0 0 1.5px rgba(var(--hero-tint), 0.5), inset 0 -4px 7px -3px rgba(110, 30, 0, 0.4), 0 6px 0 var(--hero-lo); transition: clip-path 280ms cubic-bezier(0.4, 0, 0.3, 1) calc(var(--dist) * 55ms);
 }
-.cell[data-on] .lit { opacity: 1; }
+.cell[data-on] .lit { clip-path: circle(80%); }
 .bulb { position: relative; width: 34%; height: 34%; border-radius: 50%; background: radial-gradient(circle at 40% 24%, var(--room), var(--room-lo) 70%); box-shadow: inset 0 3px 5px -1px var(--room-lo), 0 1.5px 0 rgba(var(--room-tint), 0.5); }
 .hot { position: absolute; left: -62%; top: -62%; width: 224%; height: 224%; opacity: 0; -webkit-mask: radial-gradient(closest-side, #000 34%, rgba(0, 0, 0, 0.5) 50%, transparent); mask: radial-gradient(closest-side, #000 34%, rgba(0, 0, 0, 0.5) 50%, transparent); transform: scale(0.3); transition: opacity 160ms calc(var(--dist) * 55ms), transform 340ms cubic-bezier(0.34, 1.8, 0.6, 1) calc(var(--dist) * 55ms); }
 .cell[data-on] .hot { opacity: 1; transform: scale(1); }
@@ -53,11 +54,11 @@
 .board[data-solved] { box-shadow: var(--board-shadow), 0 0 0 5px var(--good-a), 0 0 60px 2px var(--good-a); }
 .board[data-solved] .lit { background: var(--good-tile); box-shadow: inset 0 2px 0 rgb(var(--good-t)), inset 0 0 0 1.5px rgba(var(--good-t), 0.5), 0 6px 0 var(--good-lo); animation: green 460ms var(--ease-out) calc(260ms + var(--dist) * 90ms) both; }
 .board[data-solved] .key { animation: jump 520ms var(--ease-out) calc(260ms + var(--dist) * 90ms) both; }
-@keyframes green { from { opacity: 0; } to { opacity: 1; } }
+@keyframes green { from { clip-path: circle(0%); } to { clip-path: circle(80%); } }
 @keyframes jump { 0% { transform: none; } 40% { transform: translateY(-12px) scale(1.06) rotate(-3deg); } 75% { transform: translateY(2px) scale(0.98); } 100% { transform: none; } }
 
 .glow { width: 18px; height: 18px; border-radius: 36%; background: var(--hero-tile); box-shadow: inset 0 1px 0 rgb(var(--hero-tint)), 0 0 14px 2px var(--hero-a); }
 .glow[data-out] { background: var(--well); box-shadow: var(--well-shadow); }
 
 @media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } }
-@media (prefers-reduced-motion: reduce) { .cell .key, .wave, .wave::after, .key::after, .board[data-solved] .lit { animation: none !important; } .board[data-solved] .lit { opacity: 1; } .wave { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cell .key, .wave, .wave::after, .key::after, .board[data-solved] .lit { animation: none !important; } .board[data-solved] .lit { clip-path: none; } .wave { opacity: 0; } }

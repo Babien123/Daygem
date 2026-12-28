@@ -10,6 +10,7 @@ import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { type Call, createFlips, FLIPS, INKS, scoreCall } from "./logic";
 import { SymbolArt } from "./SymbolArt";
+import { Theatre } from "./Theatre";
 import s from "./Twins.module.css";
 
 const LEAD_MS = 900;
@@ -151,6 +152,7 @@ export function TwinsGame({ seed, onFinish }: GameViewProps) {
               ))}
             </defs>
           </svg>
+          <Theatre />
           {hitNow && <span key={`rays${res!.n}`} className={s.rays} aria-hidden />}
           <span className={s.cards}>
             {(["left", "right"] as const).map((side) => (

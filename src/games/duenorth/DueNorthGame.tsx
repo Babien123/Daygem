@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { HueId } from "@/components/play/palette";
 import { toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
@@ -45,7 +45,7 @@ export function DueNorthGame({ seed, theme, onFinish }: GameViewProps) {
     [phase, r],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     askedAt.current = performance.now();
     guessRef.current = [];

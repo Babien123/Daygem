@@ -65,7 +65,9 @@
   .timer { height: 10px; }
 }
 @media (min-width: 760px) {
-  .head { gap: 12px 24px; grid-template: "round prompt score" auto "timer timer timer" auto / minmax(150px, 1fr) minmax(0, auto) minmax(150px, 1fr); }
+  .head { gap: 12px 24px; grid-template: "round prompt score" auto "timer timer timer" auto / minmax(var(--first, 150px), 1fr) minmax(0, auto) minmax(150px, 1fr); }
+  /* Room for the gems as well, so a long prompt in a small window wraps instead of running over them. */
+  .head:has(> .path, > .hearts) { --first: 254px; }
   .cell { justify-self: start; }
   .right { justify-self: end; }
   /* The gems stand on the round counter's right, still in its column. */
@@ -79,6 +81,7 @@
   .value { font-size: 26px; }
   .of { font-size: 17px; }
   .path, .hearts { margin-left: 122px; width: 176px; }
+  .head:has(> .path, > .hearts) { --first: 298px; }
   .gem { flex-basis: 13px; }
   .timer { height: 14px; }
   .prompt { min-height: 62px; font-size: 34px; }

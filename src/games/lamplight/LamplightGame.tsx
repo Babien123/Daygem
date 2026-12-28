@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
-import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed } from "@/games/kit/logic-kit";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, useSteady } from "@/games/kit/logic-kit";
 import { useGridPaint } from "@/games/kit/logic-paint";
 import { namedParts } from "@/games/kit/logic-parts";
 import { usePerfectPuzzleRun } from "@/games/kit/logic-run";
@@ -39,6 +39,7 @@ function Room({ p, round, rounds, total, wins, result, last, onDone, onNext }: {
   const [marks, setMarks] = useState<Mark[]>(() => Array<Mark>(n * n).fill(0));
   const [flash, setFlash] = useState<{ cell: number; k: number } | null>(null);
   const done = !!result;
+  const side = useSteady(done);
   const elapsed = useElapsed();
   const canGiveUp = useAfter(90_000);
   const marksRef = useRef(marks);
@@ -183,7 +184,7 @@ function Room({ p, round, rounds, total, wins, result, last, onDone, onNext }: {
             {tone && <SolveBurst tone={tone} word={tone === "miss" ? "Solution" : "All lit"} />}
           </div>
         </div>
-        <div className={lk.side}>
+        <div className={lk.side} ref={side}>
           <div className={lk.facts}>
             <span className={lk.fact} data-good={share === 1 || undefined}>
               <span className={`${lk.pips} ${lk.bar}`} aria-hidden>

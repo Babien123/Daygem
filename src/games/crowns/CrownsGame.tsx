@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
 import { regionPath, seams } from "@/games/kit/grid-outline";
-import { logicKit as lk, SolveBurst, useAfter, useElapsed } from "@/games/kit/logic-kit";
+import { logicKit as lk, SolveBurst, useAfter, useElapsed, useSteady } from "@/games/kit/logic-kit";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
@@ -84,6 +84,7 @@ export function CrownsGame({ seed, difficulty = "normal", onFinish }: GameViewPr
 function Board({ p, result, last, onDone, onNext }: { p: Puzzle; result?: Solve; last: boolean; onDone: (r: Solve) => void; onNext: () => void }) {
   const n = p.size;
   const phase = !result ? "play" : result.ms !== null ? "solved" : "skipped";
+  const side = useSteady(!!result);
   const [marks, setMarks] = useState<Mark[]>(() => Array(n * n).fill(0));
   const marksRef = useRef<Mark[]>(marks);
   const doneRef = useRef(false);
@@ -244,7 +245,7 @@ function Board({ p, result, last, onDone, onNext }: { p: Puzzle; result?: Solve;
           {phase !== "play" && <SolveBurst tone={phase === "solved" ? "perfect" : "miss"} word={phase === "solved" ? "Crowned!" : "Solution"} />}
         </div>
       </div>
-      <div className={lk.side}>
+      <div className={lk.side} ref={side}>
         <div className={lk.facts}>
           <span className={lk.fact} data-good={phase === "solved" || undefined}>
             <span className={lk.pips} aria-hidden>

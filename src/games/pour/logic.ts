@@ -95,12 +95,13 @@ export interface Round {
   drink: number;
 }
 
+/** Bright enough to stand out in the blue room, and with a foam of their own. */
 export const DRINKS = [
-  { top: "#ffd36b", bottom: "#d98a2b", foam: "#fff3d1" },
-  { top: "#ff7a8a", bottom: "#b8344f", foam: "#ffd9df" },
-  { top: "#9ee87a", bottom: "#4f9e3a", foam: "#e6ffd9" },
-  { top: "#7cc8ff", bottom: "#2f74c9", foam: "#dff1ff" },
-  { top: "#c9a2ff", bottom: "#7a4fd1", foam: "#efe4ff" },
+  { top: "#ffc62e", bottom: "#ea5a06", foam: "#fff1bd" },
+  { top: "#ff6a94", bottom: "#b80a48", foam: "#ffdbe6" },
+  { top: "#a2ea48", bottom: "#23902c", foam: "#efffc9" },
+  { top: "#45e2d2", bottom: "#047f92", foam: "#d6fffa" },
+  { top: "#ff9a5c", bottom: "#c42a30", foam: "#ffe3cd" },
 ] as const;
 
 const FRACTIONS: readonly [number, string][] = [

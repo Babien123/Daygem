@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { greatCirclePath, toMap } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { ComboMeter, Spark } from "@/games/kit/Juice";
@@ -37,7 +37,7 @@ export function NearerGame({ seed, onFinish }: GameViewProps) {
     [phase, r],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     askedAt.current = performance.now();
     setPhase("ask");

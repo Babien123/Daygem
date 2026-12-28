@@ -1,16 +1,20 @@
 "use client";
 
-import { type PointerEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Beside } from "@/games/headcount/beside";
 import { GameHud } from "@/games/kit/GameHud";
 import { Burst, FloatGain } from "@/games/kit/observation-fx";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { type Answer, createRounds, KIND_TEXT, pick, ROUND_MS, ROUNDS, scoreAnswer, SIZE, step } from "./logic";
+import { Dart, Sea } from "./Sea";
 import s from "./Stray.module.css";
 
-const DART = "M5 0 L-3.6 -3.6 L-1.6 0 L-3.6 3.6 Z";
+/** Far enough from the edge that the ring round the stray is seen whole. */
+const inside = (v: number) => Math.min(SIZE - 14, Math.max(14, v));
 
 export function StrayGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
@@ -57,16 +61,22 @@ export function StrayGame({ seed, onFinish }: GameViewProps) {
     const t0 = performance.now();
     let last = t0;
     let raf = 0;
+    let pull = 0;
     const frame = (now: number) => {
       const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
       last = now;
       const t = Math.max(0, now - t0) / 1000;
+      if (settled.current) pull = Math.min(1, pull + dt * 5);
       r.agents.forEach((a, i) => {
         const p = pos.current[i]!;
         const n = step(r, { ...a, x: p.x, y: p.y }, i === r.stray, t, dt);
-        p.x = n.x;
-        p.y = n.y;
-        nodes.current[i]?.setAttribute("transform", `translate(${n.x.toFixed(2)} ${n.y.toFixed(2)}) rotate(${((n.dir * 180) / Math.PI).toFixed(1)})`);
+        // After the answer the stray swims on but is held inside the board, and doesn't come in again on the other side.
+        const held = settled.current && i === r.stray;
+        if (!held || Math.abs(n.x - p.x) < SIZE / 2) p.x = n.x;
+        if (!held || Math.abs(n.y - p.y) < SIZE / 2) p.y = n.y;
+        const x = held ? p.x + (inside(p.x) - p.x) * pull : p.x;
+        const y = held ? p.y + (inside(p.y) - p.y) * pull : p.y;
+        nodes.current[i]?.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((n.dir * 180) / Math.PI).toFixed(1)})`);
       });
       raf = requestAnimationFrame(frame);
     };
@@ -113,7 +123,7 @@ export function StrayGame({ seed, onFinish }: GameViewProps) {
     const right = who === r.stray;
     settle(right, who);
     const a = resultsRef.current[resultsRef.current.length - 1]!;
-    setFx({ x: p.x, y: p.y, text: right ? `+${a.points}` : "Not that one" });
+    setFx({ x: inside(p.x), y: inside(p.y), text: right ? `+${a.points}` : "Not that one" });
   };
 
   const res = answer ? results[index] : undefined;
@@ -123,52 +133,61 @@ export function StrayGame({ seed, onFinish }: GameViewProps) {
         round={index + 1}
         rounds={ROUNDS}
         label="Shoal"
-        prompt={
-          res ? (
-            <PointsLine points={res.points} parts={["100 spotted", `${res.speed} speed`]} multiplier={res.mult} missText={`The ringed one ${KIND_TEXT[r.kind]}`} />
-          ) : (
-            "Find the stray"
-          )
-        }
+        prompt={!answer ? "Find the stray" : answer.right ? "Spotted" : tapped === null ? "Out of time" : "Not that one"}
         score={sumPoints(results)}
         timer={!answer ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
-      <div className={s.arena} data-done={answer ? (answer.right ? "right" : "wrong") : undefined} data-flow={r.flow}>
-        <svg
-          key={index}
-          viewBox={`0 0 ${SIZE} ${SIZE}`}
-          className={s.svg}
-          onPointerDown={tap}
-          data-testid="stray-arena"
-          data-stray={r.stray}
-          data-kind={r.kind}
-          role="img"
-          aria-label="A shoal of darts"
-        >
-          {r.flow === "swirl" && <circle cx={50} cy={50} r={28} className={s.eddy} />}
-          {r.agents.map((_, i) => (
-            <g
-              key={i}
-              ref={(el) => {
-                nodes.current[i] = el;
-              }}
-              className={s.dart}
-              data-agent={i}
-              data-state={answer ? (i === r.stray ? "stray" : i === tapped ? "wrong" : "dim") : undefined}
+      <div className={k.duo}>
+        <div className={k.fit}>
+          <div className={`${k.stage} ${s.arena}`} data-done={answer ? (answer.right ? "right" : "wrong") : undefined} data-flow={r.flow}>
+            <Sea spin={r.flow === "swirl" ? r.spin : null} />
+            <svg
+              key={index}
+              viewBox={`0 0 ${SIZE} ${SIZE}`}
+              className={s.svg}
+              onPointerDown={tap}
+              data-testid="stray-arena"
+              data-stray={r.stray}
+              data-kind={r.kind}
+              role="img"
+              aria-label="A shoal of darts"
             >
-              {answer && i === r.stray && <circle r={7.5} className={s.halo} />}
-              <path d={DART} />
-            </g>
-          ))}
-        </svg>
-        {fx && (
-          <>
-            {answer?.right && <Burst x={fx.x} y={fx.y} color="#a597ff" />}
-            <FloatGain x={Math.min(76, Math.max(24, fx.x))} y={Math.max(12, fx.y)} text={fx.text} tone={answer?.right ? "good" : "bad"} />
-          </>
-        )}
+              {r.agents.map((_, i) => (
+                <g
+                  key={i}
+                  ref={(el) => {
+                    nodes.current[i] = el;
+                  }}
+                  className={s.dart}
+                  data-agent={i}
+                  data-state={answer ? (i === r.stray ? "stray" : i === tapped ? "wrong" : "dim") : undefined}
+                >
+                  {answer && i === r.stray && (
+                    <g className={s.halo}>
+                      <circle r="13.5" />
+                      <circle r="9.6" />
+                    </g>
+                  )}
+                  <g className={s.body} style={{ "--d": `${i * 14}ms` } as CSSProperties}>
+                    <Dart />
+                  </g>
+                </g>
+              ))}
+            </svg>
+            {fx && (
+              <>
+                {answer?.right && <Burst x={fx.x} y={fx.y} color="#ffc531" />}
+                <FloatGain x={Math.min(76, Math.max(24, fx.x))} y={Math.max(12, fx.y)} text={fx.text} tone={answer?.right ? "good" : "bad"} />
+              </>
+            )}
+          </div>
+        </div>
+        <Beside
+          streak={streakOf(results, (x) => x.right)}
+          hint={<>They all swim together, except one. Tap the one that doesn&apos;t fit. One tap per shoal.</>}
+          result={res && <PointsLine points={res.points} parts={["100 spotted", `${res.speed} speed`]} multiplier={res.mult} missText={`The ringed one ${KIND_TEXT[r.kind]}`} />}
+        />
       </div>
-      <p className={s.hint}>They all swim together, except one. Tap the one that doesn&apos;t fit. One tap per shoal.</p>
     </div>
   );
 }

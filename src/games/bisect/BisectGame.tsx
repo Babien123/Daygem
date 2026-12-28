@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { focusNoScroll, GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
@@ -55,7 +55,7 @@ export function BisectGame({ seed, onFinish }: GameViewProps) {
     setPhase("reveal");
   }, [round]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     roundStart.current = performance.now();
     phaseRef.current = "cut";

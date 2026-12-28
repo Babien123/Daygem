@@ -1,37 +1,113 @@
-.stage {
-  max-height: 440px;
-  background: radial-gradient(90% 70% at 30% 20%, rgba(217, 163, 91, 0.12), transparent 70%), linear-gradient(180deg, #121019, #0b0a0e);
-}
-.svg { display: block; width: 100%; height: 100%; touch-action: none; animation: in 360ms var(--ease-out) both; }
-.svg[data-aim] { cursor: crosshair; }
-@keyframes in { from { opacity: 0; } }
-@keyframes fade { from { opacity: 0; } }
-.horizon { fill: none; stroke: rgba(217, 163, 91, 0.5); stroke-width: 0.6; }
-.tick line { stroke: rgba(255, 255, 255, 0.25); stroke-width: 0.4; }
-.tick text { fill: rgba(255, 255, 255, 0.3); font-family: var(--font-mono); font-size: 3.4px; }
-@media (max-width: 640px) { .tick text { fill: rgba(255, 255, 255, 0.5); font-size: 5px; } }
-.tower { fill: #2e2a35; stroke: rgba(255, 255, 255, 0.22); stroke-width: 0.4; }
-.trail { fill: #ffd77a; opacity: 0.55; }
-.hidden { fill: #ffe39a; opacity: 0.4; }
-.ball { filter: drop-shadow(0 0 2px rgba(255, 215, 122, 0.8)); }
-.poof { fill: none; stroke: rgba(255, 227, 154, 0.7); stroke-width: 0.4; animation: poof 600ms ease-out both; transform-box: fill-box; transform-origin: center; }
-@keyframes poof { from { transform: scale(0.4); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
-.dust circle { fill: #d9c3a0; animation: dust 700ms ease-out both; }
-@keyframes dust { from { transform: translate(0, 0); opacity: 0.9; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
-.crater { fill: rgba(255, 215, 122, 0.25); animation: fade 300ms both; }
-.flag line { stroke: #fff; stroke-width: 0.6; }
-.flag path { fill: #fff; }
-.flag[data-ghost] { opacity: 0.4; }
-.gap { stroke: var(--danger); stroke-width: 1; stroke-linecap: round; animation: fade 300ms 150ms both; }
-.gap[data-tier="perfect"], .gap[data-tier="great"] { stroke: var(--success); }
-.gap[data-tier="good"] { stroke: #ffe39a; }
-.wind line { stroke: rgba(255, 255, 255, 0.16); stroke-width: 0.5; stroke-linecap: round; animation: gust 1200ms linear infinite both; }
-.wind[data-dir="-1"] line { animation-name: gustBack; }
-@keyframes gust { from { transform: translateX(-16px); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } to { transform: translateX(166px); opacity: 0; } }
-@keyframes gustBack { from { transform: translateX(166px); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } to { transform: translateX(-16px); opacity: 0; } }
+/* ---------- the evening ---------- */
+.sun { fill: #ffe08a; }
+.halo { fill: #ffd257; fill-opacity: 0.32; }
+.far { fill: #b63fd6; }
+.near { fill: #7434e6; }
+.cloud { position: absolute; width: clamp(84px, 24%, 190px); pointer-events: none; }
+.cloud svg { display: block; width: 100%; overflow: visible; }
+.cloud path { fill: #fff; fill-opacity: 0.34; }
+.cloud:nth-of-type(1) { left: 58%; top: 7%; }
+.cloud:nth-of-type(2) { left: 6%; top: 19%; width: clamp(62px, 17%, 130px); }
+.cloud:nth-of-type(3) { left: 40%; top: 27%; width: clamp(50px, 13%, 104px); }
+
+/* ---------- the ground and the tower ---------- */
+.ground { fill: #ff9d2b; }
+.earth { fill: #f7861f; }
+.earth[data-deep="1"] { fill: #ec6d16; }
+.earth[data-deep="2"] { fill: #dd5810; }
+.edge { fill: none; stroke: #ffe08a; }
+.tick line { stroke: #fff; stroke-linecap: round; }
+.tick text { fill: #fff; stroke: #a53a0a; stroke-width: 0.9px; stroke-linejoin: round; paint-order: stroke; }
+.wall { fill: #fff3e4; stroke: #8b52ea; stroke-width: 0.7; stroke-linejoin: round; }
+.seam { stroke: #8b52ea; stroke-opacity: 0.55; stroke-width: 0.6; }
+.window { fill: #ffb02e; stroke: #8b52ea; stroke-width: 0.6; }
+.pad { fill: #ff4f7e; stroke: #fff; stroke-width: 0.6; transform-box: fill-box; transform-origin: 50% 100%; }
+.askLine { fill: none; stroke: #fff; stroke-width: 1.6; }
+
+/* ---------- the throw ---------- */
+.ballEdge { fill: #6b2bd6; fill-opacity: 0.55; }
+.dot { fill: #fff; stroke: #7a2fd8; stroke-opacity: 0.55; stroke-width: 0.5; }
+.dot[data-hidden] { fill: #ffd34d; }
+.gone circle { fill: #fff; fill-opacity: 0.16; stroke: #fff; stroke-width: 0.7; stroke-dasharray: 1.7 1.3; stroke-linecap: round; }
+.gone text { fill: #fff; }
+.gone[data-dim] { opacity: 0.55; }
+.gone[data-dim] text { display: none; }
+.poof { fill: none; stroke: #fff; stroke-width: 0.9; opacity: 0; }
+.landing path { fill: #f7861f; stroke: #ffe08a; stroke-width: 0.6; stroke-linejoin: round; }
+.ring { fill: none; stroke: #fff; stroke-width: 0.9; opacity: 0; }
+.grain { fill: #ffe2a6; opacity: 0; }
+.landing[data-tier="perfect"] .grain { fill: #fff; }
+.gap line { stroke: #fff; stroke-linecap: round; }
+.gap line + line { stroke: #ff4f74; }
+.gap[data-tier="great"] line + line, .gap[data-tier="good"] line + line { stroke: #12b868; }
+.gap[data-tier="off"] line + line { stroke: #f5790a; }
+.gap[data-tier="perfect"] line + line { stroke: #ffb91f; }
+
+/* ---------- your flag ---------- */
+.pole { fill: none; stroke: #fff; stroke-linecap: round; }
+.cloth path { fill: #ff3f72; stroke: #fff; stroke-width: 0.6; stroke-linejoin: round; }
+.cloth .fold { fill: none; stroke: #b80f45; stroke-width: 0.7; }
+.knob { fill: #ffd34d; stroke: #fff; stroke-width: 0.4; }
+.flag[data-ghost] { opacity: 0.55; }
+.grab { fill: #fff; fill-opacity: 0.3; stroke: #fff; stroke-width: 0.8; }
+
+/* ---------- the wind ---------- */
+.wind { position: absolute; inset: 0; pointer-events: none; }
+.wind[data-dir="-1"] { transform: scaleX(-1); }
+.blow { position: absolute; left: 0; width: 100%; transform: translateX(var(--rest, 20%)); }
+.blow:nth-child(even) { --rest: 62%; }
+.gust { display: block; width: clamp(84px, 21%, 170px); }
+.gust path { fill: none; stroke: #fff; stroke-opacity: 0.62; stroke-width: 3; stroke-linecap: round; }
+.leaf { display: block; width: clamp(13px, 3.2%, 24px); overflow: visible; }
+.leaf path { fill: #ffd34d; }
+.blow:nth-child(3n) .leaf path { fill: #6ff0b8; }
+.blow:nth-child(3n + 1) .leaf path { fill: #ff8ec2; }
 .windTag {
-  position: absolute; right: 10px; top: 10px; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--cat-estimation);
-  padding: 3px 9px; border-radius: var(--radius-pill); border: 1px solid rgba(217, 163, 91, 0.4); background: rgba(12, 12, 16, 0.7); pointer-events: none;
+  position: absolute; top: 14px; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 7px 14px 8px; border-radius: 14px; background: var(--panel); box-shadow: var(--panel-shadow);
+  font-family: var(--font-display); font-size: 15px; font-weight: 750; pointer-events: none;
 }
-.wait { color: var(--text-3); }
-@media (prefers-reduced-motion: reduce) { .svg, .poof, .dust circle, .crater, .gap, .wind line { animation: none; } .poof, .dust circle { opacity: 0; } }
+.windTag[data-side="left"] { left: 14px; }
+.windTag[data-side="right"] { right: 14px; }
+.windTag svg { width: 40px; height: 14px; }
+.windTag path { fill: none; stroke: #fff; stroke-opacity: 0.35; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.windTag path[data-on] { stroke: #ffdc5e; stroke-opacity: 1; }
+@media (min-width: 900px) { .cloud path { fill-opacity: 0.2; } .windTag { top: 20px; font-size: 18px; padding: 9px 17px 10px; } .windTag[data-side="left"] { left: 20px; } .windTag[data-side="right"] { right: 20px; } .windTag svg { width: 50px; height: 17px; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cloud { animation: float 13s ease-in-out infinite alternate; }
+  .cloud:nth-of-type(2) { animation-duration: 10s; animation-direction: alternate-reverse; }
+  .cloud:nth-of-type(3) { animation-duration: 16s; }
+  @keyframes float { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+  .blow { animation: blow linear infinite; }
+  @keyframes blow { from { transform: translateX(-24%); } to { transform: translateX(104%); } }
+  .leaf { animation: tumble 1.7s ease-in-out infinite alternate; }
+  @keyframes tumble { from { transform: translateY(-10px) rotate(-50deg); } to { transform: translateY(12px) rotate(70deg); } }
+  .cloth { animation: wave 700ms ease-in-out infinite alternate; }
+  @keyframes wave { from { transform: skewY(-5deg) scaleX(1); } to { transform: skewY(5deg) scaleX(0.93); } }
+
+  .pad[data-phase="ready"] { animation: press 650ms ease-in both; }
+  @keyframes press { 40% { transform: scaleY(1); } to { transform: scaleY(0.45); } }
+  .pad[data-phase="fly"] { animation: spring 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+  @keyframes spring { from { transform: scaleY(0.45); } 30% { transform: scaleY(1.9); } to { transform: scaleY(1); } }
+  .ball[data-phase="ready"] { animation: wait 650ms ease-in both; }
+  @keyframes wait { 40% { transform: none; } to { transform: translateY(1.2px) scale(1.12, 0.88); } }
+  .askLine { animation: ask 900ms ease-in-out infinite alternate; }
+  @keyframes ask { from { opacity: 0.25; } to { opacity: 0.95; } }
+  .gone:not([data-dim]) { animation: gone 420ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
+  @keyframes gone { from { opacity: 0; transform: scale(1.7); } }
+  .poof { animation: poof 620ms ease-out both; }
+  @keyframes poof { from { opacity: 1; transform: scale(0.35); } to { opacity: 0; transform: scale(1.25); } }
+  .grab { animation: grab 300ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
+  @keyframes grab { from { transform: scale(0.2); } }
+  .flag[data-set] { animation: plant 420ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
+  @keyframes plant { from { transform: translateY(-9px); } }
+  .landing path { animation: heap 260ms cubic-bezier(0.34, 1.7, 0.6, 1) both; transform-box: fill-box; transform-origin: 50% 100%; }
+  @keyframes heap { from { transform: scaleY(0); } }
+  .ring { animation: ring 760ms ease-out both; }
+  @keyframes ring { from { opacity: 1; transform: scale(0.3); } to { opacity: 0; transform: scale(2.3); } }
+  .grain { animation: grain 820ms cubic-bezier(0.2, 0.7, 0.5, 1) both; }
+  @keyframes grain { from { opacity: 1; transform: translate(0, 0); } 45% { opacity: 1; transform: translate(calc(var(--fly-x) * 0.7), var(--fly-y)); } to { opacity: 0; transform: translate(calc(var(--fly-x) * 1.3), 1px); } }
+  .gap { animation: come 260ms 220ms both; }
+  @keyframes come { from { opacity: 0; } }
+}
+:global(html[data-still]) .cloud { animation: none; }

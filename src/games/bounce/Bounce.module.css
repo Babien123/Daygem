@@ -6,7 +6,7 @@
   background: radial-gradient(75% 46% at 50% 26%, #45d9a0, transparent), linear-gradient(180deg, #0f9f86, #0f9a62 60%, #0b7f50);
 }
 /* The hills in it, as light as the garden. */
-.board > svg { --room: #14a872; --room-lo: #0a7f55; }
+.board > :first-child { --room: #14a872; --room-lo: #0a7f55; }
 .board::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.5), inset 0 2.5px 0 rgba(var(--room-tint), 0.9); }
 @container (min-aspect-ratio: 1 / 1) {
   .garden.garden {

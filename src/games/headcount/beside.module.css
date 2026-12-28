@@ -1,0 +1,14 @@
+/* --line: least height of the line that changes. --between: space between it and the streak on a computer.
+   Class names written twice (.side.side) win over the kit's on the same element, whichever file the browser loads last. */
+.side { align-items: center; text-align: center; }
+.side.side:last-child { gap: 10px; }
+.line { min-height: 60px; display: grid; place-content: center; justify-items: center; gap: 8px; }
+@media (min-width: 900px) {
+  .side.side:last-child { gap: var(--between, 24px); }
+  .line { min-height: var(--line, 132px); }
+  /* p.hint: wins over the kit's .hint whichever file comes first. */
+  p.hint { max-width: 340px; margin-inline: auto; font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+}
+/* A large window has plenty of room beside the board: everything there grows. */
+@media (min-width: 1700px) and (min-height: 860px) { .roomy { zoom: 1.34; } }
+@media (max-width: 640px) and (max-height: 700px) { .side.side:last-child { gap: 4px; } .line { min-height: 50px; } p.hint { font-size: 13px; } }

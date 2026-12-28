@@ -1,13 +1,15 @@
 "use client";
 
-import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { EstimationVerdict } from "@/games/kit/EstimationVerdict";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Shades } from "@/games/kit/estimation-art";
+import { Aside } from "@/games/kit/estimation-kit";
 import { judgedParts } from "@/games/kit/estimationScore";
 import ui from "@/games/kit/EstimationUi.module.css";
 import { drone, type Drone, unlockAudio } from "@/games/kit/audio";
 import { GameHud } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx, soundOn } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createRounds, DRINKS, FALL_MS, GLASS_NAME, type GlassKind, levelOf, type Pour, radiusAt, ROUNDS, scorePour, volumeTable } from "./logic";
@@ -15,28 +17,27 @@ import s from "./Pour.module.css";
 
 type Phase = "ready" | "pouring" | "settling" | "reveal";
 
-// Glass geometry in the SVG (viewBox 0 0 200 260).
+// Glass geometry in the SVG.
 const CX = 100;
 const TOP = 62;
 const BOT = 214;
 const H = BOT - TOP;
 const W = 76;
-const MOUTH = 24;
+const MOUTH = 27;
 const yOf = (level: number) => BOT - Math.max(0, Math.min(1, level)) * H;
 const STEMMED: GlassKind[] = ["cone", "goblet", "flute"];
+/** Soft lamps in the room behind the glass: x, y, size. The outer ones show on wide screens. */
+const LAMPS = [[-150, 70, 26], [-96, 150, 15], [-52, 40, 34], [16, 118, 13], [30, 26, 20], [186, 150, 17], [232, 62, 30], [284, 138, 20], [338, 40, 24]] as const;
 
-function glassPath(kind: GlassKind, closed: boolean) {
-  const n = 48;
-  const left: string[] = [];
-  const right: string[] = [];
-  for (let k = 0; k <= n; k++) {
-    const y = 1 - k / n;
-    const r = radiusAt(kind, y) * W;
-    left.push(`${(CX - r).toFixed(2)} ${yOf(y).toFixed(2)}`);
-    right.unshift(`${(CX + r).toFixed(2)} ${yOf(y).toFixed(2)}`);
-  }
-  return `M${left.join(" L")} L${right.join(" L")}${closed ? " Z" : ""}`;
+/** One wall of the glass from its foot to its rim (side -1 = left, 1 = right), `inset` in from the edge. */
+function wall(kind: GlassKind, side: -1 | 1, inset = 0, from = 0, to = 1) {
+  return Array.from({ length: 41 }, (_, i) => {
+    const y = from + ((to - from) * i) / 40;
+    return `${(CX + side * Math.max(0, radiusAt(kind, y) * W - inset)).toFixed(2)} ${yOf(y).toFixed(2)}`;
+  });
 }
+/** The outline of the glass, from rim to rim. */
+const glassPath = (kind: GlassKind) => `M${[...wall(kind, -1).reverse(), ...wall(kind, 1)].join(" L")}`;
 
 function wave(level: number, amp: number, phase: number) {
   const y = yOf(level);
@@ -46,6 +47,7 @@ function wave(level: number, amp: number, phase: number) {
 }
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
+const FRACTION: Record<string, string> = { half: "1/2", "a third": "1/3", "two thirds": "2/3", "a quarter": "1/4", "three quarters": "3/4" };
 
 export function PourGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
@@ -192,137 +194,206 @@ export function PourGame({ seed, onFinish }: GameViewProps) {
   const lineVisible = t.kind === "line" && (phase === "ready" || !t.hides || phase === "reveal");
   const goalY = yOf(r.goal);
   const goalR = radiusAt(r.glass, r.goal) * W;
-  const tier = res?.tier;
+  const youR = radiusAt(r.glass, shown) * W;
+  const foot = STEMMED.includes(r.glass);
+  const base = foot ? BOT + 25 : BOT + 11;
+  const outline = useMemo(() => glassPath(r.glass), [r.glass]);
 
   let prompt: ReactNode;
   if (res) {
     prompt = res.points > 0 ? <PointsLine points={res.points} parts={judgedParts(res)} multiplier={res.multiplier} /> : <PointsLine points={0} parts={[]} multiplier={1} missText={res.spilled ? "Spilled! +0" : "+0 · way off"} />;
-  } else if (t.kind === "line") prompt = t.hides ? (phase === "ready" ? "Fill to the line. It hides when you pour" : "Where was the line?") : "Fill it to the line";
+  } else if (t.kind === "line")
+    prompt = t.hides ? (
+      phase === "ready" ? (
+        <span>
+          Fill it <span className={ui.target}>to the line</span>. It hides when you pour
+        </span>
+      ) : (
+        "Where was the line?"
+      )
+    ) : (
+      <span>
+        Fill it <span className={ui.target}>to the line</span>
+      </span>
+    );
   else
     prompt = (
-      <>
+      <span>
         Fill it <span className={ui.target}>{t.label}</span> full, by volume
-      </>
+      </span>
     );
 
   const detail = res
     ? res.spilled
       ? "spilled over"
-      : t.kind === "line"
-        ? Math.abs(res.signed) < 0.05 ? "dead on" : `${Math.abs(res.signed).toFixed(1)}% ${res.signed < 0 ? "low" : "high"}`
-        : `${pct(res.share)} poured · ${t.label} is ${pct(t.frac)}`
+      : Math.abs(res.signed) < (t.kind === "line" ? 0.05 : 0.5)
+        ? "dead on"
+        : t.kind === "line"
+          ? `${Math.abs(res.signed).toFixed(1)}% too ${res.signed < 0 ? "low" : "high"}`
+          : `${pct(res.share)} full, not ${pct(t.frac)}`
     : "";
 
   return (
     <div className={ui.game}>
       <GameHud round={index + 1} rounds={ROUNDS} label="Glass" prompt={prompt} score={sumPoints(pours)} />
-      <button
-        type="button"
-        className={`${ui.stage} ${s.stage}`}
-        data-testid="pour-stage"
-        data-phase={phase}
-        data-hold-ms={r.holdMs}
-        data-tier={tier}
-        aria-label="Hold to pour"
-        onPointerDown={(e) => {
-          if (phaseRef.current === "reveal") return;
-          try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      /* synthetic or already released pointer */
-    }
-          start();
-        }}
-        onPointerUp={stop}
-        onPointerCancel={stop}
-        onContextMenu={(e) => e.preventDefault()}
-        onClick={() => phaseRef.current === "reveal" && next()}
-      >
-        <svg viewBox="0 0 200 260" className={s.svg} key={index}>
-          <defs>
-            <clipPath id={`in${id}`}>
-              <path d={glassPath(r.glass, true)} />
-            </clipPath>
-            <linearGradient id={`liq${id}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={drink.top} />
-              <stop offset="1" stopColor={drink.bottom} />
-            </linearGradient>
-            <linearGradient id={`gl${id}`} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#ffffff" stopOpacity="0.1" />
-              <stop offset="0.25" stopColor="#ffffff" stopOpacity="0.02" />
-              <stop offset="0.8" stopColor="#ffffff" stopOpacity="0.04" />
-              <stop offset="1" stopColor="#ffffff" stopOpacity="0.12" />
-            </linearGradient>
-          </defs>
-          {/* Bottle */}
-          <g className={s.bottle} data-on={pouring || undefined}>
-            <path d="M104 20 L112 12 L152 -20 L170 2 L130 32 L118 32 Z" fill="#26323a" stroke="#5c6d77" strokeWidth="1.2" />
-            <path d="M101 23 L109 14 L118 24 L110 31 Z" fill="#3a4a54" />
-          </g>
-          {/* Glass back and stem */}
-          <path d={glassPath(r.glass, true)} fill={`url(#gl${id})`} />
-          {STEMMED.includes(r.glass) ? (
-            <g className={s.stem}>
-              <path d={`M${CX - 3} ${BOT} L${CX - 3} ${BOT + 30} L${CX + 3} ${BOT + 30} L${CX + 3} ${BOT} Z`} />
-              <ellipse cx={CX} cy={BOT + 33} rx={34} ry={5} />
+      <div className={ui.split}>
+        <button
+          type="button"
+          className={`${k.stage} ${ui.board} ${s.stage}`}
+          data-testid="pour-stage"
+          data-phase={phase}
+          data-hold-ms={r.holdMs}
+          data-tier={res?.tier}
+          aria-label="Hold to pour"
+          onPointerDown={(e) => {
+            if (phaseRef.current === "reveal") return;
+            try {
+              e.currentTarget.setPointerCapture(e.pointerId);
+            } catch {
+              /* synthetic or already released pointer */
+            }
+            start();
+          }}
+          onPointerUp={stop}
+          onPointerCancel={stop}
+          onContextMenu={(e) => e.preventDefault()}
+          onClick={() => phaseRef.current === "reveal" && next()}
+        >
+          {res?.tier === "perfect" && <span className={ui.flash} />}
+          <svg viewBox="0 -4 200 272" className={ui.svg} key={index}>
+            <Shades id={id} hues={["green", "ivory"]} />
+            <defs>
+              <clipPath id={`${id}-in`}>
+                <path d={`${outline} Z`} />
+              </clipPath>
+              <linearGradient id={`${id}-drink`} gradientUnits="userSpaceOnUse" x1="0" y1={TOP} x2="0" y2={BOT}>
+                <stop offset="0" stopColor={drink.bottom} stopOpacity={0} />
+                <stop offset="1" stopColor={drink.bottom} />
+              </linearGradient>
+            </defs>
+
+            {/* The room: lamps behind, and a table that runs out to both sides. */}
+            <circle cx={CX} cy={134} r={112} className={s.glow} />
+            <circle cx={CX} cy={134} r={84} className={s.glow} />
+            {LAMPS.map(([x, y, size]) => (
+              <circle key={x} cx={x} cy={y} r={size} className={s.lamp} />
+            ))}
+            <rect x={-500} y={BOT - 10} width={1200} height={400} className={s.table} />
+            <rect x={-500} y={BOT - 10} width={1200} height={1.6} className={s.edge} />
+            <ellipse cx={CX} cy={base + 3} rx={62} ry={10.5} className={s.coasterEdge} />
+            <ellipse cx={CX} cy={base} rx={62} ry={10.5} className={s.coaster} />
+
+            {/* The bottle leans in and out from its mouth. */}
+            <g className={s.bottle} data-on={pouring || undefined}>
+              <g transform="translate(98 20)">
+                <path d="M4 -6 H44 C57 -6 57 -25 74 -25 H176 Q184 -25 184 -17 V17 Q184 25 176 25 H74 C57 25 57 6 44 6 H4 Z" fill="#4be59a" />
+                <path d="M4 -6 H44 C57 -6 57 -25 74 -25 H176 Q184 -25 184 -17 V17 Q184 25 176 25 H74 C57 25 57 6 44 6 H4 Z" fill={`url(#${id}-green-bar)`} />
+                <rect x={88} y={-25} width={50} height={50} fill="#fffaf1" />
+                <rect x={88} y={-25} width={50} height={50} fill={`url(#${id}-ivory-bar)`} />
+                <circle cx={113} cy={-2} r={13} fill={drink.top} />
+                <path d="M10 -2.6 H42 M80 -16 H170" className={s.gleam} />
+                <rect x={0} y={-8} width={9} height={16} rx={3} fill="#fffaf1" />
+                <rect x={0} y={-8} width={9} height={16} rx={3} fill={`url(#${id}-ivory-bar)`} />
+              </g>
             </g>
-          ) : (
-            <path className={s.base} d={`M${CX - radiusAt(r.glass, 0) * W} ${BOT} L${CX + radiusAt(r.glass, 0) * W} ${BOT} L${CX + radiusAt(r.glass, 0) * W - 2} ${BOT + 9} L${CX - radiusAt(r.glass, 0) * W + 2} ${BOT + 9} Z`} />
-          )}
-          {/* Liquid */}
-          <g clipPath={`url(#in${id})`}>
-            <path d={w.body} fill={`url(#liq${id})`} />
-            <path d={w.surface} fill="none" stroke={drink.foam} strokeWidth="2.4" strokeOpacity="0.9" />
-            {shown > 0.08 &&
-              [0, 1, 2, 3, 4, 5].map((k) => (
-                <circle key={k} className={s.bubble} cx={CX - 30 + k * 12 + (k % 2) * 5} cy={BOT - 4} r={1 + (k % 3) * 0.5} style={{ ["--rise" as string]: `${-(BOT - surfaceY - 6)}px`, animationDelay: `${k * 330}ms` }} />
-              ))}
-          </g>
-          {/* Stream */}
-          {streamOn && <rect x={CX - 2.2} y={tailY} width={4.4} height={Math.max(0, Math.min(headY, surfaceY) - tailY)} rx={2} fill={drink.top} className={s.stream} />}
-          {pouring && since > FALL_MS && <ellipse cx={CX} cy={surfaceY} rx={7 + Math.sin(now / 40) * 2} ry={2} fill={drink.foam} opacity="0.7" />}
-          {spill && (
-            <g className={s.spill} fill={drink.top}>
-              <rect x={CX - radiusAt(r.glass, 1) * W - 3} y={TOP} width={3} height={BOT - TOP + 8} rx={1.5} />
-              <rect x={CX + radiusAt(r.glass, 1) * W} y={TOP} width={3} height={BOT - TOP + 8} rx={1.5} />
-              <ellipse cx={CX} cy={BOT + (STEMMED.includes(r.glass) ? 38 : 12)} rx={70} ry={4} opacity="0.6" />
+
+            {/* The glass: what stands behind the drink. */}
+            {foot ? (
+              <>
+                <ellipse cx={CX} cy={base - 1} rx={39} ry={6.4} className={s.foot} />
+                <path d={`M${CX} ${BOT - 2} V${base - 2}`} className={s.stem} />
+              </>
+            ) : (
+              <path d={`M${CX - radiusAt(r.glass, 0) * W} ${BOT} H${CX + radiusAt(r.glass, 0) * W} l-2 10 H${CX - radiusAt(r.glass, 0) * W + 2} Z`} className={s.base} />
+            )}
+            <path d={`${outline} Z`} className={s.glass} />
+            <g clipPath={`url(#${id}-in)`}>
+              <path d={w.body} fill={drink.top} />
+              <path d={w.body} fill={`url(#${id}-drink)`} />
+              {shown > 0.08 &&
+                [0, 1, 2, 3, 4, 5, 6].map((i) => (
+                  <circle key={i} className={s.bubble} cx={CX - 36 + i * 12 + (i % 2) * 5} cy={BOT - 4} r={1.5 + (i % 3) * 0.9} stroke={drink.foam} style={{ "--rise": `${-(BOT - surfaceY - 8)}px`, animationDelay: `${i * 310}ms` } as CSSProperties} />
+                ))}
+              <path d={w.surface} className={s.foam} stroke={drink.foam} />
+              <path d={`M${wall(r.glass, -1, 9, 0.02, 0.98).join(" L")}`} className={s.sheen} />
             </g>
-          )}
-          {/* Glass walls */}
-          <path d={glassPath(r.glass, false)} fill="none" className={s.wall} />
-          <path d={glassPath(r.glass, false)} fill="none" className={s.shine} transform="translate(5 0) scale(0.95 1)" style={{ transformOrigin: "100px 0" }} />
-          {/* Target */}
-          {(lineVisible || (res && t.kind === "volume")) && (
-            <g className={s.goal} data-reveal={res ? "" : undefined}>
-              <line x1={CX - goalR - 8} x2={CX + goalR + 8} y1={goalY} y2={goalY} />
-              <text x={CX + goalR + 11} y={goalY + 4}>
-                {t.kind === "volume" ? `${t.label}` : res ? "line" : ""}
-              </text>
-            </g>
-          )}
-          {res && !res.spilled && (
-            <g className={s.you}>
-              <line x1={CX - radiusAt(r.glass, shown) * W - 14} x2={CX - radiusAt(r.glass, shown) * W - 4} y1={surfaceY} y2={surfaceY} />
-              <text x={CX - radiusAt(r.glass, shown) * W - 17} y={surfaceY + 4} textAnchor="end">
-                you
-              </text>
-            </g>
-          )}
-        </svg>
-        {res && <EstimationVerdict tier={res.tier} detail={detail} />}
-        {phase === "ready" && <span className={s.press}>Press and hold</span>}
-      </button>
-      <div className={ui.footer}>
-        {phase === "reveal" ? (
-          <button type="button" className={ui.go} onClick={next} autoFocus>
-            {index + 1 < ROUNDS ? "Next glass" : "See results"} →
-          </button>
-        ) : (
-          <p className={ui.hint}>
-            {pouring ? "Let go to stop. What's in the air still lands." : `One pour per glass · a ${GLASS_NAME[r.glass]}`}
-            <span className={ui.keys}> · hold Space</span>
-          </p>
-        )}
+
+            {streamOn && (
+              <>
+                <rect x={CX - 3.4} y={tailY} width={6.8} height={Math.max(0, Math.min(headY, surfaceY) - tailY)} rx={3.4} fill={drink.top} />
+                <rect x={CX - 1.9} y={tailY + 2} width={1.7} height={Math.max(0, Math.min(headY, surfaceY) - tailY - 4)} rx={0.85} fill={drink.foam} />
+              </>
+            )}
+            {pouring && since > FALL_MS && (
+              <g fill={drink.foam}>
+                <ellipse cx={CX} cy={surfaceY} rx={10 + Math.sin(now / 40) * 2} ry={2.6} />
+                {[-13, -7, 7, 13].map((x, i) => (
+                  <circle key={x} cx={CX + x} cy={surfaceY} r={1.7} className={s.splash} style={{ "--to": `${x * 0.7}px`, animationDelay: `${i * 90}ms` } as CSSProperties} />
+                ))}
+              </g>
+            )}
+            {spill && (
+              <g stroke={drink.top} className={s.spill}>
+                <path d={`M${wall(r.glass, -1, -4).reverse().join(" L")}`} pathLength={1} />
+                <path d={`M${wall(r.glass, 1, -4).reverse().join(" L")}`} pathLength={1} />
+                <ellipse cx={CX} cy={base + 1} rx={70} ry={9} fill={drink.top} stroke="none" />
+              </g>
+            )}
+            <path d={outline} className={s.wall} />
+            <path d={`M${wall(r.glass, 1, 8, 0.4, 0.72).join(" L")}`} className={s.shine} />
+
+            {/* Where to stop. On the reveal the left arrow is yours. */}
+            {(lineVisible || (res && t.kind === "volume")) && (
+              <g className={s.goal} data-reveal={res ? "" : undefined}>
+                <path d={`M${CX - goalR - 9} ${goalY} H${CX + goalR + 9}`} className={s.casing} />
+                <path d={`M${CX - goalR - 9} ${goalY} H${CX + goalR + 9}`} className={s.line} />
+                {!res && <path d={`M${CX - goalR - 21} ${goalY - 6} l10 6 l-10 6 Z`} className={s.arrow} />}
+                <path d={`M${CX + goalR + 21} ${goalY - 6} l-10 6 l10 6 Z`} className={s.arrow} />
+                {t.kind === "volume" && (
+                  <text x={Math.min(185, CX + goalR + 14)} y={goalY - 11}>
+                    {FRACTION[t.label] ?? t.label}
+                  </text>
+                )}
+              </g>
+            )}
+            {res && !res.spilled && (
+              <g className={s.you} data-tier={res.tier}>
+                <path d={`M${CX - youR - 21} ${surfaceY - 6} l12 6 l-12 6 Z`} />
+                {/* On the side away from the line, so that it never covers it. */}
+                <text x={Math.max(16, CX - youR - 15)} y={surfaceY > goalY + 1 ? surfaceY + 19 : surfaceY - 11}>
+                  You
+                </text>
+              </g>
+            )}
+          </svg>
+          {phase === "ready" && <span className={`${ui.note} ${s.press}`}>Press and hold</span>}
+        </button>
+        <Aside
+          goal={
+            t.kind === "volume" ? (
+              <>
+                <b data-words>{t.label[0]!.toUpperCase() + t.label.slice(1)}</b>
+                full, by volume
+              </>
+            ) : (
+              <>
+                <b data-words>To the line</b>
+                {t.hides ? "It hides when you pour" : `in a ${GLASS_NAME[r.glass]}`}
+              </>
+            )
+          }
+          hint={
+            pouring ? (
+              "Let go to stop. What's in the air still lands."
+            ) : (
+              <>
+                One pour per glass, no topping up.<span className={s.keys}> Or hold the space bar.</span>
+              </>
+            )
+          }
+          result={res ? { tier: res.tier, detail } : null}
+          next={res ? { text: index + 1 < ROUNDS ? "Next glass" : "See results", onClick: next } : null}
+        />
       </div>
     </div>
   );

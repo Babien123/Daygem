@@ -1,32 +1,96 @@
-.board { position: relative; width: min(100%, calc(min(60dvh, 560px) * 0.635)); margin: 0 auto; }
-.edges { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.edges polyline { fill: none; stroke-width: 0.09; stroke-linejoin: round; stroke-linecap: round; }
-.edgeYou { stroke: #e9e3d2; }
-.edgeAi { stroke: #6f7ba0; }
-.hex { position: absolute; padding: 0; border: 0; background: transparent; cursor: default; display: grid; place-items: center; }
-.hex:focus-visible { outline: none; }
-.face {
-  width: 92%; height: 92%; display: block;
-  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
-  background: linear-gradient(170deg, #262a35, #1b1e26);
-  transition: background 140ms, transform 140ms;
-}
-.hex[data-legal] { cursor: pointer; }
-.hex[data-legal]:hover .face, .hex[data-legal]:focus-visible .face { background: linear-gradient(170deg, color-mix(in oklab, var(--cat-strategy) 45%, #2b303d), #262a36); transform: scale(0.96); }
-.hex[data-owner="you"] .face { background: radial-gradient(70% 70% at 40% 30%, #fffdf6, #e4ddca 60%, #b9b19b); animation: claim 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.hex[data-owner="ai"] .face { background: radial-gradient(70% 70% at 40% 30%, #6b7593, #363d52 60%, #232837); animation: claim 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.hex[data-owner="gold"] .face { background: radial-gradient(70% 70% at 40% 30%, #f6dc93, #d9b45a 55%, #9b7a2c); }
-@keyframes claim { from { transform: scale(0.4); opacity: 0.2; } }
-.hex[data-last]::after { content: ""; position: absolute; width: 16%; height: 16%; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); pointer-events: none; }
-.hex[data-last][data-owner="you"]::after { background: #8a816c; box-shadow: none; }
-.hex[data-path] .face { animation: glow 900ms ease-out both; }
-.hex[data-path][data-owner="you"] .face { box-shadow: none; filter: drop-shadow(0 0 6px rgba(155, 227, 180, 0.9)); background: radial-gradient(70% 70% at 40% 30%, #ffffff, #c9f0d6 60%, #8fcfa6); }
-.hex[data-path][data-owner="ai"] .face { background: radial-gradient(70% 70% at 40% 30%, #a4b0d6, #5d6889 60%, #39405a); }
-@keyframes glow { 0% { transform: scale(1); } 40% { transform: scale(1.12); filter: brightness(1.5); } 100% { transform: scale(1); } }
-@media (max-width: 480px) { .board { width: min(100%, calc(min(58dvh, 560px) * 0.635)); } }
-@media (prefers-reduced-motion: reduce) { .face { animation: none !important; } }
+/* The cover: thick blue hexagons in the air, a white road over them with a green light along it, and one of gold. */
+.game { --you-a: #e6c894; --you-b: #c79a5c; }
+.board { position: relative; --ratio: 0.643; }
+.base, .roads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.plate, .plateLo { stroke-linejoin: round; stroke-width: 46; }
+.plate { fill: var(--room); stroke: var(--room); }
+.plateLo { fill: var(--room-lo); stroke: var(--room-lo); }
+.rail { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.rail > path { stroke-width: 19; }
+.rail .railLo { stroke: #b4824a; }
+.rail .railTop { stroke: #ffeed4; }
+.rail .railLit { stroke: #fff; stroke-width: 6; transform: translateY(-4px); }
+.rail[data-side="ai"] .railLo { stroke: var(--foe-lo); }
+.rail[data-side="ai"] .railTop { stroke: var(--foe-b); }
+.rail[data-side="ai"] .railLit { stroke: var(--foe-a); }
 
-/* Short phones: the board and the button on one screen. */
-@media (max-width: 640px) and (max-height: 760px) {
-  .board { width: min(100%, calc(53dvh * 0.635)); }
+/* ---------- tiles ---------- */
+.hex { position: absolute; padding: 0; border: 0; background: none; cursor: default; pointer-events: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* Phones that force dark pages repaint a drawing that fits in 64 x 64 px as if it were an icon. The empty space above and below makes these too tall for that (and must not catch taps). */
+.hex > svg, .token { box-sizing: content-box; padding-block: 33px; margin-block: -33px; pointer-events: none; }
+.hex > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.hit { fill: transparent; pointer-events: auto; }
+.hex:focus-visible { outline: none; }
+.side { fill: var(--room-lo); }
+.face { fill: var(--room-hi); }
+.inner { fill: color-mix(in srgb, var(--room-a) 20%, var(--room-b)); }
+.lit { fill: none; stroke: rgb(var(--room-tint)); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+.tile[data-tone="1"] .inner { fill: color-mix(in srgb, var(--room-a) 42%, var(--room-b)); }
+.tile[data-tone="2"] .face { fill: #2558d6; }
+.tile[data-tone="2"] .inner { fill: #3a74ee; }
+.tile[data-owner="you"] .side { fill: #b4824a; }
+.tile[data-owner="you"] .face { fill: #f4d7ab; }
+.tile[data-owner="you"] .inner { fill: #fff; }
+.tile[data-owner="you"] .lit { stroke: #fff; opacity: 1; }
+.tile[data-owner="ai"] .side { fill: var(--foe-lo); }
+.tile[data-owner="ai"] .face { fill: var(--foe-b); }
+.tile[data-owner="ai"] .inner { fill: color-mix(in srgb, var(--foe-a) 72%, var(--foe-b)); }
+.tile[data-owner="ai"] .lit { stroke: rgb(var(--foe-t)); }
+.tile[data-owner="gold"] .side { fill: #985305; }
+.tile[data-owner="gold"] .face { fill: #e29312; }
+.tile[data-owner="gold"] .inner { fill: #ffcf3f; }
+.tile[data-owner="gold"] .lit { stroke: #ffefb8; }
+.star { fill: #fff8dc; stroke: #e29312; stroke-width: 3; stroke-linejoin: round; }
+
+/* Free tiles lie low; a claimed one jumps up and stays higher. */
+.hex .tile { transform: translateY(5px); transition: transform 200ms cubic-bezier(0.34, 1.7, 0.6, 1); }
+.hex[data-legal] .hit { cursor: pointer; }
+@media (hover: hover) {
+  .hex[data-legal]:hover .tile { transform: translateY(-5px); }
+  .hex[data-legal]:hover .inner { fill: #ffdfae; }
+}
+.hex[data-legal]:focus-visible .tile { transform: translateY(-5px); }
+.hex[data-legal]:focus-visible .inner { fill: #ffdfae; }
+.hex[data-owner] .tile { transform: translateY(-8px); animation: claim 420ms cubic-bezier(0.5, 0, 0.7, 1) backwards; }
+.hex[data-owner="gold"] .tile { animation: none; }
+@keyframes claim { 0% { transform: translateY(-64px) scale(1.12); opacity: 0; } 45% { transform: translateY(2px); opacity: 1; } 72% { transform: translateY(-14px); } 100% { transform: translateY(-8px); } }
+/* The computer's last move. */
+.mark { fill: none; stroke: #fff; stroke-width: 7; transform-origin: 50px 43px; animation: mark 900ms 320ms ease-out both; }
+@keyframes mark { 0% { transform: translateY(-9px) scale(0.2); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-9px) scale(1.05); opacity: 0; } }
+
+/* ---------- roads ---------- */
+.road { fill: none; stroke-linecap: round; stroke-linejoin: round; animation: road 260ms 240ms ease-out backwards; }
+@keyframes road { from { opacity: 0; } }
+.roadLo { stroke: #12a673; stroke-width: 17; }
+.roadTop { stroke: #8dffd2; stroke-width: 7; }
+/* Across: one bright stroke runs from edge to edge, and the tiles under it jump as it passes. */
+.finish { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.finish > path { stroke-dasharray: 1; animation: draw calc(var(--n) * 90ms) 300ms cubic-bezier(0.4, 0, 0.5, 1) both; }
+.finishLo { stroke: #0b8f60; stroke-width: 34; }
+.finishTop { stroke: #d6ffef; stroke-width: 15; }
+.finish[data-side="ai"] .finishLo { stroke: var(--foe-lo); }
+.finish[data-side="ai"] .finishTop { stroke: #ffd3ea; }
+@keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 4% { opacity: 1; } to { stroke-dashoffset: 0; } }
+.hex[data-path] .tile { animation: leap 520ms calc(300ms + var(--k) * 90ms) cubic-bezier(0.3, 0, 0.4, 1) both; }
+@keyframes leap { 0%, 100% { transform: translateY(-8px); } 40% { transform: translateY(-30px); } 75% { transform: translateY(-3px); } }
+
+.token { flex: none; display: block; width: 28px; height: 25px; overflow: visible; }
+.foot { display: contents; }
+@media (min-width: 900px) { .token { width: 44px; height: 39px; } }
+/* A short phone: bigger tiles instead of the hint. */
+@media (max-width: 640px) and (max-height: 700px) {
+  .foot:not([data-over]) { display: none; }
+  .foot[data-over] + div { display: none; }
+}
+
+/* ---------- the drawings in the tips ---------- */
+.tip { display: block; width: 258px; height: auto; overflow: visible; }
+.pop { transform-box: fill-box; transform-origin: center; animation: pop 4200ms calc(var(--k) * 380ms) cubic-bezier(0.34, 1.5, 0.6, 1) infinite both; }
+@keyframes pop { 0%, 4% { transform: translateY(-40px); opacity: 0; } 12%, 86% { transform: none; opacity: 1; } 92%, 100% { transform: none; opacity: 0; } }
+.hint { fill: none; stroke: #8dffd2; stroke-width: 9; stroke-dasharray: 18 15; stroke-linecap: round; animation: hint 1200ms linear infinite; }
+@keyframes hint { from { stroke-dashoffset: 33; } to { stroke-dashoffset: 0; } }
+:global(html[data-still]) .tip * { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hex .tile, .road, .finish > path, .mark, .tip * { animation: none !important; }
+  .mark { opacity: 0; }
 }

@@ -1,13 +1,17 @@
 "use client";
 
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import beside from "@/games/headcount/beside.module.css";
 import { GameHud } from "@/games/kit/GameHud";
-import { Glyph, GLYPH_HEX } from "@/games/kit/memory-glyphs";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { Spark } from "@/games/kit/Juice";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { boardBonus, createBoards, isSlip, type PairOutcome, scorePair } from "./logic";
+import { BigTitle, Toy } from "./toys";
+import toys from "./toys.module.css";
 import s from "./Pairs.module.css";
 
 type Phase = "intro" | "peek" | "hide" | "play" | "clear" | "timeout" | "over";
@@ -43,7 +47,9 @@ export function PairsGame({ seed, onFinish }: GameViewProps) {
   const slips = useRef(0);
   const slipsSinceLast = useRef(0);
   const [feedback, setFeedback] = useState<Feedback>(null);
-  const [burst, setBurst] = useState<{ cards: number[]; key: number; colour: string } | null>(null);
+  const [burst, setBurst] = useState<{ cards: number[]; key: number } | null>(null);
+  /** Symbols found on this board, in the order you found them: they line up in the tray. */
+  const [tray, setTray] = useState<number[]>([]);
   const [wrongPair, setWrongPair] = useState<number[]>([]);
   const pending = useRef<number | undefined>(undefined);
   const playStart = useRef(0);
@@ -73,7 +79,7 @@ export function PairsGame({ seed, onFinish }: GameViewProps) {
       } else {
         sfx.timeUp();
         const remaining = matchedRef.current.filter((m) => !m).length / 2;
-        for (let k = 0; k < remaining; k++) missRounds.current.push({ quality: 0, points: 0 });
+        for (let n = 0; n < remaining; n++) missRounds.current.push({ quality: 0, points: 0 });
       }
       setUpBoth([]);
       go(cleared ? "clear" : "timeout");
@@ -121,6 +127,7 @@ export function PairsGame({ seed, onFinish }: GameViewProps) {
         slipsSinceLast.current = 0;
         setFeedback(null);
         setBurst(null);
+        setTray([]);
         setWrongPair([]);
         setBi(bi + 1);
         go("intro");
@@ -184,7 +191,8 @@ export function PairsGame({ seed, onFinish }: GameViewProps) {
         setMatched(m);
         setUpBoth([]);
         setFeedback({ kind: "match", pair: out, key });
-        setBurst({ cards: pair, key, colour: GLYPH_HEX[board.symbols[board.cards[i]!]!.colour] });
+        setBurst({ cards: pair, key });
+        setTray((list) => [...list, board.cards[i]!]);
         seen.current.add(first).add(i);
         if (m.every(Boolean)) window.setTimeout(() => endRef.current(true), 450);
         return;
@@ -220,112 +228,96 @@ export function PairsGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={s.game} data-testid="pairs" data-phase={phase} data-board={bi}>
       <GameHud round={bi + 1} rounds={boards.length} label="Board" prompt={prompt} score={score} timer={phase === "play" ? { key: `b${bi}`, ms: board.timeMs, tone: "accent" } : null} />
-
-      <div className={s.meter} aria-hidden>
-        {Array.from({ length: total }, (_, k) => (
-          <span key={`${bi}-${k}`} data-on={k < found || undefined} />
-        ))}
-      </div>
-
-      <div className={s.stage} data-phase={phase}>
-        <div
-          key={`g${bi}`}
-          className={s.grid}
-          data-phase={phase}
-          style={{ "--cols": board.cols, "--rows": board.rows } as CSSProperties}
-          role="group"
-          aria-label="Cards"
-        >
-          {board.cards.map((sym, i) => {
-            const symbol = board.symbols[sym]!;
-            const hex = GLYPH_HEX[symbol.colour];
-            const row = Math.floor(i / board.cols);
-            const col = i % board.cols;
-            const open = faceUp(i);
-            const bursting = burst?.cards.includes(i);
-            return (
-              <button
-                key={i}
-                type="button"
-                className={s.card}
-                data-open={open || undefined}
-                data-matched={matched[i] || undefined}
-                data-wrong={wrongPair.includes(i) || undefined}
-                data-symbol={sym}
-                data-testid="pairs-card"
-                style={{ "--c": hex, "--cglow": `${hex}55`, "--ctint": `${hex}22`, "--d": row + col } as CSSProperties}
-                onClick={() => tap(i)}
-                disabled={phase !== "play" || matched[i]}
-                aria-label={open ? `${symbol.colour} ${symbol.shape}` : `Card ${i + 1}, face down`}
-              >
-                <span className={s.flip}>
-                  <span className={s.back} aria-hidden>
-                    <svg viewBox="0 0 40 40" className={s.backMark}>
-                      <path d="M20 6 L31 16 L20 34 L9 16 Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-                      <path d="M9 16 H31 M15 16 L20 34 L25 16 M15 16 L20 6 L25 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" opacity="0.6" />
-                    </svg>
-                  </span>
-                  <span className={s.front} aria-hidden>
-                    <Glyph shape={symbol.shape} colour={hex} className={s.glyph} />
-                  </span>
-                </span>
-                {bursting && (
-                  <span key={burst!.key} className={s.burst} aria-hidden>
-                    {Array.from({ length: 8 }, (_, k) => (
-                      <span key={k} style={{ "--a": `${k * 45 + 22}deg` } as CSSProperties} />
-                    ))}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {phase === "intro" && (
-          <div className={s.overlay} key={`i${bi}`}>
-            <span className={s.eyebrow}>Board {bi + 1} of {boards.length}</span>
-            <span className={s.big}>{total} pairs</span>
-            <span className={s.sub}>{board.twins ? "Same shapes, two colours each" : `Watch closely: ${(board.peekMs / 1000).toFixed(1)} s peek`}</span>
-          </div>
-        )}
-        {(phase === "clear" || phase === "timeout") && lastBonus && (
-          <div className={s.overlay} key={`e${bi}`} data-kind={phase}>
-            <span className={s.big}>{phase === "clear" ? "Board clear" : "Out of time"}</span>
-            {phase === "clear" ? (
-              <span className={s.bonusRow}>
-                <span>
-                  <b>+{lastBonus.time}</b> time
-                </span>
-                <span>
-                  <b>+{lastBonus.clean}</b> clean
-                </span>
-              </span>
-            ) : (
-              <span className={s.sub}>
-                {found} of {total} pairs found
-              </span>
+      <div className={k.duo}>
+        <div className={k.fit}>
+          <div
+            className={s.table}
+            style={{ "--long": Math.max(board.cols, board.rows), "--short": Math.min(board.cols, board.rows) } as CSSProperties}
+          >
+            <div key={`g${bi}`} className={s.grid} data-phase={phase} role="group" aria-label="Cards">
+              {board.cards.map((sym, i) => {
+                const symbol = board.symbols[sym]!;
+                const open = faceUp(i);
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    className={s.card}
+                    data-open={open || undefined}
+                    data-matched={matched[i] || undefined}
+                    data-wrong={wrongPair.includes(i) || undefined}
+                    data-symbol={sym}
+                    data-testid="pairs-card"
+                    style={{ "--d": i / board.cards.length } as CSSProperties}
+                    onClick={() => tap(i)}
+                    disabled={phase !== "play" || matched[i]}
+                    aria-label={open ? `${symbol.colour} ${symbol.shape}` : `Card ${i + 1}, face down`}
+                  >
+                    <span className={s.flip}>
+                      <span className={s.back} aria-hidden>
+                        <svg viewBox="0 0 60 60" className={`${s.emblem} ${toys.keeps}`}>
+                          <path d="M30 3 L54 30 L30 57 L6 30 Z" fill="rgb(var(--room-tint))" opacity="0.5" />
+                          <path d="M30 13 L45 30 L30 47 L15 30 Z" fill="#fff" opacity="0.85" />
+                          <path d="M30 13 L45 30 H15 Z" fill="rgb(var(--room-tint))" opacity="0.55" />
+                        </svg>
+                      </span>
+                      <span className={s.front} aria-hidden>
+                        <span className={`${toys.cream} ${s.paper}`} />
+                        <Toy shape={symbol.shape} colour={symbol.colour} className={s.toy} />
+                      </span>
+                    </span>
+                    {burst?.cards.includes(i) && <Spark key={burst.key} tone="great" sparks={10} spread={70} />}
+                  </button>
+                );
+              })}
+            </div>
+            {phase === "intro" && (
+              <BigTitle key={`i${bi}`} ms={INTRO_MS} sub={board.twins ? "Same shapes, two colours each" : `Watch closely: ${(board.peekMs / 1000).toFixed(1)} s peek`}>
+                {total} pairs
+              </BigTitle>
+            )}
+            {phase === "clear" && lastBonus && (
+              <BigTitle won sub={`+${lastBonus.time} time · +${lastBonus.clean} clean`}>
+                Board clear
+              </BigTitle>
+            )}
+            {/* Out of time: the words lift off so you can see where the rest were. */}
+            {phase === "timeout" && (
+              <BigTitle ms={1200} sub={`${found} of ${total} pairs found`}>
+                Out of time
+              </BigTitle>
             )}
           </div>
-        )}
-      </div>
-
-      <div className={s.footer} aria-live="polite">
-        {phase === "play" && feedback?.kind === "match" ? (
-          <PointsLine points={feedback.pair.points} parts={["100 pair"]} multiplier={feedback.pair.multiplier} />
-        ) : phase === "play" && feedback?.kind === "slip" ? (
-          <span className={s.bad} key={feedback.key}>
-            <MissSound />
-            Slip: you had seen that one. Combo lost.
-          </span>
-        ) : phase === "play" && feedback?.kind === "explore" ? (
-          <span className={s.hint} key={feedback.key}>
-            Two new cards, no penalty
-          </span>
-        ) : (
-          <span className={s.hint}>
-            {phase === "peek" ? "Remember where everything is" : phase === "play" ? "Flip two cards" : `${found} of ${total} pairs`}
-          </span>
-        )}
+        </div>
+        <div className={`${s.side} ${beside.roomy}`}>
+          <div className={s.tray} data-full={found === total || undefined} style={{ "--n": total } as CSSProperties} aria-hidden>
+            {board.symbols.map((_, n) => {
+              const got = tray[n] === undefined ? undefined : board.symbols[tray[n]!]!;
+              return (
+                <span key={`${bi}-${n}`} className={`${k.slot} ${s.nook}`}>
+                  {got && <Toy shape={got.shape} colour={got.colour} className={s.won} />}
+                </span>
+              );
+            })}
+          </div>
+          <div className={k.foot} aria-live="polite">
+            {phase === "play" && feedback?.kind === "match" ? (
+              <PointsLine points={feedback.pair.points} parts={["100 pair"]} multiplier={feedback.pair.multiplier} />
+            ) : phase === "play" && feedback?.kind === "slip" ? (
+              <Miss key={feedback.key}>Slip: you had seen that one. Combo lost.</Miss>
+            ) : (
+              <p className={`${k.hint} ${beside.hint}`} key={feedback?.key}>
+                {phase === "play" && feedback?.kind === "explore"
+                  ? "Two new cards, no penalty"
+                  : phase === "peek"
+                    ? "Remember where everything is"
+                    : phase === "play"
+                      ? "Flip two cards"
+                      : `${found} of ${total} pairs`}
+              </p>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

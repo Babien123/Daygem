@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { HUES, paint } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
 import { ComboMeter, Spark } from "@/games/kit/Juice";
@@ -43,7 +43,7 @@ export function EarlierGame({ seed, onFinish }: GameViewProps) {
   const pickRef = useRef(pick);
   pickRef.current = pick;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     shownAt.current = performance.now();
     const id = window.setTimeout(() => pickRef.current(null), ROUND_MS);
