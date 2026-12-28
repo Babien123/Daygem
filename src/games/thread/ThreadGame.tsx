@@ -1,47 +1,64 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud, scrollGameIntoView, focusNoScroll } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
-import { sumPoints } from "@/games/kit/scoring";
-import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { adjacent, canExtend, createPuzzles, parMs, rc, type Solve, scoreSolve, solved } from "./logic";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, usePuzzleRun, useSteady } from "@/games/kit/logic-kit";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
+import k from "@/games/kit/Stage.module.css";
+import { Tool, Tools } from "@/games/kit/Tools";
+import { White } from "@/games/kit/White";
 import { sfx } from "@/platform/sfx";
+import type { GameViewProps } from "@/platform/types";
+import { adjacent, canExtend, createPuzzles, parMs, type Puzzle, rc, type Solve, scoreSolve, solved } from "./logic";
 import s from "./Thread.module.css";
 
-type Phase = "play" | "solved" | "skipped";
 const SKIP_AFTER_MS = 45_000;
+
+/** The way of the thread as an SVG path, soft round every corner. */
+function soft(points: readonly (readonly [number, number])[]): string {
+  return points
+    .map(([x, y], i) => {
+      const a = points[i - 1];
+      const b = points[i + 1];
+      if (!a) return `M${x},${y}`;
+      if (!b || a[0] === b[0] || a[1] === b[1]) return `L${x},${y}`;
+      const toward = ([u, v]: readonly [number, number]) => `${(x + (u - x) * 0.46).toFixed(3)},${(y + (v - y) * 0.46).toFixed(3)}`;
+      return `L${toward(a)}Q${x},${y} ${toward(b)}`;
+    })
+    .join("");
+}
 
 export function ThreadGame({ seed, difficulty = "normal", onFinish }: GameViewProps) {
   const puzzles = useMemo(() => createPuzzles(seed, difficulty), [seed, difficulty]);
-  const [round, setRound] = useState(0);
-  const [phase, setPhase] = useState<Phase>("play");
+  const run = usePuzzleRun<Solve>(puzzles.length, onFinish);
+  return (
+    <Board
+      key={`${seed}:${difficulty}:${run.index}`}
+      p={puzzles[run.index]!}
+      round={run.index + 1}
+      rounds={puzzles.length}
+      total={run.total}
+      wins={run.wins}
+      result={run.results[run.index]}
+      last={run.last}
+      onDone={run.record}
+      onNext={run.next}
+    />
+  );
+}
+
+function Board({ p, round, rounds, total, wins, result, last, onDone, onNext }: { p: Puzzle; round: number; rounds: number; total: number; wins: boolean[]; result?: Solve; last: boolean; onDone: (r: Solve) => void; onNext: () => void }) {
+  const n = p.size;
   const [path, setPath] = useState<number[]>([]);
-  const [results, setResults] = useState<Solve[]>([]);
-  const [canSkip, setCanSkip] = useState(false);
-  const [bump, setBump] = useState<number | null>(null);
-  const resultsRef = useRef<Solve[]>([]);
+  const [bump, setBump] = useState<{ cell: number; k: number } | null>(null);
   const pathRef = useRef<number[]>([]);
   const dragging = useRef(false);
+  const doneRef = useRef(false);
   const boardRef = useRef<HTMLDivElement>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const roundStart = useRef(0);
-  const gameStart = useRef(0);
-  const finished = useRef(false);
-  const p = puzzles[round]!;
-  const last = round === puzzles.length - 1;
-  const n = p.size;
-
-  useEffect(() => {
-    if (round === 0) gameStart.current = performance.now();
-    roundStart.current = performance.now();
-    pathRef.current = [];
-    setPath([]);
-    setPhase("play");
-    setCanSkip(false);
-    const id = window.setTimeout(() => setCanSkip(true), SKIP_AFTER_MS);
-    return () => window.clearTimeout(id);
-  }, [round]);
+  const elapsed = useElapsed();
+  const canSkip = useAfter(SKIP_AFTER_MS);
+  const phase = !result ? "play" : result.ms === null ? "skipped" : "solved";
+  const side = useSteady(!!result);
 
   const commit = (next: number[]) => {
     if (next.length > pathRef.current.length) sfx.select(next.length);
@@ -49,11 +66,9 @@ export function ThreadGame({ seed, difficulty = "normal", onFinish }: GameViewPr
     pathRef.current = next;
     setPath(next);
     if (solved(p, next)) {
-      const r = scoreSolve(n, performance.now() - roundStart.current);
-      resultsRef.current = [...resultsRef.current, r];
-      setResults(resultsRef.current);
-      setPhase("solved");
+      doneRef.current = true;
       dragging.current = false;
+      onDone(scoreSolve(n, elapsed()));
     }
   };
 
@@ -64,6 +79,7 @@ export function ThreadGame({ seed, difficulty = "normal", onFinish }: GameViewPr
     if (r < 0 || c < 0 || r >= n || c >= n) return null;
     return r * n + c;
   };
+  const refuse = (cell: number) => setBump({ cell, k: performance.now() });
 
   /** Move the path end toward `cell`, one orthogonal step at a time. */
   const goTo = (cell: number) => {
@@ -81,7 +97,7 @@ export function ThreadGame({ seed, difficulty = "normal", onFinish }: GameViewPr
       const [tr, tc] = rc(cell, n);
       const step = Math.abs(tr - er) >= Math.abs(tc - ec) ? end + Math.sign(tr - er) * n : end + Math.sign(tc - ec);
       if (!canExtend(p, cur, step)) {
-        if (p.numbers.has(step) || cur.includes(step)) setBump(step);
+        if (p.numbers.has(step) || cur.includes(step)) refuse(step);
         break;
       }
       cur.push(step);
@@ -90,7 +106,7 @@ export function ThreadGame({ seed, difficulty = "normal", onFinish }: GameViewPr
   };
 
   const down = (e: React.PointerEvent) => {
-    if (phase !== "play") return;
+    if (doneRef.current) return;
     e.preventDefault();
     boardRef.current?.setPointerCapture?.(e.pointerId);
     const cell = cellAt(e);
@@ -105,133 +121,156 @@ export function ThreadGame({ seed, difficulty = "normal", onFinish }: GameViewPr
     } else if (cur.length && adjacent(cur[cur.length - 1]!, cell, n)) {
       goTo(cell);
     } else {
-      setBump(cell);
+      refuse(cell);
       return;
     }
     dragging.current = true;
   };
-
   const move = (e: React.PointerEvent) => {
-    if (!dragging.current || phase !== "play") return;
+    if (!dragging.current || doneRef.current) return;
     const cell = cellAt(e);
     if (cell !== null && cell !== pathRef.current[pathRef.current.length - 1]) goTo(cell);
   };
-
   const up = () => {
     dragging.current = false;
   };
 
+  const skip = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    pathRef.current = p.solution;
+    setPath(p.solution);
+    onDone(scoreSolve(n, null));
+  };
+
   useEffect(() => {
-    if (bump === null) return;
-    const id = window.setTimeout(() => setBump(null), 320);
+    if (!bump) return;
+    const id = window.setTimeout(() => setBump(null), 420);
     return () => window.clearTimeout(id);
   }, [bump]);
 
-  const next = useCallback(() => {
-    if (last) {
-      if (finished.current) return;
-      finished.current = true;
-      const all = resultsRef.current;
-      onFinish({
-        score: sumPoints(all),
-        rounds: all.map(({ quality, points }): RoundOutcome => ({ quality, points })),
-        durationMs: Math.round(performance.now() - gameStart.current),
-      });
-      return;
-    }
-    setRound((r) => r + 1);
-    scrollGameIntoView(rootRef.current);
-  }, [last, onFinish]);
-
-  const skip = () => {
-    if (phase !== "play") return;
-    resultsRef.current = [...resultsRef.current, scoreSolve(n, null)];
-    setResults(resultsRef.current);
-    setPhase("skipped");
-    pathRef.current = p.solution;
-    setPath(p.solution);
-  };
-
   const reached = path.reduce((m, c) => Math.max(m, p.numbers.get(c) ?? 0), 0);
-  const res = results[round];
-  const centre = (cell: number) => {
+  const order = new Map(path.map((c, i) => [c, i]));
+  const at = (cell: number) => {
     const [r, c] = rc(cell, n);
-    return `${((c + 0.5) / n) * 100},${((r + 0.5) / n) * 100}`;
+    return [c + 0.5, r + 0.5] as const;
   };
+  const thread = soft(path.map(at));
+  const tip = path.length ? at(path[path.length - 1]!) : null;
 
   return (
-    <div className={s.game} ref={rootRef}>
+    <div className={s.game}>
       <GameHud
-        round={round + 1}
-        rounds={puzzles.length}
+        round={round}
+        rounds={rounds}
         label="Puzzle"
         prompt={
           phase === "solved" ? (
-            <PointsLine points={res?.points ?? 0} parts={["200 solved", `${(res?.points ?? 200) - 200} speed`]} multiplier={1} />
+            <PointsLine points={result!.points} parts={["200 solved", `${result!.points - 200} speed`]} multiplier={1} />
           ) : phase === "skipped" ? (
-            <>
-              <MissSound />
-              Skipped · here's one solution
-            </>
+            <Miss>Skipped · here&apos;s one solution</Miss>
           ) : (
-            <>
-              {path.length}/{n * n} cells · next <b>{Math.min(reached + 1, p.last)}</b>
-            </>
+            "One thread through every square"
           )
         }
-        score={sumPoints(results)}
-        timer={phase === "play" ? { key: `t${round}`, ms: parMs(n), tone: "neutral" } : null}
+        score={total}
+        wins={wins}
       />
-      <div
-        ref={boardRef}
-        className={s.board}
-        data-testid="thread-board"
-        data-phase={phase}
-        data-size={n}
-        style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-        key={`b${round}`}
-      >
-        {Array.from({ length: n * n }, (_, cell) => (
-          <div key={cell} className={s.cell} data-on={path.includes(cell)} data-bump={bump === cell} data-cell={cell} />
-        ))}
-        <svg className={s.lines} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          {path.length > 1 && <polyline points={path.map(centre).join(" ")} className={s.path} style={{ strokeWidth: 42 / n }} />}
-        </svg>
-        {[...p.numbers.entries()].map(([cell, num]) => {
-          const [r, c] = rc(cell, n);
-          return (
-            <span
-              key={cell}
-              className={s.num}
-              data-done={num <= reached}
-              data-next={num === reached + 1 && phase === "play"}
-              style={{ left: `${((c + 0.5) / n) * 100}%`, top: `${((r + 0.5) / n) * 100}%`, width: `${62 / n}%` }}
-              data-testid={`thread-num-${num}`}
-              data-cell={cell}
-            >
-              {num}
+      <div className={k.duo}>
+        <div className={k.fit}>
+          <div className={`${k.stage} ${s.stage}`} data-solved={phase === "solved" || undefined}>
+            <div ref={boardRef} className={s.board} style={{ ["--n" as string]: n }} data-testid="thread-board" data-phase={phase} data-size={n} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+              {Array.from({ length: n * n }, (_, cell) => (
+                <div key={cell} className={s.cell} data-on={order.has(cell)} data-bump={bump?.cell === cell} data-cell={cell} style={{ ["--at" as string]: `${(order.get(cell) ?? 0) * 22}ms` }} />
+              ))}
+              <svg className={s.lines} viewBox={`0 0 ${n} ${n}`} data-phase={phase} aria-hidden>
+                <defs>
+                  <linearGradient id="thread-cord" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={n}>
+                    <stop offset="0" stopColor="#ffb648" />
+                    <stop offset="0.5" stopColor="#ff7a4e" />
+                    <stop offset="1" stopColor="#ff4f9e" />
+                  </linearGradient>
+                </defs>
+                {path.length > 1 && (
+                  <>
+                    <path d={thread} className={s.shade} />
+                    <path d={thread} className={s.glow} />
+                    <path d={thread} className={s.cord} />
+                    <path d={thread} className={s.gleam} />
+                  </>
+                )}
+              </svg>
+              {tip && phase === "play" && (
+                <span className={s.tip} style={{ translate: `calc(var(--cell) * ${tip[0] - 0.5}) calc(var(--cell) * ${tip[1] - 0.5})` }} aria-hidden>
+                  <span>
+                    <White />
+                  </span>
+                </span>
+              )}
+              {[...p.numbers.entries()].map(([cell, num]) => {
+                const [x, y] = at(cell);
+                return (
+                  <span
+                    key={cell}
+                    className={s.num}
+                    data-done={num <= reached}
+                    data-next={num === reached + 1 && phase === "play"}
+                    data-bump={bump?.cell === cell || undefined}
+                    style={{ left: `${(x / n) * 100}%`, top: `${(y / n) * 100}%`, ["--at" as string]: `${(order.get(cell) ?? 0) * 22}ms` }}
+                    data-testid={`thread-num-${num}`}
+                    data-cell={cell}
+                  >
+                    {num}
+                  </span>
+                );
+              })}
+            </div>
+            {result && <SolveBurst tone={phase === "solved" ? "good" : "miss"} word={phase === "solved" ? "Threaded" : "One way"} />}
+          </div>
+        </div>
+        <div className={lk.side} ref={side}>
+          <div className={lk.facts}>
+            <span className={lk.fact} data-good={phase === "solved" || undefined}>
+              <span className={lk.bar} aria-hidden>
+                <span style={{ transform: `scaleX(${path.length / (n * n)})` }} />
+              </span>
+              <span className={s.count}>
+                {path.length}/{n * n} cells
+              </span>
+              {phase === "play" && (
+                <span className={s.to}>
+                  next <b key={reached}>{Math.min(reached + 1, p.last)}</b>
+                </span>
+              )}
             </span>
-          );
-        })}
-      </div>
-      <div className={s.footer}>
-        <span className={s.meta}>
-          {phase === "play" ? "Start on 1. Drag through every cell, hitting the numbers in order. Drag back to undo." : res?.ms ? `Solved in ${(res.ms / 1000).toFixed(1)} s` : ""}
-        </span>
-        {phase === "play" && canSkip && (
-          <button type="button" className={s.ghostBtn} onClick={skip}>
-            Skip (0 points)
-          </button>
-        )}
-        {phase !== "play" && (
-          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
-            {last ? "See results" : "Next puzzle"} →
-          </button>
-        )}
+          </div>
+          <SpeedClock ms={parMs(n)} elapsed={elapsed} stoppedAt={result ? (result.ms ?? elapsed()) : undefined} lost={phase === "skipped"} />
+          {!result ? (
+            <>
+              <Tools>
+                <Tool icon="undo" onClick={() => commit(pathRef.current.slice(0, -1))} disabled={!path.length}>
+                  Undo
+                </Tool>
+                <Tool icon="reset" onClick={() => commit([])} disabled={!path.length}>
+                  Start over
+                </Tool>
+                {canSkip && (
+                  <Tool icon="skip" onClick={skip}>
+                    Skip
+                  </Tool>
+                )}
+              </Tools>
+              <p className={k.hint}>Start on 1 and drag through every square, taking the numbers in order. Drag back to undo.</p>
+            </>
+          ) : (
+            <div className={lk.after}>
+              <p className={lk.told}>{result.ms !== null ? `All ${n * n} squares on one thread in ${(result.ms / 1000).toFixed(1)} s.` : "Every square, numbers in order: one way to do it."}</p>
+              <button type="button" className={k.next} onClick={onNext} ref={focusNoScroll}>
+                {last ? "See results" : "Next puzzle"} →
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

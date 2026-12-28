@@ -20,6 +20,8 @@ test("Spot: find every difference in five scenes", async ({ page }) => {
     await expect(board).toHaveAttribute("data-scene", String(sc), { timeout: 8000 });
     await expect(board).toHaveAttribute("data-phase", "play");
     const pic = page.getByTestId(`spot-pic-${sc % 2}`);
+    // A new scene grows into place: measure it once it stands still.
+    await (await pic.elementHandle())!.waitForElementState("stable");
     const box = (await pic.boundingBox())!;
     const diffs = (await board.getAttribute("data-diffs"))!.split(";").map((p) => p.split(",").map(Number));
     expect(diffs.length).toBeGreaterThanOrEqual(3);

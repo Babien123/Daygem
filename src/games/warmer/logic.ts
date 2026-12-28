@@ -68,35 +68,39 @@ export function heatOf(km: number): number {
   return 1 - Math.sqrt(Math.min(km, 10_000) / 10_000);
 }
 
-/** Cold steel blue → amber → hot red. */
-export function heatColor(heat: number): string {
-  const stops: [number, [number, number, number]][] = [
-    [0, [74, 98, 128]],
-    [0.45, [111, 168, 220]],
-    [0.7, [224, 165, 74]],
-    [0.88, [229, 103, 95]],
-    [1, [214, 48, 49]],
-  ];
-  for (let i = 1; i < stops.length; i++) {
-    const [t1, c1] = stops[i]!;
-    const [t0, c0] = stops[i - 1]!;
-    if (heat <= t1) {
-      const k = (heat - t0) / (t1 - t0);
-      const c = c0.map((v, j) => Math.round(v + (c1[j]! - v) * k));
-      return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
-    }
-  }
-  return "rgb(214, 48, 49)";
+type Rgb = [number, number, number];
+/** How hot, and the colours of a tile that hot: its lit top and its deep bottom. Blue, green, gold, orange, red. */
+const HEAT: [number, Rgb, Rgb][] = [
+  [0, [92, 150, 255], [35, 86, 221]],
+  [0.3, [48, 190, 240], [10, 108, 192]],
+  [0.44, [70, 208, 134], [8, 128, 84]],
+  [0.58, [248, 186, 40], [214, 118, 8]],
+  [0.74, [255, 136, 50], [218, 74, 14]],
+  [0.88, [255, 88, 70], [204, 34, 30]],
+  [1, [255, 62, 100], [186, 10, 62]],
+];
+
+/** The two colours of a guess this hot. */
+export function heatColors(heat: number): { a: string; b: string } {
+  const i = Math.max(1, HEAT.findIndex(([t]) => heat <= t));
+  const [t0, a0, b0] = HEAT[i - 1]!;
+  const [t1, a1, b1] = HEAT[i]!;
+  const f = Math.min(1, Math.max(0, (heat - t0) / (t1 - t0)));
+  const mix = (p: Rgb, q: Rgb) => `rgb(${p.map((v, n) => Math.round(v + (q[n]! - v) * f)).join(", ")})`;
+  return { a: mix(a0, a1), b: mix(b0, b1) };
 }
 
-export function heatWord(km: number): string {
-  if (km === 0) return "Bordering!";
-  if (km < 500) return "Scorching";
-  if (km < 1500) return "Hot";
-  if (km < 3000) return "Warm";
-  if (km < 6000) return "Cool";
-  return "Freezing";
-}
+/** The words for how close a guess is, from cold to hot: each is said from this distance up. */
+export const HEAT_WORDS: [string, number][] = [
+  ["Freezing", 6000],
+  ["Cool", 3000],
+  ["Warm", 1500],
+  ["Hot", 500],
+  ["Scorching", 1],
+  ["Bordering!", 0],
+];
+
+export const heatWord = (km: number): string => HEAT_WORDS.find(([, from]) => km >= from)![0];
 
 /*
  * Scoring: the fewer guesses, the better.

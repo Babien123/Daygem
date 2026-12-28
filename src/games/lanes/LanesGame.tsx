@@ -1,20 +1,32 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type HueId, paint } from "@/components/play/palette";
 import { audioClock, bass, drum, freqOf, pad, pluck, tone, unlockAudio } from "@/games/kit/audio";
 import { GameHud } from "@/games/kit/GameHud";
+import { sound, SoundStart } from "@/games/kit/sound-kit";
+import k from "@/games/kit/Stage.module.css";
+import { fx as glow } from "@/platform/fx";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { barOutcomes, CATCH_MS, createChart, type Hit, judge, multiplierFor, noteFor, notePoints, rankOf } from "./logic";
 import s from "./Lanes.module.css";
 
 type Phase = "ready" | "play" | "done";
-const LANE_COLORS = ["#ec6fd6", "#a68bff", "#5fc8f0", "#f4b860"];
+const LANE_HUES: HueId[] = ["pink", "gold", "lime", "ice"];
 const KEYS4 = [["d", "arrowleft"], ["f", "arrowdown"], ["j", "arrowup"], ["k", "arrowright"]];
 const KEYS3 = [["d", "arrowleft"], ["f", "arrowdown"], ["j", "arrowright"]];
-/** How long a note takes to fall from the top of the field to the hit line. */
+/*
+ * The road lies back 40 degrees. FAR is how much of it you see and EYE how far away the eye is, both in heights of the
+ * field above the hit line. With these a note comes into view at the top of the field, 0.42 as big as at the line.
+ */
+const FAR = 3;
+const EYE = 1.4;
+/** How long a note takes from the top of the field to the hit line. */
 const FALL_MS = { easy: 1700, normal: 1450, hard: 1250 } as const;
 const LEAD_MS = 500;
+/** Room under the hit line, for the thumbs. Also --hit in the style sheet. */
+const UNDER = 104;
 const SECTION_NAMES = ["Warm-up", "Eighths", "Off the beat"];
 
 interface Fx {
@@ -45,13 +57,14 @@ export function LanesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
   const fxId = useRef(0);
   const field = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  const progress = useRef<HTMLSpanElement>(null);
+  const beatLight = useRef<HTMLSpanElement>(null);
   const raf = useRef(0);
   const sched = useRef(0);
   const timers = useRef<number[]>([]);
 
   const fallMs = FALL_MS[difficulty];
-  const speed = (fieldH - 96) / fallMs; // px per ms; 96 = space under the hit line
+  const ahead = fieldH - UNDER;
+  const speed = (ahead * FAR) / fallMs; // px of road per ms
   const total = chart.notes.length;
   const speedRef = useRef(speed);
   speedRef.current = speed;
@@ -84,11 +97,15 @@ export function LanesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
     const points = notePoints(j, combo.current);
     hits.current.set(note, { note, j, err, points });
     score.current += points;
-    if (j === "miss") combo.current = 0;
-    else {
+    if (j === "miss") {
+      if (combo.current >= 8) glow("bad");
+      combo.current = 0;
+    } else {
       combo.current += 1;
       maxCombo.current = Math.max(maxCombo.current, combo.current);
+      glow("hit", j === "perfect" ? 0.55 : 0.3);
       if (combo.current % 8 === 0 && combo.current <= 40) {
+        glow("good", 0.5);
         const id = ++fxId.current;
         setBanner({ id, text: `×${multiplierFor(combo.current).toFixed(1)} combo` });
       }
@@ -140,8 +157,8 @@ export function LanesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
     tick();
     sched.current = window.setInterval(tick, 50);
     // Count-in numbers on the first bar.
-    ["4", "3", "2", "1"].forEach((n, k) => {
-      timers.current.push(window.setTimeout(() => setCount(n), Math.max(0, LEAD_MS + k * chart.beatMs - 30)));
+    ["4", "3", "2", "1"].forEach((n, i) => {
+      timers.current.push(window.setTimeout(() => setCount(n), Math.max(0, LEAD_MS + i * chart.beatMs - 30)));
     });
     timers.current.push(window.setTimeout(() => setCount(null), LEAD_MS + 4 * chart.beatMs - 60));
 
@@ -151,8 +168,7 @@ export function LanesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
       const y = Math.max(-200, now) * speedRef.current;
       if (track.current) track.current.style.transform = `translate3d(0, ${y}px, 0)`;
       const beat = Math.max(0, now) / chart.beatMs;
-      field.current?.style.setProperty("--pulse", String(Math.max(0, 1 - (beat % 1) * 3.2)));
-      if (progress.current) progress.current.style.transform = `scaleX(${Math.min(1, Math.max(0, now / chart.endMs))})`;
+      if (beatLight.current) beatLight.current.style.opacity = String(Math.max(0, 1 - (beat % 1) * 2.6));
       const b = Math.min(chart.bars, Math.max(0, Math.floor(now / (chart.beatMs * 4))));
       if (b !== lastBar) {
         lastBar = b;
@@ -178,7 +194,7 @@ export function LanesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
     (lane: number, at: number) => {
       if (phase === "ready") return void start();
       if (phase !== "play") return;
-      setPress((p) => p.map((x, k) => (k === lane ? x + 1 : x)));
+      setPress((p) => p.map((x, i) => (i === lane ? x + 1 : x)));
       const t = at - zero.current;
       const idx = noteFor(chart.notes, hits.current, lane, t);
       if (idx < 0) {
@@ -205,12 +221,12 @@ export function LanesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey) return;
-      const k = e.key.toLowerCase();
-      if (phase === "ready" && (k === " " || k === "enter")) {
+      const key = e.key.toLowerCase();
+      if (phase === "ready" && (key === " " || key === "enter")) {
         e.preventDefault();
         return void start();
       }
-      const lane = keys.findIndex((ks) => ks.includes(k));
+      const lane = keys.findIndex((ks) => ks.includes(key));
       if (lane >= 0) {
         e.preventDefault();
         hitLane(lane, e.timeStamp || performance.now());
@@ -229,84 +245,103 @@ export function LanesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
   const last = fx[fx.length - 1];
 
   const prompt =
-    phase === "ready" ? "Sound on" : phase === "done" ? rankOf(acc, miss) : last && last.j !== "stray" ? <span className={s.judge} key={last.id} data-j={last.j}>{last.j === "perfect" ? "Perfect" : last.j === "good" ? "Good" : "Miss"}</span> : "Tap on the line";
+    phase === "ready" ? (
+      "Sound on"
+    ) : phase === "done" ? (
+      rankOf(acc, miss)
+    ) : last && last.j !== "stray" ? (
+      <span className={s.judge} key={last.id} data-j={last.j}>
+        {WORD[last.j]}
+      </span>
+    ) : (
+      "Tap on the line"
+    );
 
   return (
     <div className={s.game} data-nofx>
-      <GameHud round={Math.max(1, Math.min(chart.bars, bar))} rounds={chart.bars} label="Bar" prompt={prompt} score={score.current} timer={null} />
-      <div className={s.progress} aria-hidden>
-        <span ref={progress} />
-      </div>
+      <GameHud round={Math.max(1, Math.min(chart.bars, bar))} rounds={chart.bars} label="Bar" prompt={prompt} score={score.current} />
       <div
         ref={field}
-        className={s.field}
+        className={`${k.stage} ${s.field}`}
         data-testid="lanes-field"
         data-phase={phase}
         data-zero={zero.current ? zero.current.toFixed(2) : undefined}
         data-lanes={chart.lanes}
         data-combo={combo.current}
-        style={{ gridTemplateColumns: `repeat(${chart.lanes}, minmax(0, 1fr))`, ["--lanes" as string]: chart.lanes }}
+        style={{ "--lanes": chart.lanes, "--far": `${ahead * FAR}px`, "--eye": `${ahead * EYE}px` } as CSSProperties}
       >
-        <div className={s.trackWrap} aria-hidden>
-          <div ref={track} className={s.track}>
-            {Array.from({ length: chart.bars + 2 }, (_, b) => (
-              <span key={`b${b}`} className={s.barLine} style={{ bottom: b * chart.beatMs * 4 * speed }} />
+        <div className={`${s.road} ${sound.wake}`} data-asleep={phase !== "play" || undefined}>
+          <span className={s.sun} aria-hidden />
+          <div className={s.plane} aria-hidden>
+            <span className={s.surface} />
+            {press.map((n, lane) => (
+              <span key={`${lane}.${n}`} className={s.beam} data-on={n > 0 || undefined} style={{ "--i": lane, ...paint(LANE_HUES[lane]!) } as CSSProperties} />
             ))}
-            {chart.notes.map((n) => {
-              const h = hits.current.get(n.i);
-              return (
+            <div ref={track} className={s.track}>
+              {Array.from({ length: (chart.bars + 2) * 4 }, (_, b) => (
+                <span key={`b${b}`} className={s.beatLine} data-bar={b % 4 === 0 || undefined} style={{ bottom: b * chart.beatMs * speed }} />
+              ))}
+              {chart.notes.map((n) => (
                 <span
                   key={n.i}
                   className={s.note}
                   data-lane={n.lane}
                   data-t={n.t.toFixed(1)}
-                  data-state={h?.j}
+                  data-state={hits.current.get(n.i)?.j}
                   data-last={n.i === total - 1 || undefined}
-                  style={{ bottom: n.t * speed, left: `${((n.lane + 0.5) / chart.lanes) * 100}%`, ["--c" as string]: LANE_COLORS[n.lane] }}
+                  style={{ bottom: n.t * speed, left: `${((n.lane + 0.5) / chart.lanes) * 100}%`, ...paint(LANE_HUES[n.lane]!) }}
                 />
-              );
-            })}
+              ))}
+            </div>
+          </div>
+          <span className={s.haze} aria-hidden />
+          <span className={s.hitLine} aria-hidden>
+            <span ref={beatLight} />
+          </span>
+          <div className={s.pads}>
+            {Array.from({ length: chart.lanes }, (_, lane) => (
+              <button
+                key={lane}
+                type="button"
+                className={s.lane}
+                data-testid={`lanes-lane-${lane}`}
+                aria-label={`Lane ${lane + 1}`}
+                style={paint(LANE_HUES[lane]!)}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  hitLane(lane, e.timeStamp || performance.now());
+                }}
+              >
+                <span className={s.target} key={press[lane]} data-on={press[lane]! > 0 || undefined} />
+                <span className={s.key} aria-hidden>
+                  {keys[lane]![0]!.toUpperCase()}
+                </span>
+                {fx
+                  .filter((f) => f.lane === lane)
+                  .map((f) => (
+                    <span key={f.id} className={s.fx} data-j={f.j} aria-hidden>
+                      {f.j !== "stray" && f.j !== "miss" && <span className={s.ring} />}
+                      {f.j === "perfect" && <Burst />}
+                      {f.j !== "stray" && <span className={s.word}>{WORD[f.j]}</span>}
+                    </span>
+                  ))}
+              </button>
+            ))}
           </div>
         </div>
-        {Array.from({ length: chart.lanes }, (_, lane) => (
-          <button
-            key={lane}
-            type="button"
-            className={s.lane}
-            data-testid={`lanes-lane-${lane}`}
-            style={{ ["--c" as string]: LANE_COLORS[lane] }}
-            onPointerDown={(e) => {
-              e.preventDefault();
-              hitLane(lane, e.timeStamp || performance.now());
-            }}
-          >
-            <span className={s.laneGlow} key={press[lane]} data-on={press[lane]! > 0 || undefined} />
-            <span className={s.receptor} key={`r${press[lane]}`} data-on={press[lane]! > 0 || undefined}>
-              <span className={s.key}>{keys[lane]![0]!.toUpperCase()}</span>
-            </span>
-            {fx
-              .filter((f) => f.lane === lane)
-              .map((f) => (
-                <span key={f.id} className={s.fx} data-j={f.j}>
-                  {f.j !== "stray" && f.j !== "miss" && <span className={s.ring} />}
-                  {f.j === "perfect" && <span className={s.spark} />}
-                  {f.j !== "stray" && <span className={s.word}>{f.j === "perfect" ? "Perfect" : f.j === "good" ? "Good" : "Miss"}</span>}
-                </span>
-              ))}
-          </button>
-        ))}
-        <div className={s.hitLine} aria-hidden />
-        <div className={s.comboBox} aria-hidden data-hot={combo.current >= 8 || undefined}>
-          {combo.current >= 4 && (
-            <>
-              <span className={s.comboNum} key={combo.current}>
-                {combo.current}
-              </span>
-              <span className={s.comboLbl}>combo{mult > 1 ? ` · ×${mult.toFixed(1)}` : ""}</span>
-            </>
-          )}
-        </div>
-        {banner && (
+        {/* In the corners that the narrowing road leaves free. */}
+        {phase === "play" && combo.current >= 4 && (
+          <span className={s.combo} aria-hidden>
+            <b key={combo.current}>{combo.current}</b>
+            combo
+          </span>
+        )}
+        {phase === "play" && mult > 1 && (
+          <span className={s.mult} key={mult} aria-hidden>
+            ×{mult.toFixed(1)}
+          </span>
+        )}
+        {banner && phase === "play" && (
           <span key={banner.id} className={s.banner} aria-hidden>
             {banner.text}
           </span>
@@ -316,31 +351,48 @@ export function LanesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
             {count}
           </span>
         )}
-        {phase === "ready" && (
-          <button type="button" className={s.start} onClick={() => void start()} autoFocus>
-            <span className={s.startIcon} aria-hidden>
-              ▶
-            </span>
-            <span className={s.startBig}>Tap to start the song</span>
-            <span className={s.startSmall}>
-              {chart.bpm} bpm · {chart.lanes} lanes · {total} notes
-            </span>
-          </button>
-        )}
+        {phase === "ready" && <SoundStart icon="play" title="Tap to start the song" note={`Hit each note as it crosses the line. ${chart.bpm} bpm, ${chart.lanes} lanes, ${total} notes.`} onClick={() => void start()} />}
         {phase === "done" && (
           <div className={s.end} data-testid="lanes-end">
             <span className={s.endRank}>{rankOf(acc, miss)}</span>
             <span className={s.endAcc}>{Math.round(acc * 100)}%</span>
-            <span className={s.endRow}>
-              <b data-j="perfect">{perfect}</b> perfect · <b data-j="good">{good}</b> good · <b data-j="miss">{miss}</b> miss
+            <span className={s.tally}>
+              <span data-j="perfect">
+                <b>{perfect}</b> perfect
+              </span>
+              <span data-j="good">
+                <b>{good}</b> good
+              </span>
+              <span data-j="miss">
+                <b>{miss}</b> missed
+              </span>
             </span>
-            <span className={s.endRow}>Best combo {maxCombo.current}</span>
+            <span className={k.chip}>
+              Best combo <b>{maxCombo.current}</b>
+            </span>
           </div>
         )}
       </div>
-      <p className={s.hint}>
-        Hit a lane as its note crosses the line. Perfect within 50 ms. Keys {keys.map((k) => k[0]!.toUpperCase()).join(" ")} or the arrows.
+      <p className={`${k.hint} ${s.hint}`}>
+        Hit a lane as its note crosses the line. Perfect is within 50 ms.{" "}
+        <span className={k.keys}>
+          Keys {keys.map((ks) => ks[0]!.toUpperCase()).join(" ")} or the arrows.
+        </span>
       </p>
     </div>
+  );
+}
+
+const WORD = { perfect: "Perfect", good: "Good", miss: "Miss", stray: "" };
+
+/** Rays of light from a note hit right on the beat. */
+function Burst() {
+  return (
+    <svg className={s.burst} viewBox="-60 -60 120 120">
+      {Array.from({ length: 10 }, (_, i) => (
+        <path key={i} d={i % 2 ? "M0 -22L4 -40L0 -48L-4 -40Z" : "M0 -22L5 -46L0 -58L-5 -46Z"} transform={`rotate(${i * 36})`} fill="#fff" />
+      ))}
+      <circle r={20} fill="#fff" />
+    </svg>
   );
 }

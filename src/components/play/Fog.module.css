@@ -1,0 +1,49 @@
+/*
+ * The colours come from PlayShell (--room-a, --room-b, --hero-a, --room ...): the game's own, read off its cover.
+ *
+ * Every layer here covers the screen, and on a computer without much of a graphics chip that is what a frame costs.
+ * So: one still picture of the room, two clouds that move over it, and nothing else that is large. What moves all the
+ * time does so twelve times a second, all in the same frame (Fog.tsx). One speck that moves in every frame is enough to
+ * have the whole screen laid together sixty times a second: what counts is the box round everything that has moved.
+ */
+.fog {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; animation: lightUp 320ms var(--ease-out) 300ms both;
+  /* The room itself: the game's hue, lit from above by its lighter self and from the sides by the hues next to it. */
+  background:
+    radial-gradient(76% 52% at 14% 2%, color-mix(in srgb, var(--room-a) 78%, transparent), transparent 74%),
+    radial-gradient(72% 52% at 104% 22%, color-mix(in srgb, var(--side-a) 78%, transparent), transparent 76%),
+    radial-gradient(88% 56% at -8% 82%, color-mix(in srgb, var(--side-b) 80%, transparent), transparent 76%),
+    radial-gradient(100% 60% at 98% 104%, color-mix(in srgb, var(--far-a) 58%, transparent), transparent 76%),
+    linear-gradient(180deg, var(--room-hi), var(--room) 60%);
+}
+@keyframes lightUp { from { opacity: 0; } }
+/* The first light: a small disc blown up from the button that started the game. It covers what was there before the room fades in,
+   or the start screen's colours and the room's would meet half and half, and most of them turn grey together. */
+.dawn, .dusk {
+  position: fixed; z-index: -1; width: 240px; height: 240px; margin: -120px 0 0 -120px; border-radius: 50%; pointer-events: none; will-change: transform;
+  background: radial-gradient(closest-side, var(--room-a), var(--room) 92%, transparent); transform: scale(var(--reach, 12)); animation: dawn 420ms cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+@keyframes dawn { from { transform: scale(0); } }
+/* And over the results, drawing back into the cover (Dusk.tsx). */
+.dusk { z-index: 90; animation: dusk 460ms cubic-bezier(0.55, 0, 0.35, 1) both; }
+@keyframes dusk { to { transform: scale(0); } }
+.fog > span { position: absolute; }
+
+/* Two clouds that wander across it on their own paths, so the light is never the same twice. */
+.cloudA, .cloudB { width: 84vmax; height: 84vmax; border-radius: 50%; will-change: transform; }
+.cloudA { left: -28vmax; top: -34vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--room-a) 74%, transparent), transparent); }
+.cloudB { right: -36vmax; bottom: -36vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--side-a) 72%, transparent), transparent); }
+/* Specks in the light, drifting up, each in its own time. */
+.dust { inset: 0; }
+.speck { position: absolute; top: 101vh; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--room-tint)) 40%, transparent); opacity: 0.85; will-change: transform; }
+.speck:nth-child(3n) { background: radial-gradient(closest-side, rgb(var(--hero-tint)) 40%, transparent); }
+/* A streak warms the room from below. */
+.heat { inset: 30% -20% -20%; opacity: 0; transition: opacity 700ms var(--ease-out); background: var(--heat-light); }
+/* What just happened, as light. */
+.bloom { left: 50%; top: 46%; width: 130vmax; height: 130vmax; margin: -65vmax 0 0 -65vmax; border-radius: 50%; opacity: 0; background: var(--good-light); }
+.bloom[data-tone="near"] { background: var(--near-light); }
+.bloom[data-tone="hit"] { background: var(--hit-light); }
+.bloom[data-tone="win"] { background: var(--win-light); }
+.rim { inset: 0; opacity: 0; background: var(--miss-light); }
+
+@media (prefers-reduced-motion: reduce) { .dawn, .dusk { display: none; } .fog { animation-delay: 0s; } }

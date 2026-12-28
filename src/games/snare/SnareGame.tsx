@@ -1,14 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DuelBanner, DuelFooter, DuelPrompt, DuelTally, duelStyles as d, useAiTurn, useDuelEndSound } from "@/games/kit/Duel";
 import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips";
 import { GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
-import { DuelBanner, DuelFooter, DuelPrompt, DuelTally, duelStyles as d, useAiTurn, useDuelEndSound } from "@/games/kit/Duel";
-import type { GameViewProps } from "@/platform/types";
-import { AI, aiMove, type Board, createSetup, EMPTY, groups, legalMoves, N, play, scoreGame, type Side, YOU } from "./logic";
-import { SNARE_TIPS } from "./tips";
 import { sfx } from "@/platform/sfx";
+import type { GameViewProps } from "@/platform/types";
+import { type Chain, Chains, Stone, U, Wood } from "./Goban";
+import { AI, aiMove, type Board, createSetup, groups, legalMoves, N, play, scoreGame, type Side, YOU } from "./logic";
+import { SNARE_TIPS } from "./tips";
 import s from "./Snare.module.css";
 
 interface State {
@@ -29,7 +30,6 @@ export function SnareGame({ seed, onFinish }: GameViewProps) {
   const [moves, setMoves] = useState(0);
   const start = useRef(0);
   const finished = useRef(false);
-  const wrap = useRef<HTMLDivElement>(null);
   const [bursts, burst] = useBursts();
 
   useEffect(() => {
@@ -42,14 +42,11 @@ export function SnareGame({ seed, onFinish }: GameViewProps) {
 
   const gs = useMemo(() => groups(st.board), [st.board]);
   const legal = useMemo(() => (st.turn === YOU && !over ? new Set(legalMoves(st.board, YOU)) : new Set<number>()), [st, over]);
-  /** Liberty count of the group each stone belongs to. */
-  const libsOf = useMemo(() => {
-    const m = new Map<number, number>();
-    for (const g of gs) for (const k of g.stones) m.set(k, g.libs.length);
-    return m;
-  }, [gs]);
+  const chains = useMemo<Chain[]>(() => gs.map((g) => ({ side: g.side === YOU ? "you" : "ai", stones: g.stones, air: over ? 9 : g.libs.length })), [gs, over]);
   /** Crossings that would capture right now (the last gap of an opponent group in atari). */
   const snareAt = useMemo(() => new Set(gs.filter((g) => g.side === AI && g.libs.length === 1).map((g) => g.libs[0]!)), [gs]);
+  /** The last gap of your own groups: fill it to run. */
+  const gapAt = useMemo(() => new Set(gs.filter((g) => g.side === YOU && g.libs.length === 1).map((g) => g.libs[0]!)), [gs]);
   const minLibs = (side: Side) => {
     const ls = gs.filter((g) => g.side === side).map((g) => g.libs.length);
     return ls.length ? Math.min(...ls) : 0;
@@ -72,17 +69,16 @@ export function SnareGame({ seed, onFinish }: GameViewProps) {
     return { ...from, board: r.board, turn: side === YOU ? AI : YOU, last: at };
   }, []);
 
-  const tap = (i: number, el: HTMLElement) => {
+  const tap = (i: number) => {
     if (!legal.has(i)) return;
     const next = apply(st, i, YOU);
     if (!next) return;
     setMoves((m) => m + 1);
     setSt(next);
-    if (next.winner === YOU && wrap.current) {
-      const a = wrap.current.getBoundingClientRect();
-      const b = el.getBoundingClientRect();
-      burst({ x: ((b.left - a.left + b.width / 2) / a.width) * 100, y: ((b.top - a.top + b.height / 2) / a.height) * 100, tone: "great", label: "Snared!", sparks: 14 });
-    }
+    const at = { x: 3 + (((i % N) + 0.5) / N) * 94, y: 3 + ((Math.floor(i / N) + 0.5) / N) * 94 };
+    // Kept off the edges, or the word is cut by the side of the phone.
+    if (next.winner === YOU) burst({ x: Math.min(82, Math.max(18, at.x)), y: Math.max(14, at.y), tone: "good", label: "Snared!", sparks: 18, spread: 90 });
+    else burst({ ...at, tone: "accent", sparks: 6, spread: 38 });
   };
 
   useAiTurn(st.turn === AI && !over, () => {
@@ -107,56 +103,62 @@ export function SnareGame({ seed, onFinish }: GameViewProps) {
     : snareAt.size ? "Snare it: fill the last gap" : youMin === 1 ? "Danger: one gap left" : undefined;
 
   return (
-    <div className={d.game}>
+    <div className={`${d.game} ${s.game}`}>
       {tips && <FirstTimeTips tips={SNARE_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome?.result} turn={st.turn === YOU ? "you" : "ai"} text={promptText} />} score={outcome?.points ?? 0} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome?.result} turn={st.turn === YOU ? "you" : "ai"} text={promptText} />} score={outcome?.points ?? 0} />
       <DuelTally
         you={youMin}
         ai={aiMin}
         youLabel="Your air"
         aiLabel="Its air"
         turn={over ? "over" : st.turn === YOU ? "you" : "ai"}
-        youMark={<span className={`${d.mark} ${d.markYou}`} />}
-        aiMark={<span className={`${d.mark} ${d.markAi}`} />}
+        youMark={<span className={s.mark}><Stone side="you" /></span>}
+        aiMark={<span className={s.mark}><Stone side="ai" /></span>}
         bar={youMin + aiMin ? youMin / (youMin + aiMin) : 0.5}
       />
-      <div className={d.boardWrap} ref={wrap}>
-        <div className={s.board} data-testid="snare" data-turn={over ? "over" : st.turn === YOU ? "you" : "ai"} style={{ "--n": N } as React.CSSProperties}>
-          {st.board.map((v, i) => {
-            const r = Math.floor(i / N);
-            const c = i % N;
-            const ok = legal.has(i);
-            const takenNow = st.taken?.at.includes(i);
-            const side = v === YOU ? "you" : v === AI ? "ai" : takenNow ? (st.taken!.side === YOU ? "you" : "ai") : null;
-            const libs = libsOf.get(i);
-            return (
-              <button
-                key={i}
-                type="button"
-                className={s.pt}
-                data-cell={i}
-                data-legal={ok || undefined}
-                data-snare={(ok && snareAt.has(i)) || undefined}
-                data-edge={`${r === 0 ? "t" : ""}${r === N - 1 ? "b" : ""}${c === 0 ? "l" : ""}${c === N - 1 ? "r" : ""}`}
-                disabled={!ok}
-                onClick={(e) => tap(i, e.currentTarget)}
-                aria-label={v === YOU ? "Your stone" : v === AI ? "Computer stone" : ok ? `Place at row ${r + 1}, column ${c + 1}${snareAt.has(i) ? ", captures" : ""}` : "Empty"}
-              >
-                {side && (
-                  <span
-                    className={s.stone}
-                    data-side={side}
-                    data-last={st.last === i || undefined}
-                    data-danger={v !== EMPTY && !over ? (libs === 1 ? "1" : libs === 2 ? "2" : undefined) : undefined}
-                    data-taken={takenNow || undefined}
-                  />
-                )}
-                {ok && <span className={s.ghost} />}
-              </button>
-            );
-          })}
+      <div className={d.boardWrap}>
+        <div className={s.board} data-testid="snare" data-turn={over ? "over" : st.turn === YOU ? "you" : "ai"}>
+          <div className={s.field}>
+            <svg viewBox={`0 0 ${N * U} ${N * U}`} className={s.plank} aria-hidden>
+              <Wood n={N} />
+            </svg>
+            <svg viewBox={`0 0 ${N * U} ${N * U}`} className={s.under} aria-hidden>
+              <Chains chains={chains} n={N} />
+            </svg>
+            {st.board.map((v, i) => {
+              const ok = legal.has(i);
+              const takenAt = st.taken?.at.indexOf(i) ?? -1;
+              const side = v === YOU ? "you" : v === AI ? "ai" : takenAt >= 0 ? (st.taken!.side === YOU ? "you" : "ai") : null;
+              const snare = ok && snareAt.has(i);
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={s.pt}
+                  data-cell={i}
+                  data-legal={ok || undefined}
+                  data-snare={snare || undefined}
+                  disabled={!ok}
+                  onClick={() => tap(i)}
+                  aria-label={v === YOU ? "Your stone" : v === AI ? "Computer stone" : ok ? `Place at row ${Math.floor(i / N) + 1}, column ${(i % N) + 1}${snare ? ", captures" : ""}` : "Empty"}
+                >
+                  {side && (
+                    <span className={s.stone} data-side={side} data-last={st.last === i || undefined} data-taken={takenAt >= 0 || undefined} style={takenAt >= 0 ? ({ "--k": takenAt } as CSSProperties) : undefined}>
+                      <Stone side={side} />
+                    </span>
+                  )}
+                  {(snare || gapAt.has(i)) && <span className={s.gap} />}
+                  {ok && (
+                    <span className={s.ghost}>
+                      <Stone side="you" />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <Bursts bursts={bursts} />
         </div>
-        <Bursts bursts={bursts} />
         <DuelBanner result={outcome?.result} sub={over ? (st.winner === YOU ? `Captured in ${moves} moves` : st.stuck ? "No legal crossing left" : "The computer closed the last gap") : undefined} />
       </div>
       <DuelFooter

@@ -1,13 +1,17 @@
 "use client";
 
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
-import { KnowledgeBurst } from "@/games/kit/knowledge-burst";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { paint } from "@/components/play/palette";
+import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
+import { Bursts, useBursts } from "@/games/kit/Juice";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, keptCombo, MAX_YEAR, MIN_YEAR, ROUND_MS, ROUNDS, scoreGuess, TICKS, tolerance, toSlider, toYear } from "./logic";
+import { Drawing, pictureOf } from "./Picture";
+import { Seal, type Tone } from "./Seal";
 import s from "./Patent.module.css";
 
 const START = toSlider(1900);
@@ -20,9 +24,9 @@ function useCount(target: number, run: boolean) {
     const from = target - Math.sign(target - 1900) * Math.min(60, Math.abs(target - 1900));
     const t0 = performance.now();
     const step = (t: number) => {
-      const k = Math.min(1, Math.max(0, t - t0) / 700);
-      setV(Math.round(from + (target - from) * (1 - (1 - k) ** 3)));
-      if (k < 1) raf = requestAnimationFrame(step);
+      const p = Math.min(1, Math.max(0, t - t0) / 700);
+      setV(Math.round(from + (target - from) * (1 - (1 - p) ** 3)));
+      if (p < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
@@ -40,11 +44,11 @@ export function PatentGame({ seed, onFinish }: GameViewProps) {
   const answersRef = useRef<Answer[]>([]);
   const yearRef = useRef(toYear(START));
   const touchedRef = useRef(false);
-  const rootRef = useRef<HTMLDivElement>(null);
   const shownAt = useRef(0);
   const gameStart = useRef(0);
   const finished = useRef(false);
   const lastSlide = useRef(0);
+  const [bursts, burst] = useBursts();
   const r = rounds[index]!;
   const last = index === ROUNDS - 1;
 
@@ -67,7 +71,8 @@ export function PatentGame({ seed, onFinish }: GameViewProps) {
     answersRef.current = [...answersRef.current, a];
     setAnswers(answersRef.current);
     setPhase("reveal");
-  }, [phase, r]);
+    if (a.points > 0) burst({ x: 50, y: 40, tone: a.bullseye ? "great" : a.closeness >= 0.75 ? "good" : "accent", sparks: a.bullseye ? 34 : 18, spread: a.bullseye ? 210 : 140 });
+  }, [phase, r, burst]);
   const lockRef = useRef(lockIn);
   lockRef.current = lockIn;
 
@@ -87,7 +92,6 @@ export function PatentGame({ seed, onFinish }: GameViewProps) {
       setTouched(false);
       setPhase("guess");
       setIndex(index + 1);
-      scrollGameIntoView(rootRef.current);
       return;
     }
     if (finished.current) return;
@@ -116,8 +120,10 @@ export function PatentGame({ seed, onFinish }: GameViewProps) {
 
   const a = phase === "reveal" ? answers[index] : undefined;
   const shownYear = useCount(r.year, phase === "reveal");
-  const tone = !a || a.guess === null ? "off" : a.bullseye ? "bull" : a.closeness >= 0.75 ? "good" : a.closeness >= 0.4 ? "ok" : "off";
-  const pos = (y: number) => `${toSlider(y) * 100}%`;
+  const tone: Tone = !a || a.guess === null ? "off" : a.bullseye ? "bull" : a.closeness >= 0.75 ? "good" : a.closeness >= 0.4 ? "ok" : "off";
+  /** Where a year sits on the timeline, 0 to 1. */
+  const at = (y: number) => ({ ["--at" as string]: toSlider(y) }) as CSSProperties;
+  const span = (from: number, to: number) => ({ ["--at" as string]: toSlider(Math.max(MIN_YEAR, from)), ["--to" as string]: toSlider(Math.min(MAX_YEAR, to)) }) as CSSProperties;
 
   let prompt: ReactNode = "What year?";
   if (a && a.points > 0)
@@ -130,67 +136,66 @@ export function PatentGame({ seed, onFinish }: GameViewProps) {
     );
   else if (a)
     prompt = (
-      <span className={s.bad}>
-        <MissSound />
+      <Miss>
         {a.guess === null ? "No guess" : "Too far off"} · it was {r.year}
-      </span>
+      </Miss>
     );
 
   const offText = a?.off == null ? "No guess" : a.off === 0 ? "Bullseye!" : `${Math.abs(a.off)} year${Math.abs(a.off) === 1 ? "" : "s"} ${a.off > 0 ? "too late" : "too early"}`;
+  const size = r.name.length > 38 ? "s" : r.name.length > 22 ? "m" : "l";
 
   return (
-    <div className={s.game} ref={rootRef} data-testid="patent" data-phase={phase} data-year={r.year}>
+    <div className={s.game} data-testid="patent" data-phase={phase} data-year={r.year}>
       <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={sumPoints(answers)} timer={phase === "guess" ? { key: `t${index}`, ms: ROUND_MS } : null} />
-      <div className={s.card} key={`c${index}`} data-tone={a ? tone : undefined}>
-        <span className={s.label}>Patent no. {String(index + 1).padStart(2, "0")}</span>
-        <span className={s.name}>{r.name}</span>
-        <span className={s.marks}>{r.marks}</span>
-      </div>
-
-      <div className={s.readout} data-phase={phase}>
-        {phase === "guess" ? (
-          <>
-            <button type="button" className={s.step} onClick={() => setYear(year - 1)} aria-label="One year earlier">
-              −
-            </button>
-            <span className={`${s.year} num`} data-touched={touched} data-testid="patent-guess">
-              {year}
-            </span>
-            <button type="button" className={s.step} onClick={() => setYear(year + 1)} aria-label="One year later">
-              +
-            </button>
-          </>
-        ) : (
-          <div className={s.result} data-tone={tone}>
-            {a?.bullseye && <KnowledgeBurst sparks={16} />}
-            <span className={`${s.year} num`} data-touched>
-              {shownYear}
-            </span>
-            <span className={s.offText}>
-              {offText}
-              {a?.guess != null && !a.bullseye ? ` · you said ${a.guess}` : ""}
-            </span>
-          </div>
-        )}
-      </div>
-
-      <div className={s.timeline}>
-        <div className={s.track}>
-          {answers.slice(0, phase === "reveal" ? index : answers.length).map((_, i) => (
-            <span key={i} className={s.pin} style={{ left: pos(rounds[i]!.year) }} title={`${rounds[i]!.name}: ${rounds[i]!.year}`} />
+      <div className={`${k.stage} ${s.board}`} data-tone={a ? tone : undefined}>
+        <svg className={s.gears} viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden>
+          {[
+            [34, 40, 1],
+            [376, 236, 1.5],
+          ].map(([x, y, z]) => (
+            <g key={x} transform={`translate(${x} ${y}) scale(${z})`}>
+              <path className={s.gear} d="M-7-46H7L10-34 21-29 32-36 42-26 35-15 40-4 52-1V9L40 13 35 24 42 35 32 45 21 38 10 43 7 55H-7L-10 43-21 38-32 45-42 35-35 24-40 13-52 9V-1L-40-4-35-15-42-26-32-36-21-29-10-34ZM0-14A18 18 0 1 0 .1-14Z" fill="rgb(var(--room-tint))" fillRule="evenodd" opacity="0.28" />
+            </g>
           ))}
-          {phase === "reveal" && a && (
-            <>
-              <span className={s.band} style={{ left: pos(Math.max(MIN_YEAR, r.year - tolerance(r.year))), right: `${100 - toSlider(Math.min(MAX_YEAR, r.year + tolerance(r.year))) * 100}%` }} />
-              {a.guess !== null && (
-                <span className={s.gap} style={{ left: pos(Math.min(a.guess, r.year)), right: `${100 - toSlider(Math.max(a.guess, r.year)) * 100}%` }} />
-              )}
-              {a.guess !== null && <span className={s.guessMark} style={{ left: pos(a.guess) }} />}
-              <span className={s.trueMark} style={{ left: pos(r.year) } as CSSProperties} />
-            </>
-          )}
+        </svg>
+        {!last && <span className={s.under} aria-hidden />}
+        <div className={s.sheet} key={index} style={paint("blue")}>
+          <div className={s.paper}>
+            <svg className={s.grid} width="100%" height="100%" aria-hidden>
+              <pattern id="patent-grid" width="22" height="22" patternUnits="userSpaceOnUse">
+                <path d="M0 .5H22M.5 0V22" stroke="#fff" strokeWidth="1" opacity="0.16" />
+              </pattern>
+              <rect width="100%" height="100%" fill="url(#patent-grid)" />
+            </svg>
+            <div className={s.figure}>
+              <span className={s.halo} aria-hidden />
+              {/* The lines a draughtsman leaves: a circle, and how wide and how high. */}
+              <svg className={s.measure} viewBox="0 0 140 140" fill="none" stroke="#fff" strokeLinecap="round" aria-hidden>
+                <circle cx="70" cy="70" r="62" strokeWidth="1.6" strokeDasharray="1 5" />
+                <path d="M4 26v88M0 26h8M0 114h8M26 137h88M26 133v7M114 133v7" strokeWidth="1.6" opacity="0.8" />
+              </svg>
+              <Drawing of={pictureOf(r.name)} className={s.drawing} />
+            </div>
+            <div className={s.text} data-size={size}>
+              <span className={s.label}>Patent no. {String(index + 1).padStart(2, "0")}</span>
+              <b className={s.name}>{r.name}</b>
+              <span className={s.marks}>{r.marks}</span>
+            </div>
+          </div>
+          <span className={s.fold} aria-hidden />
+          {a && <Seal className={s.seal} tone={tone} year={shownYear} text={offText} />}
         </div>
-        {phase === "guess" && (
+        <Bursts bursts={bursts} />
+      </div>
+
+      <div className={s.timeline} data-phase={phase} data-tone={a ? tone : undefined}>
+        <div className={s.lane}>
+          <span className={s.bubble} style={at(year)} data-touched={touched} data-testid="patent-guess">
+            {year}
+          </span>
+          <span className={s.pointer} style={at(year)} data-touched={touched} aria-hidden />
+        </div>
+        <div className={s.track}>
           <input
             type="range"
             min={0}
@@ -198,30 +203,63 @@ export function PatentGame({ seed, onFinish }: GameViewProps) {
             step={0.0005}
             value={toSlider(year)}
             onChange={(e) => setYear(toYear(Number(e.target.value)))}
-            className={s.slider}
+            className={k.range}
+            style={{ ["--v" as string]: toSlider(year) }}
+            disabled={phase !== "guess"}
             aria-label="Year"
+            aria-valuetext={String(year)}
             data-testid="patent-slider"
           />
-        )}
+          {answers.slice(0, index).map((_, i) => (
+            <span key={i} className={s.pin} style={at(rounds[i]!.year)} title={`${rounds[i]!.name}: ${rounds[i]!.year}`} />
+          ))}
+          {a && (
+            <>
+              <span className={s.band} style={span(r.year - tolerance(r.year), r.year + tolerance(r.year))} />
+              {a.guess !== null && <span className={s.gap} style={span(Math.min(a.guess, r.year), Math.max(a.guess, r.year))} />}
+              <span className={s.truth} style={at(r.year)} />
+            </>
+          )}
+        </div>
         <div className={s.ticks} aria-hidden>
           {TICKS.map((t) => (
-            <span key={t} style={{ left: pos(t) }}>
+            <span key={t} style={at(t)}>
               {t}
             </span>
           ))}
+          {a && (
+            <>
+              <span className={s.pointer} style={at(r.year)} data-up />
+              <b className={s.bubble} style={at(r.year)} data-true>
+                {r.year}
+              </b>
+            </>
+          )}
         </div>
       </div>
 
       {phase === "guess" ? (
-        <button type="button" className={s.go} onClick={lockIn} disabled={!touched}>
-          Lock in {touched ? year : ""}
-        </button>
+        <div className={s.set}>
+          <button type="button" className={k.step} onClick={() => setYear(year - 1)} aria-label="One year earlier">
+            −
+          </button>
+          <button type="button" className={k.next} onClick={lockIn} disabled={!touched}>
+            Lock in {touched ? year : ""}
+          </button>
+          <button type="button" className={k.step} onClick={() => setYear(year + 1)} aria-label="One year later">
+            +
+          </button>
+        </div>
       ) : (
-        <button type="button" className={s.go} onClick={next} autoFocus>
-          {last ? "See results" : "Next invention"} →
-        </button>
+        <div className={s.set}>
+          <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+            {last ? "See results" : "Next invention"} →
+          </button>
+        </div>
       )}
-      <p className={s.hint}>The recent past gets more room on the timeline. Older dates forgive more years. Arrow keys nudge a year (Shift for ten).</p>
+      <p className={`${k.hint} ${s.hint}`}>
+        Older dates forgive more years.<span className={k.keys}> Arrow keys nudge a year, with Shift ten.</span>
+      </p>
     </div>
   );
 }

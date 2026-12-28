@@ -1,10 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnswerMap } from "@/games/kit/AnswerMap";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { PointsLine } from "@/games/kit/PointsLine";
+import m from "@/games/kit/MapBoard.module.css";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import { Slab, SlabView } from "@/games/kit/Slab";
+import k from "@/games/kit/Stage.module.css";
+import { useSize } from "@/games/kit/useSize";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, type Country, createRounds, formatArea, formatGap, type Round, ROUND_MS, ROUNDS, scoreAnswer } from "./logic";
 import s from "./Landmass.module.css";
@@ -12,6 +16,8 @@ import s from "./Landmass.module.css";
 type Phase = "guess" | "verdict" | "reveal";
 /** How long the right/wrong flash stays on the cards before the true-scale reveal. */
 const VERDICT_MS = 950;
+/** The two on the cover: an orange one and a blue-green one. */
+const HUE = { a: "orange", b: "teal" } as const;
 
 export function LandmassGame({ seed, theme, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed, theme), [seed, theme]);
@@ -50,7 +56,7 @@ export function LandmassGame({ seed, theme, onFinish }: GameViewProps) {
   }, [phase]);
 
   // New round
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     roundStart.current = performance.now();
     phaseRef.current = "guess";
@@ -93,12 +99,22 @@ export function LandmassGame({ seed, theme, onFinish }: GameViewProps) {
   const last = phase !== "guess" ? answers[answers.length - 1] : undefined;
   const streak = streakOf(answers, (a) => a.correct);
 
+  const big = round.answer === 0 ? round.a : round.b;
+
   return (
-    <div className={s.game}>
+    <div className={m.game}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
-        prompt={phase === "guess" ? "Which is bigger?" : last?.correct ? "Correct" : last?.pick === null ? "Out of time" : "Wrong"}
+        prompt={
+          !last ? (
+            <>Which is <b className={s.what}>bigger</b> in real life?</>
+          ) : last.correct ? (
+            <PointsLine points={last.points} parts={[`${last.base}`, `${last.bonus} speed`]} multiplier={last.multiplier} />
+          ) : (
+            <Miss>{last.pick === null ? "Out of time" : "Wrong"} · {big.name} is bigger</Miss>
+          )
+        }
         score={score}
         timer={phase === "guess" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
@@ -106,22 +122,14 @@ export function LandmassGame({ seed, theme, onFinish }: GameViewProps) {
       {phase !== "reveal" ? (
         <>
           <div className={s.pair} key={`p${index}`} data-phase={phase}>
-            <Silhouette country={round.a} tone="a" onPick={() => choose(0)} verdict={phase === "verdict" ? cardVerdict(round, 0, picked) : undefined} />
-            <span className={s.vs} aria-hidden>
+            <Card country={round.a} tone="a" onPick={() => choose(0)} verdict={phase === "verdict" ? cardVerdict(round, 0, picked) : undefined} />
+            <Card country={round.b} tone="b" onPick={() => choose(1)} verdict={phase === "verdict" ? cardVerdict(round, 1, picked) : undefined} />
+            <span className={s.or} aria-hidden>
               or
             </span>
-            <Silhouette country={round.b} tone="b" onPick={() => choose(1)} verdict={phase === "verdict" ? cardVerdict(round, 1, picked) : undefined} />
           </div>
-          <div className={s.footer}>
-            {phase === "verdict" ? (
-              <span className={s.flashText} data-correct={last?.correct}>
-                {last?.correct ? `Correct  +${last.points}` : last?.pick === null ? "Out of time" : "Wrong"}
-              </span>
-            ) : streak >= 2 ? (
-              <span className={s.combo}>Combo × {comboMultiplier(streak).toFixed(1)}</span>
-            ) : (
-              <span className={s.hint}>Both drawn the same size. Tap the one that is bigger in real life.</span>
-            )}
+          <div className={m.foot}>
+            {streak >= 2 ? <span className={k.chip}>Combo <b>×{comboMultiplier(streak).toFixed(1)}</b></span> : <p className={k.hint}>Both are drawn the same size. Tap the one that is bigger in real life.</p>}
           </div>
         </>
       ) : (
@@ -139,20 +147,16 @@ function cardVerdict(round: Round, side: 0 | 1, picked: 0 | 1 | null): CardVerdi
   return side === round.answer ? "answer" : "other";
 }
 
-function Silhouette({ country, tone, onPick, verdict }: { country: Country; tone: "a" | "b"; onPick: () => void; verdict?: CardVerdict }) {
-  const [x0, y0, x1, y1] = country.box;
-  const pad = Math.max(x1 - x0, y1 - y0) * 0.08;
+function Card({ country, tone, onPick, verdict }: { country: Country; tone: "a" | "b"; onPick: () => void; verdict?: CardVerdict }) {
   return (
-    <button type="button" className={s.card} data-tone={tone} data-verdict={verdict} onClick={onPick} disabled={!!verdict} aria-label={country.name}>
-      <svg viewBox={`${x0 - pad} ${y0 - pad} ${x1 - x0 + pad * 2} ${y1 - y0 + pad * 2}`} className={s.shape} aria-hidden>
-        <path d={country.d} vectorEffect="non-scaling-stroke" />
-      </svg>
-      <span className={s.name}>{country.name}</span>
-      <span className={s.key} aria-hidden>
+    <button type="button" className={`${k.stage} ${s.card}`} data-tone={tone} data-verdict={verdict} onClick={onPick} disabled={!!verdict} aria-label={country.name}>
+      <SlabView d={country.d} box={country.box} hue={HUE[tone]} depth={10} className={s.shape} aria-hidden />
+      <span className={`${k.keycap} ${s.key}`} aria-hidden>
         {tone === "a" ? "←" : "→"}
       </span>
+      <span className={s.name}>{country.name}</span>
       {(verdict === "right" || verdict === "wrong") && (
-        <span className={s.stamp} data-verdict={verdict} aria-hidden>
+        <span className={s.stamp} aria-hidden>
           {verdict === "right" ? "✓" : "✕"}
         </span>
       )}
@@ -161,11 +165,12 @@ function Silhouette({ country, tone, onPick, verdict }: { country: Country; tone
   );
 }
 
-/** Both countries morph to true relative scale, overlaid at their centres. */
+/** Both countries at their true size, one on top of the other: the smaller one shrinks from the size it was drawn at. */
 function Reveal({ round, answer, onNext, isLast }: { round: Round; answer: Answer; onNext: () => void; isLast: boolean }) {
   const [grown, setGrown] = useState(false);
+  const [ref, size] = useSize();
   useEffect(() => {
-    const id = window.setTimeout(() => setGrown(true), 120);
+    const id = window.setTimeout(() => setGrown(true), 260);
     return () => window.clearTimeout(id);
   }, []);
 
@@ -173,69 +178,51 @@ function Reveal({ round, answer, onNext, isLast }: { round: Round; answer: Answe
   const big = round.answer === 0 ? round.a : round.b;
   const small = big === round.a ? round.b : round.a;
   const E = Math.max(extent(big), extent(small)) * 1.08;
+  const km = (E * 2) / (Math.min(size.w, size.h) || 320); // in a screen pixel
   // Before the morph, the small country is shown at the size it had in the side-by-side view.
   const start = (extent(big) / extent(small)) * 0.92;
   const toneOf = (c: Country) => (c === round.a ? "a" : "b");
   const shape = (c: Country) => (
-    <g key={c.name} className={s.morph} data-tone={toneOf(c)} style={{ transform: `scale(${c === small && !grown ? start : 1})` }}>
-      <path d={c.d} transform={`scale(${c.unit})`} vectorEffect="non-scaling-stroke" />
+    <g key={c.name} className={s.morph} style={{ transform: `scale(${c === small && !grown ? start : 1})` }}>
+      <g transform={`scale(${c.unit})`}>
+        <Slab d={c.d} u={km / c.unit} hue={HUE[toneOf(c)]} depth={c === small ? 9 : 11} />
+      </g>
     </g>
   );
   const picked = answer.pick === null ? null : answer.pick === 0 ? round.a : round.b;
 
   return (
-    <div className={s.reveal}>
-      <div className={s.stage}>
-        <svg viewBox={`${-E} ${-E} ${E * 2} ${E * 2}`} className={s.overlay} aria-hidden>
+    <div className={k.duo}>
+      <div className={`${k.stage} ${s.stage}`}>
+        <svg ref={ref} viewBox={`${-E} ${-E} ${E * 2} ${E * 2}`} className={s.overlay} aria-hidden>
           {/* draw the bigger one first so the smaller sits on top */}
           {shape(big)}
           {shape(small)}
         </svg>
-        {!answer.correct && (
-          <AnswerMap answer={big.name} others={picked ? [picked.name] : []} className={s.answerMap} testId="landmass-answer-map" />
-        )}
-        <div className={s.legend}>
-          {[round.a, round.b].map((c) => (
-            <span key={c.name} className={c === round.a ? s.toneA : s.toneB}>
-              {c.name} <span className="num">{formatArea(c.area)}</span>
-            </span>
-          ))}
-        </div>
+        {!answer.correct && <AnswerMap answer={big.name} others={picked ? [picked.name] : []} className={s.answerMap} testId="landmass-answer-map" />}
+        <span className={s.scale}>True size</span>
       </div>
 
-      <div className={s.result}>
-        <div className={s.banner} data-correct={answer.correct}>
-          <span className={s.bannerIcon} aria-hidden>
-            {answer.correct ? "✓" : "✕"}
-          </span>
-          <span>
-            <span className={s.bannerTitle}>{answer.correct ? "Correct" : picked ? "Wrong" : "Out of time"}</span>
-            <span className={s.bannerSub}>{picked ? `You picked ${picked.name}` : "No answer"}</span>
-          </span>
-        </div>
-        <div className={s.compare}>
-          <span className={s.compareHead}>
-            <strong className={toneOf(big) === "a" ? s.toneA : s.toneB}>{big.name}</strong> is {formatGap(round.ratio)}
-          </span>
-          {[big, small].map((c) => (
-            <div key={c.name} className={s.barRow}>
-              <span className={s.barName}>{c.name}</span>
-              <span className={s.barTrack}>
-                <span className={s.bar} data-tone={toneOf(c)} style={{ width: `${(c.area / big.area) * 100}%` }} />
-              </span>
-              <span className={`${s.barPct} num`}>{Math.round((c.area / big.area) * 100)}%</span>
+      <div>
+        <p className={s.head}>
+          <b data-tone={toneOf(big)}>{big.name}</b> is {formatGap(round.ratio)}
+        </p>
+        <div className={s.bars}>
+          {[big, small].map((c, n) => (
+            <div key={c.name} className={s.bar} data-tone={toneOf(c)} style={{ "--part": c.area / big.area, animationDelay: `${n * 90}ms` } as CSSProperties}>
+              <span>{c.name}</span>
+              <span>{formatArea(c.area)}</span>
             </div>
           ))}
         </div>
-        <PointsLine
-          points={answer.points}
-          parts={[`${answer.base}`, `${answer.bonus} speed`]}
-          multiplier={answer.multiplier}
-          missText={answer.pick === null ? "+0 · no answer" : "+0 · combo lost"}
-        />
-        <button type="button" className={s.next} onClick={onNext} ref={focusNoScroll}>
-          {isLast ? "See results" : "Next"} <span aria-hidden>→</span>
-        </button>
+        <p className={k.hint} style={{ textAlign: "center" }}>
+          {picked ? `You picked ${picked.name}` : "You picked nothing"}
+        </p>
+        <div className={m.foot}>
+          <button type="button" className={k.next} onClick={onNext} ref={focusNoScroll}>
+            {isLast ? "See results" : "Next"} <span aria-hidden>→</span>
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -1,19 +1,32 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { paint } from "@/components/play/palette";
 import { audioClock, bass, chime, drum, freqOf, pad, pluck, unlockAudio } from "@/games/kit/audio";
 import { GameHud } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { LAYER_HUE, LAYER_NAME, LayerIcon } from "@/games/kit/sound-icons";
+import { Glyph, sound, SoundStart } from "@/games/kit/sound-kit";
 import { bell, hz, keys } from "@/games/kit/sound-voices";
+import k from "@/games/kit/Stage.module.css";
+import { fx } from "@/platform/fx";
 import type { GameViewProps } from "@/platform/types";
-import { LAYER_COLOR, LAYER_NAME, LayerIcon } from "@/games/kit/sound-icons";
 import { type Answer, createRounds, type DropRound, DROP_BARS, FULL_BARS, type Layer, LIVES, listenMs, ROUNDS, scoreAnswer, STEPS, stepMs } from "./logic";
+import { Club } from "./Club";
 import s from "./Dropout.module.css";
 
 type Phase = "ready" | "full" | "drop" | "answer" | "result";
 const LEAD_MS = 350;
+/** Columns and rows of loudspeakers, by how many there are: on a tall board, a squarer one and a wide one. */
+const SHAPE: Record<number, [[number, number], [number, number], [number, number]]> = {
+  3: [[2, 2], [3, 1], [3, 1]],
+  4: [[2, 2], [2, 2], [4, 1]],
+  5: [[2, 3], [3, 2], [5, 1]],
+  6: [[2, 3], [3, 2], [6, 1]],
+  7: [[3, 3], [4, 2], [4, 2]],
+};
 
 /** Schedule one layer's hits for `bars` bars starting at performance time `zero`. */
 function playLayer(r: DropRound, l: Layer, zero: number, fromBar: number, bars: number, toAudio: (ms: number) => number) {
@@ -102,11 +115,11 @@ export function DropoutGame({ seed, difficulty = "normal", onFinish }: GameViewP
         }
         return;
       }
-      const k = Math.floor(t / st);
-      if (k !== last) {
-        last = k;
-        setStep(k);
-        const want: Phase = k < FULL_BARS * STEPS ? "full" : "drop";
+      const now = Math.floor(t / st);
+      if (now !== last) {
+        last = now;
+        setStep(now);
+        const want: Phase = now < FULL_BARS * STEPS ? "full" : "drop";
         if (phaseRef.current !== want && phaseRef.current !== "result") setPhase(want);
       }
       raf.current = requestAnimationFrame(frame);
@@ -124,14 +137,17 @@ export function DropoutGame({ seed, difficulty = "normal", onFinish }: GameViewP
     setPicked(l);
     setPhase("result");
     setStep(-1);
-    if (!right) chime(false);
+    if (!right) {
+      chime(false);
+      fx("bad");
+    }
     // Let the missing instrument play alone once, so you hear what vanished.
     void unlockAudio().then((c) => {
       const { toAudio } = audioClock(c);
       const zero = performance.now() + 450;
       playLayer(r, r.missing, zero, 0, 1, toAudio);
       const st = stepMs(r.bpm);
-      for (let k = 0; k < STEPS; k++) later(450 + k * st, () => setSolo(k));
+      for (let i = 0; i < STEPS; i++) later(450 + i * st, () => setSolo(i));
       later(450 + STEPS * st, () => setSolo(-1));
     });
     const out = resultsRef.current.filter((x) => !x.right).length >= LIVES || index + 1 >= ROUNDS;
@@ -177,92 +193,106 @@ export function DropoutGame({ seed, difficulty = "normal", onFinish }: GameViewP
     "Which one went quiet?"
   );
 
+  const shape = SHAPE[r.layers.length]!;
+
   return (
     <div className={s.game} data-nofx data-testid="dropout">
-      <GameHud round={index + 1} rounds={ROUNDS} label="Groove" prompt={prompt} score={sumPoints(results)} timer={null} />
-      <div className={s.bar}>
-        <span className={s.lives} role="img" aria-label={`${lives} lives`}>
-          {Array.from({ length: LIVES }, (_, i) => (
-            <span key={i} data-lost={i >= lives || undefined} />
-          ))}
-        </span>
-        <span className={s.level}>{r.layers.length} instruments</span>
-      </div>
+      <GameHud round={index + 1} rounds={ROUNDS} label="Groove" prompt={prompt} score={sumPoints(results)} lives={{ left: lives, total: LIVES }} />
 
-      <div className={s.stage} data-testid="dropout-stage" data-phase={phase} data-answer={r.missing} data-result={res ? (res.right ? "right" : "wrong") : undefined}>
+      <div
+        className={`${k.stage} ${sound.frame} ${s.board}`}
+        data-tone={res ? (res.right ? "good" : "bad") : undefined}
+        data-testid="dropout-stage"
+        data-phase={phase}
+        data-answer={r.missing}
+        data-result={res ? (res.right ? "right" : "wrong") : undefined}
+      >
+        <Club />
         <div className={s.timeline} aria-hidden>
           {Array.from({ length: FULL_BARS + DROP_BARS }, (_, b) => {
             const drop = b >= FULL_BARS;
             const fill = step < 0 ? (heard ? 1 : 0) : bar > b ? 1 : bar === b ? (inStep + 1) / STEPS : 0;
             return (
-              <span key={b} className={s.seg} data-drop={drop || undefined} data-now={bar === b || undefined}>
-                <span className={s.segFill} style={{ transform: `scaleX(${fill})` }} />
-                <span className={s.segLbl}>{drop ? "one gone" : "all in"}</span>
+              <span key={b} className={s.bar} data-drop={drop || undefined} data-now={bar === b || undefined}>
+                <i style={{ transform: `scaleX(${fill})` }} />
+                <b>{drop ? "One gone" : "All in"}</b>
               </span>
             );
           })}
         </div>
 
-        <div className={s.grid} data-n={r.layers.length}>
-          {r.layers.map((l, i) => {
-            const color = LAYER_COLOR[l];
-            // While the full groove plays, every card shows and lights its own hits. During the drop they all go dark.
-            const showPattern = phase === "full" || (res && l === r.missing);
-            const at = phase === "full" ? inStep : res && l === r.missing ? solo : -1;
-            const hitNow = at >= 0 && r.hits[l].some((h) => at >= h.step && at < h.step + Math.max(1, Math.min(h.len, 2)));
-            const state = res ? (l === r.missing ? "answer" : l === picked ? "picked" : "dim") : undefined;
-            return (
-              <button
-                key={l}
-                type="button"
-                className={s.card}
-                style={{ ["--c" as string]: color }}
-                data-testid={`dropout-layer-${l}`}
-                data-state={state}
-                data-hit={hitNow || undefined}
-                data-dark={phase === "drop" || undefined}
-                disabled={!canAnswer}
-                onClick={() => answer(l)}
-              >
-                {state === "answer" && res?.right && <Spark tone="good" sparks={12} spread={70} />}
-                <span className={s.icon}>
-                  <LayerIcon layer={l} color={color} />
-                </span>
-                <span className={s.name}>
-                  {LAYER_NAME[l]}
-                  <span className={s.keycap} aria-hidden>
-                    {i + 1}
+        <div className={`${s.wall} ${sound.wake}`} data-asleep={phase === "ready" || undefined}>
+          <div className={s.stack} style={{ "--tc": shape[0][0], "--tr": shape[0][1], "--sc": shape[1][0], "--sr": shape[1][1], "--wc": shape[2][0], "--wr": shape[2][1] } as CSSProperties}>
+            {r.layers.map((l, i) => {
+              // While the full groove plays, every speaker shows and lights its own hits. During the drop they all look the same.
+              const solos = !!res && l === r.missing;
+              const showPattern = phase === "full" || solos;
+              const at = phase === "full" ? inStep : solos ? solo : -1;
+              const hit = at < 0 ? undefined : r.hits[l].findLast((h) => at >= h.step && at < h.step + Math.max(1, Math.min(h.len, 2)));
+              const state = res ? (l === r.missing ? "answer" : l === picked ? "picked" : "dim") : undefined;
+              return (
+                <button
+                  key={l}
+                  type="button"
+                  className={s.speaker}
+                  style={paint(state === "picked" ? "ruby" : state === "dim" ? "orchid" : LAYER_HUE[l])}
+                  data-testid={`dropout-layer-${l}`}
+                  data-state={state}
+                  data-ask={canAnswer || undefined}
+                  disabled={!canAnswer}
+                  onClick={() => answer(l)}
+                >
+                  <Cone on={showPattern ? r.hits[l].map((h) => h.step) : []} now={at} beat={hit ? `${bar}-${hit.step}` : null} />
+                  <span className={s.icon}>
+                    <LayerIcon layer={l} size="100%" />
                   </span>
-                </span>
-                <span className={s.dots} aria-hidden>
-                  {Array.from({ length: STEPS }, (_, k) => {
-                    const on = r.hits[l].some((h) => h.step === k);
-                    return <span key={k} data-on={(showPattern && on) || undefined} data-now={(showPattern && on && k === at) || undefined} />;
-                  })}
-                </span>
-                {state === "answer" && <span className={s.tag}>{res?.right ? "Gone" : "This one"}</span>}
-              </button>
-            );
-          })}
+                  <span className={s.name}>
+                    {LAYER_NAME[l]}
+                    <span className={k.keycap} style={{ background: "var(--c-b)" }} aria-hidden>
+                      {i + 1}
+                    </span>
+                  </span>
+                  {state === "answer" && res?.right && <Spark tone="great" sparks={16} spread={120} />}
+                  {state === "answer" && <span className={`${k.chip} ${s.tag}`}>{res?.right ? "Gone" : "This one"}</span>}
+                </button>
+              );
+            })}
+          </div>
         </div>
-
-        {phase === "ready" && (
-          <button type="button" className={s.start} onClick={() => void listen(r)}>
-            <span className={s.speaker} aria-hidden>
-              ♪
-            </span>
-            Tap to start the groove
-            <small>Two bars with everything, then two with one instrument gone</small>
-          </button>
-        )}
+        {phase === "ready" && <SoundStart title="Tap to start the groove" note="Two bars with everything, then two with one instrument gone" onClick={() => void listen(r)} />}
       </div>
 
-      <div className={s.foot}>
-        <button type="button" className={s.replay} onClick={() => void listen(r)} disabled={phase !== "answer"} data-testid="dropout-replay">
-          ↺ Hear it again
+      <div className={sound.row}>
+        <button type="button" className={k.quiet} onClick={() => void listen(r)} disabled={phase !== "answer"} data-testid="dropout-replay">
+          <Glyph name="again" size={20} /> Hear it again
         </button>
-        <span className={s.hint}>{phase === "drop" ? "Which part can't you hear any more?" : heard ? "Tap the instrument that went quiet" : "Watch each card light up as it plays"}</span>
+        <span className={k.chip}>{r.layers.length} instruments</span>
+        <p className={`${k.hint} ${s.hint}`}>{phase === "drop" ? "Which part can't you hear any more?" : heard ? "Tap the instrument that went quiet" : "Watch each speaker light up as it plays"}</p>
       </div>
     </div>
+  );
+}
+
+/** A loudspeaker. The lamps round its rim are the steps of the bar: `on` are the ones this instrument plays, and `beat` changes for every hit. */
+function Cone({ on, now, beat }: { on: number[]; now: number; beat: string | null }) {
+  return (
+    <svg viewBox="-60 -60 120 120" className={s.cone} aria-hidden>
+      <circle cy={4} r={57} fill="var(--c-lo)" />
+      <circle r={57} fill="var(--c-b)" stroke="rgb(var(--c-t))" strokeWidth={2} />
+      <circle r={47} fill="var(--c-lo)" />
+      {Array.from({ length: STEPS }, (_, i) => {
+        const a = (i / STEPS) * Math.PI * 2 - Math.PI / 2;
+        const lit = on.includes(i);
+        return <circle key={i} cx={(Math.cos(a) * 52).toFixed(2)} cy={(Math.sin(a) * 52).toFixed(2)} r={lit ? (now === i ? 4.6 : 3.1) : 1.5} fill={lit ? "#fff" : "var(--c-lo)"} />;
+      })}
+      {beat && <circle key={`r${beat}`} r={47} className={s.ring} />}
+      <g key={beat ?? "rest"} className={s.skin} data-hit={beat ? true : undefined}>
+        <circle r={43} fill="var(--c-b)" />
+        <circle r={43} className={s.glow} />
+        <circle r={33} fill="none" stroke="var(--c-lo)" strokeOpacity={0.35} strokeWidth={2.5} />
+        <circle r={25} fill="var(--c-a)" stroke="rgb(var(--c-t))" strokeWidth={1.5} />
+        <path d="M-34 -17a38 38 0 0 1 24 -20" fill="none" stroke="#fff" strokeWidth={3.4} strokeLinecap="round" opacity={0.85} />
+      </g>
+    </svg>
   );
 }

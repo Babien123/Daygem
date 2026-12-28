@@ -7,7 +7,7 @@ export const lookoutMeta: GameMeta = {
   category: "observation",
   durationSec: 45,
   howToPlay: [
-    "The card at the top shows a shape, a colour and a marking. Exactly one icon in the crowd matches all three. Tap it.",
+    "The magnifying glass shows a shape, a colour and a marking. Exactly one icon in the crowd matches all three. Tap it.",
     "Each find is worth 100 plus a speed bonus, and finds in a row build a combo up to × 1.5.",
     "The crowd grows with every find, and more icons differ from the card by just one thing. Later they tilt, but tilt never matters.",
     "45 seconds on the clock. A wrong tap costs 2 seconds and your combo.",

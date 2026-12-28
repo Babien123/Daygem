@@ -12,7 +12,7 @@ export function Badge({
   dot?: boolean;
 }) {
   return (
-    <span className={`${s.badge} ${s[tone]}`}>
+    <span className={`${s.badge} ${s[tone]}`} data-tone={tone}>
       {dot && <span className={s.dot} aria-hidden />}
       {children}
     </span>

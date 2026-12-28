@@ -1,11 +1,17 @@
-import type { ReactNode } from "react";
-import { faceMatrix } from "@/games/kit/spatial-iso";
-import { type Net, oriented, type Shown, COLOURS } from "./logic";
+import type { CSSProperties } from "react";
+import { HUES, type HueId } from "@/components/play/palette";
+import { apply, type Vec, vkey } from "@/games/kit/spatial-cube";
+import { COLOURS, foldFaces, type Net, oriented, pose, type Shown, type Square } from "./logic";
+import s from "./Net.module.css";
 
-/** Colour faces: fill and a mark that looks the same any way round (so only colour and position matter). */
-export const FILLS = ["#6cc2c9", "#f0c866", "#e5675f", "#a597ff", "#6fcf97", "#ec6fd6"];
-const PAPER = "#efece5";
-const INK = "#16161b";
+/** Colour faces: six toy colours, each with a mark that looks the same any way round (so only colour and position matter). */
+const FACES: { a: string; b: string; ink: string }[] = [
+  ...(["ice", "gold"] as HueId[]).map((h) => ({ a: HUES[h].a, b: HUES[h].b, ink: HUES[h].lo })),
+  { a: "#fff6ea", b: "#ffd9c4", ink: "#c0573a" },
+  ...(["violet", "green", "pink"] as HueId[]).map((h) => ({ a: HUES[h].a, b: HUES[h].b, ink: HUES[h].lo })),
+];
+/** Letter faces are cream paper with ruby print, as on the cover. */
+const PAPER = { a: "#fff6ea", b: "#ffdccb", ink: "#c3154a" };
 
 /** Letters drawn as strokes in a 10 x 10 box, so they sit on a face like print. */
 const LETTER_PATHS = [
@@ -17,79 +23,118 @@ const LETTER_PATHS = [
   "M3.2 8.2 V1.8 H5.6 Q7.4 1.8 7.4 3.7 Q7.4 5.6 5.6 5.6 H3.2", // P
 ];
 
-function hex(c: string, k: number) {
-  const n = Number.parseInt(c.slice(1), 16);
-  const ch = (sh: number) => Math.max(0, Math.min(255, Math.round(((n >> sh) & 255) * k)));
-  return `#${[16, 8, 0].map((sh) => ch(sh).toString(16).padStart(2, "0")).join("")}`;
-}
-
 /** A symbol's mark, in a unit square centred on the origin. */
-export function Mark({ sym }: { sym: number }) {
-  if (oriented(sym)) {
-    return <path d={LETTER_PATHS[sym - COLOURS]} transform="scale(0.1) translate(-5 -5)" fill="none" stroke={INK} strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" />;
-  }
-  const c = "rgba(10, 10, 14, 0.55)";
+function Mark({ sym, ink }: { sym: number; ink: string }) {
+  if (oriented(sym)) return <path d={LETTER_PATHS[sym - COLOURS]} transform="scale(0.1) translate(-5 -5)" fill="none" stroke={ink} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />;
+  const line = { fill: "none", stroke: ink, strokeWidth: 0.1, strokeLinecap: "round", strokeLinejoin: "round" } as const;
   switch (sym) {
     case 0:
-      return <circle r="0.14" fill={c} />;
+      return <circle r="0.19" fill={ink} />;
     case 1:
-      return <circle r="0.18" fill="none" stroke={c} strokeWidth="0.07" />;
+      return <circle r="0.21" {...line} />;
     case 2:
-      return <path d="M-0.2 0 H0.2 M0 -0.2 V0.2" stroke={c} strokeWidth="0.08" strokeLinecap="round" />;
+      return <path d="M-0.22 0H0.22M0 -0.22V0.22" {...line} strokeWidth={0.12} />;
     case 3:
-      return <rect x="-0.14" y="-0.14" width="0.28" height="0.28" rx="0.03" fill={c} />;
+      return <rect x="-0.17" y="-0.17" width="0.34" height="0.34" rx="0.05" fill={ink} />;
     case 4:
-      return <path d="M-0.15 -0.15 L0.15 0.15 M0.15 -0.15 L-0.15 0.15" stroke={c} strokeWidth="0.08" strokeLinecap="round" />;
+      return <path d="M-0.18 -0.18L0.18 0.18M0.18 -0.18L-0.18 0.18" {...line} strokeWidth={0.12} />;
     default:
-      return <path d="M0 -0.19 L0.19 0 L0 0.19 L-0.19 0 Z" fill={c} />;
+      return <path d="M0 -0.24L0.24 0L0 0.24L-0.24 0Z" fill={ink} />;
   }
 }
 
-const fillOf = (sym: number) => (oriented(sym) ? PAPER : FILLS[sym]!);
+/** One printed square, in a unit square centred on the origin. `ring` marks a face you could see on the cube. */
+function Face({ q, ring }: { q: Pick<Square, "sym" | "turn">; ring?: boolean }) {
+  const c = oriented(q.sym) ? PAPER : FACES[q.sym]!;
+  return (
+    <>
+      <rect x="-0.48" y="-0.48" width="0.96" height="0.96" rx="0.13" fill={c.b} />
+      <rect x="-0.48" y="-0.48" width="0.96" height="0.9" rx="0.13" fill={c.a} />
+      <path d="M-0.3 -0.4H0.3" stroke="#fff" strokeOpacity="0.8" strokeWidth="0.05" strokeLinecap="round" />
+      <g transform={`rotate(${q.turn * 90})`}>
+        <Mark sym={q.sym} ink={c.ink} />
+      </g>
+      {ring && <rect x="-0.45" y="-0.45" width="0.9" height="0.9" rx="0.12" className={s.ring} />}
+    </>
+  );
+}
 
 /** A flat net. `lit` squares get a ring (the three faces you see, after answering). */
 export function NetSvg({ net, lit = [], className }: { net: Net; lit?: number[]; className?: string }) {
   const w = Math.max(...net.map((q) => q.x)) + 1;
   const h = Math.max(...net.map((q) => q.y)) + 1;
-  const S = Math.max(w, h, 4);
   return (
-    <svg viewBox={`${(w - S) / 2 - 0.15} ${(h - S) / 2 - 0.15} ${S + 0.3} ${S + 0.3}`} className={className} aria-hidden>
+    <svg viewBox={`-0.05 -0.05 ${w + 0.1} ${h + 0.2}`} className={className} aria-hidden>
+      {net.map((q, i) => (
+        <rect key={`u${i}`} x={q.x + 0.02} y={q.y + 0.12} width="0.96" height="0.96" rx="0.13" className={s.under} />
+      ))}
       {net.map((q, i) => (
         <g key={i} transform={`translate(${q.x + 0.5} ${q.y + 0.5})`}>
-          <rect x="-0.47" y="-0.47" width="0.94" height="0.94" rx="0.07" fill={fillOf(q.sym)} />
-          <g transform={`rotate(${q.turn * 90})`}>
-            <Mark sym={q.sym} />
-          </g>
-          {lit.includes(i) && <rect x="-0.47" y="-0.47" width="0.94" height="0.94" rx="0.07" fill="none" stroke="#fff" strokeWidth="0.09" className="lit" />}
+          <Face q={q} ring={lit.includes(i)} />
         </g>
       ))}
     </svg>
   );
 }
 
-const SHADE: Record<string, number> = { "0,0,1": 1, "0,1,0": 0.8, "1,0,0": 0.62 };
+/** Which side of its neighbour a square hangs on: where it lies, the edge it folds along, and how it goes when folded. */
+const HINGE: Record<string, CSSProperties & { "--fold": string }> = {
+  "1,0": { left: "100%", transformOrigin: "0 50%", "--fold": "rotateY(90deg)" },
+  "-1,0": { left: "-100%", transformOrigin: "100% 50%", "--fold": "rotateY(-90deg)" },
+  "0,1": { top: "100%", transformOrigin: "50% 0", "--fold": "rotateX(-90deg)" },
+  "0,-1": { top: "-100%", transformOrigin: "50% 100%", "--fold": "rotateX(90deg)" },
+};
 
-/** The cube in isometric view, with its three visible faces printed. */
-export function CubeSvg({ shown, className, children }: { shown: Shown[]; className?: string; children?: ReactNode }) {
-  const A = 50;
+/**
+ * The cube, really folded from its net: six squares hinged on each other. `open` lays it flat again, so the
+ * answer explains itself. Shut, it stands the way the round shows it.
+ */
+export function FoldedNet({ net, shown, lit, open, scale }: { net: Net; shown: Shown[]; lit: number[]; open: boolean; scale: number }) {
+  const d = pose(net, shown);
+  const normals = foldFaces(net.map((q) => [q.x, q.y] as const)).map((n) => vkey(apply(d, n.split(",").map(Number) as unknown as Vec)));
+  const root = net[0]!;
+  const xs = net.map((q) => q.x);
+  const ys = net.map((q) => q.y);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2 - root.x;
+  const cy = (Math.min(...ys) + Math.max(...ys)) / 2 - root.y;
+  // Every square hangs on the one nearest the first square.
+  const kids = new Map<number, number[]>();
+  const seen = new Set([0]);
+  const queue = [0];
+  for (const i of queue)
+    net.forEach((q, j) => {
+      if (seen.has(j) || Math.abs(q.x - net[i]!.x) + Math.abs(q.y - net[i]!.y) !== 1) return;
+      seen.add(j);
+      queue.push(j);
+      kids.set(i, [...(kids.get(i) ?? []), j]);
+    });
+  const square = (i: number, from: number | null, depth: number) => {
+    const q = net[i]!;
+    const hinge = from === null ? undefined : HINGE[`${q.x - net[from]!.x},${q.y - net[from]!.y}`];
+    return (
+      <div key={i} className={s.square} data-hinged={hinge ? true : undefined} style={{ ...hinge, "--depth": depth } as CSSProperties}>
+        <svg viewBox="-0.5 -0.5 1 1" className={s.print}>
+          <Face q={q} ring={open && lit.includes(i)} />
+          <rect x="-0.5" y="-0.5" width="1" height="1" rx="0.13" className={s.shade} data-side={normals[i]} />
+        </svg>
+        <span className={s.inside} />
+        {(kids.get(i) ?? []).map((j) => square(j, i, depth + 1))}
+      </div>
+    );
+  };
   return (
-    <svg viewBox="-58 -56 116 118" className={className} role="img" aria-label="A cube with three faces showing">
-      <ellipse cx="0" cy="52" rx="46" ry="8" fill="rgba(0,0,0,0.45)" />
-      <g>
-        {shown.map((f) => {
-          const c: [number, number, number] = [0.5 * f.n[0], 0.5 * f.n[1], 0.5 * f.n[2]];
-          const k = SHADE[f.n.join(",")] ?? 1;
-          return (
-            <g key={f.n.join(",")} transform={faceMatrix(c, f.u, f.v, A)}>
-              <rect x="-0.5" y="-0.5" width="1" height="1" fill={hex(fillOf(f.sym), k)} stroke="#0b0b0e" strokeWidth="1.4" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-              <g opacity={k < 1 ? 0.92 : 1}>
-                <Mark sym={f.sym} />
-              </g>
-            </g>
-          );
-        })}
-      </g>
-      {children}
-    </svg>
+    <div className={s.cube} data-open={open || undefined} role="img" aria-label="A cube with three faces showing">
+      <span className={s.shadow} />
+      <div
+        className={s.camera}
+        style={{
+          transform: open
+            ? `scale(${scale.toFixed(3)}) translate(calc(var(--s) * ${-cx}), calc(var(--s) * ${-cy}))`
+            : `rotateX(60deg) rotateZ(45deg) matrix3d(${d.map((v) => `${v.join(",")},0`).join(",")},0,0,0,1) translateZ(calc(var(--s) / 2))`,
+        }}
+      >
+        {square(0, null, 0)}
+      </div>
+    </div>
   );
 }

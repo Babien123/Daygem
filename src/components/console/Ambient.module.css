@@ -28,8 +28,6 @@
 }
 .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 7, 11, 0.08) 0%, rgba(6, 7, 11, 0.2) 45%, rgba(6, 7, 11, 0.66) 100%); }
 @media (prefers-reduced-motion: reduce) { .layer, .you { transition: none; } }
-/* While a game is being played the poster light rests, so the game gets every frame (GameRunner sets data-playing). */
-:global(html[data-playing]) .layer { display: none; }
 /* The light is never still: it drifts slowly, like something lit from behind. */
 @media (prefers-reduced-motion: no-preference) {
   .layer img, .light { animation: wander 28s ease-in-out infinite alternate; will-change: transform; }
@@ -57,7 +55,8 @@
 
 /* A category's page and a game's start screen: the cover's colours reach all the way down. (Home keeps its own shade.) */
 .shade[data-lit="bright"] { background: linear-gradient(180deg, rgba(6, 7, 11, 0.06), rgba(6, 7, 11, 0.3)); }
-/* While you play, the room is dim: games are drawn for a dark ground. */
-:global(html[data-playing]) .base { background: radial-gradient(80% 60% at 16% 0%, rgba(124, 84, 255, 0.72), transparent 72%), radial-gradient(70% 55% at 100% 18%, rgba(28, 150, 190, 0.5), transparent 72%), radial-gradient(90% 60% at 50% 105%, rgba(214, 64, 150, 0.36), transparent 72%), linear-gradient(180deg, #1b1440, #120f2a 60%, #0c0b1a); }
+/* While a game is being played its own room covers this one (components/play/Fog.tsx). Once that has faded in, this one
+   is taken out of the picture altogether: layers nobody sees still cost a slow computer as much as the ones they do. */
+:global(html[data-playing]) .ambient { visibility: hidden; transition: visibility 0s 600ms; }
 /* "Moving covers" is off in Settings: the light still changes with the game, it just doesn't drift. */
 :global(html[data-still]) .layer img, :global(html[data-still]) .light, :global(html[data-still]) .you[data-on] { animation: none; }

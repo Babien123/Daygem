@@ -1,35 +1,27 @@
 "use client";
 
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Beside } from "@/games/headcount/beside";
+import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
-
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
+import { Toy, type ToyColour } from "@/games/pairs/toys";
 import type { GameViewProps } from "@/platform/types";
-import { type Answer, COLORS, COLS, createScenes, type Item, ROUNDS, ROWS, scoreAnswer, type Shape } from "./logic";
+import { type Answer, COLS, createScenes, type Item, ROUNDS, scoreAnswer } from "./logic";
 import s from "./Shift.module.css";
 
 type Phase = "ready" | "study" | "blink" | "find" | "result";
 const FIND_MS = 9000;
 const CHANGE_TEXT = { colour: "changed colour", shape: "changed shape", move: "moved", new: "was new" };
 
-function ShapeSvg({ shape, color }: { shape: Shape; color: string }) {
-  switch (shape) {
-    case "circle":
-      return <circle cx="12" cy="12" r="8.5" fill={color} />;
-    case "square":
-      return <rect x="4" y="4" width="16" height="16" rx="2.5" fill={color} />;
-    case "triangle":
-      return <path d="M12 3.5L21 19.5H3z" fill={color} />;
-    case "diamond":
-      return <path d="M12 2.5L21.5 12 12 21.5 2.5 12z" fill={color} />;
-    case "ring":
-      return <circle cx="12" cy="12" r="7" fill="none" stroke={color} strokeWidth="3.4" />;
-    case "cross":
-      return <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill={color} />;
-  }
-}
+/** The colours of logic.ts, as toys. */
+const TOYS: ToyColour[] = ["red", "yellow", "green", "blue", "purple", "pink"];
+const Piece = ({ item, className }: { item: Item; className?: string }) => <Toy shape={item.shape === "cross" ? "plus" : item.shape} colour={TOYS[item.color]!} outline className={className} />;
+
+/** Where an item lies, for a board that lies down on a computer and stands up on a phone. */
+const slotStyle = (slot: number) => ({ "--at-col": (slot % COLS) + 1, "--at-row": Math.floor(slot / COLS) + 1 }) as CSSProperties;
 
 export function ShiftGame({ seed, onFinish }: GameViewProps) {
   const scenes = useMemo(() => createScenes(seed), [seed]);
@@ -91,8 +83,10 @@ export function ShiftGame({ seed, onFinish }: GameViewProps) {
     return () => window.clearTimeout(id);
   }, [phase, next, picked, sc.target]);
 
-  const items: Item[] = phase === "study" || phase === "ready" ? sc.before : phase === "blink" ? [] : sc.after;
-  const ghost = phase === "result" && sc.change === "move" ? sc.before.find((x) => x.id === sc.target) : undefined;
+  // The old scene stays until the doors have shut over it, the new one is there when they open.
+  const old = phase === "ready" || phase === "study" || phase === "blink";
+  const items = old ? sc.before : sc.after;
+  const was = phase === "result" ? sc.before.find((x) => x.id === sc.target) : undefined;
   const res = phase === "result" ? results[index] : undefined;
 
   return (
@@ -101,45 +95,57 @@ export function ShiftGame({ seed, onFinish }: GameViewProps) {
         round={index + 1}
         rounds={ROUNDS}
         label="Scene"
-        prompt={res ? <PointsLine points={res.points} parts={["150 spotted", `${res.speed} speed`, ...(sc.before.length > 5 ? [`${(sc.before.length - 5) * 10} busy`] : [])]} multiplier={1} missText={`The highlighted one ${CHANGE_TEXT[sc.change]}`} /> : phase === "study" ? "Remember the scene" : phase === "find" ? "What changed? Tap it" : phase === "ready" ? "Study, blink, spot" : ""}
+        prompt={res ? (res.right ? "Spotted!" : picked === null ? "Out of time" : "Not that one") : phase === "study" ? "Remember the scene" : phase === "find" ? "What changed? Tap it" : phase === "ready" ? "Study, blink, spot" : "Blink"}
         score={sumPoints(results)}
         timer={phase === "study" ? { key: `s${index}`, ms: sc.studyMs, tone: "accent" } : phase === "find" ? { key: `f${index}`, ms: FIND_MS } : null}
       />
-      <div className={s.board} data-phase={phase} data-testid="shift-board" data-target={sc.target}>
-        <div className={s.grid} style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${ROWS}, minmax(0, 1fr))` }}>
-          {ghost && (
-            <span className={s.ghost} style={{ gridColumn: (ghost.slot % COLS) + 1, gridRow: Math.floor(ghost.slot / COLS) + 1 }}>
-              <svg viewBox="0 0 24 24">
-                <ShapeSvg shape={ghost.shape} color="rgba(255,255,255,0.25)" />
-              </svg>
-            </span>
-          )}
-          {items.map((it) => (
-            <button
-              key={`${phase === "study" ? "b" : "a"}${it.id}`}
-              type="button"
-              className={s.item}
-              data-id={it.id}
-              data-state={phase === "result" ? (it.id === sc.target ? "target" : it.id === picked ? "wrong" : undefined) : undefined}
-              style={{ gridColumn: (it.slot % COLS) + 1, gridRow: Math.floor(it.slot / COLS) + 1 }}
-              disabled={phase !== "find"}
-              onClick={() => answer(it.id)}
-              aria-label={`${it.shape}`}
-            >
-            {phase === "result" && it.id === sc.target && res?.right && <Spark tone="good" sparks={10} spread={50} />}
-              <svg viewBox="0 0 24 24">
-                <ShapeSvg shape={it.shape} color={COLORS[it.color]!} />
-              </svg>
-            </button>
-          ))}
+      <div className={k.duo}>
+        <div className={s.fit}>
+          <div className={`${k.stage} ${s.board}`} data-phase={phase} data-testid="shift-board" data-target={sc.target}>
+            <div className={s.grid}>
+              {was && sc.change === "move" && (
+                <span className={s.ghost} style={slotStyle(was.slot)}>
+                  <Piece item={was} />
+                </span>
+              )}
+              {items.map((it) => {
+                const target = phase === "result" && it.id === sc.target;
+                return (
+                  <button
+                    key={`${old ? "b" : "a"}${index}-${it.id}`}
+                    type="button"
+                    className={s.item}
+                    data-id={it.id}
+                    data-state={target ? "target" : phase === "result" && it.id === picked ? "wrong" : undefined}
+                    style={slotStyle(it.slot)}
+                    disabled={phase !== "find"}
+                    onClick={() => answer(it.id)}
+                    aria-label={`${it.shape}`}
+                  >
+                    <Piece item={it} />
+                    {/* Missed it: the old look comes back a few times, so you see what changed. */}
+                    {target && was && !res?.right && sc.change !== "move" && <Piece item={was} className={s.was} />}
+                    {target && res?.right && <Spark tone="great" sparks={14} spread={76} />}
+                  </button>
+                );
+              })}
+            </div>
+            <span className={s.door} data-side="left" />
+            <span className={s.door} data-side="right" />
+            <span className={s.seam} />
+            {phase === "ready" && (
+              <button type="button" className={`${k.next} ${s.start}`} onClick={() => setPhase("study")} ref={focusNoScroll}>
+                Show the first scene
+              </button>
+            )}
+          </div>
         </div>
-        {phase === "ready" && (
-          <button type="button" className={s.start} onClick={() => setPhase("study")} autoFocus>
-            Show the first scene
-          </button>
-        )}
+        <Beside
+          alone
+          hint="One thing changes: a colour, a shape, a position, or something new appears."
+          result={res && <PointsLine points={res.points} parts={["150 spotted", `${res.speed} speed`, ...(sc.before.length > 5 ? [`${(sc.before.length - 5) * 10} busy`] : [])]} multiplier={1} missText={`The one in gold ${CHANGE_TEXT[sc.change]}`} />}
+        />
       </div>
-      <p className={s.hint}>One thing changes: a colour, a shape, a position, or something new appears.</p>
     </div>
   );
 }

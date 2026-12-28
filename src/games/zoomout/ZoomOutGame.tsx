@@ -4,13 +4,15 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fitBox, kmBetween, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { CoastLines, Lifted, mapPaint } from "@/games/kit/MapBoard";
+import m from "@/games/kit/MapBoard.module.css";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
-import wm from "@/games/kit/WorldMap.module.css";
+import { useSize } from "@/games/kit/useSize";
 import { mapProjection } from "@/games/pinpoint/logic";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { type Answer, type Camera, cameraAt, createRounds, labelOf, niceKm, patchOpacity, ROUND_MS, ROUNDS, type Round, scoreAnswer, ZOOM_MS } from "./logic";
+import { type Answer, BASE, type Camera, cameraAt, createRounds, labelOf, niceKm, patchOpacity, ROUND_MS, ROUNDS, type Round, scoreAnswer, ZOOM_MS } from "./logic";
 import s from "./ZoomOut.module.css";
 
 type Phase = "zoom" | "reveal";
@@ -27,29 +29,53 @@ function kmPerUnit(c: Camera): number {
 
 const viewBoxOf = (c: Camera) => `${(c.cx - c.w / 2).toFixed(3)} ${(c.cy - c.w / 2).toFixed(3)} ${c.w.toFixed(3)} ${c.w.toFixed(3)}`;
 
-const Land = memo(function Land({ hit }: { hit: string }) {
-  return (
-    <g className={wm.land}>
-      {WORLD.countries.map((c) => (
-        <path key={c.name} d={c.d} data-hit={c.name === hit || undefined} />
-      ))}
-    </g>
-  );
-});
+/** The thick edge under the land keeps its height on screen, so the camera moves it (see draw). */
+const EDGE_PX = 4;
+const PAINT = mapPaint("ice", "green");
+const SHAPES = new Map(WORLD.countries.map((c) => [c.name, c.d]));
 
-const Patch = memo(function Patch({ r }: { r: Round }) {
-  const { x, y, side } = r.spot;
+const Land = memo(function Land({ hit, edge }: { hit: string; edge: React.Ref<SVGGElement> }) {
   return (
     <>
-      <rect x={x - side / 2} y={y - side / 2} width={side} height={side} className={s.sea} />
-      <g className={wm.land} transform="scale(0.01)">
-        {r.spot.land.map((p) => (
-          <path key={p.n} d={p.d} data-hit={p.n === r.country.name || undefined} />
-        ))}
+      <g ref={edge}>
+        <CoastLines look="edge" />
+      </g>
+      <CoastLines look="coast" />
+      <g className={m.land}>
+        {WORLD.countries.map((c) => c.name !== hit && <path key={c.name} d={c.d} />)}
+        <path d={SHAPES.get(hit)} className={s.hit} />
       </g>
     </>
   );
 });
+
+/** The same land in finer detail round the spot the camera starts at. */
+const Patch = memo(function Patch({ r, edge }: { r: Round; edge: React.Ref<SVGGElement> }) {
+  const { x, y, side, land } = r.spot;
+  const shapes = land.map((p) => <path key={p.n} d={p.d} />);
+  return (
+    <>
+      <rect x={x - side / 2} y={y - side / 2} width={side} height={side} className={s.sea} />
+      <g transform="scale(0.01)">
+        <g className={m.shallow}>{shapes}</g>
+        <g ref={edge} className={`${m.edge} ${s.patchEdge}`}>{shapes}</g>
+        <g className={m.coast}>{shapes}</g>
+        <g className={m.land}>
+          {land.map((p) => (
+            <path key={p.n} d={p.d} className={p.n === r.country.name ? s.hit : undefined} />
+          ))}
+        </g>
+      </g>
+    </>
+  );
+});
+
+/** The whole country, for the reveal. */
+function framing(r: Round): Camera {
+  const [x0, y0, x1, y1] = r.country.box;
+  const [x, y, w, h] = fitBox([[x0, y0], [x1, y1]], 1, 0.5, 30);
+  return { cx: x + w / 2, cy: y + h / 2, w: Math.max(w, h) * 1.15 };
+}
 
 export function ZoomOutGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
@@ -64,8 +90,12 @@ export function ZoomOutGame({ seed, onFinish }: GameViewProps) {
   const finished = useRef(false);
   const svgRef = useRef<SVGSVGElement>(null);
   const patchRef = useRef<SVGGElement>(null);
+  const edgeRef = useRef<SVGGElement>(null);
+  const patchEdgeRef = useRef<SVGGElement>(null);
   const kmRef = useRef<HTMLSpanElement>(null);
   const rulerRef = useRef<HTMLSpanElement>(null);
+  const worthRef = useRef<HTMLElement>(null);
+  const [stageRef, size] = useSize();
   const [bursts, burst] = useBursts();
   const r = rounds[index]!;
 
@@ -101,6 +131,8 @@ export function ZoomOutGame({ seed, onFinish }: GameViewProps) {
     const el = svgRef.current;
     if (el && kmRef.current && rulerRef.current) {
       const pxPerUnit = Math.max(el.clientWidth, el.clientHeight) / c.w;
+      edgeRef.current?.setAttribute("transform", `translate(0 ${(EDGE_PX / pxPerUnit).toFixed(3)})`);
+      patchEdgeRef.current?.setAttribute("transform", `translate(0 ${((EDGE_PX / pxPerUnit) * 100).toFixed(1)})`);
       const kpu = kmPerUnit(c);
       const km = niceKm((70 / pxPerUnit) * kpu);
       rulerRef.current.style.width = `${((km / kpu) * pxPerUnit).toFixed(1)}px`;
@@ -119,6 +151,7 @@ export function ZoomOutGame({ seed, onFinish }: GameViewProps) {
       const ms = Math.max(0, now - t0);
       const c = cameraAt(r, ms);
       draw(c, patchOpacity(r, c.w));
+      if (worthRef.current) worthRef.current.textContent = String(BASE + scoreAnswer(r, r.country.name, ms, 0).early);
       if (ms >= ROUND_MS) {
         pickRef.current(null);
         return;
@@ -134,9 +167,7 @@ export function ZoomOutGame({ seed, onFinish }: GameViewProps) {
   useEffect(() => {
     if (phase !== "reveal") return;
     const from = cam.current ?? cameraAt(r, ZOOM_MS);
-    const [x0, y0, x1, y1] = r.country.box;
-    const fb = fitBox([[x0, y0], [x1, y1]], 1, 0.5, 30);
-    const to: Camera = { cx: fb[0] + fb[2] / 2, cy: fb[1] + fb[3] / 2, w: Math.max(fb[2], fb[3]) * 1.15 };
+    const to = framing(r);
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const t0 = performance.now();
     const ms = reduce ? 1 : 900;
@@ -180,80 +211,97 @@ export function ZoomOutGame({ seed, onFinish }: GameViewProps) {
 
   const a = phase === "reveal" ? answers[index] : undefined;
   const streak = streakOf(answers, (x) => x.correct);
+  const name = r.country.name;
 
   return (
-    <div className={s.game} data-testid="zoomout" data-phase={phase} data-answer={r.country.name} data-round={index}>
+    <div className={m.game} data-testid="zoomout" data-phase={phase} data-answer={name} data-round={index}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
         prompt={
-          phase === "zoom" ? (
-            streak >= 2 ? <span className={s.combo}>{streak} in a row · name it early</span> : "Name the purple country"
-          ) : a?.correct ? (
-            <PointsLine points={a.points} parts={["60 right", `${a.early} early`]} multiplier={a.multiplier} />
+          !a ? (
+            streak >= 2 ? <>{streak} in a row · name it <b className={s.early}>early</b></> : <>Name the <b className={s.purple}>purple</b> country</>
+          ) : a.correct ? (
+            <PointsLine points={a.points} parts={[`${BASE} right`, `${a.early} early`]} multiplier={a.multiplier} />
           ) : (
-            <span className={s.bad}>
-              <MissSound />
-              {a?.picked ? "Not quite" : "Time's up"} · it's {labelOf(r.country.name)}
-            </span>
+            <Miss>
+              {a.picked ? "Not quite" : "Time's up"} · it&apos;s {labelOf(name)}
+            </Miss>
           )
         }
         score={sumPoints(answers)}
         timer={phase === "zoom" ? { key: `t${index}`, ms: ROUND_MS, tone: "accent" } : null}
       />
 
-      <div className={`${k.stage} ${s.stage}`} data-correct={a ? a.correct : undefined}>
-        <svg ref={svgRef} className={s.map} viewBox={viewBoxOf(cameraAt(r, 0))} preserveAspectRatio="xMidYMid slice" aria-label="Map, zooming out" role="img">
-          <rect x={-2000} y={-2000} width={5000} height={4600} className={s.sea} />
-          <Land hit={r.country.name} />
-          <g ref={patchRef} key={`p${index}`}>
-            <Patch r={r} />
-          </g>
-        </svg>
-        <div className={s.vignette} aria-hidden />
-        <span className={s.across} aria-hidden>
-          <span className={s.ruler} ref={rulerRef} />
-          <span ref={kmRef} data-testid="zoomout-km" />
-        </span>
-        {phase === "reveal" && (
-          <span className={s.nameTag} data-correct={a?.correct || undefined}>
-            <span className={s.nameMark} aria-hidden>{a?.correct ? "✓" : "✕"}</span>
-            {labelOf(r.country.name)}
+      <div className={k.duo}>
+        <div ref={stageRef} className={`${k.stage} ${m.board} ${s.stage}`} style={PAINT}>
+          <svg ref={svgRef} className={m.map} viewBox={viewBoxOf(cameraAt(r, 0))} preserveAspectRatio="xMidYMid slice" aria-label="Map, zooming out" role="img">
+            <rect x={-2000} y={-2000} width={5000} height={4600} className={s.sea} />
+            <Land hit={name} edge={edgeRef} />
+            <g ref={patchRef} key={`p${index}`}>
+              <Patch r={r} edge={patchEdgeRef} />
+            </g>
+            {a && <Lifted key={`l${index}`} d={SHAPES.get(name) ?? ""} u={framing(r).w / (Math.max(size.w, size.h) || 400)} hue="violet" lift={7} />}
+          </svg>
+          <div className={s.light} aria-hidden />
+          {phase === "zoom" && (
+            <div className={s.finder} aria-hidden>
+              {[0, 1, 2].map((n) => (
+                <Frame key={n} n={n} />
+              ))}
+            </div>
+          )}
+          <span className={`${m.place} ${s.scale}`} data-at="bottom" aria-hidden>
+            <span className={s.ruler} ref={rulerRef} />
+            <span ref={kmRef} data-testid="zoomout-km" />
           </span>
-        )}
-        <Bursts bursts={bursts} />
-      </div>
+          {phase === "zoom" && (
+            <span className={s.worth} key={`w${index}`}>
+              Worth <b ref={worthRef}>400</b>
+            </span>
+          )}
+          {a && (
+            <span className={m.verdict} data-tone={a.correct ? "good" : "bad"}>
+              {a.correct ? "✓" : "✕"} {labelOf(name)}
+            </span>
+          )}
+          <Bursts bursts={bursts} />
+        </div>
 
-      <div className={s.options} key={`o${index}`}>
-        {r.options.map((o, n) => {
-          const state = phase === "zoom" ? "idle" : o === r.country.name ? "answer" : o === a?.picked ? "picked" : "dim";
-          return (
-            <button
-              key={o}
-              type="button"
-              className={`${k.option} ${s.opt}`}
-              data-state={state}
-              data-name={o}
-              onClick={() => pick(o)}
-              disabled={phase !== "zoom"}
-              style={{ animationDelay: `${120 + n * 45}ms` }}
-            >
-              <span className={k.keycap}>{n + 1}</span>
-              <span className={s.optLabel}>{labelOf(o)}</span>
-              {state === "answer" && <span className={k.mark} aria-hidden>✓</span>}
-              {state === "picked" && <span className={k.mark} aria-hidden>✕</span>}
-            </button>
-          );
-        })}
-      </div>
-      <div className={s.footer} data-phase={phase}>
-        <span className={s.hint}>{phase === "zoom" ? "One guess per country. The earlier you name it, the more it pays." : a?.picked ? `Answered ${(a.ms / 1000).toFixed(1)} s into the zoom` : "The camera made it all the way out"}</span>
-        {phase === "reveal" && (
-          <button type="button" className={`${k.next} ${s.next}`} onClick={next} ref={focusNoScroll} data-testid="zoomout-next">
-            {index + 1 < ROUNDS ? "Next" : "See results"} <span aria-hidden>→</span>
-          </button>
-        )}
+        <div>
+          <div className={s.options} key={`o${index}`}>
+            {r.options.map((o, n) => {
+              const state = !a ? "idle" : o === name ? "answer" : o === a.picked ? "picked" : "dim";
+              return (
+                <button key={o} type="button" className={`${k.option} ${s.opt}`} data-state={state} data-name={o} onClick={() => pick(o)} disabled={phase !== "zoom"} style={{ animationDelay: `${120 + n * 45}ms` }}>
+                  <span className={k.keycap}>{n + 1}</span>
+                  <span className={s.optLabel}>{labelOf(o)}</span>
+                  {state === "answer" && <span className={k.mark} aria-hidden>✓</span>}
+                  {state === "picked" && <span className={k.mark} aria-hidden>✕</span>}
+                </button>
+              );
+            })}
+          </div>
+          <div className={m.foot}>
+            {phase === "reveal" ? (
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll} data-testid="zoomout-next">
+                {index + 1 < ROUNDS ? "Next" : "See results"} <span aria-hidden>→</span>
+              </button>
+            ) : (
+              <p className={k.hint}>One guess per country. The earlier you name it, the more it pays.</p>
+            )}
+          </div>
+        </div>
       </div>
     </div>
+  );
+}
+
+/** One of the camera's frames, on its way in towards the middle: you are pulling back. */
+function Frame({ n }: { n: number }) {
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ animationDelay: `${n * -1.6}s` }}>
+      <path d="M2 14V2H14M86 2H98V14M98 86V98H86M14 98H2V86" />
+    </svg>
   );
 }

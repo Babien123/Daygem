@@ -1,161 +1,37 @@
-.layer {
-  position: fixed;
-  inset: 0;
-  z-index: 45;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    60% 50% at 50% 50%,
-    rgba(255, 214, 120, 0.22),
-    rgba(10, 8, 20, 0.55) 70%
-  );
-  animation: fade 1700ms var(--ease-out) both;
-}
-.card {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 26px 34px 22px;
-  border-radius: 22px;
-  background: linear-gradient(180deg, #fff1c4, #f3b75b);
-  color: #2a1d00;
-  box-shadow:
-    0 0 0 1px rgba(255, 236, 180, 0.7),
-    0 20px 70px -10px rgba(255, 190, 90, 0.75);
-  animation: pop 1700ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.gem {
-  color: #b06a00;
-  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.6));
-  animation: spin 900ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
-}
-.title {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(28px, 7vw, 44px);
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-.sub {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  opacity: 0.7;
+/* A party over the last board: gold light, turning rays, confetti in the answer colours, and a gold plate with a star. */
+.layer { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+.light {
+  position: absolute; inset: 0; animation: light 1700ms var(--ease-out) both;
+  background: radial-gradient(62vmin 52vmin at 50% 50%, rgba(255, 196, 64, 0.85), rgba(255, 138, 40, 0.55) 46%, color-mix(in srgb, var(--room) 80%, transparent) 100%);
 }
 .rays {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 520px;
-  height: 520px;
-  margin: -260px 0 0 -260px;
-  z-index: -1;
-  border-radius: 50%;
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgba(255, 220, 140, 0.28) 0 8deg,
-    transparent 8deg 22deg
-  );
-  mask-image: radial-gradient(closest-side, #000 30%, transparent);
-  animation: rays 1700ms linear both;
+  position: absolute; left: 50%; top: 50%; width: 150vmin; height: 150vmin; margin: -75vmin; border-radius: 50%; animation: rays 1700ms linear both;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 203, 74, 0.6) 0 9deg, transparent 9deg 24deg); mask-image: radial-gradient(closest-side, #000 26%, transparent);
 }
-.spark {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px;
-  border-radius: 2px;
-  background: #ffe29a;
-  box-shadow: 0 0 10px #ffc966;
-  opacity: 0;
-  animation: spark 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--dl) both;
+.card {
+  position: relative; display: grid; justify-items: center; gap: 7px; padding: 62px 38px 26px; border-radius: 30px; color: #fff; animation: pop 1700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  background: radial-gradient(90% 90% at 50% 0%, #ffc845, transparent 74%), linear-gradient(180deg, #ffa21f, #e25a0a 94%);
+  box-shadow: inset 0 2px 0 #ffcb5e, inset 0 0 0 1.5px rgba(255, 203, 94, 0.5), 0 8px 0 #96300a, 0 34px 60px -14px rgba(150, 48, 10, 0.75);
 }
+.star { position: absolute; top: -56px; width: 116px; height: 121px; animation: star 900ms cubic-bezier(0.34, 1.5, 0.64, 1) 90ms both; }
+.title { font: 850 clamp(34px, 9vw, 52px)/1 var(--font-display); letter-spacing: -0.035em; text-shadow: 0 2px 0 #b04a06, 0 5px 14px rgba(140, 40, 0, 0.6); white-space: nowrap; }
+.sub { font-size: 16px; font-weight: 650; text-shadow: 0 1px 2px rgba(140, 40, 0, 0.8); }
+.bit { position: absolute; left: 50%; top: 50%; width: var(--w); height: calc(var(--w) * 1.5); border-radius: 3px; background: var(--c); opacity: 0; animation: bit 1250ms cubic-bezier(0.16, 0.9, 0.3, 1) var(--dl) both; }
+.bit:nth-child(3n) { border-radius: 50%; height: var(--w); }
+
+@keyframes light { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } }
+@keyframes rays { 0% { opacity: 0; transform: scale(0.6) rotate(0); } 15%, 76% { opacity: 1; } 100% { opacity: 0; transform: rotate(46deg); } }
 @keyframes pop {
-  0% {
-    transform: scale(0.4) rotate(-6deg);
-    opacity: 0;
-  }
-  14% {
-    transform: scale(1.1) rotate(1deg);
-    opacity: 1;
-  }
-  24% {
-    transform: scale(1) rotate(0);
-  }
-  82% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.04) translateY(-10px);
-  }
+  0% { transform: scale(0.4) rotate(-6deg); opacity: 0; }
+  14% { transform: scale(1.1) rotate(1.5deg); opacity: 1; }
+  24%, 82% { transform: none; opacity: 1; }
+  100% { transform: scale(1.04) translateY(-12px); opacity: 0; }
 }
-@keyframes fade {
-  0% {
-    opacity: 0;
-  }
-  12%,
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
+@keyframes star { 0% { transform: rotate(-200deg) scale(0); } }
+@keyframes bit {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(-20px) rotate(0) scale(0.4); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1.35 * var(--d))) rotate(420deg) scale(1); }
 }
-@keyframes spin {
-  0% {
-    transform: rotate(-200deg) scale(0);
-  }
-  100% {
-    transform: none;
-  }
-}
-@keyframes rays {
-  0% {
-    opacity: 0;
-    transform: rotate(0);
-  }
-  15%,
-  75% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: rotate(40deg);
-  }
-}
-@keyframes spark {
-  0% {
-    opacity: 1;
-    transform: rotate(var(--a)) translateY(0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(0.3);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .card,
-  .glow {
-    animation: fade 1700ms linear both;
-  }
-  .rays,
-  .spark,
-  .gem {
-    animation: none;
-  }
-  .rays,
-  .spark {
-    display: none;
-  }
-}
+@media (min-width: 900px) { .card { padding: 74px 56px 32px; } .star { top: -66px; width: 136px; height: 142px; } .sub { font-size: 18px; } }
+@media (prefers-reduced-motion: reduce) { .card { animation-name: light; } .star { animation: none; } .rays, .bit { display: none; } }

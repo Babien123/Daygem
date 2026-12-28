@@ -1,50 +1,53 @@
-.game { width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); overflow-x: clip; }
-.bad { color: var(--danger); font-weight: 600; }
-.card {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: clamp(110px, 17dvh, 160px); padding: var(--space-4);
-  border-radius: var(--radius-xl); border: 1px solid var(--line-1); text-align: center; overflow: hidden;
-  background: radial-gradient(70% 90% at 50% 30%, color-mix(in oklab, var(--cat-geography) 14%, transparent), transparent 70%), var(--surface-inset);
-  animation: flip 420ms var(--ease-out) both; transition: border-color 220ms;
-}
-@keyframes flip { from { transform: perspective(800px) rotateX(18deg) translateY(10px); opacity: 0; } }
-.card[data-correct="true"] { border-color: color-mix(in oklab, var(--success) 60%, transparent); }
-.card[data-correct="false"] { border-color: color-mix(in oklab, var(--danger) 60%, transparent); }
-.region { font-family: var(--font-mono); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--cat-geography); }
-.country { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.6rem, 1rem + 3vw, 2.6rem); line-height: 1.05; letter-spacing: -0.02em; }
-.tier { display: flex; gap: 4px; }
-.tier span { width: 16px; height: 4px; border-radius: 2px; background: var(--surface-3); }
-.tier span[data-on="true"] { background: var(--cat-geography); }
+/* The cover: four flags like cards on a table, the right one lifted and lit. */
+.card { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 104px; padding: 12px 16px 14px; text-align: center; animation: deal 440ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+@keyframes deal { from { transform: translateY(20px) scale(0.92); opacity: 0; } 12% { opacity: 1; } }
+.card[data-correct="true"] { box-shadow: 0 6px 0 var(--good-lo), 0 0 0 4px var(--good-a), 0 0 44px -6px var(--good-a); }
+.card[data-correct="false"] { box-shadow: 0 6px 0 var(--bad-lo), 0 0 0 4px var(--bad-a), 0 0 44px -6px var(--bad-a); }
+.region { display: inline-flex; align-items: center; gap: 11px; font-size: 14.5px; font-weight: 700; line-height: 1; text-shadow: var(--ink-shadow); }
+.tier { display: inline-flex; gap: 5px; }
+.tier i { width: 8px; height: 8px; border-radius: 26%; rotate: 45deg; background: var(--room-lo); box-shadow: inset 0 0 0 1px rgba(var(--room-tint), 0.5); }
+.tier i[data-on] { background: linear-gradient(135deg, #ffcb3a, #ff8f1a); }
+.country { font-family: var(--font-display); font-size: clamp(38px, 11vw, 60px); font-weight: 850; line-height: 0.98; letter-spacing: -0.035em; text-wrap: balance; text-shadow: 0 0.05em 0 var(--room-lo), 0 0.1em 0.4em var(--room-lo); }
+.country[data-long] { font-size: clamp(28px, 8vw, 50px); }
 
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-.tile {
-  position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; height: clamp(120px, 21dvh, 190px); padding: 12px;
-  border-radius: var(--radius-lg); border: 1px solid var(--line-2); cursor: pointer; color: var(--text-1); font: inherit;
-  background: linear-gradient(180deg, #1c1c23, #121217);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 18px -12px rgba(0, 0, 0, 0.9);
-  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-  animation: up 300ms var(--ease-out) both;
-  transition: transform 120ms var(--ease-out), border-color 160ms, box-shadow 200ms, opacity 220ms;
+.grid { flex: 1 1 0; min-height: 300px; display: grid; grid-template: repeat(2, minmax(0, 200px)) / 1fr 1fr; align-content: space-evenly; gap: 12px 16px; padding: 4px 2px 2px; }
+.pick {
+  --frame: #58c0ee; --frame-lo: #0a5088;
+  position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 11px; min-width: 0; padding: 6px 7px 0; border: 0; background: none; color: #fff; cursor: pointer; font: inherit;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 200ms cubic-bezier(0.34, 1.5, 0.64, 1), opacity 260ms;
 }
-@keyframes up { from { transform: translateY(10px) scale(0.97); opacity: 0; } }
-@media (hover: hover) { .tile:hover:not(:disabled) { border-color: color-mix(in oklab, var(--cat-geography) 65%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--cat-geography) 14%, transparent); transform: translateY(-1px); } }
-.tile:active:not(:disabled) { transform: scale(0.98); }
-.tile:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.tile:disabled { cursor: default; }
-.flagBox { position: relative; flex: 1; min-height: 0; }
-.name { font-size: var(--text-sm); font-weight: 600; text-align: center; line-height: 1.2; animation: up 240ms var(--ease-out) both; }
-.key { position: absolute; left: 8px; top: 8px; z-index: 2; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; font-family: var(--font-mono); font-size: 10px; color: var(--text-3); background: rgba(0, 0, 0, 0.45); border: 1px solid var(--line-2); }
-@media (hover: none) { .key { display: none; } }
-.tile[data-state="answer"] { border-color: var(--success); background: linear-gradient(180deg, color-mix(in oklab, var(--success) 22%, #1c1c23), color-mix(in oklab, var(--success) 10%, #121217)); box-shadow: 0 0 0 3px color-mix(in oklab, var(--success) 22%, transparent), 0 0 28px -6px color-mix(in oklab, var(--success) 60%, transparent); animation: answerIn 460ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-@keyframes answerIn { 0% { transform: scale(0.97); } 45% { transform: scale(1.03); } 100% { transform: scale(1); } }
-.tile[data-state="picked"] { border-color: var(--danger); background: linear-gradient(180deg, color-mix(in oklab, var(--danger) 22%, #1c1c23), color-mix(in oklab, var(--danger) 10%, #121217)); animation: shake 360ms var(--ease-out); }
-.tile[data-state="dim"] { opacity: 0.45; }
-.tile[data-state="answer"] .name { color: #eafff4; }
-.tile[data-state="picked"] .name { color: #ffe0dc; }
-@keyframes shake { 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
-@media (max-width: 640px) {
-  .grid { gap: var(--space-2); }
-  .tile { height: clamp(104px, 19dvh, 160px); padding: 8px; }
-  .card { min-height: 96px; padding: var(--space-3); }
+.pick:disabled { cursor: default; }
+.pick:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 2px; border-radius: 16px; }
+.flagBox { position: relative; flex: 1; min-height: 0; rotate: var(--lean); transition: rotate 200ms, transform 200ms cubic-bezier(0.34, 1.5, 0.64, 1); }
+@media (hover: hover) { .pick:hover:not(:disabled) { --frame: #ffb92e; --frame-lo: #8a3f06; } .pick:hover:not(:disabled) .flagBox { rotate: 0deg; transform: translateY(-5px) scale(1.04); } }
+.pick:active:not(:disabled) .flagBox { transform: translateY(5px) scale(0.97); }
+.pick > :nth-child(2) { position: absolute; left: 2px; top: 0; z-index: 2; --opt-b: var(--room); --opt-t: var(--room-tint); }
+.name { min-height: 34px; margin-top: 2px; font-family: var(--font-display); font-size: 16px; font-weight: 750; line-height: 1.08; text-align: center; text-wrap: balance; text-shadow: var(--air-shadow); animation: nameIn 300ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
+@keyframes nameIn { from { transform: translateY(-10px) scale(0.8); opacity: 0; } 12% { opacity: 1; } }
+/* Room for the names from the start, so the flags stay put when they come. */
+.pick[data-state="idle"]::after { content: ""; height: 36px; flex: none; margin-top: 0; }
+.pick[data-state="answer"] { --frame: var(--good-a); --frame-lo: var(--good-lo); z-index: 2; }
+.pick[data-state="answer"] .flagBox { rotate: 0deg; animation: lift 620ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
+@keyframes lift { 0% { transform: scale(0.94); } 45% { transform: translateY(-9px) scale(1.1) rotate(-1.5deg); } 100% { transform: translateY(-4px) scale(1.05); } }
+.pick[data-state="picked"] { --frame: var(--bad-a); --frame-lo: var(--bad-lo); }
+.pick[data-state="picked"] .flagBox { animation: shake 440ms var(--ease-out); }
+@keyframes shake { 15% { transform: translateX(-9px); } 38% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 82% { transform: translateX(3px); } }
+.pick[data-state="dim"] .flagBox { opacity: 0.6; transform: scale(0.94); mix-blend-mode: luminosity; }
+.mark {
+  position: absolute; right: -13px; bottom: -15px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 18px; font-weight: 900; line-height: 1;
+  background: linear-gradient(180deg, var(--frame), color-mix(in srgb, var(--frame) 40%, var(--frame-lo))); box-shadow: 0 0 0 3px var(--frame-lo), 0 6px 12px -2px var(--room-lo); animation: markIn 420ms cubic-bezier(0.34, 1.9, 0.6, 1) 120ms both;
 }
-@media (max-width: 640px) and (max-height: 760px) { .tile { height: max(96px, 18dvh); } .card { min-height: 84px; } }
-@media (prefers-reduced-motion: reduce) { .card, .tile, .tile[data-state], .name { animation: none; } }
+@keyframes markIn { from { transform: scale(0) rotate(-90deg); opacity: 0; } 12% { opacity: 1; } }
+
+@media (min-width: 900px) {
+  .card { min-height: 128px; }
+  .region { font-size: 16px; }
+  .grid { min-height: 230px; grid-template: minmax(0, 340px) / repeat(4, 1fr); align-content: center; gap: 30px; padding-top: 10px; }
+  .name { font-size: 19px; }
+}
+@media (max-width: 640px) and (max-height: 779px) { .card { min-height: 74px; padding: 8px 14px; gap: 4px; } .country { font-size: 30px; } .country[data-long] { font-size: 23px; } .grid { min-height: 240px; gap: 6px 14px; } .pick { gap: 9px; } .name { min-height: 22px; font-size: 14px; } .pick[data-state="idle"]::after { height: 24px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pick[data-state="idle"] { animation: land 460ms cubic-bezier(0.34, 1.4, 0.64, 1) var(--in) both; }
+  @keyframes land { from { transform: translateY(46px) rotate(9deg) scale(0.7); opacity: 0; } 12% { opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) { .card, .name, .mark, .pick[data-state] .flagBox { animation: none; } }

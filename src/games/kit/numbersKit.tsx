@@ -8,6 +8,7 @@ import s from "./numbersKit.module.css";
  * Shared pieces for the numbers sprint games (Factor, Signs, Solve):
  *   useSprint     one clock for the whole game, time-based, ends exactly once
  *   SprintClock   the draining bar with seconds left
+ *   SprintEnd     what the board shows when the time is up: "12 cracked, 10 clean"
  *   Burst         sparks flying out of the stage on a good answer
  *   NumberPad     big phone keypad, optional minus key, keyboard support
  */
@@ -26,7 +27,8 @@ export function useSprint(totalMs: number, onEnd: () => void, running = true) {
     let lastTick = 99;
     const tick = () => {
       const t = Math.max(0, startedAt.current + totalMs + bonus.current - performance.now());
-      setLeft(t);
+      // Ten steps a second is plenty: the bar glides between them, and the game isn't drawn again every frame.
+      setLeft(Math.ceil(t / 100) * 100);
       const secs = Math.ceil(t / 1000);
       if (secs <= 3 && secs >= 1 && secs < lastTick) {
         lastTick = secs;
@@ -53,7 +55,7 @@ export function SprintClock({ left, total, flash }: { left: number; total: numbe
   const secs = Math.ceil(left / 1000);
   return (
     <div className={s.clock} data-low={secs <= 8 || undefined} aria-hidden>
-      <span className={s.bar} style={{ transform: `scaleX(${Math.max(0, Math.min(1, left / total))})` }} />
+      <span className={s.bar} style={{ transform: `translateX(${(Math.max(0, Math.min(1, left / total)) - 1) * 100}%)` }} />
       <span className={`${s.secs} num`}>{secs}s</span>
       {flash && (
         <span key={flash.key} className={s.clockFlash} data-good={flash.good || undefined}>
@@ -64,15 +66,28 @@ export function SprintClock({ left, total, flash }: { left: number; total: numbe
   );
 }
 
+/** The board when the time is up: how it went, in two or three big numbers. */
+export function SprintEnd({ facts }: { facts: readonly (readonly [value: number | string, label: string, tone?: "good" | "bad"])[] }) {
+  return (
+    <div className={s.end}>
+      {facts.map(([value, label, tone], i) => (
+        <span key={label} className={s.fact} data-tone={tone} style={{ ["--i" as string]: i }}>
+          <b className="num">{value}</b> {label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 const SPARKS = 12;
 /** Sparks bursting from the middle of its (relative) parent. Change `k` to fire again. */
-export function Burst({ k, big = false, color = "#f0c866" }: { k: number; big?: boolean; color?: string }) {
+export function Burst({ k, big = false, color = "#ffc845" }: { k: number; big?: boolean; color?: string }) {
   if (k <= 0) return null;
   return (
     <span key={k} className={s.burst} data-big={big || undefined} aria-hidden>
-      <span className={s.ring} style={{ borderColor: color }} />
+      <span className={s.ring} style={{ color }} />
       {Array.from({ length: SPARKS }, (_, i) => (
-        <span key={i} className={s.spark} style={{ ["--a" as string]: `${(360 / SPARKS) * i + (k % 3) * 9}deg`, ["--d" as string]: `${big ? 110 : 70 + ((i * 37) % 30)}px`, background: i % 3 === 0 ? "#fff6d8" : color }} />
+        <span key={i} className={s.spark} style={{ ["--a" as string]: `${(360 / SPARKS) * i + (k % 3) * 9}deg`, ["--d" as string]: `${big ? 110 : 70 + ((i * 37) % 30)}px`, background: color, scale: i % 3 === 0 ? "0.7" : "1" }} />
       ))}
     </span>
   );
@@ -81,10 +96,13 @@ export function Burst({ k, big = false, color = "#f0c866" }: { k: number; big?: 
 export type PadKey = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "-" | "back" | "ok";
 
 /**
- * Phone keypad. Digits 1-9, then [back or minus] 0 [ok]. With `minus`, a fifth row holds back and minus.
- * Also listens to the physical keyboard while enabled.
+ * Phone keypad. Digits 1-9, then back, 0 and ok. With `minus` it is laid out as the pad beside a keyboard: back, minus and a
+ * tall ok in a column of their own, so it is no taller.
+ * Also listens to the physical keyboard while enabled. `rest` is a short pause between two questions: no presses,
+ * but the pad looks the same, so it doesn't blink after every answer.
  */
-export function NumberPad({ onKey, disabled, minus = false, okLabel = "✓" }: { onKey: (k: PadKey) => void; disabled?: boolean; minus?: boolean; okLabel?: string }) {
+export function NumberPad({ onKey, disabled: out, rest = false, minus = false, okLabel = "✓" }: { onKey: (k: PadKey) => void; disabled?: boolean; rest?: boolean; minus?: boolean; okLabel?: string }) {
+  const disabled = out || rest;
   const cb = useRef(onKey);
   cb.current = onKey;
   useEffect(() => {
@@ -101,7 +119,7 @@ export function NumberPad({ onKey, disabled, minus = false, okLabel = "✓" }: {
     window.addEventListener("keydown", onDown);
     return () => window.removeEventListener("keydown", onDown);
   }, [disabled, minus]);
-  const keys: PadKey[] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", minus ? "-" : "back", "0", "ok"];
+  const keys: PadKey[] = minus ? ["1", "2", "3", "back", "4", "5", "6", "-", "7", "8", "9", "ok", "0"] : ["1", "2", "3", "4", "5", "6", "7", "8", "9", "back", "0", "ok"];
   const label = (k: PadKey) => (k === "back" ? "⌫" : k === "ok" ? okLabel : k === "-" ? "±" : k);
   const press = (k: PadKey) => {
     if (disabled) return;
@@ -109,7 +127,7 @@ export function NumberPad({ onKey, disabled, minus = false, okLabel = "✓" }: {
     cb.current(k);
   };
   return (
-    <div className={s.pad} data-disabled={disabled || undefined} data-minus={minus || undefined}>
+    <div className={s.pad} data-disabled={out || undefined} data-minus={minus || undefined}>
       {keys.map((k) => (
         <button
           key={k}
@@ -131,23 +149,6 @@ export function NumberPad({ onKey, disabled, minus = false, okLabel = "✓" }: {
           {label(k)}
         </button>
       ))}
-      {minus && (
-        <button
-          type="button"
-          className={`${s.key} ${s.wide}`}
-          data-k="back"
-          disabled={disabled}
-          onPointerDown={(e) => {
-            if (e.pointerType === "mouse" && e.button !== 0) return;
-            e.preventDefault();
-            press("back");
-          }}
-          onClick={(e) => e.detail === 0 && press("back")}
-          aria-label="Delete"
-        >
-          ⌫
-        </button>
-      )}
     </div>
   );
 }

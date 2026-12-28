@@ -1,17 +1,21 @@
 "use client";
 
-import { geoPath } from "d3-geo";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Compare, Setter, type Tone, tierOf } from "@/games/kit/estimation-kit";
+import ui from "@/games/kit/EstimationUi.module.css";
 import { GameHud, scrollGameIntoView, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
-import { mapProjection, WORLD } from "@/games/pinpoint/logic";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { type Answer, createRounds, formatKm, ROUND_MS, ROUNDS, roundKm, scoreGuess, toKm } from "./logic";
+import { type Answer, createRounds, ROUND_MS, ROUNDS, roundKm, scoreGuess, toKm, toSlider } from "./logic";
+import { Globe } from "./Globe";
 import s from "./Ballpark.module.css";
 
 type Phase = "guess" | "reveal";
 const START = 0.5;
+const show = (km: number) => Math.round(km).toLocaleString("en-US");
+const MARKS = [100, 500, 1000, 5000, 20000].map((km) => ({ at: toSlider(km), text: km >= 1000 ? `${km / 1000}k` : `${km}` }));
 
 function useCount(target: number, run: boolean) {
   const [v, setV] = useState(0);
@@ -20,9 +24,9 @@ function useCount(target: number, run: boolean) {
     let raf = 0;
     const t0 = performance.now();
     const tick = (t: number) => {
-      const k = Math.min(1, (t - t0) / 900);
-      setV(target * (1 - (1 - k) ** 3));
-      if (k < 1) raf = requestAnimationFrame(tick);
+      const p = Math.min(1, Math.max(0, t - t0) / 1000);
+      setV(target * (1 - (1 - p) ** 3));
+      if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -32,14 +36,13 @@ function useCount(target: number, run: boolean) {
 
 export function BallparkGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
-  const projection = useMemo(() => mapProjection(), []);
-  const pathGen = useMemo(() => geoPath(projection), [projection]);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("guess");
   const [v, setV] = useState(START);
   const [touched, setTouched] = useState(false);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const answersRef = useRef<Answer[]>([]);
+  const phaseRef = useRef<Phase>("guess");
   const vRef = useRef(START);
   const touchedRef = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -49,21 +52,21 @@ export function BallparkGame({ seed, onFinish }: GameViewProps) {
   const last = index === ROUNDS - 1;
 
   const lockIn = useCallback(() => {
-    setPhase((ph) => {
-      if (ph !== "guess") return ph;
-      const a = scoreGuess(round.km, touchedRef.current ? roundKm(toKm(vRef.current)) : null);
-      answersRef.current = [...answersRef.current, a];
-      setAnswers(answersRef.current);
-      return "reveal";
-    });
+    if (phaseRef.current !== "guess") return;
+    phaseRef.current = "reveal";
+    const a = scoreGuess(round.km, touchedRef.current ? roundKm(toKm(vRef.current)) : null);
+    answersRef.current = [...answersRef.current, a];
+    setAnswers(answersRef.current);
+    setPhase("reveal");
   }, [round]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     vRef.current = START;
     touchedRef.current = false;
     setV(START);
     setTouched(false);
+    phaseRef.current = "guess";
     setPhase("guess");
     const id = window.setTimeout(lockIn, ROUND_MS);
     return () => window.clearTimeout(id);
@@ -95,24 +98,12 @@ export function BallparkGame({ seed, onFinish }: GameViewProps) {
   const guessKm = roundKm(toKm(v));
   const ans = phase === "reveal" ? answers[index] : undefined;
   const counted = useCount(round.km, phase === "reveal");
-  const A = projection([round.a.lon, round.a.lat])!;
-  const B = projection([round.b.lon, round.b.lat])!;
-  const arc = pathGen({ type: "LineString", coordinates: [[round.a.lon, round.a.lat], [round.b.lon, round.b.lat]] }) ?? "";
-  const tone = ans?.off == null ? "off" : Math.abs(ans.off) <= 0.1 ? "good" : Math.abs(ans.off) <= 0.3 ? "ok" : "off";
-
-  // View box: frame both cities with margin, but never zoom in too far.
-  const pad = 140;
-  const minX = Math.max(0, Math.min(A[0], B[0]) - pad);
-  const maxX = Math.min(WORLD.width, Math.max(A[0], B[0]) + pad);
-  const w = Math.max(maxX - minX, 520);
-  const cx = (minX + maxX) / 2;
-  const vx = Math.max(0, Math.min(WORLD.width - w, cx - w / 2));
-  const h = Math.min(WORLD.height, w * 0.52);
-  const cy = (A[1] + B[1]) / 2;
-  const vy = Math.max(0, Math.min(WORLD.height - h, cy - h / 2));
+  const tone: Tone = ans?.off == null ? "bad" : Math.abs(ans.off) <= 0.1 ? "good" : Math.abs(ans.off) <= 0.3 ? "near" : "bad";
+  // One press of plus or minus: small steps while the distance is small.
+  const nudge = (dir: -1 | 1) => setSlider(toSlider(guessKm + dir * (guessKm < 1000 ? 10 : guessKm < 5000 ? 50 : 100)));
 
   return (
-    <div className={s.game} ref={rootRef}>
+    <div className={ui.game} ref={rootRef}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
@@ -127,86 +118,44 @@ export function BallparkGame({ seed, onFinish }: GameViewProps) {
         timer={phase === "guess" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
 
-      <div className={s.cities} key={`c${index}`}>
-        <City name={round.a.name} country={round.a.country} side="a" />
-        <span className={s.dash} aria-hidden>
-          <span />
-        </span>
-        <City name={round.b.name} country={round.b.country} side="b" />
-      </div>
-
-      <div className={s.mapWrap} data-phase={phase}>
-        <svg viewBox={`${vx} ${vy} ${w} ${h}`} className={s.map} role="img" aria-label={`Map with ${round.a.name} and ${round.b.name}`}>
-          <g className={s.land}>
-            {WORLD.countries.map((c) => (
-              <path key={c.name} d={c.d} />
-            ))}
-          </g>
-          {phase === "reveal" && <path d={arc} className={s.arc} style={{ strokeWidth: w / 260 }} pathLength={1} />}
-          {[A, B].map((p, i) => (
-            <g key={i} transform={`translate(${p[0]} ${p[1]})`}>
-              <circle r={w / 75} className={s.pulse} />
-              <circle r={w / 160} className={s.dot} data-side={i ? "b" : "a"} />
-            </g>
-          ))}
-        </svg>
-      </div>
-
-      {phase === "guess" ? (
-        <div className={s.controls}>
-          <div className={s.readout}>
-            <span className={`${s.km} num`} data-touched={touched}>
-              {guessKm.toLocaleString("en-US")}
-            </span>
-            <span className={s.unit}>km</span>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.001}
-            value={v}
-            onChange={(e) => setSlider(Number(e.target.value))}
-            className={s.slider}
-            aria-label="Your distance guess"
-          />
-          <div className={s.scale} aria-hidden>
-            {[100, 500, 1000, 5000, 20000].map((k) => (
-              <span key={k} style={{ left: `${(Math.log(k / 100) / Math.log(200)) * 100}%` }}>
-                {k >= 1000 ? `${k / 1000}k` : k}
-              </span>
-            ))}
-          </div>
-          <button type="button" className={s.go} onClick={lockIn} disabled={!touched}>
-            Lock in
-          </button>
+      <div className={ui.split}>
+        <div className={`${k.stage} ${ui.board} ${s.map}`} data-tier={ans ? tierOf(ans.points === 1000 ? "perfect" : tone) : undefined}>
+          {ans?.points === 1000 && <span className={ui.flash} />}
+          <Globe a={round.a} b={round.b} reveal={phase === "reveal"} />
         </div>
-      ) : (
-        <div className={s.reveal} data-tone={tone}>
-          <div className={s.compare}>
-            <div>
-              <span className="eyebrow">Real distance</span>
-              <span className={`${s.big} num`}>{formatKm(counted)}</span>
-            </div>
-            <div>
-              <span className="eyebrow">You said</span>
-              <span className={`${s.mid} num`}>{ans?.guessKm ? formatKm(ans.guessKm) : "–"}</span>
-            </div>
+        <div className={ui.side}>
+          <div className={ui.dock}>
+            {ans ? (
+              <Compare tone={tone} you={ans.guessKm ? show(ans.guessKm) : "–"} truth={show(counted)} unit="km" truthLabel="Real distance" />
+            ) : (
+              <Setter
+                value={show(guessKm)}
+                unit="km"
+                at={v}
+                min={0}
+                max={1}
+                step={0.001}
+                onAt={setSlider}
+                onStep={nudge}
+                label="Your distance guess"
+                less="Shorter"
+                more="Longer"
+                marks={MARKS}
+                idle={!touched}
+              />
+            )}
           </div>
-          <button type="button" className={s.go} onClick={next} ref={focusNoScroll}>
-            {last ? "See results" : "Next"} →
-          </button>
+          {ans ? (
+            <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+              {last ? "See results" : "Next"} →
+            </button>
+          ) : (
+            <button type="button" className={k.next} onClick={lockIn} disabled={!touched}>
+              Lock in
+            </button>
+          )}
         </div>
-      )}
-    </div>
-  );
-}
-
-function City({ name, country, side }: { name: string; country: string; side: "a" | "b" }) {
-  return (
-    <div className={s.city} data-side={side}>
-      <span className={s.cityName}>{name}</span>
-      <span className={s.country}>{country}</span>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,19 @@
+/*
+ * Scenery behind the pieces on a board (.stage in Stage.module.css): still, in the room's own colours, quieter than what
+ * you play with. Put it first in the board:
+ *
+ *   <span className={b.scene} aria-hidden>
+ *     <svg className={b.roof}>…</svg>                                                        what hangs from the upper edge
+ *     <svg className={b.ground} viewBox="0 0 400 200" preserveAspectRatio="xMidYMax meet">…</svg>   what stands on the lower one
+ *   </span>
+ *
+ * Draw wider than the frame (from -220 to 620): a wide board shows more of the scene, not a bigger one. In .roof, which has
+ * no viewBox, an <svg x="50%"> gives pixels counted from the middle. A game with scenery sets --light and --miss on its
+ * board, so the light of an answer doesn't lie like fog over it.
+ */
+.scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.scene svg { position: absolute; left: 0; width: 100%; overflow: visible; }
+.scene .ground { bottom: 0; height: 50%; }
+.scene .roof { top: 0; height: 90px; }
+/* The whole board, drawn like the pieces in front of it. */
+.scene .all { inset: 0; height: 100%; }

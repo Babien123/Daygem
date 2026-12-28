@@ -5,7 +5,7 @@ import s from "./knowledge-burst.module.css";
  * A short spark burst for a right answer (knowledge games). Drop it inside a `position: relative`
  * element; give it a new `key` to replay. Pure CSS, ignores pointer events, hidden for reduced motion.
  */
-export function KnowledgeBurst({ color = "#c7b66a", sparks = 12 }: { color?: string; sparks?: number }) {
+export function KnowledgeBurst({ color = "#ffc845", sparks = 12 }: { color?: string; sparks?: number }) {
   return (
     <span className={s.burst} aria-hidden style={{ "--burst": color } as CSSProperties}>
       <span className={s.ring} />

@@ -146,6 +146,21 @@ export function depths(masks: readonly number[], n: number, source: number): num
   return out;
 }
 
+/** The side the water comes in through, for the flow animation: 0 for the source and for dry tiles. */
+export function inlet(masks: readonly number[], steps: readonly number[], n: number, c: number): number {
+  if (!steps[c]) return 0;
+  const x = c % n;
+  const y = Math.floor(c / n);
+  const from = DIRS.find((d) => {
+    const nx = x + d.dx;
+    const ny = y + d.dy;
+    if (!(masks[c]! & d.bit) || nx < 0 || ny < 0 || nx >= n || ny >= n) return false;
+    const t = ny * n + nx;
+    return !!(masks[t]! & d.opp) && steps[t] === steps[c]! - 1;
+  });
+  return from?.bit ?? 0;
+}
+
 export const isSolved = (masks: readonly number[], n: number, source: number) => flow(masks, n, source).size === n * n;
 
 export function createBoards(seed: string, difficulty: DifficultyId = "normal"): Board[] {

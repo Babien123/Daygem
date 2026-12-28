@@ -1,49 +1,64 @@
-.game { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
-.ask { color: var(--text-2); font-size: var(--text-md); }
-.bad { color: var(--danger); font-weight: 650; font-family: var(--font-display); letter-spacing: 0.02em; }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
-.stage { --tint: var(--cat-words); padding: 18px clamp(10px, 3vw, 24px) 26px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.stage[data-state="solved"] { border-color: color-mix(in oklab, var(--success) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--success) 18%, transparent), 0 24px 60px -30px rgba(0, 0, 0, 0.9); }
-.stage[data-state="missed"] { border-color: color-mix(in oklab, var(--danger) 45%, transparent); }
+.stage { container-type: size; min-height: 250px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 5cqh, 34px); padding: 34px 10px 22px; }
+/* Right: the board shines in its own light inside a ring of gold. Gold light straight on blue would turn grey. */
+.stage[data-state="solved"] { box-shadow: var(--board-shadow), inset 0 0 80px -8px rgb(var(--room-tint)), 0 0 0 3px #ffc23a, 0 0 46px -2px #ffb02e; }
+.stage[data-state="missed"] { box-shadow: var(--board-shadow), inset 0 0 0 3px var(--bad-a), inset 0 0 70px -14px var(--bad-a); }
 
-.badge { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid #a8cf6e44; background: #a8cf6e12; }
-.badgeLabel { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-3); font-weight: 650; }
-.badgeTheme { font-family: var(--font-display); font-weight: 800; font-size: var(--text-md); color: var(--cat-words); letter-spacing: 0.02em; }
-
-.line { display: flex; flex-wrap: wrap; justify-content: center; column-gap: clamp(12px, 3vw, 22px); row-gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; max-width: 100%; }
-.word { display: inline-flex; animation: wordIn 420ms var(--ease-out) both; }
-@keyframes wordIn { from { opacity: 0; transform: translateY(6px); } }
-.letter {
-  --w: clamp(28px, 7vw, 36px);
-  width: var(--w); height: 50px; padding: 0; border: 0; background: transparent; cursor: pointer; position: relative;
-  font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 1rem + 1.3vw, 1.7rem); color: var(--text-1); letter-spacing: 0;
-  touch-action: none; -webkit-tap-highlight-color: transparent; transition: color 140ms, background 140ms;
-  border-bottom: 2px solid #ffffff14;
+/* The searchlight: a lamp hung from the top edge and its cone of light behind the letters. */
+.light { position: absolute; left: 50%; top: -12px; z-index: -1; width: 0; height: 0; transition: transform 420ms cubic-bezier(0.34, 1.25, 0.64, 1); }
+.beam {
+  position: absolute; left: -46cqmin; top: 24px; width: 92cqmin; height: 128cqh; clip-path: polygon(48% 0, 52% 0, 88% 100%, 12% 100%);
+  background: linear-gradient(180deg, rgba(var(--hero-tint), 0.95), rgba(var(--hero-tint), 0.5) 26%, rgba(var(--hero-tint), 0.22) 62%, transparent 92%);
 }
-.letter:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
-.letter:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
-@media (hover: hover) { .letter:hover:not(:disabled) { background: #ffffff0d; } }
-.letter:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: -2px; border-radius: 6px; }
+.stage[data-state="missed"] .beam { opacity: 0.5; }
+.stage[data-state="solved"] .beam { animation: flare 700ms var(--ease-out); }
+@keyframes flare { 25% { transform: scaleX(1.5); } }
+.lamp { position: absolute; left: -30px; top: -4px; width: 60px; height: 44px; filter: drop-shadow(0 3px 0 var(--room-lo)); }
+@media (prefers-reduced-motion: no-preference) { .light[data-idle] { animation: search 7s ease-in-out infinite; } }
+@keyframes search { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(24deg); } 75% { transform: rotate(-24deg); } }
+:global(html[data-still]) .light[data-idle] { animation: none; }
+
+.badge {
+  display: inline-flex; align-items: baseline; gap: 8px; padding: 7px 18px 9px; border-radius: 15px; background: var(--hero-tile); box-shadow: var(--hero-tile-shadow);
+  font-family: var(--font-display); font-weight: 700; font-size: 16px; line-height: 1.1; text-shadow: var(--ink-shadow); animation: badge 480ms cubic-bezier(0.34, 1.6, 0.64, 1) both;
+}
+.badge b { font-weight: 850; font-size: 21px; letter-spacing: -0.01em; }
+@keyframes badge { from { transform: translateY(-18px) scale(0.7); opacity: 0; } 12% { opacity: 1; } }
+
+.line { --w: clamp(28px, 9cqw, 62px); display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 3cqh, 24px) calc(var(--w) * 0.56); max-width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+.line[data-words="6"], .line[data-words="7"] { --w: clamp(26px, 8.7cqw, 52px); }
+.word { display: inline-flex; animation: deal 480ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
+@keyframes deal { from { opacity: 0; transform: translateY(26px) rotate(-5deg) scale(0.8); } 12% { opacity: 1; } }
+/* The button is a little wider than its tile, so there is no dead space between two letters while you drag. */
+.letter { width: var(--w); height: calc(var(--w) * 1.34); min-height: 42px; padding: 0 1.5px; border: 0; background: none; cursor: pointer; color: #fff; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.letter > span {
+  --a: #57b1ff; --b: #1f63dc; --lo: #0e3a94; --t: 170, 210, 255;
+  display: grid; place-items: center; width: 100%; height: 100%; border-radius: calc(var(--w) * 0.24); font-family: var(--font-display); font-weight: 850; font-size: calc(var(--w) * 0.7); line-height: 1; text-shadow: var(--ink-shadow);
+  background: radial-gradient(90% 70% at 50% 0%, rgba(var(--t), 0.8), transparent 78%), linear-gradient(180deg, var(--a), var(--b) 90%); box-shadow: inset 0 1.5px 0 rgb(var(--t)), 0 4px 0 var(--lo), 0 9px 10px -4px var(--room-lo);
+  transition: transform 180ms cubic-bezier(0.34, 1.7, 0.64, 1), opacity 260ms;
+}
+@media (hover: hover) { .letter:hover:not(:disabled) > span { transform: translateY(-3px); } }
+.letter:focus-visible { outline: none; }
+.letter:focus-visible > span { outline: 3px solid #ffcb3a; outline-offset: 1px; }
 .letter:disabled { cursor: default; }
-.letter[data-sel] { background: #3d4a2a; color: #f3fbe6; border-bottom-color: #a8cf6e; }
-.letter[data-anchor] { background: #4a5a33; box-shadow: inset 0 0 0 1.5px #a8cf6e; border-radius: 8px; }
-.letter[data-wrong] { animation: wrong 520ms var(--ease-out); }
-@keyframes wrong { 0%, 50% { background: #5a2a2a; color: #ffd6d3; } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } }
-.letter[data-hit] { color: #f3fbe6; background: #2f7a54; border-bottom-color: #5bd99a; animation: hitIn 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.letter[data-hit][data-state="missed"] { background: #4a3630; border-bottom-color: #e0905a; color: #ffe6d6; }
-.letter[data-hit-start] { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
-.letter[data-hit-end] { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
-.letter:not([data-hit])[data-state="solved"], .letter:not([data-hit])[data-state="missed"] { color: var(--text-3); }
-@keyframes hitIn { 40% { transform: translateY(-4px); } }
+/* Marked: the letters light up in the lamp's own colour, straight across the gap. */
+.letter[data-sel] > span, .letter[data-hit] > span { --a: #ffab35; --b: #e4640c; --lo: #8a3206; --t: 255, 198, 96; transform: translateY(-5px); }
+.letter[data-anchor] > span { box-shadow: inset 0 1.5px 0 rgb(var(--t)), 0 0 0 3px #ffcb3a, 0 6px 0 2px var(--lo); }
+.letter[data-wrong] > span { animation: wrong 620ms var(--ease-out); }
+@keyframes wrong { 0%, 70% { --a: var(--bad-a); --b: var(--bad-b); --lo: var(--bad-lo); --t: var(--bad-t); } 15% { transform: translateX(-5px) rotate(-3deg); } 35% { transform: translateX(5px) rotate(3deg); } 55% { transform: translateX(-3px); } }
+.letter[data-hit] > span { animation: hit 560ms cubic-bezier(0.34, 1.6, 0.64, 1) calc(var(--n) * 45ms) backwards; box-shadow: inset 0 1.5px 0 rgb(var(--t)), 0 0 0 2.5px #ffcb3a, 0 5px 0 2.5px var(--lo), 0 0 26px 2px #ff9a2a; }
+.letter[data-hit][data-state="missed"] > span { box-shadow: inset 0 1.5px 0 rgb(var(--t)), 0 4px 0 var(--lo); }
+@keyframes hit { 0% { transform: translateY(-5px); } 45% { transform: translateY(-22px) scale(1.16) rotate(-4deg); } }
+.letter:not([data-hit]):is([data-state="solved"], [data-state="missed"]) > span { opacity: 0.42; }
 
-.status { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 32px; padding: 0 4px; }
-.pick { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.06em; color: var(--text-2); font-size: var(--text-md); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lives { display: inline-flex; gap: 6px; flex: none; }
-.life { width: 10px; height: 10px; border-radius: 50%; background: #a8cf6e; box-shadow: 0 0 8px -2px #a8cf6e; transition: background 200ms, box-shadow 200ms; }
-.life[data-used] { background: #3a3a44; box-shadow: none; }
-
-.controls { display: flex; justify-content: center; min-height: 48px; }
-.ghost { min-height: 46px; min-width: 120px; padding: 0 18px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: transparent; color: var(--text-2); font-weight: 650; font-size: var(--text-md); cursor: pointer; touch-action: manipulation; }
-.ghost:hover { color: var(--text-1); border-color: var(--line-3); }
-.hint { margin: 0; text-align: center; font-size: var(--text-sm); color: var(--text-3); }
-@media (prefers-reduced-motion: reduce) { .word, .letter { animation: none !important; transition: none; } }
+.side { align-items: stretch; }
+.status { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 8px 16px; border-radius: 18px; background: var(--panel); box-shadow: var(--panel-shadow); }
+.pick { min-width: 0; font-family: var(--font-display); font-weight: 700; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick[data-word] { font-size: 23px; font-weight: 850; letter-spacing: 0.05em; color: #ffd84d; }
+.reveal { align-self: center; min-width: 150px; }
+.hint { position: relative; text-align: center; }
+@media (min-width: 900px) { .stage { padding-top: 48px; } .status { min-height: 76px; padding: 10px 22px; } .pick { font-size: 21px; } .pick[data-word] { font-size: 30px; } .reveal { align-self: stretch; } .badge { font-size: 21px; padding: 9px 24px 12px; border-radius: 19px; } .badge b { font-size: 28px; } .lamp { width: 84px; height: 62px; left: -42px; } .beam { top: 38px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .status { min-height: 46px; padding: 6px 13px; } .stage { gap: 12px; padding: 30px 8px 16px; } .line[data-words] { row-gap: 8px; } .line[data-words="6"], .line[data-words="7"] { --w: 7.7cqw; } }
+@media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .word, .letter > span, .badge, .beam { animation: none !important; transition: none; } .light { transition: none; } }
