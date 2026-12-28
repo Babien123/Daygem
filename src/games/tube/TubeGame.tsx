@@ -302,7 +302,7 @@ export function TubeGame({ seed, onFinish }: GameViewProps) {
           <Bursts bursts={bursts} />
         </div>
 
-        <div className={`${s.side} ${beside.roomy}`}>
+        <div className={`${s.side} ${asking ? beside.roomy : beside.large}`}>
           {asking ? (
             <>
               <p className={s.question} key={`q${ti}-${qi}`}>

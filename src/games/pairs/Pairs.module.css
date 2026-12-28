@@ -62,7 +62,7 @@
 .nook.nook { aspect-ratio: 1; border-radius: 28%; }
 .won { width: 72%; height: auto; animation: drop 460ms cubic-bezier(0.34, 1.7, 0.64, 1) 260ms both; }
 @keyframes drop { from { transform: translateY(-190%) scale(0) rotate(-60deg); } 40% { transform: translateY(-150%) scale(1.6) rotate(-24deg); } }
-@media (min-width: 900px) { .tray { width: calc(var(--n) * 38px); grid-template-columns: repeat(calc(var(--n) / 2), minmax(0, 1fr)); gap: 12px; } }
+@media (min-width: 900px) { .tray { grid-template-columns: repeat(calc(var(--n) / 2), minmax(0, 1fr)); gap: 14px; } }
 @media (prefers-reduced-motion: reduce) {
   .card, .card[data-matched], .card[data-matched] .front::after, .card[data-wrong], .won, .grid[data-phase="timeout"] { animation: none; }
   .flip { transition-duration: 1ms; }
