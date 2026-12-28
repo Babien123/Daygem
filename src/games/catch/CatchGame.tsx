@@ -280,7 +280,7 @@ export function CatchGame({ seed, onFinish }: GameViewProps) {
               {f.kind !== "drop" && (
                 <>
                   <span className={s.glint} data-kind={f.kind} style={{ left: `${laneX(f.lane)}%`, top: `${CATCH_Y * 100}%` }} aria-hidden />
-                  <Sparks x={laneX(f.lane)} y={CATCH_Y * 100 - 3} color={f.kind === "gem" ? "#5dffc0" : f.kind === "gold" ? "#ffd34d" : "#ff7a4e"} count={f.kind === "gem" ? 12 : 18} spread={f.kind === "gem" ? 70 : 104} />
+                  <Sparks x={laneX(f.lane)} y={CATCH_Y * 100 - 3} color={f.kind === "gem" ? "#5dffc0" : f.kind === "gold" ? "#ffcb3d" : "#ff7a4e"} count={f.kind === "gem" ? 12 : 18} spread={f.kind === "gem" ? 70 : 104} />
                 </>
               )}
               <FloatText x={laneX(f.lane)} y={CATCH_Y * 100 - 14} text={f.text} tone={f.kind === "gold" ? "gold" : f.kind === "gem" ? "good" : "bad"} />

@@ -4,7 +4,7 @@ import s from "./Tether.module.css";
 /*
  * The cabin of a little submarine, and the field is its sonar screen: plates with rivets, portholes with the sea outside, dials, pipes
  * and a valve. It lies still, in the colours of the room; gold belongs to the orb. In units of the screen, 100 x 100, and nothing is cut
- * at its edge: a wide window shows the walls on both sides, a phone the ones above and below.
+ * at its edge: a wide window shows the walls on both sides (Wall), a phone the ones above and below.
  */
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const DARK = "#0a6f7c";
@@ -134,52 +134,6 @@ export function Cabin() {
         <path d="M-126.6 -58V160M-117.4 -58V160M-62.6 -58V160M-53.4 -58V160M153.4 -58V160M162.6 -58V160M217.4 -58V160M226.6 -58V160M-238 -16.6H340M-238 -7.4H340M-238 107.4H340M-238 116.6H340" stroke="#5fdcd4" strokeWidth="1.7" strokeLinecap="round" strokeDasharray="0.1 9.3" />
       </g>
 
-      {/* On the left: pipes, a big window, dials and a row of lamps. */}
-      <Pipe d="M-14 -40V18Q-14 28 -24 28" r={2.6} />
-      <Pipe d="M-96 -40V130" r={3.4} />
-      <Collar x={-96} y={12} />
-      <Collar x={-96} y={74} />
-      <Porthole x={-49} y={36} r={23.6}>
-        <Weed x={-13} y={26} h={22} color="#7c5cf0" />
-        <Weed x={-7} y={26} h={15} color="#38c7b0" />
-        <Weed x={15} y={26} h={17} color="#38c7b0" />
-        <Fish x={3} y={-2} size={1.15} kind={0} />
-        <Fish x={-9} y={-13} size={0.6} kind={1} />
-        <Bubbles at={[[14, -8, 1.6], [16.5, -13, 1], [13.6, -17, 0.8]]} />
-      </Porthole>
-      <Dial x={-70} y={87} r={8.6} at={-52} needle="#ff8fa8" />
-      <Dial x={-47} y={87} r={8.6} at={-118} needle="#b9a4ff" />
-      {LAMPS.slice(0, 3).map((color, i) => (
-        <g key={color}>
-          <rect x={-32.6 + i * 9} y="83.2" width="6.6" height="8.6" rx="2" fill={DARK} />
-          <rect x={-32.6 + i * 9} y="82.4" width="6.6" height="7.8" rx="2" fill={color} />
-        </g>
-      ))}
-
-      {/* On the right: the same, with a valve. */}
-      <Pipe d="M196 -40V130" r={3.4} />
-      <Pipe d="M196 86H166Q156 86 156 76V-40" r={2.6} />
-      <Collar x={196} y={30} />
-      <Collar x={176} y={86} flat />
-      <Valve x={196} y={58} r={9} />
-      <Porthole x={132} y={64} r={17}>
-        <Weed x={8} y={18} h={16} color="#7c5cf0" />
-        <Weed x={-9} y={18} h={11} color="#38c7b0" />
-        <Fish x={-1} y={0} size={-0.95} kind={2} />
-        <Bubbles at={[[-9.6, -5, 1.2], [-11, -8.6, 0.8]]} />
-      </Porthole>
-      <Dial x={125} y={18} r={11} at={-70} needle="#ff8fa8" />
-      {LAMPS.map((color, i) => (
-        <g key={color}>
-          <rect x={112 + i * 9} y="36.8" width="6.6" height="5.4" rx="1.8" fill={DARK} />
-          <rect x={112 + i * 9} y="36" width="6.6" height="4.8" rx="1.8" fill={color} />
-        </g>
-      ))}
-      <Porthole x={170.6} y={27} r={7.9}>
-        <Fish x={0} y={0.8} size={0.5} kind={1} />
-        <Bubbles at={[[4.4, -3.4, 0.7]]} />
-      </Porthole>
-
       {/* Above and below, for a phone. */}
       <Pipe d="M-60 -21.4H18" r={2.2} />
       <Collar x={5} y={-21.4} flat />
@@ -209,6 +163,62 @@ export function Cabin() {
       {[[-1.9, -1.9], [101.9, -1.9], [-1.9, 101.9], [101.9, 101.9]].map(([x, y]) => (
         <circle key={`${x},${y}`} cx={x} cy={y} r="1.2" fill="#c9fff6" />
       ))}
+    </svg>
+  );
+}
+
+/**
+ * What hangs on the wall beside the screen: a big window, dials, pipes and a row of lamps, and on the right a valve too. In the same
+ * units, but it shrinks to fit the wall, so no window is cut in half on a screen where the wall is narrow.
+ */
+export function Wall({ side }: { side: "west" | "east" }) {
+  return side === "west" ? (
+    <svg className={`${s.wall} ${s.west}`} viewBox="-83 -6.5 77 113" aria-hidden>
+      <Pipe d="M-14 -140V18Q-14 28 -24 28" r={2.6} />
+      <Pipe d="M-96 -140V230" r={3.4} />
+      <Collar x={-96} y={12} />
+      <Collar x={-96} y={74} />
+      <Porthole x={-49} y={36} r={23.6}>
+        <Weed x={-13} y={26} h={22} color="#7c5cf0" />
+        <Weed x={-7} y={26} h={15} color="#38c7b0" />
+        <Weed x={15} y={26} h={17} color="#38c7b0" />
+        <Fish x={3} y={-2} size={1.15} kind={0} />
+        <Fish x={-9} y={-13} size={0.6} kind={1} />
+        <Bubbles at={[[14, -8, 1.6], [16.5, -13, 1], [13.6, -17, 0.8]]} />
+      </Porthole>
+      <Dial x={-70} y={87} r={8.6} at={-52} needle="#ff8fa8" />
+      <Dial x={-47} y={87} r={8.6} at={-118} needle="#b9a4ff" />
+      {LAMPS.slice(0, 3).map((color, i) => (
+        <g key={color}>
+          <rect x={-32.6 + i * 9} y="83.2" width="6.6" height="8.6" rx="2" fill={DARK} />
+          <rect x={-32.6 + i * 9} y="82.4" width="6.6" height="7.8" rx="2" fill={color} />
+        </g>
+      ))}
+    </svg>
+  ) : (
+    <svg className={`${s.wall} ${s.east}`} viewBox="106 -6.5 77 113" aria-hidden>
+      <Pipe d="M196 -140V230" r={3.4} />
+      <Pipe d="M196 86H166Q156 86 156 76V-140" r={2.6} />
+      <Collar x={196} y={30} />
+      <Collar x={176} y={86} flat />
+      <Valve x={196} y={58} r={9} />
+      <Porthole x={132} y={64} r={17}>
+        <Weed x={8} y={18} h={16} color="#7c5cf0" />
+        <Weed x={-9} y={18} h={11} color="#38c7b0" />
+        <Fish x={-1} y={0} size={-0.95} kind={2} />
+        <Bubbles at={[[-9.6, -5, 1.2], [-11, -8.6, 0.8]]} />
+      </Porthole>
+      <Dial x={125} y={18} r={11} at={-70} needle="#ff8fa8" />
+      {LAMPS.map((color, i) => (
+        <g key={color}>
+          <rect x={112 + i * 9} y="36.8" width="6.6" height="5.4" rx="1.8" fill={DARK} />
+          <rect x={112 + i * 9} y="36" width="6.6" height="4.8" rx="1.8" fill={color} />
+        </g>
+      ))}
+      <Porthole x={170.6} y={27} r={7.9}>
+        <Fish x={0} y={0.8} size={0.5} kind={1} />
+        <Bubbles at={[[4.4, -3.4, 0.7]]} />
+      </Porthole>
     </svg>
   );
 }

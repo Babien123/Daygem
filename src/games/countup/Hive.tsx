@@ -89,25 +89,32 @@ const Bee = ({ x, y, size, turn = 0 }: { x: number; y: number; size: number; tur
 
 export function Hive() {
   return (
-    <svg className={s.hive} viewBox="0 0 100 100" aria-hidden>
-      <path d={COMB.walls} fill="#ea7a16" />
-      <path d={COMB.honey[0]} fill="#f98f1d" />
-      <path d={COMB.honey[1]} fill="#ffa227" />
-      <path d={COMB.honey[2]} fill="#ef8418" />
-      <path d={COMB.sealed} fill="#ffb748" />
-      <path d={COMB.lids} fill="#ffc768" />
-      <path d={COMB.shine} fill="none" stroke="#ffd483" strokeWidth="1.1" strokeLinecap="round" />
-      <path d={RUN.honey} fill="#d9640c" transform="translate(0.7 1.2)" />
-      <path d={RUN.honey} fill="#ffbf35" />
-      <path d={RUN.shine} stroke="#fff0b4" strokeWidth="1.1" strokeLinecap="round" />
-      <Bee x={-45} y={34} size={1.7} turn={-10} />
-      <Bee x={-60} y={72} size={-1.25} turn={6} />
-      <Bee x={-84} y={50} size={1.2} turn={-4} />
-      <Bee x={143} y={58} size={-1.7} turn={9} />
-      <Bee x={158} y={26} size={1.2} turn={-12} />
-      <Bee x={186} y={74} size={-1.3} turn={4} />
-      <Bee x={66} y={6.4} size={-0.74} turn={5} />
-      <Bee x={31} y={94.4} size={0.74} turn={-6} />
-    </svg>
+    <>
+      <svg className={s.hive} viewBox="0 0 100 100" aria-hidden>
+        <path d={COMB.walls} fill="#ea7a16" />
+        <path d={COMB.honey[0]} fill="#f98f1d" />
+        <path d={COMB.honey[1]} fill="#ffa227" />
+        <path d={COMB.honey[2]} fill="#ef8418" />
+        <path d={COMB.sealed} fill="#ffb748" />
+        <path d={COMB.lids} fill="#ffc768" />
+        <path d={COMB.shine} fill="none" stroke="#ffd483" strokeWidth="1.1" strokeLinecap="round" />
+        <path d={RUN.honey} fill="#d9640c" transform="translate(0.7 1.2)" />
+        <path d={RUN.honey} fill="#ffbf35" />
+        <path d={RUN.shine} stroke="#fff0b4" strokeWidth="1.1" strokeLinecap="round" />
+        <g className={s.perch}>
+          <Bee x={66} y={6.4} size={-0.74} turn={5} />
+          <Bee x={31} y={94.4} size={0.74} turn={-6} />
+        </g>
+      </svg>
+      {/* These sit a fixed way in from the edge, so a wide screen never cuts one in half. */}
+      <svg className={`${s.bees} ${s.west}`} viewBox="0 0 40 100" aria-hidden>
+        <Bee x={18} y={34} size={1.6} turn={-10} />
+        <Bee x={12} y={72} size={-1.2} turn={6} />
+      </svg>
+      <svg className={`${s.bees} ${s.east}`} viewBox="0 0 40 100" aria-hidden>
+        <Bee x={22} y={60} size={-1.6} turn={9} />
+        <Bee x={29} y={27} size={1.15} turn={-12} />
+      </svg>
+    </>
   );
 }

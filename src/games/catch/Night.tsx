@@ -76,50 +76,56 @@ const TREELINE = (() => {
 
 export function Night() {
   return (
-    <svg className={s.night} viewBox="0 0 100 100" aria-hidden>
-      <path d={STARS.small} stroke="#ffffff" strokeWidth="0.6" strokeLinecap="round" opacity="0.75" />
-      <path d={STARS.big} fill="#dfe4ff" />
-      <g transform="translate(-46 20)">
-        <circle r="13" fill="#c9ccff" opacity="0.14" />
-        <circle r="8.6" fill="#e3e4ff" />
-        <path d="M-3 -4.6a1.9 1.9 0 1 1 .01 0ZM3.4 1.6a2.4 2.4 0 1 1 .01 0ZM-3.4 4.6a1.2 1.2 0 1 1 .01 0Z" fill="#b4b8f6" />
-      </g>
+    <>
+      <svg className={s.night} viewBox="0 0 100 100" aria-hidden>
+        <path d={STARS.small} stroke="#ffffff" strokeWidth="0.6" strokeLinecap="round" opacity="0.75" />
+        <path d={STARS.big} fill="#dfe4ff" />
+        <path d={FAR.body} fill="#6a62ee" />
+        <path d={FAR.light} fill="#8a84fb" />
+        <path d={FAR.snow} fill="#c8c9ff" />
+        <path d={NEAR.body} fill="#5047dc" />
+        <path d={NEAR.light} fill="#6a66f2" />
+        <path d={NEAR.snow} fill="#b0b2ff" />
+        <path d={TREELINE} fill="#463ed2" />
+        <path d="M-200 86Q-120 78 -50 85T90 84T220 82T300 86V102H-200Z" fill="#4038c8" />
 
-      <path d={FAR.body} fill="#6a62ee" />
-      <path d={FAR.light} fill="#8a84fb" />
-      <path d={FAR.snow} fill="#c8c9ff" />
-      <path d={NEAR.body} fill="#5047dc" />
-      <path d={NEAR.light} fill="#6a66f2" />
-      <path d={NEAR.snow} fill="#b0b2ff" />
-      <path d={TREELINE} fill="#463ed2" />
-      <path d="M-200 86Q-120 78 -50 85T90 84T220 82T300 86V102H-200Z" fill="#4038c8" />
-
-      {/* A wood, with a camp and an observatory at the edge of it. */}
-      <path d={WOOD[0]!.body} fill={WOOD[0]!.color} />
-      <path d={WOOD[0]!.light} fill={WOOD[0]!.tint} />
-      <path d={WOOD[1]!.body} fill={WOOD[1]!.color} />
-      <path d={WOOD[1]!.light} fill={WOOD[1]!.tint} />
-      <path d="M-200 97Q-110 90 -30 96T130 96T300 95V104H-200Z" fill="#3129b0" />
-      <path d="M116 99Q148 84 184 99Z" fill="#3129b0" />
-      <g transform="translate(149 88.6) scale(0.86)">
-        <path d="M-9 4V-9H9V4Z" fill="#8f86ff" />
-        <path d="M-9 4V-9H-2V4Z" fill="#b3adff" />
-        <path d="M-11 -8.4A11 11 0 0 1 11 -8.4Z" fill="#7a6cf5" />
-        <path d="M-11 -8.4A11 11 0 0 1 -2.6 -19.1L1 -8.4Z" fill="#a79bff" />
-        <path d="M-4.6 -18.2L-1.4 -19.3L2.8 -8.4H-0.8Z" fill="#3f35c4" />
-        <path d="M-2.2 -12.6L-9.4 -24.6L-6 -26.6L1.4 -14.6Z" fill="#d9d6ff" />
-        <path d="M-9.4 -24.6L-6 -26.6L-4.8 -24.6L-8.2 -22.6Z" fill="#8f86ff" />
-        <path d="M-12 -8.6H12V-6.4H-12Z" fill="#d9d6ff" />
-        <rect x="3" y="-3.6" width="3.4" height="4.4" rx="1.6" fill="#ffd98a" />
-      </g>
-      <g transform="translate(-45 99)">
-        <ellipse cx="1" cy="0" rx="19" ry="4.4" fill="#ff9a86" opacity="0.32" />
-        <ellipse cx="1" cy="0" rx="13" ry="2.8" fill="#ffc861" opacity="0.4" />
-        <path d="M-9 0L0 -13L11 0Z" fill="#ff8f7a" />
-        <path d="M-9 0L0 -13L-1 0Z" fill="#ffb59c" />
-        <path d="M2.4 0L0 -13L6.8 0Z" fill="#ffdf9a" />
-        <path d="M0 -13L-1.2 -15.4M0 -13L1.2 -15.4" stroke="#ffb59c" strokeWidth="0.8" strokeLinecap="round" />
-      </g>
-    </svg>
+        {/* A wood, with a camp and an observatory at the edge of it. */}
+        <path d={WOOD[0]!.body} fill={WOOD[0]!.color} />
+        <path d={WOOD[0]!.light} fill={WOOD[0]!.tint} />
+        <path d={WOOD[1]!.body} fill={WOOD[1]!.color} />
+        <path d={WOOD[1]!.light} fill={WOOD[1]!.tint} />
+        <path d="M-200 97Q-110 90 -30 96T130 96T300 95V104H-200Z" fill="#3129b0" />
+      </svg>
+      {/* These stand a fixed way in from the edge, so a wide screen never cuts one in half. */}
+      <svg className={`${s.side} ${s.west}`} viewBox="0 0 40 100" aria-hidden>
+        <g transform="translate(18 17)">
+          <circle r="13" fill="#c9ccff" opacity="0.14" />
+          <circle r="8.6" fill="#e3e4ff" />
+          <path d="M-3 -4.6a1.9 1.9 0 1 1 .01 0ZM3.4 1.6a2.4 2.4 0 1 1 .01 0ZM-3.4 4.6a1.2 1.2 0 1 1 .01 0Z" fill="#b4b8f6" />
+        </g>
+        <g transform="translate(15 99)">
+          <ellipse cx="1" cy="0" rx="19" ry="4.4" fill="#ff9a86" opacity="0.32" />
+          <ellipse cx="1" cy="0" rx="13" ry="2.8" fill="#ffc861" opacity="0.4" />
+          <path d="M-9 0L0 -13L11 0Z" fill="#ff8f7a" />
+          <path d="M-9 0L0 -13L-1 0Z" fill="#ffb59c" />
+          <path d="M2.4 0L0 -13L6.8 0Z" fill="#ffdf9a" />
+          <path d="M0 -13L-1.2 -15.4M0 -13L1.2 -15.4" stroke="#ffb59c" strokeWidth="0.8" strokeLinecap="round" />
+        </g>
+      </svg>
+      <svg className={`${s.side} ${s.east}`} viewBox="0 0 40 100" aria-hidden>
+        <path d="M-16 99Q23 84 60 97V104H-16Z" fill="#3129b0" />
+        <g transform="translate(23 88.6) scale(0.86)">
+          <path d="M-9 4V-9H9V4Z" fill="#8f86ff" />
+          <path d="M-9 4V-9H-2V4Z" fill="#b3adff" />
+          <path d="M-11 -8.4A11 11 0 0 1 11 -8.4Z" fill="#7a6cf5" />
+          <path d="M-11 -8.4A11 11 0 0 1 -2.6 -19.1L1 -8.4Z" fill="#a79bff" />
+          <path d="M-4.6 -18.2L-1.4 -19.3L2.8 -8.4H-0.8Z" fill="#3f35c4" />
+          <path d="M-2.2 -12.6L-9.4 -24.6L-6 -26.6L1.4 -14.6Z" fill="#d9d6ff" />
+          <path d="M-9.4 -24.6L-6 -26.6L-4.8 -24.6L-8.2 -22.6Z" fill="#8f86ff" />
+          <path d="M-12 -8.6H12V-6.4H-12Z" fill="#d9d6ff" />
+          <rect x="3" y="-3.6" width="3.4" height="4.4" rx="1.6" fill="#ffd98a" />
+        </g>
+      </svg>
+    </>
   );
 }

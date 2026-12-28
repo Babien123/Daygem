@@ -3,7 +3,7 @@ import s from "./Clash.module.css";
 /*
  * A printer's workshop round the cards: big wooden letters on both sides, and the lamps they work by. It lies still. Everything in it is
  * violet, lilac or orchid: red, blue, green and yellow are the answers here and belong to the cards and the buttons alone. No letters lie
- * so that they spell anything. The letters are in units of a square in the corner they stand in, the lamps from the middle of the top.
+ * so that they spell anything. Letters and lamps are in units of a square in the corner they stand or hang in.
  */
 const WOOD = [
   ["#8a5cf6", "#6a3ae0", "#c3a6ff", "#f0e8ff"],
@@ -60,10 +60,12 @@ export function Workshop() {
     <>
       <svg className={s.light} viewBox="0 0 100 100" aria-hidden>
         <path d="M-300 30H400M-300 62H400" stroke="#d9b8ff" strokeWidth="0.7" opacity="0.28" />
-        <Lamp x={-62} long={9} />
-        <Lamp x={162} long={9} />
-        <Lamp x={-170} long={16} />
-        <Lamp x={270} long={16} />
+      </svg>
+      <svg className={`${s.lamp} ${s.west}`} viewBox="0 0 100 100" aria-hidden>
+        <Lamp x={44} long={9} />
+      </svg>
+      <svg className={`${s.lamp} ${s.east}`} viewBox="0 0 100 100" aria-hidden>
+        <Lamp x={56} long={9} />
       </svg>
       {([[LEFT, s.west], [RIGHT, s.east]] as const).map(([blocks, side]) => (
         <svg key={side} className={`${s.type} ${side}`} viewBox="0 0 100 100" aria-hidden>

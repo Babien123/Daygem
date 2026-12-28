@@ -201,7 +201,7 @@ export function ArrowsGame({ seed, onFinish }: GameViewProps) {
           {phase === "wait" && !fl && !showBanner && <span className={s.ready}>Ready…</span>}
           {fl && phase !== "over" && (
             <div className={s.fx} key={`f${fl.n}`} aria-hidden>
-              {fl.kind === "hit" ? <Sparks x={11 + trials[fl.trial]!.target * 19.5} y={50} color="#ffd34d" count={12} spread={86} /> : <span className={s.flash} />}
+              {fl.kind === "hit" ? <Sparks x={11 + trials[fl.trial]!.target * 19.5} y={50} color="#ffcb3d" count={12} spread={86} /> : <span className={s.flash} />}
               <FloatText x={50} y={20} text={fl.kind === "hit" ? `+${fl.pts}` : fl.kind === "wrong" ? "wrong way" : "too slow"} tone={fl.kind === "hit" ? "gold" : "bad"} />
             </div>
           )}

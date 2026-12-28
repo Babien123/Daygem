@@ -3,6 +3,11 @@
 .room { flex: 1 1 0; min-height: 320px; container-type: size; display: grid; place-items: center; background: linear-gradient(180deg, #3a34c8, #5f55ee 46%, #a56af2 84%); }
 .room::before { display: none; }
 .night { position: absolute; z-index: -1; top: 0; left: 50%; height: 100%; aspect-ratio: 1; transform: translateX(-50%); overflow: visible; pointer-events: none; }
+.side { position: absolute; z-index: -1; top: 0; height: 100%; aspect-ratio: 0.4; overflow: visible; pointer-events: none; }
+.west { left: 0; }
+.east { right: 0; }
+/* On a phone the lanes take it all. */
+@container (max-aspect-ratio: 1 / 1) { .side { display: none; } }
 /* Never so wide that the lanes drift apart. */
 .field { position: relative; width: min(100cqw, 168cqh); height: 100cqh; container-type: size; user-select: none; -webkit-user-select: none; touch-action: none; }
 /* On a streak the edges catch fire. */

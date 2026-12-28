@@ -224,16 +224,16 @@ export function FuseGame({ seed, onFinish }: GameViewProps) {
                 <stop offset="1" stopColor="#2a1d95" />
               </radialGradient>
               <radialGradient id="fuse-shell-gold" cx="34%" cy="26%" r="84%">
-                <stop offset="0" stopColor="#fff8cf" />
+                <stop offset="0" stopColor="#ffcc48" />
                 <stop offset="0.36" stopColor="#ffc933" />
                 <stop offset="1" stopColor="#cf6f06" />
               </radialGradient>
               <linearGradient id="fuse-zone" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#b9ffd9" />
+                <stop offset="0" stopColor="#62ffb3" />
                 <stop offset="1" stopColor="#1fd68c" />
               </linearGradient>
               <radialGradient id="fuse-heat">
-                <stop offset="0" stopColor="#ffd36b" />
+                <stop offset="0" stopColor="#ffc94f" />
                 <stop offset="0.45" stopColor="#ff8a2c" stopOpacity="0.6" />
                 <stop offset="1" stopColor="#ff7a2c" stopOpacity="0" />
               </radialGradient>
@@ -318,7 +318,7 @@ export function FuseGame({ seed, onFinish }: GameViewProps) {
                 {f.kind === "blown" ? (
                   <span className={s.blast} style={{ left: `${c.x}%`, top: `${c.y}%` }} />
                 ) : (
-                  <Sparks x={c.x} y={c.y} color={f.kind === "gold" ? "#ffd34d" : f.kind === "cut" ? "#5dffb0" : "#aab2ff"} count={f.kind === "gold" ? 18 : f.kind === "cut" ? 12 : 6} spread={f.kind === "gold" ? 120 : f.kind === "cut" ? 90 : 44} />
+                  <Sparks x={c.x} y={c.y} color={f.kind === "gold" ? "#ffcb3d" : f.kind === "cut" ? "#5dffb0" : "#aab2ff"} count={f.kind === "gold" ? 18 : f.kind === "cut" ? 12 : 6} spread={f.kind === "gold" ? 120 : f.kind === "cut" ? 90 : 44} />
                 )}
                 {f.kind === "blown" && <Sparks x={c.x} y={c.y} color="#ff9a3c" count={18} spread={140} />}
                 {f.kind === "blown" ? (

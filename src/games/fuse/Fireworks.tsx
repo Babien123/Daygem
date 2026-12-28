@@ -82,25 +82,32 @@ const Rocket = ({ x, h, turn, body, band }: { x: number; h: number; turn: number
 
 export function Fireworks() {
   return (
-    <svg className={s.night} viewBox="0 0 100 100" aria-hidden>
-      <path d={STARS} stroke="#ffffff" strokeWidth="0.55" strokeLinecap="round" opacity="0.8" />
-      <Shell x={-49} y={28} r={21} outer="#ff86c8" inner="#c9b4ff" />
-      <Shell x={-28} y={58} r={10} outer="#7fd6ff" inner="#ffffff" />
-      <Shell x={151} y={24} r={19} outer="#8fc8ff" inner="#ff9ed4" />
-      <Shell x={131} y={56} r={11} outer="#d59bff" inner="#ffffff" />
-      <Shell x={-98} y={34} r={17} outer="#a99bff" inner="#ff9ed4" />
-      <Shell x={196} y={40} r={16} outer="#ff86c8" inner="#c9b4ff" />
-      <path d={TOWN.back} fill="#5a4ff0" />
-      <path d={TOWN.front} fill="#4337d6" />
-      <path d={TOWN.windows} fill="#ffc9ea" opacity="0.85" />
-      <rect x="-190" y="91.6" width="480" height="12" fill="#3529b4" />
-      <path d="M-190 91.8H290" stroke="#8f88ff" strokeWidth="0.7" />
-      <Rocket x={-57} h={17} turn={-7} body="#ff8cc4" band="#f0498f" />
-      <Rocket x={-43} h={23} turn={-1} body="#e9e2ff" band="#8a6cf5" />
-      <Rocket x={-29} h={15} turn={6} body="#8fd8ff" band="#2f8cf0" />
-      <Rocket x={129} h={15} turn={-6} body="#e9e2ff" band="#8a6cf5" />
-      <Rocket x={143} h={23} turn={1} body="#8fd8ff" band="#2f8cf0" />
-      <Rocket x={157} h={17} turn={7} body="#ff8cc4" band="#f0498f" />
-    </svg>
+    <>
+      <svg className={s.night} viewBox="0 0 100 100" aria-hidden>
+        <path d={STARS} stroke="#ffffff" strokeWidth="0.55" strokeLinecap="round" opacity="0.8" />
+        <Shell x={-98} y={34} r={17} outer="#a99bff" inner="#ff9ed4" />
+        <Shell x={196} y={40} r={16} outer="#ff86c8" inner="#c9b4ff" />
+        <path d={TOWN.back} fill="#5a4ff0" />
+        <path d={TOWN.front} fill="#4337d6" />
+        <path d={TOWN.windows} fill="#ffc9ea" opacity="0.85" />
+        <rect x="-190" y="91.6" width="480" height="12" fill="#3529b4" />
+        <path d="M-190 91.8H290" stroke="#8f88ff" strokeWidth="0.7" />
+      </svg>
+      {/* These stand a fixed way in from the edge, so a wide screen never cuts one in half. */}
+      <svg className={`${s.show} ${s.west}`} viewBox="0 0 50 100" aria-hidden>
+        <Shell x={19} y={28} r={19} outer="#ff86c8" inner="#c9b4ff" />
+        <Shell x={41} y={58} r={10} outer="#7fd6ff" inner="#ffffff" />
+        <Rocket x={8} h={17} turn={-4} body="#ff8cc4" band="#f0498f" />
+        <Rocket x={21} h={23} turn={1} body="#e9e2ff" band="#8a6cf5" />
+        <Rocket x={35} h={15} turn={6} body="#8fd8ff" band="#2f8cf0" />
+      </svg>
+      <svg className={`${s.show} ${s.east}`} viewBox="0 0 50 100" aria-hidden>
+        <Shell x={31} y={24} r={18} outer="#8fc8ff" inner="#ff9ed4" />
+        <Shell x={10} y={56} r={11} outer="#d59bff" inner="#ffffff" />
+        <Rocket x={15} h={15} turn={-6} body="#e9e2ff" band="#8a6cf5" />
+        <Rocket x={29} h={23} turn={-1} body="#8fd8ff" band="#2f8cf0" />
+        <Rocket x={42} h={17} turn={4} body="#ff8cc4" band="#f0498f" />
+      </svg>
+    </>
   );
 }

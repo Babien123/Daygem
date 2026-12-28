@@ -212,8 +212,8 @@ export function WhackGame({ seed, onFinish }: GameViewProps) {
                 <stop offset="1" stopColor="#0a7a55" />
               </linearGradient>
               <radialGradient id="whack-lamp" cx="0.5" cy="0.36" r="0.56">
-                <stop offset="0" stopColor="#c8ffd2" stopOpacity="0.75" />
-                <stop offset="1" stopColor="#c8ffd2" stopOpacity="0" />
+                <stop offset="0" stopColor="#7bfb9c" stopOpacity="0.8" />
+                <stop offset="1" stopColor="#7bfb9c" stopOpacity="0" />
               </radialGradient>
             </defs>
             <path d={slab.front} fill="url(#whack-front)" />

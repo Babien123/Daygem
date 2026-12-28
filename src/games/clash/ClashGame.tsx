@@ -150,8 +150,8 @@ export function ClashGame({ seed, onFinish }: GameViewProps) {
         )}
         {flash && !over && (
           <div className={s.fx} key={`f${flash.n}`} aria-hidden>
-            {flash.ok ? <Sparks x={50} y={50} color={gone ? ink(gone.ink).ink : "#fff"} count={streak >= 5 ? 18 : 12} spread={streak >= 5 ? 170 : 130} /> : <span className={s.flash} />}
-            <FloatText x={50} y={18} text={flash.ok ? `+${flash.pts}` : `it was ${gone?.ink}`} tone={flash.ok ? "gold" : "bad"} />
+            {flash.ok ? <Sparks x={50} y={50} color={gone ? ink(gone.ink).ink : "#ffcb3d"} count={streak >= 5 ? 18 : 12} spread={streak >= 5 ? 170 : 130} /> : <span className={s.flash} />}
+            <FloatText x={50} y={26} text={flash.ok ? `+${flash.pts}` : `it was ${gone?.ink}`} tone={flash.ok ? "gold" : "bad"} />
           </div>
         )}
         {over && (

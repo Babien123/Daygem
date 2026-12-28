@@ -9,6 +9,10 @@
 .hull[data-over] { cursor: default; }
 .hull::before { display: none; }
 .cabin { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.wall { position: absolute; top: 0; width: calc((100cqw - min(100cqw, 100cqh) / 1.13 * 1.12) / 2); height: 100%; overflow: visible; pointer-events: none; }
+.west { left: 0; }
+.east { right: 0; }
+@container (max-aspect-ratio: 5 / 4) { .wall { display: none; } }
 /* The screen: a floor of squares, as on the cover, a little smaller than the room so its frame fits round it. */
 .hull > .arena { top: 50%; width: calc(min(100cqw, 100cqh) / 1.13); height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 5cqmin; }
 .arena::before {
