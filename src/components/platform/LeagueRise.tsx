@@ -10,7 +10,11 @@ import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import { GEMS } from "@/platform/gem-list";
 import { TIERS } from "@/platform/league";
 import type { MoveNews } from "@/platform/league-news";
+import { shareLink } from "@/platform/config";
+import { usePlayer } from "@/platform/hooks";
+import { leagueCardBlob, leagueShareText } from "@/platform/league-card-image";
 import { buzz, sfx } from "@/platform/sfx";
+import { ShareSheet } from "./ShareSheet";
 import s from "./LeagueRise.module.css";
 
 /** When the old stone bursts and the new league's colour floods the screen (LeagueRise.module.css has the same time). */
@@ -84,6 +88,8 @@ function Moment({
   leave: () => void;
   seeGroup: () => void;
 }) {
+  const player = usePlayer();
+  const [sharing, setSharing] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   useFocusTrap(root);
@@ -94,6 +100,7 @@ function Moment({
   }, []);
   const to = news.toTier;
   const from = to - 1;
+  const card = { tier: to, rank: news.rank, period, name: player.name, link: shareLink("/") };
   const top = to === TIERS.length - 1;
 
   useEffect(() => {
@@ -120,10 +127,11 @@ function Moment({
     leaveNow.current = leave;
   });
   useEffect(() => {
+    if (sharing) return; // the share sheet on top handles the keys
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && leaveNow.current();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [sharing]);
 
   return (
     <div
@@ -194,13 +202,31 @@ function Moment({
           <Button variant="primary" size="lg" onClick={onLeagues ? leave : seeGroup} data-testid="league-rise-group">
             {onLeagues ? "Meet your new group" : "See your new group"}
           </Button>
-          {!onLeagues && (
-            <button type="button" className={s.later} onClick={leave} data-testid="league-rise-close">
-              Continue
+          <div className={s.row}>
+            <button type="button" className={s.share} onClick={() => setSharing(true)} data-testid="league-rise-share">
+              Share
             </button>
-          )}
+            {!onLeagues && (
+              <button type="button" className={s.later} onClick={leave} data-testid="league-rise-close">
+                Continue
+              </button>
+            )}
+          </div>
         </div>
       </div>
+      {sharing && (
+        <ShareSheet
+          text={leagueShareText(card)}
+          draw={() => leagueCardBlob(card)}
+          fileName={`daygem-${news.to.toLowerCase()}-league`}
+          heading="Share your new league"
+          alt={`${news.to} league, with its stone and your place`}
+          hint="The picture shows your new league, your place last time and your name."
+          tall
+          lit
+          onClose={() => setSharing(false)}
+        />
+      )}
     </div>
   );
 }

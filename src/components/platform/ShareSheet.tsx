@@ -21,6 +21,8 @@ export function ShareSheet({
   heading = "Share your result",
   alt = "Your result card",
   hint = "Spoiler-free: squares show how each round went, not the answers.",
+  tall = false,
+  lit = false,
 }: {
   text: string;
   /** A result card to draw, or `draw` for any other picture. */
@@ -31,6 +33,10 @@ export function ShareSheet({
   heading?: string;
   alt?: string;
   hint?: string;
+  /** The picture is story-shaped (9:16) instead of 4:5. */
+  tall?: boolean;
+  /** Sits on a bright page: the sheet is in its colours. */
+  lit?: boolean;
 }) {
   const [img, setImg] = useState<{ blob: Blob; url: string } | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -97,7 +103,7 @@ export function ShareSheet({
 
   return createPortal(
     <div className={s.backdrop} onClick={onClose} data-testid="share-sheet">
-      <div className={s.panel} role="dialog" aria-modal="true" aria-label={heading} tabIndex={-1} ref={panel} onClick={(e) => e.stopPropagation()}>
+      <div className={`${s.panel}${lit ? " you" : ""}`} data-tall={tall || undefined} role="dialog" aria-modal="true" aria-label={heading} tabIndex={-1} ref={panel} onClick={(e) => e.stopPropagation()}>
         <div className={s.head}>
           <h2 className={s.title}>{heading}</h2>
           <button type="button" className={s.close} onClick={onClose} aria-label="Close">

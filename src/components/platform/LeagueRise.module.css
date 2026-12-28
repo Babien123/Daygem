@@ -97,10 +97,13 @@
 .ladder li[data-here] { background: var(--p-hi); box-shadow: 0 0 0 2px rgb(var(--p-tint)); }
 @media (max-width: 359px) { .ladder { gap: 0; } }
 
-.actions { display: grid; gap: 4px; width: min(100%, 340px); }
+.actions { display: grid; gap: 12px; width: min(100%, 340px); }
 .actions > * { width: 100%; }
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+.share { height: 48px; border: 1.5px solid rgba(var(--p-tint), 0.7); border-radius: 24px; background: var(--p-lo); color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 .later { height: 48px; border: 0; background: none; color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; border-radius: 24px; }
-.later:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.share:focus-visible, .later:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 
 /* A big screen gets a bigger stone. */
 @media (min-width: 761px) and (min-height: 760px) {
