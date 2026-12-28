@@ -144,7 +144,7 @@ export function CurrencyGame({ seed, onFinish }: GameViewProps) {
           </div>
           {a?.right && FLIGHT.map(([x, y], i) => <span key={`${index}-${i}`} className={s.pop} style={{ ["--x" as string]: x, ["--y" as string]: y, ["--i" as string]: i }} aria-hidden />)}
           {a && <p className={s.fact}>{note}</p>}
-          <span key={`p${index}${phase}`} className={`${k.tile} ${s.plate}`} data-tone={a ? (a.right ? "good" : "near") : undefined} style={{ ["--len" as string]: a ? r.answer.length : 1 }}>
+          <span key={`p${index}${phase}`} className={`${k.tile} ${s.plate}`} data-tone={a ? "good" : undefined} style={{ ["--len" as string]: a ? r.answer.length : 1 }}>
             {a ? r.answer : "?"}
           </span>
           <Bursts bursts={bursts} />

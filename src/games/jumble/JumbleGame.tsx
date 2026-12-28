@@ -215,7 +215,7 @@ export function JumbleGame({ seed, onFinish }: GameViewProps) {
               {state === "right" && <Spark tone="great" sparks={18} spread={150} />}
             </div>
 
-            <div className={s.tiles} data-testid="jumble-tiles" data-word={r.word}>
+            <div data-testid="jumble-tiles" data-word={r.word}>
               {r.letters.map((ch, tile) => {
                 const pos = placed.indexOf(tile);
                 const inRack = pos >= 0;

@@ -107,7 +107,7 @@ function Stamp({ right, x, y }: { right: boolean; x: number; y: number }) {
 export function Note({ region, country, worth, code, right }: { region: Region; country: string; worth: string; code?: string; right?: boolean }) {
   const { ink } = PAPER[region];
   const rows = lines(country);
-  const size = Math.min(rows.length > 1 ? 38 : 50, 212 / Math.max(...rows.map(wide)));
+  const size = Math.min(rows.length > 1 ? 38 : 50, 202 / Math.max(...rows.map(wide)));
   return (
     <svg className={s.paper} viewBox="0 0 360 214" role="img" aria-label={country}>
       <Paper id="note" region={region} />

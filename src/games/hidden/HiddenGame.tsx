@@ -219,7 +219,7 @@ export function HiddenGame({ seed, onFinish }: GameViewProps) {
               <path d="M18 0h24l3 16H15z" fill="#a9b6f2" />
               <path d="M12 14h36l8 24a5 5 0 0 1-5 6H9a5 5 0 0 1-5-6z" fill="#ffb52e" />
               <path d="M12 14h36l2.600 8H9.400z" fill="#ffd977" />
-              <ellipse cx="30" cy="42" rx="24" ry="4.500" fill="#fff6d4" />
+              <ellipse cx="30" cy="42" rx="24" ry="4.5" fill="#fff6d4" />
             </svg>
           </div>
           <div className={s.badge} key={`b${index}`}>

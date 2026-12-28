@@ -236,7 +236,7 @@ export function ChainGame({ seed, onFinish }: GameViewProps) {
         ) : (
           <div className={s.controls}>
             <ComboMeter streak={streak} multiplier={last?.multiplier ?? 1} />
-            <WordsKeyboard onLetter={typeLetter} onEnter={submit} onBack={erase} />
+            <WordsKeyboard onLetter={typeLetter} onEnter={submit} onBack={erase} ready={typed.length > 1} />
             <button type="button" className={`${k.quiet} ${s.pass}`} onClick={pass} disabled={passes <= 0} data-testid="chain-pass">
               New pair <span className={s.left}>{passes} left</span>
             </button>
