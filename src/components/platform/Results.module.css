@@ -1,6 +1,7 @@
 /*
- * The results screen, Console style: the game's light behind, your place as the headline, the board
- * around you on glass, then one white button for what comes next. Reveal order (ms from opening):
+ * The results screen, in the colours the game was played in (play/palette.ts): its room behind, solid panels in
+ * the room's hue, and what is yours in the subject's. First your place, then the board around you, then what comes next.
+ * Paint stays under a brightness of 205 here too (see play/PlayShell.module.css): no see-through white. Reveal order (ms from opening):
  *   0 top · 150 score · 600 the place rolls in · 1500 it lands · 1700 the lines · 2000 the shard.
  * Buttons work from the start. A tap anywhere sets data-skip and everything jumps to its end state.
  */
@@ -9,12 +10,38 @@
   position: relative; width: 100%; max-width: 1040px; margin: 0 auto;
   display: flex; flex-direction: column; align-items: center; gap: 14px;
   padding-bottom: var(--space-6); outline: none; color: #fff;
+
+  --panel: linear-gradient(168deg, var(--room-hi), var(--room) 62%);
+  --panel-line: rgba(var(--room-tint), 0.5);
+  --panel-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.8), 0 4px 0 var(--room-lo), 0 18px 28px -16px var(--room-lo);
+  --p-hi: var(--room-hi); --p: var(--room); --p-lo: var(--room-lo); --p-tint: var(--room-tint);
+  /* Yours, or chosen: mostly the colour of the cover's subject (yoursPaint). */
+  --hot: linear-gradient(168deg, var(--yours-hi), var(--yours) 80%);
+  --hot-line: rgb(var(--yours-tint));
+  --hot-shadow: inset 0 0 0 1.5px rgb(var(--yours-tint)), 0 4px 0 var(--yours-lo), 0 14px 20px -10px var(--room-lo);
+  --btn-ink: #fff;
+  --surface-1: var(--room); --surface-inset: var(--room-lo);
+  --surface-2: color-mix(in oklab, var(--room-hi) 90%, rgb(var(--room-tint)));
+  --surface-3: color-mix(in oklab, var(--room-hi) 74%, rgb(var(--room-tint)));
+  --glass: var(--room); --glass-2: var(--room-hi); --glass-dark: var(--room);
+  --glass-line: rgba(var(--room-tint), 0.5);
+  --line-1: rgba(var(--room-tint), 0.3); --line-2: rgba(var(--room-tint), 0.44); --line-3: rgba(var(--room-tint), 0.64);
+  --text-2: rgba(255, 255, 255, 0.97); --text-3: rgba(255, 255, 255, 0.95); --dim: rgba(255, 255, 255, 0.95); --faint: rgba(255, 255, 255, 0.95);
+  --success: #d6ffe9;
+}
+/* The room the game was played in, still and a shade deeper, so the panels stand out and words on the open light read. */
+.room {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(76% 46% at 10% 0%, color-mix(in srgb, var(--room-b) 60%, transparent), transparent 76%),
+    radial-gradient(70% 48% at 104% 24%, color-mix(in srgb, var(--side-b) 85%, transparent), transparent 76%),
+    radial-gradient(90% 52% at -8% 84%, color-mix(in srgb, var(--side-b) 70%, transparent), transparent 76%),
+    linear-gradient(180deg, var(--room), color-mix(in srgb, var(--room) 78%, var(--room-lo)));
 }
 .top { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 12px; animation: fade 320ms linear both; }
 .round {
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer;
-  background: var(--glass-dark); border: 1px solid var(--glass-line); color: #fff;
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  background: var(--panel); border: 1px solid var(--panel-line); box-shadow: 0 3px 0 var(--room-lo); color: #fff;
 }
 .round:active { transform: scale(0.94); }
 .topText { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; line-height: 1.2; }
@@ -23,11 +50,11 @@
 
 .grid { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .main, .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-/* The place and the board around you, on glass. */
+/* The place and the board around you. */
 .hero {
   width: 100%; padding: 20px 14px 14px; border-radius: 26px;
-  background: var(--glass-dark); border: 1px solid var(--glass-line);
-  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  background: radial-gradient(70% 46% at 50% 0%, color-mix(in srgb, var(--room-b) 35%, transparent), transparent), var(--panel);
+  border: 1px solid var(--panel-line); box-shadow: var(--panel-shadow);
 }
 .replay { width: 100%; animation: rise 420ms var(--ease) 1700ms both; }
 .poster { position: relative; aspect-ratio: 3 / 4; --poster-radius: 20px; animation: rise 420ms var(--ease) both; }
@@ -38,7 +65,7 @@
 .stat b { font-family: var(--font-display); font-weight: 700; font-size: 26px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .stat b i { font-style: normal; color: var(--faint); }
 .stat > span { font-size: 15px; color: var(--dim); }
-.stat[data-best] > span { color: #f6d98a; }
+.stat[data-best] > span { color: #ffe39a; }
 
 /* ---------- League and streak ---------- */
 .lines { display: flex; gap: 8px; }
@@ -46,7 +73,7 @@
 .line span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .line {
   display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 16px; border-radius: 24px;
-  border: 1px solid var(--glass-line); background: var(--glass);
+  border: 1px solid var(--panel-line); background: var(--panel); box-shadow: 0 3px 0 var(--room-lo);
   font-size: 15px; color: var(--dim);
   animation: rise 420ms var(--ease) both;
 }
@@ -55,31 +82,30 @@
 .line b { color: #fff; font-weight: 650; }
 .line em { margin-left: auto; font-style: normal; font-size: 13px; color: var(--faint); white-space: nowrap; }
 .line em:empty { display: none; }
-.line[data-zone="up"] em { color: #7fe0b0; }
-.line[data-zone="down"] em { color: #f0bd6e; }
+.line[data-zone="up"] em { color: var(--success); }
+.line[data-zone="down"] em { color: #ffe3b8; }
 a.line:hover { background: var(--glass-2); }
-.up { display: inline-flex; align-items: center; gap: 3px; color: #7fe0b0 !important; }
+.up { display: inline-flex; align-items: center; gap: 3px; color: var(--success) !important; }
 .up span:first-child { font-size: 10px; }
-.streakNote svg { color: #ffa45c; flex: none; }
+.streakNote svg { color: #ffc067; flex: none; }
 
 /* ---------- The shard card ---------- */
 .shard {
   position: relative; display: flex; align-items: center; gap: 12px; padding: 6px 16px 6px 6px; border-radius: 24px;
-  border: 1px solid color-mix(in srgb, var(--glow) 40%, var(--glass-line));
-  background: radial-gradient(220px 120px at 52px 50%, color-mix(in srgb, var(--glow) 16%, transparent), transparent 72%), #0c0d13;
+  border: 1px solid var(--panel-line); background: var(--panel); box-shadow: var(--panel-shadow);
   overflow: hidden; animation: rise 420ms var(--ease) 1880ms both;
 }
-.shardArt { flex: none; width: 92px; height: 92px; border-radius: 18px; overflow: hidden; }
+/* The stone lies in a well, so its own colour shows whatever the room's. */
+.shardArt { flex: none; width: 92px; height: 92px; border-radius: 18px; overflow: hidden; background: var(--room-lo); box-shadow: inset 0 0 0 1px rgba(var(--room-tint), 0.3); }
 .shardText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; }
 .shardTitle { font-size: 17px; font-weight: 650; letter-spacing: -0.01em; color: #fff; }
 a.shardTitle { transition: opacity 400ms var(--ease); }
-a.shardTitle:not([data-show]) { opacity: 0.55; }
+a.shardTitle:not([data-show]) { opacity: 0.75; }
 .shardText small { font-size: 14px; color: var(--dim); opacity: 0; transition: opacity 400ms var(--ease); }
 .shardText small[data-show] { opacity: 1; }
 .pips { flex: none; display: flex; gap: 5px; }
-.pips i { width: 10px; height: 10px; border-radius: 2px; transform: rotate(45deg); border: 1.5px solid color-mix(in srgb, var(--glow) 45%, #3a3846); transition: background-color 400ms, box-shadow 400ms, border-color 400ms; }
-.pips i[data-on] { background: var(--glow); border-color: var(--glow); box-shadow: 0 0 10px var(--glow); }
-.shard[data-forged] { border-color: color-mix(in srgb, var(--glow) 60%, transparent); }
+.pips i { width: 10px; height: 10px; border-radius: 2px; transform: rotate(45deg); border: 1.5px solid rgba(var(--room-tint), 0.8); background: var(--room-lo); transition: background-color 400ms, box-shadow 400ms, border-color 400ms; }
+.pips i[data-on] { background: var(--glow); border-color: rgb(var(--room-tint)); box-shadow: 0 0 10px var(--glow); }
 
 /* ---------- Buttons: usable from the first frame ---------- */
 .actions { display: flex; flex-direction: column; gap: 14px; }
@@ -106,7 +132,7 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
 .unlocks { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); width: 100%; }
 .unlock {
   display: inline-flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border-radius: 999px; text-align: left;
-  border: 1px solid var(--glass-line); background: var(--glass); color: #fff; font-weight: 600; font-size: 14px;
+  border: 1px solid var(--panel-line); background: var(--panel); box-shadow: 0 3px 0 var(--room-lo); color: #fff; font-weight: 600; font-size: 14px;
   animation: rise 420ms var(--ease) 1940ms both;
 }
 .unlock > span { display: flex; flex-direction: column; line-height: 1.2; }
@@ -126,7 +152,7 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
   .stats { order: -1; }
   .lines:has(> :nth-child(2)) em { display: none; }
   .actions { display: contents; }
-  .primary { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 5; flex: none; box-shadow: 0 0 0 6px rgba(7, 8, 12, 0.55), 0 18px 40px -8px #000; }
+  .primary { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 5; flex: none; box-shadow: 0 0 0 6px color-mix(in srgb, var(--room-lo) 60%, transparent), 0 18px 40px -8px var(--room-lo); }
   .rateWrap { order: 1; }
   /* The next daily comes last, so it floats in reach all the way down the page. */
   .primary.next { order: 2; }
@@ -155,7 +181,7 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
   .side { gap: 14px; position: sticky; top: calc(var(--header-h) + 16px); }
   .poster { width: 46%; align-self: center; --poster-radius: 24px; }
   .results[data-daily] .poster { display: none; }
-  .shard { flex-direction: column; text-align: center; padding: 18px 18px 20px; gap: 10px; border-radius: 28px; background: radial-gradient(300px 220px at 50% 34%, color-mix(in srgb, var(--glow) 16%, transparent), transparent 72%), #0c0d13; }
+  .shard { flex-direction: column; text-align: center; padding: 18px 18px 20px; gap: 10px; border-radius: 28px; }
   .shardArt { width: 200px; height: 200px; border-radius: 22px; }
   .shard[data-big] .shardArt { width: min(100%, 280px); height: auto; aspect-ratio: 1; }
   .shardText { align-items: center; text-align: center; }

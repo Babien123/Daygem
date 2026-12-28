@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { GemForge } from "@/components/gem/GemForge";
 import { usePhone } from "@/components/mobile/usePhone";
@@ -9,6 +9,7 @@ import { RankView, type RankVariant } from "@/components/results/RankView";
 import { type RankedRun, usePlacement } from "@/components/results/usePlacement";
 import { RateGame } from "@/components/rating/RateGame";
 import { Button } from "@/components/ui/Button";
+import { HUES, huesOf, playPaint, yoursPaint } from "@/components/play/palette";
 import { AchievementBadge, Flame } from "@/components/ui/Glyphs";
 import { LightFace, lightHost } from "@/components/console/LightFace";
 import { CIcon } from "@/components/console/icons";
@@ -78,6 +79,18 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
     window.scrollTo(0, 0);
     root.current?.focus({ preventScroll: true });
   }, []);
+
+  // The bar at the top takes the room's colour while the result is up.
+  const room = HUES[huesOf(game.id, game.category)[0]];
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    html.dataset.room = "";
+    html.style.setProperty("--bar", room.mid);
+    return () => {
+      delete html.dataset.room;
+      html.style.removeProperty("--bar");
+    };
+  }, [room]);
 
   // A tap anywhere (not on a control) jumps every reveal to its end state.
   const [skip, setSkip] = useState(false);
@@ -273,7 +286,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
       data-tone={tone}
       data-daily={forgeInfo ? true : undefined}
       data-skip={skip || undefined}
-      style={{ ["--c" as string]: `var(--cat-${game.category})`, ["--glow" as string]: forgeInfo?.gem.glow ?? "#8b7cf6" }}
+      style={{ ...playPaint(game.id, game.category), ...yoursPaint(game.id, game.category), ["--c" as string]: `var(--cat-${game.category})`, ["--glow" as string]: forgeInfo?.gem.glow ?? "#8b7cf6" }}
       data-testid="results"
       onPointerDown={(e) => {
         if (!(e.target as HTMLElement).closest("a,button,[role=dialog]")) setSkip(true);
@@ -282,6 +295,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
       <h1 className="sr-only">
         {game.title} finished. {fmt(result.score)} points, {correct} of {result.rounds.length} correct{isBest ? ", a personal best" : ""}.
       </h1>
+      <span className={s.room} aria-hidden />
 
 
       <div className={s.top}>
@@ -394,7 +408,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
                   shards={forgeInfo.shards}
                   animate={fuseOnPhone ? null : forgeInfo.moment}
                   hold={fuseOnPhone ? 1 : 0}
-                  background="#0c0d13"
+                  background={room.lo}
                   delayMs={2000}
                   skip={skip}
                   paused={sharing || celebrate || momentOpen}
