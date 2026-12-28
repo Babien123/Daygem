@@ -1,37 +1,39 @@
-.board {
-  position: relative; width: min(100%, 520px, calc(100dvh - var(--header-h, 60px) - 290px)); min-width: min(100%, 340px); margin: 0 auto;
-  padding: clamp(8px, 2vw, 14px); border-radius: var(--radius-xl); border: 1px solid var(--line-2); isolation: isolate;
-  background:
-    radial-gradient(70% 70% at 50% 50%, rgba(139, 124, 246, 0.16), transparent 72%),
-    linear-gradient(180deg, #121219, #0b0b0e);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 60px -30px rgba(0, 0, 0, 0.9);
-}
-.grid { position: relative; display: grid; gap: clamp(2px, 0.6vw, 4px); aspect-ratio: 1; }
-.tile {
-  position: relative; min-width: 0; padding: 0; border: 0; border-radius: clamp(3px, 0.8vw, 6px); background: #1a1a22; cursor: pointer;
-  overflow: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
-  animation: tileIn 420ms var(--ease-out) both; transition: opacity 260ms, transform 110ms var(--ease-out), box-shadow 160ms;
-}
-.tile:nth-child(odd) { background: #191920; }
-@keyframes tileIn { from { opacity: 0; transform: scale(0.7); } }
-.svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: hidden; }
-@media (hover: hover) { .tile:hover:not(:disabled) { box-shadow: inset 0 0 0 2px rgba(196, 184, 255, 0.55); } }
-.tile:active:not(:disabled) { transform: scale(0.9); }
-.tile:focus-visible { outline: none; box-shadow: var(--focus-ring); z-index: 1; }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; user-select: none; -webkit-user-select: none; }
+
+/* Stained glass in a frame. Nothing is cut off at its edge, so the misfit can jump out of it (and with contain the page does not grow). */
+.board { --u: 1cqmin; overflow: visible; contain: layout; border-radius: calc(5.4 * var(--u)); }
+.board[data-won] { box-shadow: var(--board-shadow), 0 0 0 5px #ffb91f, 0 0 60px 4px #ffa21f; }
+.grid { position: absolute; inset: calc(3 * var(--u)); display: grid; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); gap: calc(0.7 * var(--u)); }
+.tile { position: relative; min-width: 0; padding: 0; border: 0; border-radius: calc(9 * var(--u) / var(--n)); background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1); animation: open 620ms cubic-bezier(0.34, 1.3, 0.64, 1) var(--d) both; }
+/* The board opens from its middle, and every pane turns into place, like a kaleidoscope. */
+@keyframes open { from { transform: scale(0.1) rotate(180deg); opacity: 0; } }
+.pane { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: radial-gradient(circle at 50% 50%, var(--room-b), var(--room-lo) 100%); box-shadow: inset 0 0 0 1px rgba(var(--room-tint), 0.24); transition: opacity 260ms; }
+.pane svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+@media (hover: hover) { .tile:hover:not(:disabled) { z-index: 1; transform: scale(1.12); } }
+.tile:active:not(:disabled) { transform: scale(0.88); }
+.tile:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 1px; z-index: 1; }
 .tile:disabled { cursor: default; }
-.tile[data-state="dim"] { opacity: 0.22; }
-.tile[data-state="partner"] { opacity: 0.85; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55); }
-.tile[data-state="answer"] { overflow: visible; z-index: 2; box-shadow: 0 0 0 3px var(--success), 0 0 18px 2px rgba(95, 224, 160, 0.45); animation: pulse 700ms ease-in-out 2; }
-.tile[data-state="picked"] { z-index: 2; box-shadow: 0 0 0 3px var(--danger); }
-@keyframes pulse { 50% { transform: scale(1.12); } }
-/* Faint symmetry guides: the two mirror lines, or (turned) both, as a hint of the centre. */
-.axisV, .axisH { position: absolute; z-index: 1; pointer-events: none; background: rgba(196, 184, 255, 0.22); }
-.axisV { left: 50%; top: 6px; bottom: 6px; width: 1px; transform: translateX(-0.5px); }
-.axisH { top: 50%; left: 6px; right: 6px; height: 1px; transform: translateY(-0.5px); }
-.board[data-symmetry="turn"] .axisV, .board[data-symmetry="turn"] .axisH { background: none; }
-.board[data-symmetry="turn"]::after {
-  content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; z-index: 1;
-  pointer-events: none; background: #0d0d12; border: 1.5px solid rgba(196, 184, 255, 0.6);
+
+.mirror { position: absolute; left: 50%; top: calc(-1.5 * var(--u)); bottom: calc(-1.5 * var(--u)); width: calc(0.8 * var(--u)); translate: -50% 0; border-radius: 9px; background: linear-gradient(180deg, transparent, rgb(var(--room-tint)) 18%, rgb(var(--room-tint)) 82%, transparent); pointer-events: none; animation: shine 2.6s ease-in-out infinite; }
+.mirror[data-flat] { rotate: 90deg; }
+@keyframes shine { 0%, 100% { opacity: 0.62; } 50% { opacity: 1; } }
+.pin { position: absolute; left: 50%; top: 50%; width: calc(7 * var(--u)); height: calc(7 * var(--u)); margin: calc(-3.5 * var(--u)) 0 0 calc(-3.5 * var(--u)); overflow: visible; pointer-events: none; animation: pin 7s linear infinite; }
+@keyframes pin { to { transform: rotate(360deg); } }
+.board[data-reveal] :is(.mirror, .pin) { opacity: 0; animation: none; }
+
+/* ---------- the misfit ---------- */
+.tile[data-state="dim"] .pane { opacity: 0.26; }
+.tile[data-state="partner"] .pane { box-shadow: inset 0 0 0 calc(0.7 * var(--u)) rgb(var(--room-tint)); }
+.tile::after {
+  content: ""; position: absolute; inset: calc(-0.8 * var(--u)); border-radius: calc(9 * var(--u) / var(--n) + 0.8 * var(--u)); padding: calc(0.8 * var(--u)); opacity: 0; background: var(--gold); pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-@media (prefers-reduced-motion: reduce) { .tile { animation: none; } }
+.tile[data-state="answer"] { z-index: 3; transform: scale(1.55); animation: jump 620ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.tile[data-state="answer"] .pane { box-shadow: 0 calc(0.9 * var(--u)) 0 #a34a00, 0 calc(2.4 * var(--u)) calc(3 * var(--u)) var(--room-lo); }
+.tile[data-state="answer"]::after { opacity: 1; }
+@keyframes jump { 0% { transform: none; } 45% { transform: scale(1.85) rotate(-10deg); } }
+.tile[data-state="picked"] { z-index: 2; animation: shake 440ms var(--ease-out); }
+.tile[data-state="picked"]::after { opacity: 1; background: linear-gradient(180deg, var(--bad-a), var(--bad-b)); }
+@keyframes shake { 20% { transform: translateX(-10%) rotate(-3deg); } 45% { transform: translateX(8%) rotate(2deg); } 70% { transform: translateX(-4%); } }
+:global(html[data-still]) :is(.mirror, .pin) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tile, .tile[data-state], .mirror, .pin { animation: none; } }
