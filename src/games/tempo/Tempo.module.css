@@ -34,9 +34,9 @@
 .track { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; padding: 12px 12px 9px; border-radius: 20px; background: var(--panel); box-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.7), inset 0 0 0 1px rgba(var(--room-tint), 0.3), 0 5px 0 var(--room-lo); }
 .slot { position: relative; height: 56px; border-radius: 10px; background: var(--well); box-shadow: inset 0 2px 5px var(--room-lo), inset 0 0 0 1.5px rgba(var(--room-tint), 0.36); transition: background 120ms; }
 .slot[data-filled] { background: linear-gradient(180deg, var(--hero-a), var(--hero-b)); box-shadow: inset 0 1.5px 0 rgb(var(--hero-tint)), 0 2px 0 var(--hero-lo); }
-.slot[data-tone="good"] { --t: 168, 245, 210; --a: #2fd394; --b: #0a8f5c; }
-.slot[data-tone="ok"] { --t: 255, 217, 138; --a: #ffb52e; --b: #d9790a; }
-.slot[data-tone="off"], .slot[data-tone="miss"] { --t: 255, 185, 196; --a: #ff5f78; --b: #d41a44; }
+.slot[data-tone="good"] { --t: 140, 236, 190; --a: #2fd394; --b: #0a8f5c; }
+.slot[data-tone="ok"] { --t: 255, 198, 96; --a: #ffb52e; --b: #d9790a; }
+.slot[data-tone="off"], .slot[data-tone="miss"] { --t: 255, 176, 190; --a: #ff5f78; --b: #d41a44; }
 .line { position: absolute; left: 50%; top: 7px; bottom: 7px; width: 3px; margin-left: -1.5px; border-radius: 3px; background: rgb(var(--room-tint)); }
 .slot[data-filled] .line { background: rgb(var(--hero-tint)); }
 .off { position: absolute; top: calc(50% - 5px); height: 10px; background: var(--b); }

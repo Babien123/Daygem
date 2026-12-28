@@ -10,7 +10,7 @@
 
 .rails { --a: var(--you-a); --lo: var(--you-b); pointer-events: none; transform-box: fill-box; transform-origin: 50% 100%; animation: build 420ms cubic-bezier(0.4, 0, 0.6, 1) both; }
 .rails[data-who="ai"] { --a: var(--foe-a); --lo: var(--foe-b); }
-.rails[data-who="preset"] { --a: #ecd19c; --lo: #b98446; animation: none; }
+.rails[data-who="preset"] { --a: #e8c98a; --lo: #b98446; animation: none; }
 .rails[data-who="ghost"], .rails[data-who="risky"] { animation: hover 900ms ease-in-out infinite; }
 .rails[data-who="risky"] { --a: var(--bad-a); --lo: var(--bad-b); }
 .rail { fill: var(--a); }

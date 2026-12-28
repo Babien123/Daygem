@@ -8,7 +8,8 @@
  *   light   brightness over 205: turns black there. Use a tint: rgba(var(--room-tint), 0.7)
  *           Flat fills and lines in drawings (SVG, canvas) are left alone by those phones, so light colours are fine in them.
  *   stop    a light stop in an SVG gradient: those are repainted like a CSS background. Fill flat, or shade with darker stops.
- *   dark    nearly black: Gustav wants colour everywhere. Use --room, --room-lo or --well
+ *   tint    a light "r, g, b" variable painted in a background. In a box-shadow it is left alone.
+ *   dark    nearly black: a game is colour everywhere. Use --room, --room-lo or --well
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -50,6 +51,12 @@ for (const dir of dirs) {
         }
       }
     });
+    // Tints are kept as "r, g, b" and painted as rgba(var(--t), 0.9): only the backgrounds they end up in matter.
+    for (const m of plain.matchAll(/(--[\w-]+)\s*:\s*(\d+),\s*(\d+),\s*(\d+)\s*[;}]/g)) {
+      if (0.299 * m[2] + 0.587 * m[3] + 0.114 * m[4] <= 205) continue;
+      const painted = [...plain.matchAll(/background[\w-]*\s*:([^;}]*)/g)].some(([, value]) => [...value.matchAll(new RegExp(`rgba?\\(var\\(${m[1]}\\)(?:,\\s*([\\d.]+))?`, "g"))].some(([, a]) => a === undefined || +a > 0.25));
+      if (painted) found.push([plain.slice(0, m.index).split("\n").length, "tint", m[0].replace(/[;}]$/, "").trim()]);
+    }
     if (!found.length) continue;
     total += found.length;
     const at = path.join("src/games", dir, file);

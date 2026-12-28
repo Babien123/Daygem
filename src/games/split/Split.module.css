@@ -36,7 +36,7 @@
 .lane:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 4px; }
 .lane:disabled { cursor: default; }
 .lane[data-on], .arena[data-mirrored] .lane[data-on] {
-  --a: #ff9a5c; --b: #e23a24; --lo: #7e1420; --t: 255, 200, 140;
+  --a: #ff9a5c; --b: #e23a24; --lo: #7e1420; --t: 255, 190, 128;
   background: radial-gradient(70cqmin 70cqmin at 50% 50%, #ffc648, transparent), linear-gradient(180deg, var(--a), var(--b));
 }
 .lane[data-pressed] { transform: translateY(8px); }
