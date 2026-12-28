@@ -94,3 +94,4 @@
 @keyframes float { 0% { opacity: 0; transform: translateY(30px) scale(0.5) rotate(-12deg); } 22% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-120px) scale(1) rotate(14deg); } }
 @keyframes push { from { transform: translateX(-4px); } to { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .stick, .beat { transition: none; } .float { opacity: 1; } }
+:global(html[data-still]) .float { animation: none; opacity: 1; }

@@ -29,3 +29,4 @@
     transparent 87.8%, var(--well) 88.2% 91.8%, transparent 92.2%);
 }
 @media (prefers-reduced-motion: reduce) { .planet { animation: none; } }
+:global(html[data-still]) .planet { animation: none; }
