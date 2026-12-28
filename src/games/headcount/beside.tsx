@@ -9,11 +9,11 @@ import s from "./beside.module.css";
 /**
  * What lies beside an observation board, or under it on a phone: anything the game wants to show (what to look for),
  * then a line of help that gives way to what the round gave, and the streak if the game has one. Its height stays the same all the time,
- * so the board never changes size.
+ * so the board never changes size. With `alone` nothing but these words stands beside the board, and on a computer they are larger.
  */
-export function Beside({ children, hint, result, streak }: { children?: ReactNode; hint: ReactNode; result?: ReactNode; streak?: number }) {
+export function Beside({ children, hint, result, streak, alone }: { children?: ReactNode; hint: ReactNode; result?: ReactNode; streak?: number; alone?: boolean }) {
   return (
-    <div className={`${s.side} ${s.roomy}`}>
+    <div className={`${s.side} ${alone ? s.large : s.roomy}`}>
       {children}
       <div className={s.line} aria-live="polite">
         {result || <p className={`${k.hint} ${s.hint}`}>{hint}</p>}

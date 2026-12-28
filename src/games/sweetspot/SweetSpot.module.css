@@ -31,9 +31,11 @@
 .tick { stroke: #ffc4cf; stroke-width: 1.6; stroke-linecap: round; opacity: 0.6; }
 .tick[data-long] { stroke-width: 3; opacity: 0.95; }
 .zone { transform-origin: 150px 150px; animation: zone 340ms cubic-bezier(0.34, 1.6, 0.64, 1); }
-@keyframes zone { from { transform: scale(0.8); opacity: 0; } }
+/* It jumps out onto the band and never fades in: green half seen over red is grey. */
+@keyframes zone { from { transform: scale(0.84); } }
 .zone path { fill: none; }
-.zoneGlow { stroke: #35f5a4; stroke-width: 44; opacity: 0.3; }
+/* A rim of solid green: see-through green over red is grey. */
+.zoneGlow { stroke: #0b8757; stroke-width: 39; }
 .zoneEdge { stroke: #e2fff1; stroke-width: 33; }
 .zoneFill { stroke: url(#sweetspot-zone); stroke-width: 28; }
 .zone .centre { stroke: #fff; stroke-width: 3.4; stroke-linecap: round; }

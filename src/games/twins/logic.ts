@@ -12,7 +12,7 @@ import type { RoundOutcome } from "@/platform/types";
 export const SHAPES = ["circle", "triangle", "square", "diamond", "star", "hexagon"] as const;
 export type Shape = (typeof SHAPES)[number];
 /** Four inks picked to stay far apart even on a dim or washed-out phone screen. */
-export const INKS = ["#ff5a4f", "#3db4ff", "#ffd23f", "#4fe08a"] as const;
+export const INKS = ["#ff5a4f", "#3db4ff", "#ffce3a", "#4fe08a"] as const;
 export const INK_NAMES = ["red", "blue", "yellow", "green"] as const;
 
 export interface Sym {

@@ -10,6 +10,7 @@ import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createGates, DriftSim, type Gate, GATE_H, H, ORB_R, ORB_Y, speedAt, W } from "./logic";
 import { sfx } from "@/platform/sfx";
+import { SKIES, Sky } from "./sky";
 import s from "./Drift.module.css";
 
 const GOLD = HUES.gold;
@@ -31,6 +32,9 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
   const [milestone, setMilestone] = useState<{ n: number; gates: number } | null>(null);
   const [streak, setStreak] = useState(0);
   const [over, setOver] = useState(false);
+  /** The sky you fly in, a new one for every ten gates, and the last one that has come in all the way. */
+  const land = Math.min(SKIES - 1, Math.floor(passed / 10));
+  const [settled, setSettled] = useState(0);
   const finished = useRef(false);
   const gameStart = useRef(0);
 
@@ -44,6 +48,7 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
     const floats = new Floaters();
     const shake = new Shake();
     const stopFit = fitCanvas(canvas);
+    const sky = new Sky();
     /** Where the light has been, with how far the gates had fallen then, so the ribbon hangs still in the shaft and drifts away below. */
     const trail: { x: number; at: number }[] = [];
     const rings: { x: number; life: number; color: string; w: number }[] = [];
@@ -157,6 +162,8 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(scale, 0, 0, scale, (side + ox) * scale, oy * scale);
 
+      sky.back(ctx, scale, side, sim.fallen);
+
       // The faster it goes, the longer the light streaks past.
       const fast = Math.min(1, (speedAt(sim.t) - 30) / 48);
       ctx.lineCap = "round";
@@ -177,6 +184,7 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
         const y = sim.gateY(i);
         if (y > -10 && y < H + 10) drawGate(gates[i]!, y);
       }
+      sky.front(ctx, side, sim.fallen);
 
       for (let i = rings.length - 1; i >= 0; i--) {
         const r = rings[i]!;
@@ -298,6 +306,9 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
       />
       <div className={`${a.room} ${s.room}`} onPointerDown={steer} onPointerMove={steer}>
         <div ref={worldRef} className={`${k.stage} ${a.field} ${a.world} ${s.shaft}`}>
+          {(settled === land ? [land] : [settled, land]).map((n) => (
+            <span key={n} className={s.sky} data-land={n} onAnimationEnd={() => setSettled(n)} aria-hidden />
+          ))}
           <div ref={fieldRef} className={a.inner} data-testid="drift-field">
             <canvas ref={canvasRef} className={`${a.canvas} ${a.wide}`} aria-label="Drift field. Move your finger or mouse left and right to steer." />
           </div>

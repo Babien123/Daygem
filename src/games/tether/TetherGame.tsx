@@ -9,7 +9,7 @@ import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { BUCKET_MS, createCourse, drain, DURATION_MS, gain, MAX_MULT, multOf, orbAt, radiusAt, tellAt, toRounds } from "./logic";
-import { Cabin } from "./Cabin";
+import { Cabin, Wall } from "./Cabin";
 import s from "./Tether.module.css";
 
 /** Keyboard cursor speed, arena units per second. */
@@ -409,6 +409,9 @@ export function TetherGame({ seed, onFinish }: GameViewProps) {
               </div>
             )}
           </div>
+          {/* After the screen, whose plates run on under them. */}
+          <Wall side="west" />
+          <Wall side="east" />
         </div>
       </div>
       <p className={k.hint}>

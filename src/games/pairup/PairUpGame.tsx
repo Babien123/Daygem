@@ -180,6 +180,7 @@ export function PairUpGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
         <Beside
+          alone
           streak={streakOf(results, (x) => x.right && !x.misses)}
           hint={index >= 4 ? "Careful: a turned copy is not a twin." : "Tap one tile, then its twin. A wrong pair costs points and your combo."}
           result={answer && <PointsLine points={answer.points} parts={[`${answer.base} pair`, `${answer.speed} speed`]} multiplier={answer.mult} missText="+0 · combo lost" silent />}

@@ -82,6 +82,7 @@ export function KaleidoGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
         <Beside
+          alone
           streak={flow.streak}
           hint={b.symmetry === "mirror" ? "Mirrored left to right and top to bottom. One tile isn't." : "Turned four ways, like a pinwheel. One tile isn't."}
           result={last && <ObsResult last={last} timeout={`Out of time · it was ${WHY[b.broke]}`} miss={`+0 · the odd one was ${WHY[b.broke]}`} />}

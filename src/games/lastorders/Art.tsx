@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from "react";
+import { useId } from "react";
 import { type Drawing, rounded, Sticker } from "@/games/pairs/toys";
 import toys from "@/games/pairs/toys.module.css";
 import type { Item, Shape } from "./logic";

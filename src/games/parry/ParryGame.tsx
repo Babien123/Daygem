@@ -10,7 +10,7 @@ import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { type Block, createStrikes, type Dir, DIRS, EARLY_MS, GOOD_MS, gradeOf, kept, launchOf, REAL_STRIKES, reachAt, scoreBlock, type Strike } from "./logic";
-import { Courtyard } from "./Courtyard";
+import { Courtyard, Towers } from "./Courtyard";
 import s from "./Parry.module.css";
 
 const KEY_DIR: Record<string, Dir> = { arrowup: "up", w: "up", arrowright: "right", d: "right", arrowdown: "down", s: "down", arrowleft: "left", a: "left" };
@@ -224,12 +224,13 @@ export function ParryGame({ seed, onFinish }: GameViewProps) {
             <svg className={s.floor} viewBox="0 0 100 100" aria-hidden>
               <defs>
                 <linearGradient id="parry-beam" x1="0" y1="1" x2="0" y2="0">
-                  <stop offset="0" stopColor="#bfe0ff" stopOpacity="0.9" />
+                  <stop offset="0" stopColor="#a9d0ff" stopOpacity="0.95" />
                   <stop offset="0.5" stopColor="#8fc4ff" stopOpacity="0.5" />
                   <stop offset="1" stopColor="#8fc4ff" stopOpacity="0.1" />
                 </linearGradient>
+                {/* Over a flat light disc: a light stop in a gradient turns black on phones that force dark pages. */}
                 <linearGradient id="parry-rim" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#fbf7ff" />
+                  <stop offset="0" stopColor="#c3aaff" stopOpacity="0" />
                   <stop offset="0.4" stopColor="#c3aaff" />
                   <stop offset="1" stopColor="#7a4cf0" />
                 </linearGradient>
@@ -239,7 +240,7 @@ export function ParryGame({ seed, onFinish }: GameViewProps) {
                   <stop offset="1" stopColor="#3d22b0" />
                 </radialGradient>
                 <radialGradient id="parry-halo">
-                  <stop offset="0" stopColor="#fff0b0" />
+                  <stop offset="0" stopColor="#ffc94f" />
                   <stop offset="0.4" stopColor="#ffb52e" stopOpacity="0.62" />
                   <stop offset="1" stopColor="#ffa21f" stopOpacity="0" />
                 </radialGradient>
@@ -249,6 +250,7 @@ export function ParryGame({ seed, onFinish }: GameViewProps) {
               ))}
               <circle cx="50" cy="50" r="30" className={s.guide} />
               <ellipse cx="50" cy="52.4" rx="17.6" ry="17.2" className={s.shade} />
+              <circle cx="50" cy="50" r="15.6" fill="#fbf7ff" />
               <circle cx="50" cy="50" r="15.6" fill="url(#parry-rim)" />
               <circle cx="50" cy="50" r="13.4" fill="url(#parry-disc)" />
               <circle cx="50" cy="50" r="11.4" className={s.inner} />
@@ -311,12 +313,14 @@ export function ParryGame({ seed, onFinish }: GameViewProps) {
                       <polygon points={STAR} fill="#fff" />
                     </svg>
                   )}
-                  {good && <Sparks x={p.x} y={p.y} color={f.grade === "perfect" ? "#ffd34d" : "#a9d2ff"} count={f.grade === "perfect" ? 18 : 11} spread={f.grade === "perfect" ? 112 : 74} />}
+                  {good && <Sparks x={p.x} y={p.y} color={f.grade === "perfect" ? "#ffcb3d" : "#a9d2ff"} count={f.grade === "perfect" ? 18 : 11} spread={f.grade === "perfect" ? 112 : 74} />}
                   <FloatText x={Math.max(31, Math.min(69, p.x + VEC[f.dir][0] * 14))} y={p.y + VEC[f.dir][1] * 12 - (VEC[f.dir][0] ? 7 : 0)} text={f.text} tone={f.grade === "perfect" ? "gold" : good || f.grade === "dodged" ? "good" : "bad"} />
                 </span>
               );
             })}
           </div>
+          <Towers side="west" />
+          <Towers side="east" />
           {DIRS.map((d) => (
             <button
               key={d}

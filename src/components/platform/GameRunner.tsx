@@ -10,6 +10,7 @@ import { CIcon } from "@/components/console/icons";
 import { TiltPoster } from "@/components/console/TiltPoster";
 import { useDayRanks } from "@/platform/day-ranks";
 import { useAmbient, useBright } from "@/components/console/ambient";
+import { Dusk } from "@/components/play/Dusk";
 import { GhostBar, PlayFloor, PlayLoading, PlayShell } from "@/components/play/PlayShell";
 import { GhostIcon } from "@/components/ui/Glyphs";
 import { LiveScoreContext } from "@/games/kit/live";
@@ -306,19 +307,22 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
 
   if (phase.name === "results") {
     return (
-      <Results
-        game={game}
-        result={phase.result}
-        previousBest={phase.previousBest}
-        day={phase.day}
-        onAgain={() => {
-          // Chasing a score: straight into the next run. A duel shows who you race first.
-          if (mode !== "ghost") return begin();
-          setAttempt((a) => a + 1);
-          setPhase({ name: "intro" });
-        }}
-        onSettings={mode === "practice" && (levels || themes) ? () => setPhase({ name: "intro" }) : undefined}
-      />
+      <>
+        <Results
+          game={game}
+          result={phase.result}
+          previousBest={phase.previousBest}
+          day={phase.day}
+          onAgain={() => {
+            // Chasing a score: straight into the next run. A duel shows who you race first.
+            if (mode !== "ghost") return begin();
+            setAttempt((a) => a + 1);
+            setPhase({ name: "intro" });
+          }}
+          onSettings={mode === "practice" && (levels || themes) ? () => setPhase({ name: "intro" }) : undefined}
+        />
+        <Dusk game={game} />
+      </>
     );
   }
 

@@ -12,6 +12,7 @@ import { sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createRounds, ROUNDS, scoreStop, type Stop, verdict } from "./logic";
+import { Reef } from "./Reef";
 import s from "./DeadOn.module.css";
 
 type Phase = "ready" | "running" | "result";
@@ -148,7 +149,7 @@ export function DeadOnGame({ seed, onFinish }: GameViewProps) {
       <div className={ui.split}>
         <button
           type="button"
-          className={`${k.stage} ${ui.board} ${ui.cool} ${s.stage}`}
+          className={`${k.stage} ${ui.board} ${s.stage}`}
           data-phase={phase}
           data-tier={tier}
           data-testid="deadon-stage"
@@ -159,6 +160,7 @@ export function DeadOnGame({ seed, onFinish }: GameViewProps) {
           }}
           aria-label={phase === "ready" ? "Start the clock" : phase === "running" ? "Stop the clock" : "Result"}
         >
+          <Reef />
           {tier === "perfect" && <span className={ui.flash} />}
           <span className={s.dial}>
             <svg className={s.ring} viewBox="0 0 220 220" aria-hidden>
