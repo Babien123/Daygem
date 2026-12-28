@@ -123,9 +123,11 @@
 .verdict { margin: 0 0 6px; font-family: var(--font-display); font-size: 25px; font-weight: 850; line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; color: #ffe27a; text-shadow: var(--air-shadow); animation: note 420ms cubic-bezier(0.34, 1.5, 0.64, 1); }
 .verdict[data-tone="late"] { color: #fff; }
 
-@media (max-width: 640px) and (max-height: 700px) {
+/* 360 px wide and not that tall: a little less air, so nothing has to scroll. */
+@media (max-width: 640px) and (max-height: 839px) { .game { gap: 11px; } .controls { gap: 11px; --key-height: 46px; } .register { padding: 10px 8px 6px; gap: 5px; } .label { min-height: 46px; } }
+@media (max-width: 640px) and (max-height: 779px) {
   .game { gap: 9px; }
-  .controls { gap: 9px; }
+  .controls { gap: 9px; --key-height: 42px; }
   .board { min-height: 200px !important; }
   .register { padding: 8px 6px 5px; gap: 4px; }
   .label { min-height: 42px; padding: 4px 14px 7px 56px; border-radius: 15px; font-size: 14.5px; }
@@ -134,12 +136,12 @@
   .horn { left: 11px; width: 31px; height: 31px; margin-top: -15.5px; }
   .typed { font-size: min(23px, calc((100cqw - 4px) / (var(--n) * 0.62))); }
   .note { font-size: 15px !important; }
-  .foot { display: none; }
   .after { gap: 7px; }
   .who svg { width: 54px; height: 54px; }
   .who span { gap: 3px; font-size: 15px; }
   .verdict { font-size: 20px; }
 }
+@media (max-width: 640px) and (max-height: 700px) { .foot { display: none; } }
 @media (max-width: 899px) { .foot p { display: none; } }
 @media (min-width: 900px) {
   .register { padding: 22px 20px 16px; gap: 12px; }

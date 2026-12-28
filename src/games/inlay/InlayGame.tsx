@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type PointerEvent as RPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent as RPointerEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { HueId } from "@/components/play/palette";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
@@ -40,6 +40,37 @@ interface Drag {
   from: Placed | null;
 }
 
+/**
+ * Two rows of pieces don't always fit in the tray, least of all when they are turned on end. Then they
+ * are drawn a little smaller, and stay that size for the rest of the puzzle.
+ */
+function useTrayFit(puzzle: number, turns: readonly number[], placed: ReadonlyMap<number, Placed>) {
+  const tray = useRef<HTMLDivElement>(null);
+  const size = useRef({ where: "", by: 1 });
+  const [resized, setResized] = useState(0);
+  useEffect(() => {
+    const onResize = () => setResized((n) => n + 1);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  useLayoutEffect(() => {
+    const el = tray.current;
+    if (!el) return;
+    const where = `${puzzle} ${window.innerWidth}x${window.innerHeight}`;
+    if (size.current.where !== where) size.current = { where, by: 1 };
+    const pieces = [...el.children] as HTMLElement[];
+    const draw = () => el.style.setProperty("--fit", String(size.current.by));
+    const tall = () => Math.max(...pieces.map((x) => x.offsetTop + x.offsetHeight)) - Math.min(...pieces.map((x) => x.offsetTop));
+    draw();
+    // The air round the pieces may stick out, the pieces themselves may not.
+    while (pieces.length && tall() > el.clientHeight + 8 && size.current.by > 0.55) {
+      size.current.by *= 0.95;
+      draw();
+    }
+  }, [puzzle, turns, placed, resized]);
+  return tray;
+}
+
 export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewProps) {
   const puzzles = useMemo(() => createPuzzles(seed, difficulty), [seed, difficulty]);
   const [bursts, burst] = useBursts();
@@ -66,6 +97,7 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
   }
 
   const boardRef = useRef<HTMLDivElement>(null);
+  const trayRef = useTrayFit(index, turns, placed);
   const dragRef = useRef<Drag | null>(null);
   const justDragged = useRef(false);
 
@@ -182,16 +214,14 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
   };
 
   const onTrayDown = (e: RPointerEvent<HTMLButtonElement>, id: number) => {
-    // Measure from the (untransformed) button and the svg's layout size, so a grab during the
-    // quarter-turn animation still lands under the finger.
+    // Measure from the (untransformed) button and the svg's layout width, so a grab during the
+    // quarter-turn animation still lands under the finger. (Its height has unseen room in it.)
     const b = e.currentTarget.getBoundingClientRect();
     const el = e.currentTarget.querySelector("svg")!;
-    const r = el.getBoundingClientRect();
-    const sw = el.clientWidth || r.width;
-    const sh = el.clientHeight || r.height;
     const [w, h] = sizeOf(cellsOf(id));
+    const cell = (el.clientWidth || el.getBoundingClientRect().width) / w;
     const clamp = (v: number, m: number) => Math.min(m, Math.max(0, v));
-    startDrag(e, id, clamp(((e.clientX - (b.left + b.width / 2)) / sw + 0.5) * w, w), clamp(((e.clientY - (b.top + b.height / 2)) / sh + 0.5) * h, h), null);
+    startDrag(e, id, clamp((e.clientX - (b.left + b.width / 2)) / cell + w / 2, w), clamp((e.clientY - (b.top + b.height / 2)) / cell + h / 2, h), null);
   };
   const onTrayClick = (id: number) => {
     if (justDragged.current || phase !== "ask") return;
@@ -360,7 +390,7 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
             </span>
             {phase === "ask" ? (selected !== null ? "Drop it in, or tap again to turn it." : "Drag a piece in. Tap a piece to turn it.") : a?.solved ? "Filled exactly." : "One way it fits:"}
           </p>
-          <div className={s.tray} data-testid="inlay-tray" data-count={p.pieces.length}>
+          <div className={s.tray} ref={trayRef} data-testid="inlay-tray" data-count={p.pieces.length}>
             {p.pieces.map((pc) => {
               if (placed.has(pc.id)) return null;
               // While dragged out, keep its slot (hidden) so nothing reflows under the pointer.
@@ -382,7 +412,7 @@ export function InlayGame({ seed, difficulty = "normal", onFinish }: GameViewPro
                   onPointerDown={(e) => onTrayDown(e, pc.id)}
                   onClick={() => onTrayClick(pc.id)}
                 >
-                  <svg viewBox={`0 0 ${w} ${h}`} style={{ width: `calc(var(--tc) * ${w})`, height: `calc(var(--tc) * ${h})` }} className={s.trayTurn} key={turns[pc.id]}>
+                  <svg viewBox={`0 0 ${w} ${h}`} style={{ width: `calc(var(--tc) * var(--fit, 1) * ${w})`, height: `calc(var(--tc) * var(--fit, 1) * ${h})` }} className={s.trayTurn} key={turns[pc.id]}>
                     <Poly cells={cells} hue={hueOf(pc.id)} />
                     <path d={outline(cells, 0)} className={s.picked} />
                   </svg>

@@ -82,8 +82,9 @@
 /* A big window: the panel beside the board grows with it. */
 @media (min-width: 1800px) and (min-height: 980px) { .side { min-height: 100px; padding: 14px 28px; gap: 18px; border-radius: 27px; font-size: 27px; } .side::after { border-radius: 32px; } .side b { font-size: 54px; } .side .mark { width: 38px; height: 38px; } .bar { height: 18px; } .hint { font-size: 21px; } .next { height: 66px; padding: 0 34px; font-size: 22px; border-radius: 21px; } }
 /* Short phones: a game with controls of its own needs the room of the hint. */
-@media (max-width: 640px) and (max-height: 700px) { .boardWrap { min-height: 250px; } .extra + .footer:not(:has(.next)) { display: none; } }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .side { min-height: 36px; } .footer { min-height: 48px; } }
+@media (max-width: 640px) and (max-height: 779px) { .boardWrap { min-height: 250px; } }
+@media (max-width: 640px) and (max-height: 700px) { .extra + .footer:not(:has(.next)) { display: none; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .side { min-height: 36px; } .footer { min-height: 48px; } }
 /* When it's over the way out matters more than the rules. */
 @media (max-width: 640px) and (max-height: 700px) { .footer:has(.next) + .tipsRow { display: none; } }
 @media (prefers-reduced-motion: reduce) { .res_win, .res_draw, .res_loss, .next { animation: none; } }

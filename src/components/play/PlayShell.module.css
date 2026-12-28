@@ -174,7 +174,7 @@
   .ghostTrack { order: 2; flex: 1; margin: 0; }
   .ghostName { order: 4; max-width: 240px; }
 }
-@media (max-height: 700px) and (max-width: 899px) { .ghost { padding: 5px 12px 8px; margin-bottom: 9px; } .ghostTrack { margin-top: 5px; } .lane { height: 5px; } }
+@media (max-height: 779px) and (max-width: 899px) { .ghost { padding: 5px 12px 8px; margin-bottom: 9px; } .ghostTrack { margin-top: 5px; } .lane { height: 5px; } }
 @media (max-height: 660px) and (max-width: 899px) { .ghost { padding: 4px 12px 6px; } .ghostTrack { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ghosty { animation: none; } }
 :global(html[data-still]) .ghosty { animation: none; }

@@ -132,16 +132,16 @@ button.cell[data-state="miss"] { background: linear-gradient(170deg, #ffcb42, #e
   .pips i { max-width: 34px; border-radius: 7px; }
 }
 /* A short phone: one row under the board, so the squares stay big enough to hit. */
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .fit { inset: 12px 10px; }
   .side { flex-direction: row !important; gap: 10px !important; }
   .info { flex: 1; min-width: 0; height: 58px; padding: 4px 12px; }
-  .demo { display: none; }
   .count { font-size: 13px; line-height: 1.2; gap: 5px; }
   .pips { height: 11px; gap: 3px; }
   .foot { flex: none; }
   .foot > button { padding: 0 18px; }
 }
+@media (max-width: 640px) and (max-height: 700px) { .demo { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .board, .board .cell, .halo, .flash, .run, .around, .pulse, .pips i { animation: none !important; }
   .run, .pulse, .ghost { display: none; }

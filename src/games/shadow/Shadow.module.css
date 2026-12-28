@@ -64,6 +64,6 @@
   font-family: var(--font-display); font-size: 13.5px; font-weight: 750; color: #fff; text-shadow: var(--ink-shadow); background: var(--lo); box-shadow: inset 0 0 0 1.5px rgba(var(--t), 0.6); animation: rise 260ms var(--ease-out) both;
 }
 @media (min-width: 900px) { .walls { --gap: 20px; } .wall, .object { border-radius: 28px; } .wall[data-state="answer"]::after { border-radius: 34px; } .key { left: 13px; top: 13px; } .why { font-size: 16px; padding: 4px 15px 5px; } }
-@media (max-width: 640px) and (max-height: 700px) { .game, .play { gap: 10px; } .play { --line: 40px; grid-template-rows: minmax(112px, 0.6fr) minmax(0, 1fr) auto; } .why { font-size: 11.5px; padding: 2px 8px 3px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game, .play { gap: 10px; } .play { --line: 40px; grid-template-rows: minmax(112px, 0.6fr) minmax(0, 1fr) auto; } .why { font-size: 11.5px; padding: 2px 8px 3px; } }
 :global(html[data-still]) .eyes { animation: none; }
 @media (prefers-reduced-motion: reduce) { .toy, .eyes, .eyes[data-mood], .wall, .wall[data-state], .why, .off { animation: none; } }

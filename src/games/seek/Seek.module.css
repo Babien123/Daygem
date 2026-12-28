@@ -46,7 +46,7 @@
   .tick { width: 20px; height: 20px; }
 }
 @media (max-width: 640px) and (max-height: 760px) { .hint { display: none; } }
-@media (max-width: 640px) and (max-height: 700px) { .game, .play { gap: 9px; } .theme { padding: 6px 16px 8px; } .words { gap: 8px 7px; } .words li { height: 32px; font-size: 14px; border-radius: 11px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game, .play { gap: 9px; } .theme { padding: 6px 16px 8px; } .words { gap: 8px 7px; } .words li { height: 32px; font-size: 14px; border-radius: 11px; } }
 @media (prefers-reduced-motion: reduce) { .cell, .capsule, .words li { animation: none !important; } }
 
 /* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */

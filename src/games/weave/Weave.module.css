@@ -40,5 +40,6 @@
 .foot { height: 54px; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .foot > button { min-width: 132px; }
 .hint { position: relative; text-align: center; }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .hint { display: none; } .board { padding-block: 16px 20px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .board { padding-block: 16px 20px; } }
+@media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .word, .spell > span, .check { animation: none !important; } }

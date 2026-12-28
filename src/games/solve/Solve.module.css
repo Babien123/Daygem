@@ -54,7 +54,7 @@
 }
 @media (min-width: 1300px) and (min-height: 860px) { .board { --frame: 27px; border-radius: 38px; } .slate { border-radius: 20px; } .chalks { width: 210px; } }
 /* A small board: the sum keeps clear of the words in the corner. */
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .board { --frame: 9px; min-height: 160px; } .slate { padding-top: 22px; } .level { top: 8px; } .chalks { width: 84px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .board { --frame: 9px; min-height: 160px; } .slate { padding-top: 22px; } .level { top: 8px; } .chalks { width: 84px; } }
 @media (prefers-reduced-motion: no-preference) {
   .x[data-empty] .typed { animation: ask 900ms ease-in-out infinite alternate; }
   @keyframes ask { from { transform: rotate(-4deg); } to { transform: rotate(4deg) scale(1.08); } }

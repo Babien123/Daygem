@@ -16,7 +16,7 @@
   .detail { font-size: 18px; }
 }
 @media (min-width: 1300px) and (min-height: 860px) { .wrap { height: 112px; border-radius: 27px; gap: 6px; } .tier { font-size: 40px; } .detail { font-size: 21px; } }
-@media (max-width: 640px) and (max-height: 700px) { .wrap { height: 48px; } .tier { font-size: 17px; } .detail { font-size: 13px; } }
+@media (max-width: 640px) and (max-height: 779px) { .wrap { height: 48px; } .tier { font-size: 17px; } .detail { font-size: 13px; } }
 
 .burst { position: absolute; left: 50%; top: 50%; z-index: -1; width: 0; height: 0; pointer-events: none; }
 .burst span { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 3px; background: var(--a); opacity: 0; }

@@ -111,7 +111,7 @@
   .bar { border-radius: 9px; }
 }
 /* A short phone: the board needs the height, so the Next button takes the place of the facts. */
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .fit { inset: 6px; }
   .side { display: grid !important; }
   .side > * { grid-area: 1 / 1; }

@@ -77,7 +77,7 @@
   .foot > button { width: auto; min-width: 220px; }
 }
 @media (max-width: 899px) { .foot[data-on] > p { display: none; } }
-@media (max-width: 640px) and (max-height: 700px) { .pair { min-height: 210px; } .win { gap: 7px; padding: 24px 6px 8px; } .city { font-size: 18px; } .time { font-size: 28px; margin-top: 2px; } .diff { bottom: 7px; height: 30px; min-width: 44px; font-size: 14px; } .opt.opt { min-height: 50px; } .icon { width: 27px; height: 27px; } .optTime { font-size: 20px; } .foot.foot { min-height: 48px; } }
+@media (max-width: 640px) and (max-height: 779px) { .pair { min-height: 210px; } .win { gap: 7px; padding: 24px 6px 8px; } .city { font-size: 18px; } .time { font-size: 28px; margin-top: 2px; } .diff { bottom: 7px; height: 30px; min-width: 44px; font-size: 14px; } .opt.opt { min-height: 50px; } .icon { width: 27px; height: 27px; } .optTime { font-size: 20px; } .foot.foot { min-height: 48px; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .win[data-wound] .sky, .win[data-wound] .town { animation: skyIn 900ms var(--ease-out) both; }

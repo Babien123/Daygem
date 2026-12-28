@@ -65,7 +65,7 @@
   .word { font-size: 32px; }
   .sub { justify-self: center; font-size: 16px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } .choice.choice { min-height: 78px; } .icon { width: 40px; height: 40px; } .word { font-size: 21px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } .choice.choice { min-height: 78px; } .icon { width: 40px; height: 40px; } .word { font-size: 21px; } }
 @media (prefers-reduced-motion: no-preference) {
   .note[data-on] .ping { animation: ping 640ms var(--ease-out); }
   .choice.choice[data-state="picked"] { animation: shake 440ms var(--ease-out); }

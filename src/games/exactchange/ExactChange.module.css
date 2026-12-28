@@ -85,7 +85,7 @@
   .coin { width: 184px; }
   .clear { height: 62px; font-size: 20px; }
 }
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .game { gap: 10px; }
   .side { gap: 11px !important; }
   .counter { min-height: 200px; padding: 6px 12px 12px; }
@@ -96,8 +96,8 @@
   .tray { padding: 8px; }
   .reveal { margin-top: 5px; padding: 6px 10px 7px; font-size: 13.5px; }
   .clear { height: 48px; }
-  .hint { display: none; }
 }
+@media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .counter, .price b, .small, .reveal, .coin { animation: none !important; } .on { animation-duration: 1ms; } .groove > span { transition: none; } }
 
 /* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */

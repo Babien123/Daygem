@@ -60,7 +60,7 @@
   .note { flex-basis: min(96px, 17cqw); --ball: min(60px, 84%); }
   .beam { display: none; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .game, .set { gap: 10px; } .board { flex: 1.25 1 0; } .xylophone { flex: 1 1 0; } .key.key::before { display: none; } .keyName { margin-bottom: 18px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game, .set { gap: 10px; } .board { flex: 1.25 1 0; } .xylophone { flex: 1 1 0; } .key.key::before { display: none; } .keyName { margin-bottom: 18px; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .beam { animation: beam 620ms var(--ease-out); }

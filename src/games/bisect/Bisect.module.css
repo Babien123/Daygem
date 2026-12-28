@@ -102,7 +102,7 @@
   .share { font-size: 7px; }
 }
 @media (max-width: 640px) { .side { gap: 10px !important; } }
-@media (max-width: 640px) and (max-height: 700px) { .bar { height: 40px; } .facts { font-size: 13px; } .side { gap: 7px !important; } .split { gap: 6px; } .verdict { font-size: 18px; left: 10px; top: 11px; padding: 6px 13px 7px; } }
+@media (max-width: 640px) and (max-height: 779px) { .bar { height: 40px; } .facts { font-size: 13px; } .side { gap: 7px !important; } .split { gap: 6px; } .verdict { font-size: 18px; left: 10px; top: 11px; padding: 6px 13px 7px; } }
 @media (prefers-reduced-motion: reduce) {
   .shape, .share, .extra, .verdict, .handleRing { animation: none; }
   .slash, .sparks, .coach circle { display: none; }

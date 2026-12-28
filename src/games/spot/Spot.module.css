@@ -47,5 +47,5 @@
 /* A class written twice (.hint.hint) wins over the kit's on the same element, whichever file loads last. */
 .hint.hint { text-align: center; }
 @media (min-width: 900px) { .game { gap: 14px; } .pics { --gap: 26px; } .dot { width: 22px; height: 22px; border-radius: 7px; } .dots { gap: 11px; } .hint.hint { font-size: 16px; } }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 8px; } .pics { --gap: 14px; --foot: 0.03; } .hint.hint { font-size: 13px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 8px; } .pics { --gap: 14px; --foot: 0.03; } .hint.hint { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .photo, .pics[data-phase="clear"] .photo, .missed, .ring circle, .dot[data-on] { animation: none; } }

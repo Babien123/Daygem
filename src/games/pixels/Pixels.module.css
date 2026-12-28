@@ -49,5 +49,5 @@
 .board[data-done] .cell[data-revealed] { animation-name: revealMiss; }
 @keyframes revealMiss { from { opacity: 0; transform: scale(0.4); } }
 
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } }
 @media (prefers-reduced-motion: reduce) { .stage, .cell, .x, .clue { animation: none !important; } }

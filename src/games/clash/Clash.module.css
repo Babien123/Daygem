@@ -48,5 +48,5 @@
 .btn:disabled { cursor: default; }
 .key { position: absolute; right: 10px; bottom: 10px; background: var(--deep); }
 .hint { min-height: 20px; margin-top: 4px; }
-@media (max-width: 640px) and (max-height: 700px) { .btn { height: 72px; } .hint { font-size: 13px; } }
+@media (max-width: 640px) and (max-height: 779px) { .btn { height: 72px; } .hint { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .card, .gone, .buttons[data-shuffled] .btn { animation: none; } }

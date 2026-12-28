@@ -70,7 +70,7 @@
   .word { font-size: 28px; align-self: end; }
   .sub { font-size: 16px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } .choice.choice { min-height: 84px; } .icon { width: 30px; height: 30px; } .drum { margin-bottom: 26px; } .fact.fact { bottom: 8px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } .choice.choice { min-height: 84px; } .icon { width: 30px; height: 30px; } .drum { margin-bottom: 26px; } .fact.fact { bottom: 8px; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .stick[data-side="left"][data-hit] { animation: hitLeft 380ms cubic-bezier(0.2, 0.8, 0.3, 1); }

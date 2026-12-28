@@ -113,7 +113,8 @@
   .spine > span { font-size: 18px; }
   .case { padding-inline: 34px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .hint { display: none; } .bay { padding-top: 24px; } .case { gap: 7px; padding-top: 11px; } .who { min-height: 50px; } .work { gap: 4px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .bay { padding-top: 24px; } .case { gap: 7px; padding-top: 11px; } .who { min-height: 50px; } .work { gap: 4px; } }
+@media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .work, .stick, .done, .who, .spine, .by, .case[data-flash] .who { animation: none !important; } .work[data-to] { opacity: 0.5; } }
 /* The biggest screens: the same case, with letters to match. */
 @media (min-width: 1800px) and (min-height: 900px) {

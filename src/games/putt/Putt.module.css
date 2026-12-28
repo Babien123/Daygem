@@ -29,7 +29,7 @@
 /* Up from the ball, which waits at the bottom of the first hole. */
 .park .tip { bottom: 34%; }
 
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .holes { height: 42px; }
   .hole { width: 23px; height: 23px; font-size: 13px; }
 }

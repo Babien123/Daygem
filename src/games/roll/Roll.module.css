@@ -102,14 +102,14 @@
   .reset svg { width: 40px; height: 40px; }
 }
 /* A short phone: facts in one line each, and the tip goes. */
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .fact { flex-direction: row; gap: 6px; padding: 5px 6px 6px; }
   .fact .face { flex: none; width: 27px; height: 29px; }
   .fact b { font-size: 24px; line-height: 29px; }
   .fact span { font-size: 13px; text-align: left; }
   .pad, .after { height: 112px; }
-  .tip { display: none; }
 }
+@media (max-width: 640px) and (max-height: 700px) { .tip { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .board, .way, .dust, .beam, .gem, .spark, .die { animation: none !important; }
   .dust { display: none; }
