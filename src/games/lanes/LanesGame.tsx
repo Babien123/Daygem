@@ -57,7 +57,6 @@ export function LanesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
   const fxId = useRef(0);
   const field = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  const progress = useRef<HTMLSpanElement>(null);
   const beatLight = useRef<HTMLSpanElement>(null);
   const raf = useRef(0);
   const sched = useRef(0);
@@ -170,7 +169,6 @@ export function LanesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
       if (track.current) track.current.style.transform = `translate3d(0, ${y}px, 0)`;
       const beat = Math.max(0, now) / chart.beatMs;
       if (beatLight.current) beatLight.current.style.opacity = String(Math.max(0, 1 - (beat % 1) * 2.6));
-      if (progress.current) progress.current.style.transform = `scaleX(${Math.min(1, Math.max(0, now / chart.endMs))})`;
       const b = Math.min(chart.bars, Math.max(0, Math.floor(now / (chart.beatMs * 4))));
       if (b !== lastBar) {
         lastBar = b;
@@ -262,9 +260,6 @@ export function LanesGame({ seed, difficulty = "normal", onFinish }: GameViewPro
   return (
     <div className={s.game} data-nofx>
       <GameHud round={Math.max(1, Math.min(chart.bars, bar))} rounds={chart.bars} label="Bar" prompt={prompt} score={score.current} />
-      <div className={s.progress} aria-hidden>
-        <span ref={progress} />
-      </div>
       <div
         ref={field}
         className={`${k.stage} ${s.field}`}
