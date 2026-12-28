@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { type FxKind, onFx } from "@/platform/fx";
 import { lastPress } from "@/platform/press";
+import { isNewYearsEve } from "./new-year";
 import s from "./Fog.module.css";
 
 /** How each kind of event lights the room: the colour of its bloom, how strong, how long. */
@@ -41,6 +42,7 @@ export function Fog() {
   const cloudA = useRef<HTMLSpanElement>(null);
   const cloudB = useRef<HTMLSpanElement>(null);
   const dust = useRef<HTMLSpanElement>(null);
+  const sky = useRef<HTMLSpanElement>(null);
   // The first light grows out of the button that was pressed until it reaches the farthest corner.
   useLayoutEffect(() => {
     const { innerWidth: w, innerHeight: h } = window;
@@ -112,6 +114,22 @@ export function Fog() {
       );
     });
   }, []);
+  // One night a year right answers send up fireworks (fireworks.ts).
+  useEffect(() => {
+    if (!isNewYearsEve(new Date())) return;
+    let stop: (() => void) | undefined;
+    let gone = false;
+    import("./fireworks").then(
+      ({ startFireworks }) => {
+        if (!gone && sky.current) stop = startFireworks(sky.current);
+      },
+      () => {}, // the connection dropped: the game goes on without them
+    );
+    return () => {
+      gone = true;
+      stop?.();
+    };
+  }, []);
   return (
     <>
       <span ref={dawn} className={s.dawn} aria-hidden />
@@ -128,6 +146,7 @@ export function Fog() {
         <span ref={heat} className={s.heat} />
         <span ref={bloom} className={s.bloom} />
         <span ref={rim} className={s.rim} />
+        <span ref={sky} className={s.sky} data-testid="fireworks" />
         <span ref={dust} className={s.dust}>
           {SPECKS.map(({ left, size }) => (
             <i key={left} className={s.speck} style={{ left, width: size, height: size }} />
