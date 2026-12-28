@@ -17,6 +17,7 @@ export function WordsKeyboard({
   states,
   disabled,
   enterLabel = "Enter",
+  ready,
 }: {
   onLetter: (ch: string) => void;
   onEnter?: () => void;
@@ -24,6 +25,8 @@ export function WordsKeyboard({
   states?: Partial<Record<string, KeyState>>;
   disabled?: boolean;
   enterLabel?: string;
+  /** Something is typed that can be sent: the Enter key turns gold. */
+  ready?: boolean;
 }) {
   const press = (fn: () => void) => ({
     onPointerDown: (e: React.PointerEvent) => {
@@ -41,7 +44,7 @@ export function WordsKeyboard({
       {ROWS.map((row, r) => (
         <div key={row} className={s.row}>
           {r === 2 && onEnter && (
-            <button type="button" className={`${s.key} ${s.wide}`} disabled={disabled} {...press(onEnter)}>
+            <button type="button" className={`${s.key} ${s.wide}`} data-ready={ready || undefined} disabled={disabled} {...press(onEnter)}>
               {enterLabel}
             </button>
           )}

@@ -15,7 +15,7 @@ import { Work } from "./Work";
 import s from "./Bookshelf.module.css";
 
 type Phase = "ask" | "placed" | "done";
-const COVERS: readonly HueId[] = ["ruby", "blue", "green", "violet", "teal", "pink", "ice", "orchid"];
+const COVERS: readonly HueId[] = ["ruby", "blue", "green", "violet", "pink", "orchid"];
 /** The books that stand on the top shelf for company, where the case is wide enough: colour and height of each. */
 const COMPANY: readonly [HueId, number][] = [["ice", 0.72], ["teal", 0.9], ["violet", 0.68], ["orange", 0.84], ["green", 0.62], ["blue", 0.88], ["ruby", 0.74], ["lime", 0.8]];
 
@@ -115,17 +115,18 @@ export function BookshelfGame({ seed, onFinish }: GameViewProps) {
   const placed = sh.works.slice(0, mine.length).map((w, i) => ({ ...w, right: mine[i]!.right, i }));
   const bonus = phase === "done" ? bonuses[shelfIdx] : undefined;
 
+  const whose = work.side === "left" ? sh.left : sh.right;
   let prompt: ReactNode = `${shortName(sh.left)} or ${shortName(sh.right)}?`;
   if (a?.right) prompt = <PointsLine points={a.points} parts={["100 right", `${a.speed} speed`]} multiplier={a.multiplier} />;
   else if (a)
     prompt = (
       <Miss>
-        {a.picked ? "Wrong shelf" : "Time's up"} · {work.side === "left" ? sh.left : sh.right}
+        {a.picked ? "Wrong shelf" : "Time's up"} · {whose}
       </Miss>
     );
   else if (phase === "done") prompt = bonus ? <span className={s.good}>Full shelf! +{bonus}</span> : `${mine.filter((x) => x.right).length} of ${PER_SHELF} right`;
 
-  const cover = (i: number) => paint(COVERS[(i + shelfIdx * 3) % COVERS.length]!);
+  const cover = (i: number) => paint(COVERS[(i + shelfIdx * 5) % COVERS.length]!);
   const company = (from: number) => (
     <span className={s.company} aria-hidden>
       {COMPANY.map((_, i) => COMPANY[(i + from) % COMPANY.length]!).map(([hue, tall], i) => (
@@ -156,7 +157,7 @@ export function BookshelfGame({ seed, onFinish }: GameViewProps) {
               style={cover(workIdx)}
               to={a ? work.side : undefined}
               wrong={a ? !a.right : false}
-              by={a && !a.right ? (work.side === "left" ? sh.left : sh.right) : undefined}
+              by={a && !a.right ? (whose.length > 18 ? shortName(whose) : whose) : undefined}
             />
           ) : (
             <div key={`d${shelfIdx}`} className={`${k.tile} ${s.done}`} data-tone={bonus ? "good" : undefined}>

@@ -122,7 +122,7 @@ export function CapitalsGame({ seed, theme, onFinish }: GameViewProps) {
               <span className={s.tier} role="img" aria-label={`Difficulty ${r.country.tier} of 3`}>
                 {[1, 2, 3].map((t) => (
                   <svg key={t} viewBox="-10 -10 20 20" data-on={t <= r.country.tier || undefined} aria-hidden>
-                    <path d="M0-9L2.6-3.4L8.6-2.8L4.1 1.400L5.4 7.400L0 4.300L-5.4 7.400L-4.1 1.400L-8.6-2.800L-2.6-3.400Z" />
+                    <path d="M0-9L2.6-3.4L8.6-2.8L4.1 1.4L5.4 7.4L0 4.3L-5.4 7.4L-4.1 1.4L-8.6-2.8L-2.6-3.4Z" />
                   </svg>
                 ))}
               </span>
@@ -139,7 +139,7 @@ export function CapitalsGame({ seed, theme, onFinish }: GameViewProps) {
             />
           )}
           {/* The plate at the foot of the steps: it turns when the answer is out. */}
-          <span key={`p${index}${phase}`} className={`${k.tile} ${s.plate}`} data-tone={a ? (a.right ? "good" : "near") : undefined}>
+          <span key={`p${index}${phase}`} className={`${k.tile} ${s.plate}`} data-tone={a ? "good" : undefined}>
             {a ? r.country.capital : "?"}
           </span>
           <Bursts bursts={bursts} />
