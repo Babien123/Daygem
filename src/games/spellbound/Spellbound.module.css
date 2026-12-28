@@ -32,7 +32,7 @@
 /* The letters people get wrong: gold in the right one, underlined in red in yours. */
 .plank[data-state="answer"] .mark { color: #ffe66d; text-shadow: 0 2px 0 #0a5b3c, 0 0 16px #ffd050; }
 .plank[data-state="picked"] { animation: shake 440ms var(--ease-out); }
-.plank[data-state="picked"] .mark { text-decoration: underline wavy #ffd0a0 2.5px; text-underline-offset: 0.22em; }
+.plank[data-state="picked"] .mark { text-decoration: underline wavy #ffb070 2.5px; text-underline-offset: 0.22em; }
 @keyframes shake { 15% { transform: translateX(-10px) rotate(-1.2deg); } 38% { transform: translateX(8px) rotate(1deg); } 60% { transform: translateX(-5px); } 82% { transform: translateX(3px); } }
 .plank[data-state="dim"] { opacity: 0.4; transform: scale(0.94); }
 .check { position: absolute; right: -4px; top: -10px; width: clamp(34px, 5.4cqh, 46px); aspect-ratio: 1; filter: drop-shadow(0 3px 0 var(--good-lo)); animation: check 460ms cubic-bezier(0.34, 1.9, 0.6, 1) 120ms backwards; }

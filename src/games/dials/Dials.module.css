@@ -31,7 +31,7 @@
     radial-gradient(circle at calc(var(--cell) * 0.23) calc(100% - var(--cell) * 0.3), #ffcb3a 0 calc(var(--cell) * 0.04), #8f4f06 calc(var(--cell) * 0.05) calc(var(--cell) * 0.1), transparent calc(var(--cell) * 0.11)),
     radial-gradient(circle at calc(100% - var(--cell) * 0.23) calc(100% - var(--cell) * 0.3), #ffcb3a 0 calc(var(--cell) * 0.04), #8f4f06 calc(var(--cell) * 0.05) calc(var(--cell) * 0.1), transparent calc(var(--cell) * 0.11)),
     linear-gradient(150deg, #ffcb3a, #f6a71e 34%, #cf7a0c 72%, #f0a526);
-  box-shadow: inset 0 2px 0 #ffd052, inset 0 0 0 1.5px rgba(255, 214, 110, 0.5), 0 7px 0 #83450a, 0 26px 30px -12px var(--room-lo);
+  box-shadow: inset 0 2px 0 #ffcb48, inset 0 0 0 1.5px rgba(255, 200, 95, 0.5), 0 7px 0 #83450a, 0 26px 30px -12px var(--room-lo);
 }
 .arrows { display: grid; grid-template-columns: repeat(var(--dials), minmax(0, 1fr)); gap: calc(var(--cell) * 0.1); }
 .turn {
@@ -43,7 +43,7 @@
 .turn svg { width: 46%; max-width: 30px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(90, 40, 0, 0.7)); }
 @media (hover: hover) { .turn:hover:not(:disabled) { filter: brightness(1.13); } }
 .turn:active:not(:disabled) { transform: translateY(3px); filter: brightness(1.2); }
-.turn:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.turn:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 1px; }
 .turn:disabled { opacity: 0.6; cursor: default; }
 
 /* The dials: drums of enamel that curve away at the top and bottom. */

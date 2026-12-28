@@ -29,7 +29,7 @@
   content: ""; position: absolute; inset: 0; border-radius: calc(var(--cell) * 0.52); padding: var(--w); background: linear-gradient(165deg, #ffcb3a, #f59a14 46%, #cf7208);
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-.ring::after { inset: 2px; padding: 2.5px; background: linear-gradient(180deg, rgba(255, 224, 140, 0.95), rgba(255, 190, 60, 0.35) 60%, rgba(255, 190, 60, 0.7)); border-radius: calc(var(--cell) * 0.5); }
+.ring::after { inset: 2px; padding: 2.5px; background: linear-gradient(180deg, rgba(255, 200, 95, 0.95), rgba(255, 190, 60, 0.35) 60%, rgba(255, 190, 60, 0.7)); border-radius: calc(var(--cell) * 0.5); }
 .ring[data-on] { opacity: 1; }
 .ring[data-on]::before, .ring[data-on]::after { animation: clasp 520ms cubic-bezier(0.34, 1.7, 0.64, 1) both; }
 @keyframes clasp { from { transform: translateY(-30%) scale(1.5) rotate(14deg); opacity: 0; } }
@@ -51,7 +51,7 @@
 /* Time's up: the whole chain, link by link. */
 .whole { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0.65em 1em; padding: 16px; overflow: hidden; font-size: min(5.4cqw, 25px); }
 .whole[data-many] { font-size: min(4cqw, 18px); }
-.chip { position: relative; padding: 0.32em 0.6em 0.38em; border-radius: 0.65em; background: linear-gradient(180deg, #48b4f8, #1a70d2); box-shadow: inset 0 1.5px 0 rgb(176, 220, 255), 0 3px 0 #0c3f86; font-family: var(--font-display); font-weight: 800; line-height: 1.1; letter-spacing: 0.03em; text-shadow: var(--ink-shadow); animation: chip 360ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
+.chip { position: relative; padding: 0.32em 0.6em 0.38em; border-radius: 0.65em; background: linear-gradient(180deg, #48b4f8, #1a70d2); box-shadow: inset 0 1.5px 0 rgb(158, 210, 255), 0 3px 0 #0c3f86; font-family: var(--font-display); font-weight: 800; line-height: 1.1; letter-spacing: 0.03em; text-shadow: var(--ink-shadow); animation: chip 360ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
 .chip b { font-weight: 850; color: #ffe27a; }
 .chip + .chip::before { content: ""; position: absolute; left: -0.96em; top: calc(50% - 0.36em); width: 0.92em; height: 0.72em; border-radius: 0.4em; border: 0.22em solid #f8a51c; }
 @keyframes chip { from { opacity: 0; transform: translateX(14px) scale(0.6); } }
