@@ -230,28 +230,30 @@ export function CastGame({ seed, difficulty = "normal", onFinish }: GameViewProp
               )}
             </div>
           </div>
-          <p className={`${k.hint} ${s.status}`}>
-            {phase === "ask" ? (
-              status
-            ) : a?.matched ? (
-              a.correct ? (
-                "At par. A tower can serve both shadows at once."
+          <div className={s.foot} data-ready={phase === "reveal" || matched || undefined}>
+            <p className={`${k.hint} ${s.status}`}>
+              {phase === "ask" ? (
+                status
+              ) : a?.matched ? (
+                a.correct ? (
+                  "At par. A tower can serve both shadows at once."
+                ) : (
+                  `${a.cubes} cubes against par ${r.par}. Green numbers: a stack at par.`
+                )
               ) : (
-                `${a.cubes} cubes against par ${r.par}. Green numbers: a stack at par.`
-              )
+                "The shadows didn't match. Green numbers: a stack at par."
+              )}
+            </p>
+            {phase === "ask" ? (
+              <button type="button" className={k.next} onClick={() => submit(false)} disabled={!matched} data-testid="cast-done">
+                Done
+              </button>
             ) : (
-              "The shadows didn't match. Green numbers: a stack at par."
+              <button type="button" className={k.next} onClick={quiz.next} ref={focusNoScroll} data-testid="next">
+                {index + 1 < ROUNDS ? "Next stack" : "See results"} →
+              </button>
             )}
-          </p>
-          {phase === "ask" ? (
-            <button type="button" className={k.next} onClick={() => submit(false)} disabled={!matched} data-testid="cast-done">
-              Done
-            </button>
-          ) : (
-            <button type="button" className={k.next} onClick={quiz.next} ref={focusNoScroll} data-testid="next">
-              {index + 1 < ROUNDS ? "Next stack" : "See results"} →
-            </button>
-          )}
+          </div>
         </div>
       </div>
     </div>

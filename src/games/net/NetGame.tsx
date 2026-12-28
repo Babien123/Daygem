@@ -122,7 +122,7 @@ export function NetGame({ seed, onFinish }: GameViewProps) {
           </div>
           <div className={s.foot}>
             {phase === "ask" ? (
-              <p className={k.hint}>Faces that meet on the cube must meet when folded. Opposite faces never touch.</p>
+              <p className={k.hint}>{r.letters ? "Faces that meet on the cube must meet when folded, with their letters the right way round." : "Faces that meet on the cube must meet when folded. Opposite faces never touch."}</p>
             ) : (
               <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
                 {index + 1 < ROUNDS ? "Next cube" : "See results"} →

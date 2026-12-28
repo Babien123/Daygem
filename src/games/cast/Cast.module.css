@@ -75,6 +75,7 @@
   position: absolute; right: -5px; bottom: -5px; z-index: 1; display: grid; place-items: center; min-width: 23px; height: 23px; padding: 0 5px; border-radius: 9px;
   background: var(--good-tile); box-shadow: 0 0 0 2px var(--good-lo); font-size: 14px; font-weight: 850; text-shadow: none;
 }
+.foot { display: flex; flex-direction: column; gap: inherit; }
 .status { min-height: 20px; text-align: center; }
 
 @media (min-width: 900px) {
@@ -85,6 +86,16 @@
   .status { font-size: 16px; min-height: 24px; }
 }
 @media (max-width: 899px) { .duo > :last-child { gap: 11px; } }
-@media (max-width: 640px) and (max-height: 700px) { .duo { gap: 12px; } .duo > :last-child { gap: 8px; } .count { bottom: 10px; height: 31px; line-height: 30px; font-size: 13px; } .count b { font-size: 16px; } }
+@media (max-width: 640px) and (max-height: 700px) {
+  .duo { gap: 11px; }
+  .duo > :last-child { gap: 9px; }
+  .count { bottom: 10px; height: 31px; line-height: 30px; font-size: 13px; }
+  .count b { font-size: 16px; }
+  .plan { --su: 6.5px; --gap: 5px; gap: 7px; }
+  /* No room for both: the line stands where the button comes once the shadows match. */
+  .foot { display: grid; align-items: center; }
+  .foot > * { grid-area: 1 / 1; }
+  .foot[data-ready] .status, .foot:not([data-ready]) > button { visibility: hidden; }
+}
 @media (prefers-reduced-motion: reduce) { .drop, .plan, .halo, .cell > span:first-child { animation: none; } }
 :global(html[data-still]) .halo { animation: none; }
