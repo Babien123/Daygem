@@ -10,6 +10,7 @@ import { Bars, Glyph, Lamps, sound, SoundStart, Speaker } from "@/games/kit/soun
 import k from "@/games/kit/Stage.module.css";
 import { useSize } from "@/games/kit/useSize";
 import type { GameViewProps } from "@/platform/types";
+import { Land } from "./Land";
 import { type Answer, createRounds, degreeToSemis, LIVES, ROUNDS, scoreAnswer } from "./logic";
 import s from "./Contour.module.css";
 
@@ -145,6 +146,7 @@ export function ContourGame({ seed, onFinish }: GameViewProps) {
               const path = pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
               return (
                 <button key={n} type="button" className={`${k.option} ${s.card}`} style={{ "--n": n } as CSSProperties} data-state={state} data-testid={`contour-option-${n}`} aria-label={`Shape ${n + 1}`} disabled={phase !== "answer"} onClick={() => answer(n)}>
+                  {drawn && <Land pts={pts} n={n} w={card.w} h={card.h} />}
                   <svg ref={n === 0 ? face : undefined} viewBox={`0 0 ${card.w || 1} ${card.h || 1}`} className={s.svg} aria-hidden>
                     {STAFF.map((i) => (
                       <line key={i} x1={14} x2={card.w - 14} y1={card.h * (0.2 + i * 0.15)} y2={card.h * (0.2 + i * 0.15)} className={s.staff} />
@@ -160,6 +162,12 @@ export function ContourGame({ seed, onFinish }: GameViewProps) {
                             <circle cx={p.x} cy={p.y} r={dot * 0.46} className={s.core} />
                           </g>
                         ))}
+                        {isAnswer && res && (
+                          <g className={s.comet} style={{ offsetPath: `path("${path}")` }}>
+                            <circle r={dot * 2.3} className={s.glow} />
+                            <circle r={dot * 1.3} fill="#fff" />
+                          </g>
+                        )}
                       </g>
                     )}
                   </svg>

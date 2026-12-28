@@ -8,7 +8,7 @@ import { Spark } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
 import { LAYER_HUE, LayerIcon } from "@/games/kit/sound-icons";
-import { Bars, Glyph, sound, SoundStart } from "@/games/kit/sound-kit";
+import { Bars, Glyph, sound, SoundStart, Speaker } from "@/games/kit/sound-kit";
 import k from "@/games/kit/Stage.module.css";
 import { fx } from "@/platform/fx";
 import type { GameViewProps } from "@/platform/types";
@@ -220,6 +220,8 @@ export function GrooveboxGame({ seed, difficulty = "normal", onFinish }: GameVie
               ))}
             </div>
 
+            {/* As long as there is room over the keys, the machine has its loudspeakers there. */}
+            {r.rows.length < 3 && <Deck step={step} />}
             <div className={s.grid} data-rows={r.rows.length} style={{ "--rows": r.rows.length } as CSSProperties}>
               <span className={s.head} data-on={step >= 0 || undefined} aria-hidden>
                 <i style={{ "--step": Math.max(0, step) } as CSSProperties} />
@@ -263,6 +265,23 @@ export function GrooveboxGame({ seed, difficulty = "normal", onFinish }: GameVie
             Tap a drum&apos;s name to hear it alone.<span className={k.keys}> Space plays theirs, M plays yours, Enter checks.</span>
           </p>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Two loudspeakers with a level meter between them. They only keep time, so they say nothing about the loop. */
+function Deck({ step }: { step: number }) {
+  const beat = step < 0 ? null : step - (step % 2);
+  return (
+    <div className={s.deck} data-on={step >= 0 || undefined} aria-hidden>
+      <div className={s.grille}>
+        <Speaker beat={beat} />
+        <span className={s.meter}>
+          <i />
+          <i />
+        </span>
+        <Speaker beat={beat} />
       </div>
     </div>
   );

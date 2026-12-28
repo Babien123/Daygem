@@ -11,6 +11,7 @@ import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { fx } from "@/platform/fx";
 import { type Answer, type CountRound, createRounds, LIVES, MAX_ANSWER, MIN_ANSWER, NEAR_POINTS, ROUNDS, scoreAnswer } from "./logic";
+import { Organ } from "./Organ";
 import s from "./NoteCount.module.css";
 
 type Phase = "ready" | "listen" | "answer" | "result";
@@ -134,6 +135,7 @@ export function NoteCountGame({ seed, onFinish }: GameViewProps) {
       />
       <div className={k.duo}>
         <div className={`${k.stage} ${sound.frame} ${s.board}`} data-tone={res ? (res.right ? "good" : res.near ? "near" : "bad") : undefined} data-testid="notecount-stage" data-count={r.count} data-phase={phase} data-result={res ? (res.right ? "right" : res.near ? "near" : "wrong") : undefined}>
+          <Organ />
           <div className={`${s.hold} ${sound.wake}`} data-asleep={phase === "ready" || undefined}>
             {flying &&
               r.notes.map((n, i) => {
@@ -144,6 +146,7 @@ export function NoteCountGame({ seed, onFinish }: GameViewProps) {
                   </span>
                 );
               })}
+            <span className={s.rose} aria-hidden />
             <span className={s.cube} data-playing={phase === "listen" || undefined} aria-hidden>
               <i />
               <i />

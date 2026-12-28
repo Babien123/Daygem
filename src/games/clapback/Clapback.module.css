@@ -77,6 +77,24 @@
 .padText svg { filter: drop-shadow(0 3px 0 var(--c-lo)); }
 .beat { position: relative; pointer-events: none; font-size: 46cqmin; font-weight: 850; line-height: 0.9; letter-spacing: -0.05em; text-shadow: 0 0.04em 0 var(--c-b), 0 0.08em 0 var(--c-lo), 0 0.14em 0.3em var(--c-lo); }
 
+/* ---------- the front row: hands in the air, in bright sleeves, between you and the pad ---------- */
+.front.front { z-index: 1; }
+/* Where the pad reaches further down they stand lower, so its words stay free. */
+@media (min-width: 900px), (max-height: 700px) { .stand { transform: translateY(30px); } }
+.skin { fill: var(--c-a); }
+.under { fill: var(--c-lo); }
+.shine { fill: rgb(var(--c-t)); }
+.sleeve { fill: var(--c-b); }
+.cuff { fill: rgb(var(--c-t)); }
+.spark { fill: none; stroke: rgb(var(--c-t)); stroke-width: 4; stroke-linecap: round; opacity: 0; }
+.fan { transition: transform 420ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+/* Not a clap in time: their arms sink. */
+.crowd[data-verdict="bad"] .fan { transform: translateY(34px); }
+.back { --c-a: color-mix(in srgb, var(--room-a) 40%, var(--room)); --c-b: var(--room); --c-lo: var(--room-lo); --c-t: var(--room-tint); }
+.back .shine { opacity: 0.4; }
+.back .cuff { fill: color-mix(in srgb, rgb(var(--room-tint)) 40%, var(--room)); }
+.arm { transform: rotate(-7deg); transform-origin: 0 0; }
+
 /* A class written twice outweighs the kit's .foot, whichever file the browser gets last. */
 .foot.foot { grid-area: 3 / 1; min-height: 98px; padding-top: 14px; }
 
@@ -99,9 +117,24 @@
   .flash::before { animation: hot 460ms var(--ease-out); }
   .flash > i { animation: out 620ms var(--ease-out); }
   .flash > i:nth-child(2) { animation-delay: 90ms; }
+  /* One clap for every clap: two animations that are the same, so the next one always starts over. */
+  .crowd[data-clap="a"] .arm { animation: clapA 300ms ease-out var(--late); }
+  .crowd[data-clap="b"] .arm { animation: clapB 300ms ease-out var(--late); }
+  .crowd[data-clap="a"] .spark { animation: sparkA 300ms ease-out var(--late); }
+  .crowd[data-clap="b"] .spark { animation: sparkB 300ms ease-out var(--late); }
+  /* You did well: applause. */
+  .crowd[data-verdict="good"] .arm { animation: clapA 270ms ease-in-out var(--late) 5; }
+  .crowd[data-verdict="good"] .spark { animation: sparkA 270ms ease-in-out var(--late) 5; }
+  .crowd[data-verdict="good"] .fan { animation: hop 540ms ease-in-out var(--late) 2; }
+  .crowd[data-verdict="near"] .arm { animation: clapA 380ms ease-in-out var(--late) 2; }
   .beat { animation: beat 420ms cubic-bezier(0.34, 1.6, 0.64, 1); }
   .pad[data-phase="result"] .padText { animation: beat 460ms cubic-bezier(0.34, 1.6, 0.64, 1); }
 }
+@keyframes clapA { 0% { transform: rotate(-7deg); } 26%, 40% { transform: rotate(13.5deg); } 100% { transform: rotate(-7deg); } }
+@keyframes clapB { 0% { transform: rotate(-7deg); } 26%, 40% { transform: rotate(13.5deg); } 100% { transform: rotate(-7deg); } }
+@keyframes sparkA { 0%, 18% { opacity: 0; transform: translateY(6px); } 36% { opacity: 1; } 80%, 100% { opacity: 0; transform: translateY(-5px); } }
+@keyframes sparkB { 0%, 18% { opacity: 0; transform: translateY(6px); } 36% { opacity: 1; } 80%, 100% { opacity: 0; transform: translateY(-5px); } }
+@keyframes hop { 40% { transform: translateY(-13px); } }
 @keyframes breathe { 50% { transform: translateY(5px) scale(0.985); } }
 @keyframes glow { 50% { opacity: 1; } }
 @keyframes hot { 0% { opacity: 0; transform: scale(0.4); } 20% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.8); } }
