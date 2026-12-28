@@ -50,8 +50,8 @@ const facets = (sides: number): Facet[] =>
     ] as const;
   }).flat();
 /** Ice standing on both sides of the hall, on a computer. */
-const ICE_FAR = flanks(19, 16, 15, (out) => 26 + out * 0.5);
-const ICE_NEAR = flanks(5, 24, 17, (out) => 10 + out * 0.34);
+const ICE_FAR = flanks(19, 22, 28, (out) => 26 + out * 0.46);
+const ICE_NEAR = flanks(5, 36, 32, (out) => 10 + out * 0.28);
 const ROUND = facets(10);
 const BOSS = facets(8);
 
