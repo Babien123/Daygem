@@ -465,7 +465,7 @@ export function LanternGame({ seed, onFinish }: GameViewProps) {
               <small>{banner.sub}</small>
             </div>
           )}
-          {!started && !over && <span className={a.tapHint}>Swipe or use the arrow keys</span>}
+          {!started && !over && <span className={a.tapHint}>Swipe<span className={k.keys}> or use the arrow keys</span> to start</span>}
         </div>
       </div>
       <p className={k.hint}>The flame leans toward the stairs. Flasks of oil hide in dead ends.</p>
