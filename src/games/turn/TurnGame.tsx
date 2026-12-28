@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { paint } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { ComboMeter, Spark } from "@/games/kit/Juice";
+import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import { SprintClock } from "@/games/kit/numbersKit";
+import k from "@/games/kit/Stage.module.css";
+import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Card, centred, createCards, type Pick, scorePick, TIME_MS } from "./logic";
-import { sfx } from "@/platform/sfx";
 import s from "./Turn.module.css";
 
 export function TurnGame({ seed, onFinish }: GameViewProps) {
@@ -15,7 +18,8 @@ export function TurnGame({ seed, onFinish }: GameViewProps) {
   const [picks, setPicks] = useState<Pick[]>([]);
   const [left, setLeft] = useState(TIME_MS);
   const [over, setOver] = useState(false);
-  const [flash, setFlash] = useState<{ ok: boolean; n: number; pts: number; was: boolean } | null>(null);
+  const [flash, setFlash] = useState<{ ok: boolean; n: number; pts: number; card: Card } | null>(null);
+  const [bursts, burst] = useBursts();
   const picksRef = useRef<Pick[]>([]);
   const shownAt = useRef(0);
   const gameStart = useRef(0);
@@ -61,14 +65,18 @@ export function TurnGame({ seed, onFinish }: GameViewProps) {
       const p = scorePick(card, mirror, performance.now() - shownAt.current, streakOf(picksRef.current, (x) => x.correct));
       picksRef.current = [...picksRef.current, p];
       setPicks(picksRef.current);
-      setFlash({ ok: p.correct, n: picksRef.current.length, pts: p.points, was: card.mirrored });
-      if (p.correct) sfx.hit(streakOf(picksRef.current, (x) => x.correct));
+      setFlash({ ok: p.correct, n: picksRef.current.length, pts: p.points, card });
+      if (p.correct) {
+        const streak = streakOf(picksRef.current, (x) => x.correct);
+        sfx.hit(streak);
+        burst({ x: 50, y: 50, tone: streak >= 5 ? "great" : "good", sparks: 12 });
+      }
       else sfx.wrong();
       shownAt.current = performance.now();
       if (i + 1 >= cards.length) setOver(true);
       else setI(i + 1);
     },
-    [card, over, i, cards.length],
+    [card, over, i, cards.length, burst],
   );
 
   useEffect(() => {
@@ -82,56 +90,126 @@ export function TurnGame({ seed, onFinish }: GameViewProps) {
 
   const streak = streakOf(picks, (p) => p.correct);
   const right = picks.filter((p) => p.correct).length;
-  const secs = Math.ceil(left / 1000);
 
   return (
     <div className={s.game}>
       <GameHud round={right} label="Correct" prompt={over ? "Time!" : "Same shape turned, or a mirror image?"} score={sumPoints(picks)} />
-      <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
-      <div className={s.clock} data-low={secs <= 8 || undefined}>
-        <span className={s.bar} style={{ transform: `scaleX(${left / TIME_MS})` }} />
-        <span className={`${s.secs} num`}>{secs}s</span>
+      <SprintClock left={left} total={TIME_MS} />
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.stage}`} data-testid="turn-stage" data-answer={card.mirrored ? "mirror" : "same"} data-over={over || undefined}>
+          {flash && <span key={`f${flash.n}`} className={s.flash} data-ok={flash.ok} aria-hidden />}
+          <span className={s.disc} data-side="a">
+            <Dial />
+            <Piece card={card} side="a" key={`a${i}`} />
+          </span>
+          <span className={s.disc} data-side="b">
+            <Dial />
+            <Piece card={card} side="b" key={`b${i}`} />
+          </span>
+          <TurnMark className={s.turned} />
+          <MirrorMark className={s.mirrored} />
+          {/* The pair you just called: together when you were right, down when you weren't. */}
+          {flash && (
+            <span key={`l${flash.n}`} className={s.gone} data-ok={flash.ok} aria-hidden>
+              <span className={s.disc} data-side="a">
+                <Piece card={flash.card} side="a" still />
+              </span>
+              <span className={s.disc} data-side="b">
+                <Piece card={flash.card} side="b" still />
+              </span>
+            </span>
+          )}
+          {flash && !over && (
+            <span key={`t${flash.n}`} className={s.toast} data-ok={flash.ok}>
+              {flash.ok ? `+${flash.pts}` : `✕ it was ${flash.card.mirrored ? "a mirror" : "the same"}`}
+            </span>
+          )}
+          {over && (
+            <div className={s.total}>
+              <span>
+                <b>{right}</b> right
+              </span>
+              <span data-bad>
+                <b>{picks.length - right}</b> wrong
+              </span>
+            </div>
+          )}
+          <Bursts bursts={bursts} />
+        </div>
+        <div className={s.side}>
+          <div className={s.buttons}>
+            <button type="button" className={s.btn} style={paint("teal")} onPointerDown={(e) => (e.preventDefault(), answer(false))} disabled={over}>
+              <TurnMark className={s.icon} />
+              Same
+              <span className={`${k.keycap} ${s.key}`}>←</span>
+            </button>
+            <button type="button" className={s.btn} style={paint("pink")} onPointerDown={(e) => (e.preventDefault(), answer(true))} disabled={over}>
+              <MirrorMark className={s.icon} />
+              Mirror
+              <span className={`${k.keycap} ${s.key}`}>→</span>
+            </button>
+          </div>
+          <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
+          <p className={`${k.hint} ${s.tip}`}>The orange shape is always turned. Is it the same piece, or flipped over?</p>
+        </div>
       </div>
-      <div className={s.stage} key={`f${flash?.n ?? 0}`} data-flash={flash ? (flash.ok ? "ok" : "bad") : undefined} data-testid="turn-stage" data-answer={card.mirrored ? "mirror" : "same"}>
-        {flash?.ok && <Spark tone={streak >= 5 ? "great" : "good"} sparks={10} spread={80} />}
-        <Shape card={card} side="a" key={`a${i}`} />
-        <span className={s.vs} aria-hidden>
-          ↻
-        </span>
-        <Shape card={card} side="b" key={`b${i}`} />
-        {flash && <span className={s.toast} data-ok={flash.ok}>{flash.ok ? `+${flash.pts}` : `✕ it was ${flash.was ? "a mirror" : "the same"}`}</span>}
-      </div>
-      <div className={s.buttons}>
-        <button type="button" className={s.btn} onPointerDown={(e) => (e.preventDefault(), answer(false))} disabled={over}>
-          <span className={s.icon}>↻</span> Same
-          <span className={s.key}>←</span>
-        </button>
-        <button type="button" className={s.btn} data-kind="mirror" onPointerDown={(e) => (e.preventDefault(), answer(true))} disabled={over}>
-          <span className={s.icon}>⇋</span> Mirror
-          <span className={s.key}>→</span>
-        </button>
-      </div>
-      <p className={s.hint}>{over ? `${right} right · ${picks.length - right} wrong` : "The right shape is always turned. Is it the same piece, or flipped over? Keys ← and → work too."}</p>
     </div>
   );
 }
 
-function Shape({ card, side }: { card: Card; side: "a" | "b" }) {
+/** Round and round: the same piece, turned. */
+function TurnMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden>
+      <path d="M9 30A16 16 0 1 1 33 37" className={s.stroke} />
+      <path d="M43 36L29 46L27 29Z" className={s.fill} />
+    </svg>
+  );
+}
+
+/** Left and right of a line: the piece in a mirror. */
+function MirrorMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden>
+      <path d="M24 5V43" className={s.dash} />
+      <path d="M18 13V36H3Z" className={s.fill} />
+      <path d="M30 13V36H45Z" className={s.outline} />
+    </svg>
+  );
+}
+
+/** The plate a piece lies on, marked all round like a dial: it is there to be turned. */
+function Dial() {
+  return (
+    <svg viewBox="-50 -50 100 100" className={s.dial} aria-hidden>
+      <circle r="49" className={s.rim} />
+      <circle r="45" className={s.plate} />
+      <circle r="41.5" className={s.ticks} pathLength={360} />
+      <circle r="41.5" className={s.marks} pathLength={360} />
+    </svg>
+  );
+}
+
+function Piece({ card, side, still }: { card: Card; side: "a" | "b"; still?: boolean }) {
   const cells = centred(card.cells, side === "b" && card.mirrored);
   const angle = side === "a" ? card.baseAngle : card.angle;
   // Fit the piece's rotation circle, so it is as big as it can be at any angle.
-  const r = Math.max(...cells.flatMap(([x, y]) => [Math.hypot(x, y), Math.hypot(x + 1, y), Math.hypot(x, y + 1), Math.hypot(x + 1, y + 1)])) + 0.25;
+  const r = Math.max(...cells.flatMap(([x, y]) => [Math.hypot(x, y), Math.hypot(x + 1, y), Math.hypot(x, y + 1), Math.hypot(x + 1, y + 1)])) * 1.27;
+  // Light and thickness stay put on the screen while the piece turns: they must not give the turn away.
+  const layer = (name: string | undefined, grow: number, rx: number, dy = 0, dx = 0) => (
+    <g transform={`translate(${dx} ${dy}) rotate(${angle})`} className={name}>
+      {cells.map(([x, y], n) => (
+        <rect key={n} x={x - grow} y={y - grow} width={1 + 2 * grow} height={1 + 2 * grow} rx={rx} />
+      ))}
+    </g>
+  );
   return (
-    <div className={s.panel} data-side={side}>
-      <svg viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`} className={s.svg} aria-label={side === "a" ? "Reference shape" : "Turned shape"} role="img">
-        <g transform={`rotate(${angle})`}>
-          <g className={s.piece}>
-            {cells.map(([x, y], k) => (
-              <rect key={k} x={x + 0.04} y={y + 0.04} width={0.92} height={0.92} rx={0.14} />
-            ))}
-          </g>
-        </g>
-      </svg>
-    </div>
+    <svg viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`} className={s.svg} data-side={side} data-still={still || undefined} aria-label={still ? undefined : side === "a" ? "Reference shape" : "Turned shape"} role={still ? undefined : "img"}>
+      {layer(s.shadow, 0.02, 0.24, 0.42, 0.06)}
+      {layer(s.lip, 0.025, 0.24, 0.2)}
+      {layer(s.lip, 0.025, 0.24, 0.1)}
+      {layer(s.top, -0.02, 0.24)}
+      {layer(s.shine, -0.17, 0.17)}
+    </svg>
   );
 }

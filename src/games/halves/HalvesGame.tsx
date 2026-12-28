@@ -1,9 +1,11 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { focusNoScroll, GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
+import { Bursts, useBursts } from "@/games/kit/Juice";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { BOARD_MS, BOARDS, CLEAR_PER_SEC, createBoards, type Join, missed, pairOf, scoreJoin } from "./logic";
@@ -11,6 +13,7 @@ import s from "./Halves.module.css";
 
 type Sel = { side: "L" | "R"; word: string } | null;
 type Phase = "play" | "clear" | "timeout";
+const RAINBOW = ["#ff5f76", "#ff9440", "#ffcb3a", "#35dd97", "#34bff0", "#a47cff"];
 
 export function HalvesGame({ seed, onFinish }: GameViewProps) {
   const boards = useMemo(() => createBoards(seed), [seed]);
@@ -28,6 +31,13 @@ export function HalvesGame({ seed, onFinish }: GameViewProps) {
   const gameStart = useRef(0);
   const finished = useRef(false);
   const root = useRef<HTMLDivElement>(null);
+  const [bursts, burst] = useBursts();
+  const rows = Math.max(b.lefts.length, b.rights.length);
+  /** The row a half stands in, counted so that a shorter column sits in the middle. */
+  const rowOf = (side: "L" | "R", word: string) => {
+    const col = side === "L" ? b.lefts : b.rights;
+    return col.indexOf(word) + (rows - col.length) / 2;
+  };
 
   const record = (j: Join[]) => {
     joinsRef.current = [...joinsRef.current, ...j];
@@ -49,6 +59,8 @@ export function HalvesGame({ seed, onFinish }: GameViewProps) {
           window.setTimeout(() => sfx.solved(), 250);
         }
         record([j]);
+        const y = (((rowOf("L", l) + rowOf("R", r)) / 2 + 0.5) / rows) * 100;
+        window.setTimeout(() => burst({ x: 50, y, tone: j.multiplier >= 1.3 ? "great" : "good", sparks: 14, spread: 92 }), 170);
         setDone(nextDone);
         setSlip(false);
         setWrong(null);
@@ -129,99 +141,93 @@ export function HalvesGame({ seed, onFinish }: GameViewProps) {
 
   const last = joins[joins.length - 1];
   const madeHere = b.pairs.filter(([l]) => done.includes(l)).sort((x, y) => done.indexOf(x[0]) - done.indexOf(y[0]));
-  let prompt: ReactNode = <span className={s.ask}>Join the halves</span>;
-  if (phase === "timeout")
-    prompt = (
-      <span className={s.bad}>
-        <MissSound />
-        Time's up · {b.pairs.length - done.length} left
-      </span>
-    );
-  else if (wrong && phase === "play") prompt = <span className={s.bad} key={wrong.n}><MissSound />{`${wrong.l}${wrong.r} isn't a word`}</span>;
+  let prompt: ReactNode = "Join the halves";
+  if (phase === "timeout") prompt = <Miss>{`Time's up · ${b.pairs.length - done.length} left`}</Miss>;
+  else if (wrong && phase === "play") prompt = <Miss key={wrong.n}>{`${wrong.l}${wrong.r} isn't a word`}</Miss>;
   else if (done.length && last && last.points > 0)
     prompt = <PointsLine points={last.points} parts={["100 join", `${last.speed} speed`, ...(last.clear ? [`${last.clear} clear`] : [])]} multiplier={last.multiplier} />;
 
   const rest = b.pairs.filter(([l]) => !done.includes(l));
   const slots = [...madeHere.map((p) => ({ p, kind: "made" })), ...rest.map((p) => ({ p, kind: phase === "timeout" ? "missed" : "empty" }))];
-  const doneRight = new Set(b.pairs.filter(([l]) => done.includes(l)).map(([, r]) => r));
+
+  const column = (side: "L" | "R") => {
+    const words = side === "L" ? b.lefts : b.rights;
+    return (
+      <div className={s.col} data-side={side} style={{ gridTemplateRows: `${(rows - words.length) / 2}fr repeat(${words.length}, minmax(0, 1fr)) ${(rows - words.length) / 2}fr` }}>
+        {words.map((w, i) => {
+          const pair = b.pairs.find((p) => p[side === "L" ? 0 : 1] === w);
+          const isDone = !!pair && done.includes(pair[0]);
+          const isWrong = (side === "L" ? wrong?.l : wrong?.r) === w;
+          // Joined halves fly to each other: each one half the way between their rows.
+          const way = isDone ? (rowOf(side === "L" ? "R" : "L", pair[side === "L" ? 1 : 0]) - rowOf(side, w)) / 2 : 0;
+          return (
+            <div key={w} className={s.spot} data-side={side} style={{ gridRow: i + 2 }}>
+              <div className={s.fly} data-done={isDone || undefined} style={{ ["--way" as string]: way }}>
+                <button
+                  key={isWrong ? `${w}${wrong!.n}` : w}
+                  type="button"
+                  className={s.piece}
+                  data-side={side}
+                  data-half={w}
+                  data-sel={(sel?.side === side && sel.word === w) || undefined}
+                  data-done={isDone || undefined}
+                  data-wrong={isWrong || undefined}
+                  onClick={() => pick(side, w)}
+                  disabled={isDone || phase !== "play"}
+                  style={{ animationDelay: `${i * 45 + (side === "R" ? 25 : 0)}ms` }}
+                >
+                  <span className={s.face} aria-hidden />
+                  <span className={s.txt}>{w}</span>
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
   return (
     <div className={s.game} ref={root} data-testid="halves" data-phase={phase} data-pairs={b.pairs.map((p) => p.join(" ")).join(",")}>
       <GameHud round={index + 1} rounds={BOARDS} label="Board" prompt={prompt} score={sumPoints(joins)} timer={phase === "play" ? { key: `b${index}`, ms: BOARD_MS } : null} />
 
-      <div className={s.made} aria-live="polite">
-        {slots.map(({ p: [l, r], kind }) => (
-          <span key={l} className={s.slot} data-kind={kind}>
-            {kind !== "empty" && (
-              <span className={s.word}>
-                <span>{l}</span>
-                <span className={s.joint} />
-                <span>{r}</span>
-              </span>
-            )}
-          </span>
-        ))}
-      </div>
-
-      <div className={s.board} key={`b${index}`} data-state={phase}>
-        <div className={s.col} data-side="L">
-          {b.lefts.map((w, k) => {
-            const isDone = done.includes(w);
-            return (
-              <button
-                key={wrong?.l === w ? `${w}${wrong.n}` : w}
-                type="button"
-                className={s.piece}
-                data-side="L"
-                data-half={w}
-                data-sel={sel?.side === "L" && sel.word === w ? true : undefined}
-                data-done={isDone || undefined}
-                data-wrong={wrong?.l === w || undefined}
-                onClick={() => pick("L", w)}
-                disabled={isDone || phase !== "play"}
-                style={{ animationDelay: `${k * 45}ms` }}
-              >
-                <span className={s.txt}>{w}</span>
-              </button>
-            );
-          })}
-        </div>
-        <div className={s.col} data-side="R">
-          {b.rights.map((w, k) => {
-            const isDone = doneRight.has(w);
-            return (
-              <button
-                key={wrong?.r === w ? `${w}${wrong.n}` : w}
-                type="button"
-                className={s.piece}
-                data-side="R"
-                data-half={w}
-                data-sel={sel?.side === "R" && sel.word === w ? true : undefined}
-                data-done={isDone || undefined}
-                data-wrong={wrong?.r === w || undefined}
-                onClick={() => pick("R", w)}
-                disabled={isDone || phase !== "play"}
-                style={{ animationDelay: `${k * 45 + 25}ms` }}
-              >
-                <span className={s.txt}>{w}</span>
-              </button>
-            );
-          })}
-        </div>
-        {phase === "clear" && (
-          <div className={s.cleared} aria-hidden>
-            <span>Board clear!</span>
+      <div className={`${k.duo} ${s.play}`}>
+        <div className={`${k.stage} ${s.board}`} data-state={phase}>
+          <svg className={s.rainbow} viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden>
+            {RAINBOW.map((c, i) => (
+              <path key={c} d={`M${30 + i * 15} 320 A${170 - i * 15} ${268 - i * 16} 0 0 1 ${370 - i * 15} 320`} stroke={c} pathLength={1} style={{ animationDelay: `${i * 40}ms` }} />
+            ))}
+          </svg>
+          <div className={s.cols} key={`b${index}`}>
+            {column("L")}
+            {column("R")}
+            <Bursts bursts={bursts} />
           </div>
-        )}
-      </div>
+          {phase === "clear" && <span className={s.cleared}>Board clear!</span>}
+        </div>
 
-      {phase === "timeout" ? (
-        <button type="button" className={s.primary} onClick={next} autoFocus>
-          {index + 1 < BOARDS ? "Next board" : "See results"}
-        </button>
-      ) : (
-        <p className={s.hint}>Tap a half on the left, then the half on the right it joins. Some halves fit nothing.</p>
-      )}
+        <div className={s.side}>
+          <div className={s.made} aria-live="polite">
+            {slots.map(({ p: [l, r], kind }) => (
+              <span key={l} className={s.slot} data-kind={kind}>
+                {kind !== "empty" && (
+                  <span className={s.word} style={{ ["--len" as string]: l.length + r.length }}>
+                    <span>{l}</span>
+                    <span>{r}</span>
+                  </span>
+                )}
+              </span>
+            ))}
+          </div>
+          {phase === "timeout" ? (
+            <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+              {index + 1 < BOARDS ? "Next board" : "See results"} <span aria-hidden>→</span>
+            </button>
+          ) : (
+            <p className={`${k.hint} ${s.hint}`}>Tap a half on the left, then the half on the right it joins. Some halves fit nothing.</p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

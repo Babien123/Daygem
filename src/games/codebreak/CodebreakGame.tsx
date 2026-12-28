@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type HueId, paint } from "@/components/play/palette";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
+import { White } from "@/games/kit/White";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { SolveBurst, SpeedMeter, useClock, usePuzzleRun } from "@/games/kit/logic-kit";
 import k from "@/games/kit/Stage.module.css";
@@ -215,11 +216,21 @@ function Code({ config, secret, pool, round, rounds, total, wins, result, last, 
                           onClick={() => clearSlot(i)}
                           aria-label={`Slot ${i + 1}${filled ? `, ${PEG_NAMES[c]}` : ", empty"}`}
                         >
-                          {filled && <PegMark c={c} />}
+                          {filled && (
+                            <>
+                              <White className={s.shine} />
+                              <PegMark c={c} />
+                            </>
+                          )}
                         </button>
                       ) : (
                         <span key={i} className={s.peg} data-filled={filled || undefined} style={look}>
-                          {filled && <PegMark c={c} />}
+                          {filled && (
+                            <>
+                              <White className={s.shine} />
+                              <PegMark c={c} />
+                            </>
+                          )}
                         </span>
                       );
                     })}
@@ -230,7 +241,7 @@ function Code({ config, secret, pool, round, rounds, total, wins, result, last, 
                     ))}
                   </div>
                   <span className={s.left} data-wasted={row?.wasted || undefined}>
-                    {row ? (row.fb.exact === config.slots ? "✓" : row.wasted ? "not possible" : `${row.left} left`) : ""}
+                    {row ? (row.fb.exact === config.slots ? "✓" : row.wasted ? "ruled out" : `${row.left} left`) : ""}
                   </span>
                 </div>
               );

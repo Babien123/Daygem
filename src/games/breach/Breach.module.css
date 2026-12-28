@@ -1,29 +1,37 @@
-.board {
-  position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr));
-  width: min(100%, 60dvh, 500px); aspect-ratio: 1; margin: 0 auto; border-radius: var(--radius-xl); overflow: hidden;
-  border: 1px solid color-mix(in oklab, var(--cat-strategy) 30%, var(--line-2));
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+/* The cover: a gold pawn breaking through at sunrise. The far row, where you are going, has the light on it. */
+.board { padding: 2.6%; border-radius: 26px; background: linear-gradient(180deg, var(--room-hi), var(--room)); box-shadow: inset 0 2px 0 rgba(var(--room-tint), 0.9), inset 0 0 0 1.5px rgba(var(--room-tint), 0.4), 0 8px 0 var(--room-lo), 0 30px 40px -18px var(--room-lo); }
+.field { position: relative; width: 100%; height: 100%; display: grid; grid-template: repeat(6, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); isolation: isolate; }
+.sq {
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; margin: 1.5px; padding: 0; border: 0; border-radius: 11px; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--room-a) 78%, var(--room-b)), color-mix(in srgb, var(--room-a) 42%, var(--room-b))); box-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.8), inset 0 -4px 0 color-mix(in srgb, var(--room-b) 70%, var(--room-lo));
 }
-.sq { position: relative; display: grid; place-items: center; padding: 0; border: 0; background: #1d2029; cursor: default; }
-.sq[data-dark] { background: #15171e; }
-.sq[data-goal="you"] { box-shadow: inset 0 3px 0 -1px color-mix(in oklab, #f2efe6 40%, transparent); }
-.sq[data-goal="ai"] { box-shadow: inset 0 -3px 0 -1px color-mix(in oklab, #93a3c8 50%, transparent); }
-.sq[data-trail] { background: color-mix(in oklab, var(--cat-strategy) 18%, #1a1c24); }
+.sq[data-dark] { background: linear-gradient(180deg, var(--room-hi), var(--room)); box-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.36), inset 0 -4px 0 var(--room-lo); }
+/* The two far rows wear the colour of whoever is heading there. */
+.sq[data-goal]::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, var(--you-a), transparent 92%); opacity: 0.8; }
+.sq[data-goal="ai"]::before { background: linear-gradient(0deg, var(--foe-a), transparent 92%); opacity: 0.62; }
+.sq[data-trail]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(var(--room-tint), 0.42); }
 .sq[data-movable], .sq[data-target] { cursor: pointer; }
-.sq[data-target="move"]:hover, .sq[data-target="move"]:focus-visible { background: color-mix(in oklab, var(--cat-strategy) 28%, #1a1c24); outline: none; }
-.dot { width: 22%; height: 22%; border-radius: 50%; background: color-mix(in oklab, var(--cat-strategy) 80%, white 10%); box-shadow: 0 0 12px var(--cat-strategy); animation: pulse 1400ms ease-in-out infinite; }
-@keyframes pulse { 50% { transform: scale(1.3); } }
-.sq[data-target="capture"] .dot { width: 78%; height: 78%; background: transparent; border: 3px solid #e5675f; box-shadow: 0 0 16px rgba(229, 103, 95, 0.6); z-index: 2; }
-.rock { width: 64%; height: 60%; clip-path: polygon(18% 12%, 62% 0, 92% 22%, 100% 64%, 76% 96%, 30% 100%, 4% 74%, 0 34%); background: linear-gradient(160deg, #5c616c, #2c2f36 55%, #1c1e23); }
-.pawn { position: absolute; left: 0; top: 0; width: calc(100% / 6); height: calc(100% / 6); display: grid; place-items: center; pointer-events: none; transition: transform 280ms cubic-bezier(0.34, 1.3, 0.64, 1); }
-.pawn i { width: 66%; height: 66%; border-radius: 50%; display: block; transition: transform 160ms, box-shadow 160ms; }
-.pawn[data-side="you"] i { background: radial-gradient(65% 65% at 35% 30%, #fffdf6, #e4ddca 60%, #b9b19b); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), inset 0 0 0 4px rgba(0, 0, 0, 0.06), 0 6px 10px -4px rgba(0, 0, 0, 0.7); }
-.pawn[data-side="ai"] i { background: radial-gradient(65% 65% at 35% 30%, #9aa7c7, #4b5672 60%, #262c3b); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35), inset 0 0 0 4px rgba(255, 255, 255, 0.05), 0 6px 10px -4px rgba(0, 0, 0, 0.7); }
-.pawn[data-sel] i { transform: translateY(-8%) scale(1.1); box-shadow: 0 0 0 3px var(--cat-strategy), 0 10px 18px -6px rgba(0, 0, 0, 0.8); }
-.pawn[data-dying] i { animation: die 450ms ease-in forwards; }
-@keyframes die { 0% { transform: scale(1); filter: brightness(1.8); } 100% { transform: scale(0.2) rotate(40deg); opacity: 0; } }
-.pawn[data-runner] i { animation: runner 900ms ease-in-out infinite; }
-.pawn[data-runner][data-side="you"] i { box-shadow: 0 0 0 3px #9be3b4, 0 0 30px 6px rgba(155, 227, 180, 0.7); }
-.pawn[data-runner][data-side="ai"] i { box-shadow: 0 0 0 3px #e5675f, 0 0 30px 6px rgba(229, 103, 95, 0.6); }
-@keyframes runner { 50% { transform: scale(1.15); } }
-@media (max-width: 480px) { .board { width: 100%; } }
+.sq:focus-visible { outline: 3px solid #ffcb3a; outline-offset: -2px; }
+.dot { position: relative; z-index: 1; width: 34%; height: 34%; border-radius: 50%; background: var(--you-a); box-shadow: inset 0 2px 0 rgb(var(--you-t)), 0 3px 0 var(--you-lo), 0 0 0 6px rgba(var(--you-t), 0.4); animation: pulse 1200ms ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.22); } }
+@media (hover: hover) { .sq[data-target]:hover .dot { transform: scale(1.4); animation: none; } }
+/* A pawn you can take stands in a red ring. */
+.sq[data-target="capture"] { z-index: 9; }
+.sq[data-target="capture"] .dot { width: 92%; height: 92%; background: none; box-shadow: inset 0 0 0 4px var(--bad-a), 0 0 18px 2px var(--bad-a); }
+.rock { position: relative; width: 78%; height: 78%; }
+
+.pawn { position: absolute; left: 0; top: 0; width: calc(100% / 6); height: calc(100% / 6); display: grid; place-items: end center; padding-bottom: 1.1%; pointer-events: none; transition: transform 300ms cubic-bezier(0.4, 0, 0.3, 1); }
+.pawn .figure { width: 78%; height: 98%; transform-origin: 50% 88%; transition: transform 180ms cubic-bezier(0.34, 1.7, 0.6, 1); }
+.pawn[data-hop] .figure { animation: hop 340ms ease-in-out; }
+@keyframes hop { 45% { transform: translateY(-34%) scale(1.08); } 78% { transform: scale(1.1, 0.86); } }
+/* Picked up: lifted, with a gold ring where it stood. */
+.pawn[data-sel]::before { content: ""; position: absolute; left: 9%; right: 9%; bottom: 3%; height: 40%; border-radius: 50%; box-shadow: inset 0 0 0 4px #ffcb3a, 0 0 16px 2px #ff9d1c; }
+.pawn[data-sel] .figure { transform: translateY(-15%) scale(1.12); }
+.pawn[data-dying] .figure { animation: topple 600ms 150ms cubic-bezier(0.3, 0, 0.8, 0.6) both; }
+@keyframes topple { 15% { transform: translate(6%, -10%) rotate(14deg); opacity: 1; } 100% { transform: translate(90%, -70%) rotate(190deg) scale(0.5); opacity: 0; } }
+.pawn[data-runner] .figure { animation: cheer 760ms cubic-bezier(0.3, 0, 0.5, 1) infinite; }
+@keyframes cheer { 0%, 100% { transform: scale(1.12, 0.9); } 45% { transform: translateY(-34%) scale(1.02, 1.08); } }
+.mark { width: 22px; height: 27px; flex: none; margin: -3px 0; }
+@media (min-width: 900px) { .mark { width: 38px; height: 47px; margin: -6px 0; } }
+@media (max-width: 480px) { .board { border-radius: 21px; } .sq { border-radius: 9px; margin: 1px; } }
+@media (prefers-reduced-motion: reduce) { .pawn { transition: none; } .pawn .figure, .dot { animation: none !important; } .pawn[data-dying] { display: none; } }

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips";
 import { GameHud } from "@/games/kit/GameHud";
 import { DuelBanner, DuelFooter, DuelPrompt, DuelTally, duelStyles as d, useAiTurn, useDuelEndSound } from "@/games/kit/Duel";
+import { Pawn } from "@/games/kit/DuelPieces";
+import { Bursts, useBursts } from "@/games/kit/Juice";
 import type { GameViewProps } from "@/platform/types";
 import { AI, aiMove, apply, type Board, createSetup, type Move, movesFor, N, ROCK, scoreGame, type Side, winner, xy, YOU } from "./logic";
 import { BREACH_TIPS } from "./tips";
@@ -26,6 +28,7 @@ export function BreachGame({ seed, onFinish }: GameViewProps) {
   const [last, setLast] = useState<Move | null>(null);
   const [dying, setDying] = useState<Dying[]>([]);
   const [moves, setMoves] = useState(0);
+  const [bursts, burst] = useBursts();
   const start = useRef(0);
   const finished = useRef(false);
 
@@ -45,6 +48,8 @@ export function BreachGame({ seed, onFinish }: GameViewProps) {
       if (m.capture) {
         const id = ids[m.to];
         if (id !== null && id !== undefined) setDying((dd) => [...dd, { id, at: m.to, side: board[m.to] as Side }]);
+        const [x, y] = xy(m.to);
+        window.setTimeout(() => burst({ x: ((x + 0.5) * 100) / N, y: ((y + 0.4) * 100) / N, tone: by === YOU ? "great" : "bad", sparks: 12, spread: 58 }), 190);
         if (by === YOU) sfx.hit(2);
         else sfx.back();
       } else sfx.place();
@@ -59,7 +64,7 @@ export function BreachGame({ seed, onFinish }: GameViewProps) {
       setSel(null);
       setTurn(by === YOU ? AI : YOU);
     },
-    [board, ids],
+    [board, ids, burst],
   );
 
   const tap = (i: number) => {
@@ -79,7 +84,7 @@ export function BreachGame({ seed, onFinish }: GameViewProps) {
 
   useEffect(() => {
     if (!dying.length) return;
-    const id = window.setTimeout(() => setDying([]), 450);
+    const id = window.setTimeout(() => setDying([]), 620);
     return () => window.clearTimeout(id);
   }, [dying]);
 
@@ -101,55 +106,59 @@ export function BreachGame({ seed, onFinish }: GameViewProps) {
     <div className={d.game}>
       {tips && <FirstTimeTips tips={BREACH_TIPS} onClose={() => setTips(false)} />}
       <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={turn === YOU ? "you" : "ai"} text={!over && turn === YOU ? (sel === null ? "Pick a pawn" : "Pick a square") : undefined} />} score={over ? outcome.points : 0} />
-      <DuelTally you={outcome.you} ai={outcome.ai} turn={over ? "over" : turn === YOU ? "you" : "ai"} youMark={<span className={`${d.mark} ${d.markYou}`} />} aiMark={<span className={`${d.mark} ${d.markAi}`} />} bar={outcome.you / (outcome.you + outcome.ai || 1)} />
+      <DuelTally you={outcome.you} ai={outcome.ai} turn={over ? "over" : turn === YOU ? "you" : "ai"} youMark={<Pawn side="you" className={s.mark} />} aiMark={<Pawn side="ai" className={s.mark} />} bar={outcome.you / (outcome.you + outcome.ai || 1)} />
       <div className={d.boardWrap}>
         <div className={s.board} data-testid="breach-board" data-turn={over ? "over" : turn === YOU ? "you" : "ai"}>
-          {board.map((v, i) => {
-            const t = targets.find((m) => m.to === i);
-            const [x, y] = xy(i);
-            return (
-              <button
-                key={i}
-                type="button"
-                className={s.sq}
-                data-cell={i}
-                data-dark={(x + y) % 2 || undefined}
-                data-target={t ? (t.capture ? "capture" : "move") : undefined}
-                data-movable={movable.has(i) || undefined}
-                data-goal={y === 0 ? "you" : y === N - 1 ? "ai" : undefined}
-                data-trail={last && (last.from === i || last.to === i) ? "1" : undefined}
-                onClick={() => tap(i)}
-                disabled={turn !== YOU || over}
-                aria-label={v === YOU ? "Your pawn" : v === AI ? "Computer pawn" : v === ROCK ? "Rock" : t ? "Move here" : "Empty"}
-              >
-                {v === ROCK && <span className={s.rock} />}
-                {t && <span className={s.dot} />}
-              </button>
-            );
-          })}
-          {pieces.map((p) => {
-            const [x, y] = xy(p.at);
-            return (
-              <span
-                key={p.id}
-                className={s.pawn}
-                data-side={p.side === YOU ? "you" : "ai"}
-                data-sel={sel === p.at || undefined}
-                data-runner={runner === p.at || undefined}
-                style={{ transform: `translate(${x * 100}%, ${y * 100}%)` }}
-              >
-                <i />
-              </span>
-            );
-          })}
-          {dying.map((p) => {
-            const [x, y] = xy(p.at);
-            return (
-              <span key={`d${p.id}`} className={s.pawn} data-side={p.side === YOU ? "you" : "ai"} data-dying style={{ transform: `translate(${x * 100}%, ${y * 100}%)` }}>
-                <i />
-              </span>
-            );
-          })}
+          <div className={s.field}>
+            {board.map((v, i) => {
+              const t = targets.find((m) => m.to === i);
+              const [x, y] = xy(i);
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={s.sq}
+                  data-cell={i}
+                  data-dark={(x + y) % 2 || undefined}
+                  data-target={t ? (t.capture ? "capture" : "move") : undefined}
+                  data-movable={movable.has(i) || undefined}
+                  data-goal={y === 0 ? "you" : y === N - 1 ? "ai" : undefined}
+                  data-trail={last && (last.from === i || last.to === i) ? "1" : undefined}
+                  onClick={() => tap(i)}
+                  disabled={turn !== YOU || over}
+                  aria-label={v === YOU ? "Your pawn" : v === AI ? "Computer pawn" : v === ROCK ? "Rock" : t ? "Move here" : "Empty"}
+                >
+                  {v === ROCK && <Rock />}
+                  {t && <span className={s.dot} />}
+                </button>
+              );
+            })}
+            {pieces.map((p) => {
+              const [x, y] = xy(p.at);
+              return (
+                <span
+                  key={p.id}
+                  className={s.pawn}
+                  data-side={p.side === YOU ? "you" : "ai"}
+                  data-sel={sel === p.at || undefined}
+                  data-hop={last?.to === p.at || undefined}
+                  data-runner={runner === p.at || undefined}
+                  style={{ transform: `translate(${x * 100}%, ${y * 100}%)`, zIndex: y + 1 }}
+                >
+                  <Pawn side={p.side === YOU ? "you" : "ai"} className={s.figure} />
+                </span>
+              );
+            })}
+            {dying.map((p) => {
+              const [x, y] = xy(p.at);
+              return (
+                <span key={`d${p.id}`} className={s.pawn} data-side={p.side === YOU ? "you" : "ai"} data-dying style={{ transform: `translate(${x * 100}%, ${y * 100}%)`, zIndex: N + 1 }}>
+                  <Pawn side={p.side === YOU ? "you" : "ai"} className={s.figure} />
+                </span>
+              );
+            })}
+            <Bursts bursts={bursts} />
+          </div>
         </div>
         <DuelBanner result={over ? outcome.result : null} sub={over ? (outcome.result === "win" ? "You broke through" : "The computer broke through") : undefined} />
       </div>
@@ -163,5 +172,18 @@ export function BreachGame({ seed, onFinish }: GameViewProps) {
         <TipsLink onOpen={() => setTips(true)} />
       </div>
     </div>
+  );
+}
+
+/** A lump of crystal that no pawn gets past. */
+function Rock() {
+  return (
+    <svg viewBox="0 0 60 60" className={s.rock} aria-hidden>
+      <path d="M9 36 20 12l17-5 16 17 3 18-13 12-24 1L6 46z" fill="#3a1a98" />
+      <path d="M9 31 20 9l17-5 16 17 3 17-13 11-24 1L6 41z" fill="#7a4ce0" />
+      <path d="M20 9l17-5 3 19-17 8-14 0z" fill="#b392ff" />
+      <path d="M20 9 23 31 9 31z" fill="#d2bfff" />
+      <path d="M40 23 53 21l3 17-13 11z" fill="#5a30bf" />
+    </svg>
   );
 }

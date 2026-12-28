@@ -1,31 +1,72 @@
+/* The cover: nine boards in one, and light falling on the board you have to play in. A board that is won becomes one big sign. */
 .big {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1.6vw, 12px); padding: clamp(6px, 1.6vw, 12px);
-  width: min(100%, 60dvh, 520px); aspect-ratio: 1; margin: 0 auto; border-radius: var(--radius-xl);
-  border: 1px solid color-mix(in oklab, var(--cat-strategy) 30%, var(--line-2));
-  background: radial-gradient(90% 90% at 50% 10%, color-mix(in oklab, var(--cat-strategy) 12%, #15171c), #0f1014);
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  position: relative; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 2.2%; padding: 2.6%; border-radius: 28px;
+  background: linear-gradient(180deg, var(--room-hi), var(--room)); box-shadow: inset 0 2px 0 rgba(var(--room-tint), 0.9), inset 0 0 0 1.5px rgba(var(--room-tint), 0.4), 0 8px 0 var(--room-lo), 0 30px 40px -18px var(--room-lo);
 }
-.small { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line-1); transition: background 220ms, border-color 220ms, box-shadow 220ms, opacity 220ms; }
-.small[data-active] { background: color-mix(in oklab, var(--cat-strategy) 15%, transparent); border-color: color-mix(in oklab, var(--cat-strategy) 70%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--cat-strategy) 40%, transparent), 0 0 22px -6px var(--cat-strategy); }
-.small[data-send]:not([data-active]) { border-color: rgba(229, 103, 95, 0.6); background: rgba(229, 103, 95, 0.07); }
-.small[data-won] .cell { opacity: 0.25; }
-.small[data-won="you"] { background: rgba(242, 239, 230, 0.06); border-color: rgba(242, 239, 230, 0.35); }
-.small[data-won="ai"] { background: rgba(147, 163, 200, 0.08); border-color: rgba(147, 163, 200, 0.4); }
-.small[data-won="full"] { opacity: 0.45; }
-.small[data-line] { box-shadow: 0 0 0 2px #9be3b4, 0 0 28px -4px rgba(155, 227, 180, 0.8); animation: line 1200ms ease-in-out infinite; }
-.big[data-turn="over"] .small[data-line][data-won="ai"] { box-shadow: 0 0 0 2px #e5675f, 0 0 28px -4px rgba(229, 103, 95, 0.8); }
-@keyframes line { 50% { transform: scale(1.03); } }
-.cell { position: relative; display: grid; place-items: center; padding: 0; border: 0; border-radius: 5px; background: rgba(255, 255, 255, 0.035); min-width: 0; min-height: 0; cursor: default; transition: background 120ms; }
-.cell[data-legal] { cursor: pointer; background: rgba(255, 255, 255, 0.07); }
-.cell[data-legal]:hover, .cell[data-legal]:focus-visible { background: rgba(255, 255, 255, 0.14); outline: none; }
-.cell[data-last] { background: rgba(255, 255, 255, 0.12); }
-.glyph { width: 78%; height: 78%; overflow: visible; }
-.draw { animation: draw 300ms ease-out both; }
+.small {
+  --c1: var(--room-b); --c2: var(--room); --cell: linear-gradient(180deg, var(--room-hi), color-mix(in srgb, var(--room-hi) 72%, var(--room-lo))); --cellLip: rgba(var(--room-tint), 0.34);
+  position: relative; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 3%; padding: 5%; border-radius: 17px;
+  background: linear-gradient(180deg, var(--c1), var(--c2)); box-shadow: inset 0 1.5px 0 rgba(var(--room-tint), 0.5), 0 4px 0 var(--room-lo); transition: transform 300ms cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+.small::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 200ms; }
+/* The board to play in: lit, lifted and ringed in gold. */
+.small[data-active] { --c1: var(--room-a); --c2: color-mix(in srgb, var(--room-a) 60%, var(--room-b)); --cell: linear-gradient(180deg, #a9b2ff, #8d95fb); --cellLip: #bcc3ff; z-index: 2; transform: translateY(-3px) scale(1.035); }
+.small[data-active]::after { opacity: 1; box-shadow: 0 0 0 4px #ffcb3a, 0 9px 0 2px var(--room-lo), 0 0 34px 6px #ff9d1c; }
+.big[data-turn="you"]:has(.small[data-active] ~ .small[data-active]) .small[data-active] { transform: none; }
+/* Where the square under the pointer would send the computer. */
+.small[data-send]:not([data-active]) { --c1: var(--foe-a); --c2: var(--foe-b); }
+.small[data-send]::before { content: ""; position: absolute; inset: -5px; border-radius: 21px; box-shadow: 0 0 0 4px var(--foe-a), 0 0 24px 4px var(--foe-a); pointer-events: none; animation: call 900ms ease-in-out infinite; }
+@keyframes call { 50% { transform: scale(1.03); } }
+
+.cell { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 17%; background: var(--cell); box-shadow: inset 0 1.5px 0 var(--cellLip); cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 140ms cubic-bezier(0.34, 1.6, 0.64, 1); }
+.cell[data-legal] { cursor: pointer; box-shadow: inset 0 1.5px 0 var(--cellLip), 0 2.5px 0 var(--room-b); }
+.cell[data-legal]:active { transform: translateY(2px) scale(0.95); }
+.cell[data-last] { box-shadow: 0 0 0 2.5px rgb(var(--room-tint)); }
+.cell:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 0; }
+@media (hover: hover) { .cell[data-legal]:hover { transform: translateY(-2px); } }
+
+/* ---------- the signs ---------- */
+.glyph { --a: var(--you-a); --lo: var(--you-lo); --t: var(--you-t); width: 84%; height: 84%; overflow: visible; }
+.glyph[data-side="ai"] { --a: var(--foe-a); --lo: var(--foe-lo); --t: var(--foe-t); }
+.main, .lo, .light { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.main { stroke: var(--a); }
+.glyph[data-big] .main { stroke: #fff; }
+.lo { stroke: var(--lo); }
+.light { stroke: rgb(var(--t)); stroke-width: 1.5; }
+.glyph[data-big] .light { stroke: none; }
+.draw { animation: draw 320ms ease-out both; }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.ghost { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0.35; }
-.stamp { position: absolute; inset: 8%; display: grid; place-items: center; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6)); animation: stamp 380ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
-.stamp .glyph { width: 92%; height: 92%; }
-@keyframes stamp { from { transform: scale(1.6); opacity: 0; } }
-.markYou { width: 13px; height: 13px; border-radius: 50%; border: 3px solid #f2efe6; display: inline-block; }
-.markAi { color: #93a3c8; font-weight: 800; font-size: 20px; line-height: 1; }
-@media (max-width: 480px) { .big { width: 100%; } .small { padding: 2px; gap: 1px; border-radius: 9px; } }
+.ghost { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0.55; }
+
+/* A board that is won: one slab in the winner's colour with the sign on it. */
+.small[data-won="you"] { --c1: var(--you-a); --c2: var(--you-b); box-shadow: inset 0 2px 0 rgb(var(--you-t)), 0 5px 0 var(--you-lo); }
+.small[data-won="ai"] { --c1: var(--foe-a); --c2: var(--foe-b); box-shadow: inset 0 2px 0 rgb(var(--foe-t)), 0 5px 0 var(--foe-lo); }
+.small:is([data-won="you"], [data-won="ai"]) .cell { visibility: hidden; }
+.small[data-won="full"] { opacity: 0.6; }
+.stamp { position: absolute; inset: 9%; display: grid; place-items: center; pointer-events: none; animation: stamp 460ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
+.stamp .glyph { width: 96%; height: 96%; }
+@keyframes stamp { from { transform: scale(1.9) rotate(-14deg); opacity: 0; } }
+/* Three in a row. */
+.small[data-line] { z-index: 3; animation: line 760ms cubic-bezier(0.3, 0, 0.5, 1) infinite; }
+.small[data-line]::after { opacity: 1; box-shadow: 0 0 0 5px #ffcb3a, 0 0 40px 10px #ff9d1c; }
+.small[data-line][data-won="ai"]::after { box-shadow: 0 0 0 5px var(--foe-a), 0 0 40px 10px var(--foe-a); }
+@keyframes line { 0%, 100% { transform: none; } 45% { transform: translateY(-7%) scale(1.03); } }
+.mark { display: grid; place-items: center; width: 25px; height: 25px; flex: none; }
+.mark .glyph { width: 100%; height: 100%; }
+
+.mini { display: block; max-width: 100%; height: auto; }
+.miniPlate { fill: var(--room); }
+.miniSide { fill: var(--room-lo); }
+.miniBoard { fill: var(--room-b); }
+.miniBoard[data-tone="hot"] { fill: var(--room-a); stroke: #ffcb3a; stroke-width: 3.5; }
+.miniBoard[data-tone="send"] { fill: var(--foe-b); }
+.miniBoard[data-tone="won"] { fill: var(--you-a); }
+.miniLo { fill: var(--room-lo); stroke: none; }
+.miniCell { fill: rgba(var(--room-tint), 0.34); stroke: none; }
+.miniBoard[data-tone="hot"] .miniCell { fill: rgba(var(--room-tint), 0.75); }
+.miniWon { fill: none; stroke: #fff; stroke-width: 7; }
+.miniRing { fill: none; stroke: #ffb02c; stroke-width: 3; }
+.miniArrow { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 900px) { .mark { width: 42px; height: 42px; } .small { border-radius: 22px; } }
+@media (max-width: 480px) { .big { border-radius: 23px; } .small { border-radius: 13px; } .small[data-active]::after { box-shadow: 0 0 0 3.5px #ffcb3a, 0 7px 0 1px var(--room-lo), 0 0 26px 5px #ff9d1c; } }
+@media (prefers-reduced-motion: reduce) { .small, .cell { transition: none; } .small, .small::before, .stamp, .draw { animation: none !important; } }

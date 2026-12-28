@@ -2,24 +2,33 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { Spark } from "@/games/kit/Juice";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, diffSpan, ROUND_MS, ROUNDS, scoreAnswer } from "./logic";
 import s from "./Spellbound.module.css";
 
-/** The right word with the tricky letters (where the player's pick went wrong) marked. */
-function Marked({ right, against }: { right: string; against: string }) {
-  const [a, b0] = diffSpan(right, against);
-  const b = Math.min(right.length, Math.max(b0, a + 1));
+/** The letters of a word, with the tricky ones marked: where it differs from the spelling it is held against. */
+function Marked({ word, against }: { word: string; against: string }) {
+  const [a, b0] = diffSpan(word, against);
+  const b = Math.min(word.length, Math.max(b0, a + 1));
   return (
     <>
-      {right.slice(0, a)}
-      <mark className={s.mark}>{right.slice(a, b)}</mark>
-      {right.slice(b)}
+      {word.slice(0, a)}
+      <mark className={s.mark}>{word.slice(a, b)}</mark>
+      {word.slice(b)}
     </>
   );
 }
+
+/** Four-pointed stars on a ring, and the lines between every fifth of them: a magic circle. */
+const RUNES = Array.from({ length: 12 }, (_, i) => {
+  const t = (i / 12) * Math.PI * 2;
+  return [Math.round(Math.cos(t) * 1000) / 10, Math.round(Math.sin(t) * 1000) / 10] as const;
+});
+const STAR = "M0-9Q0 0 9 0Q0 0 0 9Q0 0-9 0Q0 0 0-9Z";
 
 export function SpellboundGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
@@ -50,14 +59,17 @@ export function SpellboundGame({ seed, onFinish }: GameViewProps) {
   useEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     shownAt.current = performance.now();
-    setPhase("ask");
     const id = window.setTimeout(() => pickRef.current(null), ROUND_MS);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
 
   const next = useCallback(() => {
-    if (index + 1 < ROUNDS) return setIndex(index + 1);
+    if (index + 1 < ROUNDS) {
+      // Both at once: with the old phase the new word would show its answer for a frame.
+      setPhase("ask");
+      return setIndex(index + 1);
+    }
     if (finished.current) return;
     finished.current = true;
     const all = answersRef.current;
@@ -72,8 +84,8 @@ export function SpellboundGame({ seed, onFinish }: GameViewProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const k = Number(e.key);
-      if (phase === "ask" && k >= 1 && k <= 4) pick(r.options[k - 1]!);
+      const n = Number(e.key);
+      if (phase === "ask" && n >= 1 && n <= 4) pick(r.options[n - 1]!);
       if (phase === "reveal" && e.key === "Enter") next();
     };
     window.addEventListener("keydown", onKey);
@@ -82,6 +94,8 @@ export function SpellboundGame({ seed, onFinish }: GameViewProps) {
 
   const a = phase === "reveal" ? answers[index] : undefined;
   const against = a?.picked && !a.right ? a.picked : r.word.wrong[0];
+
+  const longest = Math.max(...r.options.map((o) => o.length));
 
   return (
     <div className={s.game}>
@@ -95,29 +109,62 @@ export function SpellboundGame({ seed, onFinish }: GameViewProps) {
           ) : a?.right ? (
             <PointsLine points={a.points} parts={["100 right", `${a.speed} speed`]} multiplier={a.multiplier} />
           ) : (
-            <span className={s.bad}><MissSound />{a?.picked ? "Not quite" : "Time's up"} · it's {r.word.right}</span>
+            <Miss>{`${a?.picked ? "Not quite" : "Time's up"} · it's ${r.word.right}`}</Miss>
           )
         }
         score={sumPoints(answers)}
         timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
-      <div className={s.list} key={`o${index}`} data-testid="spellbound-list" data-answer={r.word.right} data-phase={phase}>
-        {r.options.map((o, k) => {
-          const state = phase === "ask" ? "idle" : o === r.word.right ? "answer" : o === a?.picked ? "picked" : "dim";
-          return (
-            <button key={o} type="button" className={s.opt} data-state={state} onClick={() => pick(o)} disabled={phase !== "ask"} style={{ animationDelay: `${k * 55}ms` }}>
-              <span className={s.key}>{k + 1}</span>
-              <span className={s.word}>{state === "answer" ? <Marked right={o} against={against} /> : o}</span>
-              {state === "answer" && <span className={s.tick}>✓</span>}
-              {state === "picked" && <span className={s.cross}>✕</span>}
-            </button>
-          );
-        })}
-      </div>
-      <div className={s.tier} role="img" aria-label={`Difficulty ${r.word.tier} of 3`}>
-        {[1, 2, 3].map((t) => (
-          <span key={t} data-on={t <= r.word.tier} />
-        ))}
+      <div className={`${k.stage} ${s.board}`} data-result={a ? (a.right ? "right" : "wrong") : undefined} style={{ ["--chars" as string]: longest }}>
+        {/* The circle turns one notch for every word. */}
+        <svg className={s.circle} viewBox="-130 -130 260 260" aria-hidden>
+          <g style={{ transform: `rotate(${index * 30}deg)` }}>
+            <circle r="122" />
+            <circle r="106" strokeDasharray="2 7" />
+            {RUNES.map(([x, y], i) => (
+              <path key={i} d={STAR} transform={`translate(${x * 1.14} ${y * 1.14}) scale(${i % 3 ? 0.55 : 1})`} className={s.star} />
+            ))}
+          </g>
+          <g style={{ transform: `rotate(${index * -30}deg)` }}>
+            <circle r="88" />
+            <path d={`M${[0, 4, 8].map((i) => RUNES[i]!.map((v) => v * 0.88).join(" ")).join("L")}ZM${[2, 6, 10].map((i) => RUNES[i]!.map((v) => v * 0.88).join(" ")).join("L")}Z`} />
+            <circle r="44" />
+          </g>
+        </svg>
+        <div className={s.tier} role="img" aria-label={`Difficulty ${r.word.tier} of 3`}>
+          {[1, 2, 3].map((t) => (
+            <svg key={t} viewBox="-10 -10 20 20" data-on={t <= r.word.tier || undefined} aria-hidden>
+              <path d={STAR} />
+            </svg>
+          ))}
+        </div>
+        <div className={s.list} key={`o${index}`} data-testid="spellbound-list" data-answer={r.word.right} data-phase={phase}>
+          {r.options.map((o, i) => {
+            const state = phase === "ask" ? "idle" : o === r.word.right ? "answer" : o === a?.picked ? "picked" : "dim";
+            return (
+              <div key={o} className={s.lay} style={{ ["--i" as string]: i }}>
+                <button type="button" className={`${k.tile} ${s.plank}`} data-state={state} data-tone={state === "answer" ? "good" : state === "picked" ? "bad" : undefined} onClick={() => pick(o)} disabled={phase !== "ask"}>
+                  <span className={`${k.keycap} ${s.key}`}>{i + 1}</span>
+                  <span className={s.word}>{state === "answer" ? <Marked word={o} against={against} /> : state === "picked" ? <Marked word={o} against={r.word.right} /> : o}</span>
+                  {state === "answer" && (
+                    <>
+                      <svg className={s.check} viewBox="0 0 24 24" aria-hidden>
+                        <circle cx="12" cy="12" r="11" fill="#e9fff4" />
+                        <path d="M6.8 12.6l3.5 3.5 7-7.6" fill="none" stroke="#0a8a55" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      {a?.right && <Spark tone="great" sparks={22} spread={190} />}
+                      {a?.right && [0, 1, 2, 3].map((v) => (
+                        <svg key={v} className={s.twinkle} data-v={v} viewBox="-10 -10 20 20" aria-hidden>
+                          <path d={STAR} fill="#fff" />
+                        </svg>
+                      ))}
+                    </>
+                  )}
+                </button>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

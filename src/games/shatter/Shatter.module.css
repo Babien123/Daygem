@@ -1,0 +1,10 @@
+/* Swipe anywhere under the counters: a stroke may start outside the picture. */
+.room { min-height: 300px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+/* A ruby mine: crystals from below, and a warm light behind them. */
+.mine {
+  background:
+    radial-gradient(74% 42% at 50% 104%, #ffc46e, #ff7f5a 36%, rgba(250, 70, 104, 0.7) 66%, transparent), radial-gradient(60% 34% at 16% 12%, rgba(255, 122, 160, 0.55), transparent),
+    radial-gradient(56% 34% at 92% 34%, rgba(240, 90, 190, 0.5), transparent), linear-gradient(180deg, #c9234f, #a81742 60%, #c22c4a);
+}
+.roof { transform: scaleY(-1); }
+.mine .tip { bottom: 40%; }

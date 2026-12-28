@@ -1,28 +1,47 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { HUES } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
+import { fitCanvas, Floaters, glow, orb, Particles, Shake, slab, stamp } from "@/games/kit/arcade";
+import { hurtFlash, runLoop } from "@/games/kit/arcade-loop";
+import a from "@/games/kit/ArcadeField.module.css";
+import k from "@/games/kit/Stage.module.css";
+import { Tail } from "@/games/kit/tail";
 import type { GameViewProps } from "@/platform/types";
 import { CX, CY, createObjects, LANES, OrbitSim, scoreOrbit, SLOT, SPARK_POINTS } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./Orbit.module.css";
+import { Space } from "./Space";
 
-interface Spark {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  hue: number;
+const TAU = Math.PI * 2;
+const GOLD = HUES.gold;
+const polar = (r: number, at: number): [number, number] => [CX + Math.cos(at - Math.PI / 2) * r, CY + Math.sin(at - Math.PI / 2) * r];
+
+/** A four-pointed star with a lit half, drawn once and stamped. */
+function star(g: CanvasRenderingContext2D) {
+  const half = (color: string, from: number, to: number) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(0, 0);
+    for (let i = from; i <= to; i++) g.lineTo(Math.cos((i * Math.PI) / 4) * (i % 2 ? 0.36 : 1), Math.sin((i * Math.PI) / 4) * (i % 2 ? 0.36 : 1));
+    g.fill();
+  };
+  half(GOLD.a, 0, 8);
+  for (let i = 0; i < 8; i += 2) half("#ffe9a0", i, i + 1);
+  g.fillStyle = "#ffffff";
+  g.beginPath();
+  g.arc(0, 0, 0.2, 0, TAU);
+  g.fill();
 }
 
 export function OrbitGame({ seed, onFinish }: GameViewProps) {
   const objs = useMemo(() => createObjects(seed), [seed]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
   const simRef = useRef<OrbitSim | null>(null);
   const [score, setScore] = useState(0);
   const [laps, setLaps] = useState(0);
-  const [pop, setPop] = useState<{ n: number; text: string } | null>(null);
   const [over, setOver] = useState(false);
   const [chain, setChain] = useState(0);
   const hopAt = useRef(-1e9);
@@ -36,66 +55,48 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
     const sim = new OrbitSim(objs.map((o) => ({ ...o })));
     simRef.current = sim;
     gameStart.current = performance.now();
-    const sparks: Spark[] = [];
-    const trail: [number, number][] = [];
-    let raf = 0;
-    let last = performance.now();
-    let shake = 0;
-    // Juice: floating +10s, a shock ring every lap, hop whooshes, "Close!" for a last-moment dodge and spark chains.
-    const floats: { x: number; y: number; life: number; text: string; hue: number }[] = [];
-    const waves: { r: number; life: number; hue: number }[] = [];
+    const fx = new Particles();
+    const floats = new Floaters();
+    const shake = new Shake();
+    const stopFit = fitCanvas(canvas);
+    const tail = new Tail(480);
+    // Rings that run outward on a lap or a crash.
+    const waves: { r: number; life: number; color: string }[] = [];
     let prevA = 0;
     let lastSpark = -1e9;
     let chainN = 0;
     let flare = 0;
+    let pulse = 0;
     let hopSeen = hopAt.current;
 
-    const resize = () => {
-      const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(r.width * dpr);
-      canvas.height = Math.round(r.height * dpr);
-    };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-    const burst = (x: number, y: number, n: number, hue: number, sp = 40) => {
-      for (let i = 0; i < n; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const v = sp * (0.4 + Math.random());
-        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, hue });
-      }
-    };
-    const polar = (r: number, a: number): [number, number] => [CX + Math.cos(a - Math.PI / 2) * r, CY + Math.sin(a - Math.PI / 2) * r];
-
-    const frame = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
-      last = now;
+    const stopLoop = runLoop((dt, now) => {
       for (const e of sim.step(dt)) {
         if (e.kind === "spark") {
           const [x, y] = polar(LANES[e.obj.lane], e.obj.slot * SLOT);
-          burst(x, y, 10, 50, 30);
           chainN = now - lastSpark < 1400 ? chainN + 1 : 1;
           lastSpark = now;
+          pulse = 1;
           setChain(chainN);
-          floats.push({ x, y: y - 3, life: 1, text: chainN >= 3 ? `+${SPARK_POINTS} ×${chainN}` : `+${SPARK_POINTS}`, hue: chainN >= 3 ? 42 : 50 });
+          fx.burst(x, y, 12 + Math.min(12, chainN * 2), ["#ffe27a", "#ffffff", GOLD.a], { speed: 44, size: 1, shape: 1 });
+          floats.add(x, y - 5, `+${SPARK_POINTS}`, chainN >= 3 ? "#ffe27a" : "#ffffff", Math.min(8.4, 5 + chainN * 0.5));
           sfx.hit(sim.sparks);
           setScore(scoreOrbit(sim.sparks, sim.laps));
         } else if (e.kind === "lap") {
           setLaps(e.laps);
           setScore(scoreOrbit(sim.sparks, sim.laps));
-          setPop({ n: now, text: `Lap ${e.laps} +25` });
-          waves.push({ r: 14, life: 1, hue: 330 });
+          floats.add(CX, CY - 15, "Lap +25", "#ffffff", 8);
+          fx.ring(CX, CY, 30, HUES.pink.a, 74, 1.1);
+          waves.push({ r: 12, life: 1, color: "#ffc0dc" });
           flare = 1;
           sfx.levelUp();
         } else {
           const [x, y] = polar(sim.radius, sim.a);
-          burst(x, y, 44, 0, 70);
-          burst(x, y, 16, 330, 110);
-          waves.push({ r: sim.radius, life: 1, hue: 0 });
+          fx.burst(x, y, 40, ["#ffffff", HUES.ice.a, HUES.ruby.a], { speed: 82, size: 1.4, shape: 1 });
+          waves.push({ r: sim.radius, life: 1, color: HUES.ruby.a });
           chainN = 0;
           setChain(0);
-          shake = 1;
+          shake.add(1);
+          hurtFlash(fieldRef.current);
           sfx.thud();
           setOver(true);
         }
@@ -103,66 +104,74 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
       if (hopAt.current !== hopSeen) {
         hopSeen = hopAt.current;
         const [hx, hy] = polar(sim.radius, sim.a);
-        burst(hx, hy, 5, 300, 22);
+        fx.burst(hx, hy, 7, ["#ffffff", HUES.ice.a], { speed: 26, size: 0.9 });
       }
       if (!sim.over) {
         const other = (1 - sim.effectiveLane) as 0 | 1;
-        for (let k = Math.floor(prevA / SLOT); k <= Math.floor(sim.a / SLOT) + 1; k++) {
-          const ang = k * SLOT;
+        for (let n = Math.floor(prevA / SLOT); n <= Math.floor(sim.a / SLOT) + 1; n++) {
+          const ang = n * SLOT;
           if (ang <= prevA || ang > sim.a) continue;
-          if (sim.objs.some((o) => o.slot === k && o.kind === "block" && o.lane === other) && now - hopAt.current < 280) {
+          if (sim.objs.some((o) => o.slot === n && o.kind === "block" && o.lane === other) && now - hopAt.current < 280) {
             const [nx, ny] = polar(LANES[other], ang);
-            burst(nx, ny, 8, 200, 34);
-            floats.push({ x: nx, y: ny - 3, life: 1, text: "Close!", hue: 200 });
+            fx.burst(nx, ny, 10, ["#ffffff", HUES.ice.a], { speed: 40, size: 0.9 });
+            floats.add(nx, ny - 5, "Close!", "#a8ecff", 6);
           }
         }
       }
       prevA = sim.a;
+      const block = sim.objs.find((o) => o.kind === "block" && o.slot * SLOT > sim.a - 0.12);
       canvas.dataset.a = sim.a.toFixed(3);
       canvas.dataset.lane = String(sim.lane);
+      // For automated playtests: the lane that is free where the next block lies, once it is close.
+      canvas.dataset.need = block && block.slot * SLOT - sim.a < 0.75 ? String(1 - block.lane) : "";
 
-      const sc = canvas.width / 100;
+      const scale = canvas.width / 100;
+      const [ox, oy] = shake.offset(dt, 2.4);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (shake > 0) {
-        ctx.translate((Math.random() - 0.5) * 12 * shake, (Math.random() - 0.5) * 12 * shake);
-        shake = Math.max(0, shake - dt * 2.4);
-      }
-      ctx.scale(sc, sc);
+      ctx.setTransform(scale, 0, 0, scale, ox * scale, oy * scale);
 
-      // Core.
-      const pulse = 1 + Math.sin(now / 260) * 0.04 + flare * 0.5;
-      flare = Math.max(0, flare - dt * 2.5);
-      const core = ctx.createRadialGradient(CX, CY, 0, CX, CY, 14 * pulse);
-      core.addColorStop(0, "rgba(255,240,250,0.95)");
-      core.addColorStop(0.35, "rgba(224,143,176,0.55)");
-      core.addColorStop(1, "rgba(224,143,176,0)");
-      ctx.fillStyle = core;
-      ctx.beginPath();
-      ctx.arc(CX, CY, 14 * pulse, 0, Math.PI * 2);
-      ctx.fill();
-      // Lanes.
-      for (const r of LANES) {
-        ctx.strokeStyle = "rgba(255,255,255,0.07)";
-        ctx.lineWidth = 5;
+      // The sun in the middle, with rays that turn. It flares on every lap and carries the count.
+      const beat = 1 + Math.sin(now / 260) * 0.025 + flare * 0.24;
+      flare = Math.max(0, flare - dt * 2.2);
+      glow(ctx, CX, CY, 25 * beat, HUES.pink.a, 0.9);
+      ctx.save();
+      ctx.translate(CX, CY);
+      ctx.rotate(now / 3600);
+      ctx.strokeStyle = "#ffc0dc";
+      ctx.lineCap = "round";
+      ctx.lineWidth = 0.7;
+      ctx.globalAlpha = 0.85;
+      for (let i = 0; i < 24; i++) {
+        ctx.rotate(TAU / 24);
         ctx.beginPath();
-        ctx.arc(CX, CY, r, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = "rgba(255,255,255,0.12)";
-        ctx.lineWidth = 0.25;
+        ctx.moveTo(0, -13.6 * beat);
+        ctx.lineTo(0, -(i % 2 ? 15.4 : 16.8) * beat);
         ctx.stroke();
       }
+      ctx.restore();
+      orb(ctx, CX, CY, 11.6 * beat, HUES.pink);
+      if (sim.laps > 0) {
+        ctx.font = `850 ${11 * beat}px Bricolage Grotesque, system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#8c1358";
+        ctx.fillText(String(sim.laps), CX, CY + 1.6);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(String(sim.laps), CX, CY + 0.8);
+      }
 
-      // Lap progress: a thin arc on the rim that fills towards the next lap.
+      // How far round the lap is: gold along the rim.
       if (!sim.over) {
-        const lapT = (sim.a % (Math.PI * 2)) / (Math.PI * 2);
-        ctx.strokeStyle = "rgba(240, 160, 200, 0.55)";
-        ctx.lineWidth = 0.9;
+        const part = sim.a % TAU;
         ctx.lineCap = "round";
+        ctx.lineWidth = 1.7;
+        ctx.strokeStyle = GOLD.a;
         ctx.beginPath();
-        ctx.arc(CX, CY, 46, -Math.PI / 2, -Math.PI / 2 + lapT * Math.PI * 2);
+        ctx.arc(CX, CY, 45, -Math.PI / 2, -Math.PI / 2 + part);
         ctx.stroke();
-        ctx.lineCap = "butt";
+        const [lx, ly] = polar(45, part);
+        glow(ctx, lx, ly, 5, "#ffe27a", 0.9);
       }
       for (let i = waves.length - 1; i >= 0; i--) {
         const w = waves[i]!;
@@ -172,16 +181,18 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
           waves.splice(i, 1);
           continue;
         }
-        ctx.strokeStyle = `hsla(${w.hue}, 85%, 72%, ${w.life * 0.7})`;
-        ctx.lineWidth = 1.6 * w.life + 0.2;
+        ctx.globalAlpha = w.life;
+        ctx.strokeStyle = w.color;
+        ctx.lineWidth = 2.2 * w.life + 0.3;
         ctx.beginPath();
-        ctx.arc(CX, CY, w.r, 0, Math.PI * 2);
+        ctx.arc(CX, CY, w.r, 0, TAU);
         ctx.stroke();
       }
+      ctx.globalAlpha = 1;
 
       // Objects within the next lap.
       const from = Math.floor(sim.a / SLOT) - 1;
-      const to = from + Math.floor((Math.PI * 2 - 0.35) / SLOT);
+      const to = from + Math.floor((TAU - 0.35) / SLOT);
       for (const o of sim.objs) {
         if (o.slot < from) continue;
         if (o.slot > to) break;
@@ -192,95 +203,48 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
         const [x, y] = polar(LANES[o.lane], ang);
         ctx.globalAlpha = fade;
         if (o.kind === "block") {
+          glow(ctx, x, y, 8.5, HUES.ruby.a, 0.8);
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(ang);
-          ctx.fillStyle = "#e5675f";
-          ctx.shadowColor = "rgba(229,103,95,0.8)";
-          ctx.shadowBlur = 6;
+          ctx.scale(0.4 + fade * 0.6, 0.4 + fade * 0.6);
+          slab(ctx, -3.8, -3.2, 7.6, 6.6, 1.5, HUES.ruby, 1.2);
+          ctx.fillStyle = "rgba(255,255,255,0.75)";
           ctx.beginPath();
-          ctx.roundRect(-3.4, -2.6, 6.8, 5.2, 1.2);
+          ctx.roundRect(-2.6, -2.3, 3.4, 0.9, 0.45);
           ctx.fill();
           ctx.restore();
         } else {
-          ctx.fillStyle = "#f0d77a";
-          ctx.shadowColor = "rgba(240,215,122,0.9)";
-          ctx.shadowBlur = 6;
-          ctx.beginPath();
-          const r = 1.6 + Math.sin(now / 180 + o.slot) * 0.25;
-          for (let k = 0; k < 8; k++) {
-            const a2 = (k / 8) * Math.PI * 2;
-            const rr = k % 2 ? r * 0.45 : r;
-            ctx.lineTo(x + Math.cos(a2) * rr, y + Math.sin(a2) * rr);
-          }
-          ctx.fill();
+          const size = 2.9 + Math.sin(now / 180 + o.slot) * 0.3;
+          glow(ctx, x, y, 7, "#ffc845", 0.8);
+          stamp(ctx, "orbit-star", x, y, size, star, 1.1, now / 900 + o.slot);
         }
-        ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
       }
 
-      // Light and trail.
+      // The comet.
       if (!sim.over) {
-        const p = polar(sim.radius, sim.a);
-        trail.push(p);
-        if (trail.length > 16) trail.shift();
-        trail.forEach(([x, y], k) => {
-          const a = k / trail.length;
-          ctx.fillStyle = `rgba(255,220,240,${a * 0.35})`;
-          ctx.beginPath();
-          ctx.arc(x, y, 2.2 * a, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 7);
-        g.addColorStop(0, "rgba(255,255,255,0.6)");
-        g.addColorStop(1, "rgba(255,200,230,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(p[0], p[1], 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#fff";
-        ctx.beginPath();
-        ctx.arc(p[0], p[1], 2.4, 0, Math.PI * 2);
-        ctx.fill();
+        const [x, y] = polar(sim.radius, sim.a);
+        tail.push(x, y, now);
+        tail.draw(ctx, HUES.ice.a, 2.7, 0.75);
+        tail.draw(ctx, "#ffffff", 1.25, 0.9);
+        glow(ctx, x, y, 9.5 + pulse * 3, "#8fe6ff", 1);
+        orb(ctx, x, y, 3.1 + pulse * 0.7, HUES.ice);
       }
-
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const p = sparks[i]!;
-        p.life -= dt * 1.8;
-        if (p.life <= 0) {
-          sparks.splice(i, 1);
-          continue;
-        }
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        ctx.fillStyle = `hsla(${p.hue}, 90%, 70%, ${p.life})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 0.7 * p.life + 0.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.textAlign = "center";
-      ctx.font = "700 4px system-ui, sans-serif";
-      for (let i = floats.length - 1; i >= 0; i--) {
-        const f = floats[i]!;
-        f.life -= dt * 1.5;
-        if (f.life <= 0) {
-          floats.splice(i, 1);
-          continue;
-        }
-        f.y -= dt * 9;
-        ctx.fillStyle = `hsla(${f.hue}, 95%, 78%, ${Math.min(1, f.life * 1.6)})`;
-        ctx.fillText(f.text, f.x, f.y);
-      }
-      if (!sim.over || sparks.length || waves.length || floats.length || shake > 0) raf = requestAnimationFrame(frame);
-    };
-    raf = requestAnimationFrame(frame);
+      pulse = Math.max(0, pulse - dt * 5);
+      fx.update(dt);
+      fx.draw(ctx);
+      floats.update(dt);
+      floats.draw(ctx);
+      return !sim.over || fx.count > 0 || waves.length > 0 || shake.t > 0;
+    });
     return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
+      stopLoop();
+      stopFit();
     };
   }, [objs]);
 
-  // The chain chip goes away once the gap between sparks gets too long.
+  // A chain ends once the gap between sparks gets too long.
   useEffect(() => {
     if (chain === 0) return;
     const id = window.setTimeout(() => setChain(0), 1400);
@@ -318,31 +282,32 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
   }, [over, onFinish]);
 
   return (
-    <div className={s.game}>
-      <GameHud round={laps} label="Laps" prompt={over ? <span className={s.bad}>Crashed</span> : laps === 0 ? "Tap to switch lanes" : "Faster now…"} score={score} />
-      <div className={s.field} data-over={over || undefined}>
-        <canvas
-          ref={canvasRef}
-          className={s.canvas}
-          data-testid="orbit-field"
-          onPointerDown={(e) => {
-            e.preventDefault();
-            hop();
-          }}
-          aria-label="Orbit. Tap anywhere to hop between the inner and outer lane."
-        />
-        {chain >= 3 && !over && (
-          <span className={s.chain} data-hot={chain >= 6 || undefined} aria-hidden>
-            Chain ×{chain}
-          </span>
-        )}
-        {pop && (
-          <span key={pop.n} className={s.pop}>
-            {pop.text}
-          </span>
-        )}
+    <div className={a.game}>
+      <GameHud
+        round={laps}
+        label="Laps"
+        prompt={over ? <span className={a.bad}>Crashed</span> : chain >= 3 ? <span className={a.good}>Chain ×{chain}</span> : laps === 0 ? "Tap to switch lanes" : "Faster now…"}
+        score={score}
+      />
+      <div
+        className={`${a.room} ${s.room}`}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          hop();
+        }}
+      >
+        <div ref={fieldRef} className={`${k.stage} ${a.field} ${a.world} ${s.space}`}>
+          <div className={`${a.inner} ${s.sky}`}>
+            <Space />
+          </div>
+          <div className={`${a.inner} ${s.disc}`}>
+            <canvas ref={canvasRef} className={a.canvas} data-testid="orbit-field" aria-label="Orbit. Tap anywhere to hop between the inner and outer lane." />
+          </div>
+        </div>
       </div>
-      <p className={s.hint}>Tap anywhere (or Space) to hop lanes. Dodge red blocks, grab gold sparks: 10 each, 25 a lap.</p>
+      <p className={k.hint}>
+        Dodge the red blocks, grab the gold stars: 10 each, 25 a lap.<span className={k.keys}> On a keyboard: Space.</span>
+      </p>
     </div>
   );
 }

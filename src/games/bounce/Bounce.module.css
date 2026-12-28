@@ -1,0 +1,24 @@
+/* On a phone the field is all there is. On a computer it stands in a garden, behind glass. */
+.garden.garden { overflow: visible; background: none; box-shadow: none; }
+.garden::before, .garden::after, .side { display: none; }
+.board {
+  border-radius: 26px; overflow: clip; box-shadow: var(--board-shadow); touch-action: none;
+  background: radial-gradient(75% 46% at 50% 26%, #45d9a0, transparent), linear-gradient(180deg, #0f9f86, #0f9a62 60%, #0b7f50);
+}
+/* The hills in it, as light as the garden. */
+.board > svg { --room: #14a872; --room-lo: #0a7f55; }
+.board::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.5), inset 0 2.5px 0 rgba(var(--room-tint), 0.9); }
+@container (min-aspect-ratio: 1 / 1) {
+  .garden.garden {
+    overflow: clip; box-shadow: var(--board-shadow);
+    background: radial-gradient(74cqh 74cqh at 50% 34%, #3fd99a, transparent), radial-gradient(60cqh 60cqh at 0% 0%, #1f9fb0, transparent), radial-gradient(60cqh 60cqh at 100% 0%, #46b83a, transparent), linear-gradient(180deg, #0d8a62, #12a06a);
+  }
+  .garden::after, .side { display: block; }
+  .garden .board { top: 12px; height: calc(100% - 30px); box-shadow: 0 0 0 3px #7fecb9, 0 9px 0 2px #04553a, 0 0 46px 12px rgba(3, 90, 58, 0.6); }
+}
+/* One side of the garden is as wide as it is high; what the field covers doesn't show. */
+.side { position: absolute; top: 0; bottom: 0; left: 0; width: 100cqh; pointer-events: none; }
+.side[data-side="right"] { left: auto; right: 0; transform: scaleX(-1); }
+.ground { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.shroom { position: absolute; left: var(--x); bottom: var(--up); width: var(--wide); transform-origin: 50% 100%; transform: rotate(var(--lean)); }
+.shroom > svg { display: block; width: 100%; overflow: visible; transform-origin: 50% 100%; }
