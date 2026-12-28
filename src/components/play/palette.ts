@@ -132,10 +132,48 @@ const BESIDE: Record<HueId, readonly [HueId, HueId]> = {
 /** The four answer tiles of a quiz, in order. Never green or red: those mean right and wrong. */
 const ANSWERS: readonly HueId[] = ["blue", "violet", "pink", "orange"];
 
-/** Warm rooms. Gold pieces need a cool opponent there (elsewhere the computer plays pink), and a right answer blooms in gold: green light over orange or pink turns brown. */
+/** Warm rooms. Gold pieces need a cool opponent there; elsewhere the computer plays pink. */
 const WARM: readonly HueId[] = ["ruby", "ember", "orange", "amber", "gold", "pink", "orchid"];
 /** The light a streak warms the room with. It has to be warmer than the room and stay clean on the way there: orange light over blue is grey, pink over blue is violet. */
 const heatIn = (room: HueId) => (["ruby", "pink", "orchid"].includes(room) ? "#ff9a2c" : ["blue", "ice", "indigo", "violet"].includes(room) ? "#ff56b4" : ["amber", "gold"].includes(room) ? "#ff6a3c" : "#ffc433");
+
+/** A round light, brightest in the middle: its colours from the middle out, with how far each one reaches. */
+const glow = (...stops: string[]) => `radial-gradient(closest-side, ${stops.join(", ")}, transparent 84%)`;
+const plain = (rgb: string) => glow(`rgba(${rgb}, 0.92)`, `rgba(${rgb}, 0.4) 42%`);
+const edge = (...stops: string[]) => `radial-gradient(75% 72% at 50% 50%, ${stops.join(", ")})`;
+
+/**
+ * The light a room answers with: right, almost, won and wrong. Light straight across the colour wheel from the room
+ * turns grey or brown on its way out (gold over green is olive, gold over blue is grey, red over green is brown), so
+ * there it goes by way of the hues between.
+ */
+const WARM_WIN = glow("#ffd05a", "rgba(255, 150, 60, 0.7) 34%", "rgba(255, 92, 160, 0.4) 60%");
+const COOL_WIN = glow("#ffa6dc", "rgba(255, 110, 200, 0.75) 32%", "rgba(150, 120, 255, 0.55) 60%");
+const COOL_NEAR = glow("#ffcdb0", "rgba(255, 138, 190, 0.62) 34%", "rgba(165, 128, 255, 0.4) 62%");
+const RED_EDGE = edge("transparent 42%", "rgba(255, 40, 70, 0.55) 82%", "#ff2f52 110%");
+const MOODS = {
+  green: {
+    good: plain("52, 227, 154"),
+    near: glow("#ffe27a", "rgba(226, 236, 84, 0.62) 34%", "rgba(120, 230, 120, 0.4) 62%"),
+    win: glow("#ffe27a", "rgba(214, 240, 80, 0.75) 30%", "rgba(80, 236, 160, 0.5) 58%"),
+    miss: edge("transparent 46%", "rgba(255, 220, 70, 0.55) 66%", "rgba(255, 128, 46, 0.88) 84%", "#ff2f52 108%"),
+  },
+  blue: { good: plain("52, 227, 154"), near: COOL_NEAR, win: COOL_WIN, miss: edge("transparent 44%", "rgba(170, 96, 255, 0.5) 66%", "rgba(255, 60, 146, 0.85) 86%", "#ff2f52 108%") },
+  violet: { good: plain("88, 230, 242"), near: COOL_NEAR, win: COOL_WIN, miss: RED_EDGE },
+  pink: { good: glow("#ffd36a", "rgba(255, 150, 104, 0.66) 36%", "rgba(255, 110, 186, 0.4) 62%"), near: glow("#ffbd66", "rgba(255, 134, 92, 0.6) 36%", "rgba(255, 100, 164, 0.36) 62%"), win: WARM_WIN, miss: RED_EDGE },
+  warm: { good: plain("255, 203, 74"), near: plain("255, 181, 46"), win: WARM_WIN, miss: RED_EDGE },
+} as const;
+const MOOD: Record<HueId, keyof typeof MOODS> = {
+  lime: "green", green: "green", teal: "green", ice: "blue", blue: "blue", indigo: "violet", violet: "violet",
+  orchid: "pink", pink: "pink", ruby: "pink", ember: "warm", orange: "warm", amber: "warm", gold: "warm",
+};
+/** Where each hue sits on the colour wheel, in degrees. */
+const WHEEL: Record<HueId, number> = { ruby: 348, ember: 15, orange: 26, amber: 37, gold: 43, lime: 89, green: 156, teal: 179, ice: 196, blue: 215, indigo: 235, violet: 258, orchid: 280, pink: 332 };
+/** A hit flashes in the subject's colour where that stays clean over the room, else in the room's own light. */
+const hitIn = (room: HueId, subject: HueId) => {
+  const apart = Math.abs(WHEEL[room] - WHEEL[subject]);
+  return Math.min(apart, 360 - apart) <= 95 ? glow(HUES[subject].a, `color-mix(in srgb, ${HUES[subject].a} 40%, transparent) 42%`) : plain(HUES[room].tint);
+};
 
 /** The colours as CSS variables, for the element a game is played in (PlayShell). */
 export function playPaint(gameId: string, category: CategoryId): CSSProperties {
@@ -143,12 +181,12 @@ export function playPaint(gameId: string, category: CategoryId): CSSProperties {
   const p = HUES[room];
   const x = HUES[subject];
   const [y, z] = BESIDE[room];
+  const light = MOODS[MOOD[room]];
   const vars: Record<string, string> = {
     "--room-hi": p.hi, "--room": p.mid, "--room-lo": p.lo, "--room-tint": p.tint, "--room-a": p.a, "--room-b": p.b,
     "--side-a": HUES[y].a, "--side-b": HUES[y].b, "--far-a": HUES[z].a, "--far-b": HUES[z].b,
     "--hero-hi": x.hi, "--hero": x.mid, "--hero-lo": x.lo, "--hero-tint": x.tint, "--hero-a": x.a, "--hero-b": x.b,
-    "--bloom": WARM.includes(room) ? "#ffcb4a" : "#34e39a",
-    "--heat-light": heatIn(room),
+    "--good-light": light.good, "--near-light": light.near, "--win-light": light.win, "--miss-light": light.miss, "--hit-light": hitIn(room, subject), "--heat-light": heatIn(room),
     // Lives are red hearts, but in a red room they would drown: there they are pearl.
     ...(["ruby", "ember", "orange", "pink"].includes(room) ? { "--heart": "#fff0f4", "--heart-t": "#ffffff", "--heart-lo": p.lo } : { "--heart": "#ff4a68", "--heart-t": "#ff9eb4", "--heart-lo": "#8c0f2c" }),
   };

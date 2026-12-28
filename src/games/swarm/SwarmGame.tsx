@@ -106,8 +106,8 @@ export function SwarmGame({ seed, onFinish }: GameViewProps) {
           {phase === "guess" && <span className={s.gone}>Gone. Your estimate?</span>}
           {phase === "reveal" && (
             <div className={s.truth}>
-              There were
               <span className={`${s.truthNum} num`}>{shown}</span>
+              lights
             </div>
           )}
         </div>

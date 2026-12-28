@@ -9,6 +9,7 @@ import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { BUCKET_MS, createCourse, drain, DURATION_MS, gain, MAX_MULT, multOf, orbAt, radiusAt, tellAt, toRounds } from "./logic";
+import { Cabin } from "./Cabin";
 import s from "./Tether.module.css";
 
 /** Keyboard cursor speed, arena units per second. */
@@ -385,13 +386,10 @@ export function TetherGame({ seed, onFinish }: GameViewProps) {
         timer={over ? null : { key: "tether", ms: DURATION_MS, tone: "accent" }}
       />
       <div className={a.room}>
+        {/* A finger may pull anywhere in the cabin; the sight stays on the screen. */}
         <div
-          className={`${k.stage} ${a.field} ${a.square} ${s.arena}`}
-          ref={arenaRef}
-          data-testid="tether-arena"
+          className={`${k.stage} ${a.field} ${a.world} ${s.hull}`}
           data-over={over || undefined}
-          data-on="1"
-          data-tell="0"
           onPointerDown={(e) => {
             if (over) return;
             if (e.pointerType === "touch") {
@@ -400,14 +398,17 @@ export function TetherGame({ seed, onFinish }: GameViewProps) {
             }
           }}
         >
-          <canvas ref={canvasRef} className={a.canvas} aria-hidden />
-          <span className={s.off} aria-hidden />
-          {over && (
-            <div className={s.banner}>
-              Time!
-              <small>{pct}% of the time locked on</small>
-            </div>
-          )}
+          <div className={`${a.inner} ${s.arena}`} ref={arenaRef} data-testid="tether-arena" data-over={over || undefined} data-on="1" data-tell="0">
+            <Cabin />
+            <canvas ref={canvasRef} className={a.canvas} aria-hidden />
+            <span className={s.off} aria-hidden />
+            {over && (
+              <div className={s.banner}>
+                Time!
+                <small>{pct}% of the time locked on</small>
+              </div>
+            )}
+          </div>
         </div>
       </div>
       <p className={k.hint}>
