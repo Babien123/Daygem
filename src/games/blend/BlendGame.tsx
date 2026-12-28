@@ -12,7 +12,7 @@ import { useSize } from "@/games/kit/useSize";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { Jar } from "./Jar";
-import { COLOUR_HEX, type Colour, createRounds, exactShare, type Guess, ROUNDS, scoreGuess, sortedLayout, VIEW_H, VIEW_W } from "./logic";
+import { COLOUR_HEX, type Colour, createRounds, exactShare, gridFor, type Guess, ROUNDS, scoreGuess, sortedLayout, VIEW_H, VIEW_W } from "./logic";
 import s from "./Blend.module.css";
 
 type Phase = "show" | "guess" | "reveal";
@@ -117,6 +117,10 @@ export function BlendGame({ seed, onFinish }: GameViewProps) {
   const tall = field.h > field.w;
   const spread = field.w ? Math.max(1, (Math.min(field.w, field.h) / Math.max(field.w, field.h)) * ((VIEW_W + 4) / VIEW_H)) : 1;
   const at = (x: number, y: number) => (tall ? { x: y * spread, y: x } : { x, y: y * spread });
+  // Every other line sits a little to the side, so the sweets look poured in and not laid out in rows.
+  const [cols, rows] = gridFor(r.dots.length);
+  const nudge = (VIEW_H - 8) / rows / 4;
+  const poured = (x: number, y: number) => at(x, y + (Math.floor(((x - 4) * cols) / (VIEW_W - 8)) % 2 ? nudge : -nudge));
   const bar = (from: number, share: number) => {
     const { x, y } = at(BAR.at + BAR.len * from, BAR.mid);
     return tall ? { x: x - BAR.thick / 2, y, width: BAR.thick, height: BAR.len * share } : { x, y: y - BAR.thick / 2, width: BAR.len * share, height: BAR.thick };
@@ -159,8 +163,7 @@ export function BlendGame({ seed, onFinish }: GameViewProps) {
                 ))}
               </defs>
               {r.dots.map((d, i) => {
-                const p = sorted ? layout[i]! : d;
-                const q = at(p.x, p.y);
+                const q = sorted ? at(layout[i]!.x, layout[i]!.y) : poured(d.x, d.y);
                 return (
                   <g key={i} className={s.dot} style={{ transform: `translate(${q.x}px, ${q.y}px) scale(${sorted ? Math.min(1, 3.1 / d.r) : 1})`, transitionDelay: sorted ? `${(i % 23) * 12}ms` : "0ms", animationDelay: `${(i % 17) * 14}ms` }}>
                     <circle r={d.r} fill={`url(#${id}-${d.c})`} />
