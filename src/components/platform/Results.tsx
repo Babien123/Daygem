@@ -472,7 +472,7 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
                 <span className={s.nextTile} aria-hidden>
                   <Poster id={forgeInfo!.next!.id} fill eager />
                 </span>
-                <span className={s.nextText}>
+                <span className={s.nextText} data-space-play="">
                   <span className={s.of} aria-hidden>
                     Next daily · {forgeInfo!.nextNo} of {forgeInfo!.total}
                   </span>

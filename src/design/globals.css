@@ -115,7 +115,7 @@ html[data-playing] main { overflow-y: clip; }
 
 /* Skeleton shimmer for loading states */
 .skeleton {
-  background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%);
+  background: linear-gradient(90deg, var(--sk-lo, var(--p-lo, #43309c)) 0%, var(--sk-hi, var(--p, #5c46c4)) 50%, var(--sk-lo, var(--p-lo, #43309c)) 100%);
   background-size: 200% 100%;
   animation: shimmer 1.4s var(--ease-in-out) infinite;
   border-radius: var(--radius-sm);
