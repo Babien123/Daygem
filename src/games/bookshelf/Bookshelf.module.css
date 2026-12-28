@@ -45,7 +45,7 @@
 /* a framed canvas */
 .work[data-field="art"] {
   border-radius: 8px; border: 15px solid; border-color: #f7bb48 #dd8f22 #b96a12 #eaa534; padding: 6px 16px;
-  box-shadow: inset 0 0 0 3px #8a4b0a, inset 0 10px 16px var(--c-lo), 0 0 0 1.5px #ffca5a, 0 7px 0 #7c3f0a, 0 24px 26px -10px #7a3a08;
+  box-shadow: inset 0 0 0 3px #8a4b0a, inset 0 10px 16px var(--c-lo), 0 0 0 1.5px #ffc452, 0 7px 0 #7c3f0a, 0 24px 26px -10px #7a3a08;
 }
 /* a page of notes */
 .notes { position: absolute; inset: 0; width: 100%; height: 100%; }
