@@ -23,3 +23,4 @@
 }
 @keyframes up { from { transform: scale(1.32); } }
 @media (prefers-reduced-motion: reduce) { .height, .lamp { animation: none; } }
+:global(html[data-still]) .lamp { animation: none; }

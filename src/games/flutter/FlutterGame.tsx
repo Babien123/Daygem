@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HUES, type Hue } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, gem, glow, Particles, Shake, wideView } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, gem, glow, Particles, Shake, sunglow, wideView } from "@/games/kit/arcade";
 import { hurtFlash, runLoop } from "@/games/kit/arcade-loop";
 import { Horizon } from "@/games/kit/Horizon";
 import k from "@/games/kit/Stage.module.css";
@@ -160,7 +160,7 @@ export function FlutterGame({ seed, onFinish }: GameViewProps) {
         crystal(p.x, H + 8 + (gy + p.gapH / 2 - H - 8) * grown, -1, hue, bright);
         if (p.gem && !p.gemTaken) {
           const y = gy + Math.sin(now / 250 + p.phase) * 1.2;
-          glow(ctx, p.x + PILLAR_W / 2, y, 11 * grown, HUES.gold.a, 0.85);
+          sunglow(ctx, p.x + PILLAR_W / 2, y, 11 * grown, HUES.gold.a, 0.85);
           gem(ctx, p.x + PILLAR_W / 2, y, 3.9 * grown, HUES.gold, Math.sin(now / 500 + p.phase) * 0.2);
         }
       }

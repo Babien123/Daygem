@@ -47,6 +47,7 @@
 @media (prefers-reduced-motion: reduce) {
   .spark, .ring { animation-duration: 1ms; }
   .clock[data-low] { animation: none; }
-  .gain { animation: fadeout 900ms linear forwards; }
+  /* It doesn't rise, so it starts above the mark it belongs to. */
+  .gain { translate: 0 -1.2em; animation: fadeout 900ms linear forwards; }
   @keyframes fadeout { 70% { opacity: 1; } 100% { opacity: 0; } }
 }

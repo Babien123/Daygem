@@ -19,11 +19,14 @@
 @keyframes lightUp { from { opacity: 0; } }
 /* The first light: a small disc blown up from the button that started the game. It covers what was there before the room fades in,
    or the start screen's colours and the room's would meet half and half, and most of them turn grey together. */
-.dawn {
+.dawn, .dusk {
   position: fixed; z-index: -1; width: 240px; height: 240px; margin: -120px 0 0 -120px; border-radius: 50%; pointer-events: none; will-change: transform;
   background: radial-gradient(closest-side, var(--room-a), var(--room) 92%, transparent); transform: scale(var(--reach, 12)); animation: dawn 420ms cubic-bezier(0.3, 0, 0.3, 1) both;
 }
 @keyframes dawn { from { transform: scale(0); } }
+/* And over the results, drawing back into the cover (Dusk.tsx). */
+.dusk { z-index: 90; animation: dusk 460ms cubic-bezier(0.55, 0, 0.35, 1) both; }
+@keyframes dusk { to { transform: scale(0); } }
 .fog > span { position: absolute; }
 
 /* Two clouds that wander across it on their own paths, so the light is never the same twice. */
@@ -34,7 +37,7 @@
 .speck { left: var(--x); bottom: -2vh; width: var(--w); height: var(--w); border-radius: 50%; background: rgb(var(--room-tint)); opacity: 0; }
 .speck:nth-child(3n) { background: rgb(var(--hero-tint)); }
 /* A streak warms the room from below. */
-.heat { inset: 30% -20% -20%; opacity: 0; transition: opacity 700ms var(--ease-out); background: radial-gradient(60% 70% at 50% 100%, var(--heat-light), color-mix(in srgb, var(--heat-light) 50%, transparent) 45%, transparent 74%); }
+.heat { inset: 30% -20% -20%; opacity: 0; transition: opacity 700ms var(--ease-out); background: var(--heat-light); }
 /* What just happened, as light. */
 .bloom { left: 50%; top: 46%; width: 130vmax; height: 130vmax; margin: -65vmax 0 0 -65vmax; border-radius: 50%; opacity: 0; background: var(--good-light); }
 .bloom[data-tone="near"] { background: var(--near-light); }
@@ -52,4 +55,4 @@
 }
 /* "Moving covers" off in the settings: the light rests, but still answers what you do. */
 :global(html[data-still]) :is(.cloudA, .cloudB, .speck) { animation: none; }
-@media (prefers-reduced-motion: reduce) { .dawn { display: none; } .fog { animation-delay: 0s; } }
+@media (prefers-reduced-motion: reduce) { .dawn, .dusk { display: none; } .fog { animation-delay: 0s; } }
