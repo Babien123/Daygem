@@ -24,6 +24,22 @@
 }
 .room > .field { --shape: var(--ratio, 0.7143); width: min(100cqw, 100cqh * var(--shape)); aspect-ratio: var(--shape); margin: 0; }
 .room > .square { --shape: var(--ratio, 1); }
+/*
+ * A world that goes on past the field, over the whole width of the room. The field is the .inner in the middle: put the ref for pointers
+ * there. The canvas is .wide: draw with wideView(canvas, W, H), which says how much you see on either side of 0..W.
+ *
+ *   <div className={a.room}><div className={`${k.stage} ${a.field} ${a.world}`}> … <div ref={fieldRef} className={a.inner}><canvas className={`${a.canvas} ${a.wide}`} /> … </div></div></div>
+ */
+.room > .world { width: 100cqw; height: min(100cqh, 100cqw / var(--shape)); aspect-ratio: auto; }
+.inner { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: var(--shape); transform: translateX(-50%); }
+.inner > .wide { left: 50%; width: 100cqw; transform: translateX(-50%); }
+/* See Horizon.tsx. The two halves meet in the middle, as a mirror image. */
+.horizon, .horizon > div { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.horizon > div + div { display: none; }
+@container (min-aspect-ratio: 5 / 4) {
+  .horizon > div { right: 50%; }
+  .horizon > div + div { display: block; left: 50%; right: 0; transform: scaleX(-1); }
+}
 /* The lit rim goes over the picture. */
 .field::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.5), inset 0 2.5px 0 rgba(var(--room-tint), 0.9); }
 .square { aspect-ratio: 1; width: min(100%, 560px, 60dvh); }

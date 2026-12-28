@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { HUES, type Hue } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, gem, glow, orb, Particles, Shake } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, gem, glow, orb, Particles, Shake, wideView } from "@/games/kit/arcade";
 import { hurtFlash, runLoop } from "@/games/kit/arcade-loop";
+import { flanks, Spires } from "@/games/kit/Spires";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { CX, CY, ENTRY, FLIGHT, H, LIVES, PIN_LEN, R, StickSim, W } from "./logic";
@@ -48,6 +49,9 @@ const facets = (sides: number): Facet[] =>
       [[at + step / 2, R * FACE], [at + step, R], [at + step * 1.5, R * FACE]],
     ] as const;
   }).flat();
+/** Ice standing on both sides of the hall, on a computer. */
+const ICE_FAR = flanks(19, 16, 15, (out) => 26 + out * 0.5);
+const ICE_NEAR = flanks(5, 24, 17, (out) => 10 + out * 0.34);
 const ROUND = facets(10);
 const BOSS = facets(8);
 
@@ -196,11 +200,11 @@ export function StickGame({ seed, onFinish }: GameViewProps) {
       canvas.dataset.left = String(sim.left);
       canvas.dataset.stage = String(sim.stage.n);
 
-      const scale = canvas.width / W;
+      const { scale, side: beside } = wideView(canvas, W, H);
       const [jx, jy] = shake.offset(dt, 2);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(scale, 0, 0, scale, jx * scale, jy * scale);
+      ctx.setTransform(scale, 0, 0, scale, (beside + jx) * scale, jy * scale);
       const hue = wheel();
 
       // Light turning slowly behind the wheel, and arcs running round it.
@@ -209,11 +213,12 @@ export function StickGame({ seed, onFinish }: GameViewProps) {
       ctx.rotate(now / 9000);
       ctx.fillStyle = "rgba(214,244,255,0.13)";
       ctx.beginPath();
+      const far = Math.hypot(CX + beside, H) * 1.05;
       for (let i = 0; i < 9; i++) {
         const at = (i / 9) * TAU;
         ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(at) * 130, Math.sin(at) * 130);
-        ctx.lineTo(Math.cos(at + 0.26) * 130, Math.sin(at + 0.26) * 130);
+        ctx.lineTo(Math.cos(at) * far, Math.sin(at) * far);
+        ctx.lineTo(Math.cos(at + 0.26) * far, Math.sin(at + 0.26) * far);
       }
       ctx.fill();
       ctx.lineCap = "round";
@@ -480,8 +485,12 @@ export function StickGame({ seed, onFinish }: GameViewProps) {
           throwPin();
         }}
       >
-        <div ref={fieldRef} className={`${k.stage} ${a.field} ${s.hall}`}>
-          <canvas ref={canvasRef} className={a.canvas} data-testid="stick-field" aria-label="Stick. Tap to throw a pin into the spinning wheel." />
+        <div ref={fieldRef} className={`${k.stage} ${a.field} ${a.world} ${s.hall}`}>
+          <div className={a.inner}>
+            <Spires row={ICE_FAR} tones={["#0a69b8", "#1c86d2", "#5cbcf4"]} />
+            <Spires row={ICE_NEAR} tones={["#1680cc", "#45b0ee", "#c2f0ff"]} />
+            <canvas ref={canvasRef} className={`${a.canvas} ${a.wide}`} data-testid="stick-field" aria-label="Stick. Tap to throw a pin into the spinning wheel." />
+          </div>
           {banner && (
             <div key={banner.k} className={`${a.banner} ${s.low}`}>
               <b>{banner.text}</b>

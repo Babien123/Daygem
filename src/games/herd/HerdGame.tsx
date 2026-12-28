@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { HUES, type Hue } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, glow, orb, Particles, Shake, stamp } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, glow, orb, Particles, Shake, stamp, wideView } from "@/games/kit/arcade";
 import { hurtFlash, runLoop, toWorld } from "@/games/kit/arcade-loop";
+import { Canopy, plant } from "@/games/kit/Canopy";
 import k from "@/games/kit/Stage.module.css";
 import { Tail } from "@/games/kit/tail";
 import type { GameViewProps } from "@/platform/types";
@@ -24,6 +25,10 @@ const spread = (i: number, salt: number) => {
 };
 const TUFTS = Array.from({ length: 54 }, (_, i) => ({ x: 3 + spread(i, 1) * 94, y: 6 + spread(i, 2) * 131, h: 2.6 + spread(i, 3) * 2.2, p: i * 0.7 }));
 const FLOWERS = Array.from({ length: 22 }, (_, i) => ({ x: 4 + spread(i, 4) * 92, y: 5 + spread(i, 5) * 130, r: 0.55 + spread(i, 6) * 0.35, color: ["#ffffff", "#ffd3ea", "#ffe9a0"][i % 3]! }));
+
+/** The meadow is a clearing: on a computer you see the wood round it. */
+const WOOD = plant(31, 3, 3);
+const LEAVES = [["#0b7a9c", "#17a3b8", "#5fdcd8"], ["#0f63b4", "#2a8fe0", "#79c6fb"], ["#0a8a86", "#1cb89f", "#7cebc2"]] as const;
 
 type Mood = "calm" | "scared" | "home";
 /** A wisp's head: a white ball in its own colour's light. Eyes wide when the lantern is near, shut and smiling in the ring. */
@@ -73,6 +78,7 @@ const face = (hue: Hue, mood: Mood) => (g: CanvasRenderingContext2D) => {
 
 export function HerdGame({ seed, onFinish }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const simRef = useRef<HerdSim | null>(null);
   const keys = useRef(new Set<string>());
@@ -150,7 +156,7 @@ export function HerdGame({ seed, onFinish }: GameViewProps) {
           fx.burst(e.x, e.y, 18, [HUES.ruby.a, "#ffffff"], { speed: 34, size: 1 });
           shake.add(0.3);
           sfx.wrong();
-          hurtFlash(fieldRef.current);
+          hurtFlash(worldRef.current);
         } else if (e.kind === "round") {
           const all = e.penned === e.total;
           setBanner({ k: now, text: all ? "All in!" : `${e.penned} of ${e.total} in`, sub: all ? `+${e.bonus} bonus` : e.round < ROUNDS ? "Next meadow" : "Last meadow" });
@@ -180,11 +186,11 @@ export function HerdGame({ seed, onFinish }: GameViewProps) {
       canvas.dataset.round = String(sim.meadow.n);
       ring = Math.max(0, ring - dt * 2);
 
-      const scale = canvas.width / W;
+      const { scale, side: beside } = wideView(canvas, W, H);
       const [ox, oy] = shake.offset(dt, 1.5);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(scale, 0, 0, scale, ox * scale, oy * scale);
+      ctx.setTransform(scale, 0, 0, scale, (beside + ox) * scale, oy * scale);
       const m = sim.meadow;
 
       // Flowers, and grass that sways and leans away from the lantern.
@@ -422,8 +428,11 @@ export function HerdGame({ seed, onFinish }: GameViewProps) {
           if (e.pointerType === "mouse" || e.buttons) move(e);
         }}
       >
-        <div ref={fieldRef} className={`${k.stage} ${a.field} ${s.meadow}`}>
-          <canvas ref={canvasRef} className={a.canvas} data-testid="herd-field" aria-label="Herd. Move your lantern to drive the wisps into the glowing ring." />
+        <div ref={worldRef} className={`${k.stage} ${a.field} ${a.world} ${s.meadow}`}>
+          <div ref={fieldRef} className={a.inner}>
+            <Canopy wood={WOOD} tones={LEAVES} shade="#07457e" speck="#ffe07a" />
+            <canvas ref={canvasRef} className={`${a.canvas} ${a.wide}`} data-testid="herd-field" aria-label="Herd. Move your lantern to drive the wisps into the glowing ring." />
+          </div>
           {banner && (
             <div key={banner.k} className={a.banner}>
               <b>{banner.text}</b>

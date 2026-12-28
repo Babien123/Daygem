@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HUES } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, glow, orb, Particles, Shake, slab } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, glow, orb, Particles, Shake, slab, wideView } from "@/games/kit/arcade";
 import { hurtFlash, roundRect, runLoop, toWorld } from "@/games/kit/arcade-loop";
 import a from "@/games/kit/ArcadeField.module.css";
 import k from "@/games/kit/Stage.module.css";
@@ -21,6 +21,8 @@ const STREAKS = Array.from({ length: 18 }, (_, i) => ({ x: (i * 37.7 + 3) % 100,
 export function DriftGame({ seed, onFinish }: GameViewProps) {
   const gates = useMemo(() => createGates(seed), [seed]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  /** The shaft from edge to edge of the screen, and the part of it you fly in. */
+  const worldRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const simRef = useRef<DriftSim | null>(null);
   const roundsRef = useRef<RoundOutcome[]>([]);
@@ -65,6 +67,8 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
       { stroke: fade("#fff6d0"), width: 1.3, alpha: 1 },
     ];
 
+    /** How much of the shaft shows on either side of the part you fly in. */
+    let side = 0;
     const drawGate = (g: Gate, y: number) => {
       const past = g.index < sim.next;
       const hue = g.index === hit ? HUES.ruby : golden.has(g.index) ? GOLD : TENS[Math.min(TENS.length - 1, Math.floor(g.index / 10))]!;
@@ -82,8 +86,8 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
       }
       ctx.globalAlpha = past ? 0.55 : 1;
       for (const [from, to] of [
-        [-8, left],
-        [right, W + 8],
+        [-8 - side, left],
+        [right, W + 8 + side],
       ] as const) {
         ctx.fillStyle = "rgba(86,6,56,0.34)";
         roundRect(ctx, from, y + 2, to - from, GATE_H, GATE_H / 2);
@@ -134,33 +138,38 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
           clean = 0;
           setStreak(0);
           shake.add(1);
-          hurtFlash(fieldRef.current);
+          hurtFlash(worldRef.current);
           sfx.thud();
           setOver(true);
         }
       }
       // Exposed for automated playtests.
-      canvas.dataset.gap = String(gates[sim.next]?.cx.toFixed(1) ?? "");
+      if (fieldRef.current) fieldRef.current.dataset.gap = String(gates[sim.next]?.cx.toFixed(1) ?? "");
       if (!sim.over) trail.push({ x: sim.x, at: sim.fallen });
       while (trail.length && sim.fallen - trail[0]!.at > H - ORB_Y + 3) trail.shift();
 
       // Draw, in field units.
-      const scale = canvas.width / W;
+      const view = wideView(canvas, W, H);
+      const scale = view.scale;
+      side = view.side;
       const [ox, oy] = shake.offset(dt, 2.6);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(scale, 0, 0, scale, ox * scale, oy * scale);
+      ctx.setTransform(scale, 0, 0, scale, (side + ox) * scale, oy * scale);
 
       // The faster it goes, the longer the light streaks past.
       const fast = Math.min(1, (speedAt(sim.t) - 30) / 48);
       ctx.lineCap = "round";
       ctx.strokeStyle = `rgba(255,196,228,${0.3 + fast * 0.25})`;
+      const more = Math.ceil(side / W);
       for (const l of STREAKS) {
-        const y = ((sim.fallen * l.pace + l.from) % 190) - 30;
         ctx.lineWidth = l.wide;
         ctx.beginPath();
-        ctx.moveTo(l.x, y);
-        ctx.lineTo(l.x, y - 7 - fast * 17);
+        for (let i = -more; i <= more; i++) {
+          const y = ((sim.fallen * l.pace + l.from + (i + more) * 71) % 190) - 30;
+          ctx.moveTo(l.x + i * W, y);
+          ctx.lineTo(l.x + i * W, y - 7 - fast * 17);
+        }
         ctx.stroke();
       }
 
@@ -261,7 +270,7 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
 
   const steer = (e: React.PointerEvent) => {
     const sim = simRef.current;
-    if (sim && canvasRef.current) sim.target = toWorld(e, canvasRef.current, W, H).x;
+    if (sim && fieldRef.current) sim.target = toWorld(e, fieldRef.current, W, H).x;
   };
 
   useEffect(() => {
@@ -288,8 +297,10 @@ export function DriftGame({ seed, onFinish }: GameViewProps) {
         score={score}
       />
       <div className={`${a.room} ${s.room}`} onPointerDown={steer} onPointerMove={steer}>
-        <div ref={fieldRef} className={`${k.stage} ${a.field} ${s.shaft}`}>
-          <canvas ref={canvasRef} className={a.canvas} data-testid="drift-field" aria-label="Drift field. Move your finger or mouse left and right to steer." />
+        <div ref={worldRef} className={`${k.stage} ${a.field} ${a.world} ${s.shaft}`}>
+          <div ref={fieldRef} className={a.inner} data-testid="drift-field">
+            <canvas ref={canvasRef} className={`${a.canvas} ${a.wide}`} aria-label="Drift field. Move your finger or mouse left and right to steer." />
+          </div>
           <span className={s.heat} data-on={(streak >= 5 && !over) || undefined} aria-hidden />
           {milestone && !over && (
             <div key={milestone.n} className={a.banner}>

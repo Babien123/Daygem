@@ -12,6 +12,7 @@ import type { GameViewProps } from "@/platform/types";
 import { CX, CY, createObjects, LANES, OrbitSim, scoreOrbit, SLOT, SPARK_POINTS } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./Orbit.module.css";
+import { Space } from "./Space";
 
 const TAU = Math.PI * 2;
 const GOLD = HUES.gold;
@@ -295,8 +296,13 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
           hop();
         }}
       >
-        <div ref={fieldRef} className={`${k.stage} ${a.field} ${a.square} ${s.disc}`}>
-          <canvas ref={canvasRef} className={a.canvas} data-testid="orbit-field" aria-label="Orbit. Tap anywhere to hop between the inner and outer lane." />
+        <div ref={fieldRef} className={`${k.stage} ${a.field} ${a.world} ${s.space}`}>
+          <div className={`${a.inner} ${s.sky}`}>
+            <Space />
+          </div>
+          <div className={`${a.inner} ${s.disc}`}>
+            <canvas ref={canvasRef} className={a.canvas} data-testid="orbit-field" aria-label="Orbit. Tap anywhere to hop between the inner and outer lane." />
+          </div>
         </div>
       </div>
       <p className={k.hint}>

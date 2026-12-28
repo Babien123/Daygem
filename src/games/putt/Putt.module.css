@@ -17,10 +17,17 @@
 .room { min-height: 300px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .room:active { cursor: grabbing; }
 /* The wooden box the green lies in: drawn on the canvas, with its thick lower edge here. */
-.green { border-radius: 17px; background: #d99243; box-shadow: 0 9px 0 #96501c, 0 26px 34px -10px var(--room-lo); }
-.green::before, .green::after { display: none; }
+.green { border-radius: 17px; overflow: clip; background: #d99243; box-shadow: 0 9px 0 #96501c, 0 26px 34px -10px var(--room-lo); }
+/* On a phone the box is all there is. On a computer it stands in a park. */
+.park { overflow: visible; background: none; box-shadow: none; }
+.park::before, .park::after, .wood { display: none; }
+@container (min-aspect-ratio: 1 / 1) {
+  .park { overflow: clip; background: radial-gradient(50% 80% at 50% 40%, #ffbe4e, transparent), linear-gradient(180deg, #f0982a, #d56c16); box-shadow: var(--board-shadow); }
+  .park::after, .wood { display: block; }
+  .park .green { top: 14px; height: calc(100% - 38px); box-shadow: 0 9px 0 #96501c, 0 15px 0 -1px rgba(140, 58, 8, 0.55), 0 0 40px 8px rgba(150, 60, 6, 0.55); }
+}
 /* Up from the ball, which waits at the bottom of the first hole. */
-.green .tip { bottom: 34%; }
+.park .tip { bottom: 34%; }
 
 @media (max-width: 640px) and (max-height: 700px) {
   .holes { height: 42px; }
