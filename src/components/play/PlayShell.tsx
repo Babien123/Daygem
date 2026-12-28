@@ -8,6 +8,7 @@ import type { Ghost } from "@/platform/league";
 import { fmt } from "@/platform/share";
 import { valueAt } from "@/platform/timeline";
 import type { CategoryId } from "@/platform/types";
+import { missingHeight } from "./floor";
 import { Fog } from "./Fog";
 import { playPaint, skyOf } from "./palette";
 import s from "./PlayShell.module.css";
@@ -86,9 +87,52 @@ function Name({ children }: { children: string }) {
   );
 }
 
-/** Where the game itself goes: it gets all the height that is left. */
+/** The page's own margin at the bottom. What sticks out no further than that is still in view. */
+const MARGIN = 14;
+
+/**
+ * Where the game itself goes: it gets all the height that is left, and the window never has to be scrolled. Should a game
+ * still need more (a very small window, very large letters), the page grows, so that nothing is out of reach.
+ */
 export function PlayFloor({ children }: { children: ReactNode }) {
-  return <div className={s.floor}>{children}</div>;
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    let raf = 0;
+    let harmless = MARGIN; // a lid or a flag may stick out of its box without needing any room
+    const look = () => {
+      raf = 0;
+      if ("grow" in el.dataset) return;
+      const out = missingHeight(el);
+      if (out <= harmless) return;
+      const { offsetHeight } = el;
+      el.dataset.grow = "";
+      if (el.offsetHeight > offsetHeight + 1) return;
+      delete el.dataset.grow;
+      harmless = out;
+    };
+    const soon = () => {
+      raf ||= requestAnimationFrame(look);
+    };
+    const again = () => {
+      delete el.dataset.grow;
+      soon();
+    };
+    const changes = new MutationObserver(soon);
+    changes.observe(el, { childList: true, subtree: true, characterData: true });
+    window.addEventListener("resize", again);
+    soon(); // not at once: a game may first set itself more tightly (useTight)
+    return () => {
+      cancelAnimationFrame(raf);
+      changes.disconnect();
+      window.removeEventListener("resize", again);
+    };
+  }, []);
+  return (
+    <div ref={ref} className={s.floor} data-floor>
+      {children}
+    </div>
+  );
 }
 
 /** Shown for the moment the game's code is on its way. */

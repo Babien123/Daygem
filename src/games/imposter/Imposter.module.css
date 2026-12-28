@@ -1,5 +1,5 @@
 /* The cover: a line-up of four alike, and the one that does not belong caught in the light. */
-.game { flex: 1 1 auto; width: 100%; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.game { width: 100%; display: flex; flex-direction: column; gap: 14px; }
 .found { color: #ffe27a; }
 
 /* ---- the four ---- */

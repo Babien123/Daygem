@@ -1,5 +1,5 @@
 /* The cover: a gold magnifier over a board of names, and pips that count your clues. */
-.game { flex: 1 1 auto; width: 100%; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.game { width: 100%; display: flex; flex-direction: column; gap: 14px; }
 .worth { color: #ffe27a; font-weight: 800; }
 
 .board { container-type: size; min-height: 244px !important; }

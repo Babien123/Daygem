@@ -50,9 +50,9 @@
 .gap[data-tier="perfect"] line + line { stroke: #ffb91f; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .puffs span { animation: drift 11s ease-in-out infinite alternate; }
-  .puffs span:nth-child(even) { animation-duration: 14s; animation-direction: alternate-reverse; }
-  .puffs span:nth-child(3n) { animation-duration: 17s; }
+  /* Only the two white ones drift, twelve small steps a second: every cloud that moves is laid over the pond again in every frame. */
+  .puffs span:nth-child(5) { animation: drift 11s steps(132) infinite alternate; }
+  .puffs span:nth-child(6) { animation: drift 14s steps(168) infinite alternate-reverse; }
   @keyframes drift { from { transform: translate(-7%, -3%) scale(0.94); } to { transform: translate(8%, 5%) scale(1.08); } }
   .patches { animation: come 420ms var(--ease-out) both; }
   .lift { animation: come 600ms var(--ease-out) both; }

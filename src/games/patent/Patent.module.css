@@ -1,5 +1,5 @@
 /* The cover: a sealed blueprint over a brass timeline. */
-.game { flex: 1 1 auto; width: 100%; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.game { width: 100%; display: flex; flex-direction: column; gap: 10px; }
 
 .board { flex: 1 1 0; container-type: size; min-height: 260px !important; transition: box-shadow 260ms; }
 .board:is([data-tone="bull"], [data-tone="good"]) { box-shadow: var(--board-shadow), 0 0 0 3px #ffc23a, 0 0 46px 0 #ffb02e; }

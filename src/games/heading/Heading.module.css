@@ -1,6 +1,6 @@
 /* The cover: a heavy golden compass over deep green. The compass lies on the table beside a map in the same two colours. */
 .to { color: #ffdc5e; }
-.table { flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.table { flex: 1 1 var(--basis); display: flex; flex-direction: column; gap: 14px; min-height: 0; }
 .board { flex: none; height: clamp(112px, 21dvh, 230px); }
 .side { position: relative; flex: 1 1 0; min-height: 230px; display: flex; }
 .fit { min-height: 0; }

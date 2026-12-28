@@ -2,7 +2,7 @@
 .over { display: grid; justify-items: center; gap: 2px; font-size: 28px; font-weight: 850; }
 .over small { font-family: var(--font-sans); font-size: 15px; font-weight: 600; letter-spacing: 0; }
 /* The tune in the air, and the xylophone it comes from right under it. */
-.set { flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.set { flex: 1 1 var(--basis); display: flex; flex-direction: column; gap: 14px; min-height: 0; }
 .board { flex: 1 1 0; min-height: 150px; display: flex; }
 
 /* ---------- the tune ---------- */

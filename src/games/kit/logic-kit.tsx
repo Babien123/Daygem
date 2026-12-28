@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { missingHeight } from "@/components/play/floor";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { formatTime } from "./logic-score";
 import { sumPoints } from "./scoring";
@@ -97,7 +98,10 @@ export function useTight(most: number, also?: unknown) {
     return () => window.removeEventListener("resize", again);
   }, []);
   useLayoutEffect(() => {
-    if (tight < most && document.documentElement.scrollHeight > window.innerHeight) setTight(tight + 1);
+    const floor = document.querySelector<HTMLElement>("[data-floor]");
+    // A pixel can come from rounding.
+    const over = document.documentElement.scrollHeight > window.innerHeight || (floor && missingHeight(floor) > 1);
+    if (tight < most && over) setTight(tight + 1);
   }, [tight, most, seen, also]);
   return tight;
 }

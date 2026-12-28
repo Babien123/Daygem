@@ -29,6 +29,7 @@ Good ones to read, by kind: Outline (quiz with a picture), Echo (pads), Swarm (s
 
 - Animate `transform` and `opacity` only. No blur, no `backdrop-filter`, no `shadowBlur` on a canvas.
 - Put an SVG animation on the `<svg>`, not on a `<g>` or `<path>` inside it: those repaint the whole drawing every frame.
+- The slowest visitor has a computer without a graphics chip, where every pixel is worked out by the processor. Two things cost the most there. One is a shape with thousands of points: the browser goes through all of it again for every part of the picture, so cut it up (`coastOf` in MapBoard). The other is large see-through layers that move in every frame: let slow haze and light take twelve steps a second instead, `drift 11s steps(132)`.
 - One-off effects follow `prefers-reduced-motion`. Decoration that loops by itself also stops with `:global(html[data-still])`.
 - `sfx.tick()` is for a clock running out, and lights the edges red. A press is `sfx.tap()`.
 
@@ -44,6 +45,7 @@ Good ones to read, by kind: Outline (quiz with a picture), Echo (pads), Swarm (s
 - `height: calc(100% - 44px)` becomes `auto` in a parent that got its own height from a flex row. Let the element stretch, with a margin.
 - A `clip-path` on an `<svg>` cuts at the box of the svg. Put `overflow: clip` on a `<div>` round it instead.
 - `d: path(...)` in CSS and a negative `stroke-dashoffset` do nothing.
+- `scrollHeight` counts a button that is on its way in from below, from the very first layout. To ask whether a game fits, use `missingHeight` (`components/play/floor.ts`).
 
 ## Two traps
 

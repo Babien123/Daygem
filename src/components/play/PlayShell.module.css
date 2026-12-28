@@ -9,6 +9,8 @@
  *   --you-a/-b/-lo/-t, --foe-a/-b/-lo/-t   the two sides of a duel
  *   Materials made of them: --panel, --board, --well, --tile, --hero-tile, --good-tile, --bad-tile, --near-tile, --go
  *
+ *   --basis   for the boxes between the page and the board: see .floor
+ *
  *   --tint-like values ("r, g, b") are the light along an edge: rgba(var(--room-tint), 0.7)
  *
  * Paint (backgrounds, borders, shadows, not letters) stays under a brightness of 205 (0.299 r + 0.587 g + 0.114 b)
@@ -92,6 +94,7 @@
   --font-mono: var(--font-display);
   --focus-ring: 0 0 0 2px var(--room-lo), 0 0 0 5px #ffcb3a;
 
+  --basis: 0px;
   position: relative; isolation: isolate;
   display: flex; flex-direction: column;
   width: 100%; margin: 0 auto;
@@ -120,9 +123,16 @@
   box-shadow: inset 0 1.5px 0 rgba(var(--hero-tint), 0.85), inset 0 0 0 1px rgba(var(--hero-tint), 0.35), 0 3px 0 var(--hero-lo);
 }
 
-/* The game gets all the height that is left, and stretches to it. */
-.floor { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
-.floor > * { flex: 1 1 auto; }
+/*
+ * The game gets all the height that is left, and stretches to it. The height is handed down, box by box, to the board:
+ * every box on the way has "flex: 1 1 var(--basis); min-height: 0", never a basis of auto. With auto the browser first
+ * measures what is inside, and a board that sizes its pieces after its own height (cqh, cqw) is then laid out again at
+ * two different heights for every tap. On a phone that took a tenth of a second and more.
+ */
+.floor { flex: 1 1 var(--basis); display: flex; flex-direction: column; min-height: 0; }
+.floor > * { flex: 1 1 var(--basis); min-height: 0; }
+/* A game that needs more than there is: the page gets as long as it takes (see PlayFloor). */
+.floor[data-grow] { --basis: auto; }
 /* A game that has nothing to stretch stands in the middle of what is left, with its counters at the top. */
 .floor > * > :first-child, .floor > * > :last-child { margin-bottom: auto; }
 
