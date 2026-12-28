@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import b from "@/games/kit/Backdrop.module.css";
 import s from "./Tempo.module.css";
 
@@ -22,7 +23,7 @@ export function MusicRoom() {
         <rect x={-320} y={150} width={1040} height={60} className={s.front} />
         <rect x={-320} y={150} width={1040} height={2.5} className={s.lip} />
         <rect x={-320} y={165} width={1040} height={46} className={s.felt} />
-        {OCTAVES.flatMap((o) => Array.from({ length: 7 }, (_, i) => <rect key={`${o}-${i}`} x={(o * 7 + i) * KEY + 0.8} y={168.5} width={KEY - 1.6} height={54} rx={2.5} className={s.white} />))}
+        {OCTAVES.flatMap((o) => Array.from({ length: 7 }, (_, i) => <rect key={`${o}-${i}`} x={(o * 7 + i) * KEY + 0.8} y={168.5} width={KEY - 1.6} height={54} rx={2.5} className={s.white} style={{ "--late": `${(o * 7 + i) * 22}ms` } as CSSProperties} />))}
         {OCTAVES.flatMap((o) => SHARPS.map((i) => <rect key={`${o}-${i}`} x={(o * 7 + i + 1) * KEY - 5.5} y={166.5} width={11} height={21} rx={2.2} className={s.sharp} />))}
       </svg>
     </span>

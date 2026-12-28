@@ -55,13 +55,15 @@ export function BigTop({ view, floor }: { view: string; floor: number }) {
           <g className={s.sit}>
             {FRONT.map((h) => (
               <g key={h.x} transform={`translate(${h.x} ${h.y})`}>
-                <path d={HEADS[h.n]} className={s.head} />
-                {h.n === 2 && (
-                  <>
-                    <path d="M-9-10L4-34L11-8Q2-3-9-10Z" className={s.hat} />
-                    <circle cx={4} cy={-35} r={3.4} fill="#fff" />
-                  </>
-                )}
+                <g className={s.guest} data-n={h.n % 3}>
+                  <path d={HEADS[h.n]} className={s.head} />
+                  {h.n === 2 && (
+                    <>
+                      <path d="M-9-10L4-34L11-8Q2-3-9-10Z" className={s.hat} />
+                      <circle cx={4} cy={-35} r={3.4} fill="#fff" />
+                    </>
+                  )}
+                </g>
               </g>
             ))}
           </g>

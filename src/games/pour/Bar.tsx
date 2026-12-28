@@ -38,10 +38,12 @@ export function Bar() {
       ))}
       {LAMPS.map((x) => (
         <g key={x} transform={`translate(${x} 13)`}>
-          <path d="M-13 5L-54 220H54L13 5Z" className={s.cone} />
-          <path d="M0-200V-8" className={s.cord} />
-          <path d="M-15 5Q-13-10 0-10T15 5Z" className={s.shade} />
-          <ellipse cy={5} rx={9} ry={2.6} className={s.bulb} />
+          <g className={s.pendant}>
+            <path d="M-13 5L-54 220H54L13 5Z" className={s.cone} />
+            <path d="M0-200V-8" className={s.cord} />
+            <path d="M-15 5Q-13-10 0-10T15 5Z" className={s.shade} />
+            <ellipse cy={5} rx={9} ry={2.6} className={s.bulb} />
+          </g>
         </g>
       ))}
     </svg>
