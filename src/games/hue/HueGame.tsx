@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { GameHud, scrollGameIntoView, focusNoScroll } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createRounds, describe, type Hsb, type HueResult, ROUNDS, scoreGuess, SHOW_MS, toCss } from "./logic";
 import s from "./Hue.module.css";
@@ -55,10 +56,9 @@ export function HueGame({ seed, onFinish }: GameViewProps) {
     scrollGameIntoView(rootRef.current);
   }, [last, onFinish]);
 
-  const res = results[round];
-  const hueTrack = `linear-gradient(90deg, ${[0, 60, 120, 180, 240, 300, 360].map((h) => toCss({ h, s: Math.max(mix.s, 0.6), b: Math.max(mix.b, 0.75) })).join(", ")})`;
-  const satTrack = `linear-gradient(90deg, ${toCss({ ...mix, s: 0 })}, ${toCss({ ...mix, s: 1 })})`;
-  const briTrack = `linear-gradient(90deg, #000, ${toCss({ ...mix, b: 1 })})`;
+  const res = phase === "reveal" ? results[round] : undefined;
+  const target = res ? r.target : undefined;
+  const set = (part: Partial<Hsb>) => setMix((m) => ({ ...m, ...part }));
 
   return (
     <div className={s.game} ref={rootRef}>
@@ -79,67 +79,143 @@ export function HueGame({ seed, onFinish }: GameViewProps) {
         timer={phase === "show" ? { key: `h${round}`, ms: SHOW_MS, tone: "accent" } : null}
       />
 
-      <div className={s.stage} data-phase={phase}>
-        {phase === "show" && <div className={s.flash} key={`f${round}`} data-testid="hue-target" style={{ background: toCss(r.target) }} />}
-        {phase !== "show" && (
-          <div className={s.compare} data-phase={phase}>
-            {phase === "reveal" && (
-              <div className={s.half} style={{ background: toCss(r.target) }}>
-                <span className={s.tag}>Colour</span>
-              </div>
-            )}
-            <div className={s.half} style={{ background: toCss(mix) }} data-testid="hue-mix">
-              <span className={s.tag}>{phase === "reveal" ? "Yours" : "Your mix"}</span>
-            </div>
-            {phase === "reveal" && res && (
-              <div className={s.score}>
-                <span className={`${s.big} num`} data-tone={res.match >= 85 ? "good" : res.match >= 65 ? "ok" : "off"}>
-                  {res.match.toFixed(1)}%
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.stage}`} data-phase={phase}>
+          <div className={s.room}>
+            {phase === "show" ? (
+              <Slab key={`f${round}`} colour={r.target} testId="hue-target" shown />
+            ) : (
+              <Slab colour={mix} testId="hue-mix">
+                <span className={s.tag} data-side="right">
+                  {res ? "Yours" : "Your mix"}
                 </span>
-                <span className={s.tip}>{describe(r.target, mix)}</span>
-              </div>
+              </Slab>
+            )}
+            {res && (
+              <>
+                {/* Yours stays where it was, and the real one slides in over its left half: edge against edge. */}
+                <div className={s.truth}>
+                  <Slab colour={r.target}>
+                    <span className={s.tag}>Colour</span>
+                  </Slab>
+                </div>
+                <div className={s.medal} data-tone={res.match >= 85 ? "good" : res.match >= 65 ? "near" : "bad"}>
+                  <b className="num">{res.match.toFixed(1)}%</b>
+                  <span>{describe(r.target, mix)}</span>
+                </div>
+              </>
             )}
           </div>
-        )}
-      </div>
+        </div>
 
-      {phase === "mix" && (
-        <div className={s.sliders}>
-          <Slider label="Hue" value={mix.h} min={0} max={360} step={1} track={hueTrack} onChange={(h) => setMix((m) => ({ ...m, h }))} />
-          <Slider label="Saturation" value={mix.s} min={0} max={1} step={0.005} track={satTrack} onChange={(v) => setMix((m) => ({ ...m, s: v }))} />
-          <Slider label="Brightness" value={mix.b} min={0} max={1} step={0.005} track={briTrack} onChange={(v) => setMix((m) => ({ ...m, b: v }))} />
-          <button type="button" className={s.go} onClick={submit}>
-            Lock in
-          </button>
+        <div className={s.side} data-phase={phase}>
+          {phase !== "show" && (
+            <div className={s.sliders}>
+              <Slider
+                label="Hue"
+                value={mix.h}
+                target={target?.h}
+                max={360}
+                step={1}
+                track={[0, 60, 120, 180, 240, 300, 360].map((h) => ({ h, s: Math.max(mix.s, 0.6), b: Math.max(mix.b, 0.75) }))}
+                knob={{ h: mix.h, s: Math.max(mix.s, 0.6), b: Math.max(mix.b, 0.75) }}
+                disabled={phase !== "mix"}
+                onChange={(h) => set({ h })}
+              />
+              <Slider label="Saturation" value={mix.s} target={target?.s} max={1} step={0.005} track={[{ ...mix, s: 0 }, { ...mix, s: 1 }]} knob={mix} disabled={phase !== "mix"} onChange={(v) => set({ s: v })} />
+              <Slider label="Brightness" value={mix.b} target={target?.b} max={1} step={0.005} track={[{ ...mix, b: 0 }, { ...mix, b: 1 }]} knob={mix} disabled={phase !== "mix"} onChange={(v) => set({ b: v })} />
+            </div>
+          )}
+          {phase === "show" && <p className={k.hint}>Look closely. It goes away, and then you mix it back with three sliders.</p>}
+          {phase === "mix" && (
+            <button type="button" className={`${k.next} ${s.go}`} onClick={submit}>
+              Lock in
+            </button>
+          )}
+          {phase === "reveal" && (
+            <>
+              <button type="button" className={`${k.next} ${s.go}`} onClick={next} ref={focusNoScroll}>
+                {last ? "See results" : "Next colour"} →
+              </button>
+              <p className={k.hint}>
+                ΔE {res?.dE.toFixed(1)}
+                <span className={s.explain}> · 1–2 is barely visible, 10 is clearly different</span>
+                {/* On a low phone the medal is only the number, and what was off is told here. */}
+                <span className={s.short}> · {describe(r.target, mix)}</span>
+              </p>
+            </>
+          )}
         </div>
-      )}
-      {phase === "reveal" && (
-        <div className={s.after}>
-          <span className={s.meta}>ΔE {res?.dE.toFixed(1)} · 1–2 is barely visible, 10 is clearly different</span>
-          <button type="button" className={s.go} onClick={next} ref={focusNoScroll}>
-            {last ? "See results" : "Next colour"} →
-          </button>
-        </div>
-      )}
+      </div>
     </div>
   );
 }
 
-function Slider({ label, value, min, max, step, track, onChange }: { label: string; value: number; min: number; max: number; step: number; track: string; onChange: (v: number) => void }) {
+/**
+ * A slab of exactly one colour, on calm ground. The colour is a drawing, not a background: phones that force dark
+ * pages repaint light backgrounds, and here the colour is the whole game. Only its lower edge is a shade deeper.
+ */
+function Slab({ colour, testId, shown, children }: { colour: Hsb; testId?: string; shown?: boolean; children?: ReactNode }) {
+  return (
+    <div className={s.slab} data-testid={testId} data-shown={shown || undefined} style={{ "--edge": toCss({ ...colour, b: colour.b * 0.58 }) } as CSSProperties}>
+      <svg className={s.face} aria-hidden>
+        <rect width="100%" height="100%" fill={toCss(colour)} />
+      </svg>
+      {children}
+    </div>
+  );
+}
+
+function Slider({
+  label,
+  value,
+  target,
+  max,
+  step,
+  track,
+  knob,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  /** Where the real colour lies, once it is told. */
+  target?: number;
+  max: number;
+  step: number;
+  track: Hsb[];
+  knob: Hsb;
+  disabled: boolean;
+  onChange: (v: number) => void;
+}) {
+  const id = useId();
   return (
     <label className={s.slider}>
-      <span className={s.sliderLabel}>{label}</span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className={s.range}
-        style={{ background: track }}
-        aria-label={label}
-      />
+      <span className={s.name}>{label}</span>
+      <span className={s.groove}>
+        <svg className={s.paint} aria-hidden>
+          <defs>
+            <linearGradient id={id}>
+              {track.map((c, i) => (
+                <stop key={i} offset={i / (track.length - 1)} stopColor={toCss(c)} />
+              ))}
+            </linearGradient>
+          </defs>
+          <rect width="100%" height="100%" fill={`url(#${id})`} />
+        </svg>
+        <input type="range" min={0} max={max} step={step} value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} className={s.range} aria-label={label} />
+        <svg className={s.knob} viewBox="0 0 44 48" style={{ "--v": value / max } as CSSProperties} aria-hidden>
+          <circle cx="22" cy="26" r="20" fill="#261f8c" />
+          <circle cx="22" cy="22" r="20" fill="#fff" />
+          <circle cx="22" cy="22" r="13.5" fill={toCss(knob)} />
+        </svg>
+        {target !== undefined && (
+          <svg className={s.real} viewBox="0 0 44 48" style={{ "--v": target / max } as CSSProperties} aria-hidden>
+            <circle cx="22" cy="22" r="17.5" fill="none" stroke="#5c2a05" strokeWidth="9" />
+            <circle cx="22" cy="22" r="17.5" fill="none" stroke="#ffcb3a" strokeWidth="5" />
+          </svg>
+        )}
+      </span>
     </label>
   );
 }
