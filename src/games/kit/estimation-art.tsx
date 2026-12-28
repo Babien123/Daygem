@@ -76,7 +76,7 @@ export function Bar({ id, hue, ...rod }: RodProps & { id: string; hue: ArtHue })
 
 /**
  * A line of any shape as a lit tube. With `upTo` (0..1) only that much of it, from its start; the class can then animate
- * --hold, the part still held back (0..1 of the whole line).
+ * stroke-dashoffset, counted in whole lines, to let it grow.
  */
 export function Tube({ hue, d, width, upTo, className }: { hue: ArtHue; d: string; width: number; upTo?: number; className?: string }) {
   const { flat, shade, shine } = HUES[hue];

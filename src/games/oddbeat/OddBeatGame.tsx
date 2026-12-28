@@ -227,7 +227,7 @@ export function OddBeatGame({ seed, onFinish }: GameViewProps) {
           {phase === "ready" && <SoundStart title="Tap to start the loop" note="Learn it, then catch the one hit that changes" onClick={() => tap(performance.now())} />}
         </div>
 
-        <div className={s.side}>
+        <div>
           <button
             type="button"
             className={`${k.tile} ${s.pad}`}

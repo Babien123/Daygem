@@ -107,7 +107,7 @@ function Orb({ lit, was }: { lit: number; was?: Quality }) {
           <Moon />
         </g>
       </g>
-      <g className={s.chord}>
+      <g>
         <path d="M21 66V-92" className={s.stemEdge} />
         {[0, 1, 2].map((i) => (
           <g key={i} transform={`translate(0 ${62 - i * 46})`}>

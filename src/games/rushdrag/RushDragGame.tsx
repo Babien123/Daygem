@@ -256,7 +256,7 @@ export function RushDragGame({ seed, onFinish }: GameViewProps) {
           {phase === "ready" && <SoundStart title="Tap to start the groove" note={`${r.bpm} bpm to begin with`} onClick={() => void play(r, change)} />}
         </div>
 
-        <div className={s.side}>
+        <div>
           <div className={s.choices}>
             {CHOICES.map((c) => {
               const right = !!res && c.dir === r.dir;

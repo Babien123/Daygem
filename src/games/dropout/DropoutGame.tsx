@@ -246,7 +246,7 @@ export function DropoutGame({ seed, difficulty = "normal", onFinish }: GameViewP
                   </span>
                   <span className={s.name}>
                     {LAYER_NAME[l]}
-                    <span className={k.keycap} aria-hidden>
+                    <span className={k.keycap} style={{ background: "var(--c-b)" }} aria-hidden>
                       {i + 1}
                     </span>
                   </span>
@@ -260,7 +260,7 @@ export function DropoutGame({ seed, difficulty = "normal", onFinish }: GameViewP
         {phase === "ready" && <SoundStart title="Tap to start the groove" note="Two bars with everything, then two with one instrument gone" onClick={() => void listen(r)} />}
       </div>
 
-      <div className={`${sound.row} ${s.foot}`}>
+      <div className={sound.row}>
         <button type="button" className={k.quiet} onClick={() => void listen(r)} disabled={phase !== "answer"} data-testid="dropout-replay">
           <Glyph name="again" size={20} /> Hear it again
         </button>
