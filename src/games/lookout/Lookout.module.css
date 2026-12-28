@@ -1,31 +1,44 @@
-.game { width: 100%; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); overflow-x: clip; }
-.wanted {
-  display: flex; align-items: center; gap: var(--space-3); padding: 8px 14px 8px 10px; border-radius: var(--radius-lg);
-  background: linear-gradient(90deg, color-mix(in oklab, var(--cat-observation) 22%, var(--surface-1)), var(--surface-1) 70%);
-  border: 1px solid color-mix(in oklab, var(--cat-observation) 45%, transparent);
-}
-.wantedLabel { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-2); }
-.wantedIcon { display: grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 14px; background: #121218; box-shadow: inset 0 0 0 1px var(--line-2); animation: card 380ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
-.wantedIcon svg { width: 44px; height: 44px; }
-@keyframes card { from { transform: rotateY(90deg) scale(0.8); opacity: 0; } }
-.wantedText { color: var(--text-1); font-weight: 600; font-size: var(--text-md); }
-.wantedText::first-letter { text-transform: uppercase; }
-.field {
-  position: relative; width: min(100%, 520px, calc(100dvh - 400px)); min-width: min(100%, 300px); aspect-ratio: 1; margin: 0 auto; border-radius: var(--radius-xl);
-  border: 1px solid var(--line-1); background: radial-gradient(80% 80% at 50% 40%, color-mix(in oklab, var(--cat-observation) 10%, transparent), transparent 70%), var(--surface-inset);
-}
-.crowd { position: absolute; inset: 6px; }
-.icon {
-  position: absolute; transform: translate(-50%, -50%) rotate(var(--tilt)); padding: 0; border: 0; background: transparent; border-radius: 50%;
-  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; animation: pop 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-.icon svg { width: 100%; height: 100%; display: block; overflow: visible; }
-@keyframes pop { from { transform: translate(-50%, -50%) rotate(var(--tilt)) scale(0.2); opacity: 0; } }
-@media (hover: hover) { .icon:hover { filter: brightness(1.15) drop-shadow(0 0 6px rgba(255, 255, 255, 0.25)); } }
-.icon[data-wrong] { animation: shake 360ms var(--ease-out); filter: drop-shadow(0 0 6px var(--danger)); }
-@keyframes shake { 25% { transform: translate(calc(-50% - 5px), -50%) rotate(var(--tilt)); } 50% { transform: translate(calc(-50% + 4px), -50%) rotate(var(--tilt)); } 75% { transform: translate(calc(-50% - 2px), -50%) rotate(var(--tilt)); } }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+/* What to find sits over the field on a phone, beside it on a wide screen. */
+.play { flex: 1 1 auto; min-height: 0; display: grid; grid-template: "wanted" auto "field" minmax(250px, 1fr) "help" auto / minmax(0, 1fr); gap: 12px; }
+.wanted { grid-area: wanted; display: flex; align-items: center; justify-content: center; gap: 14px; animation: card 380ms cubic-bezier(0.34, 1.6, 0.64, 1) both; }
+@keyframes card { from { transform: scale(0.6) rotate(-8deg); opacity: 0; } }
+.what { font-family: var(--font-display); font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; text-shadow: var(--air-shadow); }
+.what::first-letter { text-transform: uppercase; }
+.fit { grid-area: field; }
+.help { grid-area: help; text-align: center; }
+
+.glass { --size: 88px; position: relative; flex: none; display: block; width: var(--size); height: var(--size); }
+.glass > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sample { position: absolute; left: 21%; top: 19.5%; width: 41%; }
+.piece { width: 100%; height: auto; }
+
+/* The glass may stick out over the edge. With contain the page does not grow from it. */
+.field { overflow: visible; contain: layout; }
+.crowd { position: absolute; inset: 1.5%; }
+.icon { position: absolute; display: grid; place-items: center; transform: translate(-50%, -50%) rotate(var(--tilt)); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; animation: pop 340ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.icon .piece { width: 88%; transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes pop { from { transform: translate(-50%, -50%) rotate(calc(var(--tilt) - 60deg)) scale(0.2); opacity: 0; } }
+.icon:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 2px; }
+@media (hover: hover) { .icon:hover .piece { transform: scale(1.14); } }
+.icon:active .piece { transform: scale(0.92); }
+.icon[data-wrong] { animation: shake 380ms var(--ease-out); box-shadow: 0 0 0 4px var(--bad-a), 0 0 20px 6px var(--bad-b); }
+@keyframes shake { 25% { transform: translate(calc(-50% - 7px), -50%) rotate(var(--tilt)); } 50% { transform: translate(calc(-50% + 6px), -50%) rotate(var(--tilt)); } 75% { transform: translate(calc(-50% - 3px), -50%) rotate(var(--tilt)); } }
+.found { --size: 34cqmin; position: absolute; z-index: 3; margin: calc(var(--size) * -0.417) 0 0 calc(var(--size) * -0.417); pointer-events: none; animation: found 620ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
+@keyframes found { 0% { transform: translate(24%, 24%) scale(0.4) rotate(24deg); opacity: 0; } 30%, 62% { transform: none; opacity: 1; } 100% { transform: translate(20%, 20%) scale(0.7); opacity: 0; } }
+
 .field[data-over] .icon { opacity: 0.25; transition: opacity 300ms; }
-.field[data-over] .icon[data-answer] { opacity: 1; filter: drop-shadow(0 0 10px #fff); animation: reveal 600ms ease-in-out 3; }
-@keyframes reveal { 50% { transform: translate(-50%, -50%) rotate(var(--tilt)) scale(1.3); } }
-.hint { margin: 0; text-align: center; color: var(--text-3); font-size: var(--text-sm); }
-@media (prefers-reduced-motion: reduce) { .icon, .wantedIcon, .field[data-over] .icon[data-answer] { animation: none; } }
+.field[data-over] .icon[data-answer] { z-index: 2; opacity: 1; box-shadow: 0 0 0 5px #ffb91f, 0 0 24px 6px #ffa21f; animation: reveal 700ms ease-in-out 3; }
+@keyframes reveal { 50% { transform: translate(-50%, -50%) rotate(var(--tilt)) scale(1.35); } }
+
+@media (min-width: 900px) {
+  .play { grid-template: "field wanted" minmax(0, 1.4fr) "field help" minmax(0, 1fr) / minmax(0, 1.55fr) minmax(320px, 1fr); gap: 0 30px; }
+  .fit { height: 100%; min-height: 360px; max-height: 640px; align-self: center; }
+  .wanted { flex-direction: column; justify-content: flex-end; gap: 20px; padding-bottom: 26px; }
+  .wanted .glass { --size: clamp(150px, 27dvh, 240px); }
+  .what { font-size: 30px; text-align: center; }
+  .help { max-width: 330px; justify-self: center; font-size: 16px; }
+}
+@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .play { gap: 7px; } .glass { --size: 62px; } .what { font-size: 18px; } .help { font-size: 12.5px; line-height: 1.3; } }
+@media (prefers-reduced-motion: reduce) { .icon, .wanted, .field[data-over] .icon[data-answer] { animation: none; } .found { display: none; } }

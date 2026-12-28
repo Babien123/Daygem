@@ -63,15 +63,41 @@ const SHAPES: Record<GlyphShape, string> = {
   ring: "M50 10 A40 40 0 1 1 49.9 10 Z M50 32 A18 18 0 1 0 50.1 32 Z",
 };
 
+/** Where a marking sits so that it lands inside the outline. The middle, except for these. */
+const MARK_AT: Partial<Record<GlyphShape, number>> = { triangle: 58, star: 55, heart: 43 };
+
+export interface ToyProps {
+  shape: GlyphShape;
+  colour: ToyColour;
+  /** A hole, a groove, or only the outline left. */
+  mark?: "dot" | "stripe" | "hollow";
+  /** A white edge round it, for a toy that lies on a colour close to its own. */
+  outline?: boolean;
+  className?: string;
+  style?: CSSProperties;
+}
+
 /** A symbol as a toy: a thick piece with a lit rim, in a 100 x 100 box plus the edge under it. */
-export function Toy({ shape, colour, className, style }: { shape: GlyphShape; colour: ToyColour; className?: string; style?: CSSProperties }) {
+export function Toy({ shape, colour, mark, outline, className, style }: ToyProps) {
   const id = useId();
   const [light, deep, edge] = PAINT[colour];
   const d = SHAPES[shape];
+  const at = MARK_AT[shape] ?? 50;
+  const hollow = mark === "hollow";
+  // A hollow toy is a thick stroke with its outer half cut away, and it is thinner, so that its hole stays open.
+  const depth = hollow ? 5 : 9;
+  const body = (paint: string) =>
+    hollow ? (
+      <g clipPath={`url(#${id}c)`}>
+        <path d={d} fill="none" stroke={paint} strokeWidth="23" />
+      </g>
+    ) : (
+      <path d={d} fill={paint} fillRule="evenodd" />
+    );
   return (
     <svg viewBox="0 0 100 106" className={`${s.toy} ${className ?? ""}`} style={style} aria-hidden>
       <defs>
-        <linearGradient id={`${id}b`} x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${id}b`} gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="96">
           <stop offset="0" stopColor={light} />
           <stop offset="0.92" stopColor={deep} />
         </linearGradient>
@@ -84,13 +110,21 @@ export function Toy({ shape, colour, className, style }: { shape: GlyphShape; co
           <path d={d} clipRule="evenodd" />
         </clipPath>
       </defs>
-      <path d={d} transform="translate(0 9)" fill={edge} fillRule="evenodd" />
-      <path d={d} transform="translate(0 4.5)" fill={edge} fillRule="evenodd" />
-      <path d={d} fill={`url(#${id}b)`} fillRule="evenodd" />
+      {outline && [depth, 0].map((y) => <path key={y} d={d} transform={`translate(0 ${y})`} fill={hollow ? "none" : "#fff"} stroke="#fff" strokeWidth="11" strokeLinejoin="round" />)}
+      <g transform={`translate(0 ${depth})`}>{body(edge)}</g>
+      <g transform={`translate(0 ${depth / 2})`}>{body(edge)}</g>
+      {body(`url(#${id}b)`)}
       <g clipPath={`url(#${id}c)`}>
-        <ellipse cx="38" cy="20" rx="42" ry="24" transform="rotate(-18 38 20)" fill="#fff" opacity="0.26" />
-        <path d={d} fill="none" stroke={`url(#${id}r)`} strokeWidth="13" />
+        {!hollow && <ellipse cx="38" cy="20" rx="42" ry="24" transform="rotate(-18 38 20)" fill="#fff" opacity="0.26" />}
+        {mark === "stripe" && <path d={`M0 ${at} H100`} stroke={edge} strokeWidth="18" />}
+        <path d={d} fill="none" stroke={`url(#${id}r)`} strokeWidth={hollow ? 8 : 13} />
       </g>
+      {mark === "dot" && (
+        <>
+          <circle cx="50" cy={at + 2.5} r="14.5" fill="#fff" opacity="0.55" />
+          <circle cx="50" cy={at} r="14.5" fill={edge} />
+        </>
+      )}
     </svg>
   );
 }

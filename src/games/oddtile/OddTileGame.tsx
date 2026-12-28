@@ -1,23 +1,32 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Beside } from "@/games/headcount/beside";
 import { GameHud } from "@/games/kit/GameHud";
+import { Spark } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
-import { ComboMeter } from "@/games/kit/Juice";
-import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
-import { type Answer, createRounds, ROUND_MS, ROUNDS, type Round, scoreAnswer } from "./logic";
 import { GlyphIcon } from "./Glyph";
+import { type Answer, createRounds, ROUND_MS, ROUNDS, type Round, scoreAnswer } from "./logic";
 import s from "./OddTile.module.css";
 
-function transformFor(r: Round, odd: boolean): { transform: string; color: string } {
-  const base = `hsl(${r.hue} 70% 68%)`;
-  if (!odd) return { transform: "", color: base };
+/** The tiles are blue, so the symbols keep away from the blues: the rest of the colour circle is stretched over them. */
+const hueOf = (r: Round) => {
+  const h = (r.hue * 270) / 360;
+  return Math.round(h < 180 ? h : h + 90);
+};
+
+function transformFor(r: Round, odd: boolean): { transform?: string; color: string } {
+  const hue = hueOf(r);
+  const base = `hsl(${hue} 78% 68%)`;
+  if (!odd) return { color: base };
   switch (r.diff) {
     case "turn":
       return { transform: `rotate(${r.amount} 12 12)`, color: base };
     case "shade":
-      return { transform: "", color: `hsl(${r.hue} 70% ${68 + r.amount}%)` };
+      return { color: `hsl(${hue} 78% ${68 + r.amount}%)` };
     case "size":
       return { transform: `translate(12 12) scale(${r.amount}) translate(-12 -12)`, color: base };
     case "mirror":
@@ -88,44 +97,54 @@ export function OddTileGame({ seed, onFinish }: GameViewProps) {
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
-        prompt={res ? <PointsLine points={res.points} parts={[`${60 + r.size * 10} found`, `${res.speed} speed`]} multiplier={res.mult} missText={`It was ${DIFF_TEXT[r.diff]}`} /> : "Find the odd one"}
+        prompt={!res ? "Find the odd one" : res.right ? "Found it" : timedOut ? "Out of time" : "Not that one"}
         score={sumPoints(results)}
         timer={!answered ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
-      <ComboMeter streak={streakOf(results, (x) => x.right)} multiplier={comboMultiplier(streakOf(results, (x) => x.right))} />
-      <div
-        key={index}
-        className={s.grid}
-        data-testid="oddtile-grid"
-        data-odd={r.odd}
-        style={{ gridTemplateColumns: `repeat(${r.size}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${r.size}, minmax(0, 1fr))` }}
-      >
-        {Array.from({ length: r.size * r.size }, (_, i) => {
-          const t = transformFor(r, i === r.odd);
-          return (
-            <button
-              key={i}
-              type="button"
-              className={s.tile}
-              data-cell={i}
-              data-state={answered ? (i === r.odd ? "odd" : i === picked ? "wrong" : undefined) : undefined}
-              style={{ animationDelay: `${(Math.floor(i / r.size) + (i % r.size)) * 18}ms` }}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                pick(i);
-              }}
-              aria-label={`Tile ${i + 1}`}
-            >
-              <svg viewBox="0 0 24 24">
-                <g transform={t.transform}>
-                  <GlyphIcon glyph={r.glyph} color={t.color} />
-                </g>
-              </svg>
-            </button>
-          );
-        })}
+      <div className={k.duo}>
+        <div className={k.fit}>
+          <div key={index} className={s.grid} data-testid="oddtile-grid" data-odd={r.odd} data-done={answered || undefined} style={{ "--n": r.size } as CSSProperties}>
+            {Array.from({ length: r.size * r.size }, (_, i) => {
+              const t = transformFor(r, i === r.odd);
+              const state = answered ? (i === r.odd ? "odd" : i === picked ? "wrong" : undefined) : undefined;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={s.tile}
+                  data-cell={i}
+                  data-state={state}
+                  style={{ "--d": `${(Math.floor(i / r.size) + (i % r.size)) * 18}ms` } as CSSProperties}
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    pick(i);
+                  }}
+                  aria-label={`Tile ${i + 1}`}
+                >
+                  <span className={s.face}>
+                    <svg viewBox="0 0 24 24" aria-hidden>
+                      <g transform="translate(0 1.3)" opacity="0.8">
+                        <g transform={t.transform}>
+                          <GlyphIcon glyph={r.glyph} color="var(--lo)" />
+                        </g>
+                      </g>
+                      <g transform={t.transform}>
+                        <GlyphIcon glyph={r.glyph} color={t.color} vein="var(--lo)" />
+                      </g>
+                    </svg>
+                  </span>
+                  {state === "odd" && res?.right && <Spark tone="great" sparks={14} spread={76} />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <Beside
+          streak={streakOf(results, (x) => x.right)}
+          hint="One symbol is turned, lighter, smaller or mirrored. Bigger grids score more."
+          result={res && <PointsLine points={res.points} parts={[`${60 + r.size * 10} found`, `${res.speed} speed`]} multiplier={res.mult} missText={`It was ${DIFF_TEXT[r.diff]}`} />}
+        />
       </div>
-      <p className={s.hint}>One symbol is turned, lighter, smaller or mirrored. Bigger grids score more.</p>
     </div>
   );
 }
