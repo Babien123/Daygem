@@ -62,3 +62,8 @@
   @keyframes fadeOnly { 0%, 70% { opacity: 1; transform: translate(-50%, -8px); } 100% { opacity: 0; transform: translate(-50%, -8px); } }
   .combo b, .pip { animation: none; transition: none; }
 }
+
+/* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .combo { min-height: 24px; }
+}

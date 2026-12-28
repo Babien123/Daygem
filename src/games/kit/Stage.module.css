@@ -255,3 +255,12 @@ button.tile:active:not(:disabled) { transform: translateY(4px) scale(0.98); box-
 @media (prefers-reduced-motion: reduce) {
   .option, .option[data-state], .mark, .next, .tile { animation: none; transition: none; }
 }
+
+/* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .duo > :first-child { min-height: 300px; }
+  .duo > :last-child { gap: 10px; }
+  .wings > :first-child { min-height: 290px; }
+  .wings > .option { min-height: 180px; }
+  .foot { min-height: 44px; }
+}

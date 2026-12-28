@@ -87,3 +87,14 @@
 /* When it's over the way out matters more than the rules. */
 @media (max-width: 640px) and (max-height: 700px) { .footer:has(.next) + .tipsRow { display: none; } }
 @media (prefers-reduced-motion: reduce) { .res_win, .res_draw, .res_loss, .next { animation: none; } }
+
+/* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .game { row-gap: 12px; }
+  .tally { gap: 11px; }
+  .side { min-height: 56px; padding: 5px 20px; border-radius: 19px; }
+  .side::after { border-radius: 24px; }
+  .side b { font-size: 32px; }
+  .footer { min-height: 60px; }
+  .hint { font-size: 15px; }
+}

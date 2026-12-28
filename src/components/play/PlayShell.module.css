@@ -180,3 +180,8 @@
 :global(html[data-still]) .ghosty { animation: none; }
 
 @media (prefers-reduced-motion: reduce) { .count { animation: countFade 1000ms linear both; } @keyframes countFade { 0%, 100% { opacity: 0; } 20%, 80% { opacity: 1; } } .wave { display: none; } }
+
+/* A low window on a computer, say a laptop with everything enlarged: the frame gives its air to the board. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .bar { margin-bottom: 6px; }
+}

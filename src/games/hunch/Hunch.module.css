@@ -89,3 +89,9 @@
 @media (min-width: 1800px) and (min-height: 900px) { .game .card { min-height: 84px; font-size: 21px; } }
 @media (prefers-reduced-motion: reduce) { .lens, .drawing, .who, .clue[data-open] { animation: none !important; } }
 :global(html[data-still]) .lens { animation: none; }
+
+/* A low window on a computer, say a laptop with everything enlarged: all of it fits without scrolling. */
+@media (min-width: 900px) and (max-height: 660px) {
+  .names { gap: 10px 14px; }
+  .game .card { min-height: 56px; }
+}
