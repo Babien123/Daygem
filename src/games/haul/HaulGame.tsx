@@ -243,7 +243,7 @@ function Warehouse({ l, round, rounds, total, wins, result, last, onDone, onNext
         label="Warehouse"
         prompt={
           result ? (
-            <PointsLine points={result.points} parts={namedParts(result, ["hint", "hints"], result.moves <= result.par ? "on par" : `par (+${result.moves - result.par} steps)`)} multiplier={1} silent={result.solved} missText="Gave up" />
+            <PointsLine points={result.points} parts={namedParts(result, ["hint", "hints"], result.moves <= result.par ? "on par" : "par")} multiplier={1} silent={result.solved} missText="Gave up" />
           ) : (
             "Every crate onto a pad"
           )
