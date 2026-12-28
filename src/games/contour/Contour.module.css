@@ -13,6 +13,19 @@
 .grid[data-phase="answer"] .card.card:is(:hover, :active) { transition: transform 140ms var(--ease-out); }
 .svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .num { position: absolute; left: 12px; top: 12px; }
+
+/* ---------- the land under the line: a ridge in the card's own colours ---------- */
+.land { position: absolute; inset: 0 0 -1px; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.land > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.slope { fill: color-mix(in srgb, var(--opt-a) 40%, var(--opt-b)); }
+.slope[data-way="up"] { fill: color-mix(in srgb, var(--opt-a) 78%, var(--opt-b)); }
+.slope[data-way="down"] { fill: color-mix(in srgb, var(--opt-b) 82%, #1a0a50); }
+.snow { fill: color-mix(in srgb, rgb(var(--opt-t)) 60%, #fff); }
+.sun { fill: color-mix(in srgb, rgb(var(--opt-t)) 74%, #fff); opacity: 0.86; }
+.halo { fill: rgb(var(--opt-t)); opacity: 0.4; }
+.cloud { fill: color-mix(in srgb, rgb(var(--opt-t)) 60%, #fff); opacity: 0.55; }
+.near { fill: color-mix(in srgb, var(--opt-b) 54%, #1a0a50); }
+
 .staff { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.5; }
 .edge { fill: none; stroke: color-mix(in srgb, var(--opt-b) 58%, #1a0a50); stroke-linecap: round; stroke-linejoin: round; }
 circle.edge { fill: color-mix(in srgb, var(--opt-b) 58%, #1a0a50); stroke: none; }
@@ -20,6 +33,8 @@ circle.edge { fill: color-mix(in srgb, var(--opt-b) 58%, #1a0a50); stroke: none;
 .core { fill: var(--opt-b); }
 .dot { transition: transform 240ms cubic-bezier(0.34, 1.9, 0.64, 1); }
 .dot[data-on] { transform: scale(1.9); transition-duration: 50ms; }
+.comet { opacity: 0; offset-rotate: 0deg; }
+.glow { fill: rgb(var(--opt-t)); opacity: 0.55; }
 
 .side { align-items: center; }
 .player { display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 34px; }
@@ -33,11 +48,17 @@ circle.edge { fill: color-mix(in srgb, var(--opt-b) 58%, #1a0a50); stroke: none;
 }
 @media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } .grid { gap: 13px 12px; } .card.card { border-radius: 20px; } }
 @media (prefers-reduced-motion: no-preference) {
-  /* The right one draws itself, note by note. */
+  /* The right one draws itself, note by note, with a spark at its tip, and the sun comes up over it. */
   .card[data-state="answer"] .line { stroke-dasharray: 1; animation: draw 720ms ease-out both; }
+  .comet { animation: along 720ms ease-out both; }
+  .card[data-state="answer"] .orb { animation: rise 900ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
+  .grid[data-phase="listen"] .ridge { animation: grow 620ms cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--n) * 70ms) backwards; }
   .card[data-state="answer"] .dot { animation: land 380ms cubic-bezier(0.34, 1.9, 0.64, 1) calc(var(--i) * 100ms) backwards; }
   .grid[data-phase="listen"] .line { stroke-dasharray: 1; animation: draw 620ms ease-out calc(var(--n) * 70ms) both; }
 }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes land { from { transform: scale(0); } }
+@keyframes along { from { offset-distance: 0%; } 84% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+@keyframes rise { from { transform: translateY(var(--rise)); opacity: 0; } }
+@keyframes grow { from { transform: translateY(46%); } }
 @media (prefers-reduced-motion: reduce) { .card.card, .dot { transition: none; } }

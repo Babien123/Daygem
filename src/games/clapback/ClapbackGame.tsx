@@ -8,6 +8,7 @@ import { sumPoints } from "@/games/kit/scoring";
 import { Glyph } from "@/games/kit/sound-kit";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
+import { Crowd } from "./Crowd";
 import { COUNT_IN, createPatterns, ROUNDS, scoreTake, stepMs, type Take } from "./logic";
 import { fx } from "@/platform/fx";
 import { sfx } from "@/platform/sfx";
@@ -175,6 +176,7 @@ export function ClapbackGame({ seed, onFinish }: GameViewProps) {
 
       <div className={s.play}>
         <div className={`${k.stage} ${s.board}`}>
+          <Crowd clap={clap} verdict={verdict} />
           <div className={s.hold}>
             <div className={s.socket}>
               <span className={s.rings} aria-hidden>
