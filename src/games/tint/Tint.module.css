@@ -1,26 +1,33 @@
-.game { width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
-.clock { position: relative; height: 26px; border-radius: 13px; background: var(--surface-2); overflow: hidden; }
-.bar { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, var(--cat-observation), var(--accent-strong)); opacity: 0.55; }
-.clock[data-low] .bar { background: var(--danger); animation: blink 0.5s ease-in-out infinite alternate; }
-@keyframes blink { to { opacity: 0.3; } }
-.secs { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: var(--text-sm); font-weight: 600; }
-.penalty { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #fff; font-weight: 700; font-size: var(--text-sm); animation: pen 700ms var(--ease-out) forwards; }
-@keyframes pen { from { opacity: 1; transform: translate(-50%, -50%) scale(1.3); } to { opacity: 0; transform: translate(-50%, -140%) scale(1); } }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; user-select: none; -webkit-user-select: none; }
+
+/* The ground under the tiles is one calm, deep tone of the level's own colour, and the colour glows round the board. */
 .board {
-  position: relative; width: min(100%, 520px, 58dvh); margin: 0 auto; padding: clamp(10px, 2.4vw, 16px);
-  border-radius: var(--radius-xl); border: 1px solid var(--line-1); background: var(--surface-inset); isolation: isolate; overflow: hidden;
+  overflow: visible; contain: layout; border-radius: 7cqmin; background: var(--ground);
+  box-shadow: inset 0 2px 0 var(--shade), 0 9px 0 var(--deep), 0 26px 34px -12px var(--room-lo), 0 0 80px 4px var(--shade); transition: background 420ms, box-shadow 420ms;
 }
-.board::before { content: ""; position: absolute; inset: -30%; z-index: -1; background: radial-gradient(50% 50% at 50% 50%, color-mix(in oklab, var(--glow) 28%, transparent), transparent 70%); transition: background 300ms; }
-.grid { display: grid; gap: clamp(4px, 1.2vw, 8px); aspect-ratio: 1; }
+.board::before { display: none; }
+.grid { position: absolute; inset: 4%; display: grid; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); gap: calc(9cqmin / var(--n)); }
 .tile {
-  border: 0; padding: 0; border-radius: clamp(6px, 1.4vw, 12px); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-  animation: pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both; transition: transform 100ms var(--ease-out);
+  position: relative; min-width: 0; padding: 0; border: 0; border-radius: 19%; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  animation: pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both; transition: transform 100ms var(--ease-out), opacity 300ms;
 }
-@keyframes pop { from { transform: scale(0.3); opacity: 0; } }
-.tile:active { transform: scale(0.92); }
-.tile[data-wrong] { animation: shake 320ms var(--ease-out); outline: 3px solid var(--danger); outline-offset: -3px; }
-@keyframes shake { 25% { transform: translateX(-4px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px); } }
-.board[data-over] .tile { opacity: 0.35; transition: opacity 300ms; }
-.board[data-over] .tile[data-odd] { opacity: 1; outline: 3px solid #fff; outline-offset: -3px; animation: reveal 700ms ease-in-out 3; }
-@keyframes reveal { 50% { transform: scale(1.12); } }
-.hint { margin: 0; text-align: center; color: var(--text-3); font-size: var(--text-sm); }
+.tile svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes pop { from { transform: scale(0.3) rotate(-14deg); opacity: 0; } }
+.tile:active { transform: scale(0.9); }
+.tile:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 2px; }
+.tile[data-wrong] { z-index: 1; animation: shake 340ms var(--ease-out); box-shadow: 0 0 0 5px var(--bad-a), 0 0 0 8px var(--bad-lo); }
+@keyframes shake { 25% { transform: translateX(-7%) rotate(-2deg); } 50% { transform: translateX(6%) rotate(1.5deg); } 75% { transform: translateX(-3%); } }
+
+/* Time: the one you were looking for. */
+.board[data-over] .tile { opacity: 0.3; box-shadow: none; }
+.board[data-over] .tile[data-odd] { z-index: 2; opacity: 1; box-shadow: 0 0 0 5px #ffb91f, 0 0 0 7px #a34a00, 0 0 34px 8px #ffa21f; animation: reveal 700ms ease-in-out 3; }
+@keyframes reveal { 50% { transform: scale(1.16); } }
+
+/* ---------- the shades you have found ---------- */
+.tray { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; width: min(100%, 420px); }
+.chip { position: relative; aspect-ratio: 1; border-radius: 27%; background: var(--room-lo); box-shadow: inset 0 2px 4px rgba(38, 10, 120, 0.8), inset 0 -1px 0 rgba(var(--room-tint), 0.5); }
+.chip svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chip[data-full] { animation: chip 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes chip { from { transform: translateY(-60%) scale(0.2) rotate(-90deg); opacity: 0; } }
+@media (min-width: 900px) { .tray { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; width: min(100%, 330px); } }
+@media (prefers-reduced-motion: reduce) { .tile, .chip[data-full], .board[data-over] .tile[data-odd] { animation: none; } }
