@@ -58,3 +58,5 @@
 /* While a game is being played its own room covers this one (components/play/Fog.tsx). Once that has faded in, this one
    is taken out of the picture altogether: layers nobody sees still cost a slow computer as much as the ones they do. */
 :global(html[data-playing]) .ambient { visibility: hidden; transition: visibility 0s 600ms; }
+/* "Moving covers" is off in Settings: the light still changes with the game, it just doesn't drift. */
+:global(html[data-still]) .layer img, :global(html[data-still]) .light, :global(html[data-still]) .you[data-on] { animation: none; }
