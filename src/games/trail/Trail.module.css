@@ -3,18 +3,18 @@
 
 /* The board follows the screen: 8 across and 5 down, or on a phone 5 across and 8 down with the same tiles in the same order. */
 .board { --cols: var(--long); --rows: var(--short); --ratio: calc(var(--cols) / var(--rows)); position: relative; container-type: size; }
-.grid { --cell: calc(100cqw / var(--cols)); --edge: calc(var(--cell) * 0.075); position: absolute; inset: 0; display: grid; grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr)); transition: opacity 260ms 240ms; }
+.grid { --cell: calc(100cqw / var(--cols)); --edge: calc(var(--cell) * 0.075); position: absolute; inset: 0; display: grid; grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr)); }
 @container (orientation: portrait) {
   .board { --cols: var(--short); --rows: var(--long); }
   .grid { grid-auto-flow: column; }
   .dots:not([data-tall]) { display: none; }
 }
 @container (orientation: landscape) { .dots[data-tall] { display: none; } }
-.board[data-phase="cleared"] .grid { opacity: 0.3; }
 
 /* Places with nothing on them. */
 .empty { margin: calc(var(--cell) * 0.055); border-radius: calc(var(--cell) * 0.2); background: linear-gradient(180deg, rgba(var(--room-tint), 0.42), rgba(var(--room-tint), 0.14)); box-shadow: inset 0 0 0 1.5px rgba(var(--room-tint), 0.55), inset 0 calc(var(--cell) * -0.05) calc(var(--cell) * 0.1) rgba(20, 0, 60, 0.1); }
 .dots { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.board[data-phase="cleared"] .dots { opacity: 0; transition: opacity 260ms 160ms; }
 .dots circle { fill: #ffe27a; transform-box: fill-box; transform-origin: center; animation: dot 260ms cubic-bezier(0.34, 1.9, 0.64, 1) both; }
 @keyframes dot { from { transform: scale(0); } }
 
@@ -50,12 +50,13 @@
 .cell[data-look="wrong"] { z-index: 3; animation: shake 460ms var(--ease-out); }
 .cell[data-look="wrong"] .face { --a: var(--bad-a); --b: var(--bad-b); --lo: var(--bad-lo); --t: var(--bad-t); }
 @keyframes shake { 20% { transform: translateX(-9%) rotate(-3deg); } 45% { transform: translateX(8%) rotate(2deg); } 70% { transform: translateX(-4%); } }
-.cell[data-look="won"] { animation: hop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 260ms / var(--of)); }
-@keyframes hop { 45% { transform: translateY(-14%) scale(1.14); } }
+/* Cleared: they leap off the board one after the other, so the points stand alone. */
+.cell[data-look="won"] { animation: collect 460ms ease-in calc(var(--i) * 220ms / var(--of)) both; }
+@keyframes collect { 42% { transform: translateY(-16%) scale(1.16); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); } 100% { transform: translateY(-6%) scale(0) rotate(24deg); } }
 
 .under { min-height: 44px; display: grid; place-items: center; text-align: center; }
 @media (min-width: 900px) { .under p { font-family: var(--font-display); font-size: 19px; font-weight: 700; } }
 @media (min-width: 1700px) and (min-height: 860px) { .under p { font-size: 26px; } }
 @media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } .under { min-height: 36px; } .under p { font-size: 13px; } }
 :global(html[data-still]) .cell[data-first] .face { animation: none; }
-@media (prefers-reduced-motion: reduce) { .cell, .cell[data-look], .face, .cell[data-first] .face, .dots circle { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cell, .cell[data-look], .face, .cell[data-first] .face, .dots circle { animation: none; } .cell[data-look="won"] { visibility: hidden; } }

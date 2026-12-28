@@ -3,7 +3,7 @@
 import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
-import { Burst, ComboChip, FloatGain, SprintClock } from "@/games/kit/observation-fx";
+import { Burst, clockStep, ComboChip, FloatGain, SprintClock } from "@/games/kit/observation-fx";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { comboMultiplier, sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
@@ -77,7 +77,7 @@ export function SpotGame({ seed, onFinish }: GameViewProps) {
     let raf = 0;
     const tick = () => {
       const t = Math.max(0, deadline.current - performance.now());
-      setLeft(t);
+      setLeft(clockStep(t));
       if (t <= 0) return endRef.current(false, foundRef.current);
       raf = requestAnimationFrame(tick);
     };

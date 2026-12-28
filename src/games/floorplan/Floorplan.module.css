@@ -13,9 +13,12 @@
 .face { fill: #8b68ea; }
 .shade { fill: #3a1a98; opacity: 0.35; }
 .door { fill: #5e36cf; }
-/* The room the light is in glows gold; it fades in and out as the light passes through the door. */
-.lit { opacity: 0; transition: opacity 320ms; }
-.lit[data-on] { opacity: 1; }
+/* The room the light is in glows gold; it comes and goes as the light passes through the door. A pink dusk lies under the gold:
+   it comes first and goes last, because straight between purple and gold the room would turn brown on the way. */
+.dusk { fill: #f2569c; opacity: 0; transition: opacity 260ms 90ms; }
+.lit { opacity: 0; transition: opacity 190ms; }
+.dusk[data-on] { opacity: 1; transition: opacity 130ms; }
+.lit[data-on] { opacity: 1; transition: opacity 240ms 80ms; }
 .mark { opacity: 0; transition: opacity 160ms; }
 .mark[data-state="right"] { opacity: 1; fill: #16a96b; }
 .mark[data-state="answer"] { opacity: 1; fill: #f0951a; }

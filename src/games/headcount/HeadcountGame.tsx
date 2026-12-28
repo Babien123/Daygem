@@ -123,7 +123,7 @@ export function HeadcountGame({ seed, onFinish }: GameViewProps) {
           streak={streak}
           hint={
             <>
-              Tap the biggest crowd<span className={k.keys}> · or press 1–4</span>
+              Tap the biggest crowd<span className={k.keys}> · or press A–D</span>
             </>
           }
           result={last && <PointsLine points={last.points} parts={[`${last.base}`, `${last.bonus} speed`]} multiplier={last.multiplier} missText="+0 · combo lost" />}

@@ -287,6 +287,7 @@ export function FloorplanGame({ seed, onFinish }: GameViewProps) {
                 return (
                   <g key={i}>
                     <rect x={x} y={y} width={w} height={h} rx="3" fill="url(#fp-floor)" />
+                    <rect x={x} y={y} width={w} height={h} rx="3" className={s.dusk} data-on={i === litRoom || undefined} />
                     <rect x={x} y={y} width={w} height={h} rx="3" fill="url(#fp-lit)" className={s.lit} data-on={i === litRoom || undefined} />
                     {kind === "rug" ? (
                       <rect x={x + 7} y={y + FACE + 15} width={w - 14} height={h - FACE - 22} rx="7" className={s.rug} />

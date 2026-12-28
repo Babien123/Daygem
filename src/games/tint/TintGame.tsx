@@ -4,7 +4,7 @@ import { type CSSProperties, memo, useCallback, useEffect, useMemo, useRef, useS
 import { Beside } from "@/games/headcount/beside";
 import { GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
-import { FloatGain, SprintClock } from "@/games/kit/observation-fx";
+import { clockStep, FloatGain, SprintClock } from "@/games/kit/observation-fx";
 import { sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
 import toys from "@/games/pairs/toys.module.css";
@@ -50,7 +50,7 @@ export function TintGame({ seed, difficulty = "normal", onFinish }: GameViewProp
     let raf = 0;
     const tick = () => {
       const t = deadline.current - performance.now();
-      setLeft(Math.max(0, t));
+      setLeft(clockStep(t));
       if (t <= 0) {
         sfx.timeUp();
         setOver(true);

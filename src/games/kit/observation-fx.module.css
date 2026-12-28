@@ -1,6 +1,6 @@
 /* The clock of a sprint: a tube of light that runs out, with the seconds on it. */
 .clock { position: relative; height: 32px; border-radius: 13px; background: var(--well); box-shadow: var(--well-shadow); overflow: hidden; flex: none; }
-.bar { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--hero-b), var(--hero-a) 80%, rgb(var(--hero-tint))); box-shadow: inset 0 2px 0 rgba(var(--hero-tint), 0.85), inset 0 -3px 5px -2px rgba(60, 0, 40, 0.35); }
+.bar { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--hero-b), var(--hero-a) 80%, rgb(var(--hero-tint))); box-shadow: inset 0 2px 0 rgba(var(--hero-tint), 0.85), inset 0 -3px 5px -2px rgba(60, 0, 40, 0.35); transition: transform 110ms linear; }
 .clock[data-low] { animation: hurry 500ms ease-in-out infinite alternate; }
 .clock[data-low] .bar { background: linear-gradient(90deg, #d31c40, #ff5f3c 80%, #ffb45a); box-shadow: inset 0 2px 0 #ffb59a; }
 @keyframes hurry { to { transform: scale(1.012, 1.12); } }
