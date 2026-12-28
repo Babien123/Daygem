@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type HueId, paint } from "@/components/play/palette";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
-import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed } from "@/games/kit/logic-kit";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, useSteady } from "@/games/kit/logic-kit";
 import { namedParts } from "@/games/kit/logic-parts";
 import { usePerfectPuzzleRun } from "@/games/kit/logic-run";
 import { formatTime, type PuzzleScore } from "@/games/kit/logic-score";
@@ -47,6 +47,7 @@ function Hearing({ c, round, rounds, total, wins, result, last, onDone, onNext }
   const [wrong, setWrong] = useState(0);
   const [shake, setShake] = useState(0);
   const done = !!result;
+  const side = useSteady(done);
   const elapsed = useElapsed();
   const canGiveUp = useAfter(120_000);
   const wrongRef = useRef(0);
@@ -151,7 +152,7 @@ function Hearing({ c, round, rounds, total, wins, result, last, onDone, onNext }
             </div>
           )}
         </div>
-        <div className={`${lk.side} ${s.side}`}>
+        <div className={`${lk.side} ${s.side}`} ref={side}>
           <div className={`${lk.facts} ${s.facts}`}>
             <span className={lk.fact}>
               <span className={lk.pips} aria-hidden>

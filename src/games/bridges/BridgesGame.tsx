@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
-import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, usePuzzleRun } from "@/games/kit/logic-kit";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, usePuzzleRun, useSteady } from "@/games/kit/logic-kit";
 import { formatTime, type PuzzleScore, scoreParts } from "@/games/kit/logic-score";
 import { PointsLine } from "@/games/kit/PointsLine";
 import k from "@/games/kit/Stage.module.css";
@@ -38,13 +38,12 @@ const UNDER = 0.24;
 /** Small waves all over the water, the same ones every time: [x, y, width] in % of the sea. */
 const RIPPLES = Array.from({ length: 34 }, (_, i) => [(i * 61.8 + 4) % 97, (i * 37.3 + ((i * i) % 7) * 3 + 3) % 98, 5 + ((i * 7) % 5) * 1.3] as const);
 function Ripples() {
-  return (
-    <svg className={s.ripples} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-      {[0, 1].map((g) => (
-        <path key={g} d={RIPPLES.filter((_, i) => i % 2 === g).map(([x, y, w]) => `M${x.toFixed(1)} ${y.toFixed(1)}q${(w / 2).toFixed(1)} -1.7 ${w.toFixed(1)} 0`).join("")} />
-      ))}
+  // Two pictures that drift, not two paths in one: a moving path is drawn again every frame.
+  return [0, 1].map((g) => (
+    <svg key={g} className={s.ripples} data-g={g} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+      <path d={RIPPLES.filter((_, i) => i % 2 === g).map(([x, y, w]) => `M${x.toFixed(1)} ${y.toFixed(1)}q${(w / 2).toFixed(1)} -1.7 ${w.toFixed(1)} 0`).join("")} />
     </svg>
-  );
+  ));
 }
 
 /** One lane of planks between two islands. */
@@ -74,6 +73,7 @@ function Archipelago({ p, round, rounds, total, wins, result, last, onDone, onNe
   const [blocked, setBlocked] = useState<{ edges: number[]; k: number } | null>(null);
   const [pulse, setPulse] = useState<{ islands: Set<number>; k: number } | null>(null);
   const done = !!result;
+  const side = useSteady(done);
   const elapsed = useElapsed();
   const canGiveUp = useAfter(90_000);
   const countsRef = useRef(counts);
@@ -337,7 +337,7 @@ function Archipelago({ p, round, rounds, total, wins, result, last, onDone, onNe
             {tone && <SolveBurst tone={tone} word={tone === "miss" ? "Solution" : "Connected"} />}
           </div>
         </div>
-        <div className={lk.side}>
+        <div className={lk.side} ref={side}>
           <div className={lk.facts}>
             <span className={lk.fact} data-good={full === p.islands.length || undefined}>
               <span className={lk.pips} aria-hidden>
