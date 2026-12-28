@@ -1,0 +1,251 @@
+"use client";
+
+import { geoGraticule10, geoPath } from "d3-geo";
+import { type CSSProperties, memo, type ReactNode, type Ref, type SVGProps, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { HUES, type HueId, paint } from "@/components/play/palette";
+import { mapProjection } from "@/games/pinpoint/logic";
+import { WORLD } from "./atlas";
+import k from "./Stage.module.css";
+import m from "./MapBoard.module.css";
+
+export type Box = [number, number, number, number]; // x, y, width, height in map units (see atlas.toMap)
+
+/** All land as one shape, for what lies under the countries: the shallows, the light along the coast and the thick edge. */
+const ALL_LAND = WORLD.countries.map((c) => c.d).join("");
+
+type States = Record<string, string | undefined>;
+
+const Countries = memo(function Countries({ states, fills }: { states?: States; fills?: Record<string, string> }) {
+  return (
+    <g className={m.land}>
+      {WORLD.countries.map((c) => {
+        const fill = fills?.[c.name];
+        return <path key={c.name} d={c.d} data-name={c.name} data-state={states?.[c.name]} style={fill ? { fill } : undefined} data-painted={fill ? "1" : undefined} />;
+      })}
+    </g>
+  );
+});
+
+/** Under the land: shallow water round the coasts, then the slab's thick lower edge, then the light along its top. */
+export const LandBase = memo(function LandBase({ d = ALL_LAND, u }: { d?: string; u: number }) {
+  return (
+    <>
+      <path d={d} className={m.shallow} />
+      <path d={d} className={m.edge} transform={`translate(0 ${(3.5 * u).toFixed(3)})`} />
+      <path d={d} className={m.coast} />
+    </>
+  );
+});
+
+/** The world from edge to edge on a wide board; on a narrower one as much of it as fills the height, round a point of your choice. */
+export function worldBox(aspect: number, [cx]: [number, number] = [WORLD.width / 2, 0]): Box {
+  const [top, h] = [14, WORLD.height - 44]; // Antarctica's coast, not all of it
+  const w = h * aspect;
+  if (w < WORLD.width) return [Math.min(Math.max(0, cx - w / 2), WORLD.width - w), top, w, h];
+  return [(WORLD.width - w) / 2, top, w, h];
+}
+
+/** The lines of latitude and longitude, for a class of .grid. */
+export const mapGrid = () => geoPath(mapProjection())(geoGraticule10()) ?? "";
+
+/** Where on the map a click landed, in map units. */
+export function mapPoint(svg: SVGSVGElement, e: { clientX: number; clientY: number }): [number, number] {
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX;
+  pt.y = e.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM()!.inverse());
+  return [p.x, p.y];
+}
+
+/** The smallest view in the board's own shape that holds all of `box`. */
+export function growTo([x, y, w, h]: Box, aspect: number): Box {
+  return w / h < aspect ? [x + w / 2 - (h * aspect) / 2, y, h * aspect, h] : [x, y + h / 2 - w / aspect / 2, w, w / aspect];
+}
+
+const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** The size of an element on screen, 0 x 0 until it has been measured. */
+export function useSize(): [(el: Element | null) => void, { w: number; h: number }] {
+  const [el, setEl] = useState<Element | null>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  useLayout(() => {
+    if (!el) return;
+    const read = () => setSize((s) => (s.w === el.clientWidth && s.h === el.clientHeight ? s : { w: el.clientWidth, h: el.clientHeight }));
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  return [setEl, size];
+}
+
+/** The camera glides to each new view. The zoom runs on a log scale, so it feels as fast all the way. */
+function useCamera(to: Box, ready: boolean, ms: number): Box {
+  const [box, setBox] = useState(to);
+  const now = useRef(to);
+  const started = useRef(false);
+  const key = to.map((v) => v.toFixed(2)).join();
+  useEffect(() => {
+    const jump = !started.current || ms <= 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (ready) started.current = true;
+    const from = now.current;
+    const t0 = performance.now();
+    let raf = 0;
+    const step = (t1: number) => {
+      const t = jump ? 1 : Math.min(1, Math.max(0, t1 - t0) / ms);
+      const e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+      const w = Math.exp(Math.log(from[2]) + (Math.log(to[2]) - Math.log(from[2])) * e);
+      const h = Math.exp(Math.log(from[3]) + (Math.log(to[3]) - Math.log(from[3])) * e);
+      // The middle follows the zoom, so what you are flying to stays in the picture.
+      const f = Math.abs(to[2] - from[2]) < 0.01 ? e : (w - from[2]) / (to[2] - from[2]);
+      const cx = from[0] + from[2] / 2 + (to[0] + to[2] / 2 - from[0] - from[2] / 2) * f;
+      const cy = from[1] + from[3] / 2 + (to[1] + to[3] / 2 - from[1] - from[3] / 2) * f;
+      now.current = t >= 1 ? to : [cx - w / 2, cy - h / 2, w, h];
+      setBox(now.current);
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    if (jump) step(t0);
+    else raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, ready, ms]);
+  return started.current ? box : to;
+}
+
+/** The colours of a map: the sea takes one hue, the land another (the game's room and something that stands out on it). */
+export function mapPaint(sea: HueId, land: HueId): CSSProperties {
+  const s = HUES[sea];
+  const l = HUES[land];
+  return {
+    "--sea-hi": s.hi, "--sea-mid": s.mid, "--sea-lo": s.lo, "--sea-a": s.a, "--sea-t": s.tint,
+    "--land-a": l.a, "--land-b": l.b, "--land-lo": l.lo, "--land-t": l.tint,
+  } as CSSProperties;
+}
+
+/** Little waves on the sea, drifting. */
+function Waves() {
+  const id = useId();
+  return (
+    <svg className={m.waves} aria-hidden>
+      <defs>
+        <pattern id={id} width="96" height="64" patternUnits="userSpaceOnUse">
+          <path d="M10 18q5-5 10 0t10 0M58 48q5-5 10 0t10 0" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
+    </svg>
+  );
+}
+
+/**
+ * A map to play on: a slab of sea with thick land on it. It fills whatever space it is given and shows what `view`
+ * asks for in the shape it got; the camera glides when the answer changes.
+ *
+ *   <MapBoard sea="violet" land="indigo" view={(aspect) => fitBox(points, aspect)} states={{ Sweden: "good" }}
+ *     over={<div className={m.place}>…</div>}>
+ *     {(u) => <MapPin x={…} y={…} u={u} />}
+ *   </MapBoard>
+ *
+ * `u` is how many map units one screen pixel is: multiply by it and pins and names keep their size however far in you are.
+ * States a country can have: hero, good, bad, near, given, gold, dim (see MapBoard.module.css).
+ */
+export function MapBoard({
+  sea = "blue",
+  land = "green",
+  view,
+  ms = 750,
+  states,
+  fills,
+  countries = true,
+  children,
+  over,
+  className = "",
+  svgRef,
+  svgProps,
+  ...rest
+}: {
+  sea?: HueId;
+  land?: HueId;
+  view: (aspect: number) => Box;
+  ms?: number;
+  states?: States;
+  /** Countries with a colour of their own: name to colour. */
+  fills?: Record<string, string>;
+  /** false = the game draws its own land (give it a <LandBase d u /> underneath) */
+  countries?: boolean;
+  children?: (u: number, box: Box) => ReactNode;
+  over?: ReactNode;
+  className?: string;
+  svgRef?: Ref<SVGSVGElement>;
+  svgProps?: SVGProps<SVGSVGElement> & Record<`data-${string}`, unknown>;
+} & Record<`data-${string}`, unknown>) {
+  const [ref, size] = useSize();
+  const aspect = size.h ? size.w / size.h : 1.6;
+  const target = view(aspect);
+  const box = useCamera(target, size.w > 0, ms);
+  const u = box[2] / (size.w || 600);
+  const colours = useMemo(() => mapPaint(sea, land), [sea, land]);
+  return (
+    <div {...rest} ref={ref} className={`${k.stage} ${m.board} ${className}`} style={colours}>
+      <Waves />
+      <svg {...svgProps} ref={svgRef} viewBox={box.map((v) => v.toFixed(3)).join(" ")} className={`${m.map} ${svgProps?.className ?? ""}`}>
+        {countries && <LandBase u={u} />}
+        {countries && <Countries states={states} fills={fills} />}
+        {children?.(u, box)}
+      </svg>
+      {over}
+    </div>
+  );
+}
+
+/** A country lifted off the map: thick, lit along its top, in a colour of its own. */
+export function Lifted({ d, u, hue, className = "", lift = 5 }: { d: string; u: number; hue: HueId | "good" | "bad" | "near" | "hero"; className?: string; lift?: number }) {
+  const id = useId();
+  const own = hue in HUES ? paint(hue as HueId) : undefined;
+  return (
+    <g className={`${m.lifted} ${className}`} style={own} data-tone={own ? undefined : hue}>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" className={m.stopA} />
+          <stop offset="1" className={m.stopB} />
+        </linearGradient>
+      </defs>
+      <path d={d} className={m.liftedShadow} transform={`translate(0 ${(lift * 1.4 * u).toFixed(3)})`} />
+      <path d={d} className={m.liftedEdge} />
+      <path d={d} className={m.liftedTop} fill={`url(#${id})`} transform={`translate(0 ${(-lift * u).toFixed(3)})`} />
+    </g>
+  );
+}
+
+/** A pin standing on the map, dropped in from above. `tone` is a hue, or good / bad / near / hero. */
+export function MapPin({ x, y, u, tone = "gold", size = 1, delay = 0, label, ring = false, dot = false }: { x: number; y: number; u: number; tone?: HueId | "good" | "bad" | "near" | "hero"; size?: number; delay?: number; label?: ReactNode; ring?: boolean; dot?: boolean }) {
+  const id = useId();
+  const own = tone in HUES ? paint(tone as HueId) : undefined;
+  return (
+    <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(u * size).toFixed(4)})`} className={m.pin} style={{ ...own, "--delay": `${delay}ms` } as CSSProperties} data-tone={own ? undefined : tone}>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" className={m.stopA} />
+          <stop offset="1" className={m.stopB} />
+        </linearGradient>
+      </defs>
+      {ring && <circle r="20" className={m.pinRing} />}
+      <ellipse rx="8" ry="3.4" className={m.pinShade} />
+      {dot ? (
+        <g className={m.pinBody}>
+          <circle r="7.5" fill={`url(#${id})`} className={m.pinShape} />
+        </g>
+      ) : (
+        <g className={m.pinBody}>
+          <path d="M0 0C-2.2-7-12-12.6-12-22.6A12 12 0 1 1 12-22.6C12-12.6 2.2-7 0 0Z" fill={`url(#${id})`} className={m.pinShape} />
+          <circle cy="-22.6" r="4.8" className={m.pinHole} />
+        </g>
+      )}
+      {label && (
+        <text y={dot ? -14 : -42} className={m.name}>
+          {label}
+        </text>
+      )}
+    </g>
+  );
+}
