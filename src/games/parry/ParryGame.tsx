@@ -241,8 +241,9 @@ export function ParryGame({ seed, onFinish }: GameViewProps) {
                 </radialGradient>
                 <radialGradient id="parry-halo">
                   <stop offset="0" stopColor="#ffc94f" />
-                  <stop offset="0.4" stopColor="#ffb52e" stopOpacity="0.62" />
-                  <stop offset="1" stopColor="#ffa21f" stopOpacity="0" />
+                  <stop offset="0.36" stopColor="#ff8a4a" stopOpacity="0.8" />
+                  <stop offset="0.62" stopColor="#ee4bb2" stopOpacity="0.5" />
+                  <stop offset="1" stopColor="#c04bff" stopOpacity="0" />
                 </radialGradient>
               </defs>
               {DIRS.map((d) => (
