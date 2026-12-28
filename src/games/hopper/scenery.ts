@@ -103,6 +103,9 @@ const SHAPES: Record<Shape, (u: number) => number> = {
   mesas: (u) => Math.max(-1, Math.min(1, Math.sin(u / 21) * 3.4 + 0.4)) * 0.6 + Math.max(-1, Math.min(1, Math.sin(u / 8.5 + 2) * 2.6)) * 0.32,
 };
 
+/** How far down the lava stands. */
+const LAVA = 80.5;
+
 type Draw = (g: CanvasRenderingContext2D) => void;
 /** They stand with their foot at y = 1 and reach up to y = -1. */
 const PLANTS: Record<Plant, (leaf: Land["leaf"]) => Draw> = {
@@ -286,6 +289,15 @@ function drawAir(ctx: CanvasRenderingContext2D, kind: Air, v: View, d: number, n
 export function drawLand(ctx: CanvasRenderingContext2D, n: number, v: View, from: number, to: number, d: number, now: number) {
   const l = LANDS[n % LANDS.length]!;
   const floor = v.h + v.deep + 4;
+  // Three rows of hills: the line each one swings about, and how far up and down. Under a phone's tall sky they stand higher.
+  const rows = [
+    { base: 34 - v.top * 0.24, tall: 13 + v.top * 0.1 },
+    { base: 47 - v.top * 0.12, tall: 10 + v.top * 0.05 },
+    { base: 63 - v.top * 0.03, tall: 6 },
+  ] as const;
+  // Every layer is painted down to where the next one has covered it for certain, and no further: painting the whole view four times
+  // over is what a slow computer has no time for.
+  const until = (n: number) => (n < rows.length ? rows[n]!.base + rows[n]!.tall : LAVA) + 2;
   ctx.save();
   if (from > -v.left || to < v.w) {
     ctx.beginPath();
@@ -297,7 +309,7 @@ export function drawLand(ctx: CanvasRenderingContext2D, n: number, v: View, from
   sky.addColorStop(0.5, l.sky[1]);
   sky.addColorStop(1, l.sky[2]);
   ctx.fillStyle = sky;
-  ctx.fillRect(-v.left - 4, -v.top - 4, v.w + v.left + 8, v.top + floor + 4);
+  ctx.fillRect(-v.left - 4, -v.top - 4, v.w + v.left + 8, v.top + until(0) + 4);
 
   ctx.fillStyle = "#ffffff";
   for (const star of STARS) {
@@ -329,7 +341,8 @@ export function drawLand(ctx: CanvasRenderingContext2D, n: number, v: View, from
 
   const high = SHAPES[l.shape];
   /** One row of hills. Its points lie still in the land, so nothing flickers as it goes by. */
-  const row = (color: string, base: number, tall: number, pace: number, phase: number) => {
+  const row = (color: string, n: 0 | 1 | 2, pace: number, phase: number) => {
+    const { base, tall } = rows[n];
     const off = d * pace + phase;
     const at = (u: number) => base - high(u) * tall;
     const start = -v.left - 6;
@@ -338,9 +351,9 @@ export function drawLand(ctx: CanvasRenderingContext2D, n: number, v: View, from
     body.addColorStop(1, mix(color, l.mist, 0.5));
     ctx.fillStyle = body;
     ctx.beginPath();
-    ctx.moveTo(start, floor);
+    ctx.moveTo(start, until(n + 1));
     for (let u = Math.floor((off + start) / 3) * 3; u - off <= v.w + 6; u += 3) ctx.lineTo(u - off, at(u));
-    ctx.lineTo(v.w + 6, floor);
+    ctx.lineTo(v.w + 6, until(n + 1));
     ctx.fill();
     return { off, at };
   };
@@ -354,33 +367,33 @@ export function drawLand(ctx: CanvasRenderingContext2D, n: number, v: View, from
       stamp(ctx, key, u - hill.off, hill.at(u) - r * 0.88, r, draw, 1.12);
     }
   };
-  // Under a phone's tall sky the hills stand higher.
-  row(l.hills[0], 34 - v.top * 0.24, 13 + v.top * 0.1, 0.05, 20);
-  const middle = row(l.hills[1], 47 - v.top * 0.12, 10 + v.top * 0.05, 0.11, 130);
+  row(l.hills[0], 0, 0.05, 20);
+  const middle = row(l.hills[1], 1, 0.11, 130);
   const pale = mix(l.hills[1], l.hills[2], 0.45);
   grow(middle, 9, 3.1, [pale, mix(l.hills[1], l.hills[2], 0.7), pale], `hopper-${l.name}-small`);
-  grow(row(l.hills[2], 63 - v.top * 0.03, 6, 0.28, 310), 17, 6.6, l.leaf, `hopper-${l.name}-tree`);
+  grow(row(l.hills[2], 2, 0.28, 310), 17, 6.6, l.leaf, `hopper-${l.name}-tree`);
   if (l.air !== "aurora") drawAir(ctx, l.air, v, d, now);
   ctx.restore();
 }
 
-/** Lava, waiting at the bottom of the gaps. */
+/** Lava, waiting at the bottom of the gaps, right across the view. */
 export function drawLava(ctx: CanvasRenderingContext2D, d: number, v: View, now: number) {
   const floor = v.h + v.deep + 4;
   const deep = ctx.createLinearGradient(0, 80, 0, 80 + Math.max(16, floor - 80));
   deep.addColorStop(0, HUES.ember.a);
   deep.addColorStop(1, HUES.ruby.b);
   for (const [y, pace, color, rim] of [
-    [80.5, 420, HUES.orange.a, "#ffe9a8"],
-    [83.5, -330, deep, "#ffc27a"],
+    [LAVA, 420, HUES.orange.a, "#ffe9a8"],
+    [LAVA + 3, -330, deep, "#ffc27a"],
   ] as const) {
+    const foot = y === LAVA ? LAVA + 6 : floor;
     ctx.beginPath();
-    ctx.moveTo(-v.left - 6, floor);
+    ctx.moveTo(-v.left - 6, foot);
     for (let x = -v.left - 6; x <= v.w + 4; x += 4) ctx.lineTo(x, y + Math.sin((x + d) / 5.4 + now / pace) * 1.1);
     ctx.strokeStyle = rim;
     ctx.lineWidth = 1.2;
     ctx.stroke();
-    ctx.lineTo(v.w + 6, floor);
+    ctx.lineTo(v.w + 6, foot);
     ctx.fillStyle = color;
     ctx.fill();
   }
