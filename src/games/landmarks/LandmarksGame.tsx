@@ -1,18 +1,22 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
-import { KnowledgeBurst } from "@/games/kit/knowledge-burst";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
-import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { paint } from "@/components/play/palette";
+import { GameHud } from "@/games/kit/GameHud";
+import { Bursts, ComboMeter, useBursts } from "@/games/kit/Juice";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
+import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { KIND_LABEL } from "./data";
-import { LandmarkIcon } from "./Icon";
 import { type Answer, CITY_MS, COUNTRY_MS, createRounds, ROUNDS, scoreRound } from "./logic";
+import { Postcard, Stamp } from "./Postcard";
+import { Sight, sightOf } from "./Sight";
 import s from "./Landmarks.module.css";
 
 type Phase = "country" | "city" | "reveal";
+
+const clean = (x: Answer) => x.right && (x.cityRight || x.city === null);
 
 export function LandmarksGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
@@ -21,21 +25,22 @@ export function LandmarksGame({ seed, onFinish }: GameViewProps) {
   const [country, setCountry] = useState<{ name: string | null; ms: number } | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const answersRef = useRef<Answer[]>([]);
-  const rootRef = useRef<HTMLDivElement>(null);
   const shownAt = useRef(0);
   const gameStart = useRef(0);
   const finished = useRef(false);
+  const [bursts, burst] = useBursts();
   const r = rounds[index]!;
   const lm = r.landmark;
 
   const finishRound = useCallback(
     (c: { name: string | null; ms: number }, city: string | null) => {
-      const a = scoreRound(r, c.name, c.ms, city, streakOf(answersRef.current, (x) => x.right && (x.cityRight || x.city === null)));
+      const a = scoreRound(r, c.name, c.ms, city, streakOf(answersRef.current, clean));
       answersRef.current = [...answersRef.current, a];
       setAnswers(answersRef.current);
       setPhase("reveal");
+      if (a.right) burst({ x: 50, y: 42, tone: a.cityRight || a.city === null ? "great" : "good", sparks: 26, spread: 170 });
     },
-    [r],
+    [r, burst],
   );
 
   const chooseCountry = useCallback(
@@ -82,7 +87,6 @@ export function LandmarksGame({ seed, onFinish }: GameViewProps) {
       setCountry(null);
       setPhase("country");
       setIndex(index + 1);
-      scrollGameIntoView(rootRef.current);
       return;
     }
     if (finished.current) return;
@@ -100,9 +104,9 @@ export function LandmarksGame({ seed, onFinish }: GameViewProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const k = Number(e.key);
-      if (phase === "country" && k >= 1 && k <= 4) chooseCountry(r.countries[k - 1]!);
-      else if (phase === "city" && k >= 1 && k <= 3) chooseCity(r.cities[k - 1]!);
+      const n = Number(e.key);
+      if (phase === "country" && n >= 1 && n <= 4) chooseCountry(r.countries[n - 1]!);
+      else if (phase === "city" && n >= 1 && n <= 3) chooseCity(r.cities[n - 1]!);
       else if (phase === "reveal" && e.key === "Enter") next();
     };
     window.addEventListener("keydown", onKey);
@@ -111,27 +115,32 @@ export function LandmarksGame({ seed, onFinish }: GameViewProps) {
 
   const a = phase === "reveal" ? answers[index] : undefined;
   let prompt: ReactNode = "Which country is it in?";
-  if (phase === "city") prompt = <span className={s.good}>Right! Bonus: which city?</span>;
+  if (phase === "city") prompt = <span className={s.bonus}>Right! Bonus: which city?</span>;
   else if (a?.right) prompt = <PointsLine points={a.points} parts={["100 country", `${a.speed} speed`, ...(a.cityRight ? ["100 city"] : [])]} multiplier={a.multiplier} />;
   else if (a)
     prompt = (
-      <span className={s.bad}>
-        <MissSound />
+      <Miss>
         {a.country ? "Wrong" : "Time's up"} · {lm.country}
-      </span>
+      </Miss>
     );
 
-  let note = "";
+  let note: string | undefined;
   if (a) {
-    if (a.right && a.cityRight) note = `${lm.city}, ${lm.country}. Spot on.`;
+    const where = `${lm.city ? `${lm.city}, ` : ""}${lm.country}`;
+    if (a.right && a.cityRight) note = `${where}. Spot on.`;
     else if (a.right && r.cities.length) note = `It's in ${lm.city}.`;
     else if (a.right) note = `${lm.country} it is.`;
-    else if (a.country && a.country === lm.trap) note = `Not ${lm.trap}: it's in ${lm.city ? `${lm.city}, ` : ""}${lm.country}.`;
-    else note = `It's in ${lm.city ? `${lm.city}, ` : ""}${lm.country}.`;
+    else if (a.country && a.country === lm.trap) note = `Not ${lm.trap}: it's in ${where}.`;
+    else note = `It's in ${where}.`;
   }
 
+  const streak = streakOf(answers, clean);
+  // Once the country is right the card is stamped with it, and the cities take the countries' place.
+  const stamped = country?.name === lm.country;
+  const gone = index > 0 && phase === "country" ? rounds[index - 1]! : undefined;
+
   return (
-    <div className={s.game} ref={rootRef}>
+    <div className={s.game}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
@@ -139,60 +148,80 @@ export function LandmarksGame({ seed, onFinish }: GameViewProps) {
         score={sumPoints(answers)}
         timer={phase === "country" ? { key: `c${index}`, ms: COUNTRY_MS } : phase === "city" ? { key: `y${index}`, ms: CITY_MS, tone: "accent" } : null}
       />
-      <div className={s.postcard} key={`p${index}`} data-correct={a ? a.right : undefined} data-testid="landmarks-card" data-answer={lm.country} data-city={lm.city ?? ""}>
-        <div className={s.picture} data-kind={lm.kind}>
-          <span className={s.sun} aria-hidden />
-          <LandmarkIcon kind={lm.kind} className={s.icon} />
-          <span className={s.ground} aria-hidden />
+      <div className={k.duo}>
+        <div
+          className={`${k.stage} ${s.board}`}
+          data-state={a ? (a.right ? "right" : "wrong") : "ask"}
+          data-correct={a ? a.right : undefined}
+          data-testid="landmarks-card"
+          data-answer={lm.country}
+          data-city={lm.city ?? ""}
+        >
+          <svg className={s.route} viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden>
+            <path d="M-10 250C80 60 250 330 410 40" fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="1 11" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+          {/* The cards still to come lie under this one. */}
+          {[2, 1].map((i) => rounds[index + i] && <span key={index + i} className={s.under} data-depth={i} aria-hidden />)}
+          <Postcard key={index} className={s.card} landmark={lm} index={index} label={note}>
+            {stamped && (
+              <div className={s.postmark} aria-hidden>
+                <svg viewBox="0 0 150 80">
+                  <path d="M6 26q9-8 18 0t18 0 18 0M2 40q9-8 18 0t18 0 18 0M6 54q9-8 18 0t18 0 18 0" />
+                  <circle cx="106" cy="40" r="36" />
+                  <circle cx="106" cy="40" r="28" />
+                </svg>
+                <b style={{ ["--len" as string]: Math.max(...lm.country.split(" ").map((w) => w.length)) }}>{lm.country}</b>
+              </div>
+            )}
+          </Postcard>
+          {gone && <Postcard key={index - 1} className={`${s.card} ${s.gone}`} landmark={gone.landmark} index={index - 1} />}
+          <Bursts bursts={bursts} />
         </div>
-        <div className={s.back}>
-          <span className={s.stamp} aria-hidden>
-            <LandmarkIcon kind={lm.kind} className={s.stampIcon} />
-          </span>
-          <span className={s.kind}>{KIND_LABEL[lm.kind]}</span>
-          <span className={s.name}>{lm.name}</span>
-          <span className={s.tier} role="img" aria-label={`Difficulty ${lm.tier} of 3`}>
-            {[1, 2, 3].map((t) => (
-              <span key={t} data-on={t <= lm.tier} />
-            ))}
-          </span>
-          {a && <span className={s.note}>{note}</span>}
-          {a?.right && <span className={s.postmark} aria-hidden>{lm.country}</span>}
+
+        <div className={s.side}>
+          {stamped && r.cities.length ? (
+            <div className={`${s.options} ${s.cities}`} key={`ct${index}`}>
+              <span className={`${k.tile} ${s.country}`} data-tone="good">
+                {lm.country}
+              </span>
+              {r.cities.map((c, i) => (
+                <button key={c} type="button" className={`${k.option} ${s.opt}`} data-kind="city" data-long={c.split(" ").some((w) => w.length > 9) || undefined} data-state={!a ? "idle" : c === lm.city ? "answer" : c === a.city ? "picked" : "dim"} data-missed={(a && !a.cityRight) || undefined} onClick={() => chooseCity(c)} disabled={phase !== "city"} style={{ ["--i" as string]: i }}>
+                  <span className={k.keycap}>{i + 1}</span>
+                  {c}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className={s.options} key={`o${index}`}>
+              {r.countries.map((o, i) => (
+                <button key={o} type="button" className={`${k.option} ${s.opt}`} data-state={!a ? "idle" : o === lm.country ? "answer" : o === a.country ? "picked" : "dim"} data-missed={(a && !a.right) || undefined} onClick={() => chooseCountry(o)} disabled={phase !== "country"} style={{ ["--i" as string]: i }}>
+                  <span className={k.keycap}>{i + 1}</span>
+                  {o}
+                </button>
+              ))}
+            </div>
+          )}
+          <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
+          {/* The trip so far: a stamp for every card, bright when you knew it. */}
+          <div className={s.album} aria-hidden>
+            {rounds.map((x, i) => {
+              const done = answers[i];
+              return (
+                <span key={i} data-on={done ? true : undefined} data-right={done?.right || undefined} style={done?.right ? paint((["violet", "blue", "orchid", "indigo"] as const)[i % 4]!) : undefined}>
+                  {done && (
+                    <>
+                      <Stamp>
+                        <path d="M8 8h34v42H8Z" fill={done.right ? "var(--c)" : "var(--room-lo)"} />
+                      </Stamp>
+                      <Sight of={sightOf(x.landmark)[0]} />
+                    </>
+                  )}
+                </span>
+              );
+            })}
+          </div>
         </div>
       </div>
-      {phase === "city" ? (
-        <div className={s.cities} key={`ct${index}`}>
-          {r.cities.map((c, k) => (
-            <button key={c} type="button" className={s.opt} data-kind="city" onClick={() => chooseCity(c)} style={{ animationDelay: `${k * 50}ms` }}>
-              <span className={s.key}>{k + 1}</span>
-              {c}
-            </button>
-          ))}
-        </div>
-      ) : (
-        <div className={s.options} key={`o${index}`}>
-          {r.countries.map((o, k) => {
-            const state = phase === "country" ? "idle" : o === lm.country ? "answer" : o === a?.country ? "picked" : "dim";
-            return (
-              <button key={o} type="button" className={s.opt} data-state={state} onClick={() => chooseCountry(o)} disabled={phase !== "country"} style={{ animationDelay: `${120 + k * 50}ms` }}>
-                <span className={s.key}>{k + 1}</span>
-                {o}
-                {state === "answer" && a?.right && <KnowledgeBurst color="#4fbf8b" />}
-              </button>
-            );
-          })}
-        </div>
-      )}
-      {phase === "reveal" && r.cities.length > 0 && a?.right && (
-        <div className={s.cityLine} data-ok={a.cityRight || undefined}>
-          {r.cities.map((c) => (
-            <span key={c} data-state={c === lm.city ? "answer" : c === a.city ? "picked" : "dim"}>
-              {c}
-            </span>
-          ))}
-        </div>
-      )}
-      <p className={s.hint}>Neighbours and look-alikes are the traps. Keys 1–4 work too.</p>
     </div>
   );
 }

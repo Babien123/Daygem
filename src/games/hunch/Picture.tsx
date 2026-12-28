@@ -232,7 +232,7 @@ const OWN = {
   ),
 };
 type Own = keyof typeof OWN;
-type Picture = Own | KnownName;
+export type Picture = Own | KnownName;
 
 const HUE: Record<Own, HueId> = {
   gear: "indigo", telescope: "indigo", wheel: "teal", hammer: "blue", trident: "blue", wings: "ice", swan: "indigo", can: "teal", glove: "blue", mill: "ice", ring: "indigo", tophat: "orchid", glasses: "violet", syringe: "violet", kangaroo: "blue", platypus: "teal", chameleon: "violet", lily: "blue",
