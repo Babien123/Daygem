@@ -38,4 +38,4 @@
 @keyframes stamp { from { transform: scale(0.2) rotate(-40deg); } }
 @media (prefers-reduced-motion: no-preference) { .parallel line { animation: line 500ms var(--ease-out) var(--delay, 0ms) both; } @keyframes line { from { opacity: 0; } } }
 @media (prefers-reduced-motion: reduce) { .plate, .rank { animation: none; } }
-@media (max-width: 640px) and (max-height: 700px) { .plate { font-size: 16px; } .ladder { inset: 10px 48px 12px 10px; } }
+@media (max-width: 640px) and (max-height: 779px) { .plate { font-size: 16px; } .ladder { inset: 10px 48px 12px 10px; } }

@@ -57,5 +57,5 @@
 .key.key[data-side="left"] { left: 16px; }
 .key.key[data-side="right"] { right: 16px; }
 @media (min-width: 900px) { .buttons { gap: 40px; } .btn.btn { height: 88px; font-size: 26px; gap: 12px; } .btn svg { width: 46px; height: 46px; } }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } .btn.btn { height: 64px; font-size: 19px; border-radius: 20px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } .btn.btn { height: 64px; font-size: 19px; border-radius: 20px; } }
 @media (prefers-reduced-motion: reduce) { .panel, .pair[data-state] .panel, .ring, .badge, .pair[data-state] .badge { animation: none; } }

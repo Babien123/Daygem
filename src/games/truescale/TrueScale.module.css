@@ -38,5 +38,5 @@
   .slide { max-width: none; }
   .fact { text-align: left; justify-self: start; font-size: 17px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .stage { min-height: 250px; } .controls { gap: 8px; } }
+@media (max-width: 640px) and (max-height: 779px) { .stage { min-height: 250px; } .controls { gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .stage, .truth { animation: none; } .guess { transition: none; } }

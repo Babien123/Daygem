@@ -71,7 +71,7 @@
   .foot:has(button) .hint { text-align: center; }
   .hint { font-size: 17px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } .pad.pad { min-height: 230px; } .slot { height: 44px; } .hold { inset: 8px 10px 40px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } .pad.pad { min-height: 230px; } .slot { height: 44px; } .hold { inset: 8px 10px 40px; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .pulse { animation: ring 520ms cubic-bezier(0.2, 0.6, 0.4, 1); }

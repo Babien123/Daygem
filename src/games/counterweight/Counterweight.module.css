@@ -97,7 +97,7 @@
   .choices .choice { min-height: 76px; font-size: 36px; gap: 10px; }
   .choiceGlyph { width: 30px; height: 30px; }
 }
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .game { gap: 10px; }
   .duo, .duo > .main { gap: 9px; }
   .clues { gap: 8px; }

@@ -31,7 +31,7 @@ circle.edge { fill: color-mix(in srgb, var(--opt-b) 58%, #1a0a50); stroke: none;
   .player { align-self: stretch; justify-content: space-between; min-height: 176px; padding: 20px 24px; border-radius: 28px; background: var(--panel); box-shadow: var(--panel-shadow); --cone: clamp(84px, 7vw, 104px); --lamp: 18px; --bar: 46px; }
   .meter { flex-direction: column; gap: 14px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } .grid { gap: 13px 12px; } .card.card { border-radius: 20px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } .grid { gap: 13px 12px; } .card.card { border-radius: 20px; } }
 @media (prefers-reduced-motion: no-preference) {
   /* The right one draws itself, note by note. */
   .card[data-state="answer"] .line { stroke-dasharray: 1; animation: draw 720ms ease-out both; }

@@ -60,7 +60,7 @@
   .clock b { order: -1; grid-column: 1 / -1; font-size: 33px; text-align: center; }
   .globe { width: min(94cqw, (100cqh - 128px) * 2.05); }
 }
-@media (max-width: 640px) and (max-height: 700px) { .icon { width: 30px; height: 30px; } .clock b { font-size: 22px; } .globe { width: min(96cqw, (100cqh - 122px) * 2.05); } .name { font-size: 28px; } .country { font-size: 15px; } }
+@media (max-width: 640px) and (max-height: 779px) { .icon { width: 30px; height: 30px; } .clock b { font-size: 22px; } .globe { width: min(96cqw, (100cqh - 122px) * 2.05); } .name { font-size: 28px; } .country { font-size: 15px; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .layer[data-out] { animation: out 300ms ease-in 620ms forwards; }

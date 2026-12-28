@@ -81,17 +81,17 @@
   .pack svg { width: min(calc(214px / var(--per)), 64px); }
   .side { gap: 30px !important; }
 }
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .game { gap: 10px; }
   .side { gap: 9px !important; }
   .options { gap: 10px; }
   .option { min-height: 52px; font-size: 23px; }
   .options[data-deal] .option { min-height: 114px; gap: 5px; font-size: 19px; }
   .pack svg { width: min(calc(98px / var(--per)), 32px); }
-  .hint { display: none; }
   .words { inset: 26% 6% 5%; }
   .sticker { width: calc(var(--f) * 4.4); right: -15%; top: -47%; }
 }
+@media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .sway { animation: sway 4.6s ease-in-out 900ms infinite; }
   @keyframes sway { 25% { transform: rotate(1.3deg); } 75% { transform: rotate(-1.3deg); } }

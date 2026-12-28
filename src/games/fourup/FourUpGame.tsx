@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips";
 import { GameHud } from "@/games/kit/GameHud";
 import { DuelBanner, DuelFooter, DuelPrompt, DuelTally, duelStyles as d, useAiTurn, useDuelEndSound } from "@/games/kit/Duel";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { AI, aiMove, type Board, COLS, createSetup, drop, dropRow, isOver, legalCols, ROWS, scoreGame, STONE, type Side, YOU } from "./logic";
 import { FOURUP_TIPS } from "./tips";
@@ -130,7 +131,7 @@ export function FourUpGame({ seed, onFinish }: GameViewProps) {
       <DuelFooter
         over={over}
         onFinish={finish}
-        hint="Tap a column (or keys 1–7). Watch the diagonals."
+        hint={<>Tap a column<span className={k.keys}> (or keys 1–7)</span>. Watch the diagonals.</>}
         summary={outcome.result === "win" ? `600 for the win + ${outcome.points - 600} for ${empty} empty spaces` : outcome.result === "draw" ? "400 for a draw" : `12 per disc you dropped (${youN})`}
       />
       <div className={d.tipsRow}>

@@ -183,7 +183,7 @@ export function BookshelfGame({ seed, onFinish }: GameViewProps) {
               <button key={side} type="button" className={s.case} data-side={side} data-flash={flash} onClick={() => pick(side)} disabled={phase !== "ask"} aria-label={`${name}'s shelf`}>
                 <span className={s.who}>
                   <span className={`${k.keycap} ${s.key}`}>{side === "left" ? "←" : "→"}</span>
-                  {name}
+                  {name.replace(/\. (?=[A-Z]\.)/g, ".\u00a0")}
                 </span>
                 <span className={s.rack}>
                   {placed

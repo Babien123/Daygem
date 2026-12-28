@@ -83,5 +83,5 @@
   .side > button { align-self: center; }
   .found { flex-wrap: wrap; align-content: flex-start; gap: 11px 9px; height: 250px; overflow: auto; mask-image: linear-gradient(#000 90%, transparent); }
 }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .side { gap: 10px !important; } .entry { top: 8px; } .board { --d: min(100cqw - 20px, 100cqh - 78px); } .disc { top: calc(50% + 28px - var(--d) / 2); } .found { height: 38px; } .rank, .count { bottom: 8px; font-size: 14px; } .rank { left: 12px; } .count { right: 12px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .side { gap: 10px !important; } .entry { top: 8px; } .board { --d: min(100cqw - 20px, 100cqh - 78px); } .disc { top: calc(50% + 28px - var(--d) / 2); } .found { height: 38px; } .rank, .count { bottom: 8px; font-size: 14px; } .rank { left: 12px; } .count { right: 12px; } }
 @media (prefers-reduced-motion: reduce) { .turn, .spell, .face, .disc, .fill, .controls svg { transition: none; } .disc, .typed > span, .say, .rankUp, .rank, .over, .chips li, .found li, .flash { animation: none !important; } .rankUp { transform: translateX(-50%); } }

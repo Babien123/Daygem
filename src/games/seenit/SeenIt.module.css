@@ -66,5 +66,5 @@
   .btn.btn { grid-auto-flow: row; align-content: center; gap: 14px; height: clamp(150px, 27dvh, 200px); border-radius: 30px; font-size: 25px; }
   .btn svg { width: 50px; height: 50px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .btn.btn { height: 62px; font-size: 19px; border-radius: 20px; } .side.side:last-child { gap: 8px; } }
+@media (max-width: 640px) and (max-height: 779px) { .btn.btn { height: 62px; font-size: 19px; border-radius: 20px; } .side.side:last-child { gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .card, .card[data-fly], .card[data-wrong], .stamp, .chip { animation: none; } .card[data-fly] { opacity: 0; } }

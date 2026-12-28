@@ -29,5 +29,5 @@
   .label { font-size: 18px; }
   .big { font-size: 84px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .target, .sum { min-height: 74px; padding: 6px 12px 10px; } .big { font-size: 38px; } .game { gap: 10px; } }
+@media (max-width: 640px) and (max-height: 779px) { .target, .sum { min-height: 74px; padding: 6px 12px 10px; } .big { font-size: 38px; } .game { gap: 10px; } }
 @media (prefers-reduced-motion: reduce) { .tile, .target, .sum[data-bust] { animation: none; } }

@@ -103,7 +103,7 @@
   .icon { height: clamp(54px, 9.4dvh, 84px); }
   .itemLabel { font-size: 17px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .menu { --gap: 8px; row-gap: 9px; } .item.item { min-height: 66px; padding: 6px 4px 5px; border-radius: 16px; } .icon { height: 36px; } .itemLabel { font-size: 13px; } .side.side:last-child { gap: 9px; } }
+@media (max-width: 640px) and (max-height: 779px) { .menu { --gap: 8px; row-gap: 9px; } .item.item { min-height: 66px; padding: 6px 4px 5px; border-radius: 16px; } .icon { height: 36px; } .itemLabel { font-size: 13px; } .side.side:last-child { gap: 12px; } }
 :global(html[data-still]) :is(.eyes, .tear) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .guest, .guest[data-leaves], .hands, .figure, .figure[data-mood], .eyes, .talk, .tear, .bubble, .heart, .dish, .plate[data-wrong] .dish, .item.item, .item.item[data-state] { animation: none; }

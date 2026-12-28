@@ -295,7 +295,7 @@ export function CoilGame({ seed, onFinish }: GameViewProps) {
               <small>{banner.sub}</small>
             </div>
           )}
-          {!started && !over && <span className={a.tapHint}>Swipe or use the arrow keys</span>}
+          {!started && !over && <span className={a.tapHint}>Swipe<span className={k.keys}> or use the arrow keys</span> to start</span>}
         </div>
       </div>
       <p className={`${k.hint} ${s.hint}`}>Quick gems build a streak. Golden gems vanish after six seconds.</p>

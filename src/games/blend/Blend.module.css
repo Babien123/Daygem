@@ -25,7 +25,7 @@
 .lidLight { fill: rgb(var(--room-tint)); fill-opacity: 0.75; }
 /* The dots stay clear of the glass and its shoulders. */
 .field { position: absolute; left: calc(var(--pad) + var(--in)); right: calc(var(--pad) + var(--in)); top: calc(var(--lid) + 20px); bottom: calc(var(--pad) + 24px); }
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .board.board { --lid: 25px; --pad: 7px; --in: 14px; --round: 38px; --edge: 3px; }
   .field { top: calc(var(--lid) + 13px); bottom: calc(var(--pad) + 16px); }
   .foot { cy: calc(100% - var(--pad) - 11px); ry: 4px; }

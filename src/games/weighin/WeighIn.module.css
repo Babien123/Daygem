@@ -74,5 +74,5 @@
   .block[data-side="left"][data-state="bigger"] { translate: 6% 0; }
   .block[data-side="right"][data-state="bigger"] { translate: -6% 0; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .hint { font-size: 13px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .hint { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .arm { transition: none; } .block, .block[data-state], .mark, .verdict b, .sign { animation: none !important; } .dust { display: none; } }

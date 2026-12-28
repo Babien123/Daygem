@@ -12,7 +12,7 @@
 .hint { color: #fff; font-size: 14px; font-weight: 550; line-height: 1.4; text-shadow: var(--air-shadow); text-wrap: balance; }
 .hint b { font-weight: 750; }
 @media (max-width: 640px) { .footer > button { width: 100%; } }
-@media (max-width: 640px) and (max-height: 700px) { .options { gap: 10px; } .footer { min-height: 50px; } }
+@media (max-width: 640px) and (max-height: 779px) { .options { gap: 10px; } .footer { min-height: 50px; } }
 
 @media (min-width: 900px) {
   .play { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1.5fr) minmax(320px, 1fr); gap: 30px; align-items: center; }

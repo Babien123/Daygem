@@ -81,7 +81,7 @@
 .foot.foot { grid-area: 3 / 1; min-height: 98px; padding-top: 14px; }
 
 @media (max-width: 480px) { .strip { gap: 3px; padding: 7px; } .run { inset: 0 7px; } .cell { border-radius: 8px; } }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; --pad: 9px; } .foot.foot { min-height: 86px; padding-top: 10px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; --pad: 9px; } .foot.foot { min-height: 86px; padding-top: 10px; } }
 @media (min-width: 900px) {
   .game { --cell: 112px; }
   .play { grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr); }

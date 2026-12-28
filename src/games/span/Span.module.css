@@ -78,10 +78,7 @@
 .foot { display: contents; }
 @media (min-width: 900px) { .token { width: 44px; height: 39px; } }
 /* A short phone: bigger tiles instead of the hint. */
-@media (max-width: 640px) and (max-height: 700px) {
-  .foot:not([data-over]) { display: none; }
-  .foot[data-over] + div { display: none; }
-}
+@media (max-width: 640px) and (max-height: 700px) { .foot:not([data-over]) { display: none; } .foot[data-over] + div { display: none; } }
 
 /* ---------- the drawings in the tips ---------- */
 .tip { display: block; width: 258px; height: auto; overflow: visible; }

@@ -36,5 +36,5 @@
 .reveal[data-tone="good"] .compare > div:first-child { background: var(--good-tile); box-shadow: var(--good-tile-shadow); text-shadow: var(--ink-shadow); }
 .reveal[data-tone="ok"] .compare > div:first-child { background: var(--near-tile); box-shadow: var(--near-tile-shadow); text-shadow: var(--ink-shadow); }
 .reveal[data-tone="off"] .compare > div:first-child { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); text-shadow: var(--ink-shadow); }
-@media (max-width: 640px) and (max-height: 700px) { .compare > div { padding: 9px 10px 11px; } .big { font-size: 32px; } .truthNum { font-size: 30px; } }
+@media (max-width: 640px) and (max-height: 779px) { .compare > div { padding: 9px 10px 11px; } .big { font-size: 32px; } .truthNum { font-size: 30px; } }
 @media (prefers-reduced-motion: reduce) { .truth, .compare > div { animation: none; } }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SoundToggle } from "@/components/platform/SoundToggle";
 import { Icon } from "@/components/ui/Icon";
 import type { Ghost } from "@/platform/league";
@@ -53,9 +53,7 @@ export function PlayShell({ game, back, badge, count, children }: { game: Played
             <Link href={back} className={s.round} aria-label="Quit game">
               <Icon name="close" size={18} />
             </Link>
-            <span className={s.title} role="heading" aria-level={1}>
-              {game.title}
-            </span>
+            <Name>{game.title}</Name>
             <span className={s.badge}>{badge}</span>
             <SoundToggle className={s.round} testId="game-sound-toggle" />
           </div>
@@ -63,6 +61,28 @@ export function PlayShell({ game, back, badge, count, children }: { game: Played
         </>
       )}
     </div>
+  );
+}
+
+/** The game's name. Where the bar is too narrow for a long one it gets smaller letters, not three dots. */
+function Name({ children }: { children: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const fit = () => {
+      el.style.fontSize = "";
+      if (el.scrollWidth <= el.clientWidth) return;
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      el.style.fontSize = `${Math.max(14, Math.floor(((size * el.clientWidth) / el.scrollWidth) * 10) / 10 - 0.1)}px`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [children]);
+  return (
+    <span ref={ref} className={s.title} role="heading" aria-level={1}>
+      {children}
+    </span>
   );
 }
 

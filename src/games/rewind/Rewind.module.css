@@ -84,7 +84,7 @@
   .keysToo::before { content: none; }
 }
 /* No room for two rows of arrows: all four side by side. */
-@media (max-width: 640px) and (max-height: 760px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .pad { grid-template-columns: repeat(4, 1fr); gap: 9px; width: 100%; }
   .key.key { height: 54px; }
   .key.key[data-dir="left"] { grid-area: 1 / 1; }

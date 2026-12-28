@@ -68,7 +68,7 @@
   .readHint { font-size: 18px; padding: 12px 22px 13px; }
   .verdict { font-size: 21px; padding: 9px 20px 10px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .pic { height: 60px; } .pic svg { width: 30px; height: 30px; } .foot { min-height: 48px; } }
+@media (max-width: 640px) and (max-height: 779px) { .pic { height: 60px; } .pic svg { width: 30px; height: 30px; } .foot { min-height: 48px; } }
 @media (prefers-reduced-motion: reduce) { .trace, .tracer, .startRing, .seg, .ideal, .pct, .readHint, .verdict, .pic { animation: none !important; } .trace { opacity: 0; } }
 :global(html[data-still]) :is(.trace, .tracer) { animation: none; }
 :global(html[data-still]) .trace { opacity: 0; }

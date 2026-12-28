@@ -85,7 +85,7 @@
   .country { font-size: 27px; }
   .album { gap: 6px; }
 }
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .game { gap: 9px; }
   .board { min-height: 200px !important; --edge: 9px; --g: max(33cqh, 70px); }
   .card[data-long] { --g: max(42cqh, 84px); }

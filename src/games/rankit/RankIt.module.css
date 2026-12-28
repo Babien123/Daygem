@@ -83,7 +83,7 @@
   .card > b { font-family: var(--font-display); font-size: 27px; font-weight: 850; line-height: 1.1; letter-spacing: -0.02em; }
   .card > span { font-family: var(--font-display); font-size: 19px; font-weight: 700; }
 }
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .game { gap: 8px; }
   .board { --head: 32px; min-height: 316px !important; }
   .head { font-size: 15px; }

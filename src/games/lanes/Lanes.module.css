@@ -78,7 +78,7 @@
 @media (max-width: 899px) { .hint { display: none; } }
 .hint { text-align: center; }
 @media (min-width: 900px) { .combo { left: 30px; top: 26px; font-size: 19px; } .combo b { font-size: 84px; } .mult { right: 30px; top: 30px; font-size: 32px; padding: 12px 18px; } }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .tally > span { min-width: 80px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .tally > span { min-width: 80px; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .judge { animation: pop 300ms cubic-bezier(0.34, 1.8, 0.6, 1); }

@@ -73,5 +73,5 @@
   .bar { height: 54px; font-size: 19px; }
   .bar span:last-child { font-size: 17px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .pair { gap: 12px; } .card { min-height: 130px; } .bar { height: 38px; } .bars { gap: 8px; } }
+@media (max-width: 640px) and (max-height: 779px) { .pair { gap: 12px; } .card { min-height: 130px; } .bar { height: 38px; } .bars { gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .card, .or, .stamp, .answerTag, .stage, .bar, .bar::before, .card[data-verdict] { animation: none; } .morph, .shape { transition: none; } }
