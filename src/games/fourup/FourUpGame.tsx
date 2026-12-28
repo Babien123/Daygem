@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FirstTimeTips, TipsLink, useFirstTime } from "@/games/kit/FirstTimeTips";
 import { GameHud } from "@/games/kit/GameHud";
 import { DuelBanner, DuelFooter, DuelPrompt, DuelTally, duelStyles as d, useAiTurn, useDuelEndSound } from "@/games/kit/Duel";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { AI, aiMove, type Board, COLS, createSetup, drop, dropRow, isOver, legalCols, ROWS, scoreGame, STONE, type Side, YOU } from "./logic";
 import { FOURUP_TIPS } from "./tips";
@@ -76,7 +77,7 @@ export function FourUpGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={d.game}>
       {tips && <FirstTimeTips tips={FOURUP_TIPS} onClose={() => setTips(false)} />}
-      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={turn === YOU ? "you" : "ai"} />} score={over ? outcome.points : 0} timer={null} />
+      <GameHud round={moves} label="Moves" prompt={<DuelPrompt over={over} result={outcome.result} turn={turn === YOU ? "you" : "ai"} />} score={over ? outcome.points : 0} />
       <DuelTally you={youN} ai={aiN} turn={over ? "over" : turn === YOU ? "you" : "ai"} youMark={<span className={`${d.mark} ${d.markYou}`} />} aiMark={<span className={`${d.mark} ${d.markAi}`} />} bar={false} />
 
       <div className={d.boardWrap}>
@@ -84,7 +85,7 @@ export function FourUpGame({ seed, onFinish }: GameViewProps) {
           <div className={s.heads} aria-hidden>
             {Array.from({ length: COLS }, (_, c) => (
               <span key={c} className={s.head}>
-                {hover === c && ghostRow >= 0 && <span className={s.hoverDisc} />}
+                {hover === c && ghostRow >= 0 && <span className={s.disc} data-side="you" />}
               </span>
             ))}
           </div>
@@ -102,14 +103,14 @@ export function FourUpGame({ seed, onFinish }: GameViewProps) {
                 onClick={() => pick(c)}
                 aria-label={`Column ${c + 1}${cols.includes(c) ? "" : ", full"}`}
               >
-                {Array.from({ length: ROWS }, (_, k) => {
-                  const r = ROWS - 1 - k;
+                {Array.from({ length: ROWS }, (_, n) => {
+                  const r = ROWS - 1 - n;
                   const i = r * COLS + c;
                   const v = board[i];
                   return (
                     <span key={r} className={s.slot} data-cell={i} data-owner={v === YOU ? "you" : v === AI ? "ai" : v === STONE ? "stone" : undefined} data-win={win.includes(i) || undefined}>
                       {(v === YOU || v === AI) && (
-                        <span className={s.disc} data-side={v === YOU ? "you" : "ai"} data-anim={last?.at === i ? "drop" : undefined} style={last?.at === i ? ({ "--fall": k + 1 } as React.CSSProperties) : undefined} />
+                        <span className={s.disc} data-side={v === YOU ? "you" : "ai"} data-anim={last?.at === i ? "drop" : undefined} style={last?.at === i ? ({ "--fall": n + 1 } as React.CSSProperties) : undefined} />
                       )}
                       {v === STONE && <span className={s.stone} />}
                       {ghostRow === r && hover === c && <span className={s.ghost} />}
@@ -117,6 +118,10 @@ export function FourUpGame({ seed, onFinish }: GameViewProps) {
                   );
                 })}
               </button>
+            ))}
+            <span className={s.plate} aria-hidden />
+            {win.map((i) => (
+              <span key={`w${i}`} className={s.win} data-side={board[i] === YOU ? "you" : "ai"} style={{ gridColumn: (i % COLS) + 1, gridRow: ROWS - Math.floor(i / COLS) }} aria-hidden />
             ))}
           </div>
         </div>
@@ -126,7 +131,7 @@ export function FourUpGame({ seed, onFinish }: GameViewProps) {
       <DuelFooter
         over={over}
         onFinish={finish}
-        hint="Tap a column (or keys 1–7). Watch the diagonals."
+        hint={<>Tap a column<span className={k.keys}> (or keys 1–7)</span>. Watch the diagonals.</>}
         summary={outcome.result === "win" ? `600 for the win + ${outcome.points - 600} for ${empty} empty spaces` : outcome.result === "draw" ? "400 for a draw" : `12 per disc you dropped (${youN})`}
       />
       <div className={d.tipsRow}>

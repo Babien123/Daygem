@@ -57,7 +57,7 @@ export function CategoryChips({ active, limit, linkTo = "filter", newActive = fa
   };
 
   return (
-    <nav className={s.chips} aria-label="Categories">
+    <nav className={s.chips} data-tiles={!limit || undefined} aria-label="Categories">
       {linkTo === "filter" && (recentCount > 0 || listActive === "recent") && (
         <Link href="/explore?category=recent" className={s.chip} style={categoryPaint("recent")} data-active={listActive === "recent" || undefined} aria-current={listActive === "recent" ? "page" : undefined} data-testid="chip-recent">
           <CategoryPicture id="recent" className={s.icon} />

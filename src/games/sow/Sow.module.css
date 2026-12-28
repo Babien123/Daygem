@@ -1,34 +1,97 @@
+/* The cover: a red wooden board in the night, and bright marbles that hop round it. Sizes are in hundredths of the board's width (cqw). */
 .board {
-  display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 6fr) minmax(0, 0.9fr); gap: clamp(4px, 1.4vw, 10px); padding: clamp(8px, 2vw, 14px);
-  border-radius: 28px; border: 1px solid color-mix(in oklab, var(--cat-strategy) 34%, var(--line-2));
-  background: radial-gradient(120% 140% at 50% 0%, color-mix(in oklab, var(--cat-strategy) 20%, #1b1e27), #121318 80%);
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --ratio: 1.42; position: relative; border-radius: 30px; background: linear-gradient(180deg, var(--hero-hi), var(--hero));
+  box-shadow: inset 0 2px 0 rgba(var(--hero-tint), 0.95), inset 0 0 0 1.5px rgba(var(--hero-tint), 0.45), 0 9px 0 var(--hero-lo), 0 13px 0 var(--room-lo), 0 34px 44px -18px var(--room-lo);
 }
-.rows { display: grid; grid-template-rows: 1fr 1fr; gap: clamp(6px, 1.6vw, 12px); }
-.row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(4px, 1.2vw, 10px); }
-.pit, .store { position: relative; border-radius: 50%; background: radial-gradient(70% 70% at 50% 35%, #07080b, #101218 90%); box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.06); }
-.pit { aspect-ratio: 1; padding: 0; border: 0; cursor: default; transition: box-shadow 180ms, transform 180ms; }
-.store { border-radius: 999px; min-height: 100%; }
-.pit[data-legal] { cursor: pointer; box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), 0 0 0 1.5px color-mix(in oklab, var(--cat-strategy) 55%, transparent); }
-.pit[data-legal]:hover, .pit[data-legal]:focus-visible { transform: translateY(-2px); outline: none; box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), 0 0 0 2px #f2efe6; }
-.pit[data-home] { box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), 0 0 0 2px #9be3b4, 0 0 18px -2px rgba(155, 227, 180, 0.6); }
-.pit[data-drop], .store[data-drop] { animation: ripple0 260ms ease-out; }
-.pit[data-drop="1"], .store[data-drop="1"] { animation-name: ripple1; }
-@keyframes ripple0 { 0% { box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), 0 0 0 0 rgba(242, 239, 230, 0.55); } 100% { box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), 0 0 0 10px rgba(242, 239, 230, 0); } }
-@keyframes ripple1 { 0% { box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), 0 0 0 0 rgba(242, 239, 230, 0.55); } 100% { box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), 0 0 0 10px rgba(242, 239, 230, 0); } }
-.pit[data-captured] { animation: grab 520ms ease-in both; }
-@keyframes grab { 0% { box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), 0 0 0 2px #f0c866, 0 0 24px rgba(240, 200, 102, 0.8); } 100% { box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.8), 0 0 0 2px #f0c866; } }
-.pit[data-captured] .seeds i { animation: suck 500ms ease-in forwards; }
-@keyframes suck { to { transform: translate(-50%, -50%) scale(0); opacity: 0; } }
-.seeds { position: absolute; inset: 14%; pointer-events: none; }
-.seeds i { position: absolute; width: 22%; height: 22%; max-width: 11px; max-height: 11px; border-radius: 45% 55% 50% 50%; transform: translate(-50%, -50%); box-shadow: inset -1px -2px 2px rgba(0, 0, 0, 0.35), inset 1px 1px 1px rgba(255, 255, 255, 0.5); animation: seedIn 220ms cubic-bezier(0.34, 1.6, 0.64, 1); }
-@keyframes seedIn { from { transform: translate(-50%, -120%) scale(0.4); opacity: 0; } }
-.store .seeds { inset: 16% 10% 22%; }
-.store[data-side="ai"] .seeds { inset: 22% 10% 16%; }
-.store .seeds i { width: 26%; height: auto; aspect-ratio: 1; max-width: 10px; }
-.count { position: absolute; right: -2px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border-radius: 10px; background: #23262f; border: 1px solid var(--line-2); color: var(--text-1); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.row[data-row="ai"] .count { bottom: auto; top: -4px; }
-/* On the rim, clear of the seeds. */
-.storeCount { position: absolute; z-index: 1; left: 50%; bottom: -10px; transform: translateX(-50%); min-width: 28px; padding: 1px 6px; text-align: center; border-radius: 12px; background: #f2efe6; color: #14151a; font-family: var(--font-display); font-weight: 800; font-size: clamp(0.95rem, 0.7rem + 1vw, 1.2rem); line-height: 1.3; font-variant-numeric: tabular-nums; }
-.store[data-side="ai"] .storeCount { bottom: auto; top: -10px; }
-.board[data-turn="ai"] .pit, .board[data-turn="busy"] .pit { cursor: default; }
+.grain { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 30px; }
+.grain path { fill: none; stroke: var(--hero-lo); stroke-width: 0.5; opacity: 0.36; }
+.field { position: absolute; inset: 0; container-type: size; }
+
+/* ---------- pits and stores ---------- */
+.pit { position: absolute; translate: -50% -50%; width: 15.2cqw; height: 24cqw; padding: 0; border: 0; background: none; color: #fff; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.pit > * { pointer-events: none; }
+.bowl {
+  position: absolute; left: 50%; top: 50%; width: 14cqw; height: 14cqw; margin: -7cqw 0 0 -7cqw; border-radius: 50%; background: radial-gradient(80% 75% at 50% 85%, var(--hero), color-mix(in srgb, var(--hero) 22%, var(--hero-lo)));
+  box-shadow: inset 0 1.3cqw 1.5cqw var(--hero-lo), inset 0 -0.3cqw 0 rgba(var(--hero-tint), 0.22), 0 0.45cqw 0 rgba(var(--hero-tint), 0.75);
+}
+.bowl::after { content: ""; position: absolute; inset: -0.35cqw; border-radius: 50%; box-shadow: inset 0 0 0 max(2px, 0.6cqw) #ffcb3a; opacity: 0; transition: opacity 200ms; }
+.count { position: absolute; left: 50%; translate: -50% 0; bottom: 0; min-width: 6.4cqw; height: 5.2cqw; padding: 0 1.2cqw; display: grid; place-items: center; border-radius: 2.6cqw; font-family: var(--font-display); font-size: max(14px, 4.1cqw); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: var(--ink-shadow); }
+.pit[data-row="ai"] .count { bottom: auto; top: 0; }
+.pit[data-legal] { cursor: pointer; }
+.pit[data-legal] .bowl::after { opacity: 0.85; }
+@media (hover: hover) { .pit[data-legal]:hover .bowl::after { opacity: 1; box-shadow: inset 0 0 0 max(3px, 0.8cqw) #ffcb3a, 0 0 3cqw 0.6cqw #ff9d1c; } }
+.pit:focus-visible { outline: none; }
+.pit:focus-visible .bowl::after { opacity: 1; box-shadow: inset 0 0 0 max(3px, 0.9cqw) #ffcb3a; }
+/* Its last seed ends in your store: you go again. */
+.pit[data-home] .bowl::after { opacity: 1; box-shadow: inset 0 0 0 max(3px, 0.8cqw) var(--good-a), 0 0 3cqw 0.8cqw var(--good-a); animation: home 1300ms ease-in-out infinite; }
+@keyframes home { 50% { opacity: 0.5; transform: scale(1.05); } }
+.pit[data-home] .count { background: linear-gradient(180deg, var(--good-a), var(--good-b)); box-shadow: 0 0.5cqw 0 var(--good-lo); }
+
+.store {
+  --a: var(--you-a); --t: var(--you-t); position: absolute; translate: -50% -50%; width: 45cqw; height: 17cqw; border-radius: 8.5cqw; background: linear-gradient(180deg, color-mix(in srgb, var(--hero) 22%, var(--hero-lo)), color-mix(in srgb, var(--hero) 85%, var(--hero-lo)));
+  box-shadow: inset 0 1.3cqw 1.5cqw var(--hero-lo), 0 0 0 0.6cqw var(--a), 0 1.1cqw 0 0.6cqw var(--hero-lo);
+}
+.store[data-side="ai"] { --a: var(--foe-a); --t: var(--foe-t); }
+.storeCount { position: absolute; top: 50%; right: 2.4cqw; translate: 0 -50%; min-width: 8cqw; text-align: center; font-family: var(--font-display); font-size: max(20px, 7cqw); font-weight: 850; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: rgb(var(--t)); text-shadow: var(--ink-shadow); }
+.store[data-side="ai"] .storeCount { right: auto; left: 2.4cqw; }
+/* A seed lands: the rim lights up once. */
+.wave { position: absolute; left: 50%; top: 50%; width: 14cqw; height: 14cqw; margin: -7cqw 0 0 -7cqw; border-radius: 50%; box-shadow: inset 0 0 0 0.9cqw rgb(var(--hero-tint)); opacity: 0; }
+.store .wave { inset: 0; width: auto; height: auto; margin: 0; border-radius: inherit; box-shadow: inset 0 0 0 1cqw rgb(var(--t)); }
+[data-drop="0"] > .wave { animation: wave0 420ms ease-out; }
+[data-drop="1"] > .wave { animation: wave1 420ms ease-out; }
+@keyframes wave0 { 0% { opacity: 0.95; } 100% { opacity: 0; transform: scale(1.18); } }
+@keyframes wave1 { 0% { opacity: 0.95; } 100% { opacity: 0; transform: scale(1.18); } }
+.pit[data-picked] .bowl::after { opacity: 1; box-shadow: inset 0 0 0 max(3px, 0.8cqw) var(--you-a), 0 0 3cqw 0.6cqw var(--you-a); }
+.pit[data-picked][data-row="ai"] .bowl::after { box-shadow: inset 0 0 0 max(3px, 0.8cqw) var(--foe-a), 0 0 3cqw 0.6cqw var(--foe-a); }
+.pit[data-captured] .bowl::after { opacity: 1; box-shadow: inset 0 0 0 max(3px, 1cqw) #ffcb3a, 0 0 4cqw 1.2cqw #ff9d1c; }
+
+/* Messages sit on the board's top edge, so they don't hide the marbles coming home. */
+.toast { position: absolute; left: 0; right: 0; top: calc(50% - min(100cqw, 142cqh) / 2.84 - 6px); height: 0; z-index: 4; }
+
+/* Which way the seeds go. */
+.way { position: absolute; width: 2.5cqw; height: 2.5cqw; margin: -1.25cqw 0 0 -1.25cqw; fill: none; stroke: rgb(var(--hero-tint)); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.62; }
+
+/* ---------- marbles ---------- */
+.marbles { position: absolute; inset: 0; pointer-events: none; }
+.marble { position: absolute; left: 0; top: 0; width: 4.5cqw; height: 4.5cqw; margin: -2.25cqw 0 0 -2.25cqw; transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqw)); transition: transform 380ms cubic-bezier(0.45, 0, 0.55, 1) var(--wait, 0ms); }
+.marble > i {
+  display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(34% 28% at 35% 26%, rgb(var(--c-t)) 35%, transparent), radial-gradient(82% 82% at 38% 30%, var(--c-a) 40%, var(--c-b) 82%, var(--c-lo) 120%);
+  box-shadow: inset 0 -0.35cqw 0.6cqw -0.2cqw var(--c-lo), 0 0.5cqw 0.6cqw -0.1cqw var(--hero-lo); animation: rain 460ms calc(var(--k) * 13ms) cubic-bezier(0.5, 0, 0.7, 1) both;
+}
+@keyframes rain { 0% { transform: translateY(-12cqw) scale(1.5); opacity: 0; } 10% { opacity: 1; } 60% { transform: none; } 80% { transform: translateY(-1.2cqw); } }
+/* On its way it swings up over the board, bigger as it comes closer to you. */
+.marble[data-hop="0"] { animation: over0 380ms var(--wait, 0ms) backwards; }
+.marble[data-hop="1"] { animation: over1 380ms var(--wait, 0ms) backwards; }
+@keyframes over0 { from, to { z-index: 9; } }
+@keyframes over1 { from, to { z-index: 9; } }
+.marble[data-hop="0"] > i { animation: hop0 380ms var(--wait, 0ms) both; }
+.marble[data-hop="1"] > i { animation: hop1 380ms var(--wait, 0ms) both; }
+@keyframes hop0 { 0% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 48% { transform: translateY(calc(var(--high) * -1cqw)) scale(1.45); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); } 92% { transform: scale(1.1, 0.88); } }
+@keyframes hop1 { 0% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 48% { transform: translateY(calc(var(--high) * -1cqw)) scale(1.45); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); } 92% { transform: scale(1.1, 0.88); } }
+
+@media (max-width: 480px) { .board, .grain { border-radius: 24px; } }
+/* Low, so the shadow stays off the hint right under the board. */
+@media (max-width: 640px) and (max-height: 779px) { .board { box-shadow: inset 0 2px 0 rgba(var(--hero-tint), 0.95), inset 0 0 0 1.5px rgba(var(--hero-tint), 0.45), 0 7px 0 var(--hero-lo); } }
+
+/* ---------- the drawings in the tips ---------- */
+.tip { display: block; width: 262px; height: auto; overflow: visible; }
+.slabLo { fill: var(--hero-lo); }
+.slab { fill: var(--hero-hi); }
+.slabLit { fill: none; stroke: rgb(var(--hero-tint)); stroke-width: 1.5; opacity: 0.7; }
+.hole { fill: var(--hero-lo); stroke: rgb(var(--hero-tint)); stroke-width: 1.5; stroke-opacity: 0.5; }
+.hole[data-tone="you"] { stroke: var(--you-a); stroke-width: 3; stroke-opacity: 1; }
+.hole[data-tone="ai"] { stroke: var(--foe-a); stroke-width: 3; stroke-opacity: 1; }
+.ballLo { fill: var(--c-b); }
+.ball { fill: var(--c-a); }
+.gleam { fill: #fff; opacity: 0.85; }
+.go, .go > g { animation: 4000ms var(--at) infinite both; }
+.go { animation-name: goX; animation-timing-function: linear; }
+.go > g { animation-name: goY; }
+@keyframes goX { 0% { transform: none; opacity: 1; } 9%, 82% { transform: translate(var(--dx), var(--dy)); opacity: 1; } 86%, 94% { transform: translate(var(--dx), var(--dy)); opacity: 0; } 95% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes goY { 0% { transform: none; animation-timing-function: ease-out; } 4.5% { transform: translateY(-34px); animation-timing-function: ease-in; } 9%, 100% { transform: none; } }
+.again { fill: none; stroke: var(--good-a); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; animation: again 4000ms infinite both; }
+@keyframes again { 0%, 33% { transform: scale(0) rotate(-120deg); opacity: 0; } 42%, 78% { transform: none; opacity: 1; } 84%, 100% { transform: none; opacity: 0; } }
+:global(html[data-still]) :is(.pit .bowl::after, .tip *) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .marble, .marble > i, .wave, .bowl::after, .tip * { animation: none !important; transition: none !important; }
+}

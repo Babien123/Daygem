@@ -2,24 +2,19 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
-import { ComboChip, FloatText } from "@/games/kit/ReactionFx";
+import { FloatText, Sparks } from "@/games/kit/ReactionFx";
 import { comboMultiplier, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
+import { Arrow, ArrowPaint, type Tone } from "./Art";
 import { type Answer, createTrials, type Dir, type Kind, scoreAnswer, TRIALS } from "./logic";
+import { Sky } from "./Sky";
 import s from "./Arrows.module.css";
 
 type Phase = "wait" | "show" | "over";
 const KEYS: Record<string, Dir> = { ArrowLeft: "left", ArrowRight: "right", a: "left", A: "left", d: "right", D: "right", f: "left", F: "left", j: "right", J: "right" };
 const SWIPE_PX = 28;
-
-function ArrowIcon({ dir }: { dir: Dir }) {
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden style={{ transform: dir === "left" ? "scaleX(-1)" : undefined }}>
-      <path d="M8 26 H34 V12 L58 32 L34 52 V38 H8 Z" />
-    </svg>
-  );
-}
 
 export function ArrowsGame({ seed, onFinish }: GameViewProps) {
   const trials = useMemo(() => createTrials(seed), [seed]);
@@ -47,7 +42,7 @@ export function ArrowsGame({ seed, onFinish }: GameViewProps) {
 
   const resolveRef = useRef<(kind: Kind, dir: Dir) => void>(() => {});
   const schedule = useCallback(
-    (k: number, extra = 0) => {
+    (n: number, extra = 0) => {
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => {
         go("show");
@@ -55,32 +50,32 @@ export function ArrowsGame({ seed, onFinish }: GameViewProps) {
           shownAt.current = performance.now();
         });
         shownAt.current = performance.now();
-        timer.current = window.setTimeout(() => resolveRef.current("miss", trials[k]!.answer), trials[k]!.windowMs);
-      }, trials[k]!.gapMs + extra);
+        timer.current = window.setTimeout(() => resolveRef.current("miss", trials[n]!.answer), trials[n]!.windowMs);
+      }, trials[n]!.gapMs + extra);
     },
     [trials],
   );
 
   const resolve = useCallback(
     (kind: Kind, dir: Dir) => {
-      const k = iRef.current;
+      const n = iRef.current;
       const a = scoreAnswer(kind, performance.now() - shownAt.current, streak.current);
       streak.current = kind === "hit" ? streak.current + 1 : 0;
       answersRef.current = [...answersRef.current, a];
       setAnswers(answersRef.current);
-      setFlash({ n: ++flashN.current, kind, pts: a.points, dir, trial: k });
+      setFlash({ n: ++flashN.current, kind, pts: a.points, dir, trial: n });
       if (kind === "hit") sfx.hit(Math.min(5, streak.current - 1));
       else sfx.wrong();
       window.clearTimeout(timer.current);
-      if (k + 1 >= TRIALS) {
+      if (n + 1 >= TRIALS) {
         go("over");
         return;
       }
       go("wait");
-      iRef.current = k + 1;
-      setI(k + 1);
-      if (trials[k + 1]!.ruleChange) window.setTimeout(() => sfx.levelUp(), 250);
-      schedule(k + 1, kind === "hit" ? 0 : 350);
+      iRef.current = n + 1;
+      setI(n + 1);
+      if (trials[n + 1]!.ruleChange) window.setTimeout(() => sfx.levelUp(), 250);
+      schedule(n + 1, kind === "hit" ? 0 : 350);
     },
     [schedule, trials],
   );
@@ -133,86 +128,107 @@ export function ArrowsGame({ seed, onFinish }: GameViewProps) {
   const fl = flash && phase !== "show" ? flash : null;
   // While waiting, keep the last row on screen so the result reads on it.
   const shown = phase === "show" ? trial : fl ? trials[fl.trial]! : null;
+  const glowRule = trial.rule === "glow";
+  const tone = (isTarget: boolean): Tone => {
+    if (!isTarget) return shown!.rule === "glow" ? "dim" : "pale";
+    if (fl) return fl.kind === "hit" ? "good" : "bad";
+    return shown!.rule === "glow" ? "gold" : "pale";
+  };
 
   return (
     <div className={s.game} ref={rootRef}>
+      <ArrowPaint />
       <GameHud
         round={Math.min(answers.length + 1, TRIALS)}
         rounds={TRIALS}
         label="Row"
-        prompt={<ComboChip streak={st} multiplier={comboMultiplier(st)} />}
+        prompt={
+          <span className={s.rule} data-glow={glowRule || undefined}>
+            Follow the <b>{glowRule ? "GLOWING" : "MIDDLE"}</b> arrow
+          </span>
+        }
         score={sumPoints(answers)}
         timer={phase === "show" ? { key: `t${i}`, ms: trial.windowMs, tone: "accent" } : null}
       />
-      <div className={s.rule} data-glow={trial.rule === "glow" || undefined}>
-        <span className={s.ruleDot} />
-        {trial.rule === "glow" ? "Follow the GLOWING arrow" : "Follow the MIDDLE arrow"}
-      </div>
-      <div
-        className={s.arena}
-        data-testid="arrows-arena"
-        data-phase={phase}
-        data-answer={phase === "show" ? trial.answer : undefined}
-        data-rule={trial.rule}
-        data-result={fl?.kind}
-        onPointerDown={(e) => {
-          swipe.current = { x: e.clientX, y: e.clientY, done: false };
-        }}
-        onPointerMove={(e) => {
-          const sw = swipe.current;
-          if (!sw || sw.done) return;
-          const dx = e.clientX - sw.x;
-          if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(e.clientY - sw.y)) {
-            sw.done = true;
-            press(dx < 0 ? "left" : "right");
-          }
-        }}
-        onPointerUp={() => (swipe.current = null)}
-        onPointerCancel={() => (swipe.current = null)}
-      >
-        {shown && (
-          <div className={s.row} key={`r${shown.index}`} data-fading={phase !== "show" || undefined}>
-            {shown.arrows.map((d, k) => {
-              const isTarget = k === shown.target;
-              return (
-                <span
-                  key={k}
-                  className={s.arrow}
-                  data-glow={(shown.rule === "glow" && isTarget) || undefined}
-                  data-target={isTarget || undefined}
-                  data-fly={fl && isTarget && fl.kind === "hit" ? d : undefined}
-                  data-bad={fl && isTarget && fl.kind !== "hit" ? true : undefined}
-                >
-                  <ArrowIcon dir={d} />
-                </span>
-              );
-            })}
-          </div>
-        )}
-        {shown?.rule === "middle" && <span className={s.marker} aria-hidden />}
-        {phase === "wait" && !fl && !showBanner && <span className={s.ready}>Ready…</span>}
-        {fl && phase !== "over" && (
-          <FloatText x={50} y={18} text={fl.kind === "hit" ? `+${fl.pts}` : fl.kind === "wrong" ? "wrong way" : "too slow"} tone={fl.kind === "hit" ? "good" : "bad"} key={`f${fl.n}`} />
-        )}
-        {showBanner && (
-          <div className={s.banner} key={`b${i}`} data-glow={trial.rule === "glow" || undefined}>
-            {trial.rule === "glow" ? "NEW RULE" : "HEADS UP"}
-            <small>{trial.rule === "glow" ? "Follow the glowing arrow, not the middle" : "The neighbours start to lie"}</small>
-          </div>
-        )}
-        {phase === "over" && (
-          <div className={s.banner}>
-            {right} / {TRIALS}
-            <small>right</small>
-          </div>
-        )}
-      </div>
-      <div className={s.pads}>
+      <div className={s.play}>
+        <div
+          className={`${k.stage} ${s.arena}`}
+          data-testid="arrows-arena"
+          data-phase={phase}
+          data-answer={phase === "show" ? trial.answer : undefined}
+          data-rule={trial.rule}
+          data-result={fl?.kind}
+          onPointerDown={(e) => {
+            swipe.current = { x: e.clientX, y: e.clientY, done: false };
+          }}
+          onPointerMove={(e) => {
+            const sw = swipe.current;
+            if (!sw || sw.done) return;
+            const dx = e.clientX - sw.x;
+            if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(e.clientY - sw.y)) {
+              sw.done = true;
+              press(dx < 0 ? "left" : "right");
+            }
+          }}
+          onPointerUp={() => (swipe.current = null)}
+          onPointerCancel={() => (swipe.current = null)}
+        >
+          <Sky />
+          <span className={s.wind} aria-hidden />
+          <span className={s.wind} data-back aria-hidden />
+          {/* The spot the middle arrow stands on. The glowing one brings its own light. */}
+          <span className={s.spot} data-on={!glowRule || undefined} aria-hidden />
+          {fl?.kind === "hit" && phase !== "over" && <span className={s.gust} key={`g${fl.n}`} data-way={fl.dir} aria-hidden />}
+          {shown && (
+            <div className={s.row} key={`r${shown.index}`} data-fading={phase !== "show" || undefined}>
+              {shown.arrows.map((d, n) => {
+                const isTarget = n === shown.target;
+                return (
+                  <span
+                    key={n}
+                    className={s.arrow}
+                    data-glow={(shown.rule === "glow" && isTarget) || undefined}
+                    data-target={isTarget || undefined}
+                    data-fly={fl && isTarget && fl.kind === "hit" ? d : undefined}
+                    data-bad={fl && isTarget && fl.kind !== "hit" ? true : undefined}
+                  >
+                    <Arrow dir={d} tone={tone(isTarget)} />
+                  </span>
+                );
+              })}
+            </div>
+          )}
+          {phase === "wait" && !fl && !showBanner && <span className={s.ready}>Ready…</span>}
+          {fl && phase !== "over" && (
+            <div className={s.fx} key={`f${fl.n}`} aria-hidden>
+              {fl.kind === "hit" ? <Sparks x={11 + trials[fl.trial]!.target * 19.5} y={50} color="#ffcb3d" count={12} spread={86} /> : <span className={s.flash} />}
+              <FloatText x={50} y={20} text={fl.kind === "hit" ? `+${fl.pts}` : fl.kind === "wrong" ? "wrong way" : "too slow"} tone={fl.kind === "hit" ? "gold" : "bad"} />
+            </div>
+          )}
+          {st > 1 && phase !== "over" && !showBanner && (
+            <span className={`${k.chip} ${s.streak}`} key={st}>
+              <b>×{comboMultiplier(st).toFixed(1)}</b> {st} in a row
+            </span>
+          )}
+          {showBanner && (
+            <div className={s.banner} key={`b${i}`} data-glow={glowRule || undefined}>
+              {glowRule ? "NEW RULE" : "HEADS UP"}
+              <small>{glowRule ? "Follow the glowing arrow, not the middle" : "The neighbours start to lie"}</small>
+            </div>
+          )}
+          {phase === "over" && (
+            <div className={s.banner}>
+              {right} / {TRIALS}
+              <small>right</small>
+            </div>
+          )}
+        </div>
         {(["left", "right"] as const).map((d) => (
           <button
             key={d}
             type="button"
-            className={s.pad}
+            className={`${k.tile} ${s.pad}`}
+            data-tone="hero"
             data-dir={d}
             aria-label={d === "left" ? "Left" : "Right"}
             onPointerDown={(e) => {
@@ -221,8 +237,10 @@ export function ArrowsGame({ seed, onFinish }: GameViewProps) {
             }}
             disabled={phase === "over"}
           >
-            <ArrowIcon dir={d} />
-            <span className={s.key}>{d === "left" ? "←" : "→"}</span>
+            <svg viewBox="-30 -25 60 50" aria-hidden>
+              <path d="M-25,-6 H1 V-20 L25,0 L1,20 V6 H-25Z" transform={d === "left" ? "scale(-1 1)" : undefined} fill="#fff" stroke="#fff" strokeWidth="6" strokeLinejoin="round" />
+            </svg>
+            <span className={`${k.keycap} ${s.key}`}>{d === "left" ? "←" : "→"}</span>
           </button>
         ))}
       </div>

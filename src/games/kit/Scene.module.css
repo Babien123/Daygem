@@ -1,0 +1,18 @@
+.scene { display: block; position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: min(100%, 78cqw, 420px); min-height: 60%; z-index: -1; pointer-events: none; border-radius: inherit; overflow: hidden; }
+.row { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.layer { fill: var(--room); opacity: 0.55; }
+.layer[data-depth="1"] { fill: color-mix(in srgb, var(--room) 60%, var(--room-lo)); opacity: 0.8; }
+.layer[data-depth="2"] { fill: var(--room-lo); opacity: 0.85; }
+.window { fill: var(--hero-a); opacity: 0.8; }
+@media (prefers-reduced-motion: no-preference) {
+  /* The hills glide a pixel a second: twelve steps in each are far too small to see, and nothing is drawn in between. */
+  .row { animation: drift 19s steps(228) infinite alternate; }
+  .row[data-depth="1"] { animation-duration: 14s; animation-timing-function: steps(168); animation-direction: alternate-reverse; }
+  .row[data-depth="2"] { animation: none; }
+  .row[data-water] { animation: swell 5.5s ease-in-out infinite alternate; }
+  .row[data-water][data-depth="1"] { animation-duration: 4.3s; animation-timing-function: ease-in-out; animation-direction: alternate-reverse; }
+  .row[data-water][data-depth="2"] { animation: swell 6.5s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: translateX(-1.75%); } to { transform: translateX(1.75%); } }
+  @keyframes swell { from { transform: translate(-3.5%, 0.8%); } to { transform: translate(3.5%, -1.2%); } }
+}
+:global(html[data-still]) .row { animation: none; }

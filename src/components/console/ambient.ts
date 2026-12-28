@@ -53,7 +53,7 @@ export function useLitPane(): string | null {
 }
 
 /** The pages lit in your league's colours: You, and the pages behind it. */
-const YOU_PAGES = ["/profile", "/leagues", "/leaderboards", "/archive", "/report", "/daily", "/privacy"];
+const YOU_PAGES = ["/profile", "/leagues", "/leaderboards", "/archive", "/report", "/daily", "/privacy", "/settings"];
 
 /** How many views on screen ask for the cover's light all the way down (a category's page, a start screen). */
 let bright = 0;

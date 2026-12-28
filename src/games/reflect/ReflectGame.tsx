@@ -1,12 +1,16 @@
 "use client";
 
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
+import { paint } from "@/components/play/palette";
+import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
+import { Bursts, useBursts } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, type Mirror, ROUNDS, scoreAnswer, sideOf } from "./logic";
+import { Beam, Demo } from "./Mirrors";
 import s from "./Reflect.module.css";
 
 const PROMPT: Record<Mirror, string> = {
@@ -26,6 +30,9 @@ export function ReflectGame({ seed, difficulty = "normal", onFinish }: GameViewP
   const shownAt = useRef(0);
   const gameStart = useRef(0);
   const finished = useRef(false);
+  const [bursts, burst] = useBursts();
+  /** The last square you painted: the beam answers with a pulse level with it. */
+  const [pulse, setPulse] = useState<{ id: number; x: number; y: number } | null>(null);
   const r = rounds[index]!;
   const src = useMemo(() => new Set(r.source), [r]);
   const tgt = useMemo(() => new Set(r.target), [r]);
@@ -59,11 +66,13 @@ export function ReflectGame({ seed, difficulty = "normal", onFinish }: GameViewP
     if (on) sfx.select(painted.length);
     else sfx.back();
     setPainted((p) => (on ? [...p, c] : p.filter((x) => x !== c)));
+    if (on) setPulse((o) => ({ id: (o?.id ?? 0) + 1, x: ((c % r.cols) + 0.5) / r.cols, y: (Math.floor(c / r.cols) + 0.5) / r.rows }));
   };
 
   const next = useCallback(() => {
     if (index + 1 < ROUNDS) {
       setPainted([]);
+      setPulse(null);
       setPhase("ask");
       setIndex(index + 1);
       return;
@@ -89,9 +98,12 @@ export function ReflectGame({ seed, difficulty = "normal", onFinish }: GameViewP
   const [shown, setShown] = useState(-1);
   useEffect(() => {
     if (phase !== "reveal") return;
-    const id = window.setTimeout(() => setShown(index), 650);
+    const id = window.setTimeout(() => {
+      setShown(index);
+      if (answersRef.current[index]?.perfect) burst({ x: 50, y: 50, tone: "great", sparks: 24, spread: 1.4 });
+    }, 650);
     return () => window.clearTimeout(id);
-  }, [phase, index]);
+  }, [phase, index, burst]);
   const showScore = a && shown === index;
 
   const cells = Array.from({ length: r.cols * r.rows }, (_, c) => c);
@@ -123,68 +135,86 @@ export function ReflectGame({ seed, difficulty = "normal", onFinish }: GameViewP
         timer={phase === "ask" ? { key: `t${index}`, ms: r.ms } : null}
       />
 
-      <div className={s.stage} data-result={showScore ? (a.perfect ? "perfect" : "off") : undefined}>
-        <div
-          key={`b${index}`}
-          className={s.board}
-          data-mirror={r.mirror}
-          data-phase={phase}
-          data-testid="reflect-board"
-          style={{ ["--cols" as string]: r.cols, ["--rows" as string]: r.rows } as CSSProperties}
-        >
-          <div className={s.grid}>
-            {cells.map((c) => {
-              const st = state(c);
-              const x = c % r.cols;
-              const y = Math.floor(c / r.cols);
-              const delay = { animationDelay: `${(x + y) * 25}ms` };
-              if (st === "axis" || st === "shape" || st === "blank") return <span key={c} className={s.cell} data-state={st} data-cell={c} style={st === "shape" ? delay : undefined} />;
-              return (
-                <button
-                  key={c}
-                  type="button"
-                  className={s.cell}
-                  data-state={st}
-                  data-cell={c}
-                  data-target={tgt.has(c) || undefined}
-                  onClick={() => toggle(c)}
-                  disabled={phase !== "ask"}
-                  aria-label={`Square ${x + 1}, ${y + 1}${mine.has(c) ? ", painted" : ""}`}
-                  aria-pressed={mine.has(c)}
-                />
-              );
-            })}
-          </div>
-          <span className={s.line} aria-hidden />
-          {phase === "reveal" && (
-            <div className={s.ghost} aria-hidden>
-              {cells.map((c) => (
-                <span key={c} className={s.ghostCell} data-on={src.has(c) || undefined} />
-              ))}
+      {/* What you paint is the mirror's side of the board: ice blue, like the light in the beam. */}
+      <div className={k.duo} style={paint("ice")}>
+        <div className={`${k.stage} ${s.stage}`} data-tone={showScore ? (a.perfect ? "right" : "wrong") : undefined}>
+          <div className={`${k.fit} ${s.fit}`} style={{ "--ratio": r.cols / r.rows } as CSSProperties}>
+            <div key={`b${index}`} className={s.board} data-mirror={r.mirror} data-phase={phase} data-testid="reflect-board" style={{ "--cols": r.cols, "--rows": r.rows } as CSSProperties}>
+              <div className={s.grid}>
+                {cells.map((c) => {
+                  const st = state(c);
+                  const x = c % r.cols;
+                  const y = Math.floor(c / r.cols);
+                  const delay = { "--i": x + y } as CSSProperties;
+                  if (st === "axis" || st === "shape" || st === "blank") return <span key={c} className={s.cell} data-state={st} data-cell={c} style={delay} />;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      className={s.cell}
+                      data-state={st}
+                      data-cell={c}
+                      data-target={tgt.has(c) || undefined}
+                      style={delay}
+                      onClick={() => toggle(c)}
+                      disabled={phase !== "ask"}
+                      aria-label={`Square ${x + 1}, ${y + 1}${mine.has(c) ? ", painted" : ""}`}
+                      aria-pressed={mine.has(c)}
+                    >
+                      {st === "extra" && (
+                        <svg viewBox="0 0 24 24" className={s.cross} aria-hidden>
+                          <path d="M6 6L18 18M18 6L6 18" />
+                        </svg>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <Beam mirror={r.mirror} pulse={pulse} />
+              {phase === "reveal" && (
+                <div className={`${s.grid} ${s.ghost}`} aria-hidden>
+                  {cells.map((c) => (
+                    <span key={c} className={s.cell} data-state={src.has(c) ? "fly" : "none"} />
+                  ))}
+                </div>
+              )}
             </div>
-          )}
+          </div>
+          <Bursts bursts={bursts} />
         </div>
-      </div>
 
-      <div className={s.footer}>
-        {phase === "ask" ? (
-          <>
-            <span className={s.count}>
-              <b className="num">{painted.length}</b> painted
-              <span className={s.dim}> · the shape has {r.source.length}</span>
-            </span>
-            <button type="button" className={s.primary} onClick={() => check(false)} disabled={!painted.length} data-testid="reflect-check">
-              Check
-            </button>
-          </>
-        ) : (
-          <>
-            <span className={s.count}>{a?.perfect ? "Spot on." : `${a?.misses} missed${a?.extras ? `, ${a.extras} extra` : ""}. Dashed squares show the way.`}</span>
-            <button type="button" className={s.next} onClick={next} autoFocus>
-              {index + 1 < ROUNDS ? "Next shape" : "See results"} →
-            </button>
-          </>
-        )}
+        <div className={s.side}>
+          <div className={s.info}>
+            <Demo key={r.mirror} mirror={r.mirror} />
+            <div className={s.count}>
+              {showScore ? (
+                <span>{a.perfect ? "Spot on." : `${a.misses} missed${a.extras ? `, ${a.extras} extra` : ""}. Gold frames show the way.`}</span>
+              ) : (
+                <span>
+                  <b>{painted.length}</b> of {r.source.length} painted
+                </span>
+              )}
+              {!showScore && (
+                <span className={s.pips} aria-hidden>
+                  {Array.from({ length: Math.max(r.source.length, painted.length) }, (_, i) => (
+                    <i key={i} data-on={i < painted.length ? (i < r.source.length ? "yes" : "over") : undefined} />
+                  ))}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className={s.foot}>
+            {phase === "ask" ? (
+              <button type="button" className={`${k.next} ${s.check}`} onClick={() => check(false)} disabled={!painted.length} data-testid="reflect-check">
+                Check
+              </button>
+            ) : (
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 < ROUNDS ? "Next shape" : "See results"} →
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

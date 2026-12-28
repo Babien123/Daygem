@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
-import { PointsLine } from "@/games/kit/PointsLine";
-import { logicKit as k, SolveBurst, SpeedMeter, useAfter, useClock, usePuzzleRun } from "@/games/kit/logic-kit";
+import { paint as inHue } from "@/components/play/palette";
+import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed, usePuzzleRun, useSteady } from "@/games/kit/logic-kit";
 import { formatTime, type PuzzleScore, scoreParts } from "@/games/kit/logic-score";
+import { PointsLine } from "@/games/kit/PointsLine";
+import k from "@/games/kit/Stage.module.css";
+import { Tool, Tools } from "@/games/kit/Tools";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { createPuzzles, lineDone, type Mark, MISTAKE_COST, parMs, type Puzzle, scorePixels } from "./logic";
@@ -20,6 +23,7 @@ export function PixelsGame({ seed, difficulty = "normal", onFinish }: GameViewPr
       round={run.index + 1}
       rounds={puzzles.length}
       total={run.total}
+      wins={run.wins}
       result={run.results[run.index]}
       last={run.last}
       onDone={run.record}
@@ -31,7 +35,7 @@ export function PixelsGame({ seed, difficulty = "normal", onFinish }: GameViewPr
 type Action = "fill" | "x" | "clear";
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-function Board({ p, round, rounds, total, result, last, onDone, onNext }: { p: Puzzle; round: number; rounds: number; total: number; result?: PuzzleScore; last: boolean; onDone: (r: PuzzleScore) => void; onNext: () => void }) {
+function Board({ p, round, rounds, total, wins, result, last, onDone, onNext }: { p: Puzzle; round: number; rounds: number; total: number; wins: boolean[]; result?: PuzzleScore; last: boolean; onDone: (r: PuzzleScore) => void; onNext: () => void }) {
   const n = p.n;
   const [marks, setMarks] = useState<Mark[]>(() => Array(n * n).fill(0));
   const [xMode, setXMode] = useState(false);
@@ -39,7 +43,8 @@ function Board({ p, round, rounds, total, result, last, onDone, onNext }: { p: P
   const [flash, setFlash] = useState<{ cells: Set<number>; k: number } | null>(null);
   const [gaveUp, setGaveUp] = useState(false);
   const done = !!result;
-  const clock = useClock(done);
+  const under = useSteady(done);
+  const elapsed = useElapsed();
   const canGiveUp = useAfter(75_000);
   const marksRef = useRef(marks);
   const mistakesRef = useRef(0);
@@ -105,7 +110,7 @@ function Board({ p, round, rounds, total, result, last, onDone, onNext }: { p: P
     if (next.filter((m) => m === 1).length === target) {
       doneRef.current = true;
       sfx.solved();
-      onDone(scorePixels(n, true, clock.elapsed(), mistakesRef.current));
+      onDone(scorePixels(n, true, elapsed(), mistakesRef.current));
     }
   };
 
@@ -181,7 +186,7 @@ function Board({ p, round, rounds, total, result, last, onDone, onNext }: { p: P
     doneRef.current = true;
     setGaveUp(true);
     commit(p.cells.map((v, i) => (v ? 1 : marksRef.current[i] === 3 ? 3 : 2)) as Mark[]);
-    onDone(scorePixels(n, false, clock.elapsed(), mistakesRef.current));
+    onDone(scorePixels(n, false, elapsed(), mistakesRef.current));
   };
 
   useEffect(() => {
@@ -193,8 +198,9 @@ function Board({ p, round, rounds, total, result, last, onDone, onNext }: { p: P
     return () => window.removeEventListener("keydown", onKey);
   }, [done, onNext]);
 
-  const maxRow = Math.max(1, ...p.rows.map((r) => r.length));
-  const maxCol = Math.max(1, ...p.cols.map((c) => c.length));
+  /** Room for the numbers, counted in squares: beside the rows and above the columns. */
+  const side = Math.max(1.15, 0.5 * Math.max(...p.rows.map((r) => r.length)) + 0.35);
+  const top = Math.max(1.15, 0.56 * Math.max(...p.cols.map((c) => c.length)) + 0.3);
   const tone = !result ? undefined : !result.solved ? "miss" : mistakes === 0 ? "perfect" : "good";
   const word = tone === "miss" ? "Solution" : p.name ? `${cap(p.name)}!` : tone === "perfect" ? "Flawless" : "Solved";
 
@@ -204,130 +210,123 @@ function Board({ p, round, rounds, total, result, last, onDone, onNext }: { p: P
         round={round}
         rounds={rounds}
         label="Board"
-        prompt={
-          result ? (
-            <PointsLine points={result.points} parts={scoreParts(result)} multiplier={1} silent={result.solved} missText="Gave up · here's the picture" />
-          ) : (
-            "Fill the pixels the numbers describe"
-          )
-        }
+        prompt={result ? <PointsLine points={result.points} parts={scoreParts(result)} multiplier={1} silent={result.solved} missText="Gave up · here's the picture" /> : "Fill the pixels the numbers describe"}
         score={total}
-        timer={null}
+        wins={wins}
       />
-      <div className={k.stats}>
-        <span>
-          Time <b className="num">{formatTime(result ? result.ms : clock.shownMs)}</b>
-        </span>
-        <span data-bad={mistakes > 0 || undefined}>
-          Mistakes <b data-testid="pixels-mistakes">{mistakes}</b>
-        </span>
-        <span data-good={filled === target || undefined}>
-          Pixels <b>{filled}</b>
-          <span className={s.of}>/{target}</span>
-        </span>
-      </div>
-      <SpeedMeter ms={parMs(n)} frozen={done} />
-      <div className={s.wrap} style={{ ["--pic" as string]: p.color }}>
-        <div
-          ref={boardRef}
-          className={s.board}
-          data-testid="pixels-board"
-          data-size={n}
-          data-solution={p.cells.join("")}
-          data-done={done || undefined}
-          data-solved={result?.solved || undefined}
-          style={{ gridTemplateColumns: `minmax(${maxRow * 0.95 + 0.6}em, auto) repeat(${n}, minmax(0, 1fr))`, gridTemplateRows: `minmax(${maxCol * 1.05 + 0.4}em, auto) repeat(${n}, minmax(0, 1fr))` }}
-          onPointerDown={down}
-          onPointerMove={move}
-          onPointerUp={up}
-          onPointerCancel={up}
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          <span className={s.corner} />
-          {p.cols.map((runs, c) => (
-            <span key={`c${c}`} className={s.colClue} data-done={colsDone[c] || undefined}>
-              {(runs.length ? runs : [0]).map((v, j) => (
-                <span key={j}>{v}</span>
+      <div className={k.duo}>
+        <div className={k.fit} style={{ ["--ratio" as string]: (n + side) / (n + top) }}>
+          <div className={`${k.stage} ${s.stage}`} data-solved={result?.solved || undefined}>
+            <div
+              ref={boardRef}
+              className={s.board}
+              data-testid="pixels-board"
+              data-size={n}
+              data-solution={p.cells.join("")}
+              data-done={done || undefined}
+              data-solved={result?.solved || undefined}
+              style={{ ...inHue(done ? p.color : "pink"), ["--across" as string]: n + side, gridTemplate: `minmax(0, ${top}fr) repeat(${n}, minmax(0, 1fr)) / minmax(0, ${side}fr) repeat(${n}, minmax(0, 1fr))` }}
+              onPointerDown={down}
+              onPointerMove={move}
+              onPointerUp={up}
+              onPointerCancel={up}
+              onContextMenu={(e) => e.preventDefault()}
+            >
+              <span aria-hidden />
+              {p.cols.map((runs, c) => (
+                <span key={`c${c}`} className={s.clue} data-col data-done={colsDone[c] || undefined}>
+                  {(runs.length ? runs : [0]).map((v, j) => (
+                    <span key={j}>{v}</span>
+                  ))}
+                </span>
               ))}
-            </span>
-          ))}
-          {Array.from({ length: n }, (_, r) => [
-            <span key={`r${r}`} className={s.rowClue} data-done={rowsDone[r] || undefined}>
-              {(p.rows[r]!.length ? p.rows[r]! : [0]).map((v, j) => (
-                <span key={j}>{v}</span>
-              ))}
-            </span>,
-            ...Array.from({ length: n }, (_, c) => {
-              const i = r * n + c;
-              const m = marks[i]!;
-              const lit = flash?.cells.has(i);
-              return (
-                <button
-                  key={lit ? `${i}-${flash!.k}` : i}
-                  type="button"
-                  tabIndex={done ? -1 : 0}
-                  className={s.cell}
-                  data-cell={i}
-                  data-mark={m}
-                  data-flash={lit || undefined}
-                  data-revealed={(gaveUp && m === 1) || undefined}
-                  data-edge-r={c % 5 === 4 && c < n - 1 ? true : undefined}
-                  data-edge-b={r % 5 === 4 && r < n - 1 ? true : undefined}
-                  style={{ animationDelay: done ? `${(r + c) * 28}ms` : undefined }}
-                  onClick={(e) => e.detail === 0 && keyTap(i)}
-                  aria-label={`Row ${r + 1} column ${c + 1}, ${m === 1 ? "filled" : m === 2 || m === 3 ? "crossed" : "blank"}`}
-                >
-                  {(m === 2 || m === 3) && <span className={s.x}>✕</span>}
-                </button>
-              );
-            }),
-          ])}
-        </div>
-        {tone && <SolveBurst tone={tone} word={word} />}
-      </div>
-      {!done ? (
-        <>
-          <div className={s.modes} role="group" aria-label="Tool">
-            <button type="button" className={s.mode} aria-pressed={!xMode} onClick={() => setXMode(false)}>
-              <span className={s.swatch} /> Fill
-            </button>
-            <button type="button" className={s.mode} aria-pressed={xMode} onClick={() => setXMode(true)}>
-              <span className={s.xIcon}>✕</span> Mark empty
-            </button>
+              {Array.from({ length: n }, (_, r) => [
+                <span key={`r${r}`} className={s.clue} data-done={rowsDone[r] || undefined}>
+                  {(p.rows[r]!.length ? p.rows[r]! : [0]).map((v, j) => (
+                    <span key={j}>{v}</span>
+                  ))}
+                </span>,
+                ...Array.from({ length: n }, (_, c) => {
+                  const i = r * n + c;
+                  const m = marks[i]!;
+                  const lit = flash?.cells.has(i);
+                  return (
+                    <button
+                      key={lit ? `${i}-${flash!.k}` : i}
+                      type="button"
+                      tabIndex={done ? -1 : 0}
+                      className={s.cell}
+                      data-cell={i}
+                      data-mark={m}
+                      data-flash={lit || undefined}
+                      data-revealed={(gaveUp && m === 1) || undefined}
+                      data-edge-r={(c % 5 === 4 && c < n - 1) || undefined}
+                      data-edge-b={(r % 5 === 4 && r < n - 1) || undefined}
+                      style={{ ["--at" as string]: `${(r + c) * 32}ms` }}
+                      onClick={(e) => e.detail === 0 && keyTap(i)}
+                      aria-label={`Row ${r + 1} column ${c + 1}, ${m === 1 ? "filled" : m === 2 || m === 3 ? "crossed" : "blank"}`}
+                    >
+                      {(m === 2 || m === 3) && (
+                        <svg viewBox="0 0 24 24" className={s.x} aria-hidden>
+                          <path d="m6 6 12 12M18 6 6 18" />
+                        </svg>
+                      )}
+                    </button>
+                  );
+                }),
+              ])}
+            </div>
+            {tone && <SolveBurst tone={tone} word={word} />}
           </div>
-          <div className={k.footer}>
-            <span className={k.note}>
-              Drag to paint a line. Wrong fills cost {MISTAKE_COST}.<span className={k.keys}> Right-click or X marks empty.</span>
+        </div>
+        <div className={lk.side} ref={under}>
+          <div className={lk.facts}>
+            <span className={lk.fact} data-good={(done && result.solved) || undefined}>
+              <span className={lk.bar} style={inHue("pink")} aria-hidden>
+                <span style={{ transform: `scaleX(${filled / target})` }} />
+              </span>
+              <span>
+                <b>{filled}</b> of {target}
+              </span>
+              {mistakes > 0 && (
+                <span className={lk.wrong} key={mistakes}>
+                  <b data-testid="pixels-mistakes">{mistakes}</b> wrong
+                </span>
+              )}
             </span>
-            {canGiveUp && (
-              <button type="button" className={k.ghostBtn} onClick={giveUp}>
-                Give up
+          </div>
+          <SpeedClock ms={parMs(n)} elapsed={elapsed} stoppedAt={result?.ms} lost={result && !result.solved} />
+          {!done ? (
+            <>
+              <Tools>
+                <Tool icon="fill" on={!xMode} onClick={() => setXMode(false)}>
+                  Fill
+                </Tool>
+                <Tool icon="cross" on={xMode} onClick={() => setXMode(true)}>
+                  Mark empty
+                </Tool>
+                {canGiveUp && (
+                  <Tool icon="flag" onClick={giveUp}>
+                    Give up
+                  </Tool>
+                )}
+              </Tools>
+              <p className={k.hint}>
+                Drag to paint a line. A wrong fill costs {MISTAKE_COST}.<span className={k.keys}> Right-click or X marks empty.</span>
+              </p>
+            </>
+          ) : (
+            <div className={lk.after}>
+              <p className={lk.told}>
+                {result.solved ? `${p.name ? `It's ${p.name}! ` : ""}Painted in ${formatTime(result.ms)}${mistakes === 0 ? ", no mistakes" : `, ${mistakes} mistake${mistakes === 1 ? "" : "s"}`}.` : `It was ${p.name ?? "this little critter"}.`}
+              </p>
+              <button type="button" className={k.next} onClick={onNext} ref={focusNoScroll}>
+                {last ? "See results" : "Next board"} →
               </button>
-            )}
-          </div>
-        </>
-      ) : (
-        <div className={k.footer}>
-          <span className={k.note}>
-            {result!.solved ? (
-              <>
-                {p.name ? (
-                  <>
-                    It&apos;s <b>{p.name}</b>!{" "}
-                  </>
-                ) : null}
-                Painted in <b>{formatTime(result!.ms)}</b>
-                {mistakes === 0 ? ", no mistakes." : `, ${mistakes} mistake${mistakes === 1 ? "" : "s"}.`}
-              </>
-            ) : (
-              <>It was {p.name ? <b>{p.name}</b> : "this little critter"}.</>
-            )}
-          </span>
-          <button type="button" className={k.next} onClick={onNext} autoFocus>
-            {last ? "See results" : "Next board"} →
-          </button>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

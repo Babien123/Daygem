@@ -2,9 +2,12 @@
 
 import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
-import { Burst, ComboChip, FloatGain, SprintClock } from "@/games/kit/observation-fx";
-import { PointsLine } from "@/games/kit/PointsLine";
+import { Spark } from "@/games/kit/Juice";
+import { Burst, clockStep, ComboChip, FloatGain, SprintClock } from "@/games/kit/observation-fx";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { comboMultiplier, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
+import toys from "@/games/pairs/toys.module.css";
 import { comboLevel, sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { clearBonus, createScenes, findPoints, H, hitDiff, PENALTY_MS, SCENE_MS, type SceneResult, sceneQuality, SCENES, W } from "./logic";
@@ -74,7 +77,7 @@ export function SpotGame({ seed, onFinish }: GameViewProps) {
     let raf = 0;
     const tick = () => {
       const t = Math.max(0, deadline.current - performance.now());
-      setLeft(t);
+      setLeft(clockStep(t));
       if (t <= 0) return endRef.current(false, foundRef.current);
       raf = requestAnimationFrame(tick);
     };
@@ -142,7 +145,8 @@ export function SpotGame({ seed, onFinish }: GameViewProps) {
   const unfound = sc.diffs.map((d, i) => (found.includes(i) ? null : `${d.x},${d.y}`)).filter(Boolean).join(";");
 
   const picture = (side: 0 | 1) => (
-    <div className={s.pic} data-side={side}>
+    <div className={`${toys.cream} ${s.photo}`} data-side={side}>
+      <div className={s.pic}>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className={s.svg}
@@ -154,34 +158,45 @@ export function SpotGame({ seed, onFinish }: GameViewProps) {
         <SceneArt scene={sc} parts={side === 0 ? sc.left : sc.right} id={`${index}-${side}`} />
         {sc.diffs.map((d, i) =>
           found.includes(i) ? (
-            <circle key={`f${i}`} cx={d.x} cy={d.y} r={d.r} className={s.ring} pathLength={100} />
+            <g key={`f${i}`} className={s.ring}>
+              <circle cx={d.x} cy={d.y} r={d.r} pathLength={100} />
+              <circle cx={d.x} cy={d.y} r={d.r} pathLength={100} />
+            </g>
           ) : phase === "timeout" ? (
-            <circle key={`m${i}`} cx={d.x} cy={d.y} r={d.r} className={s.missed} />
+            <g key={`m${i}`} className={s.missed}>
+              <circle cx={d.x} cy={d.y} r={d.r} />
+              <circle cx={d.x} cy={d.y} r={d.r} />
+            </g>
           ) : null,
         )}
         {marks
           .filter((m) => !m.ok && m.side === side)
           .map((m) => (
-            <g key={m.n} className={s.cross} transform={`translate(${m.x} ${m.y})`}>
-              <path d="M-5 -5 L5 5 M5 -5 L-5 5" />
+            <g key={m.n} transform={`translate(${m.x} ${m.y})`}>
+              <g className={s.cross}>
+                <path d="M-5 -5 L5 5 M5 -5 L-5 5" />
+                <path d="M-5 -5 L5 5 M5 -5 L-5 5" />
+              </g>
             </g>
           ))}
       </svg>
       {marks.map((m) =>
         m.ok ? (
-          <Burst key={`b${m.n}`} x={(m.x / W) * 100} y={(m.y / H) * 100} color="#4fbf8b" size={0.8} />
+          <Burst key={`b${m.n}`} x={(m.x / W) * 100} y={(m.y / H) * 100} />
         ) : null,
       )}
       {marks
         .filter((m) => m.side === side)
         .map((m) => (
-          <FloatGain key={`g${m.n}`} x={Math.min(90, Math.max(10, (m.x / W) * 100))} y={Math.max(14, (m.y / H) * 100)} text={m.text} tone={m.ok ? "good" : "bad"} />
+          <FloatGain key={`g${m.n}`} x={Math.min(90, Math.max(10, (m.x / W) * 100))} y={Math.max(14, (m.y / H) * 100)} text={m.text} tone={m.ok ? "big" : "bad"} />
         ))}
+      </div>
+      {phase === "clear" && <Spark tone="great" sparks={18} spread={190} />}
     </div>
   );
 
   return (
-    <div className={s.game} data-wide ref={rootRef}>
+    <div className={s.game} ref={rootRef}>
       <GameHud
         round={index + 1}
         rounds={SCENES}
@@ -191,7 +206,9 @@ export function SpotGame({ seed, onFinish }: GameViewProps) {
             phase === "clear" ? (
               <PointsLine points={res.points} parts={[`${res.points - res.bonus} found`, `${res.bonus} clear bonus`]} multiplier={1} silent />
             ) : (
-              <span className={s.miss}>Time! {res.total - res.found} left, circled</span>
+              <Miss silent>
+                Time! {res.total - res.found} left, circled
+              </Miss>
             )
           ) : streak >= 2 ? (
             <ComboChip streak={streak} mult={comboMultiplier(streak)} />
@@ -200,7 +217,6 @@ export function SpotGame({ seed, onFinish }: GameViewProps) {
           )
         }
         score={total}
-        timer={null}
       />
       <div className={s.status}>
         <div className={s.dots} aria-label={`${found.length} of ${sc.diffs.length} found`} role="img">
@@ -212,11 +228,13 @@ export function SpotGame({ seed, onFinish }: GameViewProps) {
           <SprintClock left={left} total={SCENE_MS} flash={flash} />
         </div>
       </div>
-      <div key={index} className={s.pics} data-phase={phase} data-testid="spot-board" data-scene={index} data-diffs={unfound}>
-        {picture(0)}
-        {picture(1)}
+      <div className={s.area}>
+        <div key={index} className={s.pics} data-phase={phase} data-testid="spot-board" data-scene={index} data-diffs={unfound}>
+          {picture(0)}
+          {picture(1)}
+        </div>
       </div>
-      <p className={s.hint}>Tap a difference in either picture. Wrong taps cost 3 seconds and your combo.</p>
+      <p className={`${k.hint} ${s.hint}`}>Tap a difference in either picture. Wrong taps cost 3 seconds and your combo.</p>
     </div>
   );
 }

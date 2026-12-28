@@ -2,16 +2,22 @@
 import "./migrate-storage";
 
 import { audio, freqOf, setMusicScale, unlockAudio } from "@/games/kit/audio";
+import { fx } from "./fx";
 
 /**
  * Site-wide sound effects and haptics. Everything is synthesised with Web Audio (no files).
- * One volume setting (Off / Low / Normal / High, saved in localStorage). Off silences effects and vibration;
- * the level also scales the music in the Sound & Rhythm games. The music in the
- * Sound & Rhythm games is the game itself, so it plays through `kit/audio` directly and ignores it.
+ * One volume setting (Off / Low / Normal / High, saved in localStorage) for the effects; the level also
+ * scales the music in the Sound & Rhythm games. That music is the game itself, so it plays through
+ * `kit/audio` directly and Off doesn't silence it. Vibration has its own setting: until it is chosen
+ * (Settings) it follows the sound, so Off quiets both. Always vibrate through `buzz()`, never
+ * `navigator.vibrate` directly: that is what reads the setting.
+ *
+ * Outcomes (right, wrong, a hit, a last second) also tell the light behind the game (platform/fx.ts), with or without sound.
  */
 
 const KEY = "daygem:sound";
 const VOL_KEY = "daygem:volume";
+const BUZZ_KEY = "daygem:vibration";
 export type Volume = "off" | "low" | "normal" | "high";
 export const VOLUMES: readonly Volume[] = ["off", "low", "normal", "high"];
 /** Effects bus gain and music scale per level. */
@@ -20,6 +26,8 @@ const MUSIC_SCALE: Record<Volume, number> = { off: 1, low: 0.45, normal: 1, high
 let level: Volume = "normal";
 /** Level to come back to when sound is switched on again. */
 let lastOn: Exclude<Volume, "off"> = "normal";
+/** The player's own choice for vibration; null = not chosen, follows the sound. */
+let vibration: boolean | null = null;
 let loaded = false;
 const listeners = new Set<() => void>();
 
@@ -31,6 +39,8 @@ function load() {
     if (v && VOLUMES.includes(v)) level = v;
     else if (window.localStorage.getItem(KEY) === "off") level = "off";
     if (level !== "off") lastOn = level;
+    const b = window.localStorage.getItem(BUZZ_KEY);
+    vibration = b === null ? null : b !== "off";
   } catch {
     /* private mode */
   }
@@ -65,6 +75,29 @@ export function setSound(on: boolean) {
   load();
   setVolume(on ? lastOn : "off");
 }
+export function vibrationOn(): boolean {
+  load();
+  return vibration ?? level !== "off";
+}
+/** True until vibration has been chosen on its own: turning the sound off then quiets both. */
+export function vibrationFollowsSound(): boolean {
+  load();
+  return vibration === null;
+}
+export function setVibration(on: boolean) {
+  load();
+  vibration = on;
+  try {
+    window.localStorage.setItem(BUZZ_KEY, on ? "on" : "off");
+  } catch {
+    /* ignore */
+  }
+  listeners.forEach((l) => l());
+  if (on) buzz(25);
+}
+/** Whether this browser can vibrate at all (iPhones and most computers can't). */
+export const canVibrate = () => typeof navigator !== "undefined" && "vibrate" in navigator && navigator.maxTouchPoints > 0;
+/** Hears about changes to the volume and to vibration. */
 export function subscribeSound(l: () => void) {
   listeners.add(l);
   return () => listeners.delete(l);
@@ -186,7 +219,7 @@ function noise({ at = 0, dur = 0.12, gain = 0.15, from = 800, to = 3000, q = 1.2
 }
 
 export function buzz(ms: number | number[]) {
-  if (!soundOn() || typeof navigator === "undefined" || !("vibrate" in navigator)) return;
+  if (!vibrationOn() || typeof navigator === "undefined" || !("vibrate" in navigator)) return;
   try {
     navigator.vibrate(ms);
   } catch {
@@ -231,6 +264,7 @@ export const sfx = {
   /** A right answer. `level` 0..5 climbs with the combo so streaks feel like they build. */
   correct(level = 0) {
     const l = Math.max(0, Math.min(5, Math.round(level)));
+    fx("good", l);
     note({ f: lad(l), dur: 0.16, gain: 0.18, type: "triangle" });
     note({ f: lad(l + 2), at: 0.07, dur: 0.24, gain: 0.18, type: "triangle" });
     note({ f: lad(l + 2) * 2, at: 0.07, dur: 0.2, gain: 0.04, type: "sine" });
@@ -239,40 +273,48 @@ export const sfx = {
   },
   /** A small win inside a round (a hit, a found word, a matched pair). */
   hit(k = 0) {
+    fx("hit", k % 6);
     const f = lad(3 + (k % 6));
     note({ f, dur: 0.1, gain: 0.14, type: "triangle" });
     note({ f: f * 1.5, at: 0.035, dur: 0.12, gain: 0.08, type: "sine" });
   },
   coin() {
+    fx("hit");
     note({ f: 988, dur: 0.07, gain: 0.12, type: "square" });
     note({ f: 1319, at: 0.06, dur: 0.18, gain: 0.1, type: "square" });
   },
   pop() {
+    fx("hit");
     note({ f: 420, to: 1100, dur: 0.09, gain: 0.16, type: "sine", attack: 0.003 });
   },
   /** Partly right (close, off by one, one away). */
   near() {
+    fx("near");
     note({ f: 523, dur: 0.14, gain: 0.14, type: "triangle" });
     note({ f: 587, at: 0.09, dur: 0.2, gain: 0.1, type: "triangle" });
     buzz(18);
   },
   /** A wrong answer: soft and low, not a buzzer. */
   wrong() {
+    fx("bad");
     note({ f: 233, to: 175, dur: 0.22, gain: 0.2, type: "triangle" });
     note({ f: 185, to: 139, at: 0.09, dur: 0.3, gain: 0.16, type: "triangle" });
     noise({ dur: 0.08, gain: 0.05, from: 300, to: 200 });
     buzz([30, 40, 30]);
   },
-  /** Last seconds of a round timer. `final` is the last one. */
+  /** Last seconds of a round timer, and only that: it lights the edges of the room red. `final` is the last one. */
   tick(final = false) {
+    fx("tick", final ? 1 : 0);
     note({ f: final ? 1175 : 880, dur: 0.05, gain: final ? 0.1 : 0.07, type: "square", attack: 0.002 });
   },
   timeUp() {
+    fx("near");
     note({ f: 392, dur: 0.14, gain: 0.14, type: "triangle" });
     note({ f: 294, at: 0.12, dur: 0.28, gain: 0.14, type: "triangle" });
     buzz(60);
   },
   countdown(n: number) {
+    fx("count", n > 0 ? 3 - n : 5);
     note({ f: n > 0 ? 587 : 1175, dur: n > 0 ? 0.12 : 0.32, gain: 0.16, type: "triangle" });
     if (n === 0) note({ f: 1760, at: 0.02, dur: 0.3, gain: 0.06, type: "sine" });
   },
@@ -290,6 +332,7 @@ export const sfx = {
   },
   /** A bump, crash or hit taken (arcade). */
   thud() {
+    fx("bad");
     note({ f: 140, to: 60, dur: 0.25, gain: 0.3, type: "sine", attack: 0.002 });
     noise({ dur: 0.18, gain: 0.14, from: 900, to: 150, q: 0.7 });
     buzz(70);
@@ -299,10 +342,12 @@ export const sfx = {
   },
   /** Level or stage up. */
   levelUp() {
+    fx("win");
     [0, 2, 4, 5].forEach((k, i) => note({ f: lad(k + 2), at: i * 0.06, dur: 0.18, gain: 0.12, type: "triangle" }));
   },
   /** A puzzle or board finished. */
   solved() {
+    fx("win");
     [0, 2, 4, 7].forEach((k, i) => note({ f: lad(k), at: i * 0.07, dur: 0.3, gain: 0.13, type: "triangle" }));
     note({ f: lad(9), at: 0.3, dur: 0.5, gain: 0.07, type: "sine" });
     buzz([15, 40, 15]);
@@ -327,6 +372,7 @@ export const sfx = {
   },
   /** A whole run without a single miss: a bright rising run with a shimmer on top. */
   perfect() {
+    fx("win", 5);
     [0, 2, 4, 5, 7, 9].forEach((k, i) => note({ f: lad(k), at: i * 0.055, dur: 0.28, gain: 0.11, type: "triangle" }));
     note({ f: lad(9) * 2, at: 0.33, dur: 0.8, gain: 0.06, type: "sine" });
     for (let i = 0; i < 8; i++) note({ f: lad(4 + ((i * 3) % 6)) * 2, at: 0.42 + i * 0.045, dur: 0.14, gain: 0.04, type: "sine" });

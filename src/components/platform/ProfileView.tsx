@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/Button";
 import { CategoryGlyph } from "@/components/ui/CategoryGlyph";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { AchievementBadge } from "@/components/ui/Glyphs";
-import { Stat } from "@/components/ui/Stat";
 import { CATALOG, LIVE_GAMES } from "@/games/registry";
 import { type Achievement, closestLocked, FLAWLESS_AT, perfectRuns, SEASON_BADGE_AT } from "@/platform/achievements";
 import { usePlayer, useResults, useToday } from "@/platform/hooks";
@@ -97,11 +96,6 @@ export function ProfileView() {
   );
   const chips = (
     <>
-            {league && !phone && (
-              <Link href="/leagues" className={s.tierLink}>
-                {TIERS[league.tier]} league{league.you.daysPlayed ? ` · #${league.you.rank}` : ""}
-              </Link>
-            )}
             <Link href="/leagues?tab=friends" className={s.tierLink}>
               {player.friends.length} {player.friends.length === 1 ? "friend" : "friends"}
             </Link>
@@ -154,104 +148,93 @@ export function ProfileView() {
     link ? `Can you beat me? ${link}` : "Can you beat me?",
   ].join("\n");
 
-  return (
-    <div className={s.wrap} data-phone={phone || undefined} data-testid="profile">
-      {phone ? (
-        <>
-          <header className={`${s.hero} glint`} style={{ ["--glow" as string]: heroGem.glow }} data-testid="you-hero">
-            <h1 className="sr-only">Your profile</h1>
-            <div className={s.heroTop}>
-              <div className={s.avatar} aria-hidden>
-                {player.name ? <span className={s.initial}>{player.name.slice(0, 1).toUpperCase()}</span> : <Icon />}
-              </div>
-              <div className={s.who}>
-                {nameField}
-                {league ? (
-                  <Link href="/leagues" className={s.heroLine}>
-                    <b>{TIERS[league.tier]} league</b>
-                    {league.you.daysPlayed ? <> · {ordinal(league.you.rank)}</> : null} <span aria-hidden>›</span>
-                  </Link>
-                ) : (
-                  <div className={s.heroLine}>Playing on this device</div>
-                )}
-              </div>
-              <a href="#gems" className={s.heroGem} aria-label={latest ? `Your latest Daygem: ${heroGem.name}` : "Your Daygems"}>
-                <GemImage gem={heroGem} shards={latest ? 3 : 0} size={76} flawless={latest?.flawless} />
-              </a>
-            </div>
-            <div className={s.sub}>{chips}</div>
-            <dl className={s.heroStats}>
-              <div>
-                <dd className="num">{puzzles.size}</dd>
-                <dt>{puzzles.size === 1 ? "Day played" : "Days played"}</dt>
-              </div>
-              <div>
-                <dd className="num">{bestDaily.toLocaleString("en-US")}</dd>
-                <dt>Best day</dt>
-              </div>
-              <div>
-                <dd className="num">{results.length}</dd>
-                <dt>Games</dt>
-              </div>
-              <div>
-                <dd className="num">
-                  {achDone}
-                  <small>/{all.length}</small>
-                </dd>
-                <dt>Badges</dt>
-              </div>
-            </dl>
-          </header>
-          <StreakCard compact />
-        </>
-      ) : (
-        <>
-      <header className={s.head}>
-        <h1 className="sr-only">Your profile</h1>
+  // The player card that opens the page, on phones and computers alike.
+  const hero = (
+    <header className={`${s.hero} glint`} style={{ ["--glow" as string]: heroGem.glow }} data-testid="you-hero">
+      <h1 className="sr-only">Your profile</h1>
+      <div className={s.heroTop}>
         <div className={s.avatar} aria-hidden>
           {player.name ? <span className={s.initial}>{player.name.slice(0, 1).toUpperCase()}</span> : <Icon />}
         </div>
         <div className={s.who}>
           {nameField}
-          <div className={s.sub}>
-            <Badge tone="neutral">Playing on this device</Badge>
-            {chips}
+          {league ? (
+            <Link href="/leagues" className={s.heroLine}>
+              <b>{TIERS[league.tier]} league</b>
+              {league.you.daysPlayed ? <> · {ordinal(league.you.rank)}</> : null} <span aria-hidden>›</span>
+            </Link>
+          ) : (
+            <div className={s.heroLine}>Playing on this device</div>
+          )}
+        </div>
+        <a href="#gems" className={s.heroGem} aria-label={latest ? `Your latest Daygem: ${heroGem.name}` : "Your Daygems"}>
+          <GemImage gem={heroGem} shards={latest ? 3 : 0} size={phone ? 76 : 168} flawless={latest?.flawless} />
+        </a>
+      </div>
+      <div className={s.sub}>{chips}</div>
+      <dl className={s.heroStats}>
+        <div>
+          <dd className="num">{puzzles.size}</dd>
+          <dt>{puzzles.size === 1 ? "Day played" : "Days played"}</dt>
+        </div>
+        <div>
+          <dd className="num">{bestDaily.toLocaleString("en-US")}</dd>
+          <dt>Best day</dt>
+        </div>
+        <div>
+          <dd className="num">{results.length}</dd>
+          <dt>Games</dt>
+        </div>
+        <div>
+          <dd className="num">
+            {achDone}
+            <small>/{all.length}</small>
+          </dd>
+          <dt>Badges</dt>
+        </div>
+      </dl>
+    </header>
+  );
+
+  return (
+    <div className={s.wrap} data-phone={phone || undefined} data-testid="profile">
+      {phone ? (
+        <>
+          {hero}
+          <StreakCard compact />
+          {SERVER_SYNC && <AccountCard />}
+          <StayCard />
+        </>
+      ) : (
+        <div className={s.lead}>
+          {hero}
+          <StreakCard />
+          <div className={s.leadSide}>
+            {SERVER_SYNC && <AccountCard />}
+            <StayCard />
           </div>
         </div>
-      </header>
-
-      <div className={s.top}>
-        <StreakCard />
-        <div className={s.stats}>
-          <Stat label="Daily Sets" value={puzzles.size} hint="days played" />
-          <Stat label="Best day" value={bestDaily.toLocaleString("en-US")} hint="Daily Set total" />
-          <Stat label="Games played" value={results.length} hint="all modes" />
-          <Stat label="Achievements" value={achDone} hint={`of ${all.length}`} />
-        </div>
-      </div>
-        </>
       )}
 
-      {SERVER_SYNC && <AccountCard />}
-      <StayCard />
-
-      <section className={s.section} id="gems" data-hue="blue">
-        <h2 className={s.h2}>Your Daygems</h2>
-        <GemCollection results={results} today={today.puzzle} />
-      </section>
-
-      <div className={s.duo}>
-        <section className={s.section} data-hue="teal">
-          <h2 className={s.h2}>Your strengths</h2>
-          {phone ? <StrengthBars results={results} /> : <StrengthRadar results={results} />}
+      <div className={s.pair}>
+        <section className={s.section} id="gems" data-hue="blue">
+          <h2 className={s.h2}>Your Daygems</h2>
+          <GemCollection results={results} today={today.puzzle} />
         </section>
-        {/* On a phone the streak week and the month's display case already show your days. */}
-        {!phone && (
-          <section className={s.section} data-hue="green">
-            <h2 className={s.h2}>Days played</h2>
-            <PlayCalendar results={results} today={today.puzzle} streak={streak} />
+
+        <div className={s.duo}>
+          <section className={s.section} data-hue="teal">
+            <h2 className={s.h2}>Your strengths</h2>
+            {phone ? <StrengthBars results={results} /> : <StrengthRadar results={results} />}
           </section>
-        )}
+          {/* On a phone the streak week and the month's display case already show your days. */}
+          {!phone && (
+            <section className={s.section} data-hue="green">
+              <h2 className={s.h2}>Days played</h2>
+              <PlayCalendar results={results} today={today.puzzle} streak={streak} />
+            </section>
+          )}
+        </div>
       </div>
 
       {closestLocked([...seasonal, ...permanent]).length > 0 && (
@@ -317,86 +300,88 @@ export function ProfileView() {
         )}
       </section>
 
-      <section className={s.section} data-hue="blue">
-        <div className={s.recHead}>
-          <h2 className={s.h2}>Personal records</h2>
-          <span className={s.muted}>
-            {played.length} of {records.length} games played
-          </span>
-        </div>
-        {played.length === 0 ? (
-          <p className={s.muted}>Your best score in each game will collect here.</p>
-        ) : (
-          <div className={s.records}>
-            {(allRecords ? played : played.slice(0, RECORDS)).map(({ g, best, plays }) => (
-              <Link key={g.id} href={`/play/${g.id}?mode=practice`} className={s.record}>
-                <CategoryGlyph category={g.category} size={16} />
-                <span className={s.recName}>
-                  {g.title}
-                  {perfectGames.has(g.id) && (
-                    <span className={s.recPerfect} title="You've had a perfect run in this game">
-                      <Sparkle /> <span className="sr-only">Perfect run</span>
-                    </span>
-                  )}
-                </span>
-                <span className={s.recPlays}>
-                  {plays} {plays === 1 ? "play" : "plays"}
-                </span>
-                <span className="num">{fmt(best!)}</span>
-              </Link>
-            ))}
+      <div className={s.lists}>
+        <section className={s.section} data-hue="blue">
+          <div className={s.recHead}>
+            <h2 className={s.h2}>Personal records</h2>
+            <span className={s.muted}>
+              {played.length} of {records.length} games played
+            </span>
           </div>
-        )}
-        {played.length > RECORDS && (
-          <button type="button" className={s.more} onClick={() => setAllRecords((v) => !v)}>
-            {allRecords ? "Show fewer" : `Show all ${played.length}`}
-          </button>
-        )}
-        {notPlayed > 0 && played.length > 0 && (
-          <p className={s.muted}>
-            {notPlayed} games still to try. <Link href="/explore">Explore</Link>
-          </p>
-        )}
-      </section>
+          {played.length === 0 ? (
+            <p className={s.muted}>Your best score in each game will collect here.</p>
+          ) : (
+            <div className={s.records}>
+              {(allRecords ? played : played.slice(0, RECORDS)).map(({ g, best, plays }) => (
+                <Link key={g.id} href={`/play/${g.id}?mode=practice`} className={s.record}>
+                  <CategoryGlyph category={g.category} size={16} />
+                  <span className={s.recName}>
+                    {g.title}
+                    {perfectGames.has(g.id) && (
+                      <span className={s.recPerfect} title="You've had a perfect run in this game">
+                        <Sparkle /> <span className="sr-only">Perfect run</span>
+                      </span>
+                    )}
+                  </span>
+                  <span className={s.recPlays}>
+                    {plays} {plays === 1 ? "play" : "plays"}
+                  </span>
+                  <span className="num">{fmt(best!)}</span>
+                </Link>
+              ))}
+            </div>
+          )}
+          {played.length > RECORDS && (
+            <button type="button" className={s.more} onClick={() => setAllRecords((v) => !v)}>
+              {allRecords ? "Show fewer" : `Show all ${played.length}`}
+            </button>
+          )}
+          {notPlayed > 0 && played.length > 0 && (
+            <p className={s.muted}>
+              {notPlayed} games still to try. <Link href="/explore">Explore</Link>
+            </p>
+          )}
+        </section>
 
-      <section className={s.section} data-hue="orchid">
-        <h2 className={s.h2}>Recent games</h2>
-        {recent.length === 0 ? (
-          <EmptyState
-            title="No games yet"
-            body="Your results, records and streaks will collect here as you play."
-            action={
-              <Button href="/daily" variant="accent">
-                Play today&apos;s set
-              </Button>
-            }
-          />
-        ) : (
-          <div className={s.history}>
-            {recent.slice(0, phone ? 5 : 8).map((r) => (
-              <div key={r.finishedAt + r.gameId} className={s.hrow}>
-                <span className={s.hname}>
-                  {title(r.gameId)}
-                  {r.perfect && (
-                    <span className={s.hPerfect} data-testid="recent-perfect">
-                      <Sparkle /> Perfect
-                    </span>
+        <section className={s.section} data-hue="orchid">
+          <h2 className={s.h2}>Recent games</h2>
+          {recent.length === 0 ? (
+            <EmptyState
+              title="No games yet"
+              body="Your results, records and streaks will collect here as you play."
+              action={
+                <Button href="/daily" variant="accent">
+                  Play today&apos;s set
+                </Button>
+              }
+            />
+          ) : (
+            <div className={s.history}>
+              {recent.slice(0, phone ? 5 : 8).map((r) => (
+                <div key={r.finishedAt + r.gameId} className={s.hrow}>
+                  <span className={s.hname}>
+                    {title(r.gameId)}
+                    {r.perfect && (
+                      <span className={s.hPerfect} data-testid="recent-perfect">
+                        <Sparkle /> Perfect
+                      </span>
+                    )}
+                  </span>
+                  {r.mode === "daily" ? (
+                    <Badge tone="accent">No. {r.puzzle}</Badge>
+                  ) : r.mode === "ghost" ? (
+                    <Badge tone={r.ghost && r.score > r.ghost.score ? "success" : "neutral"}>Duel {r.ghost && r.score > r.ghost.score ? "won" : "lost"}</Badge>
+                  ) : (
+                    <Badge tone="neutral">Free play{r.difficulty && r.difficulty !== "normal" ? ` · ${r.difficulty}` : ""}</Badge>
                   )}
-                </span>
-                {r.mode === "daily" ? (
-                  <Badge tone="accent">No. {r.puzzle}</Badge>
-                ) : r.mode === "ghost" ? (
-                  <Badge tone={r.ghost && r.score > r.ghost.score ? "success" : "neutral"}>Duel {r.ghost && r.score > r.ghost.score ? "won" : "lost"}</Badge>
-                ) : (
-                  <Badge tone="neutral">Free play{r.difficulty && r.difficulty !== "normal" ? ` · ${r.difficulty}` : ""}</Badge>
-                )}
-                <span className={`${s.hdate} num`}>{new Date(r.finishedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span>
-                <span className={`${s.hscore} num`}>{fmt(r.score)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+                  <span className={`${s.hdate} num`}>{new Date(r.finishedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span>
+                  <span className={`${s.hscore} num`}>{fmt(r.score)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
 
       {sharing && <ShareSheet text={cardText} draw={drawCard} fileName="daygem-player-card" heading="Share your player card" alt="Your player card" hint="The picture shows your name, league, gems and numbers." onClose={() => setSharing(false)} />}
 

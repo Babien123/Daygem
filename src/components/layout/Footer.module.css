@@ -13,6 +13,7 @@
 }
 .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); }
 @media (max-width: 760px) { .footer { display: none; } }
+:global(html[data-playing]) .footer { display: none; }
 
 .links { display: flex; gap: var(--space-4); margin-left: auto; }
 .links a { color: var(--text-3); text-decoration: none; font-size: var(--text-sm); }
@@ -20,3 +21,4 @@
 
 /* On the lit pages the greys would drown in the colour. */
 .footer[data-lit="you"] :is(.inner, .links a, .brand) { color: rgba(255, 255, 255, 0.95); }
+@media (min-width: 1000px) { .inner { max-width: none; padding-inline: var(--wide-gutter); } }

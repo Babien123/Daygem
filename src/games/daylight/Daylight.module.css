@@ -1,79 +1,73 @@
-.game { width: 100%; max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
-.bad { color: var(--danger); font-weight: 600; }
-.combo { color: var(--accent-strong); font-weight: 650; display: inline-block; animation: bump 260ms cubic-bezier(0.34, 1.6, 0.64, 1); }
-@keyframes bump { from { transform: scale(0.85); } }
+/* The cover: a globe, half in the sun and half asleep with its lights on, in a sky between the two. */
+.combo { display: inline-block; animation: bump 320ms cubic-bezier(0.34, 1.7, 0.6, 1); }
+.combo b { color: #ffd257; }
+@keyframes bump { from { transform: scale(0.8); } }
 
-.stage {
-  position: relative; aspect-ratio: 1000 / 486; border-radius: var(--radius-xl); border: 1px solid var(--line-2); overflow: hidden; isolation: isolate;
-  background: linear-gradient(180deg, #101015, #0a0a0d);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 60px -30px rgba(0, 0, 0, 0.9);
-  transition: border-color 200ms;
+.sky {
+  container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 6px; padding: 8px 14px 12px;
+  background: linear-gradient(180deg, #3d33cc, #7c3cc0 34%, #cc4a94 64%, #ee7a48);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 176, 190, 0.55), inset 0 2px 0 rgba(200, 190, 255, 0.95), 0 6px 0 #6c1f58, 0 28px 44px -20px var(--room-lo);
 }
-.stage[data-frozen] { border-color: color-mix(in oklab, var(--danger) 55%, transparent); }
-.map { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
-.edge { fill: #18293b; }
-/* Daylit land a touch brighter than usual so the night side reads at a glance. */
-.map .land path { fill: #3a3f4b; stroke: #14161c; }
-.night path { fill: #02040a; fill-opacity: 0.3; stroke: none; }
-.night path:first-child { fill-opacity: 0.5; stroke: #f3c969; stroke-opacity: 0.35; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
-.sunGlow { pointer-events: none; }
-.sun circle { fill: #f6cf6b; }
-.sun line { stroke: #f6cf6b; stroke-width: 2; stroke-linecap: round; }
+.sky::before { display: none; }
+.sky[data-frozen] { box-shadow: 0 6px 0 var(--bad-lo), 0 0 0 4px var(--bad-a), 0 0 44px -6px var(--bad-a); }
+/* The houses along the bottom, in the colours of the dusk. */
+.town { --room: #a53a90; --room-lo: #74246e; --hero-a: #ffcb3a; height: 38%; min-height: 0; }
+.stars { position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(circle, #b4b8ff 0 1.2px, transparent 1.8px), radial-gradient(circle, #b9b4f8 0 0.9px, transparent 1.5px), radial-gradient(circle, #b4b8ff 0 0.8px, transparent 1.3px); background-size: 74px 82px, 53px 61px, 97px 43px; background-position: 12px 18px, 40px 6px, 70px 30px; mask-image: linear-gradient(#000, transparent 55%); }
 
-.pin .pinDot { fill: var(--success); }
-.pin .pinRing { fill: none; stroke: var(--success); stroke-width: 2; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: ring 700ms var(--ease-out) forwards; }
-.pin { animation: pinOut 700ms ease-in forwards; }
-.pin:not([data-ok]) .pinDot { fill: var(--danger); }
-.pin:not([data-ok]) .pinRing { stroke: var(--danger); }
-.pin[data-hold] { animation: none; }
-.pin[data-hold] .pinRing { animation: ring 700ms var(--ease-out) infinite; }
-@keyframes ring { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
-@keyframes pinOut { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
-
-.pinLabel {
-  position: absolute; transform: translate(-50%, calc(-100% - 14px)); padding: 3px 9px; border-radius: var(--radius-pill); white-space: nowrap; pointer-events: none;
-  font-weight: 650; font-size: var(--text-sm); color: #ffe9e7; background: rgba(14, 14, 18, 0.9); border: 1px solid color-mix(in oklab, var(--danger) 60%, transparent);
-}
-.pinLabel[data-below] { transform: translate(-50%, 14px); }
-
+/* What day and what hour it is on the map. */
 .clock {
-  position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 10px; border-radius: var(--radius-md);
-  background: rgba(10, 10, 14, 0.78); border: 1px solid var(--line-2); backdrop-filter: blur(6px); pointer-events: none;
-  animation: clockIn 520ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
+  display: inline-flex; align-items: center; gap: 10px; padding: 5px 16px 6px; border-radius: 15px; background: linear-gradient(180deg, #5b4ce6, #3a2cb4); box-shadow: inset 0 1.5px 0 rgba(200, 196, 255, 0.95), inset 0 0 0 1px rgba(200, 196, 255, 0.35), 0 4px 0 #251a84;
+  font-size: 15px; font-weight: 700; line-height: 1; animation: jump 520ms cubic-bezier(0.34, 1.6, 0.64, 1) both;
 }
-@keyframes clockIn { from { transform: scale(0.85); opacity: 0; border-color: var(--accent); } }
-.date { font-size: var(--text-sm); color: var(--text-2); }
-.time { font-family: var(--font-mono); font-size: var(--text-md); font-weight: 600; color: var(--text-1); font-variant-numeric: tabular-nums; }
-.utc { font-family: var(--font-mono); font-size: 10px; color: var(--text-3); }
-@media (max-width: 640px) { .clock { left: 6px; bottom: 6px; padding: 3px 8px; } .date { font-size: var(--text-xs); } .time { font-size: var(--text-sm); } }
+.clock b { font-family: var(--font-display); font-size: 27px; font-weight: 850; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+@keyframes jump { from { transform: scale(0.6) rotate(-4deg); opacity: 0; } 12% { opacity: 1; } }
 
-.card { display: flex; align-items: baseline; justify-content: center; gap: 10px; flex-wrap: wrap; min-height: 56px; padding: 0 12px; text-align: center; animation: in 220ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
-@keyframes in { from { transform: translateY(8px) scale(0.94); opacity: 0; } }
-.name { font-family: var(--font-display); font-weight: 650; font-size: clamp(28px, 7vw, 44px); letter-spacing: -0.03em; line-height: 1.1; }
-.country { color: var(--text-3); font-size: var(--text-md); }
+.globe { --ground: color-mix(in srgb, var(--land-a) 62%, var(--land-b)); position: relative; flex: none; width: min(96cqw, (100cqh - 158px) * 2.05); }
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cast { fill: #4a1668; opacity: 0.35; }
+.side { fill: #8a3c06; stroke: #8a3c06; stroke-width: 9; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.rim { stroke-width: 9; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ice { fill: #d4efff; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.shape { position: absolute; }
+.night { position: absolute; inset: 0; will-change: transform; }
+.nightLand { fill: #6c5ae8; stroke: #a79cff; stroke-width: 1.1; stroke-linejoin: round; }
+.nightLand path { vector-effect: non-scaling-stroke; }
+.nightIce { fill: #8b86e6; }
+.glow { stroke: #ff9f43; stroke-opacity: 0.4; stroke-width: 9; stroke-linecap: round; }
+.light { stroke: #ffe27a; stroke-width: 3.6; stroke-linecap: round; }
+/* The dusk: pink, then orange, then a line of gold. */
+.dusk { fill: none; stroke: #ff5fa8; stroke-opacity: 0.4; stroke-linejoin: round; }
+.dusk[data-w="9"] { stroke: #ff8a3c; stroke-opacity: 0.6; }
+.dusk[data-w="3"] { stroke: #ffdf7a; stroke-opacity: 1; }
+.sun, .moon { position: absolute; width: clamp(34px, 9cqw, 62px); translate: -50% -50%; pointer-events: none; }
+.moon { width: clamp(28px, 7cqw, 50px); }
+.sun svg, .moon svg { display: block; width: 100%; }
+.sun::before { content: ""; position: absolute; inset: -90%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 200, 80, 0.7), transparent 66%); }
 
-.options { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-.opt {
-  position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 72px; padding: 10px 16px; border-radius: var(--radius-lg);
-  border: 1px solid var(--line-3); background: linear-gradient(180deg, #24242c, #1b1b21); color: var(--text-1); font-family: var(--font-display); font-weight: 650;
-  font-size: var(--text-lg); letter-spacing: var(--tracking-display); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
-  transition: transform 90ms var(--ease-out), border-color 150ms, background 150ms, opacity 150ms;
+.card { display: grid; justify-items: center; gap: 3px; max-width: 100%; text-align: center; text-shadow: 0 2px 0 #8a2350, 0 4px 14px rgba(110, 14, 60, 0.75); animation: rise 380ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
+@keyframes rise { from { transform: translateY(22px) scale(0.7); opacity: 0; } 12% { opacity: 1; } }
+.name { font-family: var(--font-display); font-size: clamp(34px, 10cqw, 54px); font-weight: 850; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+.country { font-size: 17px; font-weight: 700; line-height: 1.2; }
+
+.opt[data-kind="day"] { --opt-a: #4cb4ff; --opt-b: #1a6ee0; --opt-t: 150, 216, 255; }
+.opt[data-kind="night"] { --opt-a: #7f6cff; --opt-b: #4028c8; --opt-t: 190, 182, 255; }
+.opt[data-state="answer"] { --opt-a: var(--good-a); --opt-b: var(--good-b); --opt-t: var(--good-t); }
+.opt[data-state="picked"] { --opt-a: var(--bad-a); --opt-b: var(--bad-b); --opt-t: var(--bad-t); }
+.icon { width: 42px; height: 42px; }
+@media (min-width: 900px) {
+  .wings.wings { grid-template-columns: minmax(160px, 0.5fr) minmax(0, 2.3fr) minmax(160px, 0.5fr); }
+  .icon { width: 84px; height: 84px; }
+  .clock { position: absolute; left: 20px; bottom: 26px; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: baseline; gap: 5px 6px; padding: 9px 16px 11px; }
+  .clock b { order: -1; grid-column: 1 / -1; font-size: 33px; text-align: center; }
+  .globe { width: min(94cqw, (100cqh - 128px) * 2.05); }
 }
-.opt:hover { border-color: var(--cat-geography); }
-.opt:active { transform: scale(0.97); }
-.opt:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.icon { width: 24px; height: 24px; }
-.opt[data-kind="day"] .icon { color: #f6cf6b; }
-.opt[data-kind="night"] .icon { color: #9fb4ff; }
-.key { position: absolute; left: 12px; top: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
-.opt[data-state="answer"] { border-color: var(--success); background: color-mix(in oklab, var(--success) 22%, var(--surface-2)); }
-.opt[data-state="picked"] { opacity: 0.45; }
-@media (hover: none) { .key { display: none; } }
-@media (prefers-reduced-motion: reduce) { .pin, .pin .pinRing, .card, .clock, .combo { animation: none; } }
+@media (max-width: 640px) and (max-height: 779px) { .icon { width: 30px; height: 30px; } .clock b { font-size: 22px; } .globe { width: min(96cqw, (100cqh - 122px) * 2.05); } .name { font-size: 28px; } .country { font-size: 15px; } }
 
-/* Phones: the clock sits under the map instead of on top of it. */
-@media (max-width: 640px) {
-  .stage { overflow: visible; margin-bottom: 26px; }
-  .map { border-radius: inherit; }
-  .clock { left: 0; bottom: auto; top: calc(100% + 5px); }
+@media (prefers-reduced-motion: no-preference) {
+  .layer[data-out] { animation: out 300ms ease-in 620ms forwards; }
+  @keyframes out { to { opacity: 0; } }
+  .sun svg { animation: spin 24s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 }
+:global(html[data-still]) .sun svg { animation: none; }
+@media (prefers-reduced-motion: reduce) { .combo, .clock, .card { animation: none; } .layer[data-out] { display: none; } }

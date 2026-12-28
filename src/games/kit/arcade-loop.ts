@@ -37,13 +37,13 @@ export function toWorld(e: { clientX: number; clientY: number }, el: Element, w:
 }
 
 /** A rounded time / fuel bar. frac 0..1. Warm when low. */
-export function drawBar(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, frac: number, color = "#a497ff") {
+export function drawBar(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, frac: number, color = "#ffbe3c") {
   const f = Math.max(0, Math.min(1, frac));
-  ctx.fillStyle = "rgba(255,255,255,0.08)";
+  ctx.fillStyle = "rgba(16,8,70,0.4)";
   roundRect(ctx, x, y, w, h, h / 2);
   ctx.fill();
   if (f <= 0) return;
-  ctx.fillStyle = f < 0.2 ? "#ef8a6b" : color;
+  ctx.fillStyle = f < 0.2 ? "#ff5f50" : color;
   roundRect(ctx, x, y, Math.max(h, w * f), h, h / 2);
   ctx.fill();
 }

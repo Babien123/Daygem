@@ -1,50 +1,45 @@
-.game { width: 100%; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
-.ask { color: var(--text-2); font-size: var(--text-md); }
-.bad { color: var(--danger); font-weight: 650; font-family: var(--font-display); letter-spacing: 0.02em; }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.ask { font-weight: 650; }
 
-.stage { --tint: var(--cat-words); padding: 22px clamp(10px, 3vw, 26px); }
-.stage[data-state="solved"] { border-color: color-mix(in oklab, var(--success) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--success) 18%, transparent), 0 24px 60px -30px rgba(0, 0, 0, 0.9); }
-.stage[data-state="missed"] { border-color: color-mix(in oklab, var(--danger) 45%, transparent); }
+.board { flex: 1 1 0; min-height: 270px; max-height: 620px; container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 12px 24px; }
+/* Right: the board shines in its own light inside a ring of gold. Gold light straight on violet would turn grey. */
+.board[data-state="solved"] { box-shadow: var(--board-shadow), inset 0 0 80px -8px rgb(var(--room-tint)), 0 0 0 3px #ffc23a, 0 0 46px -2px #ffb02e; }
+.board[data-state="missed"] { box-shadow: var(--board-shadow), inset 0 0 0 3px var(--bad-a), inset 0 0 70px -14px var(--bad-a); }
 
-/* The two threads the letters hang on. */
-.lineUp, .lineDown { position: absolute; left: 14px; right: 14px; height: 2px; border-radius: 2px; pointer-events: none; }
-.lineUp { top: calc(22px + 26px); background: linear-gradient(90deg, transparent, #a8cf6e88 12%, #a8cf6e88 88%, transparent); }
-.lineDown { top: calc(22px + 64px + 26px); background: linear-gradient(90deg, transparent, #8f86d688 12%, #8f86d688 88%, transparent); }
-
-.strand { --col: calc(100% / var(--n)); position: relative; height: calc(64px + 52px); }
-.tile {
-  position: absolute; top: 64px; width: calc(var(--col) - 5px); margin-left: 2.5px; height: 52px; padding: 0;
-  display: grid; place-items: center; border-radius: 10px; cursor: pointer;
-  font-family: var(--font-display); font-weight: 800; font-size: clamp(1.15rem, 0.8rem + 1.8vw, 1.7rem); color: var(--text-1);
-  border: 1px solid #8f86d655; background: linear-gradient(180deg, #2a2838, #1c1b26);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 3px 0 #0a0a0d;
+/* --col is a letter's width. Strand.tsx sets --y on each letter, counted in such widths. */
+.strand { flex: 1 1 0; min-height: 0; width: 100%; position: relative; container-type: size; }
+.ropes, .spot { --col: min(100cqw / var(--n), 100cqh / 2.9, 100px); }
+.ropes { position: absolute; left: 50%; top: 50%; width: calc(var(--col) * 20); height: calc(var(--col) * 2); transform: translate(-50%, -50%); overflow: visible; pointer-events: none; }
+.spot {
+  position: absolute; top: 0; bottom: 0; left: calc(50% + (var(--i) - var(--n) / 2) * var(--col)); width: var(--col); padding: 0; border: 0; background: none; color: #fff; cursor: pointer;
   touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
-  transition: top 260ms cubic-bezier(0.34, 1.4, 0.64, 1), background 200ms, border-color 200ms, box-shadow 200ms, color 200ms;
-  animation: drop 380ms var(--ease-out) both;
 }
-@keyframes drop { from { opacity: 0; transform: translateY(-10px); } }
-.tile[data-up] { top: 0; border-color: #a8cf6e; background: linear-gradient(180deg, #4a5a33, #2c361f); color: #f3fbe6; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 16px -4px #a8cf6e88, 0 3px 0 #0a0a0d; }
-.tile:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
-.tile:disabled { cursor: default; }
-@media (hover: hover) { .tile:hover:not(:disabled) { border-color: var(--line-3); } .tile[data-up]:hover:not(:disabled) { border-color: #c9ec93; } }
-.stage[data-state="solved"] .tile { border-color: var(--success); animation: win 600ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-.stage[data-state="solved"] .tile[data-up] { background: linear-gradient(180deg, #2f7a54, #1f5038); }
-@keyframes win { 40% { transform: translateY(-5px) scale(1.06); } }
-.tile[data-reveal] { opacity: 0.9; }
+.spot:disabled { cursor: default; }
+.bead { position: absolute; left: 4%; right: 4%; top: 50%; height: calc(var(--col) * 1.18); margin-top: calc(var(--col) * -0.59); display: grid; place-items: center; transform: translateY(calc(var(--y, -7) * var(--col))); }
+.bead > span { position: absolute; inset: 0; border-radius: calc(var(--col) * 0.44); transition: opacity 160ms; }
+.bead > span::after { content: ""; position: absolute; left: 20%; top: 9%; width: 34%; height: 17%; border-radius: 50%; background: rgba(var(--c-t), 0.95); transform: rotate(-24deg); }
+.bead > span[data-tone] { opacity: 0; }
+.spot[data-up] .bead > span[data-tone] { opacity: 1; }
+.bead > b { position: relative; font-family: var(--font-display); font-weight: 850; font-size: calc(var(--col) * 0.7); line-height: 1; text-shadow: var(--ink-shadow); }
+.spot:active:not(:disabled) .bead > b { transform: scale(0.88); }
+.spot:focus-visible { outline: none; }
+.spot:focus-visible .bead { outline: 3px solid #ffcb3a; outline-offset: 3px; border-radius: calc(var(--col) * 0.44); }
+@media (hover: hover) { .spot:hover:not(:disabled) .bead > span { filter: brightness(1.12); } }
 
-.readout { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
-.read { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 8px 14px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: var(--surface-2); min-width: 0; }
-.read[data-side="up"] { border-left: 3px solid #a8cf6e; }
-.read[data-side="down"] { border-left: 3px solid #8f86d6; }
-.read[data-ok] { border-color: color-mix(in oklab, var(--success) 70%, transparent); background: color-mix(in oklab, var(--success) 10%, var(--surface-2)); }
-.readLabel { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); font-weight: 650; }
-.readWord { font-family: var(--font-display); font-weight: 800; letter-spacing: 0.08em; font-size: var(--text-lg); color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.readMark { margin-left: auto; color: var(--success); font-weight: 800; }
+.word { flex: none; position: relative; width: auto; min-width: 116px; height: clamp(48px, 13cqw, 78px); padding: 0 24px; border-radius: 20px; transition: opacity 200ms; }
+/* Nothing on this rope yet: a place for a word, not a faded one (orange half gone over violet is grey). */
+.word[data-empty] { background: var(--well); box-shadow: var(--well-shadow); outline: 2px dashed var(--c-a); outline-offset: -6px; }
+.word[data-ok] { animation: word 460ms cubic-bezier(0.34, 1.7, 0.64, 1); }
+@keyframes word { 40% { transform: scale(1.1); } }
+.spell { display: inline-flex; gap: 0.06em; font-size: clamp(26px, 7.6cqw, 46px); font-weight: 850; }
+.spell > span { animation: letter 260ms cubic-bezier(0.34, 1.8, 0.64, 1); }
+@keyframes letter { from { transform: scale(0.2); opacity: 0; } 12% { opacity: 1; } }
+.check { position: absolute; right: -11px; top: -11px; width: 30px; height: 30px; padding: 4px; border-radius: 50%; background: var(--gold); animation: letter 420ms cubic-bezier(0.34, 1.8, 0.64, 1); }
+.check svg { display: block; width: 100%; height: 100%; }
 
-.controls { display: flex; justify-content: center; gap: var(--space-2); min-height: 48px; }
-.ghost { min-height: 46px; min-width: 120px; padding: 0 18px; border-radius: var(--radius-md); border: 1px solid var(--line-2); background: transparent; color: var(--text-2); font-weight: 650; font-size: var(--text-md); cursor: pointer; touch-action: manipulation; }
-.ghost:hover:not(:disabled) { color: var(--text-1); border-color: var(--line-3); }
-.ghost:disabled { opacity: 0.4; cursor: default; }
-.hint { margin: 0; text-align: center; font-size: var(--text-sm); color: var(--text-3); }
-@media (max-width: 420px) { .read { padding: 8px 10px; } .readLabel { display: none; } }
-@media (prefers-reduced-motion: reduce) { .tile { transition: none; animation: none !important; } }
+.foot { height: 54px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.foot > button { min-width: 132px; }
+.hint { position: relative; text-align: center; }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .board { padding-block: 16px 20px; } }
+@media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .word, .spell > span, .check { animation: none !important; } }

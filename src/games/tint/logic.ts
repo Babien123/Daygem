@@ -90,25 +90,57 @@ const toHex = (rgb: readonly number[]) =>
     .join("")}`;
 
 /**
- * The two shades of a level as plain sRGB. Some OKLCH colours are outside what an ordinary
- * (sRGB) phone screen can show; the browser then clips them and the odd tile can come out
- * identical to the rest. So the chroma is lowered until both shades fit, the lightness gap
- * is kept exactly, and the result is the same on every screen.
+ * The most chroma, up to `wanted`, that two shades of one hue can share on an ordinary (sRGB) phone screen. Beyond that
+ * the browser clips the colour, and the odd tile can come out identical to the rest.
  */
-export function tileColors(lv: Pick<Level, "l" | "c" | "h" | "delta">): { base: string; odd: string } {
-  const fits = (c: number) => inGamut(oklchToLinear(lv.l, c, lv.h)) && inGamut(oklchToLinear(lv.l + lv.delta, c, lv.h));
-  let c = lv.c;
-  if (!fits(c)) {
-    let lo = 0;
-    let hi = c;
-    for (let k = 0; k < 18; k++) {
-      const mid = (lo + hi) / 2;
-      if (fits(mid)) lo = mid;
-      else hi = mid;
-    }
-    c = lo;
+function sharedChroma(dark: number, light: number, h: number, wanted: number) {
+  const fits = (c: number) => inGamut(oklchToLinear(dark, c, h)) && inGamut(oklchToLinear(light, c, h));
+  if (fits(wanted)) return wanted;
+  let lo = 0;
+  let hi = wanted;
+  for (let k = 0; k < 14; k++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) lo = mid;
+    else hi = mid;
   }
-  return { base: toHex(oklchToLinear(lv.l, c, lv.h)), odd: toHex(oklchToLinear(lv.l + lv.delta, c, lv.h)) };
+  return lo;
+}
+
+/**
+ * How a level's colour is shown: moved up or down in lightness to where both shades are strong. Near its own lightness if
+ * it can be, and oranges and yellows light enough not to turn brown. The gap between the two is the game, and it stays
+ * exactly the same.
+ */
+function vivid({ l, c, h, delta }: Pick<Level, "l" | "c" | "h" | "delta">) {
+  const gap = Math.abs(delta);
+  const clear = 0.5 + 0.27 * Math.exp(-(((h - 92) / 48) ** 2));
+  // Only yellow is strong when it is very light. Green and cyan turn neon there, the rest pale.
+  const top = 0.85 + 0.09 * Math.exp(-(((h - 95) / 35) ** 2));
+  let best = { dark: 0.53, c: 0, worth: -Infinity };
+  for (let k = 0; k === 0 || 0.53 + k / 100 + gap <= top; k++) {
+    const dark = 0.53 + k / 100;
+    const chroma = sharedChroma(dark, dark + gap, h, Math.min(0.23, c + 0.1));
+    const worth = chroma - 0.45 * Math.max(0, clear - dark) - 0.1 * Math.abs(dark + gap / 2 - l - 0.04);
+    if (worth > best.worth) best = { dark, c: chroma, worth };
+  }
+  return { l: delta < 0 ? best.dark + gap : best.dark, c: best.c, h, delta };
+}
+
+/** Deep orange and yellow are brown, and deep lime is olive. Those levels lie on raspberry red or on green instead. */
+const groundHue = (h: number) => (h > 8 && h < 114 ? 8 : h >= 114 && h < 146 ? 150 : h);
+
+/** The two shades of a level as plain sRGB, the same on every screen, and the ground they lie on. */
+export function tileColors(level: Pick<Level, "l" | "c" | "h" | "delta">): { base: string; odd: string; ground: string; deep: string } {
+  const lv = vivid(level);
+  // Blue, violet and red need more colour than the rest, or a deep tone of them looks grey.
+  const hue = groundHue(lv.h);
+  const more = 0.06 * Math.exp(-(((lv.h - 285) / 55) ** 2)) + 0.05 * Math.exp(-(((((hue + 180) % 360) - 180) / 45) ** 2));
+  return {
+    base: toHex(oklchToLinear(lv.l, lv.c, lv.h)),
+    odd: toHex(oklchToLinear(lv.l + lv.delta, lv.c, lv.h)),
+    ground: toHex(oklchToLinear(0.43, 0.13 + more, hue)),
+    deep: toHex(oklchToLinear(0.33, 0.1 + more, hue)),
+  };
 }
 
 export interface Find extends RoundOutcome {

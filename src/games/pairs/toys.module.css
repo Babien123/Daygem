@@ -1,0 +1,25 @@
+/*
+ * For drawings that can get small. Phones that force dark pages take an SVG of 64 px or less (both ways, with its padding) for an icon,
+ * and turn its dark and middle colours over. Room at the sides makes the box wider than that, and the margins give it back.
+ * Taps go through to the button, so the extra room doesn't take them from what lies beside it.
+ */
+.toy, .keeps { box-sizing: content-box; padding-inline: 33px; margin-inline: -33px; pointer-events: none; }
+.toy { display: block; overflow: visible; }
+
+/* A light card for a symbol to lie on. It is a picture, not a colour: phones that force dark pages turn light paint black. */
+.cream {
+  background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAYCAIAAAC0rgCNAAAALklEQVR42m2JsQ0AIAzDrPz/LVuhCQNTJYbIskPOErHAj7FIpo/PIi28PyvRo11lhS2xEwJUNwAAAABJRU5ErkJggg==") 0 0 / 100% 100%;
+}
+
+/* Big words over a board. The board under them should be faded or still. */
+.title { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 1.6cqmin; padding: 0 16px; text-align: center; pointer-events: none; }
+.title b {
+  font-family: var(--font-display); font-size: clamp(44px, 15cqmin, 92px); font-weight: 850; line-height: 0.98; letter-spacing: -0.045em; text-wrap: balance;
+  text-shadow: 0 0.05em 0 var(--room-b), 0 0.1em 0 var(--room-lo), 0 0.14em 0.4em var(--room-lo); animation: in 440ms cubic-bezier(0.34, 1.6, 0.64, 1) both;
+}
+.title span { font-family: var(--font-display); font-size: clamp(17px, 4.6cqmin, 25px); font-weight: 750; line-height: 1.25; text-wrap: balance; text-shadow: 0 1px 3px var(--room-lo), 0 0 16px var(--room-lo); animation: in 440ms cubic-bezier(0.34, 1.6, 0.64, 1) 90ms both; }
+.title[data-won] b { color: #ffe27a; }
+.title[data-leaves] { animation: out var(--ms) ease-in both; }
+@keyframes in { from { transform: scale(0.5) rotate(-6deg); opacity: 0; } 12% { opacity: 1; } }
+@keyframes out { 0%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6%) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .title b, .title span { animation: none; } }

@@ -1,31 +1,41 @@
-.game { width: 100%; max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
+.game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.stage { max-width: max(660px, 74vh); display: grid; padding: 2.6%; animation: enter 420ms var(--ease-out) both; }
+@keyframes enter { from { transform: translateY(12px) scale(0.96); opacity: 0; } 12% { opacity: 1; } }
+.stage[data-solved] { box-shadow: var(--board-shadow), 0 0 0 5px var(--good-a), 0 0 60px 2px var(--good-a); }
 .board {
-  display: grid; width: min(100%, 520px, 60dvh); aspect-ratio: 1; margin: 0 auto; border-radius: var(--radius-lg); overflow: hidden;
-  border: 2px solid #121216; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); touch-action: none; user-select: none; cursor: pointer;
-  animation: enter 420ms var(--ease-out) both;
+  --cell: calc(100cqw / var(--n)); container-type: inline-size; position: relative; width: 100%; aspect-ratio: 1; display: grid; cursor: pointer;
+  grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
 }
-@keyframes enter { from { transform: scale(0.96); opacity: 0; } }
-.cell {
-  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; border: 0 solid #121216; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.22);
-  transition: filter 140ms;
-}
-.cell:hover { filter: brightness(1.06); }
-.cross { color: rgba(18, 18, 22, 0.55); font-size: clamp(0.7rem, 0.4rem + 1.4vw, 1.1rem); font-weight: 700; animation: pop 200ms var(--ease-out) both; }
-.crown { width: 62%; height: 62%; fill: #121216; animation: crown 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-@keyframes crown { from { transform: scale(0.3) rotate(-15deg); opacity: 0; } }
-@keyframes pop { from { transform: scale(0.4); opacity: 0; } }
-.cell[data-bad] { background-image: repeating-linear-gradient(-45deg, rgba(224, 70, 60, 0.55) 0 6px, transparent 6px 12px) !important; }
-.cell[data-bad] .crown { fill: #b3261e; animation: wobble 400ms var(--ease-out); }
-@keyframes wobble { 25% { transform: rotate(-12deg); } 75% { transform: rotate(10deg); } }
-.board[data-phase="solved"] { box-shadow: 0 0 0 3px var(--success), 0 0 40px color-mix(in oklab, var(--success) 35%, transparent); }
-.board[data-phase="solved"] .cell { animation: wave 600ms var(--ease-out) both; }
-@keyframes wave { 40% { filter: brightness(1.35); transform: scale(0.94); } }
-.board[data-phase="solved"] .crown { fill: #0b3d22; }
-.footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 48px; flex-wrap: wrap; }
-.meta { color: var(--text-3); font-size: var(--text-sm); max-width: 52ch; }
-.next { height: 44px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-md); background: linear-gradient(180deg, #ffffff, #dcdce4); color: var(--text-inverse); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 8px 24px -10px rgba(255, 255, 255, 0.35); transition: transform 120ms var(--ease-out); font-weight: 600; cursor: pointer; animation: nextIn 360ms var(--ease-out) 120ms both; }
-.next:hover { transform: translateY(-1px); }
-.next:active { transform: translateY(1px) scale(0.98); }
-@keyframes nextIn { from { transform: translateY(6px); opacity: 0; } }
-.ghostBtn { height: 40px; padding: 0 var(--space-4); border: 1px solid var(--line-2); border-radius: var(--radius-md); background: transparent; color: var(--text-2); cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .next { animation: none; } }
+
+/* ---------- the coloured fields: thick pieces that fall into place ---------- */
+.fields { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.field { transform-box: fill-box; transform-origin: center; animation: fieldIn 520ms cubic-bezier(0.34, 1.5, 0.64, 1) both; }
+@keyframes fieldIn { from { opacity: 0; transform: translateY(-12%) scale(0.82); } 12% { opacity: 1; } }
+.seams { fill: none; stroke: #0a0540; stroke-opacity: 0.24; stroke-width: 0.024; stroke-linecap: round; }
+/* A field with its crown in place gets a golden edge. */
+.gilt { fill: none; stroke: #ffe07a; stroke-width: 0.07; stroke-linejoin: round; opacity: 0; transition: opacity 260ms; }
+.field[data-crowned] .gilt { opacity: 1; }
+
+/* ---------- marks ---------- */
+.cell { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; }
+.cell::before { content: ""; position: absolute; inset: 9%; border-radius: 24%; opacity: 0; transition: opacity 140ms; background: rgba(var(--room-tint), 0.34); }
+@media (hover: hover) { .board[data-phase="play"] .cell:hover::before { opacity: 1; } }
+.cross { width: 46%; height: 46%; overflow: visible; fill: none; stroke-linecap: round; animation: pop 220ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
+.cross path:first-child { stroke: #140a50; stroke-opacity: 0.4; stroke-width: 7.4; }
+.cross path:last-child { stroke: #fff; stroke-width: 3.6; }
+@keyframes pop { from { transform: scale(0.3); opacity: 0; } 12% { opacity: 1; } }
+.crown { position: relative; width: 74%; height: 68%; overflow: visible; filter: drop-shadow(0 calc(var(--cell) * 0.05) 0 rgba(70, 20, 120, 0.5)); animation: crown 460ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
+@keyframes crown { 0% { transform: translateY(-46%) scale(1.5) rotate(-14deg); opacity: 0; } 10% { opacity: 1; } }
+.cell[data-mark="2"]::after { content: ""; position: absolute; inset: 6%; border-radius: 30%; box-shadow: 0 0 0 3px var(--hero-a), 0 0 16px 2px var(--hero-a); animation: ring 560ms var(--ease-out) both; }
+@keyframes ring { 0% { opacity: 1; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.35); } }
+/* Two crowns that see each other. */
+.cell[data-bad]::before { opacity: 1; background: linear-gradient(180deg, var(--bad-a), var(--bad-b)); box-shadow: inset 0 1.5px 0 rgb(var(--bad-t)), 0 0 14px 1px var(--bad-a); }
+.cell[data-bad] .crown { animation: wobble 420ms var(--ease-out); }
+@keyframes wobble { 20% { transform: rotate(-14deg); } 50% { transform: rotate(11deg); } 75% { transform: rotate(-6deg); } }
+.board[data-phase="solved"] .crown { animation: hail 640ms cubic-bezier(0.34, 1.5, 0.64, 1) var(--at, 0ms) both; }
+@keyframes hail { 35% { transform: translateY(-34%) scale(1.22) rotate(-6deg); } 70% { transform: translateY(6%) scale(0.95); } }
+.board[data-phase="solved"] .cross { opacity: 0; animation: none; transition: opacity 300ms; }
+.board[data-phase="skipped"] .crown { animation-delay: var(--at, 0ms); }
+
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } }
+@media (prefers-reduced-motion: reduce) { .stage, .field, .crown, .cross, .cell[data-mark="2"]::after, .board[data-phase] .crown { animation: none; } .cell[data-mark="2"]::after { opacity: 0; } }

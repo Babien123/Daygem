@@ -16,6 +16,8 @@ async function results(page: Page, min = 1, wait = 20_000) {
 }
 /** Click an SVG shape at a point inside it, relative to its bounding box. */
 async function tapAt(page: Page, el: Locator, fx = 0.5, fy = 0.5) {
+  // A new board flies in: measure it once it stands still, or the tap lands beside the target.
+  await (await el.elementHandle())!.waitForElementState("stable");
   const b = (await el.boundingBox())!;
   await page.mouse.click(b.x + b.width * fx, b.y + b.height * fy);
 }

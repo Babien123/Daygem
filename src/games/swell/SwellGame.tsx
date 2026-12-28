@@ -1,15 +1,19 @@
 "use client";
 
-import { type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { EstimationVerdict } from "@/games/kit/EstimationVerdict";
+import { type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Shades, Solid } from "@/games/kit/estimation-art";
+import { Aside, Step } from "@/games/kit/estimation-kit";
 import { judgedParts } from "@/games/kit/estimationScore";
 import { svgPoint, useEstimationRounds } from "@/games/kit/estimation-rounds";
 import ui from "@/games/kit/EstimationUi.module.css";
-import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
+import { GameHud } from "@/games/kit/GameHud";
 import { PointsLine } from "@/games/kit/PointsLine";
+import k from "@/games/kit/Stage.module.css";
+import { useSize } from "@/games/kit/useSize";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
-import { clampScale, createRounds, type Mark, multipleOf, nudge, placed, type Pt, REF_C, ROUND_MS, ROUNDS, scoreMark, VIEW_H, VIEW_W, YOU_C } from "./logic";
+import { Garden } from "./Garden";
+import { clampScale, createRounds, type Mark, multipleOf, nudge, placed, type Pt, REF_C, ROUND_MS, ROUNDS, scoreMark, unitShape, VIEW_H, VIEW_W, YOU_C } from "./logic";
 import s from "./Swell.module.css";
 
 type Phase = "ask" | "reveal";
@@ -34,7 +38,10 @@ export function SwellGame({ seed, onFinish }: GameViewProps) {
   const scaleRef = useRef(r.startScale);
   const touchedRef = useRef(false);
   const askedAt = useRef(0);
-  const svgRef = useRef<SVGSVGElement>(null);
+  /** The board in its own units, also when it stands on end. */
+  const planRef = useRef<SVGGElement>(null);
+  const [boardRef, board] = useSize();
+  const id = useId().replace(/:/g, "");
   const drag = useRef<{ id: number; d0: number; s0: number } | null>(null);
 
   // New round: reset during render, so the old shape never flashes.
@@ -133,7 +140,7 @@ export function SwellGame({ seed, onFinish }: GameViewProps) {
 
   // Drag anywhere: the shape follows your finger's distance from its centre.
   const distOf = (e: ReactPointerEvent) => {
-    const p = svgPoint(svgRef.current, e.clientX, e.clientY);
+    const p = svgPoint(planRef.current, e.clientX, e.clientY);
     return p ? Math.hypot(p.x - YOU_C[0], p.y - YOU_C[1]) : null;
   };
   const onDown = (e: ReactPointerEvent<SVGSVGElement>) => {
@@ -163,9 +170,16 @@ export function SwellGame({ seed, onFinish }: GameViewProps) {
   const guess = res?.scale ?? null;
   const from = guess ?? r.startScale;
   const shownScale = res ? from + (r.targetScale - from) * morph : scale;
-  const ref = placed(r.refKind, r.refRot, r.refScale, REF_C);
-  const you = placed(r.youKind, r.youRot, shownScale, YOU_C);
-  const ghost = guess !== null ? placed(r.youKind, r.youRot, guess, YOU_C) : null;
+  // On a board taller than wide the two stand over each other instead of side by side, and both can be bigger.
+  const tall = board.h > board.w;
+  const at = ([x, y]: Pt): Pt => (tall ? [y, x] : [x, y]);
+  const refC = at(REF_C);
+  const youC = at(YOU_C);
+  const ref = placed(r.refKind, r.refRot, r.refScale, refC);
+  const you = placed(r.youKind, r.youRot, shownScale, youC);
+  const ghost = guess !== null ? placed(r.youKind, r.youRot, guess, youC) : null;
+  // How far out its corners are, for the arrows round it.
+  const reach = Math.max(...unitShape(r.youKind, r.youRot).map(([x, y]) => Math.hypot(x, y))) * scale + 3;
   const settled = res && morph >= 1;
 
   let prompt: ReactNode;
@@ -176,7 +190,7 @@ export function SwellGame({ seed, onFinish }: GameViewProps) {
       ) : (
         <PointsLine points={0} parts={[]} multiplier={1} missText={res.scale === null ? "Time's up · +0" : "+0 · way off"} />
       );
-  else if (res) prompt = <span className={s.wait}>Measuring…</span>;
+  else if (res) prompt = "Measuring…";
   else
     prompt = (
       <span>
@@ -192,78 +206,79 @@ export function SwellGame({ seed, onFinish }: GameViewProps) {
         : `${Math.abs(res.pct).toFixed(0)}% too ${res.pct > 0 ? "big" : "small"}`
     : "";
 
+  const goal = r.factor === 1 ? "The same" : r.label;
   return (
     <div className={ui.game} data-testid="swell">
       <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={flow.score} timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null} />
-      <div
-        className={`${ui.stage} ${s.stage}`}
-        data-tier={settled ? res.tier : undefined}
-        data-testid="swell-stage"
-        data-phase={phase}
-        data-scale={r3(scale)}
-        data-target={r.targetScale}
-        data-min={r.minScale}
-        data-max={r.maxScale}
-      >
-        <svg
-          ref={svgRef}
-          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-          className={s.svg}
-          key={index}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-          data-testid="swell-board"
+      <div className={ui.split}>
+        <div
+          ref={boardRef}
+          className={`${k.stage} ${ui.board} ${s.board}`}
+          data-tier={settled ? res.tier : undefined}
+          data-testid="swell-stage"
+          data-phase={phase}
+          data-scale={r3(scale)}
+          data-target={r.targetScale}
+          data-min={r.minScale}
+          data-max={r.maxScale}
         >
-          <line x1={52} y1={8} x2={52} y2={VIEW_H - 8} className={s.divider} />
-          <path d={d(ref)} className={s.ref} data-kind={r.refKind} />
-          <text x={REF_C[0]} y={VIEW_H - 4} className={s.tag}>
-            1×
-          </text>
-          {ghost && settled && <path d={d(ghost)} className={s.ghost} />}
-          <path d={d(you)} className={s.you} data-kind={r.youKind} data-reveal={res ? "" : undefined} data-tier={settled ? res.tier : undefined} />
-          {phase === "ask" && <circle cx={YOU_C[0]} cy={YOU_C[1]} r={0.9} className={s.pin} />}
-          <text x={YOU_C[0]} y={VIEW_H - 4} className={`${s.tag} ${s.tagYou}`}>
-            {res ? `${fmt(multipleOf(r, shownScale))}×` : touched ? "yours" : "drag to resize"}
-          </text>
-        </svg>
-        {settled && <EstimationVerdict tier={res.tier} detail={verdict} place="top" />}
-      </div>
-      <div className={ui.footer}>
-        {phase === "ask" ? (
-          <>
-            <button type="button" className={s.nudge} onClick={() => step(-1)} aria-label="Smaller" data-testid="swell-smaller">
-              −
-            </button>
-            <button type="button" className={ui.go} onClick={() => lock()} disabled={!touched} data-testid="swell-lock">
-              Lock it in
-            </button>
-            <button type="button" className={s.nudge} onClick={() => step(1)} aria-label="Bigger" data-testid="swell-bigger">
-              +
-            </button>
-          </>
-        ) : settled ? (
-          <>
-            <div className={ui.compare}>
-              <div>
-                <span className={ui.compareNum} data-you>
-                  {res.scale === null ? "–" : `${fmt(multipleOf(r, res.scale))}×`}
-                </span>
-                <span className={s.cap}>yours</span>
+          <Garden />
+          {settled && res.tier === "perfect" && <span className={ui.flash} />}
+          <svg
+            viewBox={tall ? `0 0 ${VIEW_H} ${VIEW_W}` : `0 0 ${VIEW_W} ${VIEW_H}`}
+            className={ui.svg}
+            data-press
+            key={index}
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={onUp}
+          >
+            <Shades id={id} hues={["ivory", "gold"]} />
+            <g ref={planRef} data-testid="swell-board" transform={tall ? "matrix(0 1 1 0 0 0)" : undefined}>
+              <rect width={VIEW_W} height={VIEW_H} fill="none" />
+            </g>
+            <path d={d(ref)} className={s.shade} transform="translate(1 2.2)" />
+            <Solid id={id} hue="ivory" d={d(ref)} className={s.shape} />
+            <text x={refC[0]} y={refC[1]} fontSize={r.refScale * 0.34} className={s.refText}>
+              1×
+            </text>
+            {phase === "ask" && !touched && (
+              <g className={s.arrows}>
+                {[45, 135, 225, 315].map((a) => (
+                  <path key={a} d="M0 0 l5.5 0 M5.5 0 l-2.6 -2.4 M5.5 0 l-2.6 2.4" transform={`translate(${youC[0]} ${youC[1]}) rotate(${a}) translate(${reach} 0)`} />
+                ))}
+              </g>
+            )}
+            <path d={d(you)} className={s.shade} transform="translate(1 2.2)" />
+            <Solid id={id} hue="gold" d={d(you)} className={s.shape} />
+            {ghost && settled && <path d={d(ghost)} className={s.ghost} />}
+            <text x={youC[0]} y={youC[1]} fontSize={Math.max(5, shownScale * 0.34)} className={s.youText}>
+              {res ? `${fmt(multipleOf(r, shownScale))}×` : "?×"}
+            </text>
+          </svg>
+        </div>
+        <Aside
+          goal={
+            <>
+              <b data-words={r.factor === 1 || undefined}>{goal}</b>
+              {r.factor === 1 ? "area as the white shape" : "the area of the white shape"}
+            </>
+          }
+          action={
+            res ? undefined : (
+              <div className={s.set}>
+                <Step dir={-1} label="Smaller" onStep={() => step(-1)} testId="swell-smaller" />
+                <button type="button" className={k.next} onClick={() => lock()} disabled={!touched} data-testid="swell-lock">
+                  {touched ? "Lock it in" : "Drag to resize"}
+                </button>
+                <Step dir={1} label="Bigger" onStep={() => step(1)} testId="swell-bigger" />
               </div>
-              <div>
-                <span className={ui.compareNum} data-real>
-                  {fmt(r.factor)}×
-                </span>
-                <span className={s.cap}>target</span>
-              </div>
-            </div>
-            <button type="button" className={ui.go} onClick={next} ref={focusNoScroll} data-testid="swell-next">
-              {index + 1 < ROUNDS ? "Next shape" : "See results"} →
-            </button>
-          </>
-        ) : null}
+            )
+          }
+          result={settled ? { tier: res.tier, detail: verdict } : null}
+          next={settled ? { text: index + 1 < ROUNDS ? "Next shape" : "See results", onClick: next, testId: "swell-next" } : null}
+        />
       </div>
     </div>
   );

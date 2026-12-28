@@ -11,15 +11,17 @@ html {
      then still let you slide or zoom out to whatever sticks out. With both, body really cuts it off. */
   overflow-x: clip;
   color-scheme: dark;
+  color-scheme: only dark; /* "only" stops browsers that force pages dark from darkening this one again */
   -webkit-text-size-adjust: 100%;
-  background: var(--page);
+  /* --play-page: a game's own colour while it is played (PlayShell). */
+  background: var(--play-page, var(--page));
 }
 
 body {
   overflow-x: clip;
   margin: 0;
   min-height: 100dvh;
-  background: var(--page);
+  background: var(--play-page, var(--page));
   color: var(--text-1);
   font-family: var(--font-sans);
   font-size: var(--text-md);
@@ -34,7 +36,8 @@ body {
 @media (prefers-color-scheme: dark) {
   html {
     color-scheme: dark;
-    background: var(--page);
+    color-scheme: only dark; /* "only" stops browsers that force pages dark from darkening this one again */
+    background: var(--play-page, var(--page));
   }
 }
 
@@ -97,6 +100,17 @@ img, svg { display: block; }
 
 @media (max-width: 760px) {
   .page { padding-top: var(--space-6); padding-bottom: calc(var(--tabbar-space) + var(--space-6)); }
+}
+/* While a game is being played (GameRunner sets data-playing) the page is that game and nothing else: no site bar,
+   tab bar or footer, and the game fills the screen (--play-h, read by PlayShell). */
+html[data-playing] .page { --pad: 14px; max-width: none; padding: calc(var(--pad) + env(safe-area-inset-top)) var(--page-gutter) calc(var(--pad) + env(safe-area-inset-bottom)); }
+html[data-playing] { --play-h: calc(100svh - 2 * 14px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+/* Sparks that fly out past the bottom edge must not make the page longer for a moment. */
+html[data-playing] main { overflow-y: clip; }
+
+/* Computers: these pages use the whole window, with the same margins as Home and Games. */
+@media (min-width: 1000px) {
+  .page.wide { max-width: none; padding: 28px var(--wide-gutter) var(--space-20); }
 }
 
 /* Skeleton shimmer for loading states */

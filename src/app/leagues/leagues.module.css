@@ -124,3 +124,20 @@
   .tier { height: 48px; border-radius: 14px; }
   .panel { padding: 16px; border-radius: 20px; }
 }
+
+/* ---------- Computers: the whole window. The switch stands beside the title, so the table starts higher up. ---------- */
+@media (min-width: 1000px) {
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px var(--space-8); margin-bottom: var(--space-6); }
+  .title, .lead { grid-column: 1; }
+  .tabs { grid-column: 2; grid-row: 1 / span 2; }
+  .tab { height: 42px; padding: 0 20px; font-size: 15px; }
+  .summary { padding: 26px 32px; border-radius: 28px; }
+  .tierTitle, .sumBig { font-size: clamp(1.75rem, 2.4vw, 3rem); }
+  .layout { grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 420px); }
+  .tier { height: 56px; border-radius: 18px; }
+  .rule p, .fine, .practiceNote { font-size: 15px; }
+}
+@media (min-width: 1900px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 800px; }
+  .aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); align-items: start; }
+}

@@ -166,6 +166,25 @@ a.shardTitle:not([data-show]) { opacity: 0.55; }
   .shardTitle { font-size: 19px; }
 }
 
+/* ---------- Computers: the whole window. The cover, your place and the board, then what comes next. ---------- */
+@media (min-width: 1200px) {
+  :global(.page):has(> .results) { max-width: none; padding: 20px var(--wide-gutter) var(--space-16); }
+  .results { max-width: 2400px; }
+  /* The last row takes the board's extra height, so the buttons stay together at the top. */
+  .grid { grid-template-columns: min(23vw, 42dvh, 480px) minmax(0, 1fr) clamp(330px, 25vw, 480px); grid-template-rows: auto auto auto 1fr; gap: 16px clamp(24px, 2.6vw, 64px); }
+  .side { display: contents; }
+  .side > * { grid-column: 3; }
+  .main { grid-column: 2; grid-row: 1 / -1; }
+  .side > .poster, .results[data-daily] .side > .poster { display: block; grid-column: 1; grid-row: 1 / -1; width: 100%; align-self: start; --poster-radius: clamp(26px, 2vw, 38px); }
+  .stats { justify-content: center; padding: 0; gap: 28px; }
+  .stat b { font-size: 34px; }
+  .stat > span { font-size: 17px; }
+  .primary { height: 72px; font-size: 21px; }
+  .primary.next { height: 96px; }
+  .nextTile { width: 56px; height: 74px; }
+  .shardArt { width: 168px; height: 168px; }
+}
+
 /* A tap skips every reveal. */
 .results[data-skip] *, .results[data-skip] *::before, .results[data-skip] *::after { animation-delay: 0s !important; animation-duration: 1ms !important; transition-delay: 0s !important; transition-duration: 1ms !important; }
 

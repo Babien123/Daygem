@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { Outline, Stack } from "./Art";
 import { type Answer, createRounds, ROUND_MS, ROUNDS, scoreAnswer, type Side } from "./logic";
@@ -56,8 +57,8 @@ export function ViewpointGame({ seed, difficulty = "normal", onFinish }: GameVie
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const k = Number(e.key);
-      if (phase === "ask" && k >= 1 && k <= 4) pick(k - 1);
+      const n = Number(e.key);
+      if (phase === "ask" && n >= 1 && n <= 4) pick(n - 1);
       if (phase === "reveal" && e.key === "Enter") next();
     };
     window.addEventListener("keydown", onKey);
@@ -69,7 +70,7 @@ export function ViewpointGame({ seed, difficulty = "normal", onFinish }: GameVie
   const back = r.side === "north" || r.side === "west";
 
   return (
-    <div className={s.game} data-wide>
+    <div className={s.game}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
@@ -80,49 +81,41 @@ export function ViewpointGame({ seed, difficulty = "normal", onFinish }: GameVie
           ) : a?.correct ? (
             <PointsLine points={a.points} parts={["100 right", `${a.speed} speed`]} multiplier={a.multiplier} />
           ) : (
-            <span className={s.bad}>
-              <MissSound />
-              {a?.picked == null ? "Time's up" : "Not from there"}
-            </span>
+            <Miss>{a?.picked == null ? "Time's up" : "Not from there"}</Miss>
           )
         }
         score={sumPoints(answers)}
         timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
-      <div className={s.play}>
-        <div className={s.stage} data-tone={tone} data-testid="viewpoint-stage" data-correct={r.correct} data-phase={phase}>
-          <Stack key={`s${index}`} heights={r.heights} side={r.side} tone={tone} className={s.stack} />
-          <span className={s.badge} data-back={back || undefined}>
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.stage}`} data-tone={tone} data-testid="viewpoint-stage" data-correct={r.correct} data-phase={phase}>
+          <Stack key={`s${index}`} heights={r.heights} side={r.side} open={phase === "reveal"} className={s.stack} />
+          <span className={s.badge} data-back={back || undefined} key={`b${index}`}>
             Eye at the {WHERE[r.side]}
           </span>
         </div>
-        <div className={s.options} key={`o${index}`}>
-          {r.options.map((cols, i) => {
-            const state = phase === "ask" ? "idle" : i === r.correct ? "answer" : i === a?.picked ? "picked" : "dim";
-            return (
-              <button key={i} type="button" className={s.opt} data-state={state} onClick={() => pick(i)} disabled={phase !== "ask"} aria-label={`Outline ${i + 1}`} style={{ animationDelay: `${120 + i * 60}ms` }}>
-                <Outline cols={cols} maxH={r.maxH} className={s.outline} />
-                <span className={s.key}>{i + 1}</span>
+        <div>
+          <div className={s.options} key={`o${index}`}>
+            {r.options.map((cols, i) => {
+              const state = phase === "ask" ? "idle" : i === r.correct ? "answer" : i === a?.picked ? "picked" : "dim";
+              return (
+                <button key={i} type="button" className={`${k.option} ${s.opt}`} data-state={state} onClick={() => pick(i)} disabled={phase !== "ask"} aria-label={`Outline ${i + 1}`} style={{ "--n": i } as CSSProperties}>
+                  <Outline cols={cols} maxH={r.maxH} className={s.outline} />
+                  <span className={`${k.keycap} ${s.key}`}>{i + 1}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className={s.foot}>
+            {phase === "ask" ? (
+              <p className={k.hint}>{back ? "From behind, left and right swap." : "Each column of the outline is the tallest in that line."}</p>
+            ) : (
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 < ROUNDS ? "Next stack" : "See results"} →
               </button>
-            );
-          })}
+            )}
+          </div>
         </div>
-      </div>
-      <div className={s.footer}>
-        <span className={s.hint}>
-          {phase === "ask"
-            ? back
-              ? "From behind, left and right swap."
-              : "Each column of the outline is the tallest in that line."
-            : a?.correct
-              ? "That's the view."
-              : "The green outline is what the eye sees."}
-        </span>
-        {phase === "reveal" && (
-          <button type="button" className={s.next} onClick={next} autoFocus>
-            {index + 1 < ROUNDS ? "Next stack" : "See results"} →
-          </button>
-        )}
       </div>
     </div>
   );

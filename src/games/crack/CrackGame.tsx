@@ -1,9 +1,10 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { focusNoScroll, GameHud, scrollGameIntoView } from "@/games/kit/GameHud";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import { WordsKeyboard } from "@/games/kit/words-Keyboard";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
@@ -47,12 +48,12 @@ export function CrackGame({ seed, onFinish }: GameViewProps) {
     if (phase !== "play" || busy) return;
     if (typed.length < 5) {
       setToast({ n: performance.now(), text: "Five letters" });
-      setShake((k) => k + 1);
+      setShake((n) => n + 1);
       return sfx.back();
     }
     if (!isGuess(typed)) {
       setToast({ n: performance.now(), text: "Not in our word list" });
-      setShake((k) => k + 1);
+      setShake((n) => n + 1);
       return sfx.back();
     }
     const next = [...guesses, typed];
@@ -61,7 +62,7 @@ export function CrackGame({ seed, onFinish }: GameViewProps) {
     setToast(null);
     setBusy(true);
     const m = mark(typed, t.answer);
-    m.forEach((k, i) => window.setTimeout(() => (k === "right" ? sfx.hit(i) : k === "near" ? sfx.select(i) : sfx.tap()), FLIP_MS * i + 160));
+    m.forEach((how, i) => window.setTimeout(() => (how === "right" ? sfx.hit(i) : how === "near" ? sfx.select(i) : sfx.tap()), FLIP_MS * i + 160));
     window.setTimeout(() => {
       setBusy(false);
       setSettled(next.length);
@@ -133,75 +134,71 @@ export function CrackGame({ seed, onFinish }: GameViewProps) {
   const c = phase !== "play" ? cracks[index] : undefined;
 
   let prompt: ReactNode = (
-    <span className={s.prompt}>
-      Try <b className="num">{Math.min(TRIES, guesses.length + 1)}</b> of {TRIES}
+    <span>
+      Try <b className={`num ${s.try}`}>{Math.min(TRIES, guesses.length + 1)}</b> of {TRIES}
     </span>
   );
   if (c?.solved) prompt = <PointsLine points={c.points} parts={["100 cracked", `${c.tryBonus} tries`, `${c.speed} speed`]} multiplier={c.multiplier} silent />;
-  else if (c)
-    prompt = (
-      <span className={s.bad}>
-        <MissSound />
-        It was {t.answer}
-      </span>
-    );
+  else if (c) prompt = <Miss>It was {t.answer}</Miss>;
 
   const rows = Array.from({ length: TRIES }, (_, r) => r);
   return (
     <div className={s.game} ref={root} data-testid="crack" data-phase={phase} data-answer={t.answer}>
       <GameHud round={index + 1} rounds={WORDS} label="Word" prompt={prompt} score={sumPoints(cracks)} timer={phase === "play" ? { key: `w${index}`, ms: WORD_MS } : null} />
 
-      <div className={s.chain} aria-hidden>
-        {targets.map((_, k) => (
-          <span key={k} className={s.link} data-state={k < cracks.length ? (cracks[k]!.solved ? "won" : "lost") : k === index ? "now" : undefined} />
-        ))}
-      </div>
-
-      <div className={s.vault} key={`v${index}`} data-state={phase}>
-        {rows.map((r) => {
-          const g = guesses[r];
-          const live = r === guesses.length && phase === "play";
-          const letters = g ?? (live ? typed : "");
-          const marks = g ? mark(g, t.answer) : null;
-          const won = phase === "won" && g === t.answer;
-          return (
-            <div key={live ? `live${shake}` : r} className={s.row} data-live={live || undefined} data-won={won || undefined} data-shake={live && shake > 0 ? true : undefined} data-testid={`crack-row-${r}`}>
-              {Array.from({ length: 5 }, (_, i) => {
-                const ch = letters[i] ?? "";
-                return (
-                  <div key={i} className={s.cell} data-mark={marks?.[i]} data-filled={ch ? true : undefined} style={{ ["--i" as string]: i }}>
-                    <span className={s.face}>
-                      <span className={s.ch}>{ch}</span>
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          );
-        })}
-        {toast && (
-          <span key={toast.n} className={s.toast}>
-            {toast.text}
-          </span>
-        )}
-        {phase === "lost" && (
-          <div className={s.answer}>
-            {[...t.answer].map((ch, i) => (
-              <span key={i} className={s.reveal} style={{ animationDelay: `${i * 90}ms` }}>
-                {ch}
+      <div className={k.duo} data-even>
+        <div className={k.fit}>
+          <div className={`${k.stage} ${s.vault}`} key={`v${index}`} data-state={phase}>
+            {rows.map((r) => {
+              const g = guesses[r];
+              const live = r === guesses.length && phase === "play";
+              const letters = g ?? (live ? typed : "");
+              const marks = g ? mark(g, t.answer) : null;
+              const won = phase === "won" && g === t.answer;
+              return (
+                <div key={live ? `live${shake}` : r} className={s.row} data-live={live || undefined} data-won={won || undefined} data-shake={live && shake > 0 ? true : undefined} data-testid={`crack-row-${r}`}>
+                  {Array.from({ length: 5 }, (_, i) => {
+                    const ch = letters[i] ?? "";
+                    return (
+                      <div key={i} className={s.cell} data-mark={marks?.[i]} data-filled={ch ? true : undefined} style={{ ["--i" as string]: i }}>
+                        <span className={s.gem}>
+                          <span className={s.ch}>{ch}</span>
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+            {toast && (
+              <span key={toast.n} className={s.toast}>
+                {toast.text}
               </span>
-            ))}
+            )}
+          </div>
+        </div>
+
+        {phase === "play" ? (
+          <div>
+            <WordsKeyboard onLetter={type} onBack={erase} onEnter={submit} states={keyStates} disabled={busy} enterLabel="Enter" />
+          </div>
+        ) : (
+          <div className={s.after}>
+            {phase === "lost" && (
+              <div className={s.answer} aria-hidden>
+                {[...t.answer].map((ch, i) => (
+                  <span key={i} className={k.tile} data-tone="hero" style={{ animationDelay: `${i * 90}ms` }}>
+                    {ch}
+                  </span>
+                ))}
+              </div>
+            )}
+            <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+              {index + 1 < WORDS ? "Next word" : "See results"} →
+            </button>
           </div>
         )}
       </div>
-
-      {phase === "play" ? (
-        <WordsKeyboard onLetter={type} onBack={erase} onEnter={submit} states={keyStates} disabled={busy} enterLabel="Enter" />
-      ) : (
-        <button type="button" className={s.primary} onClick={next} autoFocus>
-          {index + 1 < WORDS ? "Next word" : "See results"}
-        </button>
-      )}
     </div>
   );
 }

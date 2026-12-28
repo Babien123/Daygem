@@ -23,7 +23,8 @@ test("Factor: crack numbers into primes until time runs out, one wrong tap", asy
   let wrongDone = false;
   while (!(await over(page))) {
     const left = await stage.getAttribute("data-left", { timeout: 2000 }).catch(() => null);
-    if (!left || (await stage.getAttribute("data-solved").catch(() => "x"))) {
+    // With a time limit here too: the time may run out right between the two, and the stage never comes back.
+    if (!left || (await stage.getAttribute("data-solved", { timeout: 2000 }).catch(() => "x"))) {
       await page.waitForTimeout(100);
       continue;
     }

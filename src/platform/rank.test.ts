@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { effectLine, type RunEffect, betterThanPercent, bucketOf, friendMarks, friendsLine, gapAbove, needleAt, nextPlaceLine, ordinal, ordinalSuffix, placementText, topPercent } from "./rank";
+import { effectLine, foldRows, type RunEffect, betterThanPercent, bucketOf, friendMarks, friendsLine, gapAbove, needleAt, nextPlaceLine, ordinal, ordinalSuffix, placementText, topPercent } from "./rank";
 
 describe("ordinal", () => {
   it("uses the right English ending", () => {
@@ -134,6 +134,16 @@ describe("curve helpers", () => {
     expect(gapAbove(near, 840)).toEqual({ points: 5, rank: 11 });
     expect(gapAbove([{ rank: 1, name: "You", score: 900, you: true }], 900)).toBeNull();
     expect(gapAbove(undefined, 1)).toBeNull();
+  });
+  it("a folded board keeps the two nearest rows on each side of you", () => {
+    const board = (n: number, me: number) => Array.from({ length: n }, (_, i) => ({ rank: i + 1, name: `P${i + 1}`, score: 1000 - i, ...(i + 1 === me ? { you: true as const } : {}) }));
+    const ranks = (n: number, me: number) => foldRows(board(n, me)).map((r) => r.rank);
+    expect(ranks(11, 6)).toEqual([4, 5, 6, 7, 8]);
+    expect(ranks(6, 1)).toEqual([1, 2, 3]);
+    expect(ranks(6, 6)).toEqual([4, 5, 6]);
+    // A button in place of one row saves nothing.
+    expect(ranks(6, 3)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(foldRows(board(9, 0))).toHaveLength(9);
   });
   it("Play again names the next place only when it is within reach", () => {
     const board = (above: number, mine: number) => ({ kind: "today" as const, rank: 3, players: 3, score: mine, near: [{ rank: 2, name: "A", score: above }, { rank: 3, name: "You", score: mine, you: true as const }] });

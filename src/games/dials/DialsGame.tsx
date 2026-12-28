@@ -3,7 +3,7 @@
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
@@ -76,7 +76,7 @@ export function DialsGame({ seed, onFinish }: GameViewProps) {
       const after = rowsAt(r.rings, t).filter(rowOk).length;
       if (solved(r.rings, t)) finishRound(true, t);
       else if (after > before) sfx.coin();
-      else sfx.tick();
+      else sfx.tap();
     },
     [phase, index, r, finishRound],
   );
@@ -156,15 +156,9 @@ export function DialsGame({ seed, onFinish }: GameViewProps) {
   };
 
   const a = phase !== "play" ? answers[index] : undefined;
-  let prompt: ReactNode = <span className={s.ask}>Make all three rows words</span>;
+  let prompt: ReactNode = "Make all three rows words";
   if (a?.solved) prompt = <PointsLine points={a.points} parts={["100 unlocked", ...(a.speed ? [`${a.speed} speed`] : [])]} multiplier={a.multiplier} />;
-  else if (a)
-    prompt = (
-      <span className={s.bad}>
-        <MissSound />
-        {r.words.join(" · ")}
-      </span>
-    );
+  else if (a) prompt = <Miss>{r.words.join(" · ")}</Miss>;
 
   const need = r.rings.map((ring, c) => mod(-turns[c]!, ring.length));
 
@@ -172,79 +166,108 @@ export function DialsGame({ seed, onFinish }: GameViewProps) {
     <div className={s.game} data-testid="dials" data-phase={phase} data-round={index} data-need={need.join(",")}>
       <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={sumPoints(answers)} timer={phase === "play" ? { key: `d${index}`, ms: ROUND_MS, tone: "accent" } : null} />
 
-      <div className={`${k.stage} ${s.stage}`} data-state={phase} key={`r${index}`}>
-        <div className={s.lock} style={{ "--dials": r.rings.length } as CSSProperties}>
-          <div className={s.marks} aria-hidden>
-            {okRows.map((ok, i) => (
-              <span key={i} className={s.mark} data-ok={ok || undefined} />
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.stage}`} data-state={phase}>
+          <div className={s.lock} key={`r${index}`} style={{ "--dials": r.rings.length } as CSSProperties}>
+            <svg className={s.shackle} viewBox="0 0 200 130" aria-hidden>
+              <defs>
+                <linearGradient id="dials-steel" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#5a6bb4" />
+                  <stop offset="0.16" stopColor="#5a6bb4" stopOpacity="0" />
+                  <stop offset="0.32" stopColor="#5a6bb4" stopOpacity="0.5" />
+                  <stop offset="0.72" stopColor="#5a6bb4" stopOpacity="0.1" />
+                  <stop offset="1" stopColor="#5a6bb4" />
+                </linearGradient>
+              </defs>
+              <path d="M34 130 V78 A66 66 0 0 1 166 78 V130" stroke="#3a3f96" strokeWidth="28" transform="translate(0 4)" />
+              {/* Light steel, and its shading on top: phones that force dark pages turn light stops in a gradient black. */}
+              <path d="M34 130 V78 A66 66 0 0 1 166 78 V130" stroke="#f2f5ff" strokeWidth="25" />
+              <path d="M34 130 V78 A66 66 0 0 1 166 78 V130" stroke="url(#dials-steel)" strokeWidth="25" />
+              <path d="M27 112 V78 A73 73 0 0 1 92 6" stroke="#fff" strokeWidth="3.4" opacity="0.85" />
+            </svg>
+            <div className={s.body}>
+              <div className={s.arrows}>
+                {r.rings.map((_, c) => (
+                  <button key={c} type="button" className={s.turn} onClick={() => turn(c, 1)} disabled={phase !== "play"} aria-label={`Turn dial ${c + 1} up`} data-testid={`dials-up-${c}`}>
+                    <svg viewBox="0 0 20 12" aria-hidden><path d="M3 10 L10 3 L17 10" /></svg>
+                  </button>
+                ))}
+              </div>
+              <div className={s.drums}>
+                {r.rings.map((ring, c) => {
+                  const t = turns[c]!;
+                  const n = ring.length;
+                  const cells = [];
+                  for (let abs = t - 2; abs <= t + ROWS + 1; abs++) {
+                    const row = abs - t;
+                    cells.push(
+                      <span
+                        key={abs}
+                        className={s.cell}
+                        data-row={row >= 0 && row < ROWS ? row : undefined}
+                        data-ok={(row >= 0 && row < ROWS && okRows[row]) || undefined}
+                        style={{ transform: `translateY(calc(${row + 0.5} * var(--cell)))`, ["--c" as string]: c }}
+                      >
+                        {ring[mod(abs, n)]}
+                      </span>,
+                    );
+                  }
+                  return (
+                    <div
+                      key={c}
+                      className={s.window}
+                      data-focus={(focus === c && phase === "play") || undefined}
+                      onPointerDown={onDown(c)}
+                      onPointerMove={onMove}
+                      onPointerUp={onUp}
+                      onPointerCancel={onUp}
+                      role="img"
+                      aria-label={`Dial ${c + 1}: ${[0, 1, 2].map((row) => ring[mod(t + row, n)]).join(", ")}`}
+                    >
+                      {cells}
+                    </div>
+                  );
+                })}
+                {/* A row that spells a word is framed in green glass, right across the lock. */}
+                {okRows.map((ok, i) => (
+                  <span key={i} className={s.band} data-ok={ok || undefined} style={{ ["--row" as string]: i }} aria-hidden />
+                ))}
+              </div>
+              <div className={s.arrows}>
+                {r.rings.map((_, c) => (
+                  <button key={c} type="button" className={s.turn} onClick={() => turn(c, -1)} disabled={phase !== "play"} aria-label={`Turn dial ${c + 1} down`} data-testid={`dials-down-${c}`}>
+                    <svg viewBox="0 0 20 12" aria-hidden><path d="M3 2 L10 9 L17 2" /></svg>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <Bursts bursts={bursts} />
+        </div>
+
+        <div className={s.side} data-state={phase}>
+          <div className={s.readout} aria-live="polite">
+            {rows.map((w, i) => (
+              <span key={i} className={s.read} data-ok={okRows[i] || undefined} data-testid="dials-row">
+                <i className={s.lamp} aria-hidden />
+                {w}
+              </span>
             ))}
           </div>
-          {r.rings.map((ring, c) => {
-            const t = turns[c]!;
-            const n = ring.length;
-            const cells = [];
-            for (let abs = t - 2; abs <= t + ROWS + 1; abs++) {
-              const row = abs - t;
-              cells.push(
-                <span
-                  key={abs}
-                  className={s.cell}
-                  data-row={row >= 0 && row < ROWS ? row : undefined}
-                  data-ok={(row >= 0 && row < ROWS && okRows[row]) || undefined}
-                  style={{ transform: `translateY(calc(${row + 0.5} * var(--cell)))` }}
-                >
-                  {ring[mod(abs, n)]}
-                </span>,
-              );
-            }
-            return (
-              <div key={c} className={s.dial} data-focus={(focus === c && phase === "play") || undefined}>
-                <button type="button" className={s.turn} onClick={() => turn(c, 1)} disabled={phase !== "play"} aria-label={`Turn dial ${c + 1} up`} data-testid={`dials-up-${c}`}>
-                  <svg viewBox="0 0 20 12" aria-hidden><path d="M3 10 L10 3 L17 10" /></svg>
-                </button>
-                <div
-                  className={s.window}
-                  onPointerDown={onDown(c)}
-                  onPointerMove={onMove}
-                  onPointerUp={onUp}
-                  onPointerCancel={onUp}
-                  role="img"
-                  aria-label={`Dial ${c + 1}: ${[0, 1, 2].map((row) => ring[mod(t + row, n)]).join(", ")}`}
-                >
-                  {cells}
-                </div>
-                <button type="button" className={s.turn} onClick={() => turn(c, -1)} disabled={phase !== "play"} aria-label={`Turn dial ${c + 1} down`} data-testid={`dials-down-${c}`}>
-                  <svg viewBox="0 0 20 12" aria-hidden><path d="M3 2 L10 9 L17 2" /></svg>
-                </button>
-              </div>
-            );
-          })}
+          {phase === "play" ? (
+            <button type="button" className={`${k.quiet} ${s.reveal}`} onClick={() => finishRound(false, turns)}>
+              Reveal
+            </button>
+          ) : (
+            <button type="button" className={k.next} ref={focusNoScroll} onClick={next}>
+              {index + 1 < ROUNDS ? "Next" : "See results"} <span aria-hidden>→</span>
+            </button>
+          )}
+          <p className={`${k.hint} ${s.hint}`}>
+            Drag a dial or use its arrows. Rows light up when they spell a word.<span className={k.keys}> Keyboard: ← → to pick a dial, ↑ ↓ to turn it.</span>
+          </p>
         </div>
-        <Bursts bursts={bursts} />
       </div>
-
-      <div className={s.readout} aria-live="polite">
-        {rows.map((w, i) => (
-          <span key={i} className={s.read} data-ok={okRows[i] || undefined} data-testid="dials-row">
-            {w}
-          </span>
-        ))}
-      </div>
-
-      <div className={s.controls}>
-        {phase === "play" ? (
-          <button type="button" className={s.ghost} onClick={() => finishRound(false, turns)}>
-            Reveal
-          </button>
-        ) : (
-          <button type="button" className={k.next} ref={focusNoScroll} onClick={next}>
-            {index + 1 < ROUNDS ? "Next" : "See results"}
-          </button>
-        )}
-      </div>
-      <p className={s.hint}>
-        Drag a dial or use its arrows. Rows light up when they spell a word.<span className={s.keys}> Keyboard: ← → to pick a dial, ↑ ↓ to turn it.</span>
-      </p>
     </div>
   );
 }

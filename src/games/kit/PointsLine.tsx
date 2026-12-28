@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
 import { comboLevel, sfx } from "@/platform/sfx";
 import s from "./PointsLine.module.css";
 
@@ -23,13 +23,23 @@ export function PointsLine({ points, parts, multiplier, missText, silent }: { po
       <span className={s.gain}>+{points.toLocaleString("en-US")}</span>
       <span className={s.parts}>
         {parts.join(" + ")}
-        {multiplier > 1 ? ` × ${multiplier.toFixed(1)} combo` : ""}
+        {multiplier > 1 && <b className={s.combo}>×{multiplier.toFixed(1)} combo</b>}
       </span>
     </span>
   );
 }
 
-/** Drop inside a custom miss message (one that isn't a PointsLine) so the miss still sounds like one. */
+/** What a miss says, in place of a PointsLine: "Wrong · it's Italy". It sounds like one too, unless `silent`. */
+export function Miss({ children, silent, testId }: { children: ReactNode; silent?: boolean; testId?: string }) {
+  return (
+    <span className={s.miss} data-testid={testId}>
+      {!silent && <MissSound />}
+      {children}
+    </span>
+  );
+}
+
+/** Drop inside a custom miss message (one that isn't a PointsLine or a Miss) so the miss still sounds like one. */
 export function MissSound() {
   useEffect(() => {
     sfx.wrong();

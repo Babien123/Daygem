@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useSyncExternalStore } from "react";
-import { useShownPath } from "@/components/swipe/pager-store";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { usePane, useShownPath } from "@/components/swipe/pager-store";
+import { LeagueRise } from "./LeagueRise";
 import { Avatar } from "@/components/ui/Avatar";
 import { GemIcon } from "@/components/ui/GemIcon";
 import { GEMS } from "@/platform/gem-list";
-import { TIERS } from "@/platform/league";
 import { moveNews, rivalOfWeek } from "@/platform/league-news";
 import { createLocalStore } from "@/platform/local-store";
 import { useLeague } from "@/platform/useSocial";
@@ -20,31 +20,39 @@ type League = NonNullable<ReturnType<typeof useLeague>>;
 const periodKey = (l: League) => (l as { period?: { id: string } }).period?.id ?? `w${l.week}`;
 
 /**
- * "You moved up to Topaz!": shown once at the start of a week after you were promoted or relegated,
- * on the home page and the Leagues page until you close it.
+ * Shown once at the start of a week after you changed league, on the home page or the Leagues page, until you
+ * close it. Moving up gets the whole screen (LeagueRise); moving down is a quiet card.
  */
 export function LeagueMoveNotice() {
   const league = useLeague();
   const onLeagues = useShownPath() === "/leagues";
   const closed = useSyncExternalStore(seen.subscribe, seen.get, seen.getServerSnapshot);
+  const inPane = usePane() !== null;
   const news = useMemo(() => (league ? moveNews(league, periodKey(league)) : null), [league]);
-  if (!news || closed.includes(news.key)) return null;
-  const up = news.moved === "up";
+  // Noted as seen the moment it is closed, though it takes a moment to fade: it must never come twice.
+  const [fading, setFading] = useState(false);
+  if (!news || (closed.includes(news.key) && !fading)) return null;
   const close = () => seen.update((k) => [...k.filter((x) => x !== news.key), news.key].slice(-12));
+  const month = periodKey(league!).startsWith("m");
+  // The pages lying ready beside the real one keep quiet: it is one moment, on the page you are on.
+  if (news.moved === "up") {
+    if (inPane) return null;
+    const closeRise = () => {
+      setFading(true);
+      close();
+    };
+    return <LeagueRise news={news} period={month ? "month" : "week"} onLeagues={onLeagues} onClose={closeRise} onGone={() => setFading(false)} />;
+  }
   return (
-    <section className={s.notice} data-hue={up ? "green" : "ruby"} data-moved={news.moved} role="status" data-testid="league-move-notice">
+    <section className={s.notice} data-hue="ruby" data-moved={news.moved} role="status" data-testid="league-move-notice">
       <span className={s.gem}>
         <GemIcon gem={GEMS[news.toTier]!} size={44} />
       </span>
       <div className={s.text}>
-        <b>{up ? `You moved up to ${news.to}!` : `You dropped to ${news.to}.`}</b>
+        <b>You dropped to {news.to}.</b>
         <span>
-          {news.rank ? `You finished #${news.rank} in ${news.from} last ${periodKey(league!).startsWith("m") ? "month" : "week"}. ` : ""}
-          {up
-            ? news.toTier === TIERS.length - 1
-              ? "Welcome to the top tier."
-              : `Finish top five again to reach ${TIERS[news.toTier + 1]}.`
-            : `Finish top five this ${periodKey(league!).startsWith("m") ? "month" : "week"} to win ${news.from} back.`}
+          {news.rank ? `You finished #${news.rank} in ${news.from} last ${month ? "month" : "week"}. ` : ""}
+          Finish top five this {month ? "month" : "week"} to win {news.from} back.
         </span>
       </div>
       <div className={s.actions}>

@@ -15,7 +15,7 @@ export function RollCover() {
       })}
       <GemPad x={2} y={0} want={6} A={A} />
       <DieSvg x={0} y={1} r={IDENTITY} dir={[1, 0, 0]} t={0.3} A={A} />
-      <Gem x={2} y={0} A={A} won={false} />
+      <Gem x={2} y={0} A={A} />
     </svg>
   );
 }

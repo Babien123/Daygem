@@ -1,0 +1,27 @@
+/* On phones a picture over a word, side by side in one row under the thumb. Wider: word beside picture, two in a row. */
+.tools { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.tool {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 60px; padding: 6px 4px 7px; border: 0; border-radius: 18px;
+  background: var(--panel); box-shadow: var(--panel-shadow); color: #fff; font-family: var(--font-display); font-size: 14px; font-weight: 700; line-height: 1.15; cursor: pointer;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: transform 120ms var(--ease-out), filter 160ms, opacity 200ms;
+}
+.tool svg { flex: none; width: 23px; height: 23px; fill: none; stroke: #fff; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; transition: transform 260ms cubic-bezier(0.34, 1.7, 0.6, 1); }
+.name { white-space: nowrap; }
+.cost { position: absolute; right: -3px; top: -7px; min-width: 32px; padding: 2px 7px; border-radius: 99px; background: linear-gradient(180deg, var(--hero-a), var(--hero-b)); box-shadow: inset 0 1px 0 rgb(var(--hero-tint)), 0 2px 0 var(--hero-lo); font-size: 13px; font-weight: 800; text-shadow: var(--ink-shadow); }
+@media (hover: hover) { .tool:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); } .tool:hover:not(:disabled) svg { transform: rotate(-10deg) scale(1.12); } }
+.tool:active:not(:disabled) { transform: translateY(3px) scale(0.97); }
+.tool:active:not(:disabled) svg { transform: rotate(-16deg) scale(1.1); }
+.tool:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 3px; }
+.tool:disabled { cursor: default; opacity: 0.5; }
+/* Switched on: in the subject's colour, pressed in a little. */
+.tool[aria-pressed="true"] { background: var(--hero-tile); box-shadow: var(--hero-tile-shadow); text-shadow: var(--ink-shadow); }
+/* A lone tool doesn't need a tower: word beside picture. */
+.tool:only-child { flex-direction: row; gap: 9px; min-height: 48px; font-size: 16px; }
+@media (min-width: 900px) {
+  .tool:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .tools { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .tool { flex-direction: row; gap: 10px; min-height: 54px; padding: 6px 12px; font-size: 17px; }
+}
+@media (min-width: 1300px) and (min-height: 860px) { .tools { gap: 18px; } .tool { min-height: 66px; border-radius: 21px; font-size: 20px; } .tool svg { width: 27px; height: 27px; } .cost { padding: 3px 9px; font-size: 15px; } .tool:only-child { min-height: 62px; font-size: 19px; } }
+@media (max-width: 640px) and (max-height: 779px) { .tool { gap: 1px; min-height: 50px; padding: 4px 4px 6px; border-radius: 15px; font-size: 13px; } .tool svg { width: 20px; height: 20px; } }
+@media (prefers-reduced-motion: reduce) { .tool, .tool svg { transition: none; } }

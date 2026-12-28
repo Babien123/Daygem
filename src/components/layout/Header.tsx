@@ -63,7 +63,7 @@ export function Header() {
             </span>
             {st && !st.freezeReady && <Snowflake size={11} className={s.frozenMark} />}
           </Link>
-          <SoundToggle className={s.round} />
+          <SoundToggle className={s.round} settings />
           <Link href="/profile" className={`${s.chip} ${s.me}`} data-active={youActive || undefined} aria-label="You">
             <i aria-hidden>{(name[0] ?? "Y").toUpperCase()}</i>
             <span>{name}</span>

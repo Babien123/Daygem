@@ -1,12 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { chime, type Drone, drone, freqOf, unlockAudio } from "@/games/kit/audio";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { PointsLine } from "@/games/kit/PointsLine";
+import { Spark } from "@/games/kit/Juice";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
+import { sound, SoundStart } from "@/games/kit/sound-kit";
+import k from "@/games/kit/Stage.module.css";
+import { fx } from "@/platform/fx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
+import { Knob, turnOf } from "./Knob";
 import { type Answer, centsAt, createRounds, DIAL, ROUND_MS, ROUNDS, scoreAnswer, verdict } from "./logic";
+import { Panel } from "./Panel";
 import s from "./TuneUp.module.css";
 
 type Phase = "ready" | "ref" | "tune" | "reveal";
@@ -38,8 +44,8 @@ export function TuneUpGame({ seed, onFinish }: GameViewProps) {
   useEffect(() => stopAll, []);
 
   const begin = useCallback(
-    async (k: number) => {
-      const round = rounds[k]!;
+    async (at: number) => {
+      const round = rounds[at]!;
       await unlockAudio();
       stopAll();
       dialRef.current = 0;
@@ -74,6 +80,8 @@ export function TuneUpGame({ seed, onFinish }: GameViewProps) {
     setAnswers(answersRef.current);
     stopAll();
     window.setTimeout(() => chime(a.points > 0), 120);
+    if (a.points > 0) fx("good", a.quality);
+    else fx("bad");
     setPhase("reveal");
   }, [phase, r]);
   const lockRef = useRef(lock);
@@ -92,6 +100,9 @@ export function TuneUpGame({ seed, onFinish }: GameViewProps) {
   const next = useCallback(() => {
     if (index + 1 < ROUNDS) {
       setIndex(index + 1);
+      // Said here as well, so the new round is never painted as if it had an answer already.
+      setPhase("ref");
+      setDial(0);
       void begin(index + 1);
       return;
     }
@@ -117,7 +128,7 @@ export function TuneUpGame({ seed, onFinish }: GameViewProps) {
 
   const a = phase === "reveal" ? answers[index] : undefined;
   const live = phase === "tune";
-  const angle = (dial / DIAL) * 150;
+  const off = a ? Math.abs(Math.round(a.cents)) : 0;
 
   return (
     <div className={s.game} data-nofx>
@@ -126,7 +137,7 @@ export function TuneUpGame({ seed, onFinish }: GameViewProps) {
         rounds={ROUNDS}
         prompt={
           phase === "ready" ? (
-            "Sound on, then tap to start"
+            "Sound on"
           ) : phase === "ref" ? (
             "Listen to the reference"
           ) : phase === "tune" ? (
@@ -134,39 +145,22 @@ export function TuneUpGame({ seed, onFinish }: GameViewProps) {
           ) : a && a.points > 0 ? (
             <PointsLine points={a.points} parts={[`${a.accuracy} accuracy`, `${a.speed} speed`]} multiplier={a.multiplier} silent />
           ) : (
-            <span className={s.bad}>Too far off · +0</span>
+            <Miss silent>Too far off</Miss>
           )
         }
         score={sumPoints(answers)}
         timer={live ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
-      <div className={s.stage} data-testid="tuneup-stage" data-phase={phase} data-answer={-r.start} data-wave={r.wave}>
-        {phase === "ready" ? (
-          <button
-            type="button"
-            className={s.start}
-            onClick={() => {
-              gameStart.current = performance.now();
-              void begin(0);
-            }}
-          >
-            Tap to listen
-            <small>Headphones help</small>
-          </button>
-        ) : (
-          <>
-            <div className={s.waves} data-on={phase === "ref" || live || undefined} aria-hidden>
-              <span />
-              <span />
-              <span />
-            </div>
+      <div className={k.duo}>
+        <div className={`${k.stage} ${sound.frame} ${s.board}`} data-tone={a ? (off <= 15 ? "good" : a.points > 0 ? "near" : "bad") : undefined} data-testid="tuneup-stage" data-phase={phase} data-answer={-r.start} data-wave={r.wave}>
+          <Panel />
+          <div className={`${s.hold} ${sound.wake}`} data-asleep={phase === "ready" || undefined}>
             <div
-              className={s.knob}
+              className={s.grip}
               data-live={live || undefined}
-              style={{ ["--a" as string]: `${angle}deg` }}
               onPointerDown={(e) => {
                 if (!live) return;
-                (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+                e.currentTarget.setPointerCapture?.(e.pointerId);
                 drag.current = { x: e.clientX, y: e.clientY, v: dialRef.current };
               }}
               onPointerMove={(e) => {
@@ -178,71 +172,106 @@ export function TuneUpGame({ seed, onFinish }: GameViewProps) {
               onPointerCancel={() => (drag.current = null)}
               aria-hidden
             >
-              <span className={s.cap}>
-                <span className={s.mark} />
-              </span>
+              <Knob dial={dial} answer={a ? -r.start : undefined} ref1={phase === "ref" || live || !!a} mine={(live && !solo) || !!a} still={!!a && off <= 2} />
             </div>
             {a && (
               <div className={s.result}>
                 <span className={s.verdict}>{verdict(a.cents)}</span>
-                <span className={s.cents}>
-                  {Math.abs(Math.round(a.cents)) === 0 ? "0 cents off" : `${Math.abs(Math.round(a.cents))} cents ${a.cents > 0 ? "sharp" : "flat"}`}
-                </span>
-                <div className={s.meter} aria-hidden>
-                  <span className={s.zero} />
-                  <span className={s.you} style={{ left: `${50 + Math.max(-50, Math.min(50, a.cents / 1.2))}%` }} />
-                </div>
+                <span className={s.cents}>{off === 0 ? "0 cents off" : `${off} cents ${a.cents > 0 ? "sharp" : "flat"}`}</span>
+                {off <= 6 && <Spark tone="great" sparks={22} spread={190} />}
               </div>
             )}
-          </>
-        )}
+          </div>
+          {r.wave === "triangle" && phase !== "ready" && <span className={`${k.chip} ${s.fact}`}>Brighter reference: match the pitch</span>}
+          {phase === "ready" && (
+            <SoundStart
+              title="Tap to listen"
+              note="Match your note to the reference. Headphones help."
+              onClick={() => {
+                gameStart.current = performance.now();
+                void begin(0);
+              }}
+            />
+          )}
+        </div>
+        <div className={s.side}>
+          {a ? (
+            <Meter cents={a.cents} />
+          ) : (
+            <div className={s.controls}>
+              <button type="button" className={k.step} onClick={() => setTo(dial - 2)} disabled={!live} aria-label="Lower a little">
+                −
+              </button>
+              <input
+                className={k.range}
+                style={{ "--v": (dial + DIAL) / (2 * DIAL) } as CSSProperties}
+                type="range"
+                min={-DIAL}
+                max={DIAL}
+                step={1}
+                value={dial}
+                disabled={!live}
+                onChange={(e) => setTo(Number(e.target.value))}
+                aria-label="Tune your note"
+                aria-valuetext="Tuning dial"
+              />
+              <button type="button" className={k.step} onClick={() => setTo(dial + 2)} disabled={!live} aria-label="Raise a little">
+                +
+              </button>
+            </div>
+          )}
+          <div className={s.actions}>
+            {phase === "reveal" ? (
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 < ROUNDS ? "Next note" : "See results"}
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={k.quiet}
+                  disabled={!live}
+                  data-on={solo || undefined}
+                  onPointerDown={() => setSolo(true)}
+                  onPointerUp={() => setSolo(false)}
+                  onPointerLeave={() => setSolo(false)}
+                  onKeyDown={(e) => e.key === " " && setSolo(true)}
+                  onKeyUp={(e) => e.key === " " && setSolo(false)}
+                >
+                  {solo ? "Reference only…" : "Hold: reference only"}
+                </button>
+                <button type="button" className={k.next} onClick={lock} disabled={!live}>
+                  Lock in
+                </button>
+              </>
+            )}
+          </div>
+          <p className={`${k.hint} ${s.hint}`}>
+            Drag the knob or the slider. <span className={k.keys}>Arrow keys work too, with Shift for bigger steps. Enter locks in.</span>
+          </p>
+        </div>
       </div>
-      <div className={s.controls}>
-        <button type="button" className={s.fine} onClick={() => setTo(dial - 2)} disabled={!live} aria-label="Lower a little">
-          −
-        </button>
-        <input
-          className={s.slider}
-          type="range"
-          min={-DIAL}
-          max={DIAL}
-          step={1}
-          value={dial}
-          disabled={!live}
-          onChange={(e) => setTo(Number(e.target.value))}
-          aria-label="Tune your note"
-          aria-valuetext="Tuning dial"
-        />
-        <button type="button" className={s.fine} onClick={() => setTo(dial + 2)} disabled={!live} aria-label="Raise a little">
-          +
-        </button>
-      </div>
-      <div className={s.actions}>
-        {phase === "reveal" ? (
-          <button type="button" className={s.primary} onClick={next} ref={focusNoScroll}>
-            {index + 1 < ROUNDS ? "Next note" : "See results"}
-          </button>
-        ) : (
-          <>
-            <button
-              type="button"
-              className={s.ghost}
-              disabled={!live}
-              onPointerDown={() => setSolo(true)}
-              onPointerUp={() => setSolo(false)}
-              onPointerLeave={() => setSolo(false)}
-              onKeyDown={(e) => e.key === " " && setSolo(true)}
-              onKeyUp={(e) => e.key === " " && setSolo(false)}
-            >
-              {solo ? "Reference only…" : "Hold: reference only"}
-            </button>
-            <button type="button" className={s.primary} onClick={lock} disabled={!live}>
-              Lock in
-            </button>
-          </>
-        )}
-      </div>
-      <p className={s.hint}>{r.wave === "triangle" ? "The reference now has a brighter sound. Match the pitch, not the colour." : "Drag the dial, use the slider, or the arrow keys (Shift for bigger steps). Enter locks in."}</p>
+    </div>
+  );
+}
+
+/** How far off, enlarged: the middle is the reference, one step is ten cents. */
+function Meter({ cents }: { cents: number }) {
+  const x = 50 + Math.max(-60, Math.min(60, cents)) * 0.75;
+  return (
+    <div className={s.meter}>
+      <span className={s.scale}>
+        <i className={s.ok} />
+        {Array.from({ length: 13 }, (_, i) => (
+          <i key={i} className={s.tick} style={{ left: `${50 + (i - 6) * 7.5}%` }} data-mid={i === 6 || undefined} />
+        ))}
+        <i className={s.you} style={{ left: `${x}%`, "--from": `${(50 - x) * 4}px` } as CSSProperties} />
+      </span>
+      <span className={s.ends}>
+        <span>Flat</span>
+        <span>In tune</span>
+        <span>Sharp</span>
+      </span>
     </div>
   );
 }
