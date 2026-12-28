@@ -6,7 +6,7 @@
 .cloud { position: absolute; width: clamp(84px, 24%, 190px); pointer-events: none; }
 .cloud svg { display: block; width: 100%; overflow: visible; }
 .cloud path { fill: #fff; fill-opacity: 0.34; }
-.cloud:nth-of-type(1) { left: 58%; top: 7%; }
+.cloud:nth-of-type(1) { left: 58%; top: max(13%, 66px); }
 .cloud:nth-of-type(2) { left: 6%; top: 19%; width: clamp(62px, 17%, 130px); }
 .cloud:nth-of-type(3) { left: 40%; top: 27%; width: clamp(50px, 13%, 104px); }
 

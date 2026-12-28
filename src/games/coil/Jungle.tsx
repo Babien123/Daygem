@@ -143,6 +143,22 @@ function Plants({ leaves, flowers }: { leaves: Leaf[]; flowers: Flower[] }) {
 }
 
 /**
+ * Plants along one edge of the board, 100 units for the width of it. Where the room beside the board is low they are drawn smaller,
+ * and the same plants stand on either side so that the row still reaches from edge to edge.
+ */
+function Fringe({ side, ...plants }: { side: string } & Parameters<typeof Plants>[0]) {
+  return (
+    <svg className={`${s.fringe} ${side}`} viewBox="0 0 300 10" preserveAspectRatio="xMidYMax slice" aria-hidden>
+      {[0, 100, 200].map((x) => (
+        <g key={x} className={x === 100 ? undefined : s.beside} transform={`translate(${x} 0)`}>
+          <Plants {...plants} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/**
  * The jungle round the board. On a computer it grows in from both edges of the screen, however wide that is: one picture for each edge,
  * 100 units tall. On a phone it looks out from behind the board, above and below: two pictures as wide as the board, 100 units.
  */
@@ -155,12 +171,8 @@ export function Jungle() {
       <svg className={`${s.leaves} ${s.right}`} viewBox="0 0 100 100" aria-hidden>
         <Plants leaves={RIGHT} flowers={[[36, 20, 6, ...PINK], [25, 80, 5.2, ...CORAL], [6, 46, 4.8, ...ROSE]]} />
       </svg>
-      <svg className={`${s.fringe} ${s.above}`} viewBox="0 0 100 10" aria-hidden>
-        <Plants leaves={ABOVE} flowers={[[18, -6, 3.6, ...PINK], [57, -9, 3.2, ...CORAL], [84, -4, 3.4, ...ROSE]]} />
-      </svg>
-      <svg className={`${s.fringe} ${s.below}`} viewBox="0 0 100 10" aria-hidden>
-        <Plants leaves={BELOW} flowers={[[24, -4, 3.2, ...CORAL], [66, -6, 3.4, ...PINK], [90, -2.6, 2.8, ...ROSE]]} />
-      </svg>
+      <Fringe side={s.above!} leaves={ABOVE} flowers={[[18, -6, 3.6, ...PINK], [57, -9, 3.2, ...CORAL], [84, -4, 3.4, ...ROSE]]} />
+      <Fringe side={s.below!} leaves={BELOW} flowers={[[24, -4, 3.2, ...CORAL], [66, -6, 3.4, ...PINK], [90, -2.6, 2.8, ...ROSE]]} />
     </>
   );
 }
