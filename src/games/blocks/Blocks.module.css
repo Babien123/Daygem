@@ -66,5 +66,5 @@
   .floors { font-size: 28px; }
   .floors b { font-size: 31px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .key { height: 46px; font-size: 21px; border-radius: 14px; } .pad { gap: 10px 7px; } .side { min-height: 108px; } .pile { top: 54px; height: calc(100% - 66px); } .answer { top: 10px; height: 40px; min-width: 62px; font-size: 25px; border-radius: 14px; } .turn { top: 10px; right: 10px; height: 44px; } .sum { min-height: 40px; } }
+@media (max-width: 640px) and (max-height: 779px) { .key { height: 46px; font-size: 21px; border-radius: 14px; } .pad { gap: 10px 7px; } .side { min-height: 108px; } .pile { top: 54px; height: calc(100% - 66px); } .answer { top: 10px; height: 40px; min-width: 62px; font-size: 25px; border-radius: 14px; } .turn { top: 10px; right: 10px; height: 44px; } .sum { min-height: 40px; } }
 @media (prefers-reduced-motion: reduce) { .pile .cube, .pile[data-turned], .count, .floors > span, .answer[data-tone] { animation: none !important; } .whole, .floor { transition: none; } }

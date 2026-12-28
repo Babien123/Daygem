@@ -74,7 +74,7 @@
   .option { height: clamp(110px, 20dvh, 168px); }
 }
 /* A short phone: all four answers in a row, so the solid gets the height. */
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .side { gap: 10px !important; }
   .options { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .option { height: 80px; padding: 4px; border-radius: 16px; }

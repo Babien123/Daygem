@@ -91,6 +91,7 @@
   .tip { font-size: 16px; }
   .total b { font-size: 72px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } .side { gap: 11px !important; } .btn { height: 70px; font-size: 21px; } .icon { width: 32px; height: 32px; } .tip { display: none; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } .side { gap: 11px !important; } .btn { height: 70px; font-size: 21px; } .icon { width: 32px; height: 32px; } }
+@media (max-width: 640px) and (max-height: 700px) { .tip { display: none; } }
 @media (prefers-reduced-motion: reduce) { .svg, .turned, .mirrored, .total span { animation: none; } .gone { display: none; } }
 :global(html[data-still]) :is(.turned, .mirrored) { animation: none; }

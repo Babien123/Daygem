@@ -55,7 +55,7 @@
   .op { width: min(76%, 23vh, 240px); }
   .side { gap: 28px !important; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .stage { min-height: 190px; padding: 10px 0 8px; } .op { width: min(100%, 11.4dvh); } .side { gap: 10px !important; } .caption { font-size: 13px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .stage { min-height: 190px; padding: 10px 0 8px; } .op { width: min(100%, 11.4dvh); } .side { gap: 10px !important; } .caption { font-size: 13px; } }
 @media (prefers-reduced-motion: no-preference) {
   .slot[data-active] { animation: call 900ms ease-in-out infinite alternate; }
   @keyframes call { to { transform: scale(1.09); } }

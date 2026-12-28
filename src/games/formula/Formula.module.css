@@ -72,7 +72,9 @@
   .sum[data-terms="3"] .value { width: 19cqw; height: 74%; min-height: 0; font-size: min(7cqw, 8cqh); }
   .sum[data-terms="3"] .op { width: min(8.5cqw, 10.5cqh); margin: calc(-9px - min(4.25cqw, 5.25cqh) + 4.5px) 0; margin-left: 46cqw; box-shadow: 0 0 0 3px var(--room); }
 }
-@media (max-width: 640px) and (max-height: 700px) {
+/* 360 px wide and not that tall: a little less air, so nothing has to scroll. */
+@media (max-width: 640px) and (max-height: 839px) { .game { gap: 9px; } .pad > div { gap: 9px 8px; } .pad > div > button { height: 50px; } }
+@media (max-width: 640px) and (max-height: 779px) {
   .game { gap: 9px; }
   .sum { bottom: 31cqh; }
   .answer { height: 20cqh; }
@@ -85,6 +87,7 @@
   .working { font-size: 23px; }
   /* Two rows of keys instead of four: the sum needs the height more. */
   .pad > div { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pad > div > button { height: 46px; }
 }
 @media (min-width: 900px) {
   .pad { width: 100%; max-width: 370px; margin: 0 auto; }

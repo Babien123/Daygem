@@ -100,5 +100,5 @@
   .tip.tip { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; max-width: 300px; text-align: left; }
   .tipCorner { width: 48px; height: 48px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .side.side:last-child { min-height: 118px; gap: 6px; } .move { height: 38px; font-size: 14.5px; padding: 0 13px 0 10px; border-radius: 13px; } .moves { gap: 7px; } .findCard { width: 58px; height: 58px; border-radius: 18px; } .findText { font-size: 18px; } }
+@media (max-width: 640px) and (max-height: 779px) { .side.side:last-child { min-height: 118px; gap: 6px; } .move { height: 38px; font-size: 14.5px; padding: 0 13px 0 10px; border-radius: 13px; } .moves { gap: 7px; } .findCard { width: 58px; height: 58px; border-radius: 18px; } .findText { font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { .lift, .find, .move[data-on], .tile[data-state], .left, .right { animation: none; } .lift { transition: none; } .sweep { display: none; } .mover[data-active] { animation-duration: 1ms !important; } }

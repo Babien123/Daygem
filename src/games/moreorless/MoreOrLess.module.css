@@ -72,7 +72,7 @@
   .choice::after { border-radius: 38px; }
   .choice > svg { width: 50px; height: 80px; }
 }
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .game { gap: 9px; }
   .board { min-height: 260px !important; }
   .side { gap: 10px !important; }

@@ -57,6 +57,6 @@
   .outline { height: clamp(82px, 15dvh, 150px); }
   .foot { margin-top: 6px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .stack { top: 46px; height: calc(100% - 52px); } .badge { top: 8px; height: 30px; font-size: 14px; } .foot { min-height: 48px; } }
+@media (max-width: 640px) and (max-height: 779px) { .stack { top: 46px; height: calc(100% - 52px); } .badge { top: 8px; height: 30px; font-size: 14px; } .foot { min-height: 48px; } }
 @media (prefers-reduced-motion: reduce) { .drop, .ahead, .hover, .lid, .opt, .badge, .light, .opt[data-state="answer"] .col { animation: none; } }
 :global(html[data-still]) :is(.ahead, .hover, .lid) { animation: none; }

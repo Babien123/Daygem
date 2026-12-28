@@ -57,8 +57,8 @@
 .key { position: absolute; right: -9px; top: -7px; --opt-t: var(--room-tint); }
 
 /* Without the keyboard letter a pad is only its arrow and its name. */
-.pad { grid-auto-flow: column; justify-content: center; gap: 12px; font-size: 17px; }
-.padArrow { height: clamp(38px, 7.4dvh, 60px); aspect-ratio: 1; overflow: visible; }
+.pad { grid-auto-flow: column; justify-content: center; gap: 10px; font-size: 17px; }
+.padArrow { height: clamp(38px, min(7.4dvh, 12.2vw), 60px); aspect-ratio: 1; overflow: visible; }
 .padArrow g { transition: transform 200ms cubic-bezier(0.34, 1.9, 0.6, 1); }
 .padArrow path { fill: #fff; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; }
 .padText { display: inline-flex; align-items: center; gap: 10px; --opt-b: var(--hero-lo); --opt-t: var(--hero-tint); }

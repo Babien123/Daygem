@@ -2,7 +2,7 @@
 .kb { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 600px; margin: 0 auto; user-select: none; -webkit-user-select: none; }
 .row { display: flex; gap: 6px; justify-content: center; }
 .key {
-  flex: 1 1 0; min-width: 0; max-width: 54px; height: clamp(46px, 6.6dvh, 58px); padding: 0; border: 0; border-radius: 12px; cursor: pointer;
+  flex: 1 1 0; min-width: 0; max-width: 54px; height: var(--key-height, clamp(46px, 6.6dvh, 58px)); padding: 0; border: 0; border-radius: 12px; cursor: pointer;
   background: linear-gradient(180deg, var(--room-a), var(--room-b) 90%); color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 20px; text-shadow: var(--ink-shadow);
   box-shadow: inset 0 1.5px 0 rgb(var(--room-tint)), inset 0 0 0 1px rgba(var(--room-tint), 0.3), 0 4px 0 var(--room-lo); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   display: grid; place-items: center; transition: transform 80ms var(--ease-out), filter 160ms, opacity 300ms;
@@ -18,4 +18,4 @@
 .kb[data-disabled] .key { opacity: 0.55; cursor: default; }
 @media (hover: hover) { .key:hover:not(:disabled):not([data-state="out"]) { filter: brightness(1.1); transform: translateY(-2px); } }
 @media (max-width: 400px) { .row { gap: 5px; } .key { border-radius: 10px; font-size: 18px; } .wide { font-size: 12.5px; } }
-@media (max-width: 640px) and (max-height: 700px) { .kb { gap: 8px; } .key { height: 42px; } }
+@media (max-width: 640px) and (max-height: 779px) { .kb { gap: 8px; } .key { height: var(--key-height, 42px); } }

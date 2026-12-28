@@ -76,7 +76,7 @@
 .next { width: 100%; animation: late 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 340ms backwards; }
 @keyframes late { from { visibility: hidden; transform: translateY(14px) scale(0.9); opacity: 0; } }
 @media (min-width: 900px) { .side[data-done] > .pad { display: block; } .foot { min-height: 62px; } .side { gap: 20px !important; } .ready { padding-top: 15%; } .dots { bottom: 22px; gap: 10px; } .dots span { width: 26px; height: 12px; border-radius: 6px; } .start { min-width: 230px; } }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .stage { min-height: 170px; } .ready { gap: 10px; padding-top: 18%; } .start { height: 54px; font-size: 21px; } .dots { bottom: 9px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .stage { min-height: 170px; } .ready { gap: 10px; padding-top: 18%; } .start { height: 54px; font-size: 21px; } .dots { bottom: 9px; } }
 @media (prefers-reduced-motion: no-preference) {
   .typed[data-empty] { animation: ask 800ms ease-in-out infinite alternate; }
   @keyframes ask { from { transform: scale(0.94); opacity: 0.75; } to { transform: scale(1.06); } }

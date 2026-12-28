@@ -94,7 +94,7 @@
   .found { gap: 8px; } .mini { flex-basis: 32px; }
   .strike { width: 56px; height: 56px; border-radius: 18px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .side.side:last-child { gap: 10px; } .strike { width: 30px; height: 30px; border-radius: 10px; } .mini { flex-basis: 18px; } }
+@media (max-width: 640px) and (max-height: 779px) { .side.side:last-child { gap: 10px; } .strike { width: 30px; height: 30px; border-radius: 10px; } .mini { flex-basis: 18px; } }
 @media (prefers-reduced-motion: reduce) {
   .tile, .tile[data-state="miss"], .board[data-phase] .tile[data-state="hit"], .board.board, .strike[data-on], .tile[data-state="lit"] .hot, .board[data-phase="recall"] .tile[data-pattern]::after { animation: none; }
 }

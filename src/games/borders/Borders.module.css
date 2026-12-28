@@ -15,5 +15,5 @@
 .foot > button { max-width: 460px; }
 @media (hover: hover) { .board[data-phase="find"] .map path[data-name]:not([data-state]):hover { fill: #a3a9ff; } }
 @media (min-width: 900px) { .label { font-size: 17px; } .foot { flex-direction: row; justify-content: space-between; min-height: 60px; gap: 24px; text-align: left; } .foot > button { width: auto; min-width: 230px; } }
-@media (max-width: 640px) and (max-height: 700px) { .foot { min-height: 84px; } }
+@media (max-width: 640px) and (max-height: 779px) { .foot { min-height: 84px; } }
 @media (prefers-reduced-motion: reduce) { .counter b { animation: none; } }

@@ -90,5 +90,6 @@
   .spot[data-side="L"] .fly { --off: 420px; }
   .spot[data-side="R"] .fly { --off: 220px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .play { gap: 10px; } .board { --gap: 5px; min-height: 240px !important; } .hint { display: none; } .made { gap: 6px 8px; } .slot { height: 29px; } .cols { inset: 9px 10px 13px; } .piece { min-height: 35px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .play { gap: 10px; } .board { --gap: 5px; min-height: 240px !important; } .made { gap: 6px 8px; } .slot { height: 29px; } .cols { inset: 9px 10px 13px; } .piece { min-height: 35px; } }
+@media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .piece, .word, .cleared, .rainbow path { animation: none !important; } .fly[data-done] { animation: none; opacity: 0; } .rainbow path { stroke-dashoffset: 0; } .cleared { transform: translate(-50%, -50%); } }

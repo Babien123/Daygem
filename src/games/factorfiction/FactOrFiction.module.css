@@ -90,14 +90,14 @@
 @keyframes final { from { transform: scale(0.4) rotate(-8deg); opacity: 0; } }
 .hint { position: relative; text-align: center; }
 
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .game { gap: 9px; }
-  .hint { display: none; }
   .clock { width: 40px; height: 40px; }
   .clock b { font-size: 15px; }
   .game .btn { min-height: 76px; padding-bottom: 22px; flex-direction: row; font-size: 18px; }
   .sign { width: 32px; height: 32px; }
 }
+@media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
 @media (min-width: 900px) {
   .sign { width: 92px; height: 92px; }
   .pile { bottom: 18px; }

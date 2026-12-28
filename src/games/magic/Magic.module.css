@@ -85,7 +85,8 @@ button.cell:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 3px; }
   .status { font-size: 17px; }
 }
 @media (min-width: 1300px) and (min-height: 860px) { .nest { max-width: 170px; } .status { font-size: 20px; } }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .duo { gap: 10px; } .side { gap: 9px !important; } .nest { border-radius: 14px; max-width: 52px; } .actions { min-height: 48px; } .hint { display: none; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .duo { gap: 10px; } .side { gap: 9px !important; } .nest { border-radius: 14px; max-width: 52px; } .actions { min-height: 48px; } }
+@media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .cell[data-wanted]::before { animation: want 700ms ease-in-out infinite alternate; }
   @keyframes want { from { opacity: 0.45; } to { transform: scale(1.03); } }

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 /** The same limit the games' style sheets use for "a phone with little height". */
-const QUERY = "(max-width: 640px) and (max-height: 760px)";
+const QUERY = "(max-width: 640px) and (max-height: 779px)";
 
 function subscribe(onChange: () => void) {
   const mq = window.matchMedia(QUERY);

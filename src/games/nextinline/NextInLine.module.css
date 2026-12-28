@@ -53,7 +53,7 @@
   .march { --u: min(0.98cqw, (100cqh - 84px) / 68); inset: 0 0 56px; }
 }
 @media (min-width: 1300px) and (min-height: 860px) { .options { gap: 24px 22px; } .option { min-height: 150px; font-size: 58px; border-radius: 30px; } .rule > span { font-size: 25px; } .march { inset: 0 0 74px; } }
-@media (max-width: 640px) and (max-height: 700px) {
+@media (max-width: 640px) and (max-height: 779px) {
   .game { gap: 10px; }
   .side { gap: 8px !important; }
   .options { gap: 10px; }

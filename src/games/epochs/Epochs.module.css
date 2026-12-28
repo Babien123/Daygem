@@ -73,7 +73,7 @@
   .hole { order: var(--i); }
   .summary { font-size: 24px; }
 }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .frame { padding: 5px; } .grid { padding: 6px; gap: 6px; } .side, .after { min-height: 158px; } .tray { grid-auto-rows: 48px; gap: 7px; } .tile { font-size: clamp(10.5px, calc(16px - var(--len) * 0.17px), 13px); line-height: 1.04; } .summary { font-size: 16px; } .after { gap: 10px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .frame { padding: 5px; } .grid { padding: 6px; gap: 6px; } .side, .after { min-height: 158px; } .tray { grid-auto-rows: 48px; gap: 7px; } .tile { font-size: clamp(10.5px, calc(16px - var(--len) * 0.17px), 13px); line-height: 1.04; } .summary { font-size: 16px; } .after { gap: 10px; } }
 /* An ultra-wide or very large screen: the squares are huge there, so the names grow with them. */
 @media (min-width: 1800px) and (min-height: 900px) {
   .pname { font-size: clamp(18px, min(calc((100cqw - 20px) / (var(--word) * 0.6)), calc((100cqw + 40px) / (var(--len) * 0.32))), 33px); } .year { font-size: 27px; } .rowHead { font-size: 21px; } .corner { font-size: 19px; }

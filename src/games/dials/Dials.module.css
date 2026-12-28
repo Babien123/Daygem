@@ -90,5 +90,6 @@
 .reveal { align-self: center; min-width: 150px; }
 .hint { position: relative; text-align: center; }
 @media (min-width: 900px) { .readout { grid-template-columns: 1fr; gap: 14px; } .read { min-height: 60px; font-size: 26px; justify-content: flex-start; gap: 16px; padding: 0 22px; } .lamp { width: 15px; height: 15px; } .reveal { align-self: stretch; } }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .hint { display: none; } .side { gap: 10px !important; } .read { min-height: 36px; font-size: 15px; } .lock { --cell: min(100cqh / 7.6, (100cqw - 20px) / (var(--dials) * 1.16 + 0.95), 76px); padding-top: calc(var(--cell) * 0.86); } .shackle { width: calc(var(--cell) * 2.5); margin-left: calc(var(--cell) * -1.25); } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .side { gap: 10px !important; } .read { min-height: 36px; font-size: 15px; } .lock { --cell: min(100cqh / 7.6, (100cqw - 20px) / (var(--dials) * 1.16 + 0.95), 76px); padding-top: calc(var(--cell) * 0.86); } .shackle { width: calc(var(--cell) * 2.5); margin-left: calc(var(--cell) * -1.25); } }
+@media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .lock, .shackle, .body, .cell, .read[data-ok] { animation: none !important; } .cell, .band, .stage .shackle { transition: none !important; } }

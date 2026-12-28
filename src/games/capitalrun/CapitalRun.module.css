@@ -8,7 +8,7 @@
 .star { fill: #a13a00; }
 .opt { min-height: 66px; }
 @media (min-width: 900px) { .opt { min-height: 76px; } }
-@media (max-width: 640px) and (max-height: 700px) { .opt { min-height: 50px; } }
+@media (max-width: 640px) and (max-height: 779px) { .opt { min-height: 50px; } }
 @media (prefers-reduced-motion: no-preference) {
   .hop { animation: hop 760ms cubic-bezier(0.35, 0, 0.4, 1) 80ms; transform-box: fill-box; transform-origin: 50% 100%; }
   @keyframes hop { 0% { transform: scale(1.16, 0.8); } 45% { transform: translateY(-44px) scale(0.92, 1.12); } 84% { transform: translateY(0) scale(1.24, 0.72); } 100% { transform: none; } }

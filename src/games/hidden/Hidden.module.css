@@ -59,5 +59,6 @@
 .reveal { align-self: center; min-width: 150px; }
 .hint { position: relative; text-align: center; }
 @media (min-width: 900px) { .stage { padding-top: 48px; } .status { min-height: 76px; padding: 10px 22px; } .pick { font-size: 21px; } .pick[data-word] { font-size: 30px; } .reveal { align-self: stretch; } .badge { font-size: 21px; padding: 9px 24px 12px; border-radius: 19px; } .badge b { font-size: 28px; } .lamp { width: 84px; height: 62px; left: -42px; } .beam { top: 38px; } }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .hint { display: none; } .status { min-height: 46px; padding: 6px 13px; } .stage { gap: 12px; padding: 30px 8px 16px; } .line[data-words] { row-gap: 8px; } .line[data-words="6"], .line[data-words="7"] { --w: 7.7cqw; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 9px; } .status { min-height: 46px; padding: 6px 13px; } .stage { gap: 12px; padding: 30px 8px 16px; } .line[data-words] { row-gap: 8px; } .line[data-words="6"], .line[data-words="7"] { --w: 7.7cqw; } }
+@media (max-width: 640px) and (max-height: 700px) { .hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .word, .letter > span, .badge, .beam { animation: none !important; transition: none; } .light { transition: none; } }

@@ -41,5 +41,5 @@
 .hint { font-size: 14px; font-weight: 550; text-align: center; color: rgba(255, 255, 255, 0.95); text-shadow: 0 1px 6px var(--room-lo); }
 .next { width: 100%; }
 @media (min-width: 900px) { .options { grid-template-columns: 1fr; gap: 16px; } .opt { min-height: 72px; font-size: 20px; padding: 10px 20px; } }
-@media (max-width: 640px) and (max-height: 700px) { .game { gap: 10px; } .stage { min-height: 170px; } .options { gap: 10px; } .opt { min-height: 50px; } .footer { min-height: 50px; } }
+@media (max-width: 640px) and (max-height: 779px) { .game { gap: 10px; } .stage { min-height: 170px; } .options { gap: 10px; } .opt { min-height: 50px; } .footer { min-height: 50px; } }
 @media (prefers-reduced-motion: reduce) { .nameTag, .locator, .opt[data-state="idle"] { animation: none; } .shape { transition: none; } .shape path { animation: none; stroke-dashoffset: 0; fill-opacity: 1; } }
