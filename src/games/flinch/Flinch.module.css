@@ -18,7 +18,7 @@
 .panel::after { content: ""; position: absolute; left: 5%; right: 5%; top: 12px; height: 15%; border-radius: 24px 24px 50% 50%; pointer-events: none; background: var(--white); opacity: 0.2; mask: linear-gradient(180deg, #000, transparent); }
 .panel[data-phase="green"] { --a: var(--good-a); --b: var(--good-b); --lo: var(--good-lo); --t: var(--good-t); }
 /* What came of it: deeper, so the next red or green is unmistakably the live one. */
-.panel[data-phase="result"] { --a: #12875a; --b: #066142; --lo: #03402c; --t: 96, 214, 160; }
+.panel[data-phase="result"] { --a: #1c9e6b; --b: #087a54; --lo: #044c36; --t: 110, 228, 172; }
 .panel[data-phase="result"][data-kind="early"], .panel[data-phase="result"][data-kind="miss"] { --a: #cf2a52; --b: #a3173c; --lo: #6b0a26; --t: 255, 158, 180; }
 .panel[data-phase="result"][data-kind="early"] { animation: shake 420ms var(--ease-out); }
 @keyframes shake { 20% { transform: translateX(-12px) rotate(-0.8deg); } 45% { transform: translateX(9px) rotate(0.6deg); } 70% { transform: translateX(-4px); } }
