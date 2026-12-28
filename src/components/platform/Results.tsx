@@ -10,6 +10,7 @@ import { type RankedRun, usePlacement } from "@/components/results/usePlacement"
 import { RateGame } from "@/components/rating/RateGame";
 import { Button } from "@/components/ui/Button";
 import { AchievementBadge, Flame } from "@/components/ui/Glyphs";
+import { LightFace, lightHost } from "@/components/console/LightFace";
 import { CIcon } from "@/components/console/icons";
 import { glowSrc, Poster } from "@/components/console/Poster";
 import { allAchievements } from "@/platform/achievements";
@@ -452,19 +453,25 @@ export function Results({ game, result, previousBest, day, onAgain, onSettings, 
                 </span>
               </Button>
             ) : result.rescue ? (
-              <Button href="/" variant="primary" size="lg" className={s.primary}>
-                {streak?.playedToday ? "Back to today" : "Play today's three"}
+              <Button href="/" variant="primary" size="lg" className={`${s.primary} ${lightHost}`}>
+                <LightFace>
+                  {streak?.playedToday ? "Back to today" : "Play today's three"}
+                </LightFace>
               </Button>
             ) : (
-              <Button variant="primary" size="lg" className={s.primary} onClick={onAgain}>
-                <CIcon name="again" size={20} /> <AgainText label={result.mode === "ghost" ? "Rematch" : "Play again"} dare={dare} />
+              <Button variant="primary" size="lg" className={`${s.primary} ${lightHost}`} onClick={onAgain}>
+                <LightFace>
+                  <AgainText label={result.mode === "ghost" ? "Rematch" : "Play again"} dare={dare} /> <CIcon name="again" size={24} />
+                </LightFace>
               </Button>
             )}
             <div className={s.secondary}>
               {result.mode === "daily" ? (
                 hasNext ? (
-                  <Button onClick={onAgain} variant="secondary" size="lg">
-                    <CIcon name="again" size={18} /> <AgainText label="Play again" dare={dare} />
+                  <Button onClick={onAgain} variant="secondary" size="lg" className={lightHost}>
+                    <LightFace quiet>
+                      <AgainText label="Play again" dare={dare} /> <CIcon name="again" size={20} />
+                    </LightFace>
                   </Button>
                 ) : (
                   <Button href="/" variant="secondary" size="lg">

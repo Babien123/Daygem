@@ -5,13 +5,16 @@ import { audio, freqOf, setMusicScale, unlockAudio } from "@/games/kit/audio";
 
 /**
  * Site-wide sound effects and haptics. Everything is synthesised with Web Audio (no files).
- * One volume setting (Off / Low / Normal / High, saved in localStorage). Off silences effects and vibration;
- * the level also scales the music in the Sound & Rhythm games. The music in the
- * Sound & Rhythm games is the game itself, so it plays through `kit/audio` directly and ignores it.
+ * One volume setting (Off / Low / Normal / High, saved in localStorage) for the effects; the level also
+ * scales the music in the Sound & Rhythm games. That music is the game itself, so it plays through
+ * `kit/audio` directly and Off doesn't silence it. Vibration has its own setting: until it is chosen
+ * (Settings) it follows the sound, so Off quiets both. Always vibrate through `buzz()`, never
+ * `navigator.vibrate` directly: that is what reads the setting.
  */
 
 const KEY = "daygem:sound";
 const VOL_KEY = "daygem:volume";
+const BUZZ_KEY = "daygem:vibration";
 export type Volume = "off" | "low" | "normal" | "high";
 export const VOLUMES: readonly Volume[] = ["off", "low", "normal", "high"];
 /** Effects bus gain and music scale per level. */
@@ -20,6 +23,8 @@ const MUSIC_SCALE: Record<Volume, number> = { off: 1, low: 0.45, normal: 1, high
 let level: Volume = "normal";
 /** Level to come back to when sound is switched on again. */
 let lastOn: Exclude<Volume, "off"> = "normal";
+/** The player's own choice for vibration; null = not chosen, follows the sound. */
+let vibration: boolean | null = null;
 let loaded = false;
 const listeners = new Set<() => void>();
 
@@ -31,6 +36,8 @@ function load() {
     if (v && VOLUMES.includes(v)) level = v;
     else if (window.localStorage.getItem(KEY) === "off") level = "off";
     if (level !== "off") lastOn = level;
+    const b = window.localStorage.getItem(BUZZ_KEY);
+    vibration = b === null ? null : b !== "off";
   } catch {
     /* private mode */
   }
@@ -65,6 +72,29 @@ export function setSound(on: boolean) {
   load();
   setVolume(on ? lastOn : "off");
 }
+export function vibrationOn(): boolean {
+  load();
+  return vibration ?? level !== "off";
+}
+/** True until vibration has been chosen on its own: turning the sound off then quiets both. */
+export function vibrationFollowsSound(): boolean {
+  load();
+  return vibration === null;
+}
+export function setVibration(on: boolean) {
+  load();
+  vibration = on;
+  try {
+    window.localStorage.setItem(BUZZ_KEY, on ? "on" : "off");
+  } catch {
+    /* ignore */
+  }
+  listeners.forEach((l) => l());
+  if (on) buzz(25);
+}
+/** Whether this browser can vibrate at all (iPhones and most computers can't). */
+export const canVibrate = () => typeof navigator !== "undefined" && "vibrate" in navigator && navigator.maxTouchPoints > 0;
+/** Hears about changes to the volume and to vibration. */
 export function subscribeSound(l: () => void) {
   listeners.add(l);
   return () => listeners.delete(l);
@@ -186,7 +216,7 @@ function noise({ at = 0, dur = 0.12, gain = 0.15, from = 800, to = 3000, q = 1.2
 }
 
 export function buzz(ms: number | number[]) {
-  if (!soundOn() || typeof navigator === "undefined" || !("vibrate" in navigator)) return;
+  if (!vibrationOn() || typeof navigator === "undefined" || !("vibrate" in navigator)) return;
   try {
     navigator.vibrate(ms);
   } catch {

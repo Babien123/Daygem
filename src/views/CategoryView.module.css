@@ -13,6 +13,11 @@
 .trains { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: var(--space-1) 0 0; }
 .trains li { padding: 6px 14px; border-radius: 999px; font-size: 14px; color: #fff; border: 1px solid var(--glass-line); background: var(--film); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-top: var(--space-3); }
+/* In the category's own colours: white would turn black on phones that force pages dark. Deep enough for white text on the orange ones too. */
+.start {
+  --btn-bg: linear-gradient(180deg, color-mix(in srgb, var(--cb) 82%, #3a0428), color-mix(in srgb, var(--cb) 70%, #3a0428)); --btn-ink: #fff;
+  --btn-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ca) 85%, transparent), 0 4px 0 color-mix(in srgb, var(--cb) 62%, #0b0430), 0 14px 30px -8px var(--ca);
+}
 .facts { color: var(--dim); font-size: 14px; }
 .fan { position: relative; height: clamp(260px, 30vw, 400px); }
 .fanCard {
@@ -34,5 +39,7 @@
 }
 @media (max-width: 760px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
 @media (prefers-reduced-motion: reduce) { .fanCard { animation: none; transition: none; } }
+:global(html[data-still]) .fanCard { animation: none; }
+:global(html[data-still]) .hero:hover .fanCard { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)); }
 .gamesHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4); }
 .gamesHead .h2 { margin-bottom: 0; }

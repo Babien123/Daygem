@@ -1,0 +1,132 @@
+/*
+ * The moment you move up a league. One clock for everything: the old stone draws together until --burst, then the
+ * new colour floods out from it. Only transform and opacity are animated. All paint is solid and saturated, so
+ * browsers that force pages dark leave it alone.
+ */
+.rise {
+  --burst: 1250ms;
+  position: fixed; inset: 0; z-index: 300; overflow: hidden auto; overscroll-behavior: contain; outline: none;
+  color: #fff; text-align: center; animation: in 300ms linear both;
+}
+.rise[data-leaving] { opacity: 0; transition: opacity 300ms linear; animation: none; }
+@keyframes in { from { opacity: 0; } }
+
+.room, .flood { position: fixed; pointer-events: none; }
+.room {
+  inset: 0;
+  background:
+    radial-gradient(80% 46% at 8% 0%, rgb(var(--a)), transparent 74%),
+    radial-gradient(74% 42% at 100% 14%, rgb(var(--b)), transparent 74%),
+    radial-gradient(90% 40% at 0% 104%, rgba(var(--b), 0.75), transparent 74%),
+    linear-gradient(180deg, var(--floor), var(--floor));
+}
+/* A disc of the new colour, grown from the stone until it covers any screen. */
+.flood {
+  left: 50%; top: var(--y, 34%); width: 40vmax; height: 40vmax; margin: -20vmax 0 0 -20vmax; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--floor) 70%, rgb(var(--a)) 88%, rgb(var(--b)) 100%);
+  animation: flood 800ms cubic-bezier(0.3, 0.1, 0.3, 1) var(--burst) both;
+}
+@keyframes flood { from { transform: scale(0); } to { transform: scale(5.4); } }
+.newRoom { animation: show 700ms ease-out calc(var(--burst) + 450ms) both; }
+@keyframes show { from { opacity: 0; } }
+
+.inner {
+  position: relative; box-sizing: border-box; width: min(100%, 520px); min-height: 100%; margin: 0 auto;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(12px, 2.6vh, 26px);
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+}
+.stage { position: relative; width: 240px; height: 240px; flex: none; }
+.stage > span { position: absolute; inset: 0; display: grid; place-items: center; }
+.stage img { max-width: none; margin: -60px; }
+
+.old { animation: gather var(--burst) cubic-bezier(0.5, 0, 0.8, 0.4) both; }
+@keyframes gather {
+  0% { transform: translateY(10px) scale(0.9); opacity: 0; }
+  28% { transform: none; opacity: 1; animation-timing-function: ease-in-out; }
+  46% { transform: rotate(-3deg) scale(1.02); opacity: 1; }
+  58% { transform: rotate(3deg) scale(1.05); }
+  68% { transform: rotate(-4deg) scale(1.08); }
+  78% { transform: rotate(4deg) scale(1.12); }
+  88% { transform: scale(1.18); opacity: 1; }
+  100% { transform: scale(0.1); opacity: 0; }
+}
+.new { animation: land 900ms cubic-bezier(0.2, 1.35, 0.4, 1) calc(var(--burst) + 60ms) both; }
+@keyframes land { from { transform: scale(0.1) rotate(-24deg); opacity: 0; } 30% { opacity: 1; } }
+.new > * { animation: hover 4.2s ease-in-out calc(var(--burst) + 960ms) infinite alternate; }
+@keyframes hover { to { transform: translateY(-9px); } }
+
+/* Beams turning slowly behind the stone. The fade and the turn sit on two elements. */
+.stage > .rays { inset: -150px; animation: show 900ms ease-out calc(var(--burst) + 250ms) both; }
+.rays i {
+  width: 100%; height: 100%; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(var(--a), 0.85) 0deg 9deg, transparent 15deg 24deg, rgba(var(--b), 0.75) 30deg 36deg, transparent 42deg 45deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent 96%); mask-image: radial-gradient(closest-side, #000 20%, transparent 96%);
+  animation: turn 46s linear infinite;
+}
+@keyframes turn { to { transform: rotate(360deg); } }
+.stage > .halo { inset: -30px; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--a)), rgba(var(--b), 0.5) 50%, transparent); animation: show 500ms ease-out calc(var(--burst) + 100ms) both; }
+
+.sparks i {
+  position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 2px; background: rgb(var(--a));
+  animation: fly 1100ms cubic-bezier(0.1, 0.7, 0.3, 1) var(--burst) both;
+}
+.sparks i[data-b] { width: 6px; height: 6px; background: rgb(var(--b)); }
+@keyframes fly {
+  from { transform: rotate(var(--turn)) translateY(-20px) rotate(45deg) scale(1.6); opacity: 0; }
+  8% { opacity: 1; }
+  to { transform: rotate(var(--turn)) translateY(var(--far)) rotate(225deg) scale(0.2); opacity: 0; }
+}
+
+.words, .ladder, .actions { animation: up 520ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--burst) + 600ms) both; }
+.ladder { animation-delay: calc(var(--burst) + 850ms); }
+.actions { animation-delay: calc(var(--burst) + 1100ms); }
+/* Hidden for real until they come in, so a tap meant to skip can't hit a button that isn't seen yet. */
+@keyframes up { from { transform: translateY(18px); opacity: 0; visibility: hidden; } }
+.wordBox { display: grid; }
+.wordBox > * { grid-area: 1 / 1; }
+.before { animation: gone var(--burst) linear both; }
+@keyframes gone { 0% { opacity: 0; } 25%, 84% { opacity: 1; } 100% { opacity: 0; } }
+.kicker { font-size: 17px; font-weight: 600; }
+.title { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.2rem, 10.8vw, 3.8rem); line-height: 1; letter-spacing: -0.03em; margin: 4px 0 12px; text-wrap: balance; }
+.line { font-size: 16.5px; line-height: 1.4; }
+.line span { display: block; }
+
+.ladder { display: flex; align-items: center; gap: 4px; margin: 0; padding: 7px 10px; list-style: none; border-radius: 999px; background: var(--p-lo); border: 1px solid rgba(var(--p-tint), 0.4); }
+.ladder li { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; }
+.ladder li:not([data-reached]) { opacity: 0.38; }
+.ladder li[data-here] { background: var(--p-hi); box-shadow: 0 0 0 2px rgb(var(--p-tint)); }
+@media (max-width: 359px) { .ladder { gap: 0; } }
+
+.actions { display: grid; gap: 4px; width: min(100%, 340px); }
+.actions > * { width: 100%; }
+.later { height: 48px; border: 0; background: none; color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; border-radius: 24px; }
+.later:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+
+/* A big screen gets a bigger stone. */
+@media (min-width: 761px) and (min-height: 760px) {
+  .inner { width: min(100%, 760px); }
+  .stage { width: 330px; height: 290px; }
+  .stage > .old, .stage > .new { scale: 1.36; }
+  .stage > .rays { inset: -300px; }
+  .stage > .halo { inset: -70px; }
+  .title { font-size: 5rem; }
+  .line { font-size: 19px; }
+}
+
+/* Short screens: a smaller stone, so nothing has to scroll. */
+@media (max-height: 700px) {
+  .stage { width: 170px; height: 170px; }
+  .stage > .old, .stage > .new { scale: 0.72; }
+  .stage > .rays { inset: -110px; }
+}
+
+/* Moving pictures turned off in the settings: the moment itself still plays, once, and then everything rests. */
+:global(html[data-still]) .new > *, :global(html[data-still]) .rays i { animation: none; }
+
+/* Skipped, or no motion wanted: straight to the end. */
+.rise[data-skip] { --burst: -6s; }
+.rise[data-skip] .new > * { animation-delay: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .rise * { animation: none !important; }
+  .old, .before, .sparks, .flood { display: none !important; }
+}

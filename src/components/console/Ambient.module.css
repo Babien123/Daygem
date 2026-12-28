@@ -59,3 +59,5 @@
 .shade[data-lit="bright"] { background: linear-gradient(180deg, rgba(6, 7, 11, 0.06), rgba(6, 7, 11, 0.3)); }
 /* While you play, the room is dim: games are drawn for a dark ground. */
 :global(html[data-playing]) .base { background: radial-gradient(80% 60% at 16% 0%, rgba(124, 84, 255, 0.72), transparent 72%), radial-gradient(70% 55% at 100% 18%, rgba(28, 150, 190, 0.5), transparent 72%), radial-gradient(90% 60% at 50% 105%, rgba(214, 64, 150, 0.36), transparent 72%), linear-gradient(180deg, #1b1440, #120f2a 60%, #0c0b1a); }
+/* "Moving covers" is off in Settings: the light still changes with the game, it just doesn't drift. */
+:global(html[data-still]) .layer img, :global(html[data-still]) .light, :global(html[data-still]) .you[data-on] { animation: none; }

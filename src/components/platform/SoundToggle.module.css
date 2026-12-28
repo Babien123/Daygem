@@ -19,4 +19,5 @@
 .bars i:nth-child(2) { height: 8px; }
 .bars i:nth-child(3) { height: 12px; }
 .bars i[data-lit] { background: var(--accent); }
+.all { display: flex; align-items: center; height: 38px; margin-top: 2px; padding: 0 10px; border-top: 1px solid var(--line-1); font-size: var(--text-sm); font-weight: 500; color: var(--text-1); }
 .note { margin: 4px 10px 4px; font-size: var(--text-xs); color: var(--text-3); }
