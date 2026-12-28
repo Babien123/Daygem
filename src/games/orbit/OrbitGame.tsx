@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HUES } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { fitCanvas, Floaters, glow, orb, Particles, Shake, slab, stamp } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, glow, orb, Particles, Shake, slab, stamp, sunglow } from "@/games/kit/arcade";
 import { hurtFlash, runLoop } from "@/games/kit/arcade-loop";
 import a from "@/games/kit/ArcadeField.module.css";
 import k from "@/games/kit/Stage.module.css";
@@ -171,7 +171,7 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
         ctx.arc(CX, CY, 45, -Math.PI / 2, -Math.PI / 2 + part);
         ctx.stroke();
         const [lx, ly] = polar(45, part);
-        glow(ctx, lx, ly, 5, "#ffe27a", 0.9);
+        sunglow(ctx, lx, ly, 5, "#ffe27a", 0.9);
       }
       for (let i = waves.length - 1; i >= 0; i--) {
         const w = waves[i]!;
@@ -216,7 +216,7 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
           ctx.restore();
         } else {
           const size = 2.9 + Math.sin(now / 180 + o.slot) * 0.3;
-          glow(ctx, x, y, 7, "#ffc845", 0.8);
+          sunglow(ctx, x, y, 7, "#ffc845", 0.85);
           stamp(ctx, "orbit-star", x, y, size, star, 1.1, now / 900 + o.slot);
         }
         ctx.globalAlpha = 1;
