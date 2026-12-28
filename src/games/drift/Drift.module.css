@@ -1,14 +1,20 @@
 .room { min-height: 300px; touch-action: none; cursor: ew-resize; }
-/* A shaft of light: thin lines all the way down, brightest where the gates come from. On a computer it goes on to both sides. */
 .shaft { --ratio: 0.6667; }
-.shaft::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: none; mask-image: none; opacity: 1;
+/* The sky, one for every ten gates; the next one comes in over the last. The part you fly in lies in a beam of light with fine lines down
+   it, as on the cover. What hangs in the sky is drawn on the canvas (sky.ts). */
+.sky {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(70cqh 54% at 50% 0%, rgba(var(--room-tint), 0.5), transparent),
-    linear-gradient(90deg, rgba(150, 70, 255, 0.5), transparent 24% 76%, rgba(150, 70, 255, 0.5)),
-    linear-gradient(90deg, transparent 5%, rgba(255, 150, 200, 0.34) 11% 13%, transparent 14%, transparent 21%, rgba(255, 150, 200, 0.26) 27% 31%, transparent 32% 66%, rgba(255, 150, 200, 0.3) 67% 69%, transparent 75% 84%, rgba(255, 150, 200, 0.34) 85% 90%, transparent 97%),
-    repeating-linear-gradient(90deg, transparent 0 calc(4.1667cqh - 0.5px), rgba(var(--room-tint), 0.17) calc(4.1667cqh - 0.5px) calc(4.1667cqh + 0.5px), transparent calc(4.1667cqh + 0.5px) 8.3333cqh);
+    repeating-linear-gradient(90deg, transparent 0 calc(4.1667cqh - 0.5px), rgba(var(--room-tint), 0.2) calc(4.1667cqh - 0.5px) calc(4.1667cqh + 0.5px), transparent calc(4.1667cqh + 0.5px) 8.3333cqh) 50% 0 / 66.6667cqh 100% no-repeat,
+    linear-gradient(90deg, transparent, rgba(255, 164, 210, 0.2) 24% 76%, transparent) 50% 0 / 92cqh 100% no-repeat,
+    linear-gradient(180deg, var(--c1), var(--c2) 34%, var(--c3) 68%, var(--c4));
 }
+.sky[data-land="0"] { --c1: #ff86ac; --c2: #ee5096; --c3: #ca308a; --c4: #a42584; }
+.sky[data-land="1"] { --c1: #f583cf; --c2: #cf4cb8; --c3: #a236b2; --c4: #7f2ca8; }
+.sky[data-land="2"] { --c1: #bd68f5; --c2: #8d42e6; --c3: #6a31d6; --c4: #5527bd; }
+.sky[data-land="3"] { --c1: #ea6cc4; --c2: #ab46dc; --c3: #6c3be3; --c4: #4c2ecb; }
+.sky + .sky { animation: rise 1.6s ease-in-out; }
+@keyframes rise { from { opacity: 0; } }
 /* Five clean ones in a row and the edge glows. */
 .heat { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 400ms; box-shadow: inset 0 0 0 4px #ffb91f, inset 0 0 34px 0 #ff961c; }
 .heat[data-on] { opacity: 1; }
