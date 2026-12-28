@@ -189,12 +189,28 @@ export function MapBoard({
     <div {...rest} ref={ref} className={`${k.stage} ${m.board} ${className}`} style={colours}>
       <Waves />
       <svg {...svgProps} ref={svgRef} viewBox={box.map((v) => v.toFixed(3)).join(" ")} className={`${m.map} ${svgProps?.className ?? ""}`}>
+        <Rose box={box} u={u} />
         {countries && <LandBase u={u} />}
         {countries && <Countries states={states} fills={fills} />}
         {children?.(u, box)}
       </svg>
       {over}
     </div>
+  );
+}
+
+/** A compass rose in the open sea under the world, for boards so tall that the world leaves half of it empty. */
+function Rose({ box, u }: { box: Box; u: number }) {
+  const room = (box[1] + box[3] - WORLD.height) / u;
+  if (room < 150 || box[2] < WORLD.width * 0.9) return null;
+  return (
+    <g transform={`translate(${WORLD.width / 2} ${(WORLD.height + (room * 0.43) * u).toFixed(1)}) scale(${(u * Math.min(1, room / 210)).toFixed(4)})`} className={m.rose}>
+      <circle r="52" />
+      <circle r="38" />
+      <path d="M0-70L9-9L70 0L9 9L0 70L-9 9L-70 0L-9-9Z" />
+      <path d="M0-70L0 0L9-9ZM70 0L0 0L9 9ZM0 70L0 0L-9 9ZM-70 0L0 0L-9-9Z" className={m.roseLit} />
+      <path d="M31-31L8-13L13-8ZM31 31L13 8L8 13ZM-31 31L-8 13L-13 8ZM-31-31L-13-8L-8-13Z" />
+    </g>
   );
 }
 
@@ -211,15 +227,27 @@ export function Lifted({ d, u, hue, className = "", lift = 5 }: { d: string; u: 
         </linearGradient>
       </defs>
       <path d={d} className={m.liftedShadow} transform={`translate(0 ${(lift * 1.4 * u).toFixed(3)})`} />
-      <path d={d} className={m.liftedEdge} />
+      {/* Copies a few pixels apart make a solid side, also where the shape is thin. */}
+      {Array.from({ length: Math.max(1, Math.ceil(lift / 4)) }, (_, i, { length: n } = { length: Math.max(1, Math.ceil(lift / 4)) }) => (
+        <path key={i} d={d} className={m.liftedEdge} transform={i ? `translate(0 ${((-lift * u * i) / n).toFixed(3)})` : undefined} />
+      ))}
       <path d={d} className={m.liftedTop} fill={`url(#${id})`} transform={`translate(0 ${(-lift * u).toFixed(3)})`} />
     </g>
   );
 }
 
-/** A pin standing on the map, dropped in from above. `tone` is a hue, or good / bad / near / hero. */
-export function MapPin({ x, y, u, tone = "gold", size = 1, delay = 0, label, ring = false, dot = false }: { x: number; y: number; u: number; tone?: HueId | "good" | "bad" | "near" | "hero"; size?: number; delay?: number; label?: ReactNode; ring?: boolean; dot?: boolean }) {
+/**
+ * A pin standing on the map, dropped in from above. `tone` is a hue, or good / bad / near / hero. Give it the view (`box`)
+ * and its name moves sideways rather than out of the picture.
+ */
+export function MapPin({ x, y, u, tone = "gold", size = 1, delay = 0, label, ring = false, dot = false, box }: { x: number; y: number; u: number; tone?: HueId | "good" | "bad" | "near" | "hero"; size?: number; delay?: number; label?: string; ring?: boolean; dot?: boolean; box?: Box }) {
   const id = useId();
+  let aside = 0;
+  if (box && label) {
+    const px = u * size;
+    const half = label.length * 4.4 + 9;
+    aside = Math.max(half - (x - box[0]) / px, 0) - Math.max(half - (box[0] + box[2] - x) / px, 0);
+  }
   const own = tone in HUES ? paint(tone as HueId) : undefined;
   return (
     <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(u * size).toFixed(4)})`} className={m.pin} style={{ ...own, "--delay": `${delay}ms` } as CSSProperties} data-tone={own ? undefined : tone}>
@@ -242,7 +270,7 @@ export function MapPin({ x, y, u, tone = "gold", size = 1, delay = 0, label, rin
         </g>
       )}
       {label && (
-        <text y={dot ? -14 : -42} className={m.name}>
+        <text x={aside} y={dot ? -14 : -42} className={m.name}>
           {label}
         </text>
       )}

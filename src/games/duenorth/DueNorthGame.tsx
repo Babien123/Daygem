@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { HueId } from "@/components/play/palette";
 import { toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { MapBoard, MapPin, worldBox } from "@/games/kit/MapBoard";
+import { growTo, MapBoard, MapPin } from "@/games/kit/MapBoard";
 import m from "@/games/kit/MapBoard.module.css";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
@@ -127,7 +127,7 @@ export function DueNorthGame({ seed, theme, onFinish }: GameViewProps) {
           sea="blue"
           land="ice"
           className={s.board}
-          view={(aspect) => (aspect > 1.2 ? worldBox(aspect) : [0, WORLD.height / 2 - WORLD.width / aspect / 2, WORLD.width, WORLD.width / aspect])}
+          view={(aspect) => growTo([0, 14, WORLD.width, WORLD.height - 44], aspect)}
           data-phase={phase}
           over={
             <>
@@ -163,7 +163,7 @@ export function DueNorthGame({ seed, theme, onFinish }: GameViewProps) {
               return (
                 <g key={`${index}-${n}`} className={s.parallel} data-tone={n} style={{ ["--delay" as string]: `${rank * 160}ms` }}>
                   <line x1={box[0]} x2={box[0] + box[2]} y1={y} y2={y} />
-                  <MapPin x={x} y={y} u={u} tone={TONES[n]} delay={rank * 160} label={`${rank + 1}  ${c.name}`} />
+                  <MapPin x={x} y={y} u={u} tone={TONES[n]} delay={rank * 160} label={`${rank + 1}  ${c.name}`} box={box} />
                 </g>
               );
             })

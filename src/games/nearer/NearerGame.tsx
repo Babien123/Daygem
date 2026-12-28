@@ -104,12 +104,12 @@ export function NearerGame({ seed, onFinish }: GameViewProps) {
           view={(aspect) => (phase === "reveal" ? fitBox([from, ...spots], aspect, 0.3, 90) : worldBox(aspect, from))}
           data-phase={phase}
           over={
-            <div className={m.place} key={`f${index}`}>
+            <div className={m.place} data-at="bottom" key={`f${index}`}>
               From <b>{r.from.name}</b> {r.from.country}
             </div>
           }
         >
-          {(u) => (
+          {(u, box) => (
             <>
               {phase === "reveal" &&
                 r.options.map((o, n) => {
@@ -121,8 +121,8 @@ export function NearerGame({ seed, onFinish }: GameViewProps) {
                     </g>
                   );
                 })}
-              {phase === "reveal" && spots.map(([x, y], n) => <MapPin key={`${index}-p${n}`} x={x} y={y} u={u} tone={n === r.answer ? "good" : "bad"} delay={500 + n * 120} label={r.options[n]!.name} />)}
-              <MapPin key={`${index}-from`} x={from[0]} y={from[1]} u={u} tone="gold" size={1.15} ring label={phase === "reveal" ? r.from.name : undefined} />
+              {phase === "reveal" && spots.map(([x, y], n) => <MapPin key={`${index}-p${n}`} x={x} y={y} u={u} tone={n === r.answer ? "good" : "bad"} delay={500 + n * 120} label={r.options[n]!.name} box={box} />)}
+              <MapPin key={`${index}-from`} x={from[0]} y={from[1]} u={u} tone="gold" size={1.15} ring label={phase === "reveal" ? r.from.name : undefined} box={box} />
             </>
           )}
         </MapBoard>

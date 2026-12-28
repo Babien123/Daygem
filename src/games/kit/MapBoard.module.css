@@ -17,6 +17,12 @@
 .waves { position: absolute; inset: 0 -96px 0 0; width: calc(100% + 96px); height: 100%; pointer-events: none; }
 .waves path { fill: none; stroke: rgba(var(--sea-t), 0.42); stroke-width: 2.4; stroke-linecap: round; }
 
+.rose { pointer-events: none; opacity: 0.5; }
+.rose circle { fill: none; stroke: rgba(var(--sea-t), 0.75); stroke-width: 2; }
+.rose circle:first-child { stroke-width: 5; stroke-dasharray: 1.5 6.67; }
+.rose path { fill: var(--sea-lo); stroke: rgba(var(--sea-t), 0.8); stroke-width: 1.6; stroke-linejoin: round; }
+.rose .roseLit { fill: rgb(var(--sea-t)); stroke: none; }
+
 /* ---------- the land ---------- */
 .shallow, .coast, .edge { stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .shallow { fill: none; stroke: rgba(var(--sea-t), 0.2); stroke-width: 15; }

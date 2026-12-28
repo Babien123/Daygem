@@ -179,12 +179,12 @@ export function AntipodeGame({ seed, onFinish }: GameViewProps) {
           </>
         }
       >
-        {(u) => (
+        {(u, box) => (
           <>
             <path d={grid} className={m.grid} />
             <path d={equator} className={s.equator} />
             {missLine && <path d={missLine} className={m.miss} />}
-            <MapPin key={`c${index}`} x={cityXY[0]} y={cityXY[1]} u={u} tone="orange" size={1.15} ring label={round.city.name} />
+            <MapPin key={`c${index}`} x={cityXY[0]} y={cityXY[1]} u={u} tone="orange" size={1.15} ring label={round.city.name} box={box} />
             {pin && <MapPin key={`p${pin.join()}`} x={pin[0]} y={pin[1]} u={u} tone="violet" size={1.15} />}
             {phase === "reveal" && <MapPin key={`a${index}`} x={antiXY[0]} y={antiXY[1]} u={u} tone="gold" size={1.3} ring delay={360} />}
           </>

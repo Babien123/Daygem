@@ -175,12 +175,12 @@ export function PinpointGame({ seed, onFinish }: GameViewProps) {
           </>
         }
       >
-        {(u) => (
+        {(u, box) => (
           <>
             <path d={grid} className={m.grid} />
             {guessLine && <path d={guessLine} className={m.miss} />}
             {pin && <MapPin key={`p${pin.join()}`} x={pin[0]} y={pin[1]} u={u} tone="ice" size={1.15} />}
-            {phase === "reveal" && <MapPin key={`c${index}`} x={cityXY[0]} y={cityXY[1]} u={u} tone="good" size={1.3} ring delay={360} label={round.city.name} />}
+            {phase === "reveal" && <MapPin key={`c${index}`} x={cityXY[0]} y={cityXY[1]} u={u} tone="good" size={1.3} ring delay={360} label={round.city.name} box={box} />}
           </>
         )}
       </MapBoard>
