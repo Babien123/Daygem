@@ -32,8 +32,8 @@ const SOLAR = ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus
 const planetOf = (r: Round, i: number) => (/^The planets/.test(r.label) ? SOLAR.indexOf(r.members[i]!.name) : (r.index * 5 + i * 7) % PLANETS);
 
 /** A long word may break where it falls apart by itself, a name with a hyphen stays in one piece. */
-const SOFT = /(?<=^|\s)(Electro|Dodeca|Icosa|Octa|Tetra|Meta|Sedi|Equi|Michel|Halicar|Mauso|Tropo|Strato|Meso|Thermo|Exo|Sagit|Capri|Champion|Candle|Percus|Bal|Gryffin|Huffle|Slyth|Raven)(?=[a-z]{3,})/g;
-const soft = (name: string) => name.replace(SOFT, "$1\u00ad").replace(/-/g, "-\u2060");
+const SOFT = /(^|\s)(Electro|Dodeca|Icosa|Octa|Tetra|Meta|Sedi|Equi|Michel|Halicar|Mauso|Tropo|Strato|Meso|Thermo|Exo|Sagit|Capri|Champion|Candle|Percus|Bal|Gryffin|Huffle|Slyth|Raven)(?=[a-z]{3,})/g;
+const soft = (name: string) => name.replace(SOFT, "$1$2\u00ad").replace(/-/g, "-\u2060");
 /** The longest piece that can't be broken decides how big the names are. */
 const longest = (names: readonly string[]) => Math.max(...names.flatMap((n) => soft(n).split(/[\s\u00ad]/)).map((w) => w.length));
 /** How many lines the longest name takes when a line holds the longest piece: every planet in a row leaves room for as many. */
