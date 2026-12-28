@@ -1,7 +1,5 @@
 /* Tap anywhere under the counters, not only on the field. */
 .room { min-height: 280px; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
-/* The view is always as wide as before; a phone gets more sky above it. */
-.view { --ratio: 0.98; }
+/* The picture takes the whole room: a phone gets more sky above the runner, a computer more of the way behind it. */
+.room > .view.view { width: 100cqw; height: min(100cqh, 100cqw / 0.7143); aspect-ratio: auto; }
 .view::before { display: none; }
-@media (min-width: 760px) { .view { --ratio: 1.7778; } }
-@media (max-width: 640px) and (max-height: 760px) { .view { --ratio: 1.12; } }

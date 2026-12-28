@@ -1,6 +1,5 @@
 import s from "./Coil.module.css";
 
-/** The jungle round the board, on a computer: leaves and flowers from both edges of the screen, however wide it is. One picture for each edge, 100 units tall, with the edge at x = 0. */
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
 interface Leaf {
@@ -69,7 +68,11 @@ const TONES = [
   ["#a52a9c", "#d048c0", "#ff9ae6"],
 ] as const;
 
-/** Growing in from the edge at x = 0. */
+type Flower = readonly [number, number, number, string, string];
+const PINK = ["#ff6fb4", "#ffb3d8"] as const;
+const CORAL = ["#ff8a4e", "#ffc39a"] as const;
+const ROSE = ["#ff6f8a", "#ffb0be"] as const;
+/** Growing in from the edge of the screen, at x = 0. */
 const LEFT: Leaf[] = [
   { x: -29, y: 8, turn: 12, long: 66, palm: 1, tone: 0 },
   { x: -31, y: 58, turn: -10, long: 74, palm: 0, tone: 0 },
@@ -93,25 +96,33 @@ const RIGHT: Leaf[] = [
   { x: -1, y: 116, turn: -60, long: 60, palm: 1, tone: 2 },
   { x: 31, y: 114, turn: -76, long: 36, palm: 0, tone: 3 },
 ];
-type Flower = readonly [number, number, number, string, string];
-const PINK = ["#ff6fb4", "#ffb3d8"] as const;
-const CORAL = ["#ff8a4e", "#ffc39a"] as const;
-const ROSE = ["#ff6f8a", "#ffb0be"] as const;
-const SIDES: { side: string; leaves: Leaf[]; flowers: Flower[] }[] = [
-  { side: s.left!, leaves: LEFT, flowers: [[36, 86, 6.4, ...PINK], [22, 16, 5, ...CORAL], [5, 66, 4.6, ...ROSE]] },
-  { side: s.right!, leaves: RIGHT, flowers: [[36, 20, 6, ...PINK], [25, 80, 5.2, ...CORAL], [6, 46, 4.8, ...ROSE]] },
+/** Growing up from behind the board, whose edge lies at y = 0. */
+const ABOVE: Leaf[] = [
+  { x: 14, y: 8, turn: -118, long: 36, palm: 1, tone: 0 },
+  { x: 38, y: 9, turn: -99, long: 38, palm: 0, tone: 0 },
+  { x: 64, y: 9, turn: -80, long: 38, palm: 1, tone: 0 },
+  { x: 88, y: 8, turn: -62, long: 36, palm: 0, tone: 0 },
+  { x: 7, y: 8, turn: -128, long: 27, palm: 0, tone: 1 },
+  { x: 27, y: 8, turn: -106, long: 31, palm: 1, tone: 2 },
+  { x: 50, y: 8, turn: -88, long: 27, palm: 0, tone: 3 },
+  { x: 74, y: 8, turn: -72, long: 31, palm: 1, tone: 2 },
+  { x: 94, y: 8, turn: -50, long: 27, palm: 0, tone: 1 },
+  { x: 40, y: 7, turn: -112, long: 18, palm: 0, tone: 1 },
+  { x: 63, y: 7, turn: -66, long: 18, palm: 0, tone: 3 },
 ];
+/** Shorter: the hint stands right below them. */
+const BELOW: Leaf[] = ABOVE.map((l) => ({ ...l, x: 100 - l.x, turn: -180 - l.turn, long: l.long * 0.76, tone: [0, 3, 2, 1][l.tone]!, palm: l.tone === 0 ? l.palm : ((1 - l.palm) as 0 | 1) }));
 
-export function Jungle() {
-  return SIDES.map(({ side, leaves, flowers }) => (
-    <svg key={side} className={`${s.leaves} ${side}`} viewBox="0 0 100 100" aria-hidden>
+function Plants({ leaves, flowers }: { leaves: Leaf[]; flowers: Flower[] }) {
+  return (
+    <>
       {leaves.map((l, i) => {
         const art = l.palm ? palm(l.long) : broad(l.long);
         return (
           <g key={i} transform={`translate(${l.x} ${l.y}) rotate(${l.turn})`}>
             <path d={art.under} fill={TONES[l.tone]![0]} />
             <path d={art.lit} fill={TONES[l.tone]![1]} />
-            <path d={art.veins} fill="none" stroke={TONES[l.tone]![2]} strokeWidth={l.palm ? 1.3 : 0.7} strokeLinecap="round" opacity="0.8" />
+            <path d={art.veins} fill="none" stroke={TONES[l.tone]![2]} strokeWidth={l.long * (l.palm ? 0.021 : 0.011)} strokeLinecap="round" opacity="0.8" />
           </g>
         );
       })}
@@ -127,6 +138,29 @@ export function Jungle() {
           <circle cx={-r * 0.07} cy={-r * 0.08} r={r * 0.12} fill="#fff3c0" />
         </g>
       ))}
-    </svg>
-  ));
+    </>
+  );
+}
+
+/**
+ * The jungle round the board. On a computer it grows in from both edges of the screen, however wide that is: one picture for each edge,
+ * 100 units tall. On a phone it looks out from behind the board, above and below: two pictures as wide as the board, 100 units.
+ */
+export function Jungle() {
+  return (
+    <>
+      <svg className={`${s.leaves} ${s.left}`} viewBox="0 0 100 100" aria-hidden>
+        <Plants leaves={LEFT} flowers={[[36, 86, 6.4, ...PINK], [22, 16, 5, ...CORAL], [5, 66, 4.6, ...ROSE]]} />
+      </svg>
+      <svg className={`${s.leaves} ${s.right}`} viewBox="0 0 100 100" aria-hidden>
+        <Plants leaves={RIGHT} flowers={[[36, 20, 6, ...PINK], [25, 80, 5.2, ...CORAL], [6, 46, 4.8, ...ROSE]]} />
+      </svg>
+      <svg className={`${s.fringe} ${s.above}`} viewBox="0 0 100 10" aria-hidden>
+        <Plants leaves={ABOVE} flowers={[[18, -6, 3.6, ...PINK], [57, -9, 3.2, ...CORAL], [84, -4, 3.4, ...ROSE]]} />
+      </svg>
+      <svg className={`${s.fringe} ${s.below}`} viewBox="0 0 100 10" aria-hidden>
+        <Plants leaves={BELOW} flowers={[[24, -4, 3.2, ...CORAL], [66, -6, 3.4, ...PINK], [90, -2.6, 2.8, ...ROSE]]} />
+      </svg>
+    </>
+  );
 }

@@ -245,6 +245,19 @@ export function stamp(ctx: CanvasRenderingContext2D, key: string, x: number, y: 
   ctx.restore();
 }
 
+/**
+ * Puts down a big picture that was painted at the canvas' own scale, with its corner at x, y in the field's units. It lands on whole
+ * pixels: between them every pixel of it would be mixed anew each frame, which took a slow computer half its frames.
+ */
+export function paste(ctx: CanvasRenderingContext2D, art: HTMLCanvasElement, x: number, y: number) {
+  const at = ctx.getTransform();
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(art, Math.round(at.a * x + at.e), Math.round(at.d * y + at.f));
+  ctx.restore();
+}
+
 /** A soft round light. r is where it has faded to nothing. */
 export function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, alpha = 1) {
   const before = ctx.globalAlpha;

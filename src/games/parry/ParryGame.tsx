@@ -10,6 +10,7 @@ import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { type Block, createStrikes, type Dir, DIRS, EARLY_MS, GOOD_MS, gradeOf, kept, launchOf, REAL_STRIKES, reachAt, scoreBlock, type Strike } from "./logic";
+import { Courtyard } from "./Courtyard";
 import s from "./Parry.module.css";
 
 const KEY_DIR: Record<string, Dir> = { arrowup: "up", w: "up", arrowright: "right", d: "right", arrowdown: "down", s: "down", arrowleft: "left", a: "left" };
@@ -219,6 +220,7 @@ export function ParryGame({ seed, onFinish }: GameViewProps) {
       <div className={s.room}>
         <div className={`${k.stage} ${s.arena}`} ref={arenaRef} data-testid="parry-arena" data-over={over || undefined} data-last={last?.grade}>
           <div className={s.square}>
+            <Courtyard />
             <svg className={s.floor} viewBox="0 0 100 100" aria-hidden>
               <defs>
                 <linearGradient id="parry-beam" x1="0" y1="1" x2="0" y2="0">

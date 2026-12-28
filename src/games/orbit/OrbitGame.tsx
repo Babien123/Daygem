@@ -297,7 +297,7 @@ export function OrbitGame({ seed, onFinish }: GameViewProps) {
         }}
       >
         <div ref={fieldRef} className={`${k.stage} ${a.field} ${a.world} ${s.space}`}>
-          <div className={`${a.inner} ${s.sky}`}>
+          <div className={a.inner}>
             <Space />
           </div>
           <div className={`${a.inner} ${s.disc}`}>

@@ -5,7 +5,7 @@ import { HUES, type Hue } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
 import { fitCanvas, Floaters, glow, Particles, Shake, stamp, wideView } from "@/games/kit/arcade";
 import { hurtFlash, runLoop, toWorld } from "@/games/kit/arcade-loop";
-import { flanks, type Spire, Spires } from "@/games/kit/Spires";
+import { bunch, flanks, type Spire, Spires } from "@/games/kit/Spires";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { H, LIVES, ShatterSim, W, type Thing } from "./logic";
@@ -109,10 +109,15 @@ function bomb(g: CanvasRenderingContext2D) {
 }
 
 /** Crystals behind the gems, and a nearer row in front of them. On a computer the mine goes on to both sides, higher and higher. */
-const FAR: readonly Spire[] = [[4, 46, 8, 3], [16, 30, 7, 2], [27, 18, 6, 1], [73, 20, 6, -1], [84, 34, 7, -2], [96, 52, 8, -3], [40, 12, 5, 1], [60, 13, 5, -1], ...flanks(41, 9, 13, (out) => 50 + out * 0.42)];
-const NEAR: readonly Spire[] = [[1, 24, 7, 2], [11, 15, 6, 1], [22, 9, 5, 1], [34, 6, 5, 0], [47, 5, 6, 0], [61, 6, 6, 0], [74, 9, 5, -1], [87, 14, 6, -1], [99, 26, 7, -2], ...flanks(7, 11, 12, (out) => 28 + out * 0.26)];
+const FAR: readonly Spire[] = [...bunch(31, 17, 4.6), ...bunch(7, 46, 7.4, 0.05), ...bunch(71, 19, 4.6), ...bunch(95, 52, 7.8, -0.05), ...flanks(41, 13, 25, (out) => 46 + out * 0.34)];
+const NEAR: readonly Spire[] = [
+  ...[...bunch(-1, 25, 5.4, 0.06), ...bunch(21, 13, 4.2), ...bunch(45, 7, 3.8), ...bunch(64, 6, 3.6), ...bunch(82, 13, 4.2), ...bunch(102, 28, 5.8, -0.06)],
+  ...flanks(7, 24, 27, (out) => 24 + out * 0.2),
+];
+/** Amethyst that the miners have not found yet, here and there on the way out to the sides. */
+const AMETHYST: readonly Spire[] = flanks(29, 38, 48, (out) => 48 + out * 0.24, 0.07);
 /** And some from the roof. */
-const ROOF: readonly Spire[] = flanks(23, 14, 17, (out) => 14 + out * 0.3);
+const ROOF: readonly Spire[] = flanks(23, 26, 34, (out) => 18 + out * 0.24);
 
 interface Half {
   x: number;
@@ -447,6 +452,7 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
           <div ref={fieldRef} className={a.inner}>
             <Spires row={ROOF} tones={["#8f1540", "#a81c4a", "#d2406c"]} className={s.roof} />
             <Spires row={FAR} tones={["#a51a45", "#c22a56", "#e8557c"]} />
+            <Spires row={AMETHYST} tones={["#7c2fc4", "#a350ea", "#d9a8ff"]} />
             <canvas ref={canvasRef} className={`${a.canvas} ${a.wide}`} data-testid="shatter-field" aria-label="Shatter. Swipe through gems, avoid bombs." />
             <Spires row={NEAR} tones={["#c4264f", "#f0527a", "#ffb0c2"]} />
           </div>
