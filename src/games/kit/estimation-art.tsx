@@ -3,9 +3,11 @@
  * with its shade drawn over it, because phones that force dark pages turn light gradients black but leave flat fills alone.
  * Put <Shades id={id} hues={[...]} /> in the svg first, with an id of its own (useId).
  */
+/** A white piece has the room's light on it, so its shade is the room's own colour. */
+const ROOM = "color-mix(in srgb, var(--room-b) 58%, #fff)";
 const HUES = {
   gold: { flat: "#ffc736", shade: "#e25f04", shine: "#fff3bf" },
-  ivory: { flat: "#fffaf1", shade: "#a87a5e", shine: "#ffffff" },
+  ivory: { flat: "#fffaf1", shade: ROOM, shine: "#ffffff" },
   silver: { flat: "#f6f7ff", shade: "#5f63bd", shine: "#ffffff" },
   violet: { flat: "#ad8aff", shade: "#4a18c0", shine: "#f1e8ff" },
   teal: { flat: "#4fe3da", shade: "#046f80", shine: "#e6fffd" },
@@ -20,15 +22,15 @@ export function Shades({ id, hues }: { id: string; hues: readonly ArtHue[] }) {
     <defs>
       {hues.map((hue) => (
         <radialGradient key={`${hue}ball`} id={`${id}-${hue}-ball`} cx="0.36" cy="0.3" r="0.74">
-          <stop offset="0.12" stopColor={HUES[hue].shade} stopOpacity={0} />
-          <stop offset="0.55" stopColor={HUES[hue].shade} stopOpacity={0.3} />
-          <stop offset="1" stopColor={HUES[hue].shade} stopOpacity={0.92} />
+          <stop offset="0.12" style={{ stopColor: HUES[hue].shade }} stopOpacity={0} />
+          <stop offset="0.55" style={{ stopColor: HUES[hue].shade }} stopOpacity={0.3} />
+          <stop offset="1" style={{ stopColor: HUES[hue].shade }} stopOpacity={0.92} />
         </radialGradient>
       ))}
       {hues.map((hue) => (
         <linearGradient key={`${hue}bar`} id={`${id}-${hue}-bar`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.3" stopColor={HUES[hue].shade} stopOpacity={0} />
-          <stop offset="1" stopColor={HUES[hue].shade} stopOpacity={0.62} />
+          <stop offset="0.3" style={{ stopColor: HUES[hue].shade }} stopOpacity={0} />
+          <stop offset="1" style={{ stopColor: HUES[hue].shade }} stopOpacity={0.62} />
         </linearGradient>
       ))}
     </defs>
@@ -83,7 +85,7 @@ export function Tube({ hue, d, width, upTo, className }: { hue: ArtHue; d: strin
   const line = { d, fill: "none", strokeLinecap: "round", strokeLinejoin: "round", ...(upTo !== undefined && { pathLength: 1, strokeDasharray: `${upTo} 2` }) } as const;
   return (
     <g className={className}>
-      <path {...line} stroke={shade} strokeWidth={width} />
+      <path {...line} style={{ stroke: shade }} strokeWidth={width} />
       <path {...line} stroke={flat} strokeWidth={width * 0.82} transform={`translate(${-width * 0.03} ${-width * 0.06})`} />
       <path {...line} stroke={shine} strokeWidth={width * 0.2} transform={`translate(${-width * 0.12} ${-width * 0.2})`} />
     </g>

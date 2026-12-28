@@ -1,4 +1,17 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.board.board { --light: rgba(var(--room-tint), 0.3); --miss: rgba(var(--room-tint), 0.3); background: linear-gradient(180deg, var(--room), var(--room-hi) 40%, var(--room-b)); }
+.board::before { display: none; }
+
+/* ---------- the club ---------- */
+.brick { fill: rgb(var(--room-tint)); fill-opacity: 0.11; }
+.up { fill: #ff8fd0; fill-opacity: 0.14; }
+.up[data-n="1"] { fill: #7fd8ff; }
+.floor { fill: var(--room-lo); }
+.skirting { fill: none; stroke: rgb(var(--room-tint)); stroke-opacity: 0.55; stroke-width: 2; }
+.lamp { fill: var(--room-a); }
+.bulb { fill: #ffd0ec; }
+.bulb[data-n="1"] { fill: #cdf0ff; }
+
 .board { flex: 1 1 0; min-height: 300px; display: flex; flex-direction: column; gap: 6px; padding: 14px; }
 
 /* ---------- the four bars ---------- */

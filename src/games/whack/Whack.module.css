@@ -1,6 +1,9 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-.room { flex: 1 1 0; min-height: 300px; display: grid; place-items: center; }
-/* The slab floats in the room, on its own shadow. */
+/* See Garden.tsx. */
+.room { flex: 1 1 0; min-height: 300px; display: grid; place-items: center; background: linear-gradient(180deg, #1fb9b4, #6fe0a8 46%, #0f7e56 46%); }
+.room::before { display: none; }
+.garden { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+/* The slab lies in the garden, on its own shadow. */
 .board { position: relative; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .board::before { content: ""; position: absolute; left: 4%; right: 4%; bottom: -26px; height: 60px; border-radius: 50%; background: radial-gradient(closest-side, var(--room-lo), transparent); opacity: 0.8; }
 .slab { position: absolute; inset: 0; overflow: visible; }

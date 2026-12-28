@@ -1,5 +1,29 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-.board { display: flex; }
+/* A class written twice outweighs the kit's .stage, whichever file the browser gets last. */
+.board.board { --light: rgba(var(--room-tint), 0.3); --miss: rgba(var(--room-tint), 0.3); display: flex; background: linear-gradient(180deg, var(--room-hi), var(--room-b) 45%, var(--room-a) 74%); }
+.board::before { display: none; }
+
+/* ---------- the concert ---------- */
+.ray { fill: #9fe8ff; fill-opacity: 0.1; }
+.ray[data-n="1"] { fill: #ffd96a; fill-opacity: 0.12; }
+.ray[data-n="2"] { fill: #c9a6ff; fill-opacity: 0.13; }
+.truss { fill: none; stroke: var(--room-lo); stroke-width: 3.4; }
+.brace { fill: none; stroke: var(--room-lo); stroke-width: 1.6; }
+.can { fill: var(--room); }
+.lens { fill: #7fe0ff; }
+.lens[data-n="1"] { fill: #ffd45e; }
+.lens[data-n="2"] { fill: #bb95ff; }
+.floor { fill: var(--room); }
+.edge { fill: none; stroke: rgb(var(--room-tint)); stroke-opacity: 0.7; stroke-width: 2.4; }
+.boards { fill: none; stroke: var(--room-lo); stroke-opacity: 0.4; stroke-width: 1.6; }
+.box { fill: #5a34c4; }
+.boxLight { fill: #7d55ea; }
+.hoop { fill: #9f7bff; }
+.cone { fill: #43229c; }
+.cap { fill: #7d55ea; }
+.on { fill: #ffd45e; }
+@media (min-width: 900px) { .rig { transform: scale(1.35); } }
+@media (min-width: 1300px) and (min-height: 860px) { .rig { transform: scale(1.8); } }
 .scene { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 14px 6px 10px; }
 /* A class written twice outweighs the kit's .chip and .tile, whichever file the browser gets last. */
 .fact.fact { position: absolute; left: 50%; bottom: 14px; z-index: 2; transform: translateX(-50%); white-space: nowrap; min-height: 34px; }
@@ -64,9 +88,10 @@
 @keyframes hitRight { 0%, 14% { transform: translate(266px, 104px) scaleX(-1) rotate(35deg); } }
 @keyframes thud { 0% { transform: translateY(4px); } }
 @keyframes wave { 0% { opacity: 1; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.25); } }
-@keyframes ways { to { stroke-dashoffset: -14; } }
+@keyframes ways { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
 @keyframes drive { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes land { from { opacity: 0; transform: scale(0.2); } }
 @keyframes float { 0% { opacity: 0; transform: translateY(30px) scale(0.5) rotate(-12deg); } 22% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-120px) scale(1) rotate(14deg); } }
 @keyframes push { from { transform: translateX(-4px); } to { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .stick, .beat { transition: none; } .float { opacity: 1; } }
+:global(html[data-still]) .float { animation: none; opacity: 1; }

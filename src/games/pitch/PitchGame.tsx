@@ -12,6 +12,7 @@ import k from "@/games/kit/Stage.module.css";
 import { fx } from "@/platform/fx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createPairs, earLabel, finest, LIVES, MAX_PAIRS, nextCents, scoreAnswer, START_CENTS } from "./logic";
+import { Peaks } from "./Peaks";
 import s from "./Pitch.module.css";
 
 type Phase = "ready" | "play" | "ask" | "reveal" | "over";
@@ -172,8 +173,9 @@ export function PitchGame({ seed, onFinish }: GameViewProps) {
 
       <div className={k.duo}>
         <div className={`${k.stage} ${sound.frame} ${s.board}`} data-tone={tone3} data-phase={phase} data-answer={pair.up ? "up" : "down"} data-testid="pitch-stage" data-correct={phase === "reveal" ? String(last?.right) : undefined}>
+          <Peaks />
           <div className={`${s.hold} ${sound.wake}`} data-asleep={phase === "ready" || undefined}>
-            <svg viewBox="-190 -160 380 330" className={s.svg} aria-hidden>
+            <svg viewBox="-190 -160 380 330" preserveAspectRatio="xMidYMax meet" className={s.svg} aria-hidden>
               <defs>
                 <linearGradient id="pitch-steel" x1="0" x2="1" y1="0" y2="0">
                   <stop offset="0" stopColor="#4a9cf0" stopOpacity={0} />

@@ -140,9 +140,10 @@ export function SweetSpotGame({ seed, onFinish }: GameViewProps) {
         <span className={s.dial}>
           <span className={s.glow} aria-hidden />
           <svg viewBox="0 0 300 300" className={s.face} aria-hidden>
+            {/* Light colours lie flat under the gradients: a light stop turns black on phones that force dark pages. */}
             <defs>
               <linearGradient id="sweetspot-rim" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#ffe3dc" />
+                <stop offset="0" stopColor="#ff8f92" stopOpacity="0" />
                 <stop offset="0.36" stopColor="#ff8f92" />
                 <stop offset="1" stopColor="#c21c4a" />
               </linearGradient>
@@ -156,21 +157,16 @@ export function SweetSpotGame({ seed, onFinish }: GameViewProps) {
                 <stop offset="1" stopColor="#ef3a62" />
               </linearGradient>
               <linearGradient id="sweetspot-zone" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#8dffc8" />
+                <stop offset="0" stopColor="#62ffb3" />
                 <stop offset="1" stopColor="#14c47c" />
               </linearGradient>
-              <linearGradient id="sweetspot-needle" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stopColor="#fff" />
-                <stop offset="0.5" stopColor="#fff" />
-                <stop offset="0.5" stopColor="#ffdf9a" />
-                <stop offset="1" stopColor="#ffcf6a" />
-              </linearGradient>
               <radialGradient id="sweetspot-hub" cx="35%" cy="28%" r="80%">
-                <stop offset="0" stopColor="#fff8d6" />
+                <stop offset="0" stopColor="#ffc53a" stopOpacity="0" />
                 <stop offset="0.45" stopColor="#ffc53a" />
                 <stop offset="1" stopColor="#d3690a" />
               </radialGradient>
             </defs>
+            <circle cx="150" cy="150" r="149" fill="#ffe3dc" />
             <circle cx="150" cy="150" r="149" fill="url(#sweetspot-rim)" />
             <circle cx="150" cy="150" r="139" className={s.groove} />
             <circle cx="150" cy="150" r="136" fill="url(#sweetspot-face)" />
@@ -196,11 +192,13 @@ export function SweetSpotGame({ seed, onFinish }: GameViewProps) {
           <div ref={needleRef} className={s.needle} data-testid="sweetspot-needle" style={{ transform: `rotate(${stoppedAt.toFixed(2)}deg)` }}>
             <svg viewBox="0 0 300 300" aria-hidden>
               <path d="M147.6,24 H152.4 L159.5,150 L150,174 L140.5,150Z" className={s.needleEdge} />
-              <path d="M149,28 H151 L157.6,150 L150,170 L142.4,150Z" fill="url(#sweetspot-needle)" />
+              <path d="M150,28 H151 L157.6,150 L150,170Z" fill="#ffd67c" />
+              <path d="M149,28 H150.2 V170 L142.4,150Z" fill="#fff" />
             </svg>
           </div>
           <svg viewBox="0 0 300 300" className={s.face} aria-hidden>
             <circle cx="150" cy="152.5" r="21" className={s.groove} />
+            <circle cx="150" cy="150" r="20" fill="#fff8d6" />
             <circle cx="150" cy="150" r="20" fill="url(#sweetspot-hub)" stroke="#fff0b4" strokeWidth="1.4" />
             <ellipse cx="143" cy="142" rx="6" ry="4" fill="#fff" transform="rotate(-36 143 142)" />
           </svg>
@@ -222,7 +220,7 @@ export function SweetSpotGame({ seed, onFinish }: GameViewProps) {
               <svg viewBox="-14 -14 28 28" className={s.star} data-best={res.perfect || undefined}>
                 <polygon points={STAR} fill="#fff" />
               </svg>
-              <Sparks x={tipX} y={tipY} color={res.perfect ? "#ffd34d" : "#7dffc0"} count={res.perfect ? 22 : 13} spread={res.perfect ? 150 : 92} />
+              <Sparks x={tipX} y={tipY} color={res.perfect ? "#ffcb3d" : "#5dffc0"} count={res.perfect ? 22 : 13} spread={res.perfect ? 150 : 92} />
               <FloatText x={50} y={33} text={`+${res.points}`} tone={res.perfect ? "gold" : "good"} />
             </span>
           )}

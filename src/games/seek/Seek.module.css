@@ -7,7 +7,7 @@
 .play { gap: 14px; }
 .side { order: -1; }
 .board { container-type: size; max-width: 660px; }
-.board[data-over="won"] { box-shadow: var(--board-shadow), inset 0 0 80px -10px var(--near-a), 0 0 60px -4px var(--near-a); }
+.board[data-over="won"] { box-shadow: var(--board-shadow), inset 0 0 80px -8px rgb(var(--room-tint)), 0 0 0 3px #ffc23a, 0 0 46px -2px #ffb02e; }
 .table { position: absolute; inset: 2.6cqw; }
 .marks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .marks line { stroke-linecap: round; }
@@ -37,7 +37,7 @@
 .words li[data-missed] { background: var(--near-tile); box-shadow: var(--near-tile-shadow); }
 .tick { flex: none; width: 15px; height: 15px; }
 .tick path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.hint { text-align: center; }
+.hint { position: relative; text-align: center; }
 
 @media (min-width: 900px) {
   .side { order: 0; gap: 22px !important; }

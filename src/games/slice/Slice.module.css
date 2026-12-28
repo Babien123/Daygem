@@ -36,7 +36,7 @@
 .cut [data-seen] .halo { opacity: 0.6; }
 .cut [data-seen] .line { stroke: #fff6cf; stroke-width: 4; stroke-dasharray: none; }
 .glint { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 0.05 0.95; animation: glint 2.8s linear infinite; }
-@keyframes glint { to { stroke-dashoffset: -1; } }
+@keyframes glint { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 /* The answer: the halves part, and the cut comes out and turns to face you. */
 .aside { animation: aside 620ms cubic-bezier(0.3, 0.9, 0.3, 1) both; }

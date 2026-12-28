@@ -213,7 +213,7 @@ export function SnapGame({ seed, onFinish }: GameViewProps) {
                       <Bullseye />
                     </span>
                   </span>
-                  <Sparks x={m.x} y={m.y} color="#ffd34d" count={14} spread={92} />
+                  <Sparks x={m.x} y={m.y} color="#ffcb3d" count={14} spread={92} />
                   <FloatText x={m.x} y={m.y - 5} text={m.text} tone="gold" />
                 </span>
               ) : (

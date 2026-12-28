@@ -1,10 +1,24 @@
+.stage.stage { --light: rgba(var(--room-tint), 0.3); --miss: rgba(var(--room-tint), 0.3); background: linear-gradient(180deg, var(--room-hi), var(--room-b)); }
+.stage::before { display: none; }
 .stage { display: block; width: 100%; padding: 0; border: 0; color: #fff; font: inherit; cursor: pointer; touch-action: none; -webkit-touch-callout: none; }
 .stage:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 4px; }
 .stage[data-phase="reveal"] { cursor: default; touch-action: manipulation; }
-/* the room */
-.glow { fill: rgb(var(--room-tint)); fill-opacity: 0.16; }
-.lamp { fill: rgb(var(--room-tint)); fill-opacity: 0.2; }
-.table { fill: var(--room-lo); fill-opacity: 0.62; }
+/* the bar */
+.niche { fill: var(--room-lo); fill-opacity: 0.26; }
+.shelf { fill: #6a63f4; }
+.shelfEdge { fill: rgb(var(--room-tint)); fill-opacity: 0.5; }
+.stock { --hue: #ff5fa8; opacity: 0.72; }
+.stock[data-hue="1"] { --hue: #1fc7bd; }
+.stock[data-hue="2"] { --hue: #ffb021; }
+.stock[data-hue="3"] { --hue: #38b6ff; }
+.stock[data-hue="4"] { --hue: #c66bff; }
+.bottleGlass { fill: var(--hue); fill-opacity: 0.42; stroke: var(--hue); stroke-width: 1.3; }
+.bottleDrink { fill: var(--hue); }
+.cone { fill: #ffd98a; fill-opacity: 0.12; }
+.cord { fill: none; stroke: var(--room-lo); stroke-width: 1.6; }
+.shade { fill: #ff9a2e; }
+.bulb { fill: #ffe9b0; }
+.table { fill: var(--room); }
 .edge { fill: rgb(var(--room-tint)); fill-opacity: 0.6; }
 .coaster { fill: var(--hero-b); }
 .coasterEdge { fill: var(--room-lo); }

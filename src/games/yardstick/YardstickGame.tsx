@@ -13,6 +13,7 @@ import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createRounds, type Draw, type Round, ROUND_MS, ROUNDS, scoreDraw, target, VIEW_H, VIEW_W } from "./logic";
+import { Site } from "./Site";
 import s from "./Yardstick.module.css";
 
 type Phase = "ask" | "reveal";
@@ -211,7 +212,8 @@ export function YardstickGame({ seed, onFinish }: GameViewProps) {
     <div className={ui.game}>
       <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={sumPoints(draws)} timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null} />
       <div className={ui.split}>
-        <div className={`${k.stage} ${ui.board}`} data-testid="yardstick-stage" data-phase={phase} data-target={goal.toFixed(3)} data-tier={res?.tier}>
+        <div className={`${k.stage} ${ui.board} ${s.board}`} data-testid="yardstick-stage" data-phase={phase} data-target={goal.toFixed(3)} data-tier={res?.tier}>
+          <Site />
           {res?.tier === "perfect" && <span className={ui.flash} />}
           <svg
             ref={svgRef}

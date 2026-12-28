@@ -11,6 +11,7 @@ import { MusicNote, sound, SoundStart } from "@/games/kit/sound-kit";
 import k from "@/games/kit/Stage.module.css";
 import { useSize } from "@/games/kit/useSize";
 import type { GameViewProps } from "@/platform/types";
+import { Concert } from "./Concert";
 import { type Answer, beatTimes, createRounds, type Dir, type DriftRound, LIVES, nextChange, REF_BEATS, ROUNDS, scoreAnswer, START_CHANGE, tempoCurve } from "./logic";
 import { Snare } from "./Snare";
 import s from "./RushDrag.module.css";
@@ -225,6 +226,7 @@ export function RushDragGame({ seed, onFinish }: GameViewProps) {
           data-phase={phase}
           data-result={res ? (res.right ? "right" : "wrong") : undefined}
         >
+          <Concert />
           <div className={`${s.scene} ${sound.wake}`} data-asleep={phase === "ready" || undefined}>
             <Road round={r} change={change} lit={refBeat} done={phase === "ref" ? refBeat + 1 : phase === "ready" ? 0 : REF_BEATS} shown={!!res} />
             <div className={s.drum}>

@@ -90,7 +90,6 @@ export function Courtyard() {
             <Tree x={X(113)} y={Y(96)} r={6} kind={n + 2} />
             <Tree x={X(72)} y={Y(116)} r={7} kind={n} />
             <Tree x={X(80)} y={Y(134)} r={7.6} kind={n + 1} />
-            <Tower x={X(151)} y={Y(80)} r={12} roof={n % 3 ? PINK : VIOLET} />
             <Tower x={X(98)} y={Y(118)} r={9} roof={n % 3 ? VIOLET : PINK} />
             <Tree x={X(183)} y={Y(72)} r={6.4} kind={n} />
             <Tree x={X(192)} y={Y(92)} r={8.6} kind={n + 1} />
@@ -104,6 +103,17 @@ export function Courtyard() {
       <circle cx="50" cy="50" r="27.4" fill="none" stroke="#5c97ff" strokeWidth="10" strokeDasharray="7.8 0.8" />
       <circle cx="50" cy="50" r="27.4" fill="none" stroke="#3f7ff8" strokeWidth="10" strokeDasharray="7.8 9.4" strokeDashoffset="8.6" />
       <circle cx="50" cy="50" r="21.6" fill="none" stroke="#9cc6ff" strokeWidth="0.5" />
+    </svg>
+  );
+}
+
+/** Two towers along the side of a wide yard, a fixed way in from its edge, so that no screen cuts one in half. */
+export function Towers({ side }: { side: "west" | "east" }) {
+  const x = side === "west" ? 17 : 23;
+  return (
+    <svg className={`${s.towers} ${s[side]}`} viewBox="0 0 40 100" aria-hidden>
+      <Tower x={x} y={20} r={12} roof={side === "west" ? VIOLET : PINK} />
+      <Tower x={x} y={80} r={12} roof={side === "west" ? PINK : VIOLET} />
     </svg>
   );
 }

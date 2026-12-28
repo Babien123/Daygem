@@ -10,6 +10,7 @@ import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, ROUND_MS, ROUNDS, roundKm, scoreGuess, toKm, toSlider } from "./logic";
 import { Globe } from "./Globe";
+import s from "./Ballpark.module.css";
 
 type Phase = "guess" | "reveal";
 const START = 0.5;
@@ -118,7 +119,7 @@ export function BallparkGame({ seed, onFinish }: GameViewProps) {
       />
 
       <div className={ui.split}>
-        <div className={`${k.stage} ${ui.board}`} data-tier={ans ? tierOf(ans.points === 1000 ? "perfect" : tone) : undefined}>
+        <div className={`${k.stage} ${ui.board} ${s.map}`} data-tier={ans ? tierOf(ans.points === 1000 ? "perfect" : tone) : undefined}>
           {ans?.points === 1000 && <span className={ui.flash} />}
           <Globe a={round.a} b={round.b} reveal={phase === "reveal"} />
         </div>

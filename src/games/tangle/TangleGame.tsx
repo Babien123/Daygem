@@ -80,6 +80,7 @@ export function TangleGame({ seed, onFinish }: GameViewProps) {
           })}
         </div>
         <Beside
+          alone
           streak={flow.streak}
           hint={
             <span>

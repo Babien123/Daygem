@@ -12,6 +12,7 @@ import type { GameViewProps } from "@/platform/types";
 import { Bomb, Gem, cutOf, lightOf } from "./Art";
 import { createPops, DURATION_MS, HOLES, type Kind, LIVES, type Pop, scoreWhack, type Whack } from "./logic";
 import { layOut } from "./slab";
+import { Garden } from "./Garden";
 import s from "./Whack.module.css";
 
 const KEYS = ["q", "w", "e", "a", "s", "d", "z", "x", "c"];
@@ -19,6 +20,8 @@ const PAD = ["7", "8", "9", "4", "5", "6", "1", "2", "3"];
 /** Wider than this and the holes lie too far apart; taller and it stops looking like a board. */
 const WIDEST = 1.7;
 const TALLEST = 1.5;
+/** Garden that always shows beside and below the lawn, px. */
+const AIR = 10;
 
 interface Fx {
   id: number;
@@ -53,8 +56,8 @@ export function WhackGame({ seed, onFinish }: GameViewProps) {
   useLayoutEffect(() => {
     const room = roomRef.current!;
     const measure = () => {
-      const { width, height } = room.getBoundingClientRect();
-      if (width && height) setSize({ w: Math.round(Math.min(width, height * WIDEST)), h: Math.round(Math.min(height, width * TALLEST)) });
+      const { width, height } = { width: room.clientWidth - AIR * 2, height: room.clientHeight - AIR };
+      if (width > 0 && height > 0) setSize({ w: Math.round(Math.min(width, height * WIDEST)), h: Math.round(Math.min(height, width * TALLEST)) });
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -190,8 +193,9 @@ export function WhackGame({ seed, onFinish }: GameViewProps) {
         timer={over ? null : { key: "whack", ms: DURATION_MS, tone: "accent" }}
         lives={{ left: lives, total: LIVES }}
       />
-      <div className={s.room} ref={roomRef}>
+      <div className={`${k.stage} ${s.room}`} ref={roomRef}>
         <div className={s.board} ref={boardRef} data-testid="whack-board" data-over={over ?? undefined} style={{ width: size.w, height: size.h }}>
+          <Garden w={size.w} h={size.h} top={slab.top} near={slab.near} />
           <svg className={s.slab} width={size.w} height={size.h} viewBox={`0 0 ${size.w} ${size.h}`} aria-hidden>
             <defs>
               <linearGradient id="whack-face" x1="0" y1="0" x2="0" y2="1">
@@ -208,8 +212,8 @@ export function WhackGame({ seed, onFinish }: GameViewProps) {
                 <stop offset="1" stopColor="#0a7a55" />
               </linearGradient>
               <radialGradient id="whack-lamp" cx="0.5" cy="0.36" r="0.56">
-                <stop offset="0" stopColor="#c8ffd2" stopOpacity="0.75" />
-                <stop offset="1" stopColor="#c8ffd2" stopOpacity="0" />
+                <stop offset="0" stopColor="#7bfb9c" stopOpacity="0.8" />
+                <stop offset="1" stopColor="#7bfb9c" stopOpacity="0" />
               </radialGradient>
             </defs>
             <path d={slab.front} fill="url(#whack-front)" />

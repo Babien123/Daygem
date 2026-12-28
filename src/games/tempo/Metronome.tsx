@@ -5,7 +5,7 @@ import s from "./Tempo.module.css";
 export function Metronome({ lean, ms, snap, lamps, lit, tones, plate }: { lean: number; ms: number; /** a quick push, not a swing */ snap: boolean; lamps: number; lit: number; tones?: string[]; plate: string }) {
   const gap = lamps > 4 ? 22 : 27;
   return (
-    <svg className={s.metronome} viewBox="0 0 300 376" aria-hidden>
+    <svg className={s.metronome} viewBox="0 0 300 376" preserveAspectRatio="xMidYMax meet" aria-hidden>
       <defs>
         <linearGradient id="tempo-body" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ff9fd6" />

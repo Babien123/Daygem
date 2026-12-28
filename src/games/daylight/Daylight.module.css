@@ -48,7 +48,7 @@
 .name { font-family: var(--font-display); font-size: clamp(34px, 10cqw, 54px); font-weight: 850; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
 .country { font-size: 17px; font-weight: 700; line-height: 1.2; }
 
-.opt[data-kind="day"] { --opt-a: #4cb4ff; --opt-b: #1a6ee0; --opt-t: 170, 222, 255; }
+.opt[data-kind="day"] { --opt-a: #4cb4ff; --opt-b: #1a6ee0; --opt-t: 150, 216, 255; }
 .opt[data-kind="night"] { --opt-a: #7f6cff; --opt-b: #4028c8; --opt-t: 190, 182, 255; }
 .opt[data-state="answer"] { --opt-a: var(--good-a); --opt-b: var(--good-b); --opt-t: var(--good-t); }
 .opt[data-state="picked"] { --opt-a: var(--bad-a); --opt-b: var(--bad-b); --opt-t: var(--bad-t); }

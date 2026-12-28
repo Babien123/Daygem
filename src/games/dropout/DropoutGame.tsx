@@ -14,6 +14,7 @@ import k from "@/games/kit/Stage.module.css";
 import { fx } from "@/platform/fx";
 import type { GameViewProps } from "@/platform/types";
 import { type Answer, createRounds, type DropRound, DROP_BARS, FULL_BARS, type Layer, LIVES, listenMs, ROUNDS, scoreAnswer, STEPS, stepMs } from "./logic";
+import { Club } from "./Club";
 import s from "./Dropout.module.css";
 
 type Phase = "ready" | "full" | "drop" | "answer" | "result";
@@ -206,6 +207,7 @@ export function DropoutGame({ seed, difficulty = "normal", onFinish }: GameViewP
         data-answer={r.missing}
         data-result={res ? (res.right ? "right" : "wrong") : undefined}
       >
+        <Club />
         <div className={s.timeline} aria-hidden>
           {Array.from({ length: FULL_BARS + DROP_BARS }, (_, b) => {
             const drop = b >= FULL_BARS;
