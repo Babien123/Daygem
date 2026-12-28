@@ -1,44 +1,147 @@
-.roster { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
-.pill { display: inline-flex; gap: 2px; padding: 4px 6px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line-2); transition: opacity 300ms; }
-.pill i { width: 9px; height: 9px; border-radius: 3px; background: #6f7fa3; }
-.pill[data-sunk] { opacity: 0.45; }
-.pill[data-sunk] i { background: #f08a5d; }
-.sea {
-  position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); gap: 3px;
-  width: min(100%, 52dvh, 480px); aspect-ratio: 1; margin: 0 auto; padding: 6px; border-radius: var(--radius-xl);
-  background: radial-gradient(100% 100% at 50% 0%, #11202f, #080c12 80%);
-  border: 1px solid color-mix(in oklab, #4f86b8 35%, var(--line-2));
-  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8), inset 0 0 40px rgba(0, 0, 0, 0.5);
+/* The cover: blue sea with a white grid, rings where a shot went wide and an orange blast where it didn't. */
+.board {
+  padding: 2.4%; border-radius: 26px; background: linear-gradient(180deg, var(--room-hi), var(--room));
+  box-shadow: inset 0 2px 0 rgba(var(--room-tint), 0.9), inset 0 0 0 1.5px rgba(var(--room-tint), 0.4), 0 8px 0 var(--room-lo), 0 30px 40px -18px var(--room-lo);
 }
-.cell { position: relative; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; cursor: crosshair; min-width: 0; min-height: 0;
-  background: linear-gradient(180deg, #172636, #121c28); box-shadow: inset 0 1px 0 rgba(140, 190, 240, 0.06); transition: background 140ms, transform 120ms; }
-.cell::before { content: ""; position: absolute; inset: 30% 18% auto; height: 2px; border-radius: 2px; background: rgba(140, 190, 240, 0.08); animation: wave 3.2s var(--w, 0s) ease-in-out infinite; }
-@keyframes wave { 50% { transform: translateX(14%); opacity: 0.3; } }
-.cell:not(:disabled):hover, .cell:not(:disabled):focus-visible { outline: none; background: linear-gradient(180deg, #23405c, #1a3048); transform: scale(1.06); box-shadow: 0 0 0 1.5px #7fb2e3; }
-.cell:disabled { cursor: default; }
-.sea[data-turn="ai"] .cell { cursor: wait; }
-.cell[data-state="miss"], .cell[data-state="clear"] { background: #0b1118; }
-.cell[data-state="miss"]::before, .cell[data-state="clear"]::before, .cell[data-state="hit"]::before { display: none; }
-.cell[data-state="clear"]::after { content: ""; width: 12%; height: 12%; border-radius: 50%; background: #2d3d4f; }
-.cell[data-state="hit"] { background: #2a1713; }
-.splash { width: 46%; height: 46%; border-radius: 50%; border: 2px solid #6f8fb0; animation: splash 520ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
-@keyframes splash { 0% { transform: scale(0.2); border-width: 6px; opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1); } }
-.flame { width: 56%; height: 56%; border-radius: 50%; background: radial-gradient(circle, #fff3d6 0 18%, #ffb56b 35%, #f08a5d 60%, rgba(240, 138, 93, 0) 72%); animation: boom 600ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both, flicker 900ms 600ms ease-in-out infinite; }
-@keyframes boom { 0% { transform: scale(2.6); opacity: 0; filter: brightness(2.4); } 30% { opacity: 1; } 100% { transform: scale(1); } }
-@keyframes flicker { 50% { transform: scale(0.88); filter: brightness(1.2); } }
-.ship { position: relative; z-index: 1; padding: 3px; pointer-events: none; box-sizing: border-box; animation: rise 500ms ease-out both; }
-.ship::before { content: ""; display: block; width: 100%; height: 100%; border-radius: 999px; }
-.ship[data-kind="enemy"]::before { background: linear-gradient(180deg, rgba(147, 163, 200, 0.4), rgba(75, 86, 114, 0.35)); border: 2px solid #93a3c8; }
-.ship[data-kind="mine"]::before { background: linear-gradient(180deg, rgba(242, 239, 230, 0.4), rgba(185, 177, 155, 0.3)); border: 1.5px solid rgba(242, 239, 230, 0.7); }
-@keyframes rise { from { opacity: 0; transform: scale(0.9); } }
-.homeRow { display: grid; grid-template-columns: minmax(120px, 160px) 1fr; gap: var(--space-4); align-items: center; }
-.home { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; aspect-ratio: 1; padding: 0; border-radius: 10px; overflow: hidden; background: #0a0f15; border: 1px solid var(--line-2); }
-.home .ship { padding: 1px; animation: none; }
-.mini { background: #122030; position: relative; }
-.mini[data-state="miss"] { background: #0a0f15; }
-.mini[data-state="miss"]::after { content: ""; position: absolute; inset: 35%; border-radius: 50%; background: #3e5670; }
-.mini[data-state="hit"]::after { content: ""; position: absolute; inset: 18%; border-radius: 50%; background: #f08a5d; box-shadow: 0 0 6px #f08a5d; z-index: 1; }
-.mini[data-last] { box-shadow: inset 0 0 0 1.5px #f2efe6; }
-.homeText { display: flex; flex-direction: column; gap: 4px; color: var(--text-3); font-size: var(--text-sm); }
-.homeText b { color: var(--text-1); font-size: var(--text-lg); }
-@media (max-width: 480px) { .sea { width: 100%; gap: 2px; padding: 4px; } .homeRow { grid-template-columns: 110px 1fr; } }
+.sea, .home {
+  position: relative; display: grid; grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr)); overflow: hidden; isolation: isolate;
+  background: radial-gradient(120% 90% at 30% 0%, color-mix(in srgb, var(--c-a) 88%, var(--c-b)), color-mix(in srgb, var(--c-a) 34%, var(--c-b)) 60%, var(--c-b)); box-shadow: 0 1.5px 0 rgba(var(--room-tint), 0.6);
+}
+.sea { width: 100%; height: 100%; border-radius: 17px; }
+.waves { position: absolute; z-index: -1; inset: -3% -6%; width: 112%; height: 106%; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; opacity: 0.3; animation: drift 6s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(-2.6%); } to { transform: translateX(2.6%); } }
+
+/* ---------- a square of water ---------- */
+.cell { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; box-shadow: inset 1px 1px 0 rgba(var(--c-t), 0.62); cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.cell > * { pointer-events: none; }
+.cell[data-col="0"] { box-shadow: inset 0 1px 0 rgba(var(--c-t), 0.62); }
+.cell[data-row="0"] { box-shadow: inset 1px 0 0 rgba(var(--c-t), 0.62); }
+.cell[data-col="0"][data-row="0"] { box-shadow: none; }
+/* The sight. */
+.cell::after {
+  content: ""; position: absolute; inset: 7%; z-index: 4; border-radius: 50%; opacity: 0; transform: scale(1.5) rotate(45deg); transition: opacity 120ms, transform 200ms cubic-bezier(0.34, 1.7, 0.6, 1); pointer-events: none; box-shadow: inset 0 0 0 max(2.5px, 0.3cqw) #ffcb3a;
+  background: linear-gradient(#ffcb3a, #ffcb3a) 50% 0 / 2.5px 30% no-repeat, linear-gradient(#ffcb3a, #ffcb3a) 50% 100% / 2.5px 30% no-repeat, linear-gradient(#ffcb3a, #ffcb3a) 0 50% / 30% 2.5px no-repeat, linear-gradient(#ffcb3a, #ffcb3a) 100% 50% / 30% 2.5px no-repeat;
+}
+.cell:not(:disabled) { cursor: crosshair; }
+@media (hover: hover) { .cell:not(:disabled):hover::after { opacity: 1; transform: none; } }
+.cell:focus-visible { outline: none; }
+.cell:not(:disabled):focus-visible::after { opacity: 1; transform: none; }
+.cell[data-state="clear"] { background: rgba(var(--c-t), 0.36); animation: calm 400ms 500ms ease-out backwards; }
+.cell[data-state="clear"]::before { content: ""; width: 17%; height: 17%; border-radius: 50%; background: rgb(var(--c-t)); }
+@keyframes calm { from { background: transparent; } }
+
+.sprite { grid-area: 1 / 1; position: relative; z-index: 2; display: block; width: 88%; height: 88%; overflow: visible; }
+.fire { fill: #ff5a12; }
+.core { fill: #ffc629; }
+.white { fill: #fff; stroke: none; }
+.glow { fill: #ff7a1f; opacity: 0.42; }
+.flame { transform-box: fill-box; transform-origin: 50% 90%; animation: flicker 700ms ease-in-out infinite alternate; }
+.cell:nth-child(3n) .flame { animation-duration: 560ms; }
+.cell:nth-child(3n + 1) .flame { animation-duration: 830ms; }
+@keyframes flicker { from { transform: scale(0.96, 0.9) skewX(3deg); } to { transform: scale(1.04, 1.1) skewX(-4deg); } }
+.rings { fill: none; stroke: #fff; stroke-width: 2.6; opacity: 0.85; }
+
+/* ---------- a shot: the shell comes down, then the blast or the splash ---------- */
+.shell { grid-area: 1 / 1; position: relative; z-index: 5; width: 34%; height: 34%; border-radius: 50%; background: radial-gradient(circle at 38% 30%, var(--you-a), var(--you-b)); box-shadow: 0 0 0 2px rgba(var(--you-t), 0.9), 0 0 14px 4px #ff9d1c; animation: shell 300ms cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+.shell[data-side="ai"] { background: radial-gradient(circle at 38% 30%, var(--foe-a), var(--foe-b)); box-shadow: 0 0 0 1.5px rgba(var(--foe-t), 0.9), 0 0 8px 2px var(--foe-a); }
+@keyframes shell { 0% { transform: translate(var(--from-x), var(--from-y)) scale(1); opacity: 0; } 15% { opacity: 1; } 50% { scale: 2.1; } 96% { transform: none; opacity: 1; scale: 0.8; } 100% { transform: none; opacity: 0; scale: 0.8; } }
+.blast { z-index: 6; width: 150%; height: 150%; animation: blast 560ms 270ms cubic-bezier(0.15, 0.8, 0.3, 1) both; }
+@keyframes blast { 0% { transform: scale(0) rotate(-30deg); opacity: 1; } 45% { transform: scale(1.25) rotate(8deg); opacity: 1; } 100% { transform: scale(1.5) rotate(20deg); opacity: 0; } }
+.lit { animation: lit 420ms 380ms cubic-bezier(0.34, 1.7, 0.6, 1) both; }
+@keyframes lit { from { transform: scale(0); } }
+.ripple { animation: ripple 620ms 280ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes ripple { 0% { transform: scale(0); opacity: 0; } 30% { opacity: 1; } 60% { transform: scale(1.35); } 100% { transform: none; opacity: 1; } }
+.spray { z-index: 3; animation: spray 560ms 270ms cubic-bezier(0.2, 0.8, 0.4, 1) both; transform-origin: 50% 70%; }
+@keyframes spray { 0% { transform: scale(0.3, 0); opacity: 0; } 35% { transform: scale(1.15, 1.35); opacity: 1; } 100% { transform: translateY(18%) scale(1.3, 0.3); opacity: 0; } }
+
+/* ---------- ships ---------- */
+.ship { position: relative; z-index: 1; display: block; pointer-events: none; align-self: center; justify-self: center; width: 100%; height: 100%; container-type: size; }
+/* Phones that force dark pages repaint a drawing that fits in 64 x 64 px as if it were an icon. The empty space above and below makes these too tall for that (and must not catch taps). */
+.sprite, .ship > svg, .boat svg { box-sizing: content-box; padding-block: 33px; margin-block: -33px; pointer-events: none; }
+.ship > svg { position: absolute; left: 50%; top: 50%; width: 100cqmax; height: 100cqmin; margin: calc(-50cqmin - 33px) 0 0 -50cqmax; overflow: visible; }
+.ship[data-vertical] > svg { transform: rotate(90deg); }
+.ship[data-side="ai"] { animation: surface 620ms 420ms cubic-bezier(0.34, 1.4, 0.6, 1) both; }
+@keyframes surface { from { transform: scale(0.7); opacity: 0; } }
+.hull { --a: var(--you-a); --b: var(--you-b); --lo: var(--you-lo); }
+.hull[data-side="ai"] { --a: var(--foe-a); --b: var(--foe-b); --lo: var(--foe-lo); }
+.wake { fill: var(--c-lo, var(--room-lo)); opacity: 0.35; }
+.side { fill: var(--lo); }
+.rail { fill: #fff; }
+.deck { fill: var(--b); }
+.deckLit { fill: var(--a); }
+.turretLo { fill: var(--lo); }
+.turret { fill: #ffe9d2; }
+.hull[data-side="ai"] .turret { fill: #ffe0f0; }
+.turretLit { fill: #fff; }
+.barrel { stroke: var(--lo); stroke-width: 2.8; stroke-linecap: round; fill: none; }
+.window { fill: var(--b); }
+
+/* ---------- your own waters and what is left of the other fleet ---------- */
+.fleets { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.homeBox { display: grid; place-items: center; padding: 5px; border-radius: 18px; background: var(--panel); box-shadow: var(--panel-shadow); }
+.home { width: 104px; height: 104px; border-radius: 13px; }
+.mini { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-width: 0; min-height: 0; box-shadow: inset 0.5px 0.5px 0 rgba(var(--c-t), 0.6); }
+.mini .sprite { width: 118%; height: 118%; }
+.mini .rings { stroke-width: 5; }
+.mini .shell { width: 60%; height: 60%; }
+.mini .flame { animation: none; }
+.home .waves { display: none; }
+.mini[data-last]::after { content: ""; position: absolute; inset: -22%; z-index: 7; border-radius: 34%; box-shadow: inset 0 0 0 2.5px var(--foe-a), 0 0 0 1.5px var(--foe-lo); animation: lit 300ms ease-out both; }
+.status { display: flex; flex-direction: column; justify-content: center; gap: 7px; min-width: 0; padding: 9px 14px; border-radius: 18px; background: var(--panel); box-shadow: var(--panel-shadow); color: #fff; }
+.status p { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; font-size: 14px; font-weight: 650; }
+.status p b { font-family: var(--font-display); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.roster { display: flex; flex-wrap: wrap; gap: 5px 9px; }
+.boat { position: relative; display: block; }
+.boat svg { display: block; height: 17px; width: auto; overflow: visible; }
+.boat > svg { transition: opacity 300ms 500ms; }
+.boat[data-sunk] > svg { opacity: 0.38; }
+.boat[data-sunk]::after { content: ""; position: absolute; left: -3px; right: -3px; top: 50%; height: 4px; margin-top: -2px; border-radius: 3px; background: linear-gradient(90deg, #ffb62e, #ff5a12); animation: strike 260ms 520ms ease-out both; transform-origin: 0 50%; }
+@keyframes strike { from { transform: scaleX(0); } }
+
+/* Messages sit on the board's top edge, so they don't hide the water you want to fire at. */
+.toast { position: absolute; left: 0; right: 0; top: calc(50% - min(100cqw, 100cqh) / 2 - 2px); height: 0; z-index: 6; }
+.foot { display: contents; }
+
+@media (min-width: 900px) {
+  .homeBox { padding: 8px; border-radius: 24px; }
+  .home { width: clamp(118px, 18.5vh, 250px); height: clamp(118px, 18.5vh, 250px); border-radius: 17px; }
+  .status { gap: 8px; padding: 8px 22px; border-radius: 24px; }
+  .status p { font-size: 17px; }
+  .status p b { font-size: 24px; }
+  .roster { gap: 9px 12px; }
+  .boat svg { height: 19px; }
+}
+/* A low window, like a small laptop's: everything beside the board has to fit next to it. */
+@media (min-width: 900px) and (max-height: 760px) {
+  .home { width: 112px; height: 112px; }
+  .foot > div { flex-direction: row; min-height: 40px; }
+  .foot[data-over] + div { display: none; }
+}
+@media (min-width: 900px) and (min-height: 900px) { .status { gap: 16px; } .boat svg { height: 27px; } }
+@media (max-width: 480px) { .board { border-radius: 22px; } .sea { border-radius: 14px; } }
+/* A short phone: the water first. The hint goes, and your own waters shrink; when it is over they make room for the way out. */
+@media (max-width: 640px) and (max-height: 700px) {
+  .board { box-shadow: inset 0 2px 0 rgba(var(--room-tint), 0.9), inset 0 0 0 1.5px rgba(var(--room-tint), 0.4), 0 6px 0 var(--room-lo); }
+  .home { width: 72px; height: 72px; border-radius: 10px; }
+  .homeBox { padding: 4px; border-radius: 14px; }
+  .status { gap: 3px; padding: 5px 12px; border-radius: 14px; }
+  .status p { font-size: 13px; }
+  .status p b { font-size: 16px; }
+  .boat svg { height: 13px; }
+  .foot:not([data-over]) { display: none; }
+  .foot[data-over] + div, .fleets[data-over] { display: none; }
+}
+
+/* ---------- the drawings in the tips ---------- */
+.tip { display: block; width: 252px; height: auto; border-radius: 16px; box-shadow: inset 0 0 0 2px rgba(var(--c-t), 0.7), 0 6px 0 var(--room-lo); }
+.tipSea { fill: color-mix(in srgb, var(--c-a) 45%, var(--c-b)); }
+.tipLine { fill: none; stroke: rgb(var(--c-t)); stroke-width: 1.5; opacity: 0.55; }
+.tipClear { fill: rgb(var(--c-t)); opacity: 0.4; }
+.tipDot { fill: #fff; }
+.pop { transform-box: fill-box; transform-origin: center; animation: pop 3600ms calc(var(--k) * 500ms) cubic-bezier(0.34, 1.6, 0.6, 1) infinite both; }
+@keyframes pop { 0%, 6% { transform: scale(0); } 14%, 88% { transform: none; opacity: 1; } 94%, 100% { transform: none; opacity: 0; } }
+:global(html[data-still]) :is(.waves, .flame, .tip *) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .waves, .flame, .shell, .blast, .spray, .lit, .ripple, .ship, .pop, .cell, .mini::after, .boat::after { animation: none !important; }
+  .shell, .blast, .spray { opacity: 0; }
+}

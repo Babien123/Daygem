@@ -84,4 +84,6 @@
 /* Short phones: a game with controls of its own needs the room of the hint. */
 @media (max-width: 640px) and (max-height: 700px) { .boardWrap { min-height: 250px; } .extra + .footer:not(:has(.next)) { display: none; } }
 @media (max-width: 640px) and (max-height: 700px) { .game { gap: 9px; } .side { min-height: 36px; } .footer { min-height: 48px; } }
+/* When it's over the way out matters more than the rules. */
+@media (max-width: 640px) and (max-height: 700px) { .footer:has(.next) + .tipsRow { display: none; } }
 @media (prefers-reduced-motion: reduce) { .res_win, .res_draw, .res_loss, .next { animation: none; } }
