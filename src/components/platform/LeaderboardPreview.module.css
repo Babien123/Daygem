@@ -160,12 +160,6 @@
   .board .cta, .board .nameForm { padding: 20px; border-radius: 24px; font-size: 15px; }
   .board .how { margin-inline: 4px; font-size: 14px; }
 }
-/* Very wide: a long board runs down two columns, so a name and its points stay close together. A short one stays in one, with its points under their heading. */
-@media (min-width: 1900px) {
-  .board .table[data-long] { columns: 2; column-gap: 0; column-rule: 1px solid var(--panel-line); }
-  .board .headRow { column-span: all; }
-  .board .row { break-inside: avoid; }
-}
 /* What there is to go for on this board (board-goal.ts), as on phones, where BoardPeek says it under Play. */
 .goal { display: none; }
 @media (min-width: 861px) {

@@ -34,7 +34,6 @@ export function BoardTable({ data, compact = false }: { data: BoardData; compact
   const skipped = around.length > 0 && around[0]!.rank > (top.at(-1)?.rank ?? 0) + 1;
   const place = data.board === "game" ? rangeInfo(data.range ?? "day").place : data.board === "weekly" ? "this week" : "today";
   const meShown = data.me && (inTop || around.some((r) => r.you));
-  const rows = top.length + around.length + (data.me && !meShown ? 1 : 0);
   const pct = data.me && data.players >= MIN_CROWD ? topPercent(data.me.rank, data.players) : null;
   return (
     <>
@@ -65,7 +64,7 @@ export function BoardTable({ data, compact = false }: { data: BoardData; compact
           </span>
         )}
       </div>
-      <div className={s.table} role="table" data-long={rows >= 12 || undefined}>
+      <div className={s.table} role="table">
         <div className={`${s.row} ${s.headRow}`} role="row">
           <span role="columnheader">Rank</span>
           <span role="columnheader">Player</span>
