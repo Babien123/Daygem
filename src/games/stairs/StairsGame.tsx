@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type HueId, paint } from "@/components/play/palette";
 import { audioClock, freqOf, pluck, tone, unlockAudio } from "@/games/kit/audio";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
@@ -69,6 +69,20 @@ export function StairsGame({ seed, difficulty = "normal", onFinish }: GameViewPr
   const finished = useRef(false);
   const tileOf = useCallback((id: number) => r.tiles.find((t) => t.id === id)!, [r]);
 
+  // The button stands on its new step at once, so a quick finger never misses it. Only the card inside glides there.
+  const buttons = useRef(new Map<number, HTMLButtonElement>());
+  const stood = useRef(new Map<number, { left: number; top: number }>());
+  useLayoutEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (const [id, el] of buttons.current) {
+      const { left, top } = el.getBoundingClientRect();
+      const from = stood.current.get(id);
+      stood.current.set(id, { left, top });
+      if (!from || still || id === held || (Math.abs(from.left - left) < 1 && Math.abs(from.top - top) < 1)) continue;
+      el.firstElementChild?.animate([{ transform: `translate(${from.left - left}px, ${from.top - top}px)` }, { transform: "translate(0, 0)" }], { duration: 240, easing: "cubic-bezier(0.3, 1.2, 0.5, 1)", composite: "add" });
+    }
+  }, [order, held]);
+
   const clearTimers = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
@@ -134,6 +148,9 @@ export function StairsGame({ seed, difficulty = "normal", onFinish }: GameViewPr
     const d = drag.current;
     if (!d || d.pointer !== e.pointerId) return;
     drag.current = null;
+    // It glides home from where the finger let go of it.
+    const { left, top } = e.currentTarget.getBoundingClientRect();
+    if (d.moved) stood.current.set(d.id, { left, top });
     setHeld(null);
     if (!d.moved) hear(d.id);
   };
@@ -223,6 +240,10 @@ export function StairsGame({ seed, difficulty = "normal", onFinish }: GameViewPr
               return (
                 <button
                   key={t.id}
+                  ref={(el) => {
+                    if (el) buttons.current.set(t.id, el);
+                    else buttons.current.delete(t.id);
+                  }}
                   type="button"
                   className={s.tile}
                   style={{ "--i": slot, ...paint(HUES[t.hue % HUES.length]!) } as CSSProperties}

@@ -13,7 +13,7 @@
 
 .cube { position: relative; display: grid; place-items: center; width: var(--cube); height: var(--cube); }
 .cube > * { grid-area: 1 / 1; }
-.face { width: 100%; height: 100%; border-radius: 26%; font-size: calc(var(--cube) * 0.6); font-weight: 850; letter-spacing: -0.04em; transform: rotate(-5deg); box-shadow: inset 0 3px 0 rgb(var(--c-t)), inset 0 0 0 2px rgba(var(--c-t), 0.45), inset 0 -8px 14px -5px rgba(20, 0, 60, 0.35), 0 11px 0 var(--c-lo), 0 30px 34px -8px var(--room-lo); }
+.face { width: 100%; height: 100%; border-radius: 26%; font-size: calc(var(--cube) * 0.6); font-weight: 850; letter-spacing: -0.04em; transform: rotate(-5deg); box-shadow: inset 0 3px 0 rgb(var(--c-t)), inset 0 0 0 2px rgba(var(--c-t), 0.45), inset 0 -8px 14px -5px rgba(40, 10, 100, 0.4), 0 11px 0 var(--c-lo), 0 30px 34px -8px var(--room-lo); }
 .face b { font-weight: inherit; text-shadow: 0 0.05em 0 var(--c-lo), 0 0.1em 0.3em var(--c-lo); }
 .inside { width: 56%; }
 /* Rings of sound: always the same, however many notes are playing. */

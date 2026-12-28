@@ -10,9 +10,9 @@
 }
 .night {
   background:
-    radial-gradient(circle at 78% 14%, rgb(196, 200, 255) 0 1.6px, transparent 2.4px), radial-gradient(circle at 91% 30%, rgb(196, 200, 255) 0 2.2px, transparent 3px), radial-gradient(circle at 66% 9%, rgb(196, 200, 255) 0 1.4px, transparent 2.2px),
-    radial-gradient(circle at 86% 66%, rgb(196, 200, 255) 0 1.8px, transparent 2.6px), radial-gradient(circle at 94% 86%, rgb(196, 200, 255) 0 1.4px, transparent 2.2px), radial-gradient(circle at 72% 82%, rgb(196, 200, 255) 0 2.2px, transparent 3px),
-    radial-gradient(circle at 22% 18%, rgb(196, 200, 255) 0 1.8px, transparent 2.6px), radial-gradient(circle at 9% 44%, rgb(196, 200, 255) 0 1.4px, transparent 2.2px), radial-gradient(circle at 16% 78%, rgb(196, 200, 255) 0 2.2px, transparent 3px), radial-gradient(circle at 36% 91%, rgb(196, 200, 255) 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 78% 14%, rgb(190, 194, 255) 0 1.6px, transparent 2.4px), radial-gradient(circle at 91% 30%, rgb(190, 194, 255) 0 2.2px, transparent 3px), radial-gradient(circle at 66% 9%, rgb(190, 194, 255) 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 86% 66%, rgb(190, 194, 255) 0 1.8px, transparent 2.6px), radial-gradient(circle at 94% 86%, rgb(190, 194, 255) 0 1.4px, transparent 2.2px), radial-gradient(circle at 72% 82%, rgb(190, 194, 255) 0 2.2px, transparent 3px),
+    radial-gradient(circle at 22% 18%, rgb(190, 194, 255) 0 1.8px, transparent 2.6px), radial-gradient(circle at 9% 44%, rgb(190, 194, 255) 0 1.4px, transparent 2.2px), radial-gradient(circle at 16% 78%, rgb(190, 194, 255) 0 2.2px, transparent 3px), radial-gradient(circle at 36% 91%, rgb(190, 194, 255) 0 1.6px, transparent 2.4px),
     radial-gradient(60% 52% at 60% 46%, rgba(131, 141, 255, 0.9), transparent 80%),
     linear-gradient(180deg, #5b54ee, #4a35d4 60%, #3a24a8);
   clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%);
