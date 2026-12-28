@@ -1,19 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { HueId } from "@/components/play/palette";
 import { toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { MapBoard, MapPin, worldBox } from "@/games/kit/MapBoard";
+import m from "@/games/kit/MapBoard.module.css";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
-import { WorldMap } from "@/games/kit/WorldMap";
+import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, latLabel, ROUND_MS, ROUNDS, scoreGuess } from "./logic";
 import s from "./DueNorth.module.css";
 
 type Phase = "order" | "reveal";
-const VIEW: [number, number, number, number] = [0, 18, WORLD.width, WORLD.height - 30];
-const TONES = ["#8b7cf6", "#6fa8dc", "#d9a35b", "#e08fb0"];
+/** The colours of the four answer tiles, for their pins and parallels. */
+const TONES: HueId[] = ["blue", "violet", "pink", "orange"];
 
 export function DueNorthGame({ seed, theme, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed, theme), [seed, theme]);
@@ -99,11 +102,10 @@ export function DueNorthGame({ seed, theme, onFinish }: GameViewProps) {
   });
 
   const a = phase === "reveal" ? answers[index] : undefined;
-  const unit = VIEW[2] / 100;
-  const trueRank = (k: number) => r.order.indexOf(k);
+  const trueRank = (n: number) => r.order.indexOf(n);
 
   return (
-    <div className={s.game}>
+    <div className={m.game}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
@@ -113,62 +115,91 @@ export function DueNorthGame({ seed, theme, onFinish }: GameViewProps) {
           ) : a && a.points > 0 ? (
             <PointsLine points={a.points} parts={[`${a.pairs}/6 pairs`, ...(a.perfect ? ["100 perfect", `${a.speed} speed`] : [])]} multiplier={a.multiplier} />
           ) : (
-            <span className={s.bad}><MissSound />{a?.guess.length ? "Upside down!" : "Time's up"}</span>
+            <Miss>{a?.guess.length ? "Upside down!" : "Time's up"}</Miss>
           )
         }
         score={sumPoints(answers)}
         timer={phase === "order" ? { key: `t${index}`, ms: ROUND_MS } : null}
       />
 
-      <div className={s.stage} data-phase={phase}>
-        <WorldMap viewBox={VIEW}>
-          {phase === "reveal" &&
-            r.cities.map((c, k) => {
+      <div className={k.duo}>
+        <MapBoard
+          sea="blue"
+          land="ice"
+          className={s.board}
+          view={(aspect) => (aspect > 1.2 ? worldBox(aspect) : [0, WORLD.height / 2 - WORLD.width / aspect / 2, WORLD.width, WORLD.width / aspect])}
+          data-phase={phase}
+          over={
+            <>
+              {/* Four rungs from the top of the world to the bottom: the city you tap goes on the next one. */}
+              <ol className={s.ladder} aria-hidden>
+                {[0, 1, 2, 3].map((rung) => {
+                  const city = guess[rung];
+                  return (
+                    <li key={rung} className={k.slot} data-now={(phase === "order" && rung === guess.length) || undefined}>
+                      <i>{rung + 1}</i>
+                      {city !== undefined && (
+                        <span className={s.plate} key={city} data-tone={city}>
+                          {r.cities[city]!.name}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className={s.compass} aria-hidden>
+                <b>N</b>
+                <i />
+                <b>S</b>
+              </div>
+            </>
+          }
+        >
+          {(u, box) =>
+            phase === "reveal" &&
+            r.order.map((n, rank) => {
+              const c = r.cities[n]!;
               const [x, y] = toMap([c.lon, c.lat]);
               return (
-                <g key={`${index}-${k}`} className={s.parallel} style={{ animationDelay: `${trueRank(k) * 140}ms`, color: TONES[k] }}>
-                  <line x1={VIEW[0]} x2={VIEW[0] + VIEW[2]} y1={y} y2={y} style={{ strokeWidth: unit * 0.25 }} />
-                  <circle cx={x} cy={y} r={unit * 1.1} />
-                  <text x={x} y={trueRank(k) % 2 ? y + unit * 3.6 : y - unit * 1.9} style={{ fontSize: unit * 3, strokeWidth: unit * 3 * 0.22 }} textAnchor="middle">
-                    {c.name}
-                  </text>
+                <g key={`${index}-${n}`} className={s.parallel} data-tone={n} style={{ ["--delay" as string]: `${rank * 160}ms` }}>
+                  <line x1={box[0]} x2={box[0] + box[2]} y1={y} y2={y} />
+                  <MapPin x={x} y={y} u={u} tone={TONES[n]} delay={rank * 160} label={`${rank + 1}  ${c.name}`} />
                 </g>
               );
-            })}
-        </WorldMap>
-        <div className={s.compass} aria-hidden>
-          <span>N</span>
-          <i />
-          <span>S</span>
-        </div>
-      </div>
+            })
+          }
+        </MapBoard>
 
-      <div className={s.cards} key={`c${index}`}>
-        {r.cities.map((c, k) => {
-          const mine = guess.indexOf(k);
-          const truth = trueRank(k);
-          const state = phase === "order" ? (mine >= 0 ? "placed" : "idle") : mine === truth ? "right" : "wrong";
-          return (
-            <button key={c.name} type="button" className={s.card} data-state={state} onClick={() => tap(k)} disabled={phase !== "order"} style={{ animationDelay: `${k * 60}ms`, ["--tone" as string]: TONES[k] }}>
-              <span className={s.rank} data-on={mine >= 0 || undefined}>{mine >= 0 ? mine + 1 : ""}</span>
-              <span className={s.city}>{c.name}</span>
-              <span className={s.country}>{c.country}</span>
-              {phase === "reveal" && (
-                <span className={`${s.lat} num`}>
-                  {latLabel(c.lat)} · #{truth + 1}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-      <div className={s.footer}>
-        <span className={s.hint}>{phase === "order" ? "Tap a numbered city to undo. The last one fills itself in." : "Lines are true latitudes: on this map they run straight across."}</span>
-        {phase === "reveal" && (
-          <button type="button" className={s.next} onClick={next} ref={focusNoScroll}>
-            {index + 1 < ROUNDS ? "Next" : "See results"} →
-          </button>
-        )}
+        <div>
+          <div className={m.answers} key={`c${index}`}>
+            {r.cities.map((c, n) => {
+              const mine = guess.indexOf(n);
+              const truth = trueRank(n);
+              const state = phase === "order" ? (mine >= 0 ? "placed" : "idle") : mine === truth ? "right" : "wrong";
+              return (
+                <button key={c.name} type="button" className={`${k.option} ${m.answer} ${s.card}`} data-state={state} onClick={() => tap(n)} disabled={phase !== "order"} style={{ animationDelay: phase === "order" ? `${n * 60}ms` : undefined }}>
+                  {mine >= 0 && <span className={s.rank}>{mine + 1}</span>}
+                  <span>{c.name}</span>
+                  <small>{c.country}</small>
+                  {phase === "reveal" && (
+                    <span className={m.fact}>
+                      {latLabel(c.lat)} · #{truth + 1}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <div className={m.foot}>
+            {phase === "order" ? (
+              <p className={k.hint}>Tap a numbered city to undo. The last one fills itself in.</p>
+            ) : (
+              <button type="button" className={k.next} onClick={next} ref={focusNoScroll}>
+                {index + 1 < ROUNDS ? "Next" : "See results"} →
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

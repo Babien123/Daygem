@@ -21,6 +21,7 @@ export function GameHud({
   score,
   timer,
   lives,
+  wins,
 }: {
   round: number;
   /** Leave out for open-ended games (no fixed number of rounds). */
@@ -32,6 +33,8 @@ export function GameHud({
   timer?: { key: string; ms: number; tone?: "neutral" | "accent" } | null;
   /** Hearts beside the round counter, for games you play until they run out. */
   lives?: { left: number; total: number };
+  /** Which rounds brought points, for games where this bar is mounted anew each round and can't remember by itself. */
+  wins?: readonly boolean[];
 }) {
   useReportScore(score);
   // Last three seconds of a timed round: the bar turns hot and ticks.
@@ -90,7 +93,7 @@ export function GameHud({
         {gems &&
           Array.from({ length: rounds }, (_, i) => {
             const n = i + 1;
-            return <i key={n} className={s.gem} data-state={won[n] ? "won" : n < round ? "lost" : n === round ? "now" : undefined} />;
+            return <i key={n} className={s.gem} data-state={(wins?.[i] ?? won[n]) ? "won" : n < round ? "lost" : n === round ? "now" : undefined} />;
           })}
         {!gems && rounds !== undefined && rounds > 1 && (
           <span className={s.way}>
