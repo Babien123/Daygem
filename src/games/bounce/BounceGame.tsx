@@ -20,12 +20,13 @@ const GOLD = HUES.gold;
 
 const CHAIN_WORDS = ["", "", "Double", "Triple", "Quad"];
 
-/** The mushrooms round the field give a little when the ball bounces. */
-function bop(world: HTMLElement | null) {
+/** Some of the mushrooms round the field give a little when the ball bounces, others the next time. All of them at once made slow computers skip frames. */
+function bop(world: HTMLElement | null, turn: number) {
   if (!world || world.clientWidth < world.clientHeight || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  world.querySelectorAll("[data-bop]").forEach((el, i) =>
-    el.animate([{ transform: "none" }, { transform: "scale(1.07, 0.9)", offset: 0.25 }, { transform: "scale(0.97, 1.05)", offset: 0.6 }, { transform: "none" }], { duration: 420, delay: (i % 5) * 25, easing: "ease-out" }),
-  );
+  world.querySelectorAll("[data-bop]").forEach((el, i) => {
+    if (i % 4 !== turn % 4) return;
+    el.animate([{ transform: "none" }, { transform: "scale(1.07, 0.9)", offset: 0.25 }, { transform: "scale(0.97, 1.05)", offset: 0.6 }, { transform: "none" }], { duration: 420, easing: "ease-out" });
+  });
 }
 
 export function BounceGame({ seed, onFinish }: GameViewProps) {
@@ -56,6 +57,7 @@ export function BounceGame({ seed, onFinish }: GameViewProps) {
     let squash = 0;
     let red = 0;
     let wasStarted = false;
+    let bounces = 0;
     const stopLoop = runLoop((dt, now) => {
       for (const e of sim.step(dt)) {
         if (e.kind === "bounce") {
@@ -66,7 +68,7 @@ export function BounceGame({ seed, onFinish }: GameViewProps) {
             fx.burst(p.x1 + (p.x2 - p.x1) * t, p.y1 + (p.y2 - p.y1) * t, 3, [HUES.ice.a, "#d9f3ff", "#ffffff"], { speed: 40, shape: 1, gravity: 130, size: 1.1, decay: 1.2 });
           }
           shake.add(0.12);
-          bop(worldRef.current);
+          bop(worldRef.current, bounces++);
           sfx.pop();
         } else if (e.kind === "wall") {
           fx.burst(e.x, e.y, 6, ["#ffe9a6", GOLD.a], { speed: 24, size: 0.7 });
