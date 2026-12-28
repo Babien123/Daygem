@@ -8,7 +8,7 @@ import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import { Bars, Glyph, Lamps, sound, SoundStart, Speaker } from "@/games/kit/sound-kit";
 import k from "@/games/kit/Stage.module.css";
-import { useBox } from "@/games/kit/useBox";
+import { useSize } from "@/games/kit/useSize";
 import type { GameViewProps } from "@/platform/types";
 import { type Answer, createRounds, degreeToSemis, LIVES, ROUNDS, scoreAnswer } from "./logic";
 import s from "./Contour.module.css";
@@ -38,7 +38,7 @@ export function ContourGame({ seed, onFinish }: GameViewProps) {
   const gameStart = useRef(0);
   const finished = useRef(false);
   const timers = useRef<number[]>([]);
-  const [face, card] = useBox<SVGSVGElement>();
+  const [face, card] = useSize();
   const r = rounds[index]!;
   const lives = LIVES - results.filter((a) => !a.right).length;
   // All four shapes share one vertical scale, so heights compare honestly.

@@ -17,7 +17,7 @@ export function Metronome({ lean, ms, snap, lamps, lit, tones, plate }: { lean: 
           <stop offset="1" stopColor="#5a1fae" />
         </linearGradient>
         <linearGradient id="tempo-rod" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#eafffe" />
+          <stop offset="0" stopColor="#86e6e1" />
           <stop offset="0.5" stopColor="#35dcd8" />
           <stop offset="1" stopColor="#0a8f9a" />
         </linearGradient>

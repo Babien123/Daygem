@@ -36,10 +36,12 @@ function Fork({ ringing }: { ringing: boolean }) {
         </g>
       ))}
       <path d={FORK} className={s.steelEdge} transform="translate(0 7)" />
+      <path d={FORK} fill="#fff" />
       <path d={FORK} fill="url(#pitch-steel)" stroke="#eaf7ff" strokeWidth={2.5} />
       <path d="M-38 -114v126a38 38 0 0 0 27 35.5v66" className={s.steelShine} />
       <path d="M28 -114v124" className={s.steelShine} opacity={0.75} />
       <circle cy={134} r={16} className={s.steelEdge} />
+      <circle cy={128} r={16} fill="#fff" />
       <circle cy={128} r={16} fill="url(#pitch-steel)" stroke="#eaf7ff" strokeWidth={2.5} />
     </g>
   );
@@ -174,18 +176,18 @@ export function PitchGame({ seed, onFinish }: GameViewProps) {
             <svg viewBox="-190 -160 380 330" className={s.svg} aria-hidden>
               <defs>
                 <linearGradient id="pitch-steel" x1="0" x2="1" y1="0" y2="0">
-                  <stop offset="0" stopColor="#ffffff" />
-                  <stop offset=".34" stopColor="#c4ecff" />
-                  <stop offset=".7" stopColor="#6fb4f2" />
+                  <stop offset="0" stopColor="#4a9cf0" stopOpacity={0} />
+                  <stop offset=".34" stopColor="#4a9cf0" stopOpacity={0.3} />
+                  <stop offset=".7" stopColor="#4a9cf0" stopOpacity={0.8} />
                   <stop offset="1" stopColor="#3f7be6" />
                 </linearGradient>
                 <radialGradient id="pitch-one" cx="36%" cy="28%" r="78%">
-                  <stop offset="0" stopColor="#ffd3ea" />
+                  <stop offset="0" stopColor="#ff9ccb" />
                   <stop offset=".36" stopColor="#ff76b6" />
                   <stop offset="1" stopColor="#d32a86" />
                 </radialGradient>
                 <radialGradient id="pitch-two" cx="36%" cy="28%" r="78%">
-                  <stop offset="0" stopColor="#ffe7b0" />
+                  <stop offset="0" stopColor="#ffcb45" />
                   <stop offset=".36" stopColor="#ffb02e" />
                   <stop offset="1" stopColor="#ea6410" />
                 </radialGradient>

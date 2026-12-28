@@ -9,7 +9,7 @@ import { PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import { MusicNote, sound, SoundStart } from "@/games/kit/sound-kit";
 import k from "@/games/kit/Stage.module.css";
-import { useBox } from "@/games/kit/useBox";
+import { useSize } from "@/games/kit/useSize";
 import type { GameViewProps } from "@/platform/types";
 import { type Answer, beatTimes, createRounds, type Dir, type DriftRound, LIVES, nextChange, REF_BEATS, ROUNDS, scoreAnswer, START_CHANGE, tempoCurve } from "./logic";
 import { Snare } from "./Snare";
@@ -29,7 +29,7 @@ const HUE_OF = Object.fromEntries(CHOICES.map((c) => [c.dir, c.hue])) as Record<
  * Drawn to the scale of the reference bar, so nothing in it gives the answer away.
  */
 function Road({ round, change, lit, done, shown }: { round: DriftRound; change: number; lit: number; done: number; shown: boolean }) {
-  const [box, { w, h }] = useBox<SVGSVGElement>();
+  const [box, { w, h }] = useSize();
   const curve = useMemo(() => tempoCurve(round.bpm, round.dir, change), [round, change]);
   const beats = useMemo(() => beatTimes(curve).beats, [curve]);
   const pad = 24;

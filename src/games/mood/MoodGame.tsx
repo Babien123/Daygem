@@ -72,12 +72,12 @@ function Orb({ lit, was }: { lit: number; was?: Quality }) {
     <svg viewBox="-200 -190 400 380" className={s.orb} data-was={was} aria-hidden>
       <defs>
         <radialGradient id="mood-sun" cx="36%" cy="28%" r="82%">
-          <stop offset="0" stopColor="#fff6c4" />
-          <stop offset=".42" stopColor="#ffc93c" />
+          <stop offset="0" stopColor="#ffcd42" />
+          <stop offset=".42" stopColor="#ffbd32" />
           <stop offset="1" stopColor="#ff7a2c" />
         </radialGradient>
         <radialGradient id="mood-moon" cx="68%" cy="28%" r="86%">
-          <stop offset="0" stopColor="#f1f4ff" />
+          <stop offset="0" stopColor="#bfc8ff" />
           <stop offset=".42" stopColor="#a5b1ff" />
           <stop offset="1" stopColor="#5a55e4" />
         </radialGradient>

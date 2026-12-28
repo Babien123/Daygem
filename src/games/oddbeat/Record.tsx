@@ -46,8 +46,8 @@ export function Beats({ before, after, mutation, shown }: { before: Pattern; aft
     <svg viewBox="0 0 240 240" className={s.beats}>
       <defs>
         <radialGradient id="oddbeat-odd">
-          <stop offset="0" stopColor="#fffbe6" />
-          <stop offset=".45" stopColor="#ffd84a" />
+          <stop offset="0" stopColor="#ffcc3e" />
+          <stop offset=".45" stopColor="#ffbe2a" />
           <stop offset="1" stopColor="#f58a14" />
         </radialGradient>
       </defs>
@@ -85,6 +85,7 @@ function Odd({ at: [x, y], gone }: { at: [number, number]; gone?: boolean }) {
           ))}
           <circle r={13} fill="#8a3c04" />
           <circle r={11.5} fill="url(#oddbeat-odd)" stroke="#fff" strokeWidth={2} />
+          <ellipse cx={-3.6} cy={-4.6} rx={4} ry={2.4} fill="#fff" transform="rotate(-30 -3.6 -4.6)" />
         </g>
       )}
     </g>
@@ -102,12 +103,13 @@ export function Tonearm({ playing }: { playing: boolean }) {
     <svg viewBox="0 0 270 240" className={s.arm} data-playing={playing || undefined}>
       <defs>
         <linearGradient id="oddbeat-arm" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#aab8f6" />
+          <stop offset="0" stopColor="#7385ec" stopOpacity={0} />
+          <stop offset="1" stopColor="#7385ec" stopOpacity={0.62} />
         </linearGradient>
       </defs>
       <g className={s.lever}>
         <path d="M252 30V101Q252 120 236 120H233" transform="translate(4 7)" stroke="#1d1573" strokeWidth={8} opacity={0.45} fill="none" strokeLinecap="round" />
+        <path d="M252 30V101Q252 120 236 120H233" stroke="#fff" strokeWidth={8} fill="none" strokeLinecap="round" />
         <path d="M252 30V101Q252 120 236 120H233" stroke="url(#oddbeat-arm)" strokeWidth={8} fill="none" strokeLinecap="round" />
         <rect x={160} y={106} width={72} height={28} rx={14} fill="#fff" fillOpacity={0.16} stroke="#8c0f58" strokeWidth={7} />
         <rect x={160} y={106} width={72} height={28} rx={14} fill="none" stroke="#ff62b4" strokeWidth={4.5} />

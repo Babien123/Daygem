@@ -26,7 +26,7 @@ export function Knob({ dial, answer, ref1, mine, still }: { dial: number; /** wh
     <svg className={s.knob} viewBox="-200 -200 400 400">
       <defs>
         <radialGradient id="tuneup-rim" cx="50%" cy="22%" r="85%">
-          <stop offset="0" stopColor="#ffb3da" />
+          <stop offset="0" stopColor="#ffabd6" />
           <stop offset="0.4" stopColor="#f0419f" />
           <stop offset="1" stopColor="#b01470" />
         </radialGradient>
