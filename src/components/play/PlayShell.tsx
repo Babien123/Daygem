@@ -40,7 +40,7 @@ export function PlayShell({ game, back, badge, count, goal, children }: { game: 
   }, [sky]);
   return (
     <div className={s.play} style={playPaint(game.id, game.category)} data-game={game.id}>
-      <Fog />
+      <Fog quiet={game.category === "sound"} />
       {count !== undefined ? (
         <div className={s.countdown} aria-live="assertive">
           <span key={`r${count}`} className={s.wave} aria-hidden />

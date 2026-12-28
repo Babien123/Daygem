@@ -1,10 +1,12 @@
 import { onFx } from "@/platform/fx";
-import s from "./Fog.module.css";
+import { sfx } from "@/platform/sfx";
+import s from "./fireworks.module.css";
 
 /*
- * Fireworks in the light behind the game on New Year's Eve (new-year.ts says when; Fog.tsx fetches this file only then).
+ * Fireworks: in the light behind the game on New Year's Eve (new-year.ts says when; Fog.tsx fetches this file only then).
  * A right answer sends up two, a streak more, a solved puzzle a whole salvo. They burst behind the board, where
- * the room is open, and never lie over anything you read or press.
+ * the room is open, and never lie over anything you read or press. The same shells greet the new year at midnight
+ * (components/app/NewYearMoment.tsx).
  *
  * Each shell has a small canvas of its own, so a frame costs its box and not the whole screen. Sparks never fade, they
  * shrink: half a colour over the room's is grey or brown (docs/play-view.md).
@@ -26,7 +28,7 @@ const WIDE = [[0.82, 0.2], [0.17, 0.17], [0.64, 0.13], [0.93, 0.5], [0.05, 0.42]
 
 const SECONDS = 1.35;
 const FLIGHT = 340;
-/** No more than this many at once, however fast the answers come. */
+/** No more than this many at once in a game, however fast the answers come. */
 const MOST = 7;
 
 interface Shell {
@@ -38,13 +40,11 @@ interface Shell {
   sparks: { x: number; y: number; reach: number; width: number; tail: string; head: string; blink: number }[];
 }
 
-export function startFireworks(sky: HTMLElement): () => void {
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+/** A place to send shells up from. `quiet`: without the bangs. */
+export function launchPad(sky: HTMLElement, quiet: boolean) {
   const shells = new Set<Shell>();
   const waiting = new Set<number>();
   let raf = 0;
-  let turn = Math.floor(Math.random() * 40);
-  let last = -Infinity;
 
   const draw = (now: number) => {
     raf = 0;
@@ -98,6 +98,7 @@ export function startFireworks(sky: HTMLElement): () => void {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = half * 2 * sharp;
     canvas.style.cssText = `left: ${x - half}px; top: ${y - half}px; width: ${half * 2}px; height: ${half * 2}px`;
+    canvas.className = s.shell!;
     const g = canvas.getContext("2d");
     if (!g) return;
     g.setTransform(sharp, 0, 0, sharp, half * sharp, half * sharp);
@@ -115,17 +116,15 @@ export function startFireworks(sky: HTMLElement): () => void {
     ring(28, radius, w, outer);
     ring(20, radius * 0.7, w * 0.8, outer);
     ring(13, radius * 0.42, w * 0.9, inner);
+    if (!quiet) sfx.bang();
     sky.append(canvas);
     shells.add({ canvas, g, born: performance.now(), half, sparks });
     raf ||= requestAnimationFrame(draw);
   };
 
-  /** One shell, at once or after a rocket has carried it up. */
-  const send = (wait: number, scale: number) => {
+  /** One shell at a spot given in parts of the window: at once, or after `wait` ms and a rocket that carries it up. */
+  const send = ([px, py]: readonly [number, number], wait: number, scale: number, pick: number) => {
     const { innerWidth: w, innerHeight: h } = window;
-    const spots = w > h ? WIDE : TALL;
-    const pick = turn++;
-    const [px, py] = spots[pick % spots.length]!;
     const x = w * px + (Math.random() - 0.5) * 24;
     const y = h * py + (Math.random() - 0.5) * 24;
     const radius = Math.max(100, Math.min(220, Math.min(w, h) * 0.34)) * scale;
@@ -150,21 +149,46 @@ export function startFireworks(sky: HTMLElement): () => void {
     });
   };
 
+  return {
+    send,
+    /** How many are in the air or on their way. */
+    busy: () => shells.size + waiting.size,
+    stop: () => {
+      cancelAnimationFrame(raf);
+      waiting.forEach((id) => window.clearTimeout(id));
+      sky.replaceChildren();
+    },
+  };
+}
+
+/** Behind a game: right answers send them up. */
+export function startFireworks(sky: HTMLElement, quiet: boolean): () => void {
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const pad = launchPad(sky, quiet);
+  let turn = Math.floor(Math.random() * 40);
+  let last = -Infinity;
   const off = onFx((kind, level) => {
     if (calm.matches || (kind !== "good" && kind !== "win" && kind !== "hit")) return;
     const now = performance.now();
     // Fast games land many hits a second: those get a small one now and then.
     if (now - last < (kind === "hit" ? 900 : 220)) return;
     last = now;
+    const spots = window.innerWidth > window.innerHeight ? WIDE : TALL;
     const many = kind === "win" ? 5 : kind === "hit" ? 1 : level >= 4 ? 4 : level >= 2 ? 3 : 2;
-    const room = MOST - shells.size - waiting.size;
-    for (let i = 0; i < Math.min(many, room); i++) send(i * 130, kind === "hit" ? 0.7 : i % 2 ? 0.8 : 1);
+    const room = MOST - pad.busy();
+    for (let i = 0; i < Math.min(many, room); i++, turn++) pad.send(spots[turn % spots.length]!, i * 130, kind === "hit" ? 0.7 : i % 2 ? 0.8 : 1, turn);
   });
-
   return () => {
     off();
-    cancelAnimationFrame(raf);
-    waiting.forEach((id) => window.clearTimeout(id));
-    sky.replaceChildren();
+    pad.stop();
   };
+}
+
+/** Over the whole window: a salvo to begin with, more for about nine seconds, and a last big one. */
+export function newYearSalvo(sky: HTMLElement): () => void {
+  const pad = launchPad(sky, false);
+  const times = [0, 90, 200, 330, 700, 1000, 1350, 1800, 2150, 2500, 3000, 3300, 3700, 4200, 4500, 4900, 5400, 5700, 6100, 6500, 7600, 7680, 7760, 7860, 7960, 8080, 8200];
+  // Spread by the golden ratio: each one lands far from the ones just before it.
+  times.forEach((at, i) => pad.send([0.08 + 0.84 * ((0.5 + i * 0.618) % 1), 0.1 + 0.62 * ((0.2 + i * 0.382) % 1)], at, i % 3 === 1 ? 0.8 : 1.15, i));
+  return pad.stop;
 }

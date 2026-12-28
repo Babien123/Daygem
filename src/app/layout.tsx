@@ -6,6 +6,7 @@ import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { PagePager } from "@/components/swipe/PagePager";
 import { Ambient } from "@/components/console/Ambient";
 import { AppSetup } from "@/components/app/AppSetup";
+import { NewYear } from "@/components/app/NewYear";
 import { AchievementToaster } from "@/components/platform/AchievementToaster";
 import { SITE } from "@/platform/config";
 import { STILL_SCRIPT } from "@/platform/still-script";
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MobileTabBar />
         <AchievementToaster />
         <AppSetup />
+        <NewYear />
       </body>
     </html>
   );

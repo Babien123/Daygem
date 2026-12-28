@@ -330,6 +330,13 @@ export const sfx = {
   flip() {
     noise({ dur: 0.09, gain: 0.08, from: 1500, to: 5000, q: 1.5 });
   },
+  /** Fireworks far off: a soft thump and a little crackle. Only noise, so it has no pitch to clash with a game's own notes. */
+  bang() {
+    const far = 0.75 + Math.random() * 0.5;
+    noise({ dur: 0.3, gain: 0.3 * far, from: 420, to: 90, q: 0.7 });
+    noise({ dur: 0.12, gain: 0.07 * far, from: 1500, to: 500, q: 0.6 });
+    for (let i = 0; i < 4; i++) noise({ at: 0.28 + i * 0.07 + Math.random() * 0.05, dur: 0.035, gain: 0.03 * far, from: 3800, to: 2600, q: 2 });
+  },
   /** A bump, crash or hit taken (arcade). */
   thud() {
     fx("bad");
