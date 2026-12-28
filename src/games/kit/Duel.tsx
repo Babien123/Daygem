@@ -28,7 +28,7 @@ export function DuelTally({
 }) {
   const share = typeof bar === "number" ? bar : 0.5;
   return (
-    <div className={s.tally}>
+    <div className={s.tally} data-long={(bar !== false && youLabel.length + aiLabel.length > 13) || undefined}>
       <span className={s.side} data-active={turn === "you" || undefined}>
         {youMark}
         {youLabel} <b className="num" data-testid="you-count">{you}</b>

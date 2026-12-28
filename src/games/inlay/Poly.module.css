@@ -1,0 +1,5 @@
+.paint { position: absolute; pointer-events: none; }
+.side { fill: var(--c-lo); stroke: var(--c-lo); stroke-width: 0.03; stroke-linejoin: round; }
+.face { stroke: rgb(var(--c-t)); stroke-width: 0.045; stroke-linejoin: round; }
+.pad { fill: #fff; opacity: 0.17; }
+.glint { fill: none; stroke: #fff; stroke-width: 0.07; stroke-linecap: round; opacity: 0.75; }

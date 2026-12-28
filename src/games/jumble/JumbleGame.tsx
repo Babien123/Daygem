@@ -1,16 +1,49 @@
 "use client";
 
-import { Spark } from "@/games/kit/Juice";
-
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GameHud } from "@/games/kit/GameHud";
+import { Spark } from "@/games/kit/Juice";
+import { SprintClock } from "@/games/kit/numbersKit";
 import { sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
-import { accepts, createRounds, scoreSolve, SKIP_PENALTY_MS, type Solve, TIME_MS } from "./logic";
+import { accepts, createRounds, type Round, scoreSolve, SKIP_PENALTY_MS, type Solve, TIME_MS } from "./logic";
 import { sfx } from "@/platform/sfx";
 import s from "./Jumble.module.css";
 
 type Flash = { n: number; kind: "right" | "wrong" | "skip"; text: string };
+
+const TILT = [-9, 5, -4, 8, -6, 9, -3, 6];
+const NUDGE = [0.06, -0.08, 0.05, -0.04, -0.07, 0.08, -0.05, 0.04];
+/** How the loose letters lie, for words of 5 to 8 letters: letters per row, and how many times bigger they are than a place in the rack. */
+const LOW = { rows: [[3, 2], [3, 3], [4, 3], [4, 4]], bigger: [1.6, 1.86, 1.68, 1.9] };
+const TALL = { rows: [[2, 1, 2], [2, 2, 2], [2, 3, 2], [3, 2, 3]], bigger: [2.1, 2.4, 2.3, 2.6] };
+
+/** Where loose letter `i` lies, from the middle and counted in letters. */
+function lies(rows: number[], i: number): [number, number] {
+  let row = 0;
+  let col = i;
+  while (col >= rows[row]!) col -= rows[row++]!;
+  return [col - (rows[row]! - 1) / 2, row - (rows.length - 1) / 2];
+}
+
+/** A low board has room for two rows, a tall one for three with bigger letters: the stylesheet picks one. */
+function thrown(n: number, i: number): CSSProperties {
+  const v = (i * 3 + n) % 8;
+  const [x2, y2] = lies(LOW.rows[n - 5]!, i);
+  const [x3, y3] = lies(TALL.rows[n - 5]!, i);
+  return { ["--x2" as string]: x2, ["--y2" as string]: y2 + NUDGE[v]!, ["--x3" as string]: x3 + NUDGE[(v + 3) % 8]!, ["--y3" as string]: y3 + NUDGE[v]!, ["--r" as string]: `${TILT[v]}deg` };
+}
+
+/** Places for finished words beside the board on a wide screen. */
+const TRAY = 6;
+
+/** The letters in the order that spells the word. */
+function solution(r: Round): number[] {
+  const order: number[] = [];
+  for (const ch of r.word) order.push(r.letters.findIndex((c, i) => c === ch && !order.includes(i)));
+  return order;
+}
 
 export function JumbleGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
@@ -21,6 +54,7 @@ export function JumbleGame({ seed, onFinish }: GameViewProps) {
   const [over, setOver] = useState(false);
   const [flash, setFlash] = useState<Flash | null>(null);
   const [locked, setLocked] = useState(false);
+  const [gone, setGone] = useState<{ n: number; word: string } | null>(null);
   const solvesRef = useRef<Solve[]>([]);
   const deadline = useRef(0);
   const shownAt = useRef(0);
@@ -35,7 +69,8 @@ export function JumbleGame({ seed, onFinish }: GameViewProps) {
     let raf = 0;
     const tick = () => {
       const t = deadline.current - performance.now();
-      setLeft(Math.max(0, t));
+      // Twenty steps a second look the same on a bar this slow, and spare the phone two thirds of the work.
+      setLeft(Math.max(0, Math.ceil(t / 50) * 50));
       if (t <= 0) return setOver(true);
       raf = requestAnimationFrame(tick);
     };
@@ -59,7 +94,8 @@ export function JumbleGame({ seed, onFinish }: GameViewProps) {
     return () => window.clearTimeout(id);
   }, [over, onFinish]);
 
-  const advance = useCallback(() => {
+  const advance = useCallback((solved?: string) => {
+    if (solved) setGone({ n: performance.now(), word: solved });
     setSlots([]);
     setLocked(false);
     shownAt.current = performance.now();
@@ -82,7 +118,7 @@ export function JumbleGame({ seed, onFinish }: GameViewProps) {
         setFlash({ n: performance.now(), kind: "right", text: `+${sv.points}` });
         sfx.correct(Math.min(5, solvesRef.current.length - 1));
         setLocked(true);
-        window.setTimeout(advance, 650);
+        window.setTimeout(() => advance(guess), 650);
       } else {
         setFlash({ n: performance.now(), kind: "wrong", text: "Not quite" });
         sfx.wrong();
@@ -108,6 +144,7 @@ export function JumbleGame({ seed, onFinish }: GameViewProps) {
     setFlash({ n: performance.now(), kind: "skip", text: `It was ${r.word} · −5 s` });
     sfx.back();
     setLocked(true);
+    setSlots(solution(r));
     window.setTimeout(advance, 900);
   }, [over, locked, r, advance]);
 
@@ -125,62 +162,128 @@ export function JumbleGame({ seed, onFinish }: GameViewProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [r, slots, place, locked]);
 
-  const secs = Math.ceil(left / 1000);
-  const state = flash && locked ? flash.kind : undefined;
+  const state = flash && locked ? flash.kind : over ? "over" : undefined;
+  const n = r.letters.length;
+  // When the time is up, the letters lie down as the word you were looking for.
+  const placed = over && left === 0 && state === "over" ? solution(r) : slots;
+  const tone = { right: "good", wrong: "bad", skip: "near", over: "near" } as const;
 
   return (
     <div className={s.game}>
-      <GameHud round={solves.length} label="Solved" prompt={over ? "Time!" : <span className={s.clue}>Clue: <b>{r.clue}</b></span>} score={sumPoints(solves)} />
-      <div className={s.clock} data-low={secs <= 10 || undefined}>
-        <span className={s.bar} style={{ transform: `scaleX(${left / TIME_MS})` }} />
-        <span className={`${s.secs} num`}>{secs}s</span>
-      </div>
+      <GameHud
+        round={solves.length}
+        label="Solved"
+        prompt={
+          over ? (
+            "Time!"
+          ) : (
+            <span key={i} className={s.clue}>
+              <small>Clue</small> {r.clue}
+            </span>
+          )
+        }
+        score={sumPoints(solves)}
+      />
+      <SprintClock left={left} total={TIME_MS} flash={flash?.kind === "skip" ? { key: flash.n, text: "−5 s", good: false } : null} />
 
-      <div className={s.stage} data-state={state} key={`r${i}`}>
-        {state === "right" && <Spark tone="good" sparks={16} spread={110} />}
-        <div className={s.slots} data-testid="jumble-slots" style={{ ["--n" as string]: r.letters.length }}>
-          {r.letters.map((_, pos) => {
-            const tile = slots[pos];
-            return (
-              <button key={pos} type="button" className={s.slot} data-filled={tile !== undefined || undefined} onClick={() => unplace(pos)} disabled={tile === undefined} aria-label={tile === undefined ? `Empty ${pos + 1}` : `Remove ${r.letters[tile]}`}>
-                {tile !== undefined && (state === "skip" ? r.word[pos] : r.letters[tile])}
-                {tile === undefined && state === "skip" && <span className={s.reveal}>{r.word[pos]}</span>}
-              </button>
-            );
-          })}
+      <div className={`${k.duo} ${s.play}`}>
+        <div className={`${k.stage} ${s.board}`} data-state={state}>
+          <div className={s.table} data-long={n > 6 || undefined} style={{ ["--n" as string]: n, ["--k2" as string]: LOW.bigger[n - 5], ["--k3" as string]: TALL.bigger[n - 5] }}>
+            <svg className={s.swoosh} viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden>
+              {[0, 1, 2, 3, 4].map((v) => (
+                <path key={v} d={`M${-40 + v * 12},${100 + v * 46} q190,${-150 + v * 8} 380,-40`} />
+              ))}
+            </svg>
+
+            <div className={s.rack}>
+              <div className={s.slots} data-testid="jumble-slots">
+                {r.letters.map((_, pos) => {
+                  const tile = slots[pos];
+                  return (
+                    <button
+                      key={pos}
+                      type="button"
+                      className={s.slot}
+                      data-next={(!locked && !over && pos === slots.length) || undefined}
+                      onClick={() => unplace(pos)}
+                      disabled={tile === undefined || locked || over}
+                      aria-label={tile === undefined ? `Empty ${pos + 1}` : `Remove ${r.letters[tile]}`}
+                    />
+                  );
+                })}
+              </div>
+              {state === "right" && <Spark tone="great" sparks={18} spread={150} />}
+            </div>
+
+            <div className={s.tiles} data-testid="jumble-tiles" data-word={r.word}>
+              {r.letters.map((ch, tile) => {
+                const pos = placed.indexOf(tile);
+                const inRack = pos >= 0;
+                return (
+                  <button
+                    key={`${i}-${tile}`}
+                    type="button"
+                    className={s.piece}
+                    data-in={inRack || undefined}
+                    onPointerDown={(e) => {
+                      e.preventDefault();
+                      place(tile);
+                    }}
+                    disabled={inRack || over}
+                    style={{ ...(inRack ? { ["--p" as string]: pos - (n - 1) / 2 } : thrown(n, tile)), ["--i" as string]: inRack ? pos : tile }}
+                    aria-label={`Letter ${ch}`}
+                  >
+                    <span className={`${k.tile} ${s.face}`} data-tone={inRack && state ? tone[state] : "hero"}>
+                      {ch}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <span className={s.lip} aria-hidden />
+
+            {/* The word you just solved leaves the rack while the next letters land. */}
+            {gone && (
+              <span key={gone.n} className={s.gone} aria-hidden>
+                {[...gone.word].map((ch, pos) => (
+                  <span key={pos} style={{ ["--x" as string]: pos - (gone.word.length - 1) / 2, ["--i" as string]: pos, ["--m" as string]: gone.word.length }}>
+                    <span className={k.tile} data-tone="good">
+                      {ch}
+                    </span>
+                  </span>
+                ))}
+              </span>
+            )}
+            {flash && (
+              <span key={flash.n} className={s.toast} data-kind={flash.kind}>
+                {flash.text}
+              </span>
+            )}
+          </div>
         </div>
-        {flash && (
-          <span key={flash.n} className={s.toast} data-kind={flash.kind}>
-            {flash.text}
-          </span>
-        )}
-      </div>
 
-      <div className={s.tiles} data-testid="jumble-tiles" data-word={r.word} style={{ ["--n" as string]: r.letters.length }}>
-        {r.letters.map((ch, k) => (
-          <button
-            key={`${i}-${k}`}
-            type="button"
-            className={s.tile}
-            data-used={slots.includes(k) || undefined}
-            onPointerDown={(e) => {
-              e.preventDefault();
-              place(k);
-            }}
-            disabled={slots.includes(k) || over}
-            style={{ animationDelay: `${k * 40}ms` }}
-            aria-label={`Letter ${ch}`}
-          >
-            {ch}
+        <div className={s.side}>
+          <ul className={s.solved} aria-label="Solved words">
+            {solves
+              .slice(-TRAY)
+              .reverse()
+              .map((v) => (
+                <li key={v.word}>
+                  <span>{v.word}</span>
+                  <b className="num">+{v.points}</b>
+                </li>
+              ))}
+            {Array.from({ length: Math.max(0, TRAY - solves.length) }, (_, v) => (
+              <li key={v} aria-hidden />
+            ))}
+          </ul>
+          <button type="button" className={k.quiet} onClick={skip} disabled={over || locked}>
+            Skip <small className={s.cost}>−5 s</small>
           </button>
-        ))}
-      </div>
-
-      <div className={s.footer}>
-        <span className={s.hint}>Tap letters or just type. Tap a placed letter to take it back.</span>
-        <button type="button" className={s.ghost} onClick={skip} disabled={over || locked}>
-          Skip (−5 s)
-        </button>
+          <p className={`${k.hint} ${s.hint}`}>
+            Tap the letters<span className={k.keys}>, or type them</span>. Tap a letter in the rack to take it back.
+          </p>
+        </div>
       </div>
     </div>
   );

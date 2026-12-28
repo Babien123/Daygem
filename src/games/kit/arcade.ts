@@ -24,6 +24,12 @@ export function fitCanvas(canvas: HTMLCanvasElement, onResize?: () => void): () 
   return () => ro.disconnect();
 }
 
+/** For a canvas that reaches past its field on both sides (.wide in ArcadeField): pixels per unit, and how many units it shows on either side. */
+export function wideView(canvas: HTMLCanvasElement, w: number, h: number): { scale: number; side: number } {
+  const scale = canvas.height / h;
+  return { scale, side: Math.max(0, (canvas.width / scale - w) / 2) };
+}
+
 interface P {
   x: number;
   y: number;

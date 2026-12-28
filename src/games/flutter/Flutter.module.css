@@ -1,0 +1,8 @@
+/* Tap anywhere under the counters, not only on the sky. */
+.room { min-height: 300px; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+/* An evening sky behind the crystals: stars and a low moon. It goes on past the field on both sides. */
+.night::before { display: none; }
+.night .back { z-index: -2; }
+.sky { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* On a wide screen the moon stands clear of the crystals you are flying between. */
+@container (min-aspect-ratio: 5 / 4) { .moon { transform: translateX(66px); } }

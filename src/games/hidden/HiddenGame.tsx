@@ -1,9 +1,10 @@
 "use client";
 
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
+import { Lives } from "@/games/kit/ReactionFx";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
 import { sfx } from "@/platform/sfx";
@@ -29,10 +30,19 @@ export function HiddenGame({ seed, onFinish }: GameViewProps) {
   const finished = useRef(false);
   const dragging = useRef(false);
   const lineEl = useRef<HTMLDivElement>(null);
+  const stageEl = useRef<HTMLDivElement>(null);
   const [bursts, burst] = useBursts();
   const r = rounds[index]!;
   const line = r.words.join("");
   const starts = offsets(r.words);
+
+  /** Middle of a run of letters, in % of the board. */
+  const middleOf = (from: number, to: number) => {
+    const box = stageEl.current?.getBoundingClientRect();
+    const [p, q] = [from, to].map((i) => lineEl.current?.querySelector(`[data-index="${i}"]`)?.getBoundingClientRect());
+    if (!box || !p || !q) return { x: 50, y: 50 };
+    return { x: (((p.left + q.right) / 2 - box.left) / box.width) * 100, y: (((p.top + q.bottom) / 2 - box.top) / box.height) * 100 };
+  };
 
   const finishRound = useCallback(
     (solved: boolean, missCount: number) => {
@@ -44,12 +54,8 @@ export function HiddenGame({ seed, onFinish }: GameViewProps) {
       setAnchor(null);
       setEnd(null);
       if (solved) {
-        const el = lineEl.current?.querySelector<HTMLElement>(`[data-index="${r.start}"]`);
-        const box = lineEl.current?.getBoundingClientRect();
-        const b = el?.getBoundingClientRect();
-        const x = box && b ? ((b.left - box.left + (b.width * r.target.length) / 2) / box.width) * 100 : 50;
-        const y = box && b ? ((b.top - box.top + b.height / 2) / box.height) * 100 : 50;
-        burst({ x: Math.min(90, Math.max(10, x)), y, tone: a.multiplier >= 1.3 || a.speed > 60 ? "great" : "good", sparks: 16, spread: 90 });
+        const m = middleOf(r.start, r.start + r.target.length - 1);
+        burst({ x: Math.min(88, Math.max(12, m.x)), y: m.y, tone: a.multiplier >= 1.3 || a.speed > 60 ? "great" : "good", sparks: 18, spread: 110 });
         window.setTimeout(() => sfx.solved(), 100);
       }
     },
@@ -181,87 +187,99 @@ export function HiddenGame({ seed, onFinish }: GameViewProps) {
   }, [phase, next]);
 
   const a = phase !== "play" ? answers[index] : undefined;
-  let prompt: ReactNode = <span className={s.ask}>Read across the spaces</span>;
+  let prompt: ReactNode = "Read across the spaces";
   if (a?.solved) prompt = <PointsLine points={a.points} parts={[`${Math.max(0, 100 - 30 * a.misses)} found`, ...(a.speed ? [`${a.speed} speed`] : [])]} multiplier={a.multiplier} />;
-  else if (a)
-    prompt = (
-      <span className={s.bad}>
-        <MissSound />
-        It was {r.target}
-      </span>
-    );
+  else if (a) prompt = <Miss>It was {r.target}</Miss>;
 
   const sel = anchor !== null && end !== null ? spanOf(line, anchor, end) : null;
   const showTarget = phase !== "play";
   const inTarget = (i: number) => i >= r.start && i < r.start + r.target.length;
 
+  // The searchlight hangs from the top of the board. It wanders until you mark something, then it points there.
+  const aim = showTarget ? [r.start, r.start + r.target.length - 1] : sel ? [sel.from, sel.to] : null;
+  const aimKey = aim?.join();
+  const [tilt, setTilt] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const box = stageEl.current?.getBoundingClientRect();
+    if (!aim || !box) return setTilt(null);
+    const m = middleOf(aim[0]!, aim[1]!);
+    setTilt((-Math.atan2(((m.x - 50) / 100) * box.width, (m.y / 100) * box.height + 12) * 180) / Math.PI);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aimKey, index]);
+
   return (
     <div className={s.game} data-testid="hidden" data-phase={phase} data-round={index} data-start={r.start} data-len={r.target.length}>
       <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={sumPoints(answers)} timer={phase === "play" ? { key: `h${index}`, ms: ROUND_MS, tone: "accent" } : null} />
 
-      <div className={`${k.stage} ${s.stage}`} data-state={phase} key={`r${index}`}>
-        <div className={s.badge} aria-hidden>
-          <span className={s.badgeLabel}>Hidden</span>
-          <span className={s.badgeTheme}>{r.theme.label}</span>
+      <div className={k.duo}>
+        <div className={`${k.stage} ${s.stage}`} data-state={phase} ref={stageEl}>
+          <div className={s.light} data-idle={tilt === null || undefined} style={tilt === null ? undefined : { transform: `rotate(${tilt.toFixed(1)}deg)` }} aria-hidden>
+            <span className={s.beam} />
+            <svg className={s.lamp} viewBox="0 0 60 44">
+              <path d="M18 0h24l3 16H15z" fill="#a9b6f2" />
+              <path d="M12 14h36l8 24a5 5 0 0 1-5 6H9a5 5 0 0 1-5-6z" fill="#ffb52e" />
+              <path d="M12 14h36l2.600 8H9.400z" fill="#ffd977" />
+              <ellipse cx="30" cy="42" rx="24" ry="4.500" fill="#fff6d4" />
+            </svg>
+          </div>
+          <div className={s.badge} key={`b${index}`}>
+            Hidden <b>{r.theme.label}</b>
+          </div>
+          <div ref={lineEl} key={`l${index}`} className={s.line} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} data-words={r.words.length}>
+            {r.words.map((w, wi) => (
+              <span key={wi} className={s.word} style={{ animationDelay: `${wi * 70}ms` }}>
+                {[...w].map((ch, ci) => {
+                  const i = starts[wi]! + ci;
+                  const on = sel && i >= sel.from && i <= sel.to;
+                  const bad = wrong && i >= wrong.from && i <= wrong.to;
+                  const hit = showTarget && inTarget(i);
+                  return (
+                    <button
+                      key={`${ci}-${bad ? wrong.n : 0}`}
+                      type="button"
+                      className={s.letter}
+                      data-index={i}
+                      data-sel={on || undefined}
+                      data-anchor={(i === anchor && phase === "play") || undefined}
+                      data-wrong={(bad && !on && !hit) || undefined}
+                      data-hit={hit || undefined}
+                      data-state={phase}
+                      disabled={phase !== "play"}
+                      style={hit ? { ["--n" as string]: i - r.start } : undefined}
+                      onClick={(e) => e.detail === 0 && activate(i)}
+                      aria-label={`${ch}, letter ${ci + 1} of ${w}`}
+                    >
+                      <span>{ch}</span>
+                    </button>
+                  );
+                })}
+              </span>
+            ))}
+          </div>
+          <Bursts bursts={bursts} />
         </div>
-        <div ref={lineEl} className={s.line} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} data-words={r.words.length}>
-          {r.words.map((w, wi) => (
-            <span key={wi} className={s.word} style={{ animationDelay: `${wi * 60}ms` }}>
-              {[...w].map((ch, ci) => {
-                const i = starts[wi]! + ci;
-                const on = sel && i >= sel.from && i <= sel.to;
-                const bad = wrong && i >= wrong.from && i <= wrong.to;
-                const hit = showTarget && inTarget(i);
-                return (
-                  <button
-                    key={`${ci}-${bad ? wrong.n : 0}`}
-                    type="button"
-                    className={s.letter}
-                    data-index={i}
-                    data-sel={on || undefined}
-                    data-anchor={(i === anchor && phase === "play") || undefined}
-                    data-wrong={(bad && !on && !hit) || undefined}
-                    data-hit={hit || undefined}
-                    data-hit-start={(hit && i === r.start) || undefined}
-                    data-hit-end={(hit && i === r.start + r.target.length - 1) || undefined}
-                    data-state={phase}
-                    disabled={phase !== "play"}
-                    onClick={(e) => e.detail === 0 && activate(i)}
-                    aria-label={`${ch}, letter ${ci + 1} of ${w}`}
-                  >
-                    {ch}
-                  </button>
-                );
-              })}
+
+        <div className={s.side}>
+          <div className={s.status}>
+            <span className={s.pick} data-testid="hidden-pick" data-word={(phase === "play" && sel && sel.to > sel.from) || a?.solved || undefined}>
+              {phase !== "play" ? r.target : sel && sel.to > sel.from ? sel.text : anchor !== null ? "Now the last letter" : "Tap the first letter"}
             </span>
-          ))}
+            <span role="img" aria-label={`${MAX_MISSES - misses} guesses left`}>
+              <Lives left={MAX_MISSES - misses} total={MAX_MISSES} />
+            </span>
+          </div>
+          {phase === "play" ? (
+            <button type="button" className={`${k.quiet} ${s.reveal}`} onClick={() => finishRound(false, misses)}>
+              Reveal
+            </button>
+          ) : (
+            <button type="button" className={k.next} ref={focusNoScroll} onClick={next}>
+              {index + 1 < ROUNDS ? "Next" : "See results"} <span aria-hidden>→</span>
+            </button>
+          )}
+          <p className={`${k.hint} ${s.hint}`}>The word runs across the gaps between words. Tap its first and last letter, or drag across it.</p>
         </div>
-        <Bursts bursts={bursts} />
       </div>
-
-      <div className={s.status}>
-        <span className={s.pick} data-testid="hidden-pick">
-          {phase === "play" ? (sel && sel.to > sel.from ? sel.text : anchor !== null ? "Now the last letter" : "Tap the first letter, then the last") : "\u00a0"}
-        </span>
-        <span className={s.lives} aria-label={`${MAX_MISSES - misses} guesses left`}>
-          {Array.from({ length: MAX_MISSES }, (_, i) => (
-            <span key={i} className={s.life} data-used={i < misses || undefined} />
-          ))}
-        </span>
-      </div>
-
-      <div className={s.controls}>
-        {phase === "play" ? (
-          <button type="button" className={s.ghost} onClick={() => finishRound(false, misses)}>
-            Reveal
-          </button>
-        ) : (
-          <button type="button" className={k.next} ref={focusNoScroll} onClick={next}>
-            {index + 1 < ROUNDS ? "Next" : "See results"}
-          </button>
-        )}
-      </div>
-      <p className={s.hint}>The word runs across the gaps between words. Tap its first and last letter, or drag across it.</p>
     </div>
   );
 }

@@ -1,12 +1,118 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { HUES, type Hue } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
-import { drawGem, fitCanvas, Floaters, GEM_COLORS, Particles, Shake } from "@/games/kit/arcade";
+import { fitCanvas, Floaters, glow, Particles, Shake, stamp, wideView } from "@/games/kit/arcade";
+import { hurtFlash, runLoop, toWorld } from "@/games/kit/arcade-loop";
+import { flanks, type Spire, Spires } from "@/games/kit/Spires";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { H, LIVES, ShatterSim, W, type Thing } from "./logic";
 import { sfx } from "@/platform/sfx";
 import a from "@/games/kit/ArcadeField.module.css";
+import s from "./Shatter.module.css";
+
+const TAU = Math.PI * 2;
+const GOLD = HUES.gold;
+const GEMS: readonly Hue[] = [HUES.violet, HUES.teal, HUES.pink, HUES.lime, HUES.ice, HUES.orange];
+const hueOf = (t: Thing) => (t.kind === "gold" ? GOLD : GEMS[t.color % GEMS.length]!);
+
+/** Four cuts, as corners round 0, 0: the octagon of the cover, a long step cut, a shield and a kite. */
+const CUTS: readonly (readonly (readonly [number, number])[])[] = [
+  Array.from({ length: 8 }, (_, i) => [Math.cos(((i + 0.5) / 8) * TAU), Math.sin(((i + 0.5) / 8) * TAU)] as const),
+  [[-0.5, -0.98], [0.5, -0.98], [0.78, -0.68], [0.78, 0.68], [0.5, 0.98], [-0.5, 0.98], [-0.78, 0.68], [-0.78, -0.68]],
+  [[-0.6, -0.86], [0.6, -0.86], [0.96, -0.34], [0.5, 0.5], [0, 1], [-0.5, 0.5], [-0.96, -0.34]],
+  [[0, -1], [0.62, -0.62], [0.84, 0], [0.62, 0.62], [0, 1], [-0.62, 0.62], [-0.84, 0], [-0.62, -0.62]],
+];
+
+/** A cut stone seen from above: facets round a flat face, lit from the upper left. */
+const stone = (cut: number, hue: Hue) => (g: CanvasRenderingContext2D) => {
+  const out = CUTS[cut]!;
+  const n = out.length;
+  const inner = out.map(([x, y]) => [x * 0.56, y * 0.56] as const);
+  const path = (pts: readonly (readonly [number, number])[]) => {
+    g.beginPath();
+    for (const [x, y] of pts) g.lineTo(x, y);
+    g.closePath();
+  };
+  g.lineJoin = "round";
+  g.strokeStyle = hue.lo;
+  g.lineWidth = 0.14;
+  path(out);
+  g.stroke();
+  for (let i = 0; i < n; i++) {
+    const p = out[i]!;
+    const q = out[(i + 1) % n]!;
+    const lit = Math.cos(Math.atan2(p[1] + q[1], p[0] + q[0]) + Math.PI * 0.72);
+    g.fillStyle = lit > 0.78 ? "#ffffff" : lit > 0.25 ? `rgb(${hue.tint})` : lit > -0.45 ? hue.a : hue.b;
+    path([p, q, inner[(i + 1) % n]!, inner[i]!]);
+    g.fill();
+  }
+  const face = g.createLinearGradient(-0.4, -0.5, 0.4, 0.5);
+  face.addColorStop(0, `rgb(${hue.tint})`);
+  face.addColorStop(0.45, hue.a);
+  face.addColorStop(1, hue.b);
+  g.fillStyle = face;
+  path(inner);
+  g.fill();
+  g.strokeStyle = "rgba(255,255,255,0.65)";
+  g.lineWidth = 0.05;
+  g.stroke();
+  g.save();
+  g.clip();
+  g.fillStyle = "rgba(255,255,255,0.6)";
+  path([[-0.5, -0.1], [-0.02, -0.7], [0.16, -0.7], [-0.5, 0.14]]);
+  g.fill();
+  g.restore();
+};
+const cutOf = (t: Thing) => (t.kind === "gold" ? 0 : t.id % CUTS.length);
+const drawStone = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number, cut: number, hue: Hue, rot: number) => stamp(ctx, `stone${cut}${hue.a}`, x, y, r, stone(cut, hue), 1.15, rot);
+
+function bomb(g: CanvasRenderingContext2D) {
+  g.lineCap = "round";
+  // cap and fuse
+  g.fillStyle = "#ff5a48";
+  g.beginPath();
+  g.roundRect(-0.3, -1.16, 0.6, 0.34, 0.1);
+  g.fill();
+  g.strokeStyle = "#ffe6c0";
+  g.lineWidth = 0.15;
+  g.beginPath();
+  g.moveTo(0.04, -1.14);
+  g.quadraticCurveTo(0.12, -1.5, 0.52, -1.42);
+  g.stroke();
+  // ball, ringed in red
+  const l = g.createRadialGradient(-0.34, -0.4, 0.05, 0, 0, 1);
+  l.addColorStop(0, "#a9a4ff");
+  l.addColorStop(0.4, "#5f56ea");
+  l.addColorStop(1, "#33289f");
+  g.fillStyle = l;
+  g.beginPath();
+  g.arc(0, 0, 0.94, 0, TAU);
+  g.fill();
+  g.strokeStyle = "#ff4d3f";
+  g.lineWidth = 0.17;
+  g.stroke();
+  g.strokeStyle = "#ff9a80";
+  g.lineWidth = 0.21;
+  g.beginPath();
+  g.moveTo(-0.27, -0.13);
+  g.lineTo(0.27, 0.41);
+  g.moveTo(0.27, -0.13);
+  g.lineTo(-0.27, 0.41);
+  g.stroke();
+  g.fillStyle = "#ffffff";
+  g.beginPath();
+  g.ellipse(-0.4, -0.5, 0.2, 0.11, -0.7, 0, TAU);
+  g.fill();
+}
+
+/** Crystals behind the gems, and a nearer row in front of them. On a computer the mine goes on to both sides, higher and higher. */
+const FAR: readonly Spire[] = [[4, 46, 8, 3], [16, 30, 7, 2], [27, 18, 6, 1], [73, 20, 6, -1], [84, 34, 7, -2], [96, 52, 8, -3], [40, 12, 5, 1], [60, 13, 5, -1], ...flanks(41, 9, 13, (out) => 50 + out * 0.42)];
+const NEAR: readonly Spire[] = [[1, 24, 7, 2], [11, 15, 6, 1], [22, 9, 5, 1], [34, 6, 5, 0], [47, 5, 6, 0], [61, 6, 6, 0], [74, 9, 5, -1], [87, 14, 6, -1], [99, 26, 7, -2], ...flanks(7, 11, 12, (out) => 28 + out * 0.26)];
+/** And some from the roof. */
+const ROOF: readonly Spire[] = flanks(23, 14, 17, (out) => 14 + out * 0.3);
 
 interface Half {
   x: number;
@@ -18,14 +124,14 @@ interface Half {
   cut: number;
   side: 1 | -1;
   r: number;
-  color: string;
-  life: number;
+  shape: number;
+  hue: Hue;
 }
-
-const colorOf = (t: Thing) => (t.kind === "gold" ? "#f3cf6a" : GEM_COLORS[t.color % GEM_COLORS.length]!);
 
 export function ShatterGame({ seed, onFinish }: GameViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  /** The mine from edge to edge, and the part of it the gems fly in. */
+  const worldRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const simRef = useRef<ShatterSim | null>(null);
   const inputRef = useRef<{ segs: [number, number, number, number][]; up: boolean; trail: { x: number; y: number; t: number }[] }>({ segs: [], up: false, trail: [] });
@@ -48,58 +154,56 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
     const floats = new Floaters();
     const shake = new Shake();
     const halves: Half[] = [];
-    let raf = 0;
-    let last = performance.now();
-    let flash = 0;
-    let bombFlash = 0;
+    /** The flash along a cut, and the light that shoots up where something is thrown. */
+    let cuts: { x: number; y: number; angle: number; long: number; at: number }[] = [];
+    let jets: { x: number; at: number }[] = [];
+    let blast: { x: number; y: number; at: number } | null = null;
     const stopFit = fitCanvas(canvas);
-    const hurtFx = () => {
-      const f = fieldRef.current;
-      if (!f) return;
-      f.removeAttribute("data-hurt");
-      void f.offsetWidth;
-      f.setAttribute("data-hurt", "");
-    };
 
-    const handle = (evs: ReturnType<ShatterSim["step"]>) => {
+    const handle = (evs: ReturnType<ShatterSim["step"]>, now: number) => {
       for (const e of evs) {
         if (e.kind === "slice") {
           const o = e.thing;
-          const col = colorOf(o);
+          const hue = hueOf(o);
           for (const side of [1, -1] as const) {
             const nx = -Math.sin(e.angle) * side;
             const ny = Math.cos(e.angle) * side;
-            halves.push({ x: o.x, y: o.y, vx: o.vx * 0.5 + nx * 22, vy: Math.min(o.vy, 0) * 0.4 + ny * 22, rot: o.rot, spin: side * 4, cut: e.angle - o.rot, side, r: o.r, color: col, life: 1.2 });
+            halves.push({ x: o.x + nx, y: o.y + ny, vx: o.vx * 0.5 + nx * 24, vy: Math.min(o.vy, 0) * 0.4 + ny * 24, rot: o.rot, spin: side * 4, cut: e.angle - o.rot, side, r: o.r, shape: cutOf(o), hue });
           }
-          fx.burst(o.x, o.y, o.kind === "gold" ? 22 : 12, [col, "#ffffff"], { speed: 55, shape: 1, gravity: 80, size: 0.9 });
-          floats.add(o.x, o.y - 6, `+${e.points}`, o.kind === "gold" ? "#f3cf6a" : "#ffffff", o.kind === "gold" ? 6 : 4.6);
-          if (o.kind === "gold") sfx.sparkle();
-          else sfx.hit(sim.sliced % 6);
+          cuts.push({ x: o.x, y: o.y, angle: e.angle, long: o.r * 3.4, at: now });
+          const gold = o.kind === "gold";
+          fx.burst(o.x, o.y, gold ? 30 : 16, [hue.a, "#ffffff", `rgb(${hue.tint})`], { speed: 62, shape: 1, gravity: 80, size: 1.5 });
+          floats.add(Math.max(12, Math.min(W - 12, o.x)), Math.max(12, o.y - 7), `+${e.points}`, gold ? "#ffe06a" : "#ffffff", gold ? 9 : 7);
+          if (gold) {
+            fx.ring(o.x, o.y, 22, "#ffe06a", 56, 1.1);
+            sfx.sparkle();
+          } else sfx.hit(sim.sliced % 6);
           shake.add(0.08);
         } else if (e.kind === "combo") {
-          floats.add(e.x, e.y - 14, `${e.n}× combo +${e.bonus}`, "#a6f0da", 6.4);
-          fx.ring(e.x, e.y, 24, "#a6f0da", 50, 0.9);
-          flash = 1;
+          // Four or more get the big banner instead.
+          if (e.n < 4) floats.add(Math.max(33, Math.min(W - 33, e.x)), Math.max(14, e.y - 17), `${e.n}× combo +${e.bonus}`, "#ffe06a", 8);
+          fx.ring(e.x, e.y, 28, "#ffffff", 56, 1.1);
           sfx.correct(Math.min(5, e.n - 2));
           if (e.n >= 4) setBanner({ k: performance.now(), text: e.n >= 5 ? "Shattered!" : "Combo!", sub: `${e.n} gems, +${e.bonus}` });
         } else if (e.kind === "bomb") {
           const o = e.thing;
-          fx.burst(o.x, o.y, 40, ["#ef6b6b", "#f3cf6a", "#ffffff", "#3a3640"], { speed: 90, shape: 0, gravity: 40, size: 1.4 });
-          fx.ring(o.x, o.y, 30, "#ef6b6b", 70, 1);
+          fx.burst(o.x, o.y, 46, ["#ff6a3c", "#ffd35c", "#ffffff", "#8f88ff"], { speed: 96, gravity: 40, size: 1.8 });
+          fx.ring(o.x, o.y, 34, "#ffd35c", 80, 1.4);
           shake.add(1);
-          bombFlash = 1;
+          blast = { x: o.x, y: o.y, at: now };
           sfx.thud();
-          hurtFx();
+          hurtFlash(worldRef.current);
           setLives(sim.lives);
         } else if (e.kind === "drop") {
           const o = e.thing;
-          fx.burst(o.x, H - 2, 10, ["#ef6b6b", colorOf(o)], { speed: 40, shape: 1, up: 30, gravity: 80 });
-          floats.add(o.x, H - 12, "Missed", "#ef6b6b", 4.6);
+          fx.burst(o.x, H - 6, 16, ["#ffffff", hueOf(o).a], { speed: 46, shape: 1, up: 40, gravity: 80, size: 1.4 });
+          floats.add(Math.max(16, Math.min(W - 16, o.x)), H - 22, "Missed", "#ffffff", 7.4);
           shake.add(0.35);
           sfx.wrong();
-          hurtFx();
+          hurtFlash(worldRef.current);
           setLives(sim.lives);
         } else if (e.kind === "toss") {
+          for (const o of sim.things.slice(-e.n)) jets.push({ x: o.x, at: now });
           sfx.whoosh();
         } else if (e.kind === "over") {
           setOver(true);
@@ -109,156 +213,195 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
       setSliced(sim.sliced);
     };
 
-    const frame = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
-      last = now;
+    const stopLoop = runLoop((dt, now) => {
       const inp = inputRef.current;
       if (inp.segs.length) {
-        for (const [ax, ay, bx, by] of inp.segs) handle(sim.slice(ax, ay, bx, by));
+        for (const [ax, ay, bx, by] of inp.segs) handle(sim.slice(ax, ay, bx, by), now);
         inp.segs.length = 0;
       }
       if (inp.up) {
         inp.up = false;
-        handle(sim.endStroke());
+        handle(sim.endStroke(), now);
       }
-      handle(sim.step(dt));
+      handle(sim.step(dt), now);
       canvas.dataset.things = sim.things.map((t) => `${t.kind}:${t.x.toFixed(1)},${t.y.toFixed(1)}`).join(" ");
 
-      const sx = canvas.width / W;
-      const sy = canvas.height / H;
-      const [ox, oy] = shake.offset(dt, 2.5);
+      const { scale, side: beside } = wideView(canvas, W, H);
+      const [jx, jy] = shake.offset(dt, 2);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      const bg = ctx.createRadialGradient(canvas.width / 2, canvas.height * 0.9, 10, canvas.width / 2, canvas.height * 0.6, canvas.height);
-      bg.addColorStop(0, "#1d1830");
-      bg.addColorStop(1, "#08070d");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(sx, 0, 0, sy, ox * sx, oy * sy);
-      // Soft grid of facets in the backdrop.
-      ctx.strokeStyle = "rgba(164,151,255,0.05)";
-      ctx.lineWidth = 0.3;
-      for (let i = -10; i < 20; i++) {
-        ctx.beginPath();
-        ctx.moveTo(i * 10, H);
-        ctx.lineTo(i * 10 + 60, 0);
-        ctx.moveTo(i * 10 + 60, H);
-        ctx.lineTo(i * 10, 0);
-        ctx.stroke();
-      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(scale, 0, 0, scale, (beside + jx) * scale, jy * scale);
 
-      // Things.
+      jets = jets.filter((j) => now - j.at < 620);
+      for (const j of jets) {
+        const run = (now - j.at) / 620;
+        ctx.globalAlpha = (1 - run) ** 1.5 * 0.9;
+        const l = ctx.createLinearGradient(0, H, 0, H - 74 * (0.4 + run * 0.6));
+        l.addColorStop(0, "#fff4d8");
+        l.addColorStop(0.35, "rgba(255,196,150,0.75)");
+        l.addColorStop(1, "rgba(255,150,170,0)");
+        ctx.fillStyle = l;
+        const top = 5 - run * 3;
+        ctx.beginPath();
+        ctx.moveTo(j.x - 2.4, H + 2);
+        ctx.lineTo(j.x - top, H - 74);
+        ctx.lineTo(j.x + top, H - 74);
+        ctx.lineTo(j.x + 2.4, H + 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
       for (const o of sim.things) {
         if (o.kind === "bomb") {
-          ctx.save();
-          ctx.translate(o.x, o.y);
-          ctx.rotate(o.rot * 0.3);
-          ctx.shadowColor = "rgba(239,107,107,0.8)";
-          ctx.shadowBlur = 10 + 4 * Math.sin(now / 90);
-          ctx.fillStyle = "#1d1b26";
+          const beat = 0.5 + 0.5 * Math.sin(now / 110);
+          glow(ctx, o.x, o.y, o.r * (2.3 + beat * 0.5), "#ffb03c", 0.75);
+          stamp(ctx, "shatter-bomb", o.x, o.y, o.r, bomb, 1.75, Math.sin(o.rot) * 0.4);
+          // The spark on the fuse.
+          const tilt = Math.sin(o.rot) * 0.4;
+          const fx0 = o.x + (Math.cos(tilt) * 0.54 + Math.sin(tilt) * 1.42) * o.r;
+          const fy0 = o.y + (Math.sin(tilt) * 0.54 - Math.cos(tilt) * 1.42) * o.r;
+          glow(ctx, fx0, fy0, 4.4 + beat, "#ffe27a", 1);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 0.5;
+          ctx.lineCap = "round";
           ctx.beginPath();
-          ctx.arc(0, 0, o.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = "#ef6b6b";
-          ctx.lineWidth = 0.7;
+          for (let i = 0; i < 6; i++) {
+            const at = (i / 6) * TAU + now / 90;
+            const long = i % 2 ? 2.4 : 1.5;
+            ctx.moveTo(fx0, fy0);
+            ctx.lineTo(fx0 + Math.cos(at) * long, fy0 + Math.sin(at) * long);
+          }
           ctx.stroke();
-          ctx.strokeStyle = "#ef6b6b";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(-2.2, -2.2);
-          ctx.lineTo(2.2, 2.2);
-          ctx.moveTo(2.2, -2.2);
-          ctx.lineTo(-2.2, 2.2);
-          ctx.stroke();
-          ctx.strokeStyle = "#c9b98a";
-          ctx.lineWidth = 0.6;
-          ctx.beginPath();
-          ctx.moveTo(o.r * 0.6, -o.r * 0.7);
-          ctx.quadraticCurveTo(o.r * 1.1, -o.r * 1.5, o.r * 1.5, -o.r * 1.2);
-          ctx.stroke();
-          ctx.restore();
-          if (Math.random() < dt * 40) fx.burst(o.x + o.r * 1.5, o.y - o.r * 1.2, 1, ["#f3cf6a", "#ef8a6b"], { speed: 10, size: 0.5, decay: 3 });
         } else {
-          const col = colorOf(o);
-          ctx.shadowColor = col;
-          ctx.shadowBlur = o.kind === "gold" ? 14 : 7;
-          drawGem(ctx, o.x, o.y, o.r, col, o.rot);
-          ctx.shadowBlur = 0;
+          const hue = hueOf(o);
+          const gold = o.kind === "gold";
+          glow(ctx, o.x, o.y, o.r * (gold ? 2.8 : 1.9), gold ? "#ffe27a" : hue.a, gold ? 1 : 0.6);
+          if (gold) {
+            // The one to go for: rays turning round it.
+            ctx.strokeStyle = "#fff3c0";
+            ctx.lineWidth = 0.8;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+              const at = (i / 10) * TAU + now / 700;
+              ctx.moveTo(o.x + Math.cos(at) * o.r * 1.35, o.y + Math.sin(at) * o.r * 1.35);
+              ctx.lineTo(o.x + Math.cos(at) * o.r * (i % 2 ? 1.6 : 1.85), o.y + Math.sin(at) * o.r * (i % 2 ? 1.6 : 1.85));
+            }
+            ctx.stroke();
+          }
+          drawStone(ctx, o.x, o.y, o.r, cutOf(o), hue, o.rot);
         }
       }
-      // Gem halves: the gem clipped on one side of the cut line.
+
+      // Halves fall apart, white along the cut.
       for (let i = halves.length - 1; i >= 0; i--) {
         const h = halves[i]!;
-        h.life -= dt;
         h.vy += 90 * dt;
         h.x += h.vx * dt;
         h.y += h.vy * dt;
         h.rot += h.spin * dt;
-        if (h.life <= 0 || h.y > H + 12) {
+        if (h.y > H + 12) {
           halves.splice(i, 1);
           continue;
         }
         ctx.save();
-        ctx.globalAlpha = Math.min(1, h.life * 2);
         ctx.translate(h.x, h.y);
         ctx.rotate(h.rot + h.cut);
         ctx.beginPath();
-        ctx.rect(-h.r * 2, h.side > 0 ? 0 : -h.r * 2, h.r * 4, h.r * 2);
+        ctx.rect(-h.r * 1.2, h.side > 0 ? 0 : -h.r * 1.2, h.r * 2.4, h.r * 1.2);
         ctx.clip();
+        ctx.save();
         ctx.rotate(-h.cut);
-        drawGem(ctx, 0, 0, h.r, h.color, 0);
+        drawStone(ctx, 0, 0, h.r, h.shape, h.hue, 0);
         ctx.restore();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-h.r * 0.86, h.side > 0 ? 0 : -h.r * 0.13, h.r * 1.72, h.r * 0.13);
+        ctx.restore();
+      }
+
+      if (blast) {
+        const run = (now - blast.at) / 520;
+        if (run > 1) blast = null;
+        else {
+          glow(ctx, blast.x, blast.y, 26 + run * 90, "#ffd98a", 1 - run);
+          ctx.strokeStyle = "#ffffff";
+          ctx.globalAlpha = 1 - run;
+          ctx.lineWidth = 3.4 * (1 - run);
+          ctx.beginPath();
+          ctx.arc(blast.x, blast.y, 6 + run * 54, 0, TAU);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
       }
       fx.update(dt);
       fx.draw(ctx);
 
-      // Blade trail.
+      const lens = (x: number, y: number, angle: number, long: number, wide: number) => {
+        const dx = Math.cos(angle) * long;
+        const dy = Math.sin(angle) * long;
+        const nx = -Math.sin(angle) * wide;
+        const ny = Math.cos(angle) * wide;
+        ctx.beginPath();
+        ctx.moveTo(x - dx, y - dy);
+        ctx.quadraticCurveTo(x + nx, y + ny, x + dx, y + dy);
+        ctx.quadraticCurveTo(x - nx, y - ny, x - dx, y - dy);
+        ctx.fill();
+      };
+      cuts = cuts.filter((c) => now - c.at < 210);
+      for (const c of cuts) {
+        const run = (now - c.at) / 210;
+        const long = c.long * (0.7 + run * 0.6);
+        ctx.fillStyle = "rgba(170,255,226,0.55)";
+        lens(c.x, c.y, c.angle, long, 4.4 * (1 - run));
+        ctx.fillStyle = "#ffffff";
+        lens(c.x, c.y, c.angle, long, 2.2 * (1 - run));
+      }
+
+      // The blade: a stroke of light, thin at both ends.
       const tr = inp.trail;
-      while (tr.length && now - tr[0]!.t > 160) tr.shift();
-      if (tr.length > 1) {
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        for (const [w, col] of [[4, "rgba(164,151,255,0.28)"], [1.4, "rgba(255,255,255,0.95)"]] as const) {
-          for (let k = 1; k < tr.length; k++) {
-            const p = tr[k - 1]!;
-            const q = tr[k]!;
-            const f = k / tr.length;
-            ctx.strokeStyle = col;
-            ctx.lineWidth = w * f;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(q.x, q.y);
-            ctx.stroke();
-          }
+      while (tr.length && now - tr[0]!.t > 170) tr.shift();
+      if (tr.length > 2) {
+        for (const [wide, color] of [
+          [3.6, "rgba(150,255,216,0.4)"],
+          [2.1, "rgba(200,255,236,0.75)"],
+          [1.05, "#ffffff"],
+        ] as const) {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          const back: [number, number][] = [];
+          tr.forEach((p, i) => {
+            const from = tr[Math.max(0, i - 1)]!;
+            const to = tr[Math.min(tr.length - 1, i + 1)]!;
+            const len = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+            const at = i / (tr.length - 1);
+            const w = (wide * Math.min(1, at * 1.6) * Math.min(1, (1 - at) * 5 + 0.12)) / len;
+            const nx = (from.y - to.y) * w;
+            const ny = (to.x - from.x) * w;
+            ctx.lineTo(p.x + nx, p.y + ny);
+            back.push([p.x - nx, p.y - ny]);
+          });
+          for (const [x, y] of back.reverse()) ctx.lineTo(x, y);
+          ctx.fill();
         }
+        const tip = tr[tr.length - 1]!;
+        glow(ctx, tip.x, tip.y, 6, "#e8fff8", 0.9);
       }
       floats.update(dt);
       floats.draw(ctx);
-      if (flash > 0) {
-        flash = Math.max(0, flash - dt * 3);
-        ctx.fillStyle = `rgba(166,240,218,${flash * 0.12})`;
-        ctx.fillRect(0, 0, W, H);
-      }
-      if (bombFlash > 0) {
-        bombFlash = Math.max(0, bombFlash - dt * 2.5);
-        ctx.fillStyle = `rgba(255,240,230,${bombFlash * 0.35})`;
-        ctx.fillRect(0, 0, W, H);
-      }
-      if (!sim.over || fx.count || halves.length) raf = requestAnimationFrame(frame);
-    };
-    raf = requestAnimationFrame(frame);
+      return !sim.over || fx.count > 0 || halves.length > 0 || !!blast;
+    });
     return () => {
-      cancelAnimationFrame(raf);
+      stopLoop();
       stopFit();
     };
   }, [seed]);
 
-  // Pointer to field units.
-  const toField = (e: React.PointerEvent) => {
-    const r = fieldRef.current!.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
-  };
+  const toField = (e: React.PointerEvent) => toWorld(e, fieldRef.current!, W, H);
   const down = useRef<{ x: number; y: number } | null>(null);
+  const lift = () => {
+    down.current = null;
+    inputRef.current.up = true;
+  };
 
   useEffect(() => {
     if (!over) return;
@@ -273,19 +416,13 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
 
   return (
     <div className={a.game}>
-      <GameHud round={sliced} label="Gems" prompt={over ? <span className={a.bad}>Out of lives</span> : "Swipe through the gems"} score={score} />
-      <div className={a.lives} aria-label={`${lives} lives left`}>
-        {Array.from({ length: LIVES }, (_, i) => (
-          <span key={i} className={a.life} data-on={i < lives} />
-        ))}
-      </div>
+      <GameHud round={sliced} label="Gems" prompt={over ? <span className={a.bad}>Out of lives</span> : "Swipe through the gems"} score={score} lives={{ left: lives, total: LIVES }} />
       <div
-        ref={fieldRef}
-        className={a.field}
+        className={`${a.room} ${s.room}`}
         onPointerDown={(e) => {
           e.preventDefault();
           try {
-            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            e.currentTarget.setPointerCapture(e.pointerId);
           } catch {
             /* synthetic events */
           }
@@ -303,25 +440,26 @@ export function ShatterGame({ seed, onFinish }: GameViewProps) {
           inputRef.current.trail.push({ ...p, t: performance.now() });
           down.current = p;
         }}
-        onPointerUp={() => {
-          down.current = null;
-          inputRef.current.up = true;
-        }}
-        onPointerCancel={() => {
-          down.current = null;
-          inputRef.current.up = true;
-        }}
+        onPointerUp={lift}
+        onPointerCancel={lift}
       >
-        <canvas ref={canvasRef} className={a.canvas} data-testid="shatter-field" aria-label="Shatter. Swipe through gems, avoid bombs." />
-        {banner && (
-          <div key={banner.k} className={a.banner}>
-            <b>{banner.text}</b>
-            <small>{banner.sub}</small>
+        <div ref={worldRef} className={`${k.stage} ${a.field} ${a.world} ${s.mine}`}>
+          <div ref={fieldRef} className={a.inner}>
+            <Spires row={ROOF} tones={["#8f1540", "#a81c4a", "#d2406c"]} className={s.roof} />
+            <Spires row={FAR} tones={["#a51a45", "#c22a56", "#e8557c"]} />
+            <canvas ref={canvasRef} className={`${a.canvas} ${a.wide}`} data-testid="shatter-field" aria-label="Shatter. Swipe through gems, avoid bombs." />
+            <Spires row={NEAR} tones={["#c4264f", "#f0527a", "#ffb0c2"]} />
           </div>
-        )}
-        {!started && !over && <span className={a.tapHint}>Swipe through the gems</span>}
+          {banner && (
+            <div key={banner.k} className={a.banner}>
+              <b>{banner.text}</b>
+              <small>{banner.sub}</small>
+            </div>
+          )}
+          {!started && !over && <span className={`${a.tapHint} ${s.tip}`}>Drag across them to cut</span>}
+        </div>
       </div>
-      <p className={a.hint}>Drag across gems to cut them. Red bombs cost a life.</p>
+      <p className={k.hint}>Three or more in one swipe is a combo. Bombs cost a life.</p>
     </div>
   );
 }

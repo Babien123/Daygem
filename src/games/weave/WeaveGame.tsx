@@ -1,15 +1,17 @@
 "use client";
 
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { paint } from "@/components/play/palette";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
 import { isPlayable } from "@/games/kit/words-extra";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createWeave, ROUND_MS, ROUNDS, scoreRound, solves, split } from "./logic";
+import { Strand } from "./Strand";
 import s from "./Weave.module.css";
 
 type Phase = "play" | "solved" | "missed";
@@ -40,7 +42,7 @@ export function WeaveGame({ seed, onFinish }: GameViewProps) {
       setAnswers(answersRef.current);
       setPhase(solved ? "solved" : "missed");
       if (solved) {
-        burst({ x: 50, y: 50, tone: a.multiplier >= 1.3 ? "great" : "good", sparks: 16, spread: 90 });
+        burst({ x: 50, y: 50, tone: a.multiplier >= 1.3 ? "great" : "good", sparks: 22, spread: 170 });
         window.setTimeout(() => sfx.solved(), 120);
       } else {
         // Show the intended split.
@@ -154,89 +156,64 @@ export function WeaveGame({ seed, onFinish }: GameViewProps) {
   }, [phase, next, dropLast, reset, typeLetter]);
 
   const a = phase !== "play" ? answers[index] : undefined;
-  let prompt: ReactNode = <span className={s.ask}>Lift one word out. The other stays below.</span>;
+  let prompt: ReactNode = <span className={s.ask}>Lift one word out</span>;
   if (a?.solved) prompt = <PointsLine points={a.points} parts={["100 untangled", ...(a.speed ? [`${a.speed} speed`] : [])]} multiplier={a.multiplier} />;
   else if (a)
     prompt = (
-      <span className={s.bad}>
-        <MissSound />
+      <Miss>
         It was {r.a} + {r.b}
-      </span>
+      </Miss>
     );
 
-  const upOk = up.length >= 3 && isPlayable(up);
-  const downOk = down.length >= 3 && isPlayable(down);
+  const upOk = phase !== "missed" && up.length >= 3 && isPlayable(up);
+  const downOk = phase !== "missed" && down.length >= 3 && isPlayable(down);
+  /** The word on one rope, as a plate at its side of the board. */
+  const plate = (side: "up" | "down", ok: boolean) => (
+    <div className={`${k.tile} ${s.word}`} data-side={side} data-tone={ok ? "good" : side === "up" ? "hero" : undefined} data-ok={ok || undefined} data-empty={!(side === "up" ? up : down) || undefined} style={side === "down" && !ok ? paint("ice") : undefined}>
+      <span className="sr-only">{side === "up" ? "Upper" : "Lower"}</span>
+      <span className={s.spell} data-testid={`weave-${side}`}>
+        {[...r.letters].map((ch, i) => liftedSet.has(i) === (side === "up") && <span key={i}>{ch}</span>)}
+      </span>
+      {ok && (
+        <span className={s.check} aria-hidden>
+          <svg viewBox="0 0 20 20">
+            <path d="M4.5 10.5l3.6 3.7 7.4-8.2" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      )}
+    </div>
+  );
 
   return (
     <div className={s.game} data-testid="weave" data-phase={phase} data-round={index} data-mask={r.mask.map((m) => (m ? 1 : 0)).join("")}>
       <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={sumPoints(answers)} timer={phase === "play" ? { key: `w${index}`, ms: ROUND_MS, tone: "accent" } : null} />
 
-      <div className={`${k.stage} ${s.stage}`} data-state={phase} key={`r${index}`}>
-        <span className={s.lineUp} aria-hidden />
-        <span className={s.lineDown} aria-hidden />
-        <div className={s.strand} style={{ "--n": n } as CSSProperties}>
-          {[...r.letters].map((ch, i) => {
-            const isUp = liftedSet.has(i);
-            const reveal = phase === "missed";
-            return (
-              <button
-                key={i}
-                type="button"
-                className={s.tile}
-                data-up={isUp || undefined}
-                data-reveal={reveal || undefined}
-                data-testid="weave-tile"
-                data-letter={ch}
-                data-index={i}
-                aria-pressed={isUp}
-                aria-label={`${ch}, ${isUp ? "upper" : "lower"} thread`}
-                style={{ left: `calc(${i} * var(--col))`, animationDelay: `${i * 30}ms` }}
-                onPointerDown={(e) => {
-                  if (e.pointerType === "mouse" && e.button !== 0) return;
-                  e.preventDefault();
-                  toggle(i);
-                }}
-                onClick={(e) => e.detail === 0 && toggle(i)}
-                disabled={phase !== "play"}
-              >
-                {ch}
-              </button>
-            );
-          })}
-        </div>
+      <div className={`${k.stage} ${s.board}`} data-state={phase}>
+        {plate("up", upOk)}
+        <Strand key={index} letters={r.letters} lifted={liftedSet} apart={phase !== "play"} onTap={toggle} />
+        {plate("down", downOk)}
         <Bursts bursts={bursts} />
       </div>
 
-      <div className={s.readout}>
-        <div className={s.read} data-ok={upOk || undefined} data-side="up">
-          <span className={s.readLabel}>Upper</span>
-          <span className={s.readWord} data-testid="weave-up">{up || "·"}</span>
-          <span className={s.readMark} aria-hidden>{upOk ? "✓" : ""}</span>
-        </div>
-        <div className={s.read} data-ok={downOk || undefined} data-side="down">
-          <span className={s.readLabel}>Lower</span>
-          <span className={s.readWord} data-testid="weave-down">{down || "·"}</span>
-          <span className={s.readMark} aria-hidden>{downOk ? "✓" : ""}</span>
-        </div>
-      </div>
-
-      {phase === "play" ? (
-        <div className={s.controls}>
-          <button type="button" className={s.ghost} onClick={reset} disabled={!lifted.length}>
-            Reset
-          </button>
-          <button type="button" className={s.ghost} onClick={giveUp}>
-            Give up
-          </button>
-        </div>
-      ) : (
-        <div className={s.controls}>
+      <div className={s.foot}>
+        {phase === "play" ? (
+          <>
+            <button type="button" className={k.quiet} onClick={reset} disabled={!lifted.length}>
+              Reset
+            </button>
+            <button type="button" className={k.quiet} onClick={giveUp}>
+              Give up
+            </button>
+          </>
+        ) : (
           <button type="button" className={k.next} ref={focusNoScroll} onClick={next}>
-            {index + 1 < ROUNDS ? "Next" : "See results"}
+            {index + 1 < ROUNDS ? "Next" : "See results"} <span aria-hidden>→</span>
           </button>
-        </div>
-      )}
-      <p className={s.hint}>Tap letters to lift them, or type the upper word. Both threads must read as real words.</p>
+        )}
+      </div>
+      <p className={`${k.hint} ${s.hint}`}>
+        Tap a letter to lift it<span className={k.keys}>, or type the upper word</span>. Both ropes must read as a real word.
+      </p>
     </div>
   );
 }
