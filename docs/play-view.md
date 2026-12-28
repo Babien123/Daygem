@@ -8,6 +8,8 @@ How a game looks while you play it, and how to give a new game the same look.
 
 The fog (`Fog.tsx`) answers what happens through the ordinary `sfx` calls: light for a right answer, red along the edges for a miss, warmth from below as a streak grows. A new game takes part without doing anything.
 
+On New Year's Eve the same calls send up fireworks behind the board (`fireworks.ts`, `new-year.ts`): two for a right answer, more in a streak, a salvo for a solved puzzle. To see them on another day, set the clock of the device to 31 December.
+
 ## Building one
 
 1. Give the game its two hues in `palette.ts`.

@@ -45,5 +45,9 @@
 .bloom[data-tone="hit"] { background: var(--hit-light); }
 .bloom[data-tone="win"] { background: var(--win-light); }
 .rim { inset: 0; opacity: 0; background: var(--miss-light); }
+/* Fireworks on New Year's Eve (fireworks.ts). Empty on every other day. */
+.sky { inset: 0; }
+.sky > * { position: absolute; }
+.rocket { width: 4px; height: 46px; margin-left: -2px; border-radius: 2px; will-change: transform; }
 
 @media (prefers-reduced-motion: reduce) { .dawn, .dusk { display: none; } .fog { animation-delay: 0s; } }
