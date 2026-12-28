@@ -8,8 +8,8 @@
 .split > :first-child { flex: 1 1 0; min-height: 230px; }
 .split > :last-child { flex: none; }
 @media (min-width: 900px) {
-  .split { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 2fr) minmax(300px, 1fr); gap: 28px; align-items: center; }
-  .split > :first-child { height: 100%; min-height: 360px; max-height: 680px; }
+  .split { display: grid; grid-template: minmax(0, 1fr) / var(--cols, minmax(0, 2fr) minmax(300px, 1fr)); gap: 28px; align-items: center; }
+  .split > :first-child { height: 100%; min-height: 360px; max-height: max(680px, 78vh); }
 }
 
 /* ---------- the board, together with .stage from Stage.module.css ---------- */
@@ -34,6 +34,8 @@
 .after > button { flex: 1 1 0; padding: 0 14px; }
 .hint { margin: 0; text-align: center; color: #fff; font-size: 15px; font-weight: 550; line-height: 1.4; text-shadow: var(--air-shadow); text-wrap: balance; }
 .target { color: #ffdc5e; font-weight: 800; }
+/* Beside a button there is only room for the button, and it says what to do. */
+@media (max-width: 899px) { .after > button + .hint { display: none; } }
 @media (min-width: 900px) {
   .goal {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 176px; padding: 20px 20px 24px; border-radius: 26px; background: var(--panel); box-shadow: var(--panel-shadow);
@@ -50,7 +52,7 @@
 
 /* ---------- setting a number ---------- */
 /* Holds the slider, then what it was. Always as high, so the board keeps its size. */
-.dock { display: grid; align-content: center; min-height: 122px; }
+.dock { container-type: inline-size; display: grid; align-content: center; min-height: 122px; }
 @media (min-width: 900px) { .dock { min-height: 152px; } }
 @media (max-width: 640px) and (max-height: 700px) { .dock { min-height: 112px; } }
 .setter { display: flex; flex-direction: column; gap: 10px; }
@@ -60,7 +62,12 @@
 .value[data-idle] { opacity: 0.62; }
 .marks { position: relative; height: 18px; margin: -4px 21px 0; }
 .marks span { position: absolute; transform: translateX(-50%); font-family: var(--font-display); font-size: 13px; font-weight: 700; text-shadow: var(--air-shadow); white-space: nowrap; }
-@media (min-width: 900px) { .setter { gap: 16px; } .value { font-size: 78px; } .value:has(small) { font-size: 64px; } }
+@media (min-width: 900px) {
+  .setter { gap: 16px; }
+  .row > .value { font-size: min(78px, 23cqi); }
+  /* "20,000 km" has to fit between the minus and the plus. */
+  .row > .value:has(small) { font-size: min(82px, calc((100cqi - 140px) / 4.15)); }
+}
 
 /* ---------- what you said, and what it was ---------- */
 .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -74,6 +81,26 @@
 @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(0.92); } }
 @media (min-width: 900px) { .compare > div { padding: 16px 6px 19px; font-size: 16px; } .compare b { font-size: 37px; } }
 @media (max-width: 640px) and (max-height: 700px) { .setter { gap: 6px; } .compare > div { padding: 8px 8px 10px; } .compare b { font-size: 28px; } }
+
+/* ---------- a big window ---------- */
+/* The board grows with the window, so what stands beside it goes up a size as well. */
+@media (min-width: 1300px) and (min-height: 860px) {
+  .split { gap: 36px; }
+  .side { gap: 20px; }
+  .goal { gap: 10px; min-height: 226px; border-radius: 30px; font-size: 21px; }
+  .goal b { font-size: 106px; }
+  .goal b[data-words] { font-size: 47px; }
+  .goal svg { width: 146px; height: 146px; }
+  .after { gap: 18px; min-height: 214px; }
+  .hint { font-size: 18px; }
+  .note { bottom: 20px; padding: 9px 19px 10px; border-radius: 17px; font-size: 17px; }
+  .dock { min-height: 196px; }
+  .setter { gap: 20px; }
+  .row > .value { font-size: min(94px, 23cqi); }
+  .marks span { font-size: 15px; }
+  .compare > div { gap: 6px; padding: 20px 8px 24px; border-radius: 25px; font-size: 18px; }
+  .compare b { font-size: min(48px, 3vw); }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   /* A bullseye lights the whole board once. */

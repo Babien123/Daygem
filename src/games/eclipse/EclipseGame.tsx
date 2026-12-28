@@ -267,7 +267,7 @@ export function EclipseGame({ seed, onFinish }: GameViewProps) {
               <g className={s.you}>
                 <circle cx={P(youAt, 0)[0]} cy={P(youAt, 0)[1]} r={SUN_R + 2.6} />
                 <text x={P(youAt, tall ? 13 : 0)[0]} y={P(youAt, tall ? 0 : 16)[1] + (tall ? 2 : 0)} textAnchor={tall ? "start" : "middle"}>
-                  you
+                  You
                 </text>
               </g>
             )}

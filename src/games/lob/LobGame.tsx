@@ -138,7 +138,7 @@ const Land = memo(function Land({ id, r, l }: { id: string; r: Round; l: Layout 
 export function LobGame({ seed, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed), [seed]);
   const flow = useEstimationRounds<Mark>(ROUNDS, onFinish);
-  const { index } = flow;
+  const { index, marksRef } = flow;
   const [phase, setPhase] = useState<Phase>("ready");
   const [t, setT] = useState(0);
   const [landed, setLanded] = useState(false);
@@ -189,7 +189,9 @@ export function LobGame({ seed, onFinish }: GameViewProps) {
         if (ft >= r.flight) {
           setT(r.flight);
           setLanded(true);
-          sfx.thud();
+          // A thud turns the light behind the game red, so only a throw you misjudged lands with one.
+          if (marksRef.current.at(-1)?.tier === "miss") sfx.thud();
+          else sfx.place();
           return;
         }
         setT(ft);
@@ -198,7 +200,7 @@ export function LobGame({ seed, onFinish }: GameViewProps) {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [anim, index, tVis, r.flight]);
+  }, [anim, index, marksRef, tVis, r.flight]);
 
   const lock = useCallback(
     (at: number | null) => {

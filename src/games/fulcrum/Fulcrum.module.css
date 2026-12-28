@@ -3,7 +3,7 @@
 .plumb { stroke: #fff; stroke-width: 0.9; stroke-linecap: round; stroke-dasharray: 0.01 2.1; }
 
 /* the bar */
-.floor { fill: var(--room-lo); fill-opacity: 0.5; }
+.floor { fill: var(--room-lo); fill-opacity: 0.34; }
 .floorEdge { fill: rgb(var(--room-tint)); fill-opacity: 0.7; }
 .block { fill: var(--room-hi); stroke: rgb(var(--room-tint)); stroke-opacity: 0.55; stroke-width: 0.5; }
 .notch { stroke: var(--room); stroke-width: 0.6; stroke-linecap: round; }

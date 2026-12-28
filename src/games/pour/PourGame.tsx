@@ -359,7 +359,8 @@ export function PourGame({ seed, onFinish }: GameViewProps) {
             {res && !res.spilled && (
               <g className={s.you} data-tier={res.tier}>
                 <path d={`M${CX - youR - 21} ${surfaceY - 6} l12 6 l-12 6 Z`} />
-                <text x={Math.max(16, CX - youR - 15)} y={surfaceY - 11}>
+                {/* On the side away from the line, so that it never covers it. */}
+                <text x={Math.max(16, CX - youR - 15)} y={surfaceY > goalY + 1 ? surfaceY + 19 : surfaceY - 11}>
                   You
                 </text>
               </g>

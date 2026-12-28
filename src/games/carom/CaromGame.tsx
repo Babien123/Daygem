@@ -230,7 +230,7 @@ export function CaromGame({ seed, onFinish }: GameViewProps) {
   return (
     <div className={ui.game} data-testid="carom">
       <GameHud round={index + 1} rounds={ROUNDS} prompt={prompt} score={flow.score} timer={phase === "ask" ? { key: `t${index}`, ms: ROUND_MS } : null} />
-      <div className={ui.split}>
+      <div className={`${ui.split} ${s.split}`}>
         <div
           ref={boardRef}
           className={`${k.stage} ${ui.board}`}

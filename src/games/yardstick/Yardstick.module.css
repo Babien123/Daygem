@@ -12,9 +12,6 @@
 .off[data-long] { fill: #ff2f5b; stroke: none; }
 .off[data-long]:is([data-tier="perfect"], [data-tier="great"], [data-tier="good"]) { fill: #12c06a; }
 .goal { stroke: #fff; stroke-width: 1.3; stroke-linecap: round; }
-/* On a phone the button says it all. */
-.help { display: none; }
-@media (min-width: 900px) { .help { display: inline; } }
 @media (prefers-reduced-motion: no-preference) {
   .way path { animation: way 1100ms ease-in-out infinite; }
   @keyframes way { 0%, 60%, 100% { opacity: 0.25; } 25% { opacity: 1; } }

@@ -303,11 +303,7 @@ export function YardstickGame({ seed, onFinish }: GameViewProps) {
               as the white bar
             </>
           }
-          hint={
-            <span className={s.help}>
-              {r.hides ? "The white bar hides once you start drawing." : "Drag anywhere to pull your bar out along the dots."} Arrow keys move it a little.
-            </span>
-          }
+          hint={`${r.hides ? "The white bar hides once you start drawing." : "Drag anywhere to pull your bar out along the dots."} Arrow keys move it a little.`}
           action={
             res ? undefined : (
               <button type="button" className={k.next} onClick={lock} disabled={len < 1} data-testid="yardstick-lock">

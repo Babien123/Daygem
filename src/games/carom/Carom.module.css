@@ -1,4 +1,9 @@
 /* ---------- the table ---------- */
+/* It lies down on computers, so there the board is wider and no higher than the table needs. */
+@media (min-width: 900px) {
+  .split { --cols: minmax(0, 1fr) clamp(300px, 27%, 420px); }
+  .split > :first-child { width: 100%; height: auto; min-height: 0; max-height: 100%; aspect-ratio: 1.68; }
+}
 .under { fill: var(--room-lo); fill-opacity: 0.55; }
 .side { fill: #96400d; }
 .wood { fill: #ffa94d; }
