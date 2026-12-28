@@ -36,6 +36,8 @@
 /* See Horizon.tsx. The two halves meet in the middle, as a mirror image. */
 .horizon, .horizon > div { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
 .horizon > div + div { display: none; }
+/* Behind a canvas as wide as the room the hills stand still: moving them cost a slow computer a third of its frames. */
+.horizon g { animation: none; }
 @container (min-aspect-ratio: 5 / 4) {
   .horizon > div { right: 50%; }
   .horizon > div + div { display: block; left: 50%; right: 0; transform: scaleX(-1); }
