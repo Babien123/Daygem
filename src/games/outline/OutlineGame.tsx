@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnswerMap } from "@/games/kit/AnswerMap";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { Bursts, useBursts } from "@/games/kit/Juice";
@@ -38,7 +38,7 @@ export function OutlineGame({ seed, theme, onFinish }: GameViewProps) {
     [phase, r, burst],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     askedAt.current = performance.now();
     setPhase("ask");

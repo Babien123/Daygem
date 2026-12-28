@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Beside } from "@/games/headcount/beside";
 import { GameHud } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
@@ -76,7 +76,7 @@ export function SleightGame({ seed, onFinish }: GameViewProps) {
   );
 
   // Round timeline: show → cover → shuffle (step by step) → pick → (timeout) reveal.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (index === 0) gameStart.current = performance.now();
     const slots = Array.from({ length: round.tiles }, (_, i) => i);
     setSlotOf(slots);

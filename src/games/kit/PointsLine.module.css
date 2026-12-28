@@ -6,7 +6,7 @@
 @keyframes fade { from { opacity: 0; } }
 /* A miss is a red tag, not red letters: those drown on a coloured ground. */
 .miss {
-  display: inline-block; padding: 8px 16px; border-radius: 14px; font-family: var(--font-display); font-size: 18px; font-weight: 750; line-height: 1.2; letter-spacing: -0.01em; color: #fff;
+  display: inline-block; padding: 8px 16px; border-radius: 14px; font-family: var(--font-display); font-size: 18px; font-weight: 750; line-height: 1.2; letter-spacing: -0.01em; text-align: center; text-wrap: balance; color: #fff;
   background: linear-gradient(180deg, #ee3e5c, #c4183a); box-shadow: inset 0 1.5px 0 #ff9eb4, 0 4px 0 #7c0a24, 0 12px 20px -10px #7c0a24; text-shadow: 0 1px 2px rgba(90, 0, 20, 0.55);
   animation: miss 420ms var(--ease-out) both;
 }

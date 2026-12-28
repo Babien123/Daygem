@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { paint } from "@/components/play/palette";
 import { GameHud } from "@/games/kit/GameHud";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
@@ -93,7 +93,7 @@ export function EchoGame({ seed, difficulty = "normal", onFinish }: GameViewProp
   }, [lose]);
 
   // Play the sequence for this level, then hand over.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (level === 1) gameStart.current = performance.now();
     go("watch");
     setProgress(0);

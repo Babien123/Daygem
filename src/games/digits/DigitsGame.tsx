@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import beside from "@/games/headcount/beside.module.css";
 import { GameHud } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
@@ -31,7 +31,7 @@ export function DigitsGame({ seed, onFinish }: GameViewProps) {
   const finished = useRef(false);
   const number = numbers[level]!;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (level === 0) gameStart.current = performance.now();
     setPhase("show");
     setTyped("");
