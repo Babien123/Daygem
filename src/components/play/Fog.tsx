@@ -34,7 +34,7 @@ const tide = (t: number, seconds: number) => (1 - Math.cos((t / seconds) * Math.
  * between only what the game itself changed is drawn again. (A stylesheet animation with steps() should do the same,
  * but in a game that moves something in every frame the browser then has the whole screen laid together every time.)
  */
-export function Fog() {
+export function Fog({ quiet = false }: { /** The game is made of sound: nothing here may make any. */ quiet?: boolean }) {
   const dawn = useRef<HTMLSpanElement>(null);
   const bloom = useRef<HTMLSpanElement>(null);
   const rim = useRef<HTMLSpanElement>(null);
@@ -121,7 +121,7 @@ export function Fog() {
     let gone = false;
     import("./fireworks").then(
       ({ startFireworks }) => {
-        if (!gone && sky.current) stop = startFireworks(sky.current);
+        if (!gone && sky.current) stop = startFireworks(sky.current, quiet);
       },
       () => {}, // the connection dropped: the game goes on without them
     );
@@ -129,7 +129,7 @@ export function Fog() {
       gone = true;
       stop?.();
     };
-  }, []);
+  }, [quiet]);
   return (
     <>
       <span ref={dawn} className={s.dawn} aria-hidden />

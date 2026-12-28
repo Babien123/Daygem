@@ -1,0 +1,24 @@
+/* Solid, saturated paint that stays off white and black, so phones that force pages dark leave it alone. */
+.night {
+  position: fixed; inset: 0; z-index: 310; overflow: hidden; outline: none; cursor: pointer; color: #fff; text-align: center; animation: in 300ms linear;
+  background:
+    radial-gradient(80% 50% at 10% 0%, #6a4cf0, transparent 74%),
+    radial-gradient(80% 50% at 100% 30%, #8a34c8, transparent 74%),
+    radial-gradient(110% 44% at 50% 106%, #c02c86, transparent 76%),
+    linear-gradient(180deg, #4038ca, #4a2ab4);
+}
+.night[data-leaving] { opacity: 0; transition: opacity 280ms linear; }
+@keyframes in { from { opacity: 0; } }
+.sky { position: absolute; inset: 0; pointer-events: none; }
+.inner { position: relative; box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 20px; }
+.wish, .year { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; line-height: 1; text-shadow: 0 3px 0 #2c1f94, 0 0 26px #3b1f9e; }
+.wish { font-size: clamp(2.3rem, 11vw, 5rem); animation: land 700ms cubic-bezier(0.2, 1.3, 0.4, 1) 150ms backwards; }
+.year { font-size: clamp(6.4rem, 34vw, 15rem); color: #ffd04a; margin-top: 0.06em; text-shadow: 0 0.035em 0 #b8650a, 0 0 40px #3b1f9e; animation: land 800ms cubic-bezier(0.2, 1.3, 0.4, 1) 350ms backwards; }
+/* Gold: a white button turns black on phones that force dark pages. */
+.go {
+  --btn-bg: linear-gradient(180deg, #ffbe3c, #f0960f); --btn-ink: #3a1a04; --btn-shadow: inset 0 1.5px 0 #ffd884, 0 4px 0 #a85408, 0 18px 30px -12px #2c1f94;
+  width: min(100%, 300px); margin-top: clamp(24px, 6vh, 56px); animation: land 600ms ease-out 1200ms backwards; }
+.go > * { width: 100%; }
+@keyframes land { from { transform: scale(0.6) translateY(30px); opacity: 0; } 40% { opacity: 1; } }
+@media (max-height: 480px) { .wish { font-size: 2.2rem; } .year { font-size: 6rem; } .go { margin-top: 14px; } }
+@media (prefers-reduced-motion: reduce) { .night, .wish, .year, .go { animation: none; } }
