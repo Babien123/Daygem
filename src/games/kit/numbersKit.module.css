@@ -1,6 +1,6 @@
 /* The clock of a sprint: a tube of light that runs out, with the seconds on it. */
 .clock { position: relative; height: 32px; border-radius: 13px; background: var(--well); box-shadow: var(--well-shadow); overflow: hidden; }
-.bar { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--hero-b), var(--hero-a) 80%, rgb(var(--hero-tint))); box-shadow: inset 0 2px 0 rgba(var(--hero-tint), 0.85), inset 0 -3px 5px -2px rgba(60, 0, 40, 0.35); }
+.bar { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--hero-b), var(--hero-a) 80%, rgb(var(--hero-tint))); box-shadow: inset 0 2px 0 rgba(var(--hero-tint), 0.85), inset 0 -3px 5px -2px rgba(60, 0, 40, 0.35); transition: transform 110ms linear; }
 .clock[data-low] { animation: hurry 500ms ease-in-out infinite alternate; }
 .clock[data-low] .bar { background: linear-gradient(90deg, #d31c40, #ff5f3c 80%, #ffb45a); box-shadow: inset 0 2px 0 #ffb59a; }
 @keyframes hurry { to { transform: scale(1.012, 1.12); } }
@@ -9,9 +9,20 @@
 .clockFlash[data-good] { background: linear-gradient(180deg, #12a066, #08794a); box-shadow: inset 0 1px 0 rgb(var(--good-t)); }
 @keyframes cf { 0% { opacity: 0; scale: 1.8; } 15% { opacity: 1; scale: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
 
+.end { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 14px; padding: 12px; }
+.fact {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 124px; padding: 16px 20px 18px; border-radius: 24px; background: var(--hero-tile); box-shadow: var(--hero-tile-shadow);
+  color: #fff; font-family: var(--font-display); font-size: 18px; font-weight: 750; text-shadow: var(--ink-shadow); animation: fact 480ms cubic-bezier(0.34, 1.6, 0.64, 1) calc(var(--i) * 110ms) both;
+}
+.fact[data-tone="good"] { background: var(--good-tile); box-shadow: var(--good-tile-shadow); }
+.fact[data-tone="bad"] { background: var(--bad-tile); box-shadow: var(--bad-tile-shadow); }
+.fact b { font-size: 62px; font-weight: 850; line-height: 0.95; letter-spacing: -0.04em; }
+@keyframes fact { from { transform: translateY(40px) scale(0.6) rotate(-6deg); opacity: 0; } }
+@media (min-width: 900px) { .end { gap: 20px; } .fact { min-width: 170px; padding: 24px 28px 26px; font-size: 24px; border-radius: 30px; } .fact b { font-size: 96px; } }
+
 .burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 3; }
-.ring { position: absolute; left: -44px; top: -44px; width: 88px; height: 88px; border-radius: 50%; box-shadow: inset 0 0 0 6px currentColor; opacity: 0; animation: ring 600ms var(--ease-out) forwards; }
-.burst[data-big] .ring { animation-duration: 800ms; border-width: 8px; }
+.ring { position: absolute; left: -44px; top: -44px; width: 88px; height: 88px; border-radius: 50%; box-shadow: inset 0 0 0 6px; opacity: 0; animation: ring 600ms var(--ease-out) forwards; }
+.burst[data-big] .ring { animation-duration: 800ms; box-shadow: inset 0 0 0 8px; }
 @keyframes ring { 0% { transform: scale(0.3); opacity: 1; } 100% { transform: scale(2.8); opacity: 0; } }
 .spark { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 3px; animation: spark 740ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
 .burst[data-big] .spark { width: 14px; height: 14px; animation-duration: 920ms; }
@@ -34,7 +45,10 @@
 .key[data-k="ok"] { background: var(--go); box-shadow: var(--go-shadow); }
 .key[data-k="back"], .key[data-k="-"] { background: var(--panel); box-shadow: var(--panel-shadow); }
 .key:disabled { cursor: default; }
+/* Out of play: the room's own colour. See-through gold turns brown over most rooms. */
+.pad[data-disabled] .key[data-k="ok"] { background: var(--tile); box-shadow: var(--tile-shadow); }
 .key:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 3px; }
 .wide { grid-column: 1 / -1; height: 48px; font-size: 20px; }
+@media (min-width: 900px) { .pad { gap: 15px 13px; } .key { height: clamp(54px, 10.6vh, 116px); border-radius: 22px; font-size: clamp(27px, 4.6vh, 46px); } .wide { height: clamp(44px, 7vh, 72px); } }
 @media (max-width: 640px) and (max-height: 700px) { .pad { gap: 9px 8px; } .key { height: 46px; font-size: 22px; border-radius: 15px; } .wide { height: 40px; } .clock { height: 28px; } }
-@media (prefers-reduced-motion: reduce) { .ring, .spark, .clockFlash { animation-duration: 1ms; } .clock[data-low] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ring, .spark, .clockFlash, .fact { animation-duration: 1ms; } .clock[data-low] { animation: none; } }

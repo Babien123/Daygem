@@ -127,7 +127,7 @@ export function BlackoutGame({ seed, difficulty = "normal", onFinish }: GameView
           res ? (
             <PointsLine
               points={res.points}
-              parts={res.solved ? ["200 solved", `${res.efficiency} par`, `${res.speed} speed`, ...(res.hints ? [`−${res.hints * HINT_COST} hints`] : [])] : []}
+              parts={res.solved ? ["200 solved", `${res.efficiency} par`, `${res.speed} speed${res.hints ? ` − ${res.hints * HINT_COST} hints` : ""}`] : []}
               multiplier={1}
               silent={res.solved}
               missText="Gave up · here's the shortest way"
