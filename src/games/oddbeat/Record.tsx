@@ -28,6 +28,9 @@ export function Vinyl() {
           <stop offset="1" stopColor="#6d3fe0" />
         </radialGradient>
       </defs>
+      {/* The platter under it, with the dots that show how fast it turns. */}
+      <circle cx={120} cy={120} r={127} className={s.platter} />
+      <circle cx={120} cy={120} r={122.6} className={s.strobe} />
       <circle cx={120} cy={120} r={117} fill="url(#oddbeat-disc)" stroke="#c4a6ff" strokeWidth={2} />
       {Array.from({ length: 14 }, (_, i) => (
         <circle key={i} cx={120} cy={120} r={45 + i * 5.4} className={s.groove} opacity={i % 3 ? 0.16 : 0.32} />
