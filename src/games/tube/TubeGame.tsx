@@ -25,19 +25,21 @@ const Gem = ({ id, className }: { id: GemId; className?: string }) => <Toy shape
  * All of them share one sheet, 40 wide and 100 high.
  */
 const SHEET = "-20 0 40 100";
+const LIP = ["#fff", "url(#tube-lip)"];
 function TubeBack() {
   return (
     <svg viewBox={SHEET} className={s.layer} aria-hidden>
       <defs>
         <linearGradient id="tube-glass" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#a9ddff" stopOpacity="0.9" />
+          <stop offset="0" stopColor="#8fd0ff" stopOpacity="0.95" />
           <stop offset="0.17" stopColor="#8fd0ff" stopOpacity="0.12" />
           <stop offset="0.8" stopColor="#8fd0ff" stopOpacity="0.05" />
-          <stop offset="1" stopColor="#a9ddff" stopOpacity="0.75" />
+          <stop offset="1" stopColor="#8fd0ff" stopOpacity="0.8" />
         </linearGradient>
         <linearGradient id="tube-lip" x1="0" y1="0" x2="1" y2="0">
+          {/* Shade over a white lip: phones that force dark pages turn the light part of a gradient black. */}
           <stop offset="0" stopColor="#4d8dff" />
-          <stop offset="0.28" stopColor="#ffffff" />
+          <stop offset="0.28" stopColor="#4d8dff" stopOpacity="0" />
           <stop offset="0.55" stopColor="#7db9ff" />
           <stop offset="1" stopColor="#2f63e0" />
         </linearGradient>
@@ -47,7 +49,7 @@ function TubeBack() {
       <ellipse cx="0" cy="93.4" rx="13.5" ry="2.7" fill="var(--hero-b)" stroke="#8cc0ff" strokeWidth="0.45" />
       <path d="M-9.5 29 V90 A9.5 3 0 0 0 9.5 90 V29 Z" fill="var(--hero-lo)" opacity="0.72" />
       <ellipse cx="0" cy="29" rx="10.4" ry="3" fill="var(--hero-lo)" />
-      <path d="M-10.8 29 A10.8 3.2 0 0 1 10.8 29" fill="none" stroke="url(#tube-lip)" strokeWidth="1.7" strokeLinecap="round" />
+      {LIP.map((paint) => <path key={paint} d="M-10.8 29 A10.8 3.2 0 0 1 10.8 29" fill="none" stroke={paint} strokeWidth="1.7" strokeLinecap="round" />)}
     </svg>
   );
 }
@@ -77,7 +79,7 @@ function TubeFront({ open }: { open: boolean }) {
     <svg viewBox={SHEET} className={s.layer} aria-hidden>
       {open && <path d="M-9.5 29 A9.5 2.7 0 0 0 9.5 29 V90 A9.5 3 0 0 1 -9.5 90 Z" fill="url(#tube-glass)" stroke="#a9d8ff" strokeWidth="0.5" />}
       {open && <path d="M-6.6 35 V86" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" opacity="0.75" />}
-      <path d="M-10.8 29 A10.8 3.2 0 0 0 10.8 29" fill="none" stroke="url(#tube-lip)" strokeWidth="2.1" strokeLinecap="round" />
+      {LIP.map((paint) => <path key={paint} d="M-10.8 29 A10.8 3.2 0 0 0 10.8 29" fill="none" stroke={paint} strokeWidth="2.1" strokeLinecap="round" />)}
     </svg>
   );
 }
@@ -87,7 +89,7 @@ function Lid() {
       <defs>
         <linearGradient id="tube-lid" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#c86a05" />
-          <stop offset="0.3" stopColor="#ffe27a" />
+          <stop offset="0.3" stopColor="#ffca45" />
           <stop offset="0.6" stopColor="#ffb01f" />
           <stop offset="1" stopColor="#b35603" />
         </linearGradient>

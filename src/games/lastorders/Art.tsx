@@ -34,13 +34,13 @@ export function GuestFigure({ shape, colour, size, mood = "idle", className }: {
     <svg viewBox="-4 -4 108 114" width={size} height={size} className={className} aria-hidden style={{ overflow: "visible" }}>
       <defs>
         <linearGradient id={`${id}b`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={light} />
+          <stop offset="0" stopColor={deep} stopOpacity="0" />
           <stop offset="0.95" stopColor={deep} />
         </linearGradient>
         <linearGradient id={`${id}r`} gradientUnits="userSpaceOnUse" x1="0" y1="2" x2="0" y2="98">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
-          <stop offset="0.45" stopColor={light} stopOpacity="0.7" />
-          <stop offset="1" stopColor={edge} stopOpacity="0.5" />
+          <stop offset="0" stopColor={deep} stopOpacity="0" />
+          <stop offset="0.5" stopColor={deep} stopOpacity="0.62" />
+          <stop offset="1" style={{ stopColor: `color-mix(in srgb, ${edge} 50%, ${deep})` }} />
         </linearGradient>
         <clipPath id={`${id}c`}>
           <path d={d} />
@@ -49,9 +49,12 @@ export function GuestFigure({ shape, colour, size, mood = "idle", className }: {
       <g className={s.figure} data-mood={mood}>
         <path d={d} transform="translate(0 8)" fill={edge} />
         <path d={d} transform="translate(0 4)" fill={edge} />
+        {/* Filled flat first: phones that force dark pages turn the light end of a gradient black. */}
+        <path d={d} fill={light} />
         <path d={d} fill={`url(#${id}b)`} />
         <g clipPath={`url(#${id}c)`}>
           <ellipse cx="36" cy="16" rx="44" ry="24" transform="rotate(-18 36 16)" fill="#fff" opacity="0.26" />
+          <path d={d} fill="none" stroke="#fff" strokeWidth="9" />
           <path d={d} fill="none" stroke={`url(#${id}r)`} strokeWidth="9" />
         </g>
         <ellipse cx="29" cy={y + 13} rx="6.5" ry="4" fill="#ff4d6d" opacity="0.5" />
@@ -282,12 +285,12 @@ export function Cafe() {
     <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className={s.cafe} aria-hidden>
       <defs>
         <radialGradient id="lo-glow">
-          <stop offset="0" stopColor="#ffe9a0" stopOpacity="0.95" />
+          <stop offset="0" stopColor="#ffc655" stopOpacity="0.95" />
           <stop offset="0.35" stopColor="#ffb84a" stopOpacity="0.55" />
           <stop offset="1" stopColor="#ff9a2a" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="lo-shade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffd24a" />
+          <stop offset="0" stopColor="#ffc634" />
           <stop offset="1" stopColor="#f07a12" />
         </linearGradient>
       </defs>

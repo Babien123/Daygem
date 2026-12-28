@@ -13,7 +13,8 @@
   transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 220ms;
 }
 .face svg { width: 74%; height: 74%; overflow: visible; }
-@media (hover: hover) { .grid:not([data-done]) .tile:hover .face { transform: translateY(calc(var(--edge) * -0.7)); filter: brightness(1.1); } }
+/* Only lifted, never lit up: a lighter symbol is one of the things to find. */
+@media (hover: hover) { .grid:not([data-done]) .tile:hover .face { transform: translateY(calc(var(--edge) * -0.7)); } }
 .grid:not([data-done]) .tile:active .face { transform: translateY(calc(var(--edge) * 0.8)); }
 
 /* ---------- which one it was ---------- */

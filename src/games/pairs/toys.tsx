@@ -10,6 +10,10 @@ import s from "./toys.module.css";
  * And in toys.module.css: .cream, the light card a symbol lies on.
  */
 
+/*
+ * Phones that force dark pages repaint the light stops of a gradient black, but never a flat fill. So everything here is
+ * filled flat with its lightest colour, and the shading on top fades from nothing to the deep one.
+ */
 /** Light above, deep below, and the thick edge under it. The seven stay easy to tell apart on every board. */
 export type ToyColour = GlyphColour | "white" | "plain";
 const PAINT: Record<ToyColour, readonly [string, string, string]> = {
@@ -81,6 +85,8 @@ export interface ToyProps {
 export function Toy({ shape, colour, mark, outline, className, style }: ToyProps) {
   const id = useId();
   const [light, deep, edge] = PAINT[colour];
+  // The rim goes from white to the light colour, or a shade deeper where that one is too light for a gradient.
+  const rim = colour === "yellow" ? "#ffcb1f" : colour === "white" ? deep : light;
   const d = SHAPES[shape];
   const at = MARK_AT[shape] ?? 50;
   const hollow = mark === "hollow";
@@ -98,13 +104,13 @@ export function Toy({ shape, colour, mark, outline, className, style }: ToyProps
     <svg viewBox="0 0 100 106" className={`${s.toy} ${className ?? ""}`} style={style} aria-hidden>
       <defs>
         <linearGradient id={`${id}b`} gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="96">
-          <stop offset="0" stopColor={light} />
+          <stop offset="0" stopColor={deep} stopOpacity="0" />
           <stop offset="0.92" stopColor={deep} />
         </linearGradient>
         <linearGradient id={`${id}r`} gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="94">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
-          <stop offset="0.45" stopColor={light} stopOpacity="0.75" />
-          <stop offset="1" stopColor={edge} stopOpacity="0.55" />
+          <stop offset="0" stopColor={rim} stopOpacity="0" />
+          <stop offset="0.42" stopColor={rim} stopOpacity="0.86" />
+          <stop offset="1" style={{ stopColor: `color-mix(in srgb, ${edge} 55%, ${deep})` }} />
         </linearGradient>
         <clipPath id={`${id}c`}>
           <path d={d} clipRule="evenodd" />
@@ -113,11 +119,12 @@ export function Toy({ shape, colour, mark, outline, className, style }: ToyProps
       {outline && [depth, 0].map((y) => <path key={y} d={d} transform={`translate(0 ${y})`} fill={hollow ? "none" : "#fff"} stroke="#fff" strokeWidth="11" strokeLinejoin="round" />)}
       <g transform={`translate(0 ${depth})`}>{body(edge)}</g>
       <g transform={`translate(0 ${depth / 2})`}>{body(edge)}</g>
+      {body(light)}
       {body(`url(#${id}b)`)}
       <g clipPath={`url(#${id}c)`}>
         {!hollow && <ellipse cx="38" cy="20" rx="42" ry="24" transform="rotate(-18 38 20)" fill="#fff" opacity="0.26" />}
         {mark === "stripe" && <path d={`M0 ${at} H100`} stroke={edge} strokeWidth="18" />}
-        <path d={d} fill="none" stroke={`url(#${id}r)`} strokeWidth={hollow ? 8 : 13} />
+        {["#fff", `url(#${id}r)`].map((paint) => <path key={paint} d={d} fill="none" stroke={paint} strokeWidth={hollow ? 8 : 13} />)}
       </g>
       {mark === "dot" && (
         <>
@@ -147,12 +154,13 @@ export function Sticker({ drawing, shadow }: { drawing: Drawing; shadow: string 
       <defs>
         {/* In the drawing's own space, not the shape's: a gradient along a straight line has no height and would not show. */}
         <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="94">
-          <stop offset="0" stopColor={drawing.paint[0]} />
+          <stop offset="0" stopColor={drawing.paint[1]} stopOpacity="0" />
           <stop offset="1" stopColor={drawing.paint[1]} />
         </linearGradient>
       </defs>
       <g transform="translate(0 7)">{drawing.body(shadow, 13)}</g>
       {drawing.body("#ffffff", 13)}
+      {drawing.body(drawing.paint[0], 0)}
       {drawing.body(`url(#${id})`, 0)}
       {drawing.top}
     </g>

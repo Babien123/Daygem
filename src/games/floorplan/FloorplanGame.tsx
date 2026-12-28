@@ -246,9 +246,10 @@ export function FloorplanGame({ seed, onFinish }: GameViewProps) {
           <div className={s.plan} key={`p${hi}`} data-phase={phase}>
             <svg className={s.svg} viewBox={`${-PAD} ${-PAD} ${VW} ${VH}`} aria-hidden>
               <defs>
+                {/* Shade over a flat white wall: phones that force dark pages turn the light end of a gradient black. */}
                 <linearGradient id="fp-wall" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#fff" />
-                  <stop offset="0.5" stopColor="#dccbff" />
+                  <stop offset="0" stopColor="#a988f2" stopOpacity="0" />
+                  <stop offset="0.5" stopColor="#a988f2" stopOpacity="0.45" />
                   <stop offset="1" stopColor="#a988f2" />
                 </linearGradient>
                 <linearGradient id="fp-floor" x1="0" y1="0" x2="0" y2="1">
@@ -256,19 +257,19 @@ export function FloorplanGame({ seed, onFinish }: GameViewProps) {
                   <stop offset="1" stopColor="#5630c4" />
                 </linearGradient>
                 <radialGradient id="fp-lit" cx="50%" cy="45%" r="75%">
-                  <stop offset="0" stopColor="#ffe07a" />
+                  <stop offset="0" stopColor="#ffc93e" />
                   <stop offset="0.45" stopColor="#ffb52a" />
                   <stop offset="1" stopColor="#ee7f10" />
                 </radialGradient>
                 <radialGradient id="fp-orb" cx="38%" cy="32%" r="75%">
-                  <stop offset="0" stopColor="#fff" />
-                  <stop offset="0.5" stopColor="#fff2b0" />
+                  <stop offset="0" stopColor="#ffb21c" stopOpacity="0" />
+                  <stop offset="0.5" stopColor="#ffb21c" stopOpacity="0.28" />
                   <stop offset="1" stopColor="#ffb21c" />
                 </radialGradient>
                 <radialGradient id="fp-halo">
-                  <stop offset="0" stopColor="#fffbe0" stopOpacity="0.95" />
-                  <stop offset="0.4" stopColor="#ffe27a" stopOpacity="0.55" />
-                  <stop offset="1" stopColor="#ffd24a" stopOpacity="0" />
+                  <stop offset="0" stopColor="#ffc95a" stopOpacity="0.95" />
+                  <stop offset="0.4" stopColor="#ffc53a" stopOpacity="0.55" />
+                  <stop offset="1" stopColor="#ffbe2a" stopOpacity="0" />
                 </radialGradient>
                 <pattern id="fp-tiles" width="14" height="14" patternUnits="userSpaceOnUse">
                   <path d="M0 0 H14 V14" className={s.joint} />
@@ -277,7 +278,7 @@ export function FloorplanGame({ seed, onFinish }: GameViewProps) {
                   <path d="M0 0 H44 M0 8 H44 M12 0 V8 M34 8 V16" className={s.joint} />
                 </pattern>
               </defs>
-              <rect x={-PAD} y={-PAD} width={VW} height={VH} rx="9" fill="url(#fp-wall)" />
+              {["#fff", "url(#fp-wall)"].map((paint) => <rect key={paint} x={-PAD} y={-PAD} width={VW} height={VH} rx="9" fill={paint} />)}
               {rooms.map((r, i) => {
                 const [x, y, w, h] = [r.x + HALF, r.y + HALF, r.w - HALF * 2, r.h - HALF * 2];
                 const kind = floorOf(r.name);

@@ -1,14 +1,22 @@
 import { DEG, TICKS } from "./logic";
 import s from "./Safe.module.css";
 
+/** The edge of the grip, with notches for the fingers. */
+const KNOB = `${Array.from({ length: 36 }, (_, i) => {
+  const r = i % 2 ? 41 : 46;
+  const a = (i * Math.PI) / 18;
+  return `${i ? "L" : "M"}${(r * Math.sin(a)).toFixed(1)} ${(-r * Math.cos(a)).toFixed(1)}`;
+}).join(" ")} Z`;
+
 /** The dial: a steel ring, a blue face with sixty ticks that turns, and the gold pointer that stands still. */
 export function Dial({ rot, ms, marks, stopped }: { rot: number; ms: number; marks: { t: number; tone: string }[]; stopped: boolean }) {
   return (
     <svg viewBox="-112 -118 224 230" className={s.dial} aria-hidden>
       <defs>
+        {/* Shade over flat light steel: phones that force dark pages turn the light end of a gradient black. */}
         <linearGradient id="safe-rim" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#e4f1ff" />
-          <stop offset="0.45" stopColor="#8fbcff" />
+          <stop offset="0" stopColor="#6fa6fb" stopOpacity="0" />
+          <stop offset="0.45" stopColor="#6fa6fb" stopOpacity="0.8" />
           <stop offset="1" stopColor="#3a72e0" />
         </linearGradient>
         <radialGradient id="safe-face" cx="0.5" cy="0.32" r="0.75">
@@ -16,18 +24,18 @@ export function Dial({ rot, ms, marks, stopped }: { rot: number; ms: number; mar
           <stop offset="1" stopColor="#173fae" />
         </radialGradient>
         <linearGradient id="safe-knob" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f3f8ff" />
-          <stop offset="0.5" stopColor="#a9caff" />
+          <stop offset="0" stopColor="#7fadfa" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#7fadfa" stopOpacity="0.62" />
           <stop offset="1" stopColor="#5b8cec" />
         </linearGradient>
         <linearGradient id="safe-gold" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#ffe27a" />
+          <stop offset="0" stopColor="#ffca45" />
           <stop offset="0.5" stopColor="#ffbe2b" />
           <stop offset="1" stopColor="#e27d08" />
         </linearGradient>
       </defs>
       <circle cy="5" r="107" fill="#123a9a" />
-      <circle r="107" fill="url(#safe-rim)" />
+      {["#e4f1ff", "url(#safe-rim)"].map((paint) => <circle key={paint} r="107" fill={paint} />)}
       <circle r="98" fill="#0f3494" />
       <g className={s.face} style={{ transform: `rotate(${rot}deg)`, transitionDuration: `${ms}ms` }}>
         <circle r="95" fill="url(#safe-face)" />
@@ -64,7 +72,7 @@ export function Dial({ rot, ms, marks, stopped }: { rot: number; ms: number; mar
         ))}
         {/* The grip, with a gold bar that points at 0. */}
         <circle cy="4" r="45" fill="#0f3494" opacity="0.7" />
-        <path d={Array.from({ length: 36 }, (_, i) => `${i ? "L" : "M"}${((i % 2 ? 41 : 46) * Math.sin((i * Math.PI) / 18)).toFixed(1)} ${(-(i % 2 ? 41 : 46) * Math.cos((i * Math.PI) / 18)).toFixed(1)}`).join(" ") + " Z"} fill="url(#safe-knob)" stroke="url(#safe-knob)" strokeWidth="3" strokeLinejoin="round" />
+        {["#f3f8ff", "url(#safe-knob)"].map((paint) => <path key={paint} d={KNOB} fill={paint} stroke={paint} strokeWidth="3" strokeLinejoin="round" />)}
         <circle r="33" fill="#4f8bf5" />
         <circle r="33" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="1.5" />
         <rect x="-8" y="-37" width="16" height="74" rx="8" fill="#a34d02" transform="translate(0 3)" />

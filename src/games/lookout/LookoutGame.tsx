@@ -23,7 +23,7 @@ function Glass({ children, className, style }: { children: ReactNode; className?
       <svg viewBox="0 0 120 120" aria-hidden>
         <defs>
           <linearGradient id="lookout-gold" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="80" y2="100">
-            <stop offset="0" stopColor="#fff0b0" />
+            <stop offset="0" stopColor="#ffcb4a" />
             <stop offset="0.45" stopColor="#ffb51f" />
             <stop offset="1" stopColor="#c96a04" />
           </linearGradient>
