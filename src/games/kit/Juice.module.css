@@ -1,7 +1,7 @@
 /* ---------- bursts ---------- */
 .burst { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 5; --c: var(--hero-a); --e: var(--hero-lo); }
 .burst[data-tone="good"] { --c: #4dffb4; --e: var(--good-lo); }
-.burst[data-tone="great"] { --c: #ffdc5e; --e: #a34a00; }
+.burst[data-tone="great"] { --c: #ffcb4a; --e: #a34a00; }
 .burst[data-tone="bad"] { --c: #ff8296; --e: var(--bad-lo); }
 .ring {
   position: absolute; left: -44px; top: -44px; width: 88px; height: 88px; border-radius: 50%;

@@ -4,7 +4,7 @@ import { geoPath } from "d3-geo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fromMap, toMap } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { type Box, growTo, MapBoard, mapGrid, MapPin, mapPoint } from "@/games/kit/MapBoard";
+import { type Box, growTo, MapBoard, mapGrid, MapPins, mapPoint } from "@/games/kit/MapBoard";
 import m from "@/games/kit/MapBoard.module.css";
 import { PointsLine } from "@/games/kit/PointsLine";
 import k from "@/games/kit/Stage.module.css";
@@ -179,8 +179,14 @@ export function PinpointGame({ seed, onFinish }: GameViewProps) {
           <>
             <path d={grid} className={m.grid} />
             {guessLine && <path d={guessLine} className={m.miss} />}
-            {pin && <MapPin key={`p${pin.join()}`} x={pin[0]} y={pin[1]} u={u} tone="ice" size={1.15} />}
-            {phase === "reveal" && <MapPin key={`c${index}`} x={cityXY[0]} y={cityXY[1]} u={u} tone="good" size={1.3} ring delay={360} label={round.city.name} box={box} />}
+            <MapPins
+              u={u}
+              box={box}
+              pins={[
+                ...(pin ? [{ id: `p${pin.join()}`, x: pin[0], y: pin[1], tone: "ice" as const, size: 1.15 }] : []),
+                ...(phase === "reveal" ? [{ id: `c${index}`, x: cityXY[0], y: cityXY[1], tone: "good" as const, size: 1.3, ring: true, delay: 360, label: round.city.name }] : []),
+              ]}
+            />
           </>
         )}
       </MapBoard>

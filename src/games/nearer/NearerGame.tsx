@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fitBox, greatCirclePath, toMap } from "@/games/kit/atlas";
+import { greatCirclePath, toMap } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
 import { ComboMeter, Spark } from "@/games/kit/Juice";
-import { MapBoard, MapPin, Route, worldBox } from "@/games/kit/MapBoard";
+import { fitPins, MapBoard, MapPins, Route, worldBox } from "@/games/kit/MapBoard";
 import m from "@/games/kit/MapBoard.module.css";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
@@ -101,7 +101,7 @@ export function NearerGame({ seed, onFinish }: GameViewProps) {
           sea="violet"
           land="indigo"
           className={s.board}
-          view={(aspect) => (phase === "reveal" ? fitBox([from, ...spots], aspect, 0.3, 90) : worldBox(aspect, from))}
+          view={(aspect, size) => (phase === "reveal" ? fitPins([from, ...spots], size) : worldBox(aspect, from))}
           data-phase={phase}
           over={
             <div className={m.place} data-at="bottom" key={`f${index}`}>
@@ -118,8 +118,14 @@ export function NearerGame({ seed, onFinish }: GameViewProps) {
                     <Route key={`${index}-${n}`} d={d} u={u} width={n === r.answer ? 6 : 4} delay={250 + n * 120} colour={n === r.answer ? "#5df5b4" : "#ff7f92"} />
                   );
                 })}
-              {phase === "reveal" && spots.map(([x, y], n) => <MapPin key={`${index}-p${n}`} x={x} y={y} u={u} tone={n === r.answer ? "good" : "bad"} delay={500 + n * 120} label={r.options[n]!.name} box={box} />)}
-              <MapPin key={`${index}-from`} x={from[0]} y={from[1]} u={u} tone="gold" size={1.15} ring label={phase === "reveal" ? r.from.name : undefined} box={box} />
+              <MapPins
+                u={u}
+                box={box}
+                pins={[
+                  ...(phase === "reveal" ? spots.map(([x, y], n) => ({ id: `${index}-p${n}`, x, y, tone: n === r.answer ? ("good" as const) : ("bad" as const), delay: 500 + n * 120, label: r.options[n]!.name })) : []),
+                  { id: `${index}-from`, x: from[0], y: from[1], tone: "gold", size: 1.15, ring: true, label: phase === "reveal" ? r.from.name : undefined },
+                ]}
+              />
             </>
           )}
         </MapBoard>

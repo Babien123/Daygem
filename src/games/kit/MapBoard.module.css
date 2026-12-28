@@ -83,6 +83,7 @@
 }
 .place b { font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
 .place[data-at="bottom"] { top: auto; bottom: 14px; }
+.place[data-side="right"] { left: auto; right: 14px; }
 @keyframes placeIn { from { transform: translateY(-10px) scale(0.9); opacity: 0; } }
 .tap {
   position: absolute; left: 50%; bottom: 16px; z-index: 2; translate: -50% 0; padding: 9px 17px; border-radius: 99px; white-space: nowrap; pointer-events: none;

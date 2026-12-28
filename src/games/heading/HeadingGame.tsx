@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EARTH_R, fitBox, polyline, toMap, WORLD } from "@/games/kit/atlas";
 import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { type Box, MapBoard, MapPin, Route } from "@/games/kit/MapBoard";
+import { type Box, fitPins, MapBoard, MapPins, Route } from "@/games/kit/MapBoard";
 import m from "@/games/kit/MapBoard.module.css";
 import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { streakOf, sumPoints } from "@/games/kit/scoring";
@@ -126,6 +126,7 @@ export function HeadingGame({ seed, onFinish }: GameViewProps) {
   const from = toMap([r.from.lon, r.from.lat]);
   const to = toMap([r.to.lon, r.to.lat]);
   const line = useMemo(() => rhumbPoints(r.from, r.to), [r]);
+  const south = to[1] > from[1] ? to : from;
   const off = useMemo(() => (a?.aim != null && !a.onTarget ? polyline(wrongWay(r, a.aim)) : ""), [a, r]);
 
   return (
@@ -152,9 +153,9 @@ export function HeadingGame({ seed, onFinish }: GameViewProps) {
           land="gold"
           className={s.board}
           ms={700}
-          view={(aspect) => inside(a ? fitBox(line.map(toMap), aspect, 0.3, 90) : fitBox([from], aspect, 0, Math.min(330, 150 * aspect)))}
+          view={(aspect, size) => (a ? fitPins(line.map(toMap), size) : inside(fitBox([from], aspect, 0, Math.min(330, 150 * aspect))))}
           over={
-            <div className={m.place} data-at="bottom" key={`${index}${phase}`}>
+            <div className={m.place} data-at="bottom" data-side={a && south[0] < (from[0] + to[0]) / 2 ? "right" : undefined} key={`${index}${phase}`}>
               {a ? `${r.km.toLocaleString("en-US")} km · ${Math.round(r.bearing)}° ${compassWord(r.bearing)}` : `${r.to.name}, ${r.to.country}`}
             </div>
           }
@@ -167,8 +168,14 @@ export function HeadingGame({ seed, onFinish }: GameViewProps) {
                   {off && <path d={off} className={`${m.miss} ${s.off}`} />}
                 </>
               )}
-              <MapPin key={`f${index}`} x={from[0]} y={from[1]} u={u} tone="ruby" size={1.1} ring={!a} label={r.from.name} box={box} />
-              {a && <MapPin key={`t${index}`} x={to[0]} y={to[1]} u={u} tone="blue" size={1.1} delay={620} label={r.to.name} box={box} />}
+              <MapPins
+                u={u}
+                box={box}
+                pins={[
+                  { id: `f${index}`, x: from[0], y: from[1], tone: "ruby", size: 1.1, ring: !a, label: r.from.name },
+                  ...(a ? [{ id: `t${index}`, x: to[0], y: to[1], tone: "blue" as const, size: 1.1, delay: 620, label: r.to.name }] : []),
+                ]}
+              />
             </>
           )}
         </MapBoard>

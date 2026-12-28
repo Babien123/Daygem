@@ -150,7 +150,8 @@ export function MapBoard({
 }: {
   sea?: HueId;
   land?: HueId;
-  view: (aspect: number) => Box;
+  /** What to show, for a board of this shape and this size in pixels. */
+  view: (aspect: number, size: { w: number; h: number }) => Box;
   ms?: number;
   states?: States;
   /** Countries with a colour of their own: name to colour. */
@@ -165,7 +166,7 @@ export function MapBoard({
 } & Record<`data-${string}`, unknown>) {
   const [ref, size] = useSize();
   const aspect = size.h ? size.w / size.h : 1.6;
-  const target = view(aspect);
+  const target = view(aspect, size.w ? size : { w: 600, h: 375 });
   const box = useCamera(target, size.w > 0, ms);
   const u = box[2] / (size.w || 600);
   const colours = useMemo(() => mapPaint(sea, land), [sea, land]);
@@ -230,11 +231,59 @@ export function Lifted({ d, u, hue, className = "", lift = 5 }: { d: string; u: 
   );
 }
 
+interface Pin {
+  x: number;
+  y: number;
+  tone?: HueId | "good" | "bad" | "near" | "hero";
+  size?: number;
+  delay?: number;
+  label?: string;
+  ring?: boolean;
+  dot?: boolean;
+}
+
+/** A view with room for a pin and its name on every point. `size` is the board's, in pixels. */
+export function fitPins(points: readonly (readonly [number, number])[], size: { w: number; h: number }, minWidth = 90): Box {
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const side = Math.min(size.w * 0.16, 60);
+  const top = Math.min(size.h * 0.38, 74);
+  const bottom = Math.min(size.h * 0.28, 66);
+  const u = Math.max((x1 - x0) / (size.w - 2 * side), (y1 - y0) / (size.h - top - bottom), minWidth / size.w);
+  return [(x0 + x1 - size.w * u) / 2, (y0 + y1 - (size.h + top - bottom) * u) / 2, size.w * u, size.h * u];
+}
+
+/** Which pins carry their name under the tip instead of over the head: where another pin or the edge of the view hides it. */
+export function namesBelow(pins: readonly Pin[], u: number, box?: Box): boolean[] {
+  const nameBox = (n: number, low: boolean) => {
+    const { x, y, label = "", size = 1 } = pins[n]!;
+    const px = u * size;
+    const half = label.length * 4.4 + 5;
+    return [x - half * px, y + (low ? 4 : -55) * px, x + half * px, y + (low ? 21 : -38) * px] as const;
+  };
+  const overlap = (a: readonly number[], b: readonly number[]) => Math.max(0, Math.min(a[2]!, b[2]!) - Math.max(a[0]!, b[0]!)) * Math.max(0, Math.min(a[3]!, b[3]!) - Math.max(a[1]!, b[1]!));
+  const heads = pins.map(({ x, y, size = 1 }) => [x - 14 * size * u, y - 37 * size * u, x + 14 * size * u, y + 2 * size * u]);
+  const low = pins.map(() => false);
+  const taken: (readonly number[])[] = [];
+  for (const n of [...pins.keys()].sort((a, b) => pins[a]!.y - pins[b]!.y)) {
+    if (!pins[n]!.label) continue;
+    const hidden = (under: boolean) => {
+      const own = nameBox(n, under);
+      const cut = box ? (own[2] - own[0]) * (Math.max(0, box[1] - own[1]) + Math.max(0, own[3] - box[1] - box[3])) : 0;
+      return [...heads.filter((_, i) => i !== n), ...taken].reduce((sum, other) => sum + overlap(own, other), cut);
+    };
+    low[n] = hidden(false) > 0 && hidden(true) < hidden(false);
+    taken.push(nameBox(n, low[n]!));
+  }
+  return low;
+}
+
 /**
  * A pin standing on the map, dropped in from above. `tone` is a hue, or good / bad / near / hero. Give it the view (`box`)
- * and its name moves sideways rather than out of the picture.
+ * and its name moves sideways rather than out of the picture. `low` puts the name under the tip.
  */
-export function MapPin({ x, y, u, tone = "gold", size = 1, delay = 0, label, ring = false, dot = false, box }: { x: number; y: number; u: number; tone?: HueId | "good" | "bad" | "near" | "hero"; size?: number; delay?: number; label?: string; ring?: boolean; dot?: boolean; box?: Box }) {
+export function MapPin({ x, y, u, tone = "gold", size = 1, delay = 0, label, ring = false, dot = false, low = false, box }: Pin & { u: number; low?: boolean; box?: Box }) {
   const id = useId();
   let aside = 0;
   if (box && label) {
@@ -264,10 +313,16 @@ export function MapPin({ x, y, u, tone = "gold", size = 1, delay = 0, label, rin
         </g>
       )}
       {label && (
-        <text x={aside} y={dot ? -14 : -42} className={m.name}>
+        <text x={aside} y={low ? 18 : dot ? -14 : -42} className={m.name}>
           {label}
         </text>
       )}
     </g>
   );
+}
+
+/** Several pins at once, the last one on top. Where two stand close, one of them carries its name under the tip. */
+export function MapPins({ pins, u, box }: { pins: readonly (Pin & { id: string })[]; u: number; box?: Box }) {
+  const low = namesBelow(pins, u, box);
+  return pins.map(({ id, ...pin }, n) => <MapPin key={id} {...pin} u={u} low={low[n]} box={box} />);
 }
