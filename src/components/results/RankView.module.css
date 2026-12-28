@@ -191,6 +191,12 @@
 .near li[data-top="2"]:not([data-you]) em { color: #d5d8e2; }
 .near li[data-top="3"]:not([data-you]) em { color: #e0aa7c; }
 .near li.skip { display: block; height: 16px; line-height: 12px; padding: 0; background: none; text-align: center; color: var(--text-3); }
+.moreRows {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; padding: 0 18px; border-radius: 22px;
+  border: 1px solid var(--glass-line); background: var(--glass); color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.moreRows svg { rotate: 90deg; transition: rotate 200ms var(--ease); }
+.moreRows[aria-expanded="true"] svg { rotate: -90deg; }
 .effect { margin-top: 8px; font-size: 15px; color: var(--dim); text-wrap: balance; }
 .effect[data-up] { color: var(--success); font-weight: 600; }
 .tabs { width: 100%; max-width: 460px; margin-top: 14px; transition: opacity var(--dur-2) var(--ease-out); }
