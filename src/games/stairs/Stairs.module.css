@@ -1,5 +1,18 @@
 .game { width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .board { flex: 1 1 0; min-height: 300px; display: flex; flex-direction: column; }
+/* A class written twice outweighs the kit's .stage, whichever file the browser gets last. */
+.board.board { --light: rgba(var(--room-tint), 0.3); --miss: rgba(var(--room-tint), 0.3); background: linear-gradient(180deg, var(--room), var(--room-hi) 34%, var(--room-a)); }
+.board::before { display: none; }
+
+/* ---------- the sky ---------- */
+.star { fill: #fff; fill-opacity: 0.7; }
+.glint { fill: #fff; }
+.high { transform: translate(0, 54px) scale(0.84); }
+@media (min-width: 900px) { .high { transform: translate(-90px, 92px) scale(1.25); } }
+.halo { fill: rgb(var(--room-tint)); fill-opacity: 0.16; }
+.moon { fill: #ffe9b0; }
+.moonShade { fill: #f3bd5f; fill-opacity: 0.55; }
+.cloud { fill: rgb(var(--room-tint)); fill-opacity: 0.4; }
 
 /* ---------- the staircase ---------- */
 /* The steps take the height that is left when a card has its place on the top one. */

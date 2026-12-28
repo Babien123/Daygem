@@ -136,6 +136,12 @@ const ANSWERS: readonly HueId[] = ["blue", "violet", "pink", "orange"];
 const WARM: readonly HueId[] = ["ruby", "ember", "orange", "amber", "gold", "pink", "orchid"];
 /** The light a streak warms the room with. It has to be warmer than the room and stay clean on the way there: orange light over blue is grey, pink over blue is violet. */
 const heatIn = (room: HueId) => (["ruby", "pink", "orchid"].includes(room) ? "#ff9a2c" : ["blue", "ice", "indigo", "violet"].includes(room) ? "#ff56b4" : ["amber", "gold"].includes(room) ? "#ff6a3c" : "#ffc433");
+/** It rises from below. Gold fading over green or teal is khaki, so there it goes by way of lime. */
+const heat = (room: HueId) => {
+  const c = heatIn(room);
+  const stops = MOOD[room] === "green" ? "#f6cd52, rgba(196, 234, 76, 0.74) 32%, rgba(104, 232, 132, 0.42) 56%, transparent 78%" : `${c}, color-mix(in srgb, ${c} 50%, transparent) 45%, transparent 74%`;
+  return `radial-gradient(60% 70% at 50% 100%, ${stops})`;
+};
 
 /** A round light, brightest in the middle: its colours from the middle out, with how far each one reaches. */
 const glow = (...stops: string[]) => `radial-gradient(closest-side, ${stops.join(", ")}, transparent 84%)`;
@@ -175,6 +181,13 @@ const hitIn = (room: HueId, subject: HueId) => {
   return Math.min(apart, 360 - apart) <= 95 ? glow(HUES[subject].a, `color-mix(in srgb, ${HUES[subject].a} 40%, transparent) 42%`) : plain(HUES[room].tint);
 };
 
+/** The room's light along the top of the screen (see Fog.module.css), as one plain colour for the browser's own bars. */
+export function skyOf(gameId: string, category: CategoryId): string {
+  const { a, hi } = HUES[huesOf(gameId, category)[0]];
+  const at = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return `#${[1, 3, 5].map((i) => Math.round(at(a, i) * 0.65 + at(hi, i) * 0.35).toString(16).padStart(2, "0")).join("")}`;
+}
+
 /** The colours as CSS variables, for the element a game is played in (PlayShell). */
 export function playPaint(gameId: string, category: CategoryId): CSSProperties {
   const [room, subject] = huesOf(gameId, category);
@@ -186,7 +199,7 @@ export function playPaint(gameId: string, category: CategoryId): CSSProperties {
     "--room-hi": p.hi, "--room": p.mid, "--room-lo": p.lo, "--room-tint": p.tint, "--room-a": p.a, "--room-b": p.b,
     "--side-a": HUES[y].a, "--side-b": HUES[y].b, "--far-a": HUES[z].a, "--far-b": HUES[z].b,
     "--hero-hi": x.hi, "--hero": x.mid, "--hero-lo": x.lo, "--hero-tint": x.tint, "--hero-a": x.a, "--hero-b": x.b,
-    "--good-light": light.good, "--near-light": light.near, "--win-light": light.win, "--miss-light": light.miss, "--hit-light": hitIn(room, subject), "--heat-light": heatIn(room),
+    "--good-light": light.good, "--near-light": light.near, "--win-light": light.win, "--miss-light": light.miss, "--hit-light": hitIn(room, subject), "--heat-light": heat(room),
     // Lives are red hearts, but in a red room they would drown: there they are pearl.
     ...(["ruby", "ember", "orange", "pink"].includes(room) ? { "--heart": "#fff0f4", "--heart-t": "#ffffff", "--heart-lo": p.lo } : { "--heart": "#ff4a68", "--heart-t": "#ff9eb4", "--heart-lo": "#8c0f2c" }),
   };

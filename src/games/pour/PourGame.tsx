@@ -13,6 +13,7 @@ import k from "@/games/kit/Stage.module.css";
 import { sfx, soundOn } from "@/platform/sfx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { createRounds, DRINKS, FALL_MS, GLASS_NAME, type GlassKind, levelOf, type Pour, radiusAt, ROUNDS, scorePour, volumeTable } from "./logic";
+import { Bar } from "./Bar";
 import s from "./Pour.module.css";
 
 type Phase = "ready" | "pouring" | "settling" | "reveal";
@@ -26,8 +27,6 @@ const W = 76;
 const MOUTH = 27;
 const yOf = (level: number) => BOT - Math.max(0, Math.min(1, level)) * H;
 const STEMMED: GlassKind[] = ["cone", "goblet", "flute"];
-/** Soft lamps in the room behind the glass: x, y, size. The outer ones show on wide screens. */
-const LAMPS = [[-150, 70, 26], [-96, 150, 15], [-52, 40, 34], [16, 118, 13], [30, 26, 20], [186, 150, 17], [232, 62, 30], [284, 138, 20], [338, 40, 24]] as const;
 
 /** One wall of the glass from its foot to its rim (side -1 = left, 1 = right), `inset` in from the edge. */
 function wall(kind: GlassKind, side: -1 | 1, inset = 0, from = 0, to = 1) {
@@ -259,6 +258,7 @@ export function PourGame({ seed, onFinish }: GameViewProps) {
           onContextMenu={(e) => e.preventDefault()}
           onClick={() => phaseRef.current === "reveal" && next()}
         >
+          <Bar />
           {res?.tier === "perfect" && <span className={ui.flash} />}
           <svg viewBox="0 -4 200 272" className={ui.svg} key={index}>
             <Shades id={id} hues={["green", "ivory"]} />
@@ -272,12 +272,7 @@ export function PourGame({ seed, onFinish }: GameViewProps) {
               </linearGradient>
             </defs>
 
-            {/* The room: lamps behind, and a table that runs out to both sides. */}
-            <circle cx={CX} cy={134} r={112} className={s.glow} />
-            <circle cx={CX} cy={134} r={84} className={s.glow} />
-            {LAMPS.map(([x, y, size]) => (
-              <circle key={x} cx={x} cy={y} r={size} className={s.lamp} />
-            ))}
+            {/* The counter runs out to both sides. */}
             <rect x={-500} y={BOT - 10} width={1200} height={400} className={s.table} />
             <rect x={-500} y={BOT - 10} width={1200} height={1.6} className={s.edge} />
             <ellipse cx={CX} cy={base + 3} rx={62} ry={10.5} className={s.coasterEdge} />

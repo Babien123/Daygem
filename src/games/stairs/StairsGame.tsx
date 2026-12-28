@@ -12,6 +12,7 @@ import { bell, chip } from "@/games/kit/sound-voices";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { type Answer, createRounds, moveItem, orderAccuracy, ROUNDS, scoreRound, type StairsRound, type Tile, type Voice } from "./logic";
+import { Sky } from "./Sky";
 import s from "./Stairs.module.css";
 
 type Phase = "ready" | "sort" | "reveal" | "result";
@@ -226,6 +227,7 @@ export function StairsGame({ seed, difficulty = "normal", onFinish }: GameViewPr
         data-order={order.join(",")}
         data-result={res ? (res.perfect ? "perfect" : res.points > 0 ? "close" : "miss") : undefined}
       >
+        <Sky />
         <div className={`${s.hall} ${sound.wake}`} data-asleep={phase === "ready" || undefined}>
           <div className={s.row} ref={rowRef} style={{ "--n": n } as CSSProperties}>
             {order.map((id, slot) => (

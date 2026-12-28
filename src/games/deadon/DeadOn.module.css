@@ -1,3 +1,19 @@
+/* the reef */
+/* Written twice, a class outweighs the kit's .stage, whichever file the browser gets last. */
+.stage.stage { --light: rgba(var(--room-tint), 0.3); --miss: rgba(var(--room-tint), 0.3); background: linear-gradient(180deg, var(--room-a), var(--room-b) 58%, var(--room)); }
+.stage::before { display: none; }
+.ray { fill: #fff; fill-opacity: 0.1; }
+.rockFar { fill: var(--room); fill-opacity: 0.45; }
+.rock { fill: var(--room); }
+.weed { fill: #1fae84; }
+.coral { fill: none; stroke: #ff6f91; stroke-width: 6; stroke-linecap: round; }
+.coral[data-n="1"] { stroke: #ff9a3d; }
+.coral[data-n="2"] { stroke: #a47cff; }
+.sand { fill: #e9b14c; }
+.fish { fill: #ffb52e; }
+.fish[data-n="1"] { fill: #ff7d9a; }
+.bubble { fill: #fff; fill-opacity: 0.12; stroke: #fff; stroke-opacity: 0.55; stroke-width: 1; }
+
 .stage { display: block; width: 100%; padding: 0; border: 0; color: #fff; font: inherit; cursor: pointer; touch-action: manipulation; container-type: size; }
 .stage:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 4px; }
 .stage[data-phase="result"] { cursor: default; }

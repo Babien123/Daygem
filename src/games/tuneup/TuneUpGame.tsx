@@ -12,6 +12,7 @@ import { fx } from "@/platform/fx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { Knob, turnOf } from "./Knob";
 import { type Answer, centsAt, createRounds, DIAL, ROUND_MS, ROUNDS, scoreAnswer, verdict } from "./logic";
+import { Panel } from "./Panel";
 import s from "./TuneUp.module.css";
 
 type Phase = "ready" | "ref" | "tune" | "reveal";
@@ -99,6 +100,9 @@ export function TuneUpGame({ seed, onFinish }: GameViewProps) {
   const next = useCallback(() => {
     if (index + 1 < ROUNDS) {
       setIndex(index + 1);
+      // Said here as well, so the new round is never painted as if it had an answer already.
+      setPhase("ref");
+      setDial(0);
       void begin(index + 1);
       return;
     }
@@ -149,6 +153,7 @@ export function TuneUpGame({ seed, onFinish }: GameViewProps) {
       />
       <div className={k.duo}>
         <div className={`${k.stage} ${sound.frame} ${s.board}`} data-tone={a ? (off <= 15 ? "good" : a.points > 0 ? "near" : "bad") : undefined} data-testid="tuneup-stage" data-phase={phase} data-answer={-r.start} data-wave={r.wave}>
+          <Panel />
           <div className={`${s.hold} ${sound.wake}`} data-asleep={phase === "ready" || undefined}>
             <div
               className={s.grip}

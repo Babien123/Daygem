@@ -11,6 +11,7 @@ import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { type Answer, changeAtMs, createRounds, DRUMS, giveUpMs, judgeTap, LIVES, type OddRound, ROUNDS, STEPS, stepMs } from "./logic";
 import { Beats, DRUM_COLOR, Label, stepAngle, Tonearm, Vinyl } from "./Record";
+import { Deck } from "./Deck";
 import s from "./OddBeat.module.css";
 
 type Phase = "ready" | "loop" | "result";
@@ -199,6 +200,7 @@ export function OddBeatGame({ seed, onFinish }: GameViewProps) {
           data-change={changeAtMs(r).toFixed(1)}
           data-result={res?.outcome}
         >
+          <Deck />
           <div className={`${s.hold} ${sound.wake}`} data-asleep={phase === "ready" || undefined}>
             <div className={s.player} aria-hidden>
               <Vinyl />
