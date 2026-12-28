@@ -182,7 +182,7 @@ export function AfterimageGame({ seed, onFinish }: GameViewProps) {
             )}
           </div>
         </div>
-        <div className={`${s.side} ${beside.roomy}`}>
+        <div className={`${s.side} ${beside.large}`}>
           <div className={s.found} aria-hidden>
             {p.tiles.map((tile, i) => (
               <span key={tile} className={s.mini} data-on={i < hits.length || undefined} />

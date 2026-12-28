@@ -120,6 +120,7 @@ export function HeadcountGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
         <Beside
+          alone
           streak={streak}
           hint={
             <>

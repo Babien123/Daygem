@@ -329,7 +329,7 @@ export function RetraceGame({ seed, onFinish }: GameViewProps) {
             )}
           </div>
         </div>
-        <div className={`${s.side} ${beside.roomy}`}>
+        <div className={`${s.side} ${beside.large}`}>
           {/* One bead for every dot on the path: how far it has come. */}
           <div className={s.count} aria-hidden>
             {path.map((_, n) => (

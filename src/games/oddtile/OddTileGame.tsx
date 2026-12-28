@@ -141,6 +141,7 @@ export function OddTileGame({ seed, onFinish }: GameViewProps) {
           </div>
         </div>
         <Beside
+          alone
           streak={streakOf(results, (x) => x.right)}
           hint="One symbol is turned, lighter, smaller or mirrored. Bigger grids score more."
           result={res && <PointsLine points={res.points} parts={[`${60 + r.size * 10} found`, `${res.speed} speed`]} multiplier={res.mult} missText={`It was ${DIFF_TEXT[r.diff]}`} />}
