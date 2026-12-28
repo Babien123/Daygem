@@ -8,6 +8,8 @@ How a game looks while you play it, and how to give a new game the same look.
 
 The fog (`Fog.tsx`) answers what happens through the ordinary `sfx` calls: light for a right answer, red along the edges for a miss, warmth from below as a streak grows. A new game takes part without doing anything.
 
+On New Year's Eve the same calls send up fireworks behind the board (`fireworks.ts`, `new-year.ts`): two for a right answer, more in a streak, a salvo for a solved puzzle. To see them on another day, set the clock of the device to 31 December.
+
 ## Building one
 
 1. Give the game its two hues in `palette.ts`.
@@ -53,3 +55,7 @@ Good ones to read, by kind: Outline (quiz with a picture), Echo (pads), Swarm (s
 
 - What puts a new round back to its question belongs in `useLayoutEffect`. In a `useEffect` the new round shows its right answer for a moment.
 - The build joins the style files in another order than `next dev`. `scripts/kit-weight.mjs` makes every shared class weigh less than a game's own, so a game's class wins in both. Write kit files as usual, and look at a build before calling a game done.
+
+## The next place on the leaderboard
+
+`GoalLine` in the top bar says "120 to pass Oskar" (or "120 to 3rd place", when they have no name of their own or it is too long for the bar) when the next place is within reach, and turns gold when it is taken. The rules are in `src/platform/live-goal.ts`. It lies over the bar and takes no height. A game takes part by itself, as long as `GameHud` gets a `score` that grows during play. If that score can also fall with the state of the board, add the game to `UPS_AND_DOWNS`.

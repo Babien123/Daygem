@@ -57,3 +57,37 @@ test("play view: a game that turns out to need more room than the window has get
   await expect.poll(() => tooLong(page)).toBeGreaterThan(0);
   await expectApart(page);
 });
+
+/** Sum Up on a day of our choosing, with one right answer given. Says whether anything burst in the sky. */
+const rightAnswerOn = async (page: Page, day: Date) => {
+  await page.clock.setFixedTime(day);
+  await start(page, "sumup");
+  const sky = page.getByTestId("fireworks");
+  // Watched from the start: a burst is gone after a second or so.
+  await sky.evaluate((el) => new MutationObserver(() => el.querySelector("canvas") && el.setAttribute("data-burst", "")).observe(el, { childList: true }));
+  await page.waitForLoadState("networkidle");
+  const target = Number(await page.getByTestId("sumup-target").locator("span").nth(1).textContent());
+  const tiles = page.getByTestId("sumup-grid").locator("button");
+  const values = await tiles.evaluateAll((els) => els.map((el) => Number(el.getAttribute("data-value"))));
+  const addUp = (from: number, left: number): number[] | null => {
+    if (left === 0) return [];
+    for (let i = from; i < values.length; i++) {
+      const rest = values[i]! <= left ? addUp(i + 1, left - values[i]!) : null;
+      if (rest) return [i, ...rest];
+    }
+    return null;
+  };
+  for (const i of addUp(0, target)!) await tiles.nth(i).dispatchEvent("pointerdown");
+  await expect(page.locator('[class*="bloom"][data-tone="good"]')).toBeAttached(); // the room has answered
+  return sky;
+};
+
+test("New Year's Eve: a right answer sends up fireworks, which clear away again", async ({ page }) => {
+  const sky = await rightAnswerOn(page, new Date(2026, 11, 31, 20, 0));
+  await expect(sky).toHaveAttribute("data-burst", "");
+  await expect(sky.locator("canvas")).toHaveCount(0);
+});
+
+test("the day before New Year's Eve there are no fireworks", async ({ page }) => {
+  await expect(await rightAnswerOn(page, new Date(2026, 11, 30, 20, 0))).not.toHaveAttribute("data-burst");
+});

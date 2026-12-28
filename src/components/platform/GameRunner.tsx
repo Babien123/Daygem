@@ -11,6 +11,7 @@ import { TiltPoster } from "@/components/console/TiltPoster";
 import { useDayRanks } from "@/platform/day-ranks";
 import { useAmbient, useBright } from "@/components/console/ambient";
 import { Dusk } from "@/components/play/Dusk";
+import { GoalLine } from "@/components/play/GoalLine";
 import { GhostBar, PlayFloor, PlayLoading, PlayShell } from "@/components/play/PlayShell";
 import { GhostIcon } from "@/components/ui/Glyphs";
 import { LiveScoreContext } from "@/games/kit/live";
@@ -20,6 +21,7 @@ import { categoryById } from "@/platform/categories";
 import { dailySeed } from "@/platform/daily";
 import { useResults, useToday } from "@/platform/hooks";
 import { bestGhost, type Ghost } from "@/platform/league";
+import { type Rung, rungsOf } from "@/platform/live-goal";
 import { displayName, playerStore } from "@/platform/player";
 import { bestScore, dailyResult, resultsStore } from "@/platform/results-store";
 import { isInSet } from "@/platform/schedule";
@@ -37,7 +39,7 @@ import { CatchUpCard } from "./CatchUpCard";
 import { BoardPeek } from "./BoardPeek";
 import { GameBoard } from "./GameBoard";
 import { Results } from "./Results";
-import { type BoardData, recordPlay, SERVER_SYNC, syncFinish, syncStart } from "@/platform/server-sync";
+import { type BoardData, boardForRun, recordPlay, SERVER_SYNC, syncFinish, syncStart } from "@/platform/server-sync";
 import s from "./GameRunner.module.css";
 
 /**
@@ -161,6 +163,8 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
   // Running score for the ghost bar, and over time for duel replays.
   const [live, setLive] = useState(0);
   const samples = useRef<[number, number][]>([]);
+  // The places on the leaderboard this run can take, for the line in the game's bar. Empty until the board is here.
+  const [goals, setGoals] = useState<{ seed: string; rungs: Rung[] } | null>(null);
 
   /** Starts a run: decides what it is, tells the server, and counts down. */
   const begin = () => {
@@ -182,7 +186,10 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
       storedTheme,
       rescue: !!rescue,
     };
-    if (runMode !== "ghost") syncStart(seed, { gameId: game.id, daily: runMode === "daily" && !best ? today.puzzle : undefined, difficulty: effDifficulty, theme: storedTheme });
+    if (runMode !== "ghost") {
+      syncStart(seed, { gameId: game.id, daily: runMode === "daily" && !best ? today.puzzle : undefined, difficulty: effDifficulty, theme: storedTheme });
+      void boardForRun({ gameId: game.id, puzzle: today.puzzle, variant: variantOf(game, { difficulty: effDifficulty, theme: storedTheme }) ?? "" }).then((b) => setGoals({ seed, rungs: rungsOf(b, game.id) }));
+    }
     setLive(0);
     samples.current = [];
     setPhase({ name: "countdown", n: 3, run });
@@ -288,6 +295,7 @@ export function GameRunner({ gameId, mode: requested, puzzle: ghostPuzzle, catch
         game={game}
         back={back}
         badge={<ModeBadge mode={run.mode} rescue={run.rescue} puzzle={run.puzzle} difficulty={levels && run.mode === "practice" ? run.difficulty : undefined} theme={run.storedTheme ? themes?.find((t) => t.id === run.storedTheme)?.label : undefined} />}
+        goal={goals?.seed === phase.seed && <GoalLine key={phase.seed} rungs={goals.rungs} live={live} />}
       >
         <PbFlash key={phase.seed} best={bestBefore} live={live} />
         {perfect === phase.seed && <PerfectFlash />}

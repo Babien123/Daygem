@@ -140,6 +140,12 @@ export async function boardAfterFinish(seed: string, q: { gameId: string; puzzle
   return id ? fetchGameBoard({ ...q, run: id }) : null;
 }
 
+/** The board a new run plays for, as it stands when the run starts: your last run has been counted first. */
+export async function boardForRun(q: { gameId: string; puzzle: number; variant: string }): Promise<BoardData | null> {
+  await [...finished.values()].at(-1);
+  return fetchGameBoard({ ...q, range: "auto" });
+}
+
 /** Ghost duels, and free play the server didn't see start, so the admin page can see what people choose. */
 export function recordPlay(result: GameResult): void {
   if (!SERVER_SYNC || result.mode === "daily") return;
