@@ -11,6 +11,7 @@ import { sumPoints } from "@/games/kit/scoring";
 import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps } from "@/platform/types";
 import { createTargets, ROUNDS, scoreStop, type Stop, verdict, VISIBLE_MS } from "./logic";
+import { Track } from "./Track";
 import s from "./Tick.module.css";
 
 const fmt = (ms: number) => (ms / 1000).toFixed(2);
@@ -168,6 +169,7 @@ export function TickGame({ seed, onFinish }: GameViewProps) {
             press(performance.now());
           }}
         >
+          <Track />
           {tier === "perfect" && <span className={ui.flash} />}
           <span className={s.watch} data-away={away || undefined}>
             <Watch />

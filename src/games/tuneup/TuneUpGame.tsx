@@ -99,6 +99,9 @@ export function TuneUpGame({ seed, onFinish }: GameViewProps) {
   const next = useCallback(() => {
     if (index + 1 < ROUNDS) {
       setIndex(index + 1);
+      // Said here as well, so the new round is never painted as if it had an answer already.
+      setPhase("ref");
+      setDial(0);
       void begin(index + 1);
       return;
     }

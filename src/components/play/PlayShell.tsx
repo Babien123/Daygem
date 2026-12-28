@@ -9,7 +9,7 @@ import { fmt } from "@/platform/share";
 import { valueAt } from "@/platform/timeline";
 import type { CategoryId } from "@/platform/types";
 import { Fog } from "./Fog";
-import { playPaint } from "./palette";
+import { playPaint, skyOf } from "./palette";
 import s from "./PlayShell.module.css";
 
 interface Played {
@@ -24,6 +24,19 @@ interface Played {
  * On phones it fills the screen, and the game inside it stretches to the bottom.
  */
 export function PlayShell({ game, back, badge, count, children }: { game: Played; back: string; badge: ReactNode; /** Counting down: 3, 2, 1. The game isn't there yet. */ count?: number; children?: ReactNode }) {
+  const sky = skyOf(game.id, game.category);
+  // The browser's own bars, and what shows when a phone lets you pull past the page's edge, are otherwise near black.
+  useEffect(() => {
+    const root = document.documentElement;
+    const bars = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const before = bars?.content;
+    root.style.setProperty("--play-page", sky);
+    if (bars) bars.content = sky;
+    return () => {
+      root.style.removeProperty("--play-page");
+      if (bars && before) bars.content = before;
+    };
+  }, [sky]);
   return (
     <div className={s.play} style={playPaint(game.id, game.category)} data-game={game.id}>
       <Fog />

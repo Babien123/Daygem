@@ -13,7 +13,7 @@ export const VIEW_W = 160;
 export const VIEW_H = 100;
 
 export type Colour = "violet" | "gold" | "teal";
-export const COLOUR_HEX: Record<Colour, string> = { violet: "#a98bff", gold: "#e8b04f", teal: "#4fd1c5" };
+export const COLOUR_HEX: Record<Colour, string> = { violet: "#8f63ff", gold: "#ffb21f", teal: "#2cc9bd" };
 
 export interface Dot {
   x: number;

@@ -1,3 +1,25 @@
+/* the arena */
+/* Written twice, a class outweighs the kit's .stage, whichever file the browser gets last. */
+.stage.stage { --light: rgba(var(--room-tint), 0.3); --miss: rgba(var(--room-tint), 0.3); background: radial-gradient(80% 50% at 50% 66%, var(--room-a), transparent 82%), linear-gradient(180deg, var(--room-hi), var(--room-b)); }
+.stage::before { display: none; }
+.stand { fill: var(--room-hi); }
+.fan { fill: rgb(var(--room-tint)); fill-opacity: 0.55; }
+.fan[data-n="1"] { fill: var(--room-lo); }
+.fan[data-n="2"] { fill: #ffb52e; }
+.fan[data-n="3"] { fill: #ff7db4; }
+.fan[data-n="4"] { fill: var(--room); fill-opacity: 0.9; }
+.fan[data-n="5"] { fill: #48d6d2; }
+.roofEdge { fill: rgb(var(--room-tint)); }
+.fence { fill: var(--room); }
+.clay { fill: #ee7a35; }
+.lane { fill: none; stroke: #fff; stroke-opacity: 0.85; stroke-width: 2.6; }
+.finish { fill: none; stroke: #fff; stroke-opacity: 0.85; stroke-width: 2.4; stroke-dasharray: 9 9; }
+.beam { fill: #fff; fill-opacity: 0.1; }
+@media (min-width: 900px) { .mast { transform: scale(1.4); } }
+@media (min-width: 1300px) and (min-height: 860px) { .mast { transform: scale(1.9); } }
+.flood { fill: var(--room); stroke: rgb(var(--room-tint)); stroke-width: 2; }
+.bulb { fill: #ffe9a8; }
+
 .stage { display: block; width: 100%; padding: 0; border: 0; color: #fff; font: inherit; cursor: pointer; touch-action: manipulation; container-type: size; }
 .stage:focus-visible { outline: 3px solid #ffcb3a; outline-offset: 4px; }
 .stage[data-phase="stopped"] { cursor: default; }

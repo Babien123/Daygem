@@ -9,6 +9,7 @@ import { sound, StartFace } from "@/games/kit/sound-kit";
 import k from "@/games/kit/Stage.module.css";
 import { fx } from "@/platform/fx";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
+import { MusicRoom } from "./MusicRoom";
 import { COUNT_IN, createRounds, periodMs, type RoundResult, ROUNDS, scoreRound, TAP_BEATS, verdict, ZERO_MS } from "./logic";
 import { Metronome } from "./Metronome";
 import s from "./Tempo.module.css";
@@ -174,6 +175,7 @@ export function TempoGame({ seed, onFinish }: GameViewProps) {
           aria-label={phase === "ready" ? "Start the count-in" : "Tap the beat"}
           data-testid="tempo-pad"
         >
+          <MusicRoom />
           {pulse && phase === "count" && <span key={pulse.n} className={s.pulse} data-accent={pulse.beat === 0 || undefined} />}
           {phase === "tap" && ripple > 0 && <span key={ripple} className={s.ripple} />}
           <span className={`${s.hold} ${sound.wake}`} data-asleep={phase === "ready" || undefined}>

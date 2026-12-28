@@ -1,10 +1,31 @@
-.glow { fill: rgb(var(--room-tint)); fill-opacity: 0.13; }
+/* the big top */
+/* Written twice, a class outweighs the kit's .stage, whichever file the browser gets last. */
+.board.board { --light: rgba(var(--room-tint), 0.3); --miss: rgba(var(--room-tint), 0.3); background: radial-gradient(74% 56% at 50% 58%, color-mix(in srgb, var(--room-a) 80%, transparent), transparent 80%), linear-gradient(180deg, var(--room-hi), var(--room-b) 62%, var(--room)); }
+.canvas { fill: rgb(var(--room-tint)); fill-opacity: 0.13; }
+.beam { fill: #fff; fill-opacity: 0.1; }
+.back, .front { fill: var(--room-lo); fill-opacity: 0.3; }
+.front { fill-opacity: 0.52; }
+.floor { fill: var(--room-b); }
+.head { fill: var(--room); }
+.hat { fill: #ffb52e; }
+.rail { fill: none; stroke: rgb(var(--room-tint)); stroke-opacity: 0.55; stroke-width: 0.9; }
+.curb { fill: #c21d49; stroke: #c21d49; stroke-width: 3; }
+.sand { fill: #eaa93f; stroke: #ff5f82; stroke-width: 3; }
+.pool { fill: #ffe08a; fill-opacity: 0.6; }
+.scallop { fill: #ffb52e; }
+.scallop[data-odd] { fill: #ff5f82; }
+.cord { fill: none; stroke: #fff; stroke-opacity: 0.8; stroke-width: 1.5; }
+.flag { fill: #ffd45e; }
+.flag[data-n="1"] { fill: #ff7d9a; }
+.flag[data-n="2"] { fill: #fff; }
+.board::before { display: none; }
+.sit { transform: scale(1.3); }
+@media (min-width: 900px) { .hang { transform: scale(1.35); } }
+@media (min-width: 1300px) and (min-height: 860px) { .hang, .sit { transform: scale(1.9); } }
 .halo { fill: #fff; fill-opacity: 0.24; stroke: #fff; stroke-width: 0.7; }
 .plumb { stroke: #fff; stroke-width: 0.9; stroke-linecap: round; stroke-dasharray: 0.01 2.1; }
 
 /* the bar */
-.floor { fill: var(--room-lo); fill-opacity: 0.34; }
-.floorEdge { fill: rgb(var(--room-tint)); fill-opacity: 0.7; }
 .block { fill: var(--room-hi); stroke: rgb(var(--room-tint)); stroke-opacity: 0.55; stroke-width: 0.5; }
 .notch { stroke: var(--room); stroke-width: 0.6; stroke-linecap: round; }
 .core { fill: none; stroke: #fff3bf; stroke-opacity: 0.75; stroke-width: 0.6; }

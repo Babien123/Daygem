@@ -12,6 +12,7 @@ import k from "@/games/kit/Stage.module.css";
 import { useSize } from "@/games/kit/useSize";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
+import { Garden } from "./Garden";
 import { clampScale, createRounds, type Mark, multipleOf, nudge, placed, type Pt, REF_C, ROUND_MS, ROUNDS, scoreMark, unitShape, VIEW_H, VIEW_W, YOU_C } from "./logic";
 import s from "./Swell.module.css";
 
@@ -212,7 +213,7 @@ export function SwellGame({ seed, onFinish }: GameViewProps) {
       <div className={ui.split}>
         <div
           ref={boardRef}
-          className={`${k.stage} ${ui.board} ${ui.cool}`}
+          className={`${k.stage} ${ui.board} ${s.board}`}
           data-tier={settled ? res.tier : undefined}
           data-testid="swell-stage"
           data-phase={phase}
@@ -221,6 +222,7 @@ export function SwellGame({ seed, onFinish }: GameViewProps) {
           data-min={r.minScale}
           data-max={r.maxScale}
         >
+          <Garden />
           {settled && res.tier === "perfect" && <span className={ui.flash} />}
           <svg
             viewBox={tall ? `0 0 ${VIEW_H} ${VIEW_W}` : `0 0 ${VIEW_W} ${VIEW_H}`}
