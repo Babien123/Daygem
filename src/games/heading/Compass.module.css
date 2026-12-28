@@ -1,0 +1,51 @@
+.dial { display: block; width: 100%; height: 100%; overflow: visible; touch-action: none; cursor: grab; outline: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.dial:active { cursor: grabbing; }
+.dial[data-still] { cursor: default; }
+.ground { fill: var(--room-lo); opacity: 0.5; }
+.side { fill: #8a4608; }
+.lip { fill: none; stroke: #ffefb0; stroke-width: 1.6; opacity: 0.85; }
+.dial:focus-visible .lip { stroke: #fff; stroke-width: 4; opacity: 1; }
+.inner { fill: #7a3e06; }
+.face0 { stop-color: #1fb67c; }
+.face1 { stop-color: var(--room-hi); }
+.face2 { stop-color: var(--room-lo); }
+.line { fill: none; stroke: rgb(var(--room-tint)); stroke-width: 0.8; opacity: 0.4; }
+.star { fill: var(--room-lo); opacity: 0.55; }
+.starLit { fill: rgb(var(--room-tint)); opacity: 0.34; }
+.tick { stroke: rgb(var(--room-tint)); stroke-width: 1.3; stroke-linecap: round; opacity: 0.75; }
+.tick[data-step="0"] { stroke: #fff; stroke-width: 3; opacity: 1; }
+.tick[data-step="1"] { stroke-width: 1.8; opacity: 0.95; }
+.cardinal { font-family: var(--font-display); font-size: 20px; font-weight: 850; fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none; paint-order: stroke; stroke: var(--room-lo); stroke-width: 4px; stroke-linejoin: round; }
+.cardinal[data-n] { fill: #ff8a94; }
+
+/* ---------- the needles: they turn round the middle of the drawing ---------- */
+.needle, .mark { transform: rotate(var(--turn)); transform-origin: 120px 120px; transition: transform 160ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+.head { fill: #d81f3c; }
+.headLit { fill: #ff5a66; }
+.tail { fill: #9fb4c8; }
+.tailLit { fill: #e3ecf5; }
+.shade { fill: var(--room-lo); opacity: 0.4; translate: 0 5px; }
+.needle[data-tone="true"] { transition: none; animation: swing 900ms cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.needle[data-tone="true"] .head { fill: #f0a012; }
+.needle[data-tone="true"] .headLit { fill: #ffd84e; }
+@keyframes swing { from { transform: rotate(var(--from)); opacity: 0; } 25% { opacity: 1; } }
+.mark path { fill: #7a2c04; }
+/* How far off it was: a band along the edge of the face, from one needle to the other. */
+.gap { fill: none; stroke: #ff5570; stroke-width: 13; stroke-dasharray: 1.01; animation: gapIn 700ms var(--ease-out) 380ms both; }
+.gap[data-good] { stroke: #4df0a8; }
+@keyframes gapIn { from { stroke-dashoffset: 1.01; opacity: 0; } 5% { opacity: 1; } }
+.sun { transform-box: fill-box; transform-origin: center; animation: sunIn 520ms cubic-bezier(0.34, 1.9, 0.6, 1) 420ms both; }
+.sunGlow { fill: #fff2b8; opacity: 0.55; }
+.sunBody { fill: #fffbe6; stroke: #e0710a; stroke-width: 2; }
+@keyframes sunIn { from { transform: scale(0); } }
+.pivot { fill: #8a4608; }
+.glass { fill: #fff; opacity: 0.1; pointer-events: none; }
+
+/* Nobody has touched it yet: it swings about, looking for north. */
+.waiting { transform-origin: 120px 120px; }
+@media (prefers-reduced-motion: no-preference) {
+  .waiting { animation: search 3.6s ease-in-out infinite; }
+  @keyframes search { 0%, 100% { transform: rotate(-22deg); } 30% { transform: rotate(16deg); } 52% { transform: rotate(-9deg); } 74% { transform: rotate(26deg); } }
+}
+:global(html[data-still]) .waiting { animation: none; }
+@media (prefers-reduced-motion: reduce) { .needle, .mark { transition: none; } .needle[data-tone="true"], .sun { animation: none; } .gap { animation: none; } }

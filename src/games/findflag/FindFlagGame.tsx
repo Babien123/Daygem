@@ -1,17 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Flag, preloadFlags } from "@/games/flags/Flag";
 import { themeLabel } from "@/games/flags/themes";
 import { GameHud } from "@/games/kit/GameHud";
-import { MissSound, PointsLine } from "@/games/kit/PointsLine";
 import { ComboMeter, Spark } from "@/games/kit/Juice";
+import m from "@/games/kit/MapBoard.module.css";
+import { Miss, PointsLine } from "@/games/kit/PointsLine";
 import { comboMultiplier, streakOf, sumPoints } from "@/games/kit/scoring";
+import k from "@/games/kit/Stage.module.css";
 import type { GameViewProps, RoundOutcome } from "@/platform/types";
 import { type Answer, createRounds, ROUND_MS, ROUNDS, scoreAnswer } from "./logic";
 import s from "./FindFlag.module.css";
 
 const REGION: Record<string, string> = { europe: "Europe", asia: "Asia", africa: "Africa", "north-america": "North America", "south-america": "South America", oceania: "Oceania" };
+/** The cards lie a little askew, like the ones on the cover. */
+const LEAN = [-2.2, 1.6, 1.9, -1.5];
 
 export function FindFlagGame({ seed, theme, onFinish }: GameViewProps) {
   const rounds = useMemo(() => createRounds(seed, theme), [seed, theme]);
@@ -78,7 +82,7 @@ export function FindFlagGame({ seed, theme, onFinish }: GameViewProps) {
   const streak = streakOf(answers, (x) => x.right);
 
   return (
-    <div className={s.game}>
+    <div className={m.game}>
       <GameHud
         round={index + 1}
         rounds={ROUNDS}
@@ -88,7 +92,7 @@ export function FindFlagGame({ seed, theme, onFinish }: GameViewProps) {
           ) : a?.right ? (
             <PointsLine points={a.points} parts={["100 right", `${a.speed} speed`]} multiplier={a.multiplier} />
           ) : (
-            <span className={s.bad}><MissSound />{a?.picked ? "Wrong flag" : "Time's up"}</span>
+            <Miss>{a?.picked ? "Wrong flag" : "Time's up"}</Miss>
           )
         }
         score={sumPoints(answers)}
@@ -96,14 +100,16 @@ export function FindFlagGame({ seed, theme, onFinish }: GameViewProps) {
       />
       <ComboMeter streak={streak} multiplier={comboMultiplier(streak)} />
 
-      <div className={s.card} key={`c${index}`} data-correct={a ? a.right : undefined} data-testid="findflag-card" data-answer={r.country.c}>
-        <span className={s.region}>{theme && theme !== "world" ? themeLabel(theme) : REGION[r.country.region]}</span>
-        <span className={s.country}>{r.country.name}</span>
-        <span className={s.tier} role="img" aria-label={`Difficulty ${r.country.t} of 3`}>
-          {[1, 2, 3].map((t) => (
-            <span key={t} data-on={t <= r.country.t} />
-          ))}
+      <div className={`${k.stage} ${s.card}`} key={`c${index}`} data-correct={a ? a.right : undefined} data-testid="findflag-card" data-answer={r.country.c}>
+        <span className={s.region}>
+          {theme && theme !== "world" ? themeLabel(theme) : REGION[r.country.region]}
+          <span className={s.tier} role="img" aria-label={`Difficulty ${r.country.t} of 3`}>
+            {[1, 2, 3].map((t) => (
+              <i key={t} data-on={t <= r.country.t || undefined} />
+            ))}
+          </span>
         </span>
+        <b className={s.country} data-long={r.country.name.length > 14 || undefined}>{r.country.name}</b>
       </div>
 
       <div className={s.grid} key={`g${index}`}>
@@ -113,25 +119,27 @@ export function FindFlagGame({ seed, theme, onFinish }: GameViewProps) {
             <button
               key={o.c}
               type="button"
-              className={s.tile}
+              className={s.pick}
               data-state={state}
               data-code={o.c}
               onClick={() => pick(o.c)}
               disabled={phase !== "ask"}
               aria-label={phase === "ask" ? `Flag ${n + 1}` : `Flag of ${o.name}`}
-              style={{ animationDelay: `${80 + n * 60}ms` }}
+              style={{ "--lean": `${LEAN[(index + n) % 4]}deg`, "--in": `${80 + n * 70}ms` } as CSSProperties}
             >
-              <span className={s.key}>{n + 1}</span>
               <span className={s.flagBox}>
-                <Flag code={o.c} label="" />
+                <Flag code={o.c} label="">
+                  {(state === "answer" || state === "picked") && <span className={s.mark}>{state === "answer" ? "✓" : "✕"}</span>}
+                </Flag>
               </span>
+              <span className={k.keycap}>{n + 1}</span>
               {phase === "reveal" && (
                 <span className={s.name}>
                   {o.name}
                   {state === "picked" && r.lookalike.includes(o.c) ? " · lookalike" : ""}
                 </span>
               )}
-              {state === "answer" && a?.right && <Spark tone={a.multiplier >= 1.3 ? "great" : "good"} />}
+              {state === "answer" && a?.right && <Spark tone={a.multiplier >= 1.3 ? "great" : "good"} spread={110} sparks={16} />}
             </button>
           );
         })}

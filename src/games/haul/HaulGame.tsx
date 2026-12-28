@@ -1,19 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GameHud, focusNoScroll } from "@/games/kit/GameHud";
-import { PointsLine } from "@/games/kit/PointsLine";
-import { logicKit as k, SolveBurst, SpeedMeter, useAfter, useClock } from "@/games/kit/logic-kit";
+import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
+import { regionPath, seams } from "@/games/kit/grid-outline";
+import { logicKit as lk, SolveBurst, SpeedClock, useAfter, useElapsed } from "@/games/kit/logic-kit";
 import { namedParts } from "@/games/kit/logic-parts";
 import { usePerfectPuzzleRun } from "@/games/kit/logic-run";
 import { formatTime } from "@/games/kit/logic-score";
+import { PointsLine } from "@/games/kit/PointsLine";
+import k from "@/games/kit/Stage.module.css";
+import { Tool, Tools } from "@/games/kit/Tools";
+import { White } from "@/games/kit/White";
 import { sfx } from "@/platform/sfx";
 import type { GameViewProps } from "@/platform/types";
 import { createLevels, type Dir, HINT_COST, type HaulScore, hintStep, isSolved, type Level, parMs, type Position, scoreLevel, step, stuckCrates, walkPath } from "./logic";
 import s from "./Haul.module.css";
 
 const KEYS: Record<string, Dir> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3, W: 0, D: 1, S: 2, A: 3 };
-const ARROW = ["↑", "→", "↓", "←"];
 
 export function HaulGame({ seed, difficulty = "normal", onFinish }: GameViewProps) {
   const levels = useMemo(() => createLevels(seed, difficulty), [seed, difficulty]);
@@ -25,6 +28,7 @@ export function HaulGame({ seed, difficulty = "normal", onFinish }: GameViewProp
       round={run.index + 1}
       rounds={levels.length}
       total={run.total}
+      wins={run.results.map((r) => r.points > 0)}
       result={run.results[run.index]}
       last={run.last}
       onDone={run.record}
@@ -33,18 +37,17 @@ export function HaulGame({ seed, difficulty = "normal", onFinish }: GameViewProp
   );
 }
 
-function Warehouse({ l, round, rounds, total, result, last, onDone, onNext }: { l: Level; round: number; rounds: number; total: number; result?: HaulScore; last: boolean; onDone: (r: HaulScore) => void; onNext: () => void }) {
+function Warehouse({ l, round, rounds, total, wins, result, last, onDone, onNext }: { l: Level; round: number; rounds: number; total: number; wins: boolean[]; result?: HaulScore; last: boolean; onDone: (r: HaulScore) => void; onNext: () => void }) {
   const n = l.size;
   const start: Position = useMemo(() => ({ player: l.player, crates: l.crates }), [l]);
   const [pos, setPos] = useState<Position>(start);
   const [history, setHistory] = useState<Position[]>([]);
   const [facing, setFacing] = useState<Dir>(2);
-  const [hints, setHints] = useState(0);
   const [hintFlash, setHintFlash] = useState<{ dir: Dir; k: number } | null>(null);
   const [noWay, setNoWay] = useState(false);
   const [bump, setBump] = useState(0);
   const done = !!result;
-  const clock = useClock(done);
+  const elapsed = useElapsed();
   const canGiveUp = useAfter(120_000);
   const posRef = useRef(pos);
   const histRef = useRef(history);
@@ -72,6 +75,12 @@ function Warehouse({ l, round, rounds, total, result, last, onDone, onNext }: { 
     [l, n],
   );
   const goals = useMemo(() => new Set(l.goals), [l]);
+  /** The walls as one body with round corners. */
+  const wall = useMemo(() => {
+    const kinds = tiles.map((t) => (t === "wall" ? 1 : t === "floor" ? 2 : 0));
+    // The stripe runs on top of the wall, round the floor.
+    return { d: regionPath(n, kinds, 1, 0.03, 0.24, 0.16), seams: seams(n, kinds, 0.26, 1), stripe: regionPath(n, kinds, 2, -0.13, 0.27, 0.13) };
+  }, [tiles, n]);
 
   const stopWalk = () => {
     if (walkRef.current !== null) window.clearInterval(walkRef.current);
@@ -113,7 +122,7 @@ function Warehouse({ l, round, rounds, total, result, last, onDone, onNext }: { 
       doneRef.current = true;
       stopWalk();
       sfx.solved();
-      onDone(scoreLevel(l, true, clock.elapsed(), histRef.current.length, hintsRef.current));
+      onDone(scoreLevel(l, true, elapsed(), histRef.current.length, hintsRef.current));
     }
     return true;
   };
@@ -154,7 +163,6 @@ function Warehouse({ l, round, rounds, total, result, last, onDone, onNext }: { 
       return;
     }
     hintsRef.current++;
-    setHints(hintsRef.current);
     setHintFlash({ dir: d, k: performance.now() });
     sfx.sparkle();
     move(d, true);
@@ -163,7 +171,7 @@ function Warehouse({ l, round, rounds, total, result, last, onDone, onNext }: { 
     if (doneRef.current) return;
     stopWalk();
     doneRef.current = true;
-    onDone(scoreLevel(l, false, clock.elapsed(), histRef.current.length, hintsRef.current));
+    onDone(scoreLevel(l, false, elapsed(), histRef.current.length, hintsRef.current));
   };
 
   const latest = useRef({ move, undo, restart, onNext, done });
@@ -224,6 +232,8 @@ function Warehouse({ l, round, rounds, total, result, last, onDone, onNext }: { 
   const tone = !result ? undefined : !result.solved ? "miss" : result.moves <= result.par && !result.mistakes ? "perfect" : "good";
   const cellStyle = (i: number) => ({ width: `${100 / n}%`, height: `${100 / n}%`, transform: `translate(${(i % n) * 100}%, ${Math.floor(i / n) * 100}%)` });
 
+  const warn = stuck.length ? "That crate is wedged in a corner and can never move again. Undo." : noWay ? "No way to finish from here. Undo or restart." : null;
+
   return (
     <div className={s.game} data-testid="haul" data-phase={done ? "done" : "play"}>
       <GameHud
@@ -238,106 +248,148 @@ function Warehouse({ l, round, rounds, total, result, last, onDone, onNext }: { 
           )
         }
         score={total}
+        wins={wins}
       />
-      <div className={k.stats}>
-        <span>
-          Time <b className="num">{formatTime(result ? result.ms : clock.shownMs)}</b>
-        </span>
-        <span data-good={(moves <= l.par && onPad === l.goals.length) || undefined} data-warn={moves > l.par || undefined}>
-          Steps <b data-testid="haul-moves">{moves}</b>
-          <span className={s.of}> par {l.par}</span>
-        </span>
-        <span data-good={onPad === l.goals.length || undefined}>
-          Crates <b>{onPad}</b>
-          <span className={s.of}>/{l.goals.length}</span>
-        </span>
-        {hints > 0 && (
-          <span data-warn>
-            Hints <b>{hints}</b>
-          </span>
-        )}
-      </div>
-      <SpeedMeter ms={parMs(l)} frozen={done} />
-      <div className={s.wrap} style={{ width: "min(100%, 460px, 54dvh)" }}>
-        <div
-          ref={boardRef}
-          className={s.board}
-          data-testid="haul-board"
-          data-size={n}
-          data-solved={result?.solved || undefined}
-          data-player={pos.player}
-          data-crates={pos.crates.join(",")}
-          onPointerDown={onPointerDown}
-          onPointerUp={onPointerUp}
-          onPointerCancel={() => (press.current = null)}
-          role="application"
-          aria-label="Warehouse. Use the arrow keys to walk and push, Z to undo."
-        >
-          {tiles.map((t, i) =>
-            t === "void" ? null : (
-              <span key={i} className={t === "wall" ? s.wall : s.floor} style={cellStyle(i)} data-cell={i} data-dark={t === "floor" && (Math.floor(i / n) + (i % n)) % 2 === 1 ? true : undefined}>
-                {goals.has(i) && <span className={s.pad} />}
+      <div className={k.duo}>
+        <div className={k.fit}>
+          <div className={`${k.stage} ${s.hall}`} data-solved={result?.solved || undefined}>
+            <div
+              ref={boardRef}
+              className={s.board}
+              style={{ ["--n" as string]: n }}
+              data-testid="haul-board"
+              data-size={n}
+              data-solved={result?.solved || undefined}
+              data-player={pos.player}
+              data-crates={pos.crates.join(",")}
+              onPointerDown={onPointerDown}
+              onPointerUp={onPointerUp}
+              onPointerCancel={() => (press.current = null)}
+              role="application"
+              aria-label="Warehouse. Use the arrow keys to walk and push, Z to undo."
+            >
+              {tiles.map((t, i) =>
+                t !== "floor" ? null : (
+                  <span key={i} className={s.floor} style={cellStyle(i)} data-cell={i} data-dark={(Math.floor(i / n) + (i % n)) % 2 === 1 || undefined}>
+                    {goals.has(i) && <span className={s.pad} data-full={pos.crates.includes(i) || undefined} />}
+                  </span>
+                ),
+              )}
+              <svg viewBox={`0 0 ${n} ${n}`} className={s.walls} aria-hidden>
+                <defs>
+                  <linearGradient id="haul-top" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" className={s.lit} />
+                    <stop offset="1" className={s.deep} />
+                  </linearGradient>
+                </defs>
+                <path d={wall.d} fillRule="evenodd" className={s.shade} transform="translate(0 .24)" />
+                <path d={wall.d} fillRule="evenodd" className={s.side} transform="translate(0 .13)" />
+                <path d={wall.d} fillRule="evenodd" fill="url(#haul-top)" />
+                <path d={wall.seams} className={s.seam} />
+                <path d={wall.d} className={s.rim} transform="translate(0 .02)" />
+                <path d={wall.stripe} className={s.stripe} />
+              </svg>
+              {pos.crates.map((c, j) => (
+                <span key={`c${j}`} className={s.actor} style={cellStyle(c)} data-crate={j}>
+                  <span className={s.crate} data-home={goals.has(c) || undefined} data-stuck={stuck.includes(j) || undefined} style={{ ["--at" as string]: `${j * 90}ms` }}>
+                    <Crate />
+                  </span>
+                </span>
+              ))}
+              <span className={s.actor} style={cellStyle(pos.player)}>
+                <span key={bump} className={s.player} data-facing={facing} data-bump={bump ? true : undefined}>
+                  <span className={s.ball} data-step={moves % 2}>
+                    {[0, 1].map((i) => (
+                      <i key={i} className={s.eye}>
+                        <White />
+                      </i>
+                    ))}
+                  </span>
+                </span>
+                {hintFlash && (
+                  <svg key={hintFlash.k} viewBox="0 0 24 24" className={s.hintArrow} style={{ ["--turn" as string]: `${hintFlash.dir * 90}deg` }} aria-hidden>
+                    <path d="M12 21V5M5 11.5 12 4l7 7.5" />
+                  </svg>
+                )}
               </span>
-            ),
-          )}
-          {pos.crates.map((c, j) => (
-            <span key={`c${j}`} className={s.actor} style={cellStyle(c)} data-crate={j}>
-              <span className={s.crate} data-home={goals.has(c) || undefined} data-stuck={stuck.includes(j) || undefined} />
-            </span>
-          ))}
-          <span className={s.actor} style={cellStyle(pos.player)}>
-            <span key={bump} className={s.player} data-facing={facing} data-bump={bump ? true : undefined}>
-              <span className={s.eye} />
-            </span>
-            {hintFlash && (
-              <span key={hintFlash.k} className={s.hintArrow} aria-hidden>
-                {ARROW[hintFlash.dir]}
-              </span>
-            )}
-          </span>
+            </div>
+            {tone && <SolveBurst tone={tone} word={tone === "miss" ? "Gave up" : tone === "perfect" ? "On par!" : "Hauled"} />}
+          </div>
         </div>
-        {tone && <SolveBurst tone={tone} word={tone === "miss" ? "Gave up" : tone === "perfect" ? "On par!" : "Hauled"} />}
-      </div>
-      {!done ? (
-        <>
-          <div className={k.footer}>
-            <div className={k.tools}>
-              <button type="button" className={k.ghostBtn} onClick={undo} disabled={!moves} data-testid="haul-undo">
-                Undo
-              </button>
-              <button type="button" className={k.ghostBtn} onClick={restart} disabled={!moves}>
-                Restart
-              </button>
-              <button type="button" className={k.ghostBtn} onClick={hint} data-testid="haul-hint">
-                Hint −{HINT_COST}
+        <div className={lk.side}>
+          <div className={lk.facts}>
+            <span className={lk.fact} data-good={onPad === l.goals.length || undefined}>
+              <span className={lk.pips} aria-hidden>
+                {l.goals.map((g, i) => (
+                  <i key={g} data-on={i < onPad ? "good" : undefined} />
+                ))}
+              </span>
+              <span>
+                <b>{onPad}</b> of {l.goals.length} {l.goals.length === 1 ? "crate" : "crates"}
+              </span>
+            </span>
+            <span className={lk.fact} data-good={(result?.solved && moves <= l.par) || undefined}>
+              <span>
+                <b data-testid="haul-moves">{moves}</b> {moves === 1 ? "step" : "steps"}, par {l.par}
+              </span>
+            </span>
+          </div>
+          <SpeedClock ms={parMs(l)} elapsed={elapsed} stoppedAt={result?.ms} />
+          {!done ? (
+            <>
+              <Tools>
+                <Tool icon="undo" onClick={undo} disabled={!moves} testId="haul-undo">
+                  Undo
+                </Tool>
+                <Tool icon="reset" onClick={restart} disabled={!moves}>
+                  Restart
+                </Tool>
+                <Tool icon="hint" onClick={hint} cost={HINT_COST} testId="haul-hint">
+                  Hint
+                </Tool>
+                {canGiveUp && (
+                  <Tool icon="flag" onClick={giveUp}>
+                    Give up
+                  </Tool>
+                )}
+              </Tools>
+              {warn ? (
+                <p className={s.warn} role="status">
+                  {warn}
+                </p>
+              ) : (
+                <p className={k.hint}>
+                  Swipe to walk, or tap a square to go there. Walk into a crate to push it.<span className={k.keys}> Arrow keys walk, Z undoes.</span>
+                </p>
+              )}
+            </>
+          ) : (
+            <div className={lk.after}>
+              <p className={lk.told}>{result!.solved ? `${result!.moves} steps in ${formatTime(result!.ms)}. Par was ${result!.par}.` : `This one can be done in ${l.par} steps.`}</p>
+              <button type="button" className={k.next} onClick={onNext} ref={focusNoScroll} data-testid="next">
+                {last ? "See results" : "Next warehouse"} →
               </button>
             </div>
-            {canGiveUp && (
-              <button type="button" className={k.ghostBtn} onClick={giveUp}>
-                Give up
-              </button>
-            )}
-          </div>
-          <p className={`${k.hint} ${stuck.length || noWay ? s.warn : ""}`}>
-            {stuck.length ? "That crate is wedged in a corner and can never move again. Undo." : noWay ? "No way to finish from here. Undo or restart." : "Swipe or use the arrow keys to walk. Tap a square to walk there. Walk into a crate to push it. Z undoes."}
-          </p>
-        </>
-      ) : (
-        <div className={k.footer}>
-          <span className={k.note}>
-            {result!.solved ? (
-              <>
-                {result!.moves} steps (par {result!.par}) in <b>{formatTime(result!.ms)}</b>.
-              </>
-            ) : (
-              `This one can be done in ${l.par} steps.`
-            )}
-          </span>
-          <button type="button" className={k.next} onClick={onNext} ref={focusNoScroll} data-testid="next">
-            {last ? "See results" : "Next warehouse"} →
-          </button>
+          )}
         </div>
-      )}
+      </div>
     </div>
+  );
+}
+
+/** A wooden crate from above. It takes its colours from the CSS around it: wood, or green once it stands on a pad. */
+function Crate() {
+  return (
+    <svg viewBox="0 0 40 44" className={s.box} aria-hidden>
+      <rect x="1" y="5" width="38" height="38" rx="7" className={s.woodEdge} />
+      <rect x="1" y="1" width="38" height="38" rx="7" className={s.wood} />
+      <rect x="7.5" y="7.5" width="25" height="25" rx="3" className={s.woodIn} />
+      <path d="M8 15.8h24M8 24.2h24" className={s.plank} />
+      <path d="M9.5 30.5 30.5 9.5M9.5 9.5l21 21" className={s.braceEdge} />
+      <path d="M9.5 30.5 30.5 9.5M9.5 9.5l21 21" className={s.brace} />
+      <rect x="1.7" y="1.7" width="36.6" height="36.6" rx="6.4" className={s.shine} />
+      <path d="M7 4h22" className={s.gleam} />
+      <g className={s.nail}><circle cx="4.7" cy="4.9" r="1.2" /><circle cx="35.3" cy="4.9" r="1.2" /><circle cx="4.7" cy="35.2" r="1.2" /><circle cx="35.3" cy="35.2" r="1.2" /></g>
+    </svg>
   );
 }
