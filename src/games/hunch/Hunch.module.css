@@ -57,7 +57,7 @@
 
 @media (max-width: 640px) { .hint { display: none; } }
 /* 360 px wide and not that tall: a little less air, so nothing has to scroll. */
-@media (max-width: 640px) and (max-height: 839px) { .game { gap: 10px; } .names { gap: 8px; } .game .card { min-height: 43px; padding: 3px 10px 5px; line-height: 1.04; } }
+@media (max-width: 640px) and (max-height: 839px) { .game { gap: 10px; } .names { gap: 8px; } .game .card { min-height: 42px; padding: 3px 10px 5px; line-height: 1.04; } .actions { min-height: 51px; } .more, .actions > button { height: 51px; } }
 @media (max-width: 640px) and (max-height: 779px) {
   .game { gap: 8px; }
   .game > :nth-child(3) { gap: 11px; }
