@@ -1,13 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { paint } from "@/components/play/palette";
 import { audioClock, drum, type DrumKind, unlockAudio } from "@/games/kit/audio";
 import { focusNoScroll, GameHud } from "@/games/kit/GameHud";
 import { Spark } from "@/games/kit/Juice";
 import { PointsLine } from "@/games/kit/PointsLine";
-import { LAYER_COLOR, LayerIcon } from "@/games/kit/sound-icons";
-import k from "@/games/kit/Stage.module.css";
 import { sumPoints } from "@/games/kit/scoring";
+import { LAYER_HUE, LayerIcon } from "@/games/kit/sound-icons";
+import { Bars, Glyph, sound, SoundStart } from "@/games/kit/sound-kit";
+import k from "@/games/kit/Stage.module.css";
+import { fx } from "@/platform/fx";
 import type { GameViewProps } from "@/platform/types";
 import { type Answer, createRounds, diffPatterns, emptyPattern, encodePattern, type GrooveRound, type Pattern, ROUNDS, type Row, scoreRound, STEPS, stepMs } from "./logic";
 import s from "./Groovebox.module.css";
@@ -116,6 +119,7 @@ export function GrooveboxGame({ seed, difficulty = "normal", onFinish }: GameVie
   const toggle = (row: Row, st: number) => {
     if (phase !== "build") return;
     const on = mine[row].includes(st);
+    fx("tick");
     setMine({ ...mine, [row]: on ? mine[row].filter((x) => x !== st) : [...mine[row], st].sort((a, b) => a - b) });
     if (!on && !playing) void unlockAudio().then(() => drum(DRUM[row].kind, { gain: DRUM[row].gain }));
   };
@@ -183,67 +187,92 @@ export function GrooveboxGame({ seed, difficulty = "normal", onFinish }: GameVie
     <div className={s.game} data-nofx data-testid="groovebox">
       <GameHud round={index + 1} rounds={ROUNDS} label="Loop" prompt={prompt} score={sumPoints(results)} />
 
-      <div
-        className={s.stage}
-        data-testid="groovebox-stage"
-        data-phase={phase}
-        data-pattern={encodePattern(r.target, r.rows)}
-        data-heard={heard || undefined}
-        data-playing={playing ?? undefined}
-        data-result={res ? (res.perfect ? "perfect" : res.points > 0 ? "close" : "miss") : undefined}
-      >
-        <div className={s.grid} style={{ ["--rows" as string]: r.rows.length }}>
-          <span className={s.corner} aria-hidden />
-          {COUNT.map((c, st) => (
-            <span key={st} className={s.count} data-beat={st % 2 === 0 || undefined} data-now={step === st || undefined}>
-              {c}
-            </span>
-          ))}
-          {r.rows.map((row) => (
-            <RowCells key={row} row={row} r={r} mine={mine} step={step} playing={playing} res={!!res} onToggle={toggle} onAudition={audition} disabled={phase !== "build"} />
-          ))}
+      <div className={k.duo}>
+        <div
+          className={`${k.stage} ${sound.frame} ${s.board}`}
+          data-tone={res ? (res.perfect ? "good" : res.points > 0 ? "near" : "bad") : undefined}
+          data-testid="groovebox-stage"
+          data-phase={phase}
+          data-pattern={encodePattern(r.target, r.rows)}
+          data-heard={heard || undefined}
+          data-playing={playing ?? undefined}
+          data-result={res ? (res.perfect ? "perfect" : res.points > 0 ? "close" : "miss") : undefined}
+        >
+          <div className={`${s.machine} ${sound.wake}`} data-asleep={phase === "ready" || undefined}>
+            <div className={s.top}>
+              <div className={s.lcd} data-src={playing ?? undefined}>
+                <Bars on={!!playing} count={9} />
+                {res ? (
+                  <span className={s.summary} aria-live="polite">
+                    <b data-k="hit">{diff.hits} right</b>
+                    {diff.missed > 0 && <b data-k="missed">{diff.missed} missed</b>}
+                    {diff.extra > 0 && <b data-k="extra">{diff.extra} extra</b>}
+                  </span>
+                ) : (
+                  <span className={s.says}>{playing === "target" ? "Their loop" : playing === "mine" ? "Your loop" : `${r.bpm} bpm`}</span>
+                )}
+              </div>
+              {/* They turn a notch with every step. */}
+              {[0, 1, 2].map((i) => (
+                <span key={i} className={s.knob} aria-hidden>
+                  <i style={{ transform: `rotate(${(i - 1) * 40 + Math.max(0, step) * (i === 1 ? -36 : 36)}deg)` }} />
+                </span>
+              ))}
+            </div>
+
+            <div className={s.grid} data-rows={r.rows.length} style={{ "--rows": r.rows.length } as CSSProperties}>
+              <span className={s.head} data-on={step >= 0 || undefined} aria-hidden>
+                <i style={{ "--step": Math.max(0, step) } as CSSProperties} />
+              </span>
+              <span className={s.corner} aria-hidden />
+              {COUNT.map((c, st) => (
+                <span key={st} className={s.count} data-beat={st % 2 === 0 || undefined} data-now={step === st || undefined}>
+                  {c}
+                </span>
+              ))}
+              {r.rows.map((row) => (
+                <RowCells key={row} row={row} r={r} mine={mine} step={step} playing={playing} res={!!res} onToggle={toggle} onAudition={audition} disabled={phase !== "build"} />
+              ))}
+            </div>
+          </div>
+          {res?.perfect && <Spark tone="great" sparks={18} spread={190} />}
+          {phase === "ready" && <SoundStart title="Tap to hear the first loop" note="Then tap the grid to build the same loop. Tap a drum's name to hear it alone." onClick={listen} />}
         </div>
 
-        {res && (
-          <div className={s.summary} aria-live="polite">
-            {res.perfect && <Spark tone="good" sparks={14} spread={80} />}
-            <span data-k="hit">{diff.hits} right</span>
-            {diff.missed > 0 && <span data-k="missed">{diff.missed} missed</span>}
-            {diff.extra > 0 && <span data-k="extra">{diff.extra} extra</span>}
+        <div className={s.side}>
+          <div className={s.plays}>
+            <button type="button" className={`${k.tile} ${s.play}`} data-tone="hero" data-live={playing === "target" || undefined} onClick={listen} disabled={phase === "ready"} data-testid="groovebox-listen">
+              {playing === "target" ? <Stop /> : <Glyph name="play" size={26} />}
+              {phase === "result" ? "The real one" : "Their loop"}
+            </button>
+            <button type="button" className={`${k.tile} ${s.play}`} style={paint("teal")} data-live={playing === "mine" || undefined} onClick={playMine} disabled={phase === "ready" || !anyMine} data-testid="groovebox-mine">
+              {playing === "mine" ? <Stop /> : <Glyph name="play" size={26} />}
+              My loop
+            </button>
           </div>
-        )}
-
-        {phase === "ready" && (
-          <button type="button" className={s.start} onClick={listen}>
-            <span className={s.speaker} aria-hidden>
-              ♪
-            </span>
-            Tap to hear the first loop
-            <small>Then tap the grid to build the same loop. Tap a drum&apos;s name to hear it alone.</small>
-          </button>
-        )}
-      </div>
-
-      <div className={s.controls}>
-        <button type="button" className={s.btn} data-on={playing === "target" || undefined} onClick={listen} disabled={phase === "ready"} data-testid="groovebox-listen">
-          <span aria-hidden>{playing === "target" ? "■" : "▶"}</span> {phase === "result" ? "The real one" : "Their loop"}
-        </button>
-        <button type="button" className={s.btn} data-on={playing === "mine" || undefined} data-mine onClick={playMine} disabled={phase === "ready" || !anyMine} data-testid="groovebox-mine">
-          <span aria-hidden>{playing === "mine" ? "■" : "▶"}</span> My loop
-        </button>
-        {phase === "result" ? (
-          <button type="button" className={k.next} ref={focusNoScroll} onClick={next} data-testid="groovebox-next">
-            {index + 1 >= ROUNDS ? "See results" : "Next loop"}
-          </button>
-        ) : (
-          <button type="button" className={s.check} onClick={check} disabled={phase !== "build" || !heard || !anyMine} data-testid="groovebox-check">
-            Check
-          </button>
-        )}
+          {phase === "result" ? (
+            <button type="button" className={`${k.next} ${s.go}`} ref={focusNoScroll} onClick={next} data-testid="groovebox-next">
+              {index + 1 >= ROUNDS ? "See results" : "Next loop"} <span aria-hidden>→</span>
+            </button>
+          ) : (
+            <button type="button" className={`${k.next} ${s.go}`} onClick={check} disabled={phase !== "build" || !heard || !anyMine} data-testid="groovebox-check">
+              Check
+            </button>
+          )}
+          <p className={`${k.hint} ${s.hint}`}>
+            Tap a drum&apos;s name to hear it alone.<span className={k.keys}> Space plays theirs, M plays yours, Enter checks.</span>
+          </p>
+        </div>
       </div>
     </div>
   );
 }
+
+const Stop = () => (
+  <svg viewBox="0 0 24 24" width={26} height={26} aria-hidden>
+    <rect x={5} y={5} width={14} height={14} rx={3.5} fill="currentColor" />
+  </svg>
+);
 
 function RowCells({
   row,
@@ -267,11 +296,11 @@ function RowCells({
   disabled: boolean;
 }) {
   const d = DRUM[row];
-  const color = LAYER_COLOR[d.icon];
+  const hue = paint(LAYER_HUE[d.icon]);
   return (
     <>
-      <button type="button" className={s.label} style={{ ["--c" as string]: color }} onClick={() => onAudition(row)} aria-label={`Hear the ${d.name.toLowerCase()}`} data-testid={`groovebox-row-${row}`}>
-        <LayerIcon layer={d.icon} color={color} />
+      <button type="button" className={`${k.tile} ${s.label}`} style={hue} onClick={() => onAudition(row)} aria-label={`Hear the ${d.name.toLowerCase()}`} data-testid={`groovebox-row-${row}`}>
+        <LayerIcon layer={d.icon} size={28} />
         <span className={s.labelName}>{d.name}</span>
       </button>
       {Array.from({ length: STEPS }, (_, st) => {
@@ -285,10 +314,9 @@ function RowCells({
             key={st}
             type="button"
             className={s.cell}
-            style={{ ["--c" as string]: color }}
+            style={state === "extra" ? paint("ruby") : hue}
             data-testid={`groovebox-cell-${row}-${st}`}
             data-state={state}
-            data-col={step === st || undefined}
             data-sounding={sounding || undefined}
             data-beat={st % 2 === 0 || undefined}
             aria-pressed={on}

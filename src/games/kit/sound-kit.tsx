@@ -30,9 +30,32 @@ export function Glyph({ name, size = 24 }: { name: "note" | "play" | "again" | "
  * The button that starts the music. Browsers only let sound out after a press, so every sound game begins with one.
  * It lies over the instrument, which sleeps until then: wrap that in `wake` and set `data-asleep` while it waits.
  */
-export function SoundStart({ title, note, icon = "note", onClick }: { title: string; note?: string; icon?: "note" | "play"; onClick: () => void }) {
+export function SoundStart({ onClick, ...face }: StartFaceProps & { onClick: () => void }) {
   return (
     <button type="button" className={s.start} onClick={onClick}>
+      <Face {...face} />
+    </button>
+  );
+}
+
+interface StartFaceProps {
+  title: string;
+  note?: string;
+  icon?: "note" | "play";
+}
+
+/** The same picture without a button of its own, for a board you tap anywhere. */
+export function StartFace(props: StartFaceProps) {
+  return (
+    <span className={s.start}>
+      <Face {...props} />
+    </span>
+  );
+}
+
+function Face({ title, note, icon = "note" }: StartFaceProps) {
+  return (
+    <span className={s.lay}>
       <span className={s.disc} aria-hidden>
         <i />
         <i />
@@ -41,9 +64,11 @@ export function SoundStart({ title, note, icon = "note", onClick }: { title: str
           <Glyph name={icon} size={54} />
         </span>
       </span>
-      <span className={s.title}>{title}</span>
-      {note && <small className={s.note}>{note}</small>}
-    </button>
+      <span className={s.words}>
+        <span className={s.title}>{title}</span>
+        {note && <small className={s.note}>{note}</small>}
+      </span>
+    </span>
   );
 }
 
