@@ -224,9 +224,10 @@ a.shardTitle:not([data-show]) { opacity: 0.75; }
   .shardArt { width: 168px; height: 168px; }
 }
 
-/* A tap skips every reveal, but not the gold of a new record (RecordLight). */
-.results[data-skip] *:not([data-keep], [data-keep] *), .results[data-skip] *::before, .results[data-skip] *::after { animation-delay: 0s !important; animation-duration: 1ms !important; transition-delay: 0s !important; transition-duration: 1ms !important; }
+/* A tap skips every reveal, but not what is marked data-keep: the gold of a new record (RecordLight) and lights that
+   turn for ever (LightFace). One round only for the rest, or an endless animation cut to 1 ms becomes a strobe. */
+.results[data-skip] *:not([data-keep], [data-keep] *), .results[data-skip] *::before, .results[data-skip] *::after { animation-delay: 0s !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-delay: 0s !important; transition-duration: 1ms !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  .results *:not([data-keep], [data-keep] *), .results *::before { animation-name: fade !important; animation-duration: 200ms !important; animation-delay: 0s !important; }
+  .results *:not([data-keep], [data-keep] *), .results *::before { animation-name: fade !important; animation-duration: 200ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
 }

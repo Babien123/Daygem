@@ -7,11 +7,11 @@ export const lightHost = s.host;
 /**
  * The look of the Play button: a dark pill with coloured light travelling round its edge, and the same
  * light faintly mirrored on its face. It beats all the time. The beat moves this inner part only, so
- * the link or button around it (what you press) stays still.
+ * the link or button around it (what you press) stays still. data-keep: a tap that skips the results' reveal leaves it be.
  */
 export function LightFace({ children, urgent, quiet }: { children: ReactNode; /** A streak is at stake: beats harder. */ urgent?: boolean; /** Beside a bigger one: no beat, no glow. */ quiet?: boolean }) {
   return (
-    <span className={s.beat} data-space-play={quiet ? undefined : ""} data-urgent={urgent || undefined} data-quiet={quiet || undefined}>
+    <span className={s.beat} data-keep data-space-play={quiet ? undefined : ""} data-urgent={urgent || undefined} data-quiet={quiet || undefined}>
       {!quiet && (
         <span className={s.halo} aria-hidden>
           <span className={s.clip}>
