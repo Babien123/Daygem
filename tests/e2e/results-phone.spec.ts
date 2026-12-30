@@ -72,3 +72,20 @@ test("phone results after a daily: the next daily stays in reach from the top of
   await expect(page).toHaveURL(/\/play\/[a-z-]+\?mode=daily/);
   await expect(page).not.toHaveURL(new RegExp(`/play/${game}\\?`));
 });
+
+test("a tap that skips the reveal leaves the light on Play again turning at its own pace", async ({ page }) => {
+  await playCapitals(page);
+  /** How long one round takes, for every endless animation on the results. */
+  const loops = () =>
+    page.getByTestId("results").evaluate((el) =>
+      el.getAnimations({ subtree: true }).map((a) => a.effect!.getComputedTiming()).filter((t) => t.iterations === Infinity).map((t) => Number(t.duration)),
+    );
+  const before = await loops();
+  expect(before.length).toBeGreaterThan(0);
+  await page.getByTestId("final-score").click();
+  await expect(page.getByTestId("results")).toHaveAttribute("data-skip", "true");
+  const after = await loops();
+  // Still alive, and nothing goes round so fast that it flickers.
+  expect(after.length).toBeGreaterThan(0);
+  expect(Math.min(...after)).toBeGreaterThanOrEqual(1000);
+});

@@ -31,7 +31,7 @@ export function GemImage({ gem, shards = 3, size = 64, flawless = false, glow = 
         alt=""
         width={size}
         height={size} loading="lazy" decoding="async" draggable={false} />
-      {flawless && n === 3 && <span className={s.spark} aria-hidden />}
+      {flawless && n === 3 && <span className={s.spark} data-keep aria-hidden />}
     </span>
   );
 }
